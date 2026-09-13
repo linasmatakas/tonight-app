@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { useFilters } from '../../../context/FilterContext';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { useModal } from '../../../context/ModalContext';
-import { Activity, isHomeActivity, getHomeSpaceDisplay, ModalType } from '../../../types';
+import { Activity, isHomeActivity, getHomeSpaceDisplay, ModalType, ScopeFilterEnum, ALL_FILTER } from '../../../types';
 import { CATEGORIES } from '../../../data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { addStandardTileLayer, createNocturnalMap } from '../../../utils/maps';
@@ -25,9 +25,9 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
 
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>(ALL_FILTER);
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
-  const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === 'home');
+  const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === ScopeFilterEnum.HOME);
 
   const { showScrollZoomHint } = useMapWheelZoom({
     containerRef: mapContainerRef,
@@ -35,7 +35,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
   });
 
   useEffect(() => {
-    if (scope === 'home') {
+    if (scope === ScopeFilterEnum.HOME) {
       setShowHomeTray(true);
     }
   }, [scope]);
@@ -50,11 +50,11 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
     if (isHomeActivity(act)) return false;
 
     const isCity =
-      scope === 'worldwide' ||
+      scope === ScopeFilterEnum.WORLDWIDE ||
       act.city.toLowerCase() === selectedCity.city.toLowerCase() ||
-      selectedCity.city.toLowerCase() === 'all';
+      selectedCity.city.toLowerCase() === ALL_FILTER;
     if (!isCity) return false;
-    if (activeCategoryFilter !== 'all') {
+    if (activeCategoryFilter !== ALL_FILTER) {
       return act.category === activeCategoryFilter;
     }
     return true;
@@ -63,7 +63,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
   // At-Home plans (Staying in, no travel or coordinates required)
   const atHomeActivities = activities.filter((act) => {
     if (!isHomeActivity(act)) return false;
-    if (activeCategoryFilter !== 'all') {
+    if (activeCategoryFilter !== ALL_FILTER) {
       return act.category === activeCategoryFilter;
     }
     return true;
@@ -201,8 +201,8 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
         <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
           <SelectableItem
             variant="chip"
-            isSelected={activeCategoryFilter === 'all'}
-            onClick={() => setActiveCategoryFilter('all')}
+            isSelected={activeCategoryFilter === ALL_FILTER}
+            onClick={() => setActiveCategoryFilter(ALL_FILTER)}
             label="All Categories"
             className="!rounded-xl text-[11px] whitespace-nowrap"
           />

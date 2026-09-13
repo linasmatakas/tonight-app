@@ -5,7 +5,7 @@ import { useActivities } from '../../../context/ActivitiesContext';
 import { useModal } from '../../../context/ModalContext';
 import { suggestionsApi } from '../../../services/api';
 import { getSuggestionsForScope } from '../../../data/categories';
-import { SuggestionItem, ActivityCategory, SuggestionType, ActivityVibe, ScopeFilter } from '../../../types';
+import { SuggestionItem, ActivityCategory, SuggestionType, SuggestionTypeEnum, ActivityVibe, ScopeFilter, ScopeFilterEnum, ALL_FILTER, AllFilter } from '../../../types';
 import { Button, Badge, SegmentedControl, SelectableItem } from '../../ui';
 import { SuggestionCard } from './SuggestionCard';
 
@@ -14,8 +14,8 @@ export const SuggestionsPanel: React.FC = () => {
   const { addActivity, mySlotsUsed, maxSlots } = useActivities();
   const { triggerToast } = useModal();
 
-  const [activeCategory] = useState<ActivityCategory | 'all'>('all');
-  const [filterType, setFilterType] = useState<SuggestionType | 'all'>('all');
+  const [activeCategory] = useState<ActivityCategory | AllFilter>(ALL_FILTER);
+  const [filterType, setFilterType] = useState<SuggestionType | AllFilter>(ALL_FILTER);
   const [aiSuggestions, setAiSuggestions] = useState<SuggestionItem[]>([]);
   const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
   const [hasAiRun, setHasAiRun] = useState<boolean>(false);
@@ -25,7 +25,7 @@ export const SuggestionsPanel: React.FC = () => {
     setIsAiLoading(true);
     try {
       const data = await suggestionsApi.generateAiSuggestions({
-        category: activeCategory === 'all' ? (scope === ScopeFilter.HOME ? 'cozy' : 'movies') : activeCategory,
+        category: activeCategory === ALL_FILTER ? (scope === ScopeFilterEnum.HOME ? 'cozy' : 'movies') : activeCategory,
         city: selectedCity.city,
         scope,
         vibe: ActivityVibe.CHILL,
@@ -33,7 +33,7 @@ export const SuggestionsPanel: React.FC = () => {
 
       if (data.suggestions && data.suggestions.length > 0) {
         setAiSuggestions(data.suggestions);
-        const scopeLabel = scope === 'home' ? 'at home' : scope === 'worldwide' ? 'worldwide' : selectedCity.city;
+        const scopeLabel = scope === ScopeFilterEnum.HOME ? 'at home' : scope === ScopeFilterEnum.WORLDWIDE ? 'worldwide' : selectedCity.city;
         triggerToast('Generated fresh ideas! ✨', `Tailored for ${scopeLabel}`);
       } else {
         // Curated fallback matching current scope
@@ -54,10 +54,10 @@ export const SuggestionsPanel: React.FC = () => {
   let listToShow = hasAiRun && aiSuggestions.length > 0 ? aiSuggestions : curatedPool;
 
   if (hasAiRun && aiSuggestions.length > 0) {
-    if (activeCategory !== 'all') {
+    if (activeCategory !== ALL_FILTER) {
       listToShow = listToShow.filter((s) => s.category === activeCategory);
     }
-    if (filterType !== 'all') {
+    if (filterType !== ALL_FILTER) {
       listToShow = listToShow.filter((s) => s.type === filterType);
     }
   }
@@ -141,7 +141,7 @@ export const SuggestionsPanel: React.FC = () => {
         {/* Action buttons: AI Generator + Scope Switcher */}
         <div className="flex items-center gap-2">
           {/* Scope quick pills inside the ideas box */}
-          <SegmentedControl<'home' | 'city' | 'worldwide'>
+          <SegmentedControl<ScopeFilter>
             size="xs"
             value={scope}
             onChange={(val) => {
@@ -151,17 +151,17 @@ export const SuggestionsPanel: React.FC = () => {
             }}
             options={[
               {
-                value: 'home',
+                value: ScopeFilterEnum.HOME,
                 label: 'Home',
                 icon: <Home className="h-3 w-3 text-amber-400" />,
               },
               {
-                value: 'city',
+                value: ScopeFilterEnum.CITY,
                 label: selectedCity.city,
                 icon: <Building2 className="h-3 w-3" />,
               },
               {
-                value: 'worldwide',
+                value: ScopeFilterEnum.WORLDWIDE,
                 label: 'Global',
                 icon: <Globe className="h-3 w-3" />,
               },
@@ -187,33 +187,33 @@ export const SuggestionsPanel: React.FC = () => {
         <div className="flex items-center gap-1.5 text-xs overflow-x-auto scrollbar-none pb-0.5">
           <SelectableItem
             variant="chip"
-            isSelected={filterType === 'all'}
-            onClick={() => setFilterType('all')}
-            label={`All ${scope === 'home' ? 'Home Ideas' : scope === 'worldwide' ? 'Global Ideas' : 'Suggestions'}`}
+            isSelected={filterType === ALL_FILTER}
+            onClick={() => setFilterType(ALL_FILTER)}
+            label={`All ${scope === ScopeFilterEnum.HOME ? 'Home Ideas' : scope === ScopeFilterEnum.WORLDWIDE ? 'Global Ideas' : 'Suggestions'}`}
             className="whitespace-nowrap"
           />
           <SelectableItem
             variant="chip"
-            isSelected={filterType === 'movie'}
-            onClick={() => setFilterType('movie')}
+            isSelected={filterType === SuggestionTypeEnum.MOVIE}
+            onClick={() => setFilterType(SuggestionTypeEnum.MOVIE)}
             icon="🎬"
-            label={scope === 'home' ? 'Home Cinema' : 'Movies'}
+            label={scope === ScopeFilterEnum.HOME ? 'Home Cinema' : 'Movies'}
             accentColor="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium"
             className="whitespace-nowrap"
           />
           <SelectableItem
             variant="chip"
-            isSelected={filterType === 'place'}
-            onClick={() => setFilterType('place')}
-            icon={scope === 'home' ? '🛋️' : '📍'}
-            label={scope === 'home' ? 'Cozy Spots' : 'Places & Spots'}
+            isSelected={filterType === SuggestionTypeEnum.PLACE}
+            onClick={() => setFilterType(SuggestionTypeEnum.PLACE)}
+            icon={scope === ScopeFilterEnum.HOME ? '🛋️' : '📍'}
+            label={scope === ScopeFilterEnum.HOME ? 'Cozy Spots' : 'Places & Spots'}
             accentColor="bg-rose-500/20 text-rose-300 border border-rose-500/30 font-medium"
             className="whitespace-nowrap"
           />
           <SelectableItem
             variant="chip"
-            isSelected={filterType === 'activity'}
-            onClick={() => setFilterType('activity')}
+            isSelected={filterType === SuggestionTypeEnum.ACTIVITY}
+            onClick={() => setFilterType(SuggestionTypeEnum.ACTIVITY)}
             icon="✨"
             label="Experiences"
             accentColor="bg-violet-500/20 text-violet-300 border border-violet-500/30 font-medium"

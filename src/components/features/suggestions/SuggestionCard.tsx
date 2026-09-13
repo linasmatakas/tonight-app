@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Home, Globe, MapPin } from 'lucide-react';
-import { SuggestionItem, ScopeFilter, getHomeSpaceDisplay } from '../../../types';
+import { SuggestionItem, ScopeFilter, ScopeFilterEnum, getHomeSpaceDisplay } from '../../../types';
 import { getCategoryMeta } from '../../../data/categories';
 import { Badge, Button, Card } from '../../ui';
 
@@ -43,15 +43,15 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
 
         {suggestion.venueOrPlace && (
           <div className="mt-2 flex items-center gap-1 text-[11px] text-zinc-500 truncate">
-            {scope === 'home' || suggestion.scope === 'home' ? (
+            {scope === ScopeFilterEnum.HOME || suggestion.scope === ScopeFilterEnum.HOME ? (
               <Home className="h-3 w-3 text-amber-400 shrink-0" />
-            ) : scope === 'worldwide' ? (
+            ) : scope === ScopeFilterEnum.WORLDWIDE ? (
               <Globe className="h-3 w-3 text-cyan-400 shrink-0" />
             ) : (
               <MapPin className="h-3 w-3 text-rose-400 shrink-0" />
             )}
             <span className="truncate">
-              {scope === 'home' || suggestion.scope === 'home'
+              {scope === ScopeFilterEnum.HOME || suggestion.scope === ScopeFilterEnum.HOME
                 ? getHomeSpaceDisplay(suggestion.venueOrPlace)
                 : suggestion.venueOrPlace}
             </span>

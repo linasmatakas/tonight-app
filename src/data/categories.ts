@@ -1,4 +1,4 @@
-import { ActivityCategory, CityCategory, HomeCategory, SuggestionItem, SuggestionType, CityOption, ScopeFilter, PlanScope } from '../types';
+import { ActivityCategory, CityCategory, HomeCategory, SuggestionItem, SuggestionType, SuggestionTypeEnum, CityOption, ScopeFilter, PlanScope, ALL_FILTER, AllFilter } from '../types';
 
 export interface CategoryMeta {
   id: ActivityCategory;
@@ -948,8 +948,8 @@ export const STATIC_SUGGESTIONS: SuggestionItem[] = LOCATION_SUGGESTIONS;
  */
 export function getSuggestionsForScope(
   scope: ScopeFilter,
-  category?: ActivityCategory | 'all',
-  typeFilter?: SuggestionType | 'all'
+  category?: ActivityCategory | AllFilter,
+  typeFilter?: SuggestionType | AllFilter
 ): SuggestionItem[] {
   let pool: SuggestionItem[];
   if (scope === ScopeFilter.HOME) {
@@ -960,7 +960,7 @@ export function getSuggestionsForScope(
     pool = LOCATION_SUGGESTIONS;
   }
 
-  if (category && category !== 'all') {
+  if (category && category !== ALL_FILTER) {
     if (scope === ScopeFilter.HOME) {
       const target = category === HomeCategory.COZY ? HomeCategory.RELAX : category;
       pool = pool.filter((s) => s.category === target || (target === HomeCategory.RELAX && s.category === HomeCategory.COZY));
@@ -969,7 +969,7 @@ export function getSuggestionsForScope(
     }
   }
 
-  if (typeFilter && typeFilter !== 'all') {
+  if (typeFilter && typeFilter !== ALL_FILTER) {
     pool = pool.filter((s) => s.type === typeFilter);
   }
 

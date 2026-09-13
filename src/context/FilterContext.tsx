@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { ScopeFilter, FeedSortOrder, CityOption } from '../types';
+import { ScopeFilter, FeedSortOrder, CityOption, ALL_FILTER } from '../types';
 import { POPULAR_CITIES } from '../data/categories';
 import { storageService, StorageKey } from '../services/storageService';
 
@@ -47,7 +47,7 @@ export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const [selectedCategory, setSelectedCategoryState] = useState<string>(() => {
-    return storageService.getItem(StorageKey.FILTER_CATEGORY) || 'all';
+    return storageService.getItem(StorageKey.FILTER_CATEGORY) || ALL_FILTER;
   });
 
   const setSelectedCategory = useCallback((cat: string) => {

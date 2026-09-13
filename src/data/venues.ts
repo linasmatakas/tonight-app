@@ -1,4 +1,4 @@
-import { VenueSuggestion } from '../types';
+import { VenueSuggestion, ALL_FILTER } from '../types';
 
 export const CITY_COORDINATES: Record<string, { lat: number; lng: number; zoom: number }> = {
   'New York': { lat: 40.7128, lng: -74.006, zoom: 12 },
@@ -571,7 +571,7 @@ export function getVenuesForCity(city: string, category?: string): VenueSuggesti
   return CURATED_VENUES.filter((v) => {
     const cityMatch = v.city.toLowerCase() === city.toLowerCase();
     if (!cityMatch) return false;
-    if (category && category !== 'all') {
+    if (category && category !== ALL_FILTER) {
       return v.category === category;
     }
     return true;
@@ -581,11 +581,11 @@ export function getVenuesForCity(city: string, category?: string): VenueSuggesti
 export function searchVenues(query: string, city: string, category?: string): VenueSuggestion[] {
   const normalizedQuery = query.toLowerCase().trim();
   const cityVenues = CURATED_VENUES.filter(
-    (v) => v.city.toLowerCase() === city.toLowerCase() || city.toLowerCase() === 'all'
+    (v) => v.city.toLowerCase() === city.toLowerCase() || city.toLowerCase() === ALL_FILTER
   );
 
   if (!normalizedQuery) {
-    if (category && category !== 'all') {
+    if (category && category !== ALL_FILTER) {
       return cityVenues.filter((v) => v.category === category).slice(0, 8);
     }
     return cityVenues.slice(0, 8);
@@ -609,7 +609,7 @@ export function findMatchingVenue(nameOrQuery: string, city: string): VenueSugge
   const qTokens = q.split(/\s+/).filter((t) => t.length > 2 && t !== 'the' && t !== 'and' && t !== 'club' && t !== 'bar');
 
   const cityVenues = CURATED_VENUES.filter(
-    (v) => !city || v.city.toLowerCase() === city.toLowerCase() || city.toLowerCase() === 'all'
+    (v) => !city || v.city.toLowerCase() === city.toLowerCase() || city.toLowerCase() === ALL_FILTER
   );
 
   // Exact or direct inclusion match

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Check } from 'lucide-react';
 import { useFilters } from '../../../context/FilterContext';
 import { useModal } from '../../../context/ModalContext';
+import { POPULAR_CITIES } from '../../../data/categories';
 import { CityOption, ModalType } from '../../../types';
 import { PlacesService } from '../../../services/places';
 import { AutocompleteSearch } from '../../ui';
@@ -12,18 +13,23 @@ export const LocationSearchTop: React.FC = () => {
 
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
-  const [suggestions, setSuggestions] = useState<CityOption[]>([]);
+  const [suggestions, setSuggestions] = useState<CityOption[]>(POPULAR_CITIES);
   const [isLoading, setIsLoading] = useState(false);
 
   // Fetch autocompleted places
   useEffect(() => {
     if (!isOpen) return;
 
+    if (!inputValue.trim()) {
+      setSuggestions(POPULAR_CITIES);
+      return;
+    }
+
     const timer = setTimeout(async () => {
       setIsLoading(true);
       try {
         const results = await PlacesService.autocompleteCities(inputValue);
-        setSuggestions(results);
+        setSuggestions(results.length > 0 ? results : POPULAR_CITIES);
       } catch (err) {
         console.warn('Autocomplete fetch error:', err);
       } finally {
@@ -57,7 +63,7 @@ export const LocationSearchTop: React.FC = () => {
       getDisplayValue={(item) => item.displayName}
       selectedOptionKey={`${selectedCity.city}-${selectedCity.region}-${selectedCity.country}-selected`}
       isLoading={isLoading}
-      headerLabel="Verified Cities"
+      headerLabel={inputValue.trim() ? 'Verified Cities' : 'Popular Cities'}
       emptyStateMessage="No matching cities found. Try typing city name (e.g. Austin, Paris, Tokyo)."
       placeholder="Search city or destination..."
       leftIcon={<MapPin className="h-3.5 w-3.5 text-violet-400 shrink-0" />}

@@ -8,7 +8,7 @@ import { ActivityCard } from './ActivityCard';
 import { TonightDashboardMap } from '../places';
 import { SuggestionsPanel } from '../suggestions';
 import { Button, SegmentedControl, ActivityCardSkeleton, Badge, EmptyState } from '../../ui';
-import { FeedViewMode, AuthPromptReason, ModalType } from '../../../types';
+import { FeedViewMode, AuthPromptReason, ModalType, ScopeFilterEnum } from '../../../types';
 import { Moon, Plus, Shield, LayoutGrid, Map as MapIcon, Play, Clock, History } from 'lucide-react';
 
 interface MainFeedProps {
@@ -114,9 +114,9 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-bold text-zinc-100 sm:text-lg">
-                {scope === 'home'
+                {scope === ScopeFilterEnum.HOME
                   ? '🏡 At Home & Staying In Tonight'
-                  : scope === 'city'
+                  : scope === ScopeFilterEnum.CITY
                   ? `Happening in ${selectedCity.city}`
                   : 'Worldwide Tonight Feed'}
               </h2>
@@ -188,12 +188,12 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
             <EmptyState
               icon={<Moon className="h-6 w-6 text-violet-400" />}
               title={
-                scope === 'home'
+                scope === ScopeFilterEnum.HOME
                   ? 'No staying-in plans posted yet tonight'
                   : `No plans posted yet for tonight in ${selectedCity.city}`
               }
               description={
-                scope === 'home'
+                scope === ScopeFilterEnum.HOME
                   ? 'Be the first to share your cozy staying-in idea, movie marathon, or home feast!'
                   : `Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight in ${selectedCity.displayName}!`
               }

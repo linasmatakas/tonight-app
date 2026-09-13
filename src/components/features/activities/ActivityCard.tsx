@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, isHomeActivity, getHomeSpaceDisplay, ModalType } from '../../../types';
+import { Activity, isHomeActivity, getHomeSpaceDisplay, ModalType, ScopeFilterEnum } from '../../../types';
 import { getCategoryMeta } from '../../../data/categories';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { useModal } from '../../../context/ModalContext';
@@ -30,7 +30,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
 
   const isHome = isHomeActivity(activity);
 
-  const catMeta = getCategoryMeta(activity.category, isHome ? 'home' : 'city');
+  const catMeta = getCategoryMeta(activity.category, isHome ? ScopeFilterEnum.HOME : ScopeFilterEnum.CITY);
   const isMine = !!activity.isAuthor;
 
   const handlePlusOneClick = async () => {

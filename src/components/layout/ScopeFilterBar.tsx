@@ -3,7 +3,7 @@ import { Globe, Building2, TrendingUp, Sparkles, Home, Search, X, ChevronDown, C
 import { useModal } from '../../context/ModalContext';
 import { useFilters } from '../../context/FilterContext';
 import { getCategoriesForScope } from '../../data/categories';
-import { ScopeFilter, FeedSortOrderEnum, ModalType } from '../../types';
+import { ScopeFilter, ScopeFilterEnum, FeedSortOrderEnum, ModalType, ALL_FILTER } from '../../types';
 import { InputField, SegmentedControl, SelectableItem, IconButton } from '../ui';
 
 export const ScopeFilterBar: React.FC = () => {
@@ -28,7 +28,7 @@ export const ScopeFilterBar: React.FC = () => {
 
   // Auto-expand if the currently selected category is one of the hidden categories
   useEffect(() => {
-    if (selectedCategory !== 'all') {
+    if (selectedCategory !== ALL_FILTER) {
       const selectedIndex = currentCategories.findIndex((c) => c.id === selectedCategory);
       if (selectedIndex >= INITIAL_VISIBLE_COUNT) {
         setShowAllCategories(true);
@@ -43,8 +43,8 @@ export const ScopeFilterBar: React.FC = () => {
   const handleScopeChange = (newScope: ScopeFilter) => {
     setScope(newScope);
     const validInNewScope = getCategoriesForScope(newScope).some((c) => c.id === selectedCategory);
-    if (!validInNewScope && selectedCategory !== 'all') {
-      setSelectedCategory('all');
+    if (!validInNewScope && selectedCategory !== ALL_FILTER) {
+      setSelectedCategory(ALL_FILTER);
     }
   };
 
@@ -112,7 +112,7 @@ export const ScopeFilterBar: React.FC = () => {
             />
           </div>
 
-          {scope === 'city' && (
+          {scope === ScopeFilterEnum.CITY && (
             <button
               type="button"
               onClick={() => openModal(ModalType.CITY_SELECTOR)}
@@ -156,8 +156,8 @@ export const ScopeFilterBar: React.FC = () => {
       >
         <SelectableItem
           variant="chip"
-          isSelected={selectedCategory === 'all'}
-          onClick={() => setSelectedCategory('all')}
+          isSelected={selectedCategory === ALL_FILTER}
+          onClick={() => setSelectedCategory(ALL_FILTER)}
           icon="✨"
           label="All Ideas"
           accentColor="border border-violet-500/30 bg-violet-500/15 text-violet-300 font-semibold"

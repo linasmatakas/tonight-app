@@ -1,3 +1,6 @@
+export const ALL_FILTER = 'all';
+export type AllFilter = typeof ALL_FILTER;
+
 export enum ScopeFilterEnum {
   HOME = 'home',
   CITY = 'city',
@@ -213,19 +216,20 @@ export interface User {
 export interface NotificationPreferences {
   enabled: boolean;
   time: string; // "18:00" (6 PM), "20:00" (8 PM), etc.
-  frequency: NotificationFrequency | 'daily' | 'weekends';
-  browserPermission: NotificationPermissionState | 'default' | 'granted' | 'denied';
+  frequency: NotificationFrequency;
+  browserPermission: NotificationPermissionState;
 }
 
 export interface SuggestionItem {
   id: string;
   title: string;
   category: ActivityCategory;
-  type: SuggestionType | 'place' | 'movie' | 'activity';
+  type: SuggestionType;
   venueOrPlace: string;
-  vibe: ActivityVibe | 'chill' | 'social' | 'energetic' | 'romantic' | 'solo';
+  vibe: ActivityVibe;
   description: string;
   badge?: string;
+  scope?: ScopeFilter;
 }
 
 export interface CityOption {
@@ -264,7 +268,7 @@ export interface VenueSuggestion {
   neighborhood: string;
   lat: number;
   lng: number;
-  vibe: ActivityVibe | 'chill' | 'social' | 'energetic' | 'romantic' | 'solo';
+  vibe: ActivityVibe;
   recommendedPlan: string;
   popularFor: string;
   rating?: number;
@@ -279,7 +283,7 @@ export interface PlaceSearchResult {
   rating?: number;
   userRatingCount?: number;
   category?: string;
-  source?: PlaceSource | 'google' | 'photon' | 'curated';
+  source?: PlaceSource;
 }
 
 export interface TrendingMetric {
