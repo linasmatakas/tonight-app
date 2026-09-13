@@ -4,6 +4,7 @@ import { useModal } from '../../../context/ModalContext';
 import { useFilters } from '../../../context/FilterContext';
 import { useAuth } from '../../../context/AuthContext';
 import { NotificationFrequency, NotificationPermissionState, ModalType } from '../../../types';
+import { notificationsApi } from '../../../services/api';
 import { Modal, Button, Label, SelectableItem } from '../../ui';
 
 export const NotificationModal: React.FC = () => {
@@ -60,26 +61,18 @@ export const NotificationModal: React.FC = () => {
   const handleSendTestPush = async () => {
     setTesting(true);
     try {
-      const res = await fetch('/api/notifications/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ city: selectedCity.city }),
-      });
+      const data = await notificationsApi.sendTestNotification({ city: selectedCity.city });
+      const { title, body, icon } = data.notification;
 
-      if (res.ok) {
-        const data = await res.json();
-        const { title, body, icon } = data.notification;
-
-        if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-          new Notification(title, {
-            body,
-            icon,
-          });
-        }
-
-        // Also trigger in-app toast for visual demonstration
-        triggerToast(title, body);
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, {
+          body,
+          icon,
+        });
       }
+
+      // Also trigger in-app toast for visual demonstration
+      triggerToast(title, body);
     } catch (e) {
       console.error('Error testing push notification:', e);
     } finally {
