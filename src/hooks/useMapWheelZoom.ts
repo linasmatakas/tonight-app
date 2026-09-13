@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, RefObject } from 'react';
 import L from 'leaflet';
 
 interface UseMapWheelZoomOptions {
-  containerRef: RefObject<HTMLElement | null>;
-  mapRef: RefObject<L.Map | null>;
+  containerRef: RefObject<HTMLElement | null | undefined>;
+  mapRef: RefObject<L.Map | null | undefined>;
   enabled?: boolean;
 }
 
@@ -18,7 +18,7 @@ export function useMapWheelZoom({
   enabled = true,
 }: UseMapWheelZoomOptions) {
   const [showScrollZoomHint, setShowScrollZoomHint] = useState(false);
-  const hintTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
     if (!enabled) return;

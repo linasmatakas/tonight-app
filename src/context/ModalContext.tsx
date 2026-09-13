@@ -6,23 +6,23 @@ interface ModalContextType {
   activeModal: ActiveModal;
   openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => void;
   closeModal: () => void;
-  notificationToast: { message: string; subtext?: string } | null;
+  notificationToast?: { message: string; subtext?: string };
   triggerToast: (message: string, subtext?: string) => void;
 }
 
 const ModalContext = createContext<ModalContextType | undefined>(undefined);
 
 export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
-  const [notificationToast, setNotificationToast] = useState<{ message: string; subtext?: string } | null>(null);
-  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [activeModal, setActiveModal] = useState<ActiveModal>();
+  const [notificationToast, setNotificationToast] = useState<{ message: string; subtext?: string }>();
+  const toastTimeoutRef = useRef<NodeJS.Timeout>();
 
   const openModal = useCallback(<T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => {
     setActiveModal({ type, payload } as ActiveModal);
   }, []);
 
   const closeModal = useCallback(() => {
-    setActiveModal(null);
+    setActiveModal(undefined);
   }, []);
 
   const triggerToast = useCallback((message: string, subtext?: string) => {
@@ -31,8 +31,8 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     setNotificationToast({ message, subtext });
     toastTimeoutRef.current = setTimeout(() => {
-      setNotificationToast(null);
-      toastTimeoutRef.current = null;
+      setNotificationToast(undefined);
+      toastTimeoutRef.current = undefined;
     }, 4500);
   }, []);
 
@@ -44,7 +44,7 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, []);
 
-  const isDialogOpen = activeModal !== null;
+  const isDialogOpen = activeModal !== undefined;
 
   // Prevent background page scrolling and disable scrollbar when any modal is open
   useEffect(() => {

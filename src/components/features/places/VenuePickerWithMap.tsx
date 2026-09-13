@@ -44,19 +44,19 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
   const { selectedCity } = useFilters();
   const [query, setQuery] = useState(venue || '');
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
-  const [selectedCoords, setSelectedCoords] = useState<{ lat: number; lng: number } | null>(
-    lat && lng ? { lat, lng } : null
+  const [selectedCoords, setSelectedCoords] = useState<{ lat: number; lng: number }>(
+    lat && lng ? { lat, lng } : undefined
   );
 
   // Live Free Search State (Google Places API & OSM)
   const [liveResults, setLiveResults] = useState<PlaceSearchResult[]>([]);
   const [isSearchingLive, setIsSearchingLive] = useState(false);
-  const [liveSource, setLiveSource] = useState<'google' | 'photon' | null>(null);
+  const [liveSource, setLiveSource] = useState<'google' | 'photon'>();
   const [isReverseGeocoding, setIsReverseGeocoding] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<L.Map | null>(null);
-  const markerRef = useRef<L.Marker | null>(null);
+  const mapInstanceRef = useRef<L.Map>();
+  const markerRef = useRef<L.Marker>();
 
   const { showScrollZoomHint } = useMapWheelZoom({
     containerRef: mapContainerRef,
@@ -99,7 +99,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     if (!query || query.trim().length < 2) {
       setLiveResults([]);
       setIsSearchingLive(false);
-      setLiveSource(null);
+      setLiveSource(undefined);
       return;
     }
 
@@ -192,7 +192,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     return () => {
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
+        mapInstanceRef.current = undefined;
       }
     };
   }, []);
@@ -243,13 +243,13 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
 
   const handleCustomUse = () => {
     setIsOpenDropdown(false);
-    onSelectVenue(query, address, selectedCoords || undefined);
+    onSelectVenue(query, address, selectedCoords);
   };
 
   const handleInputChange = (val: string) => {
     setQuery(val);
     setIsOpenDropdown(true);
-    onSelectVenue(val, address, selectedCoords || undefined);
+    onSelectVenue(val, address, selectedCoords);
   };
 
   const totalResultsCount = curatedResults.length + liveResults.length;

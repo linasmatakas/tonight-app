@@ -1,10 +1,10 @@
 import { GoogleGenAI } from '@google/genai';
 
-let geminiClient: GoogleGenAI | null = null;
+let geminiClient: GoogleGenAI | undefined;
 
-export function getGeminiClient(): GoogleGenAI | null {
+export function getGeminiClient(): GoogleGenAI | undefined {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey) return undefined;
   if (!geminiClient) {
     geminiClient = new GoogleGenAI({
       apiKey,

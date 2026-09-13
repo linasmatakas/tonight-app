@@ -27,8 +27,8 @@ export function getUserTodayActivities(userId: number | string, userDate?: strin
 // Get Activities with scope (city | region | worldwide | home) & category & sort filters
 activityRouter.get('/', (req: Request, res: Response) => {
   const user = getAuthenticatedUser(req);
-  const currentUserId = user ? user.id : null;
-  const currentUserIdStr = currentUserId ? String(currentUserId) : null;
+  const currentUserId = user ? user.id : undefined;
+  const currentUserIdStr = currentUserId ? String(currentUserId) : undefined;
 
   const scope = (req.query.scope as string) || 'worldwide';
   const city = (req.query.city as string) || '';

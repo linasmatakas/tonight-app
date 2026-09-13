@@ -49,7 +49,7 @@ export const AuthModal: React.FC = () => {
   } = useModal();
   const { refreshActivities } = useActivities();
   const isAuthModalOpen = activeModal?.type === ModalType.AUTH;
-  const authPromptReason = activeModal?.type === ModalType.AUTH ? activeModal.payload : null;
+  const authPromptReason = activeModal?.type === ModalType.AUTH ? activeModal.payload : undefined;
 
   const isGuestOrUnauth = !user || user.isGuest;
   const [mode, setMode] = useState<'info' | 'login' | 'register'>(() =>
@@ -62,7 +62,7 @@ export const AuthModal: React.FC = () => {
   const [codeSent, setCodeSent] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
   const [resendCooldown, setResendCooldown] = useState<number>(0);
-  const [deliveryNotice, setDeliveryNotice] = useState<string | null>(null);
+  const [deliveryNotice, setDeliveryNotice] = useState<string>();
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
 
   // 60-second cooldown timer countdown
@@ -83,7 +83,7 @@ export const AuthModal: React.FC = () => {
   const [aliasInput, setAliasInput] = useState('');
   const [useAliasToggle, setUseAliasToggle] = useState(true);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [profileSuccessMsg, setProfileSuccessMsg] = useState<string | null>(null);
+  const [profileSuccessMsg, setProfileSuccessMsg] = useState<string>();
 
   // Field validation states (trigger on blur or submit, update in real-time)
   const [touchedEmail, setTouchedEmail] = useState(false);
@@ -94,22 +94,22 @@ export const AuthModal: React.FC = () => {
   const [serverFieldError, setServerFieldError] = useState<{
     field: 'email' | 'password' | 'code' | 'displayName' | 'alias' | 'general';
     message: string;
-  } | null>(null);
+  }>();
 
   const [submitting, setSubmitting] = useState(false);
 
   // Validation functions
-  const getEmailError = (): string | null => {
+  const getEmailError = (): string | undefined => {
     if (serverFieldError?.field === 'email') return serverFieldError.message;
     const trimmed = email.trim();
     if (!trimmed) return 'Please enter your email address.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       return 'Please enter a valid email address (e.g. name@example.com).';
     }
-    return null;
+    return undefined;
   };
 
-  const getPasswordError = (): string | null => {
+  const getPasswordError = (): string | undefined => {
     if (serverFieldError?.field === 'password') return serverFieldError.message;
     if (!password) return 'Please enter your password.';
     if (mode === 'register') {
@@ -118,29 +118,29 @@ export const AuthModal: React.FC = () => {
         return evalRes.errorMessage || 'Password does not meet security standards.';
       }
     }
-    return null;
+    return undefined;
   };
 
-  const getCodeError = (): string | null => {
-    if (mode !== 'register') return null;
+  const getCodeError = (): string | undefined => {
+    if (mode !== 'register') return undefined;
     if (serverFieldError?.field === 'code') return serverFieldError.message;
     if (!codeSent) return 'Please click "Send Verification Code" first.';
     const trimmed = verificationCode.trim();
     if (!trimmed) return 'Please enter the 6-digit verification code.';
     if (trimmed.length !== 6) return 'Verification code must be exactly 6 digits.';
-    return null;
+    return undefined;
   };
 
-  const getDisplayNameError = (): string | null => {
+  const getDisplayNameError = (): string | undefined => {
     if (serverFieldError?.field === 'displayName') return serverFieldError.message;
     if (displayNameInput.trim().length > 30) return 'Display name must be 30 characters or less.';
-    return null;
+    return undefined;
   };
 
-  const getAliasError = (): string | null => {
+  const getAliasError = (): string | undefined => {
     if (serverFieldError?.field === 'alias') return serverFieldError.message;
     if (aliasInput.trim().length > 30) return 'Alias must be 30 characters or less.';
-    return null;
+    return undefined;
   };
 
   // Synchronize profile fields with current user
@@ -149,18 +149,18 @@ export const AuthModal: React.FC = () => {
       setDisplayNameInput(user.displayName || '');
       setAliasInput(user.anonymousAlias || '');
       setUseAliasToggle(user.useAlias !== false);
-      setProfileSuccessMsg(null);
+      setProfileSuccessMsg(undefined);
     }
   }, [user]);
 
   // When opened via an action prompt (like attempting to post a plan or +1 as a guest), jump to register mode
   useEffect(() => {
     if (isAuthModalOpen) {
-      setServerFieldError(null);
-      setProfileSuccessMsg(null);
+      setServerFieldError(undefined);
+      setProfileSuccessMsg(undefined);
       setVerificationCode('');
       setCodeSent(false);
-      setDeliveryNotice(null);
+      setDeliveryNotice(undefined);
       setTouchedEmail(false);
       setTouchedPassword(false);
       setTouchedCode(false);
@@ -179,9 +179,9 @@ export const AuthModal: React.FC = () => {
   }, [isAuthModalOpen, authPromptReason, user]);
 
   const handleClose = React.useCallback(() => {
-    setServerFieldError(null);
-    setProfileSuccessMsg(null);
-    setDeliveryNotice(null);
+    setServerFieldError(undefined);
+    setProfileSuccessMsg(undefined);
+    setDeliveryNotice(undefined);
     setTouchedEmail(false);
     setTouchedPassword(false);
     setTouchedCode(false);
@@ -201,8 +201,8 @@ export const AuthModal: React.FC = () => {
       return;
     }
 
-    setServerFieldError(null);
-    setDeliveryNotice(null);
+    setServerFieldError(undefined);
+    setDeliveryNotice(undefined);
     setSendingCode(true);
     try {
       const res = await sendVerificationCode(cleanEmail, purpose);
@@ -231,7 +231,7 @@ export const AuthModal: React.FC = () => {
       return;
     }
     setIsVerifyingCode(true);
-    setServerFieldError(null);
+    setServerFieldError(undefined);
     try {
       const res = await verifyEmailCode(user.email, verificationCode.trim());
       if (!res.success) {
@@ -240,7 +240,7 @@ export const AuthModal: React.FC = () => {
         triggerToast('Email verified! ✅', 'Your account is now verified.');
         setVerificationCode('');
         setCodeSent(false);
-        setDeliveryNotice(null);
+        setDeliveryNotice(undefined);
       }
     } finally {
       setIsVerifyingCode(false);
@@ -249,7 +249,7 @@ export const AuthModal: React.FC = () => {
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setServerFieldError(null);
+    setServerFieldError(undefined);
     setTouchedEmail(true);
     setTouchedPassword(true);
     if (mode === 'register') {
@@ -308,8 +308,8 @@ export const AuthModal: React.FC = () => {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    setServerFieldError(null);
-    setProfileSuccessMsg(null);
+    setServerFieldError(undefined);
+    setProfileSuccessMsg(undefined);
     setTouchedDisplayName(true);
     setTouchedAlias(true);
 
@@ -352,7 +352,7 @@ export const AuthModal: React.FC = () => {
   };
 
   const handleRerollAlias = async () => {
-    setServerFieldError(null);
+    setServerFieldError(undefined);
     const newAlias = await regenerateAlias();
     if (newAlias) {
       setAliasInput(newAlias);
@@ -602,7 +602,7 @@ export const AuthModal: React.FC = () => {
               onBlur={() => setTouchedDisplayName(true)}
               onChange={(e) => {
                 setDisplayNameInput(e.target.value);
-                setServerFieldError(null);
+                setServerFieldError(undefined);
               }}
               placeholder="e.g. Alex Rivera"
               maxLength={30}
@@ -626,7 +626,7 @@ export const AuthModal: React.FC = () => {
                     onBlur={() => setTouchedAlias(true)}
                     onChange={(e) => {
                       setAliasInput(e.target.value);
-                      setServerFieldError(null);
+                      setServerFieldError(undefined);
                     }}
                     placeholder="e.g. Neon Flâneur #18"
                     maxLength={30}
@@ -673,7 +673,7 @@ export const AuthModal: React.FC = () => {
                     size="xs"
                     onClick={async () => {
                       setSubmitting(true);
-                      setServerFieldError(null);
+                      setServerFieldError(undefined);
                       try {
                         await loginWithEmail(testEmail, 'password1');
                         triggerToast(`Switched to test-user-${num}! 🌙`, 'From New York');
@@ -730,7 +730,7 @@ export const AuthModal: React.FC = () => {
                   value={mode}
                   onChange={(val) => {
                     setMode(val as 'login' | 'register');
-                    setServerFieldError(null);
+                    setServerFieldError(undefined);
                   }}
                   fullWidth
                   size="sm"
@@ -757,7 +757,7 @@ export const AuthModal: React.FC = () => {
                       setEmail(`test-user-${num}@example.com`);
                       setPassword('password1');
                       setMode('login');
-                      setServerFieldError(null);
+                      setServerFieldError(undefined);
                       setTouchedEmail(false);
                       setTouchedPassword(false);
                     }}
@@ -786,7 +786,7 @@ export const AuthModal: React.FC = () => {
                 onBlur={() => setTouchedEmail(true)}
                 onChange={(e) => {
                   setEmail(e.target.value);
-                  setServerFieldError(null);
+                  setServerFieldError(undefined);
                 }}
                 placeholder="e.g. your@email.com"
                 error={getEmailError()}
@@ -831,7 +831,7 @@ export const AuthModal: React.FC = () => {
                   onBlur={() => setTouchedCode(true)}
                   onChange={(e) => {
                     setVerificationCode(e.target.value.replace(/\D/g, ''));
-                    setServerFieldError(null);
+                    setServerFieldError(undefined);
                   }}
                   placeholder="Enter 6-digit code"
                   className="font-mono tracking-widest text-center"
@@ -873,7 +873,7 @@ export const AuthModal: React.FC = () => {
                       onBlur={() => setTouchedPassword(true)}
                       onChange={(e) => {
                         setPassword(e.target.value);
-                        setServerFieldError(null);
+                        setServerFieldError(undefined);
                       }}
                       placeholder=""
                       error={getPasswordError()}
@@ -961,7 +961,7 @@ export const AuthModal: React.FC = () => {
                   onBlur={() => setTouchedDisplayName(true)}
                   onChange={(e) => {
                     setRegDisplayName(e.target.value);
-                    setServerFieldError(null);
+                    setServerFieldError(undefined);
                   }}
                   placeholder="e.g. Alex Rivera (must be unique)"
                   maxLength={30}
@@ -980,7 +980,7 @@ export const AuthModal: React.FC = () => {
                   onBlur={() => setTouchedAlias(true)}
                   onChange={(e) => {
                     setRegAlias(e.target.value);
-                    setServerFieldError(null);
+                    setServerFieldError(undefined);
                   }}
                   placeholder="Leave empty for unique random persona"
                   maxLength={30}

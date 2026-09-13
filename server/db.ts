@@ -75,7 +75,7 @@ export function loadDb(): void {
 
 export function saveDb(): void {
   try {
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, undefined, 2), 'utf-8');
   } catch (err) {
     console.error('Error saving database:', err);
   }

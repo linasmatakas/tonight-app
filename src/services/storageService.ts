@@ -21,17 +21,17 @@ export const storageService = {
   /**
    * Retrieves a strongly-typed item from storage by StorageKey
    */
-  getItem: <K extends StorageKey>(key: K): StorageValueMap[K] | null => {
+  getItem: <K extends StorageKey>(key: K): StorageValueMap[K] | undefined => {
     try {
       const item = localStorage.getItem(key);
-      if (item === null) return null;
+      if (item === null || item === undefined) return undefined;
       try {
         return JSON.parse(item) as StorageValueMap[K];
       } catch {
         return item as unknown as StorageValueMap[K];
       }
     } catch {
-      return null;
+      return undefined;
     }
   },
 

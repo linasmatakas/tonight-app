@@ -70,7 +70,7 @@ export class PlacesService {
   /**
    * Reverse-geocode latitude/longitude coordinates to place info and address.
    */
-  static async reverseGeocode(lat: number, lng: number): Promise<ReverseGeocodeResponse | null> {
+  static async reverseGeocode(lat: number, lng: number): Promise<ReverseGeocodeResponse | undefined> {
     try {
       const res = await fetch(`/api/places/reverse-geocode?lat=${lat}&lng=${lng}`);
       if (res.ok) {
@@ -87,6 +87,6 @@ export class PlacesService {
     } catch (err) {
       console.warn('PlacesService.reverseGeocode error:', err);
     }
-    return null;
+    return undefined;
   }
 }

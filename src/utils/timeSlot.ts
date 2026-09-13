@@ -30,7 +30,7 @@ const TIME_SLOT_SCORES: Record<string, number> = {
  * Returns a chronological sort value (0-9999) for any time slot.
  * If slot is empty or 'Anytime', it returns 9999 (sorted towards the end).
  */
-export function getTimeSlotSortOrder(slot?: TimeSlot | string | null): number {
+export function getTimeSlotSortOrder(slot?: TimeSlot | string): number {
   if (!slot || typeof slot !== 'string') return 9999;
   const trimmed = slot.trim();
   if (trimmed in TIME_SLOT_SCORES) {
@@ -56,7 +56,7 @@ export function getTimeSlotSortOrder(slot?: TimeSlot | string | null): number {
 /**
  * Cleanly formats a time slot for display in badges or labels.
  */
-export function formatTimeSlotLabel(slot?: TimeSlot | string | null): string {
+export function formatTimeSlotLabel(slot?: TimeSlot | string): string {
   if (!slot || typeof slot !== 'string' || slot.trim().toLowerCase() === 'anytime') {
     return 'Anytime Tonight';
   }
@@ -66,7 +66,7 @@ export function formatTimeSlotLabel(slot?: TimeSlot | string | null): string {
 /**
  * Determines whether a time slot has a specific pinned time (vs Anytime).
  */
-export function isSpecificTimeSlot(slot?: TimeSlot | string | null): boolean {
+export function isSpecificTimeSlot(slot?: TimeSlot | string): boolean {
   if (!slot || typeof slot !== 'string') return false;
   const clean = slot.trim().toLowerCase();
   return clean !== '' && clean !== 'anytime';

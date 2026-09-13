@@ -18,6 +18,14 @@ export enum ModalType {
   VENUE_MAP = 'venue_map',
 }
 
+export interface CitySelectorPayload {
+  initialQuery?: string;
+}
+
+export interface NotificationModalPayload {
+  source?: 'banner' | 'header' | 'settings' | string;
+}
+
 export interface VenueMapPayload {
   venue: string;
   city: string;
@@ -29,17 +37,17 @@ export interface VenueMapPayload {
 }
 
 export type ModalPayloadMap = {
-  [ModalType.ADD_ACTIVITY]: AddModalInitialData | undefined;
-  [ModalType.CITY_SELECTOR]: undefined;
-  [ModalType.AUTH]: AuthPromptReason | undefined;
-  [ModalType.NOTIFICATION]: undefined;
+  [ModalType.ADD_ACTIVITY]?: AddModalInitialData;
+  [ModalType.CITY_SELECTOR]?: CitySelectorPayload;
+  [ModalType.AUTH]?: AuthPromptReason;
+  [ModalType.NOTIFICATION]?: NotificationModalPayload;
   [ModalType.VENUE_MAP]: VenueMapPayload;
 };
 
 export type ActiveModal =
   | { type: ModalType.ADD_ACTIVITY; payload?: AddModalInitialData }
-  | { type: ModalType.CITY_SELECTOR; payload?: undefined }
+  | { type: ModalType.CITY_SELECTOR; payload?: CitySelectorPayload }
   | { type: ModalType.AUTH; payload?: AuthPromptReason }
-  | { type: ModalType.NOTIFICATION; payload?: undefined }
+  | { type: ModalType.NOTIFICATION; payload?: NotificationModalPayload }
   | { type: ModalType.VENUE_MAP; payload: VenueMapPayload }
-  | null;
+  | undefined;

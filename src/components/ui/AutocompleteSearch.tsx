@@ -64,7 +64,7 @@ export function AutocompleteSearch<T extends AutocompleteOption>({
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const itemRefs = useRef<(HTMLButtonElement | undefined)[]>([]);
 
   // Reset highlight index when options list updates
   useEffect(() => {
@@ -194,7 +194,9 @@ export function AutocompleteSearch<T extends AutocompleteOption>({
               return (
                 <button
                   key={itemKey}
-                  ref={(el) => (itemRefs.current[idx] = el)}
+                  ref={(el) => {
+                    itemRefs.current[idx] = el || undefined;
+                  }}
                   type="button"
                   role="option"
                   aria-selected={isHighlighted}

@@ -105,7 +105,7 @@ export const Modal: React.FC<ModalProps> = ({
     if (!isOpen) return;
 
     // Capture the element that was focused BEFORE the modal opened
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previouslyFocused = (document.activeElement as HTMLElement | null) || undefined;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (closeOnEscRef.current && e.key === 'Escape') {

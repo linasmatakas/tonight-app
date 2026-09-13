@@ -24,11 +24,11 @@ export const Tooltip: React.FC<TooltipProps> = ({
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [effectivePlacement, setEffectivePlacement] = useState<'top' | 'bottom' | 'left' | 'right'>('bottom');
-  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
+  const [coords, setCoords] = useState<{ top: number; left: number }>();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   const updatePosition = useCallback(() => {
     if (!containerRef.current || !tooltipRef.current) return;
@@ -140,7 +140,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
       clearTimeout(timeoutRef.current);
     }
     setIsVisible(false);
-    setCoords(null);
+    setCoords(undefined);
   };
 
   useEffect(() => {
@@ -189,7 +189,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
       {content}
       <div className={`absolute h-0 w-0 border-4 ${arrowClasses}`} />
     </div>
-  ) : null;
+  ) : undefined;
 
   return (
     <div

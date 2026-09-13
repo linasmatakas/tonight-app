@@ -276,6 +276,21 @@
         "frequency": "daily",
         "browserPermission": "denied"
       }
+    },
+    {
+      "id": 10,
+      "email": "guest-7s6xge@tonight.anonymous",
+      "isGuest": true,
+      "anonymousAlias": "Lunar Nomad #13",
+      "useAlias": true,
+      "avatarColor": "bg-amber-500",
+      "createdAt": "2026-09-13T16:44:35.426Z",
+      "notificationSettings": {
+        "enabled": false,
+        "time": "18:00",
+        "frequency": "daily",
+        "browserPermission": "default"
+      }
     }
   ],
   "plusOnes": {
@@ -329,8 +344,14 @@
     "tok_fae0cbe560ad04a5ddc21f2504d218732f683f4df6c14082944bdf881c7ddf9d": {
       "userId": 4,
       "createdAt": 1789284580401,
-      "expiresAt": 1790494184957,
-      "lastUsedAt": 1789284584957
+      "expiresAt": 1790525411471,
+      "lastUsedAt": 1789315811471
+    },
+    "tok_4ebb766c4d01d9ef3639dd278d04f96203407efe6ea71c40fbf8324b4f87f24b": {
+      "userId": 10,
+      "createdAt": 1789317875426,
+      "expiresAt": 1790527475426,
+      "lastUsedAt": 1789317875426
     }
   },
   "passwords": {

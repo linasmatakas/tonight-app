@@ -142,7 +142,7 @@ authRouter.post('/verify-email', (req: Request, res: Response) => {
     return res.status(400).json({ error: 'Email and verification code are required' });
   }
 
-  const record = db.verificationCodes ? db.verificationCodes[cleanEmail] : null;
+  const record = db.verificationCodes ? db.verificationCodes[cleanEmail] : undefined;
   if (!record) {
     return res.status(400).json({
       error: 'No verification request found for this email. Please request a new code.',
@@ -213,7 +213,7 @@ authRouter.post('/register', async (req: Request, res: Response) => {
   }
 
   // Validate verification code
-  const record = db.verificationCodes ? db.verificationCodes[cleanEmail] : null;
+  const record = db.verificationCodes ? db.verificationCodes[cleanEmail] : undefined;
   if (!record) {
     return res.status(400).json({
       error: 'Please request a verification code first.',

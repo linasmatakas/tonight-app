@@ -417,7 +417,7 @@ placesRouter.get('/cities-autocomplete', async (req: Request, res: Response) => 
             const cityName = props['name:en'] || props.name || props.city || '';
             const stateName = props['state:en'] || props.state || '';
             const countryName = props['country:en'] || props.country || '';
-            if (!cityName) return null;
+            if (!cityName) return undefined;
 
             const osmVal = (props.osm_value || '').toLowerCase();
             const osmType = (props.type || '').toLowerCase();

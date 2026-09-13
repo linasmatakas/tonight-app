@@ -107,7 +107,7 @@ export const TonightSlotsBar: React.FC = () => {
                         <span className="truncate max-w-[110px]">{activity.venueOrPlace}</span>
                         <span className="text-[9px] text-amber-400/80 underline ml-0.5">Map</span>
                       </button>
-                    ) : null}
+                    ) : undefined}
                     {activity.timeSlot ? (
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3 text-zinc-500" />

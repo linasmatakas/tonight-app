@@ -22,7 +22,7 @@ export interface PasswordValidationResult {
   score: number; // 0 to 4
   strengthLabel: 'Too Weak' | 'Weak' | 'Fair' | 'Good' | 'Strong';
   rules: PasswordRuleCheck[];
-  errorMessage: string | null;
+  errorMessage?: string;
 }
 
 export function evaluatePassword(password: string): PasswordValidationResult {
@@ -76,7 +76,7 @@ export function evaluatePassword(password: string): PasswordValidationResult {
   else if (score === 3) strengthLabel = 'Good';
   else if (score === 4) strengthLabel = 'Strong';
 
-  let errorMessage: string | null = null;
+  let errorMessage: string | undefined;
   if (!trimmed) {
     errorMessage = 'Password is required.';
   } else if (!minLength) {

@@ -57,7 +57,7 @@ export const createVenuePinIcon = (titleText: string = 'Venue Spot'): L.DivIcon 
 export const reverseGeocodeLocation = async (
   lat: number,
   lng: number
-): Promise<ReverseGeocodeResult | null> => {
+): Promise<ReverseGeocodeResult | undefined> => {
   return PlacesService.reverseGeocode(lat, lng);
 };
 

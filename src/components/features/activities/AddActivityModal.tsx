@@ -41,7 +41,7 @@ export const AddActivityModal: React.FC = () => {
   } = useActivities();
 
   const isAddModalOpen = activeModal?.type === ModalType.ADD_ACTIVITY;
-  const addModalInitialData = activeModal?.type === ModalType.ADD_ACTIVITY ? activeModal.payload : null;
+  const addModalInitialData = activeModal?.type === ModalType.ADD_ACTIVITY ? activeModal.payload : undefined;
   const { user } = useAuth();
 
   // When creating an activity, only HOME or CITY scopes are valid authoring targets.
@@ -59,46 +59,46 @@ export const AddActivityModal: React.FC = () => {
   const [venueAddress, setVenueAddress] = useState(
     addModalInitialData?.venueAddress || ''
   );
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | undefined>(undefined);
+  const [coords, setCoords] = useState<{ lat: number; lng: number }>();
   const [timeSlot, setTimeSlot] = useState<TimeSlot | string>(''); // Optional by default (Anytime)
   const [vibe, setVibe] = useState<ActivityVibe>(ActivityVibe.CHILL);
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string>();
   const [touchedTitle, setTouchedTitle] = useState(false);
   const [postWithAlias, setPostWithAlias] = useState<boolean>(user?.useAlias !== false);
 
   // Suggested matching plan detection state
-  const [matchingPlan, setMatchingPlan] = useState<Activity | null>(null);
-  const [dismissedMatchId, setDismissedMatchId] = useState<number | string | null>(null);
+  const [matchingPlan, setMatchingPlan] = useState<Activity>();
+  const [dismissedMatchId, setDismissedMatchId] = useState<number | string>();
 
   // Field Validation
-  const getTitleError = (): string | null => {
+  const getTitleError = (): string | undefined => {
     const trimmed = title.trim();
     if (!trimmed) return 'Please describe what you are doing tonight.';
     if (trimmed.length < 3) return 'Plan must be at least 3 characters.';
     if (trimmed.length > 140) return 'Plan must be 140 characters or less.';
-    return null;
+    return undefined;
   };
 
-  const getSlotError = (): string | null => {
+  const getSlotError = (): string | undefined => {
     if (mySlotsUsed >= maxSlots) {
       return 'You already have 3 activities planned for tonight! Remove one to add a new plan.';
     }
-    return null;
+    return undefined;
   };
 
   // Close handler that resets dismissed match and initial data
   const handleCloseModal = React.useCallback(() => {
     closeModal();
-    setDismissedMatchId(null);
+    setDismissedMatchId(undefined);
     setTouchedTitle(false);
-    setErrorMsg(null);
+    setErrorMsg(undefined);
   }, [closeModal]);
 
   // When modal closes, always return similar plan suggestion state and clear prefill
   useEffect(() => {
     if (!isAddModalOpen) {
-      setDismissedMatchId(null);
+      setDismissedMatchId(undefined);
     }
   }, [isAddModalOpen]);
 
@@ -180,7 +180,7 @@ export const AddActivityModal: React.FC = () => {
     const cleanVenue = venueOrPlace.trim().toLowerCase();
 
     if (cleanTitle.length < 3 && cleanVenue.length < 3) {
-      setMatchingPlan(null);
+      setMatchingPlan(undefined);
       return;
     }
 
@@ -201,7 +201,7 @@ export const AddActivityModal: React.FC = () => {
 
     const titleKeywords = getKeywords(cleanTitle);
 
-    let bestMatch: Activity | null = null;
+    let bestMatch: Activity | undefined;
     let highestScore = 0;
 
     for (const act of activities) {
@@ -248,7 +248,7 @@ export const AddActivityModal: React.FC = () => {
     if (highestScore >= 35 && bestMatch) {
       setMatchingPlan(bestMatch);
     } else {
-      setMatchingPlan(null);
+      setMatchingPlan(undefined);
     }
   }, [title, venueOrPlace, category, activities, myTonightActivities]);
 
@@ -262,7 +262,7 @@ export const AddActivityModal: React.FC = () => {
     }
 
     setSubmitting(true);
-    setErrorMsg(null);
+    setErrorMsg(undefined);
 
     const res = await addActivity({
       title: title.trim(),
@@ -288,10 +288,10 @@ export const AddActivityModal: React.FC = () => {
       setVenueAddress('');
       setCoords(undefined);
       setTimeSlot('');
-      setMatchingPlan(null);
-      setDismissedMatchId(null);
+      setMatchingPlan(undefined);
+      setDismissedMatchId(undefined);
       setTouchedTitle(false);
-      setErrorMsg(null);
+      setErrorMsg(undefined);
       closeModal();
     } else {
       setErrorMsg(res.error || 'Failed to save tonight plan.');
@@ -454,14 +454,14 @@ export const AddActivityModal: React.FC = () => {
                     >
                       {title.length}/140
                     </span>
-                  ) : null
+                  ) : undefined
                 }
                 type="text"
                 value={title}
                 onBlur={() => setTouchedTitle(true)}
                 onChange={(e) => {
                   setTitle(e.target.value);
-                  setErrorMsg(null);
+                  setErrorMsg(undefined);
                 }}
                 placeholder={
                   planScope === 'home'
@@ -493,7 +493,7 @@ export const AddActivityModal: React.FC = () => {
                   <Button
                     variant="ghost"
                     size="xs"
-                    onClick={() => setDismissedMatchId(null)}
+                    onClick={() => setDismissedMatchId(undefined)}
                     className="!text-amber-400 hover:!text-amber-300 font-medium underline shrink-0 !p-0 !h-auto"
                   >
                     Show suggestion

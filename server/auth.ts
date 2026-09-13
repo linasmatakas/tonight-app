@@ -56,14 +56,14 @@ export function invalidateSession(token: string): boolean {
 }
 
 // Authenticate user from Bearer header with session expiry and sliding refresh
-export function getAuthenticatedUser(req: Request): User | null {
+export function getAuthenticatedUser(req: Request): User | undefined {
   const authHeader = req.headers.authorization;
-  if (!authHeader) return null;
+  if (!authHeader) return undefined;
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-  if (!token) return null;
+  if (!token) return undefined;
 
   const sessionEntry = db.tokens[token];
-  if (!sessionEntry) return null;
+  if (!sessionEntry) return undefined;
 
   let userId: number | string;
   if (typeof sessionEntry === 'string') {
@@ -82,7 +82,7 @@ export function getAuthenticatedUser(req: Request): User | null {
     if (now > sessionEntry.expiresAt) {
       delete db.tokens[token];
       saveDb();
-      return null;
+      return undefined;
     }
     // Slide expiration window on active usage
     sessionEntry.lastUsedAt = now;
@@ -90,7 +90,7 @@ export function getAuthenticatedUser(req: Request): User | null {
     userId = sessionEntry.userId;
   }
 
-  return db.users.find((u) => String(u.id) === String(userId)) || null;
+  return db.users.find((u) => String(u.id) === String(userId));
 }
 
 // Express middleware to ensure authenticated non-guest user

@@ -13,11 +13,18 @@ export const CitySelectorModal: React.FC = () => {
   const { activeModal, closeModal, triggerToast } = useModal();
   const { selectedCity, setSelectedCity } = useFilters();
   const isCityModalOpen = activeModal?.type === ModalType.CITY_SELECTOR;
+  const payload = activeModal?.type === ModalType.CITY_SELECTOR ? activeModal.payload : undefined;
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(payload?.initialQuery || '');
   const [autocompleteResults, setAutocompleteResults] = useState<CityOption[]>(POPULAR_CITIES);
   const [isLoading, setIsLoading] = useState(false);
   const [detecting, setDetecting] = useState(false);
+
+  useEffect(() => {
+    if (isCityModalOpen && payload?.initialQuery) {
+      setSearchQuery(payload.initialQuery);
+    }
+  }, [isCityModalOpen, payload?.initialQuery]);
 
   const handleClose = React.useCallback(() => {
     closeModal();

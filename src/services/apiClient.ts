@@ -63,13 +63,13 @@ export class ApiError extends Error {
 
 export interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined | null>;
-  token?: string | null;
+  token?: string;
 }
 
 /**
  * Gets the stored authentication token from storage or explicit override
  */
-export function getStoredToken(): string | null {
+export function getStoredToken(): string | undefined {
   return storageService.getItem(StorageKey.AUTH_TOKEN);
 }
 
@@ -119,7 +119,7 @@ export async function apiRequest<T = any>(endpoint: string, options: RequestOpti
       headers,
       body: body && typeof body === 'object' && !(body instanceof FormData) && !(body instanceof URLSearchParams)
         ? JSON.stringify(body)
-        : (body as BodyInit | null),
+        : (body as BodyInit | undefined),
     });
 
     // Parse JSON response safely

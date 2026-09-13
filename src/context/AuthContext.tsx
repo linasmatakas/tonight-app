@@ -5,8 +5,8 @@ import { ApiError } from '../services/apiClient';
 import { storageService, StorageKey } from '../services/storageService';
 
 interface AuthContextType {
-  user: User | null;
-  token: string | null;
+  user?: User;
+  token?: string;
   loading: boolean;
   loginAsGuest: () => Promise<void>;
   loginWithEmail: (email: string, password?: string) => Promise<void>;
@@ -27,14 +27,14 @@ interface AuthContextType {
   updateProfile: (data: { displayName?: string; anonymousAlias?: string; useAlias?: boolean; avatarColor?: string; city?: string }) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   updateNotifications: (prefs: Partial<NotificationPreferences>) => Promise<void>;
-  regenerateAlias: () => Promise<string | null>;
+  regenerateAlias: () => Promise<string | undefined>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(() => storageService.getItem(StorageKey.AUTH_TOKEN));
+  const [user, setUser] = useState<User>();
+  const [token, setToken] = useState<string>(() => storageService.getItem(StorageKey.AUTH_TOKEN) || '');
   const [loading, setLoading] = useState<boolean>(true);
 
   // Initialize auth
@@ -184,8 +184,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = useCallback(() => {
     const prevToken = token;
     storageService.removeItem(StorageKey.AUTH_TOKEN);
-    setToken(null);
-    setUser(null);
+    setToken(undefined);
+    setUser(undefined);
     if (prevToken) {
       authApi.logout().catch(() => {});
     }
@@ -197,24 +197,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!token || !user) return;
     try {
       const data = await authApi.updateNotifications(prefs);
-      setUser((prev) => (prev ? { ...prev, notificationSettings: data.notificationSettings } : null));
+      setUser((prev) => (prev ? { ...prev, notificationSettings: data.notificationSettings } : undefined));
     } catch (e) {
       console.error('Failed to update notification preferences:', e);
     }
   }, [token, user]);
 
-  const regenerateAlias = useCallback(async (): Promise<string | null> => {
-    if (!user || !token) return null;
+  const regenerateAlias = useCallback(async (): Promise<string | undefined> => {
+    if (!user || !token) return undefined;
     try {
       const data = await authApi.regenerateAlias();
       if (data.success) {
-        setUser((prev) => (prev ? { ...prev, anonymousAlias: data.alias } : null));
+        setUser((prev) => (prev ? { ...prev, anonymousAlias: data.alias } : undefined));
         return data.alias;
       }
     } catch (e) {
       console.error('Failed to regenerate unique alias:', e);
     }
-    return null;
+    return undefined;
   }, [user, token]);
 
 

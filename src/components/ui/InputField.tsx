@@ -12,7 +12,7 @@ export interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElem
   leftIcon?: React.ReactNode;
   rightElement?: React.ReactNode;
   rightIcon?: React.ReactNode;
-  error?: string | null;
+  error?: string;
   touched?: boolean;
   hint?: string;
   wrapperClassName?: string;

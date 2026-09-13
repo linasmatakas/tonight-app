@@ -61,11 +61,11 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
   const { selectedCity } = useFilters();
   const [copied, setCopied] = useState(false);
   const [activeAddress, setActiveAddress] = useState<string>(address || '');
-  const [activeRating, setActiveRating] = useState<number | undefined>(undefined);
+  const [activeRating, setActiveRating] = useState<number>();
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<L.Map | null>(null);
-  const markerRef = useRef<L.Marker | null>(null);
+  const mapInstanceRef = useRef<L.Map>();
+  const markerRef = useRef<L.Marker>();
 
   const { showScrollZoomHint } = useMapWheelZoom({
     containerRef: mapContainerRef,
@@ -194,7 +194,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
   useEffect(() => {
     if (!isOpen && mapInstanceRef.current) {
       mapInstanceRef.current.remove();
-      mapInstanceRef.current = null;
+      mapInstanceRef.current = undefined;
     }
   }, [isOpen]);
 

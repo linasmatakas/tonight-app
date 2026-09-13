@@ -3,7 +3,7 @@ import { AlertCircle } from 'lucide-react';
 
 interface FormFieldErrorProps {
   id?: string;
-  error?: string | null;
+  error?: string;
   touched?: boolean;
   className?: string;
 }

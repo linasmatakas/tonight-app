@@ -23,11 +23,11 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
   const { openModal } = useModal();
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<L.Map | null>(null);
-  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const mapInstanceRef = useRef<L.Map>();
+  const markersLayerRef = useRef<L.LayerGroup>();
 
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<CategoryFilter>(ALL_FILTER);
-  const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
+  const [selectedActivity, setSelectedActivity] = useState<Activity>();
   const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === ScopeFilterEnum.HOME);
 
   const { showScrollZoomHint } = useMapWheelZoom({
@@ -259,7 +259,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
                 aria-label="Close activity preview"
                 size="xs"
                 variant="ghost"
-                onClick={() => setSelectedActivity(null)}
+                onClick={() => setSelectedActivity(undefined)}
                 className="text-zinc-400 hover:text-white"
               />
             </div>
