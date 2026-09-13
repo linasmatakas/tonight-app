@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Sparkles, MapPin, ArrowRight, Compass, RefreshCw, Home, Building2, Globe } from 'lucide-react';
+import { Sparkles, MapPin, Compass, RefreshCw, Home, Building2, Globe } from 'lucide-react';
 import { useFilters } from '../../../context/FilterContext';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { useModal } from '../../../context/ModalContext';
 import { suggestionsApi } from '../../../services/api';
-import { getSuggestionsForScope, getCategoryMeta } from '../../../data/categories';
-import { SuggestionItem, ActivityCategory, SuggestionType, ActivityVibe, ScopeFilter, getHomeSpaceDisplay } from '../../../types';
+import { getSuggestionsForScope } from '../../../data/categories';
+import { SuggestionItem, ActivityCategory, SuggestionType, ActivityVibe, ScopeFilter } from '../../../types';
 import { Button, Badge, SegmentedControl, SelectableItem } from '../../ui';
+import { SuggestionCard } from './SuggestionCard';
 
 export const SuggestionsPanel: React.FC = () => {
   const { scope, setScope, selectedCity } = useFilters();
@@ -237,67 +238,15 @@ export const SuggestionsPanel: React.FC = () => {
 
       {/* Suggestion Cards Scroll / Grid */}
       <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {listToShow.slice(0, 6).map((sug) => {
-          const catMeta = getCategoryMeta(sug.category, scope);
-          return (
-            <div
-              key={sug.id}
-              className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5 transition hover:border-zinc-700 hover:bg-zinc-950"
-            >
-              <div>
-                <div className="mb-2 flex items-center justify-between gap-1">
-                  <span className="flex items-center gap-1 rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-medium text-zinc-300 truncate">
-                    <span>{catMeta.emoji}</span>
-                    <span className="truncate">{catMeta.name}</span>
-                  </span>
-                  {sug.badge && (
-                    <Badge variant="violet" size="xs">
-                      {sug.badge}
-                    </Badge>
-                  )}
-                </div>
-
-                <h3 className="text-xs font-semibold text-zinc-100 line-clamp-1 sm:text-sm">
-                  {sug.title}
-                </h3>
-                <p className="mt-1 text-[11px] text-zinc-400 line-clamp-2">
-                  {sug.description}
-                </p>
-
-                {sug.venueOrPlace && (
-                  <div className="mt-2 flex items-center gap-1 text-[11px] text-zinc-500 truncate">
-                    {scope === 'home' || sug.scope === 'home' ? (
-                      <Home className="h-3 w-3 text-amber-400 shrink-0" />
-                    ) : scope === 'worldwide' ? (
-                      <Globe className="h-3 w-3 text-cyan-400 shrink-0" />
-                    ) : (
-                      <MapPin className="h-3 w-3 text-rose-400 shrink-0" />
-                    )}
-                    <span className="truncate">
-                      {scope === 'home' || sug.scope === 'home'
-                        ? getHomeSpaceDisplay(sug.venueOrPlace)
-                        : sug.venueOrPlace}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-3 pt-2 border-t border-zinc-900 flex items-center justify-between">
-                <span className="text-[10px] text-zinc-500 capitalize">{sug.vibe} vibe</span>
-                <Button
-                  variant="outline"
-                  size="xs"
-                  onClick={() => handleUseSuggestion(sug)}
-                  disabled={mySlotsUsed >= maxSlots}
-                  rightIcon={<ArrowRight className="h-3 w-3" />}
-                  className="!rounded-lg text-violet-300 hover:border-violet-500/40 hover:!bg-violet-600/20 hover:text-white"
-                >
-                  Plan this
-                </Button>
-              </div>
-            </div>
-          );
-        })}
+        {listToShow.slice(0, 6).map((sug) => (
+          <SuggestionCard
+            key={sug.id}
+            suggestion={sug}
+            scope={scope}
+            isDisabled={mySlotsUsed >= maxSlots}
+            onUseSuggestion={handleUseSuggestion}
+          />
+        ))}
       </div>
     </div>
   );
