@@ -23,7 +23,7 @@ export interface NotificationPreferences {
 }
 
 export interface User {
-  id: number | string;
+  id: number;
   email: string;
   displayName?: string; // Unique, changeable display name
   anonymousAlias: string; // Unique, changeable anonymous persona

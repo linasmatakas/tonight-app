@@ -15,7 +15,7 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 export interface SessionRecord {
-  userId: number | string;
+  userId: number;
   createdAt: number;
   expiresAt: number;
   lastUsedAt: number;
@@ -31,8 +31,8 @@ export interface VerificationRecord {
 export interface DbSchema {
   activities: Activity[];
   users: User[];
-  plusOnes: Record<string, (number | string)[]>; // activityId -> array of userIds
-  tokens: Record<string, SessionRecord | string>; // token -> SessionRecord (or legacy userId)
+  plusOnes: Record<string, number[]>; // activityId -> array of userIds
+  tokens: Record<string, SessionRecord>; // token -> SessionRecord
   passwords: Record<string, string>; // userId (stringified ID) -> bcrypt hash
   verificationCodes: Record<string, VerificationRecord>; // email -> record
 }
@@ -83,17 +83,13 @@ export function saveDb(): void {
 
 // Generate sequential numeric IDs for users
 export function getNextUserId(): number {
-  const numericIds = db.users
-    .map((u) => (typeof u.id === 'number' ? u.id : parseInt(String(u.id).replace(/\D/g, ''), 10)))
-    .filter((n) => !isNaN(n) && n > 0);
+  const numericIds = db.users.map((u) => u.id).filter((n) => typeof n === 'number' && !isNaN(n) && n > 0);
   return numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1;
 }
 
 // Generate sequential numeric IDs for activities
 export function getNextActivityId(): number {
-  const numericIds = db.activities
-    .map((a) => (typeof a.id === 'number' ? a.id : parseInt(String(a.id).replace(/\D/g, ''), 10)))
-    .filter((n) => !isNaN(n) && n > 0);
+  const numericIds = db.activities.map((a) => a.id).filter((n) => typeof n === 'number' && !isNaN(n) && n > 0);
   return numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1;
 }
 

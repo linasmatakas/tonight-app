@@ -24,8 +24,8 @@ interface ActivitiesContextType {
   maxSlots: number;
   refreshActivities: () => Promise<void>;
   addActivity: (payload: AddActivityPayload) => Promise<{ success: boolean; activity?: Activity; error?: string }>;
-  togglePlusOne: (id: number | string) => Promise<void>;
-  deleteActivity: (id: number | string) => Promise<void>;
+  togglePlusOne: (id: number) => Promise<void>;
+  deleteActivity: (id: number) => Promise<void>;
   adoptIdea: (activity: Activity) => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -124,7 +124,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   }, [token, user, myTonightActivities.length, selectedCity, openModal, triggerToast]);
 
   // Toggle +1 (Means "I'm doing this too!" -> joins personal tonight itinerary)
-  const togglePlusOne = useCallback(async (id: number | string) => {
+  const togglePlusOne = useCallback(async (id: number) => {
     if (!token || !user || user.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.PLUS_ONE);
       triggerToast('Registration Required 🛡️', 'To prevent spam, only registered accounts can +1 activities.');
@@ -197,7 +197,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   }, [token, user, activities, myTonightActivities, refreshActivities, openModal, triggerToast]);
 
   // Delete activity or free slot
-  const deleteActivity = useCallback(async (id: number | string) => {
+  const deleteActivity = useCallback(async (id: number) => {
     if (!token || !user || user.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
       triggerToast('Registration Required 🛡️', 'Only registered accounts can manage plans.');

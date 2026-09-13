@@ -343,12 +343,6 @@ authRouter.post('/login', async (req: Request, res: Response) => {
     return res.status(401).json({ error: 'Incorrect password.' });
   }
 
-  // Auto-upgrade legacy plain text stored password to bcrypt hash on login
-  if (!/^\$2[aby]\$\d{2}\$/.test(expectedPassword)) {
-    db.passwords[String(user.id)] = await hashPassword(password || '');
-    saveDb();
-  }
-
   const token = createSession(user.id);
 
   res.json({ user, token });
@@ -370,7 +364,7 @@ authRouter.post('/logout', (req: Request, res: Response) => {
 authRouter.get('/test-users', (_req: Request, res: Response) => {
   const testUsers = db.users.filter((u) => u.email.startsWith('test-user-'));
   const testUsersList = testUsers.map((u) => {
-    const plans = db.activities.filter((a) => String(a.userId) === String(u.id));
+    const plans = db.activities.filter((a) => a.userId === u.id);
     return {
       id: u.id,
       email: u.email,
@@ -418,7 +412,7 @@ authRouter.put('/profile', (req: Request, res: Response) => {
       user.displayName = cleanDisplay;
 
       for (const act of db.activities) {
-        if (String(act.userId) === String(user.id) && act.usedAlias === false) {
+        if (act.userId === user.id && act.usedAlias === false) {
           if (!act.anonymousAuthor) {
             act.anonymousAuthor = { alias: cleanDisplay, avatarColor: user.avatarColor, badgeIcon: 'Sparkles' };
           } else {

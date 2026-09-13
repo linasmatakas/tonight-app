@@ -14,13 +14,12 @@ import {
 export const activityRouter = Router();
 
 // Helper: get all activities the user is participating in tonight (created or +1'd)
-export function getUserTodayActivities(userId: number | string, userDate?: string): Activity[] {
+export function getUserTodayActivities(userId: number, userDate?: string): Activity[] {
   const activeTonightDate = userDate || getUserTonightDate();
-  const uidStr = String(userId);
   return db.activities.filter(
     (a) =>
       a.date === activeTonightDate &&
-      (String(a.userId) === uidStr || (db.plusOnes[String(a.id)] || []).map(String).includes(uidStr))
+      (a.userId === userId || (db.plusOnes[String(a.id)] || []).includes(userId))
   );
 }
 
@@ -28,7 +27,6 @@ export function getUserTodayActivities(userId: number | string, userDate?: strin
 activityRouter.get('/', (req: Request, res: Response) => {
   const user = getAuthenticatedUser(req);
   const currentUserId = user ? user.id : undefined;
-  const currentUserIdStr = currentUserId ? String(currentUserId) : undefined;
 
   const scope = (req.query.scope as string) || 'worldwide';
   const city = (req.query.city as string) || '';
@@ -104,12 +102,12 @@ activityRouter.get('/', (req: Request, res: Response) => {
   // Anonymize & enrich response:
   // Never expose author's private email or user ID.
   const responseData = filtered.map((act) => {
-    const userPlusOnes = (db.plusOnes[String(act.id)] || []).map(String);
-    const hasPlusOned = currentUserIdStr ? userPlusOnes.includes(currentUserIdStr) : false;
-    const isAuthor = currentUserIdStr ? String(act.userId) === currentUserIdStr : false;
+    const userPlusOnes = db.plusOnes[String(act.id)] || [];
+    const hasPlusOned = currentUserId !== undefined ? userPlusOnes.includes(currentUserId) : false;
+    const isAuthor = currentUserId !== undefined ? act.userId === currentUserId : false;
 
     // Dynamic author resolution
-    const authorUser = db.users.find((u) => String(u.id) === String(act.userId));
+    const authorUser = db.users.find((u) => u.id === act.userId);
     const wasAliasUsed = act.usedAlias !== false;
     let authorDisplay = act.anonymousAuthor?.alias || 'Anonymous Owl';
     if (!wasAliasUsed && authorUser) {
@@ -164,8 +162,8 @@ activityRouter.get('/my-tonight', (req: Request, res: Response) => {
   const userTonightDate = (req.query.userDate as string) || (req.query.userTonightDate as string) || getUserTonightDate();
   const referenceDate = new Date(`${userTonightDate}T12:00:00`);
   const myActivities = getUserTodayActivities(user.id, userTonightDate).map((act) => {
-    const isAuthor = String(act.userId) === String(user.id);
-    const authorUser = db.users.find((u) => String(u.id) === String(act.userId));
+    const isAuthor = act.userId === user.id;
+    const authorUser = db.users.find((u) => u.id === act.userId);
     const wasAliasUsed = act.usedAlias !== false;
     let authorDisplay = act.anonymousAuthor?.alias || 'Anonymous Owl';
     if (!wasAliasUsed && authorUser) {
@@ -252,15 +250,15 @@ activityRouter.post('/', (req: Request, res: Response) => {
 
   if (existingActivity) {
     const actIdStr = String(existingActivity.id);
-    const userPlusOnes = (db.plusOnes[actIdStr] || []).map(String);
-    const isAlreadyDoing = userPlusOnes.includes(String(user.id)) || String(existingActivity.userId) === String(user.id);
+    const userPlusOnes = db.plusOnes[actIdStr] || [];
+    const isAlreadyDoing = userPlusOnes.includes(user.id) || existingActivity.userId === user.id;
 
     if (isAlreadyDoing) {
       return res.status(200).json({
         activity: {
           ...existingActivity,
           hasPlusOned: true,
-          isAuthor: String(existingActivity.userId) === String(user.id),
+          isAuthor: existingActivity.userId === user.id,
         },
         message: 'This activity is already locked in your tonight itinerary!',
         currentCount: userActivities.length,
@@ -287,7 +285,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
       activity: {
         ...existingActivity,
         hasPlusOned: true,
-        isAuthor: String(existingActivity.userId) === String(user.id),
+        isAuthor: existingActivity.userId === user.id,
       },
       message: 'Joined plan! +1 added to your tonight itinerary.',
       currentCount: userActivities.length + 1,
@@ -383,7 +381,8 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
   }
 
   const { id } = req.params;
-  const activity = db.activities.find((a) => String(a.id) === String(id));
+  const numericId = parseInt(id, 10);
+  const activity = db.activities.find((a) => a.id === numericId || String(a.id) === String(id));
   if (!activity) {
     return res.status(404).json({ error: 'Activity not found' });
   }
@@ -394,7 +393,7 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
   }
 
   // Ensure author is recognized in planners list
-  if (activity.userId && !db.plusOnes[actIdStr].map(String).includes(String(activity.userId))) {
+  if (activity.userId && !db.plusOnes[actIdStr].includes(activity.userId)) {
     db.plusOnes[actIdStr].unshift(activity.userId);
   }
 
@@ -408,22 +407,22 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
     });
   }
 
-  const userIndex = db.plusOnes[actIdStr].map(String).indexOf(String(user.id));
+  const userIndex = db.plusOnes[actIdStr].indexOf(user.id);
   const userActivities = getUserTodayActivities(user.id, userTonightDate);
   let hasPlusOned = false;
 
   if (userIndex >= 0) {
     // Leave plan / remove +1
-    const currentPlanners = db.plusOnes[actIdStr].filter((uid) => String(uid) !== String(user.id));
+    const currentPlanners = db.plusOnes[actIdStr].filter((uid) => uid !== user.id);
 
     if (currentPlanners.length > 0) {
       db.plusOnes[actIdStr] = currentPlanners;
       activity.plusOnesCount = currentPlanners.length;
 
-      if (String(activity.userId) === String(user.id)) {
+      if (activity.userId === user.id) {
         const nextAuthorId = currentPlanners[0];
         activity.userId = nextAuthorId;
-        const nextAuthorUser = db.users.find((u) => String(u.id) === String(nextAuthorId));
+        const nextAuthorUser = db.users.find((u) => u.id === nextAuthorId);
         if (nextAuthorUser) {
           const useAlias = nextAuthorUser.useAlias !== false;
           activity.usedAlias = useAlias;
@@ -439,7 +438,7 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
       }
     } else {
       // Nobody else left: delete activity
-      const actIdx = db.activities.findIndex((a) => String(a.id) === String(id));
+      const actIdx = db.activities.findIndex((a) => a.id === activity.id);
       if (actIdx >= 0) {
         db.activities.splice(actIdx, 1);
       }
@@ -483,7 +482,8 @@ activityRouter.delete('/:id', (req: Request, res: Response) => {
   }
 
   const { id } = req.params;
-  const index = db.activities.findIndex((a) => String(a.id) === String(id));
+  const numericId = parseInt(id, 10);
+  const index = db.activities.findIndex((a) => a.id === numericId || String(a.id) === String(id));
   if (index < 0) {
     return res.status(404).json({ error: 'Activity not found' });
   }
@@ -492,26 +492,26 @@ activityRouter.delete('/:id', (req: Request, res: Response) => {
   const actIdStr = String(activity.id);
 
   // Planners list
-  const currentPlanners = new Set<string>((db.plusOnes[actIdStr] || []).map(String));
+  const currentPlanners = new Set<number>(db.plusOnes[actIdStr] || []);
   if (activity.userId) {
-    currentPlanners.add(String(activity.userId));
+    currentPlanners.add(activity.userId);
   }
 
-  if (!currentPlanners.has(String(user.id))) {
+  if (!currentPlanners.has(user.id)) {
     return res.status(403).json({ error: 'You are not participating in this activity.' });
   }
 
-  currentPlanners.delete(String(user.id));
+  currentPlanners.delete(user.id);
   const remainingPlanners = Array.from(currentPlanners);
 
   if (remainingPlanners.length > 0) {
     db.plusOnes[actIdStr] = remainingPlanners;
     activity.plusOnesCount = remainingPlanners.length;
 
-    if (String(activity.userId) === String(user.id)) {
+    if (activity.userId === user.id) {
       const nextAuthorId = remainingPlanners[0];
       activity.userId = nextAuthorId;
-      const nextAuthorUser = db.users.find((u) => String(u.id) === String(nextAuthorId));
+      const nextAuthorUser = db.users.find((u) => u.id === nextAuthorId);
       if (nextAuthorUser) {
         const useAlias = nextAuthorUser.useAlias !== false;
         activity.usedAlias = useAlias;
@@ -540,7 +540,7 @@ activityRouter.delete('/:id', (req: Request, res: Response) => {
     saveDb();
     return res.json({
       success: true,
-      deletedId: id,
+      deletedId: activity.id,
       freedSlot: true,
       keptForOthers: false,
       message: 'Plan deleted from tonight feed.',

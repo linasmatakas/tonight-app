@@ -53,8 +53,8 @@ export interface AnonymousAuthor {
 }
 
 export interface Activity {
-  id: number | string;
-  userId: number | string; // Stored privately on server, never exposes email/real identity
+  id: number;
+  userId: number; // Stored privately on server, never exposes email/real identity
   title: string;
   description?: string;
   category: ActivityCategory;

@@ -70,7 +70,7 @@ export const AddActivityModal: React.FC = () => {
 
   // Suggested matching plan detection state
   const [matchingPlan, setMatchingPlan] = useState<Activity>();
-  const [dismissedMatchId, setDismissedMatchId] = useState<number | string>();
+  const [dismissedMatchId, setDismissedMatchId] = useState<number>();
 
   // Field Validation
   const getTitleError = (): string | undefined => {

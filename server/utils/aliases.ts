@@ -21,13 +21,13 @@ export function checkNameConflict(
   proposedName: string,
   _field: 'alias' | 'displayName',
   users: User[],
-  currentUserId?: number | string
+  currentUserId?: number
 ): { conflict: boolean; message?: string } {
   const clean = proposedName.trim().toLowerCase();
   if (!clean) return { conflict: false };
 
   for (const u of users) {
-    if (String(u.id) === String(currentUserId)) continue;
+    if (currentUserId !== undefined && u.id === currentUserId) continue;
 
     const otherAlias = (u.anonymousAlias || '').trim().toLowerCase();
     const otherDisplay = (u.displayName || '').trim().toLowerCase();
@@ -54,7 +54,7 @@ export function checkNameConflict(
 
 export function generateUniqueAnonymousAlias(
   users: User[],
-  excludeUserId?: number | string
+  excludeUserId?: number
 ): { alias: string; avatarColor: string } {
   const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
   const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];

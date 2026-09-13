@@ -28,10 +28,10 @@ export const activitiesApi = {
   addActivity: (payload: AddActivityPayload & { date?: string; city?: string; region?: string }) =>
     api.post<{ success: boolean; activity: Activity }>('/api/activities', payload),
 
-  togglePlusOne: (id: number | string, userDate: string) =>
+  togglePlusOne: (id: number, userDate: string) =>
     api.post<{ success: boolean; hasPlusOned: boolean; plusOnesCount: number }>(`/api/activities/${id}/plus-one`, { userDate }),
 
-  deleteActivity: (id: number | string) =>
+  deleteActivity: (id: number) =>
     api.delete<{ success: boolean; keptForOthers?: boolean }>(`/api/activities/${id}`),
 
   adoptIdea: (activity: Activity) =>
