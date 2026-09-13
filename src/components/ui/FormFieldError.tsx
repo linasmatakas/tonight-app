@@ -1,0 +1,30 @@
+import React from 'react';
+import { AlertCircle } from 'lucide-react';
+
+interface FormFieldErrorProps {
+  id?: string;
+  error?: string | null;
+  touched?: boolean;
+  className?: string;
+}
+
+export const FormFieldError: React.FC<FormFieldErrorProps> = ({
+  id,
+  error,
+  touched = true,
+  className = '',
+}) => {
+  if (!touched || !error) return null;
+
+  return (
+    <div
+      id={id}
+      role="alert"
+      aria-live="polite"
+      className={`mt-1.5 flex items-center gap-1.5 text-xs text-rose-400 font-medium transition-all animate-in fade-in duration-150 ${className}`}
+    >
+      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+      <span>{error}</span>
+    </div>
+  );
+};

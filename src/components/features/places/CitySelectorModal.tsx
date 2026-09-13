@@ -1,0 +1,222 @@
+import React, { useState, useEffect } from 'react';
+import { MapPin, Search, Navigation, Check, Loader2, Clock } from 'lucide-react';
+import { useModal } from '../../../context/ModalContext';
+import { useFilters } from '../../../context/FilterContext';
+import { POPULAR_CITIES } from '../../../data/categories';
+import { getCityMetadata } from '../../../data/cities';
+import { CityOption, ModalType } from '../../../types';
+import { Modal, Button, InputField, Label } from '../../ui';
+
+export const CitySelectorModal: React.FC = () => {
+  const { activeModal, closeModal, triggerToast } = useModal();
+  const { selectedCity, setSelectedCity } = useFilters();
+  const isCityModalOpen = activeModal?.type === ModalType.CITY_SELECTOR;
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [autocompleteResults, setAutocompleteResults] = useState<CityOption[]>(POPULAR_CITIES);
+  const [isLoading, setIsLoading] = useState(false);
+  const [detecting, setDetecting] = useState(false);
+
+  const handleClose = React.useCallback(() => {
+    closeModal();
+    setSearchQuery('');
+  }, [closeModal]);
+
+  // Fetch autocompleted places when search query changes
+  useEffect(() => {
+    if (!isCityModalOpen) return;
+
+    if (!searchQuery.trim()) {
+      setAutocompleteResults(POPULAR_CITIES);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch(`/api/places/cities-autocomplete?q=${encodeURIComponent(searchQuery.trim())}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.results)) {
+            setAutocompleteResults(data.results);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to autocomplete cities:', e);
+      } finally {
+        setIsLoading(false);
+      }
+    }, 280);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery, isCityModalOpen]);
+
+  const handleSelectCity = (city: CityOption) => {
+    setSelectedCity(city);
+    closeModal();
+    setSearchQuery('');
+    triggerToast(`Location updated to ${city.displayName} 📍`);
+  };
+
+  const handleDetectLocation = () => {
+    if (!navigator.geolocation) {
+      triggerToast('Geolocation is not supported by your browser');
+      return;
+    }
+
+    setDetecting(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+
+        try {
+          const res = await fetch(`/api/places/reverse-geocode?lat=${lat}&lng=${lng}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.city) {
+              const detectedCity: CityOption = {
+                city: data.city,
+                region: data.region || '',
+                country: data.country || 'Detected Location',
+                displayName: data.displayName,
+                lat,
+                lng,
+              };
+              handleSelectCity(detectedCity);
+              triggerToast(`Location detected: ${detectedCity.displayName}!`);
+              setDetecting(false);
+              return;
+            }
+          }
+        } catch (geoErr) {
+          console.warn('Reverse geocode failed:', geoErr);
+        }
+
+        // Fallback to closest popular city
+        setDetecting(false);
+        const lon = pos.coords.longitude;
+        let detected = POPULAR_CITIES[0]; // New York
+        if (lon < -100) {
+          detected = POPULAR_CITIES[4]; // LA
+        } else if (lon > -10 && lon < 40) {
+          detected = POPULAR_CITIES[1]; // London
+        } else if (lon > 100) {
+          detected = POPULAR_CITIES[2]; // Tokyo
+        }
+        handleSelectCity(detected);
+        triggerToast(`Location detected near ${detected.displayName}!`);
+      },
+      () => {
+        setDetecting(false);
+        triggerToast('Could not access GPS location. Please choose an autocompleted city.');
+      },
+      { timeout: 8000 }
+    );
+  };
+
+  return (
+    <Modal
+      isOpen={isCityModalOpen}
+      onClose={handleClose}
+      maxWidth="md"
+      icon={<MapPin className="h-4 w-4" />}
+      title="Switch City & Location"
+      subtitle="Search and select any verified city worldwide to see tonight's local feed."
+      footer={
+        <div className="w-full text-[11px] text-zinc-500 text-center">
+          Selecting an autocompleted place updates live local evening plans & map pins.
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        {/* Auto Detect Location Button */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleDetectLocation}
+          disabled={detecting}
+          isLoading={detecting}
+          leftIcon={<Navigation className="h-3.5 w-3.5" />}
+          className="w-full !border-violet-500/30 !bg-violet-600/10 text-violet-300 hover:!bg-violet-600/20"
+        >
+          {detecting ? 'Detecting place coordinates...' : 'Detect My Location'}
+        </Button>
+
+        {/* Autocomplete Search Input */}
+        <div className="relative">
+          <InputField
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Type city name (e.g. Austin, Paris, Tokyo)..."
+            icon={<Search className="h-4 w-4 text-zinc-500" />}
+            rightElement={
+              isLoading ? (
+                <Loader2 className="h-4 w-4 text-violet-400 animate-spin" />
+              ) : undefined
+            }
+          />
+        </div>
+
+        {/* Section Header */}
+        <Label as="div" variant="uppercase-muted" size="2xs" className="px-1 py-0.5 flex items-center justify-between">
+          <span>{searchQuery.trim() ? 'Autocompleted Results' : 'Popular Cities'}</span>
+        </Label>
+
+        {/* Autocompleted Places List */}
+        <div className="space-y-1">
+          {autocompleteResults.length === 0 && !isLoading ? (
+            <div className="p-4 text-center text-xs text-zinc-400">
+              No autocompleted cities match "{searchQuery}". Please search a recognized city or town.
+            </div>
+          ) : (
+            autocompleteResults.map((c, idx) => {
+              const isSelected =
+                selectedCity.city.toLowerCase() === c.city.toLowerCase() &&
+                selectedCity.country.toLowerCase() === c.country.toLowerCase();
+              const meta = getCityMetadata(c.city);
+              const subLabel = c.displayName.startsWith(`${c.city}, `)
+                ? c.displayName.slice(c.city.length + 2)
+                : c.country;
+              return (
+                <button
+                  key={`${c.city}-${c.region}-${c.country}-${idx}`}
+                  type="button"
+                  onClick={() => handleSelectCity(c)}
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer transition ${
+                    isSelected
+                      ? 'border border-violet-500/40 bg-violet-500/15 text-white font-semibold'
+                      : 'border border-transparent text-zinc-300 hover:border-zinc-800 hover:bg-zinc-900/60'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <MapPin
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        isSelected ? 'text-violet-400' : 'text-zinc-500'
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-zinc-100">{c.city}</span>
+                        {meta?.peakEveningHour && (
+                          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-amber-400 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.2 rounded-md">
+                            <Clock className="w-2.5 h-2.5" />
+                            Peak {meta.peakEveningHour}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-zinc-400 text-[11px] truncate block">
+                        {subLabel}
+                      </span>
+                    </div>
+                  </div>
+                  {isSelected && <Check className="h-4 w-4 text-violet-400 shrink-0" />}
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+};
