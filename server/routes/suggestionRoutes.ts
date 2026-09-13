@@ -7,7 +7,7 @@ import { generateSuggestionsSchema } from '../../src/schemas/validation';
 export const suggestionRouter = Router();
 
 // AI evening activity suggestions generator via Gemini Flash
-suggestionRouter.post('/suggestions/generate', async (req: Request, res: Response) => {
+suggestionRouter.post('/generate', async (req: Request, res: Response) => {
   const validation = generateSuggestionsSchema.safeParse(req.body);
   if (!validation.success) {
     const firstError = validation.error.issues[0]?.message || 'Invalid input query';
@@ -97,23 +97,6 @@ Keep descriptions concise, engaging, and under 120 characters.`;
   }
 
   res.json({ suggestions: [], source: 'fallback' });
-});
-
-// Push notification test simulation
-suggestionRouter.post('/notifications/test', (req: Request, res: Response) => {
-  const city = (req.body.city as string) || 'your city';
-
-  res.json({
-    notification: {
-      title: "What's the move tonight? 🌙",
-      body: `3 activity slots are open for tonight. See what others are doing in ${city} or lock in your plans!`,
-      icon: '/favicon.ico',
-      badge: '/favicon.ico',
-      tag: 'tonight-reminder',
-      data: { url: '/' },
-      timestamp: Date.now(),
-    },
-  });
 });
 
 // Trending stats

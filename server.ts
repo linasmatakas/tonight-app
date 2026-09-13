@@ -7,6 +7,7 @@ import { authRouter } from './server/routes/authRoutes';
 import { activityRouter } from './server/routes/activityRoutes';
 import { placesRouter } from './server/routes/placesRoutes';
 import { suggestionRouter } from './server/routes/suggestionRoutes';
+import { notificationRouter } from './server/routes/notificationRoutes';
 
 dotenv.config();
 
@@ -26,7 +27,8 @@ async function startServer() {
   app.use('/api/auth', authRouter);
   app.use('/api/activities', activityRouter);
   app.use('/api/places', placesRouter);
-  app.use('/api', suggestionRouter);
+  app.use('/api/suggestions', suggestionRouter);
+  app.use('/api/notifications', notificationRouter);
 
   // Vite Middleware (development) vs Static Assets (production)
   if (process.env.NODE_ENV !== 'production') {
