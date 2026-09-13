@@ -193,10 +193,10 @@
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
       "notificationSettings": {
-        "enabled": true,
+        "enabled": false,
         "time": "18:00",
         "frequency": "daily",
-        "browserPermission": "granted"
+        "browserPermission": "denied"
       }
     },
     {
@@ -246,6 +246,36 @@
         "frequency": "daily",
         "browserPermission": "default"
       }
+    },
+    {
+      "id": 8,
+      "email": "guest-c876d0@tonight.anonymous",
+      "isGuest": true,
+      "anonymousAlias": "Golden Owl #95",
+      "useAlias": true,
+      "avatarColor": "bg-violet-500",
+      "createdAt": "2026-09-13T07:28:33.376Z",
+      "notificationSettings": {
+        "enabled": false,
+        "time": "18:00",
+        "frequency": "daily",
+        "browserPermission": "default"
+      }
+    },
+    {
+      "id": 9,
+      "email": "guest-pab6z5@tonight.anonymous",
+      "isGuest": true,
+      "anonymousAlias": "Silent Cinephile #81",
+      "useAlias": true,
+      "avatarColor": "bg-blue-500",
+      "createdAt": "2026-09-13T07:28:33.423Z",
+      "notificationSettings": {
+        "enabled": false,
+        "time": "18:00",
+        "frequency": "daily",
+        "browserPermission": "denied"
+      }
     }
   ],
   "plusOnes": {
@@ -283,6 +313,24 @@
       "createdAt": 1789212988071,
       "expiresAt": 1790422618798,
       "lastUsedAt": 1789213018798
+    },
+    "tok_921667c71bd9a54c2243f546f805160852fbdbfe397c87feda88871f55a73b1d": {
+      "userId": 8,
+      "createdAt": 1789284513377,
+      "expiresAt": 1790494113486,
+      "lastUsedAt": 1789284513486
+    },
+    "tok_86c9902dffae0da1da6858972423abf7bebe39903dd8314ab458caa38e282382": {
+      "userId": 9,
+      "createdAt": 1789284513423,
+      "expiresAt": 1790494180496,
+      "lastUsedAt": 1789284580496
+    },
+    "tok_fae0cbe560ad04a5ddc21f2504d218732f683f4df6c14082944bdf881c7ddf9d": {
+      "userId": 4,
+      "createdAt": 1789284580401,
+      "expiresAt": 1790494184957,
+      "lastUsedAt": 1789284584957
     }
   },
   "passwords": {
