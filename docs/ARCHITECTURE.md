@@ -11,6 +11,9 @@ This document outlines the core architectural standards and self-check questions
 - Eliminate ad-hoc raw string literals (`'city'`, `'home'`, `'auth'`) across component props, context handlers, and store dispatches.
 - Ensure any dispatched discriminator is fully handled across registries (e.g., `MODAL_REGISTRY`), routing branches, and view containers.
 
+### Modular Separation & Service Boundaries
+- Avoid monolithic files and mixing different domains; decompose logic into focused, single-responsibility modules (e.g., domain-specific API services and centralized storage abstractions).
+
 ### Signal-over-Noise in Workflows
 - Maintain **one clear, primary path** per user task.
 - Eliminate duplicate external links (e.g., redundant map URLs), competing actions, or unnecessary status banners in micro-flows and autocomplete dropdowns.
