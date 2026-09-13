@@ -13,4 +13,5 @@ export * from './EmptyState';
 export * from './Label';
 export * from './IconButton';
 export * from './SelectableItem';
+export * from './AutocompleteSearch';
 

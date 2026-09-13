@@ -12,7 +12,7 @@ import {
 import { ActivityCategory, VenueSuggestion, PlaceSearchResult } from '../../../types';
 import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { useFilters } from '../../../context/FilterContext';
-import { Label, InputField, SelectableItem } from '../../ui';
+import { Label, InputField, SelectableItem, AutocompleteSearch } from '../../ui';
 
 interface VenuePickerWithMapProps {
   venue: string;
@@ -320,14 +320,22 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     onSelectVenue(query, address, selectedCoords || undefined);
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
+  const handleInputChange = (val: string) => {
     setQuery(val);
     setIsOpenDropdown(true);
     onSelectVenue(val, address, selectedCoords || undefined);
   };
 
   const totalResultsCount = curatedResults.length + liveResults.length;
+
+  type CombinedVenueOption =
+    | { kind: 'live'; item: PlaceSearchResult }
+    | { kind: 'curated'; item: VenueSuggestion };
+
+  const combinedVenueOptions: CombinedVenueOption[] = [
+    ...liveResults.map((item) => ({ kind: 'live' as const, item })),
+    ...curatedResults.map((item) => ({ kind: 'curated' as const, item })),
+  ];
 
   return (
     <div className="space-y-2.5">
@@ -343,133 +351,116 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
       </div>
 
       {/* Free Search Autocomplete Input */}
-      <div className="relative">
-        <InputField
-          id="activity-venue-input"
-          type="text"
-          value={query}
-          onChange={handleInputChange}
-          onFocus={() => setIsOpenDropdown(true)}
-          placeholder={`Search any venue, restaurant, bar, address, or landmark in ${city}...`}
-          icon={
-            isSearchingLive ? (
-              <Loader2 className="h-3.5 w-3.5 text-amber-400 animate-spin" />
-            ) : (
-              <Search className="h-3.5 w-3.5 text-zinc-400" />
-            )
+      <AutocompleteSearch<CombinedVenueOption>
+        id="activity-venue-input"
+        options={combinedVenueOptions}
+        value={query}
+        onInputChange={handleInputChange}
+        onSelect={(option) => {
+          if (option.kind === 'live') {
+            handleSelectLivePlace(option.item);
+          } else {
+            handleSelectCurated(option.item);
           }
-          rightElement={
-            <button
-              type="button"
-              onClick={() => setIsOpenDropdown(!isOpenDropdown)}
-              className="text-zinc-400 hover:text-zinc-200 p-1 cursor-pointer"
-            >
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpenDropdown ? 'rotate-180' : ''}`} />
-            </button>
-          }
-        />
-
-        {/* Live Search Autocomplete Dropdown List */}
-        {isOpenDropdown && (
-          <>
-            <div className="fixed inset-0 z-20" onClick={() => setIsOpenDropdown(false)} />
-            <div className="absolute top-full left-0 right-0 mt-1 z-30 max-h-64 overflow-y-auto rounded-xl border border-zinc-700/80 bg-zinc-900 shadow-2xl divide-y divide-zinc-800">
-              {/* 1. Live Google Places / Free Online Geocoded Results */}
-              {liveResults.length > 0 && (
-                <div>
-                  <Label as="div" variant="uppercase-accent" size="2xs" className="px-3 py-1 bg-violet-950/30 flex items-center justify-between">
-                    <span>
-                      {liveSource === 'google' ? 'Google Maps Verified Places' : 'Search Results'}
-                    </span>
-                    <span className="text-[9px] text-zinc-500 font-normal">Instant Pin & Center</span>
-                  </Label>
-                  {liveResults.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSelectLivePlace(item)}
-                      className="w-full text-left px-3 py-2 hover:bg-zinc-800/90 cursor-pointer transition flex items-start justify-between gap-2 text-xs border-b border-zinc-800/40 last:border-0"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="font-semibold text-zinc-100 flex items-center gap-1.5 flex-wrap">
-                          <span className="text-violet-200">{item.name}</span>
-                          {item.category && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-300 border border-zinc-700/60">
-                              {item.category}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[10px] text-zinc-400 mt-0.5 truncate">{item.address}</p>
-                      </div>
-                      <div className="shrink-0 flex items-center gap-1 mt-0.5">
-                        {item.rating && (
-                          <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded flex items-center gap-0.5">
-                            <Star className="h-2.5 w-2.5 fill-amber-400" />
-                            {item.rating}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* 2. Curated City Spots (if any match query) */}
-              {curatedResults.length > 0 && (
-                <div>
-                  <Label as="div" variant="uppercase-muted" size="2xs" className="px-3 py-1 bg-zinc-950/40">
-                    Curated Nightlife & Spots in {city}
-                  </Label>
-                  {curatedResults.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSelectCurated(item)}
-                      className="w-full text-left px-3 py-2 hover:bg-zinc-800/90 cursor-pointer transition flex items-start justify-between gap-2 text-xs border-b border-zinc-800/40 last:border-0"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="font-semibold text-zinc-100 flex items-center gap-1.5 flex-wrap">
-                          <span>{item.name}</span>
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-300">
-                            {item.neighborhood}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">{item.popularFor}</p>
-                        <p className="text-[10px] text-zinc-500 font-mono mt-0.5 truncate">{item.address}</p>
-                      </div>
-                      {item.rating && (
-                        <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded shrink-0">
-                          ★ {item.rating}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* 3. Empty & Custom Fallback */}
-              {!isSearchingLive && totalResultsCount === 0 && query.trim().length > 0 && (
-                <div className="p-3 text-center text-xs text-zinc-400">
-                  <span>No exact venue match for "{query}".</span>
-                  <div className="mt-2 flex flex-col gap-1.5 items-center">
-                    <button
-                      type="button"
-                      onClick={handleCustomUse}
-                      className="text-xs px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-medium cursor-pointer transition flex items-center gap-1.5"
-                    >
-                      <Check className="h-3 w-3" />
-                      <span>Use "{query}" as custom venue</span>
-                    </button>
-                    <p className="text-[10px] text-zinc-500">
-                      Or click anywhere on the nocturnal map below to drop a pin!
-                    </p>
+        }}
+        isOpen={isOpenDropdown}
+        onOpenChange={(open) => setIsOpenDropdown(open)}
+        getKey={(opt) => (opt.kind === 'live' ? `live-${opt.item.id}` : `curated-${opt.item.id}`)}
+        getDisplayValue={(opt) => opt.item.name}
+        isLoading={isSearchingLive}
+        headerLabel={
+          liveResults.length > 0
+            ? liveSource === 'google'
+              ? 'Google Maps Verified Places'
+              : 'Search Results'
+            : `Curated Spots in ${city}`
+        }
+        emptyStateMessage={
+          query.trim().length > 0 ? (
+            <div className="flex flex-col items-center gap-2 py-1 text-center">
+              <span className="text-zinc-400 text-xs truncate">No match for "{query}"</span>
+              <button
+                type="button"
+                onClick={handleCustomUse}
+                className="text-xs px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-medium cursor-pointer transition shrink-0 flex items-center gap-1.5"
+              >
+                <Check className="h-3 w-3" />
+                <span>Use "{query}"</span>
+              </button>
+            </div>
+          ) : (
+            'Search any venue, restaurant, or landmark...'
+          )
+        }
+        placeholder={`Search any venue, restaurant, bar, address, or landmark in ${city}...`}
+        leftIcon={
+          isSearchingLive ? (
+            <Loader2 className="h-3.5 w-3.5 text-amber-400 animate-spin shrink-0" />
+          ) : (
+            <Search className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+          )
+        }
+        actionButton={
+          <button
+            type="button"
+            onClick={() => setIsOpenDropdown(!isOpenDropdown)}
+            className="text-zinc-400 hover:text-zinc-200 p-1 cursor-pointer shrink-0"
+            aria-label="Toggle venue dropdown"
+          >
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpenDropdown ? 'rotate-180' : ''}`} />
+          </button>
+        }
+        renderOption={(opt) => {
+          if (opt.kind === 'live') {
+            const item = opt.item;
+            return (
+              <div className="flex w-full items-start justify-between gap-2 text-xs">
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-zinc-100 flex items-center gap-1.5 flex-wrap">
+                    <span className="text-violet-200">{item.name}</span>
+                    {item.category && (
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-300 border border-zinc-700/60">
+                        {item.category}
+                      </span>
+                    )}
                   </div>
+                  <p className="text-[10px] text-zinc-400 mt-0.5 truncate">{item.address}</p>
                 </div>
+                {item.rating && (
+                  <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded flex items-center gap-0.5 shrink-0">
+                    <Star className="h-2.5 w-2.5 fill-amber-400" />
+                    {item.rating}
+                  </span>
+                )}
+              </div>
+            );
+          }
+
+          const item = opt.item;
+          return (
+            <div className="flex w-full items-start justify-between gap-2 text-xs">
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold text-zinc-100 flex items-center gap-1.5 flex-wrap">
+                  <span>{item.name}</span>
+                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-300">
+                    {item.neighborhood}
+                  </span>
+                </div>
+                <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">{item.popularFor}</p>
+                <p className="text-[10px] text-zinc-500 font-mono mt-0.5 truncate">{item.address}</p>
+              </div>
+              {item.rating && (
+                <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded shrink-0">
+                  ★ {item.rating}
+                </span>
               )}
             </div>
-          </>
-        )}
-      </div>
+          );
+        }}
+      />
+
+
+
 
       {/* Quick Curated Venue Suggestion Chips */}
       <div className="space-y-1">

@@ -164,7 +164,7 @@ export const CitySelectorModal: React.FC = () => {
         </Label>
 
         {/* Autocompleted Places List */}
-        <div className="space-y-1">
+        <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
           {autocompleteResults.length === 0 && !isLoading ? (
             <div className="p-4 text-center text-xs text-zinc-400">
               No autocompleted cities match "{searchQuery}". Please search a recognized city or town.
