@@ -2,12 +2,32 @@ import { z } from 'zod';
 import {
   CityCategory,
   HomeCategory,
+  ActivityCategory,
+  ALL_ACTIVITY_CATEGORIES,
   ScopeFilterEnum,
   ActivityVibeEnum,
   TimeSlotEnum,
   NotificationFrequencyEnum,
   NotificationPermissionStateEnum,
 } from '../types';
+
+/**
+ * Type guard: safely validates whether an unknown or string value is an ActivityCategory
+ */
+export function isActivityCategory(val: unknown): val is ActivityCategory {
+  if (typeof val !== 'string') return false;
+  return (ALL_ACTIVITY_CATEGORIES as readonly string[]).includes(val);
+}
+
+/**
+ * Coerces an unknown value to a safe ActivityCategory, falling back to a default
+ */
+export function toActivityCategory(
+  val: unknown,
+  fallback: ActivityCategory = CityCategory.DINING
+): ActivityCategory {
+  return isActivityCategory(val) ? val : fallback;
+}
 
 // Extract enum values for Zod enum definitions
 const cityCategoryValues = Object.values(CityCategory) as [string, ...string[]];

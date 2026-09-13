@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, isHomeActivity, getHomeSpaceDisplay, ModalType, ScopeFilterEnum } from '../../../types';
+import { Activity, ModalType, ScopeFilterEnum } from '../../../types';
+import { isHomeActivity, getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { useModal } from '../../../context/ModalContext';

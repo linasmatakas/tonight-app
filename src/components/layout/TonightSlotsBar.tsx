@@ -4,7 +4,8 @@ import { useActivities } from '../../context/ActivitiesContext';
 import { useModal } from '../../context/ModalContext';
 import { useAuth } from '../../context/AuthContext';
 import { CATEGORIES } from '../../data/categories';
-import { isHomeActivity, AuthPromptReason, getHomeSpaceDisplay, ModalType } from '../../types';
+import { AuthPromptReason, ModalType } from '../../types';
+import { isHomeActivity, getHomeSpaceDisplay } from '../../utils/activity';
 import { Badge, Tooltip } from '../ui';
 
 export const TonightSlotsBar: React.FC = () => {

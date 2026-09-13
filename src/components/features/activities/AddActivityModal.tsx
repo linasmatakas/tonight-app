@@ -15,11 +15,10 @@ import {
   PlanScope,
   HomeCategory,
   CityCategory,
-  HomeLocationEnum,
-  isHomeActivity,
   AuthPromptReason,
   ModalType,
 } from '../../../types';
+import { isHomeActivity } from '../../../utils/activity';
 import { getCategoriesForScope } from '../../../data/categories';
 import { VenuePickerWithMap } from '../places/VenuePickerWithMap';
 import { Modal, InputField, Button, Badge, Avatar, Label, SelectableItem } from '../../ui';
@@ -58,7 +57,7 @@ export const AddActivityModal: React.FC = () => {
   );
   const [venueOrPlace, setVenueOrPlace] = useState('');
   const [venueAddress, setVenueAddress] = useState(
-    scope === ScopeFilter.HOME ? HomeLocationEnum.DEFAULT : ''
+    addModalInitialData?.venueAddress || ''
   );
   const [coords, setCoords] = useState<{ lat: number; lng: number } | undefined>(undefined);
   const [timeSlot, setTimeSlot] = useState<TimeSlot | string>(''); // Optional by default (Anytime)
@@ -119,9 +118,7 @@ export const AddActivityModal: React.FC = () => {
           setCategory(initialScope === PlanScope.HOME ? HomeCategory.RELAX : CityCategory.DINING);
         }
         setVenueOrPlace(addModalInitialData.venueOrPlace || '');
-        setVenueAddress(
-          addModalInitialData.venueAddress || (initialScope === PlanScope.HOME ? HomeLocationEnum.DEFAULT : '')
-        );
+        setVenueAddress(addModalInitialData.venueAddress || '');
         if (addModalInitialData.coords) {
           setCoords(addModalInitialData.coords);
         } else {
@@ -139,7 +136,7 @@ export const AddActivityModal: React.FC = () => {
         if (initialScope === PlanScope.HOME) {
           setCategory(HomeCategory.RELAX);
           setVenueOrPlace('');
-          setVenueAddress(HomeLocationEnum.DEFAULT);
+          setVenueAddress('');
         } else {
           setCategory(CityCategory.DINING);
           setVenueOrPlace('');
@@ -167,11 +164,7 @@ export const AddActivityModal: React.FC = () => {
     }
     setVenueOrPlace('');
     setCoords(undefined);
-    if (newScope === PlanScope.HOME) {
-      setVenueAddress(HomeLocationEnum.DEFAULT);
-    } else {
-      setVenueAddress('');
-    }
+    setVenueAddress('');
   };
 
   // Filter categories for current scope (only Home vs City)

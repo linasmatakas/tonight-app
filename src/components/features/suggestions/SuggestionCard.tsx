@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Home, Globe, MapPin } from 'lucide-react';
-import { SuggestionItem, ScopeFilter, ScopeFilterEnum, getHomeSpaceDisplay } from '../../../types';
+import { SuggestionItem, ScopeFilter, ScopeFilterEnum } from '../../../types';
+import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
 import { Badge, Button, Card } from '../../ui';
 

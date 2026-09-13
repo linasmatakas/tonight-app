@@ -3,7 +3,8 @@ import L from 'leaflet';
 import { useFilters } from '../../../context/FilterContext';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { useModal } from '../../../context/ModalContext';
-import { Activity, isHomeActivity, getHomeSpaceDisplay, ModalType, ScopeFilterEnum, ALL_FILTER } from '../../../types';
+import { Activity, ModalType, ScopeFilterEnum, ALL_FILTER, CategoryFilter } from '../../../types';
+import { isHomeActivity, getHomeSpaceDisplay } from '../../../utils/activity';
 import { CATEGORIES } from '../../../data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { addStandardTileLayer, createNocturnalMap } from '../../../utils/maps';
@@ -25,7 +26,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
 
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>(ALL_FILTER);
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState<CategoryFilter>(ALL_FILTER);
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
   const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === ScopeFilterEnum.HOME);
 

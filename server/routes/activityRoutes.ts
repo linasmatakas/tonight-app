@@ -1,8 +1,9 @@
 import { Router, Request, Response } from 'express';
 import { db, saveDb, getNextActivityId } from '../db';
 import { getAuthenticatedUser } from '../auth';
-import { Activity, ActivityCategory, isHomeActivity, FeedSortOrderEnum, HomeLocationEnum } from '../../src/types';
-import { createActivitySchema } from '../../src/schemas/validation';
+import { Activity, ActivityCategory, CityCategory, FeedSortOrderEnum, ScopeFilterEnum } from '../../src/types';
+import { createActivitySchema, toActivityCategory } from '../../src/schemas/validation';
+import { isHomeActivity } from '../../src/utils/activity';
 import { getTimeSlotSortOrder } from '../../src/utils/timeSlot';
 import {
   getUserTonightDate,
@@ -301,8 +302,10 @@ activityRouter.post('/', (req: Request, res: Response) => {
     });
   }
 
+  const validatedCategory = toActivityCategory(category, CityCategory.DINING);
+
   const isHome = isHomeActivity({
-    category: category as ActivityCategory,
+    category: validatedCategory,
     venueOrPlace,
     venueAddress,
     city,
@@ -319,15 +322,15 @@ activityRouter.post('/', (req: Request, res: Response) => {
     userId: user.id,
     title: cleanTitle,
     description: description?.trim() || '',
-    category: category as ActivityCategory,
+    category: validatedCategory,
     venueOrPlace: venueOrPlace?.trim() || '',
-    venueAddress: isHome ? HomeLocationEnum.DEFAULT : (venueAddress?.trim() || ''),
+    venueAddress: isHome ? undefined : (venueAddress?.trim() || ''),
     lat: isHome ? undefined : (typeof lat === 'number' ? lat : undefined),
     lng: isHome ? undefined : (typeof lng === 'number' ? lng : undefined),
     city: isHome ? 'Home' : (city?.trim() || 'New York'),
     region: isHome ? 'Home' : (region?.trim() || 'New York'),
     country: isHome ? 'Worldwide' : (country?.trim() || 'United States'),
-    scope: isHome ? 'home' : (req.body.scope || 'city'),
+    scope: isHome ? ScopeFilterEnum.HOME : (req.body.scope || ScopeFilterEnum.CITY),
     timeSlot: timeSlot && timeSlot.trim() !== 'Anytime' && timeSlot.trim() !== '' ? timeSlot.trim() : undefined,
     vibe: vibe || 'chill',
     plusOnesCount: 1,

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { ScopeFilter, FeedSortOrder, CityOption, ALL_FILTER } from '../types';
+import { ScopeFilter, FeedSortOrder, CityOption, ALL_FILTER, CategoryFilter } from '../types';
 import { POPULAR_CITIES } from '../data/categories';
 import { storageService, StorageKey } from '../services/storageService';
 
@@ -8,8 +8,8 @@ interface FilterContextType {
   setSelectedCity: (city: CityOption) => void;
   scope: ScopeFilter;
   setScope: (scope: ScopeFilter) => void;
-  selectedCategory: string;
-  setSelectedCategory: (cat: string) => void;
+  selectedCategory: CategoryFilter;
+  setSelectedCategory: (cat: CategoryFilter) => void;
   sortOrder: FeedSortOrder;
   setSortOrder: (sort: FeedSortOrder) => void;
   searchQuery: string;
@@ -46,11 +46,11 @@ export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     storageService.setItem(StorageKey.FILTER_SCOPE, newScope);
   }, []);
 
-  const [selectedCategory, setSelectedCategoryState] = useState<string>(() => {
+  const [selectedCategory, setSelectedCategoryState] = useState<CategoryFilter>(() => {
     return storageService.getItem(StorageKey.FILTER_CATEGORY) || ALL_FILTER;
   });
 
-  const setSelectedCategory = useCallback((cat: string) => {
+  const setSelectedCategory = useCallback((cat: CategoryFilter) => {
     setSelectedCategoryState(cat);
     storageService.setItem(StorageKey.FILTER_CATEGORY, cat);
   }, []);

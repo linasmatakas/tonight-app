@@ -1,4 +1,4 @@
-import { CityOption, ScopeFilter } from '../types';
+import { CityOption, ScopeFilter, CategoryFilter } from '../types';
 
 /**
  * Type-safe Storage Keys and corresponding Value map
@@ -14,7 +14,7 @@ export interface StorageValueMap {
   [StorageKey.AUTH_TOKEN]: string;
   [StorageKey.SELECTED_CITY]: CityOption;
   [StorageKey.FILTER_SCOPE]: ScopeFilter;
-  [StorageKey.FILTER_CATEGORY]: string;
+  [StorageKey.FILTER_CATEGORY]: CategoryFilter;
 }
 
 export const storageService = {

@@ -13,7 +13,8 @@ import { useModal } from '../../../context/ModalContext';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { useFilters } from '../../../context/FilterContext';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { ModalType, PlanScope, ActivityCategory } from '../../../types';
+import { ModalType, PlanScope, ActivityCategory, CityCategory } from '../../../types';
+import { toActivityCategory } from '../../../schemas/validation';
 import { addStandardTileLayer, createNocturnalMap, createVenuePinIcon } from '../../../utils/maps';
 import { PlacesService } from '../../../services/places';
 import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
@@ -25,7 +26,7 @@ export interface VenueMapModalProps {
   venue?: string;
   city?: string;
   activityTitle?: string;
-  category?: string;
+  category?: ActivityCategory;
   lat?: number;
   lng?: number;
   address?: string;
@@ -212,7 +213,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
       venueAddress: activeAddress || city,
       coords: mapCoords,
       scope: PlanScope.CITY,
-      category: category as ActivityCategory,
+      category: toActivityCategory(category, CityCategory.DINING),
     });
     triggerToast('Venue Selected 📍', `Prefilled ${venue} in your new activity plan.`);
   };
