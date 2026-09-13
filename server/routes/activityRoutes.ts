@@ -340,7 +340,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
       avatarColor: user.avatarColor || 'bg-violet-500',
       badgeIcon: category === 'movies' ? 'Film' : category === 'dining' ? 'Utensils' : 'Sparkles',
     },
-    createdAt: new Date().toISOString(),
+    createdAt: new Date(),
     date: today,
   };
 

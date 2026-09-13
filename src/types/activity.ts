@@ -76,7 +76,7 @@ export interface Activity {
   isAuthor?: boolean; // Evaluated for current user
   usedAlias?: boolean; // Whether posted using anonymous alias (true) or display name (false)
   anonymousAuthor: AnonymousAuthor;
-  createdAt: string; // ISO string
+  createdAt: Date;
   date: string; // YYYY-MM-DD
   isExpired?: boolean; // True if concluded past 6:00 AM cutoff
 }

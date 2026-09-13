@@ -51,34 +51,52 @@ export function getActiveTonightDate(date: Date = new Date()): string {
 
 /**
  * Checks whether an activity has passed its 6:00 AM cutoff according to the user's time.
+ * Accepts Date objects directly, or falls back to YYYY-MM-DD date strings.
  */
 export function isActivityExpired(
-  activityDate: string,
-  userTonightDate: string = getUserTonightDate()
+  activityDate: Date | string,
+  userTonight: Date | string = new Date()
 ): boolean {
   if (!activityDate) return false;
-  return activityDate < userTonightDate;
+
+  // Derive target activity date string
+  const actDateStr = activityDate instanceof Date
+    ? formatLocalDate(activityDate)
+    : activityDate;
+
+  // Derive reference tonight date string
+  const tonightDateStr = userTonight instanceof Date
+    ? getUserTonightDate(userTonight)
+    : userTonight;
+
+  return actDateStr < tonightDateStr;
 }
 
 /**
- * Returns hours and minutes remaining until the next 6:00 AM cutoff in user's local time.
+ * Returns hours and minutes remaining until the next 6:00 AM cutoff in user's local time,
+ * along with the exact cutoff Date instance.
  */
 export function getTimeUntilLocalCutoff(now: Date = new Date()): {
   hours: number;
   minutes: number;
+  cutoffDate: Date;
 } {
-  const hours = now.getHours();
-  const minutes = now.getMinutes();
-  let hoursUntil: number;
-  if (hours < 6) {
-    hoursUntil = 5 - hours;
+  const cutoff = new Date(now);
+  if (cutoff.getHours() < 6) {
+    cutoff.setHours(6, 0, 0, 0);
   } else {
-    hoursUntil = 24 - hours + 5;
+    cutoff.setDate(cutoff.getDate() + 1);
+    cutoff.setHours(6, 0, 0, 0);
   }
-  const minutesUntil = 60 - minutes;
+
+  const diffMs = Math.max(0, cutoff.getTime() - now.getTime());
+  const hours = Math.floor(diffMs / (1000 * 60 * 60));
+  const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
   return {
-    hours: Math.max(0, hoursUntil + (minutesUntil === 60 ? 1 : 0)),
-    minutes: minutesUntil === 60 ? 0 : minutesUntil,
+    hours,
+    minutes,
+    cutoffDate: cutoff,
   };
 }
 
@@ -88,6 +106,7 @@ export function getTimeUntilLocalCutoff(now: Date = new Date()): {
 export function getTimeUntilNextCutoff(_timezone?: string, now: Date = new Date()): {
   hours: number;
   minutes: number;
+  cutoffDate: Date;
 } {
   return getTimeUntilLocalCutoff(now);
 }

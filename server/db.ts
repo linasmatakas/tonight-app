@@ -51,8 +51,12 @@ export function loadDb(): void {
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const parsed = JSON.parse(raw);
-      db.activities = Array.isArray(parsed.activities) ? parsed.activities : [];
-      db.users = Array.isArray(parsed.users) ? parsed.users : [];
+      db.activities = Array.isArray(parsed.activities)
+        ? parsed.activities.map((a: any) => ({ ...a, createdAt: new Date(a.createdAt) }))
+        : [];
+      db.users = Array.isArray(parsed.users)
+        ? parsed.users.map((u: any) => ({ ...u, createdAt: new Date(u.createdAt) }))
+        : [];
       db.plusOnes = parsed.plusOnes || {};
       db.tokens = parsed.tokens || {};
       db.passwords = parsed.passwords || {};

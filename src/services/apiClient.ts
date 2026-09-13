@@ -10,6 +10,45 @@
 
 import { storageService, StorageKey } from './storageService';
 
+/**
+ * Matches ISO 8601 full date-time strings (e.g. 2026-09-13T08:24:45.000Z)
+ * Excludes date-only strings (like 'YYYY-MM-DD') to preserve date tokens
+ */
+const ISO_DATE_TIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?$/;
+
+/**
+ * Deeply revives serialized ISO 8601 date-time strings into native Date instances
+ */
+export function reviveDates<T = any>(data: any): T {
+  if (data === null || data === undefined) {
+    return data;
+  }
+
+  if (typeof data === 'string') {
+    if (ISO_DATE_TIME_REGEX.test(data)) {
+      const parsed = new Date(data);
+      if (!isNaN(parsed.getTime())) {
+        return parsed as unknown as T;
+      }
+    }
+    return data as unknown as T;
+  }
+
+  if (Array.isArray(data)) {
+    return data.map((item) => reviveDates(item)) as unknown as T;
+  }
+
+  if (typeof data === 'object' && !(data instanceof Date) && !(data instanceof Blob)) {
+    const copy: Record<string, any> = {};
+    for (const key of Object.keys(data)) {
+      copy[key] = reviveDates(data[key]);
+    }
+    return copy as T;
+  }
+
+  return data;
+}
+
 export class ApiError extends Error {
   public status: number;
   public data: any;
@@ -101,7 +140,8 @@ export async function apiRequest<T = any>(endpoint: string, options: RequestOpti
       throw new ApiError(errorMessage, response.status, data);
     }
 
-    return data as T;
+    // Automatically revive ISO date-time strings into Date instances
+    return reviveDates<T>(data);
   } catch (error: any) {
     if (error instanceof ApiError) {
       throw error;

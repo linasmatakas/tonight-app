@@ -30,7 +30,7 @@ authRouter.post('/guest', (_req: Request, res: Response) => {
     anonymousAlias: alias,
     useAlias: true,
     avatarColor,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date(),
     notificationSettings: {
       enabled: false,
       time: '18:00',
@@ -291,7 +291,7 @@ authRouter.post('/register', async (req: Request, res: Response) => {
     isEmailVerified: true,
     avatarColor: fallback.avatarColor,
     city: 'New York',
-    createdAt: new Date().toISOString(),
+    createdAt: new Date(),
     notificationSettings: {
       enabled: true,
       time: '18:00',

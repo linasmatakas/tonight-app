@@ -32,6 +32,6 @@ export interface User {
   isEmailVerified?: boolean;
   avatarColor: string;
   city?: string;
-  createdAt: string;
+  createdAt: Date;
   notificationSettings: NotificationPreferences;
 }
