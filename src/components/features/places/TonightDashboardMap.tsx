@@ -6,6 +6,8 @@ import { useModal } from '../../../context/ModalContext';
 import { Activity, isHomeActivity, getHomeSpaceDisplay, ModalType } from '../../../types';
 import { CATEGORIES } from '../../../data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
+import { addStandardTileLayer, createNocturnalMap } from '../../../utils/maps';
+import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
 import { Badge, Button, SelectableItem, IconButton } from '../../ui';
 import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
 
@@ -26,8 +28,11 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
   const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === 'home');
-  const [showScrollZoomHint, setShowScrollZoomHint] = useState(false);
-  const hintTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const { showScrollZoomHint } = useMapWheelZoom({
+    containerRef: mapContainerRef,
+    mapRef: mapInstanceRef,
+  });
 
   useEffect(() => {
     if (scope === 'home') {
@@ -91,20 +96,10 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
     if (!mapContainerRef.current) return;
 
     if (!mapInstanceRef.current) {
-      const map = L.map(mapContainerRef.current, {
+      const map = createNocturnalMap(mapContainerRef.current, {
         center: [cityCenter.lat, cityCenter.lng],
         zoom: cityCenter.zoom,
-        zoomControl: false,
-        scrollWheelZoom: false, // Prevents intercepting page scroll
       });
-
-      // Standard 100% free OpenStreetMap tiles (no API keys, no watermarks)
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
-      }).addTo(map);
-
-      L.control.zoom({ position: 'topright' }).addTo(map);
 
       const markersGroup = L.layerGroup().addTo(map);
       markersLayerRef.current = markersGroup;
@@ -120,50 +115,6 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
     return () => clearTimeout(timer);
   }, [selectedCity]);
 
-  // Handle wheel scrolling: Zoom ONLY when Shift / Ctrl / Cmd is pressed; otherwise scroll page freely
-  useEffect(() => {
-    const container = mapContainerRef.current;
-    if (!container) return;
-
-    let wheelAccumulator = 0;
-    let lastZoomTimestamp = 0;
-
-    const handleWheel = (e: WheelEvent) => {
-      const isModifierPressed = e.shiftKey || e.ctrlKey || e.metaKey;
-
-      if (isModifierPressed) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        wheelAccumulator += e.deltaY;
-        const now = Date.now();
-
-        if (Math.abs(wheelAccumulator) >= 30 && now - lastZoomTimestamp > 120) {
-          if (mapInstanceRef.current) {
-            if (wheelAccumulator < 0) {
-              mapInstanceRef.current.zoomIn();
-            } else {
-              mapInstanceRef.current.zoomOut();
-            }
-          }
-          wheelAccumulator = 0;
-          lastZoomTimestamp = now;
-        }
-      } else {
-        setShowScrollZoomHint(true);
-        if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
-        hintTimeoutRef.current = setTimeout(() => {
-          setShowScrollZoomHint(false);
-        }, 1200);
-      }
-    };
-
-    container.addEventListener('wheel', handleWheel, { passive: false });
-    return () => {
-      container.removeEventListener('wheel', handleWheel);
-      if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
-    };
-  }, []);
 
   // Render markers ONLY for mappable physical activities (NEVER for Home)
   useEffect(() => {

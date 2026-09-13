@@ -12,6 +12,14 @@ import {
 import { ActivityCategory, VenueSuggestion, PlaceSearchResult } from '../../../types';
 import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { useFilters } from '../../../context/FilterContext';
+import {
+  addStandardTileLayer,
+  createNocturnalMap,
+  createVenuePinIcon,
+  reverseGeocodeLocation,
+} from '../../../utils/maps';
+import { PlacesService } from '../../../services/places';
+import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
 import { Label, InputField, SelectableItem, AutocompleteSearch } from '../../ui';
 
 interface VenuePickerWithMapProps {
@@ -45,12 +53,15 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
   const [isSearchingLive, setIsSearchingLive] = useState(false);
   const [liveSource, setLiveSource] = useState<'google' | 'photon' | null>(null);
   const [isReverseGeocoding, setIsReverseGeocoding] = useState(false);
-  const [showScrollZoomHint, setShowScrollZoomHint] = useState(false);
-  const hintTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+
+  const { showScrollZoomHint } = useMapWheelZoom({
+    containerRef: mapContainerRef,
+    mapRef: mapInstanceRef,
+  });
 
   // Curated fallback search
   const curatedResults = searchVenues(query, city, category);
@@ -98,21 +109,13 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         const centerLat = selectedCoords?.lat || cityMeta.lat;
         const centerLng = selectedCoords?.lng || cityMeta.lng;
 
-        const res = await fetch(
-          `/api/places/search?query=${encodeURIComponent(query)}&city=${encodeURIComponent(
-            city
-          )}&lat=${centerLat}&lng=${centerLng}`
-        );
+        const data = await PlacesService.searchPlaces(query, city, {
+          lat: centerLat,
+          lng: centerLng,
+        });
 
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.results)) {
-            setLiveResults(data.results);
-            setLiveSource(data.source || 'google');
-          } else {
-            setLiveResults([]);
-          }
-        }
+        setLiveResults(data.results);
+        setLiveSource(data.source || 'google');
       } catch (err) {
         console.warn('Live place search failed:', err);
       } finally {
@@ -132,22 +135,11 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     const initialZoom = selectedCoords ? 15 : cityMeta.zoom;
 
     if (!mapInstanceRef.current) {
-      const map = L.map(mapContainerRef.current, {
+      const map = createNocturnalMap(mapContainerRef.current, {
         center: [initialLat, initialLng],
         zoom: initialZoom,
-        zoomControl: false,
         attributionControl: false,
-        scrollWheelZoom: false, // Prevents intercepting dialog scroll
       });
-
-      // Standard 100% free OpenStreetMap tiles (no API keys, no watermarks)
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
-      }).addTo(map);
-
-      // Minimal zoom control
-      L.control.zoom({ position: 'topright' }).addTo(map);
 
       // Interactive map click: Drop pin & reverse-geocode to real address
       map.on('click', async (e: L.LeafletMouseEvent) => {
@@ -156,22 +148,15 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         updateMarker(map, clickedCoords.lat, clickedCoords.lng, 'Finding address...');
         setIsReverseGeocoding(true);
 
-        try {
-          const revRes = await fetch(
-            `/api/places/reverse-geocode?lat=${clickedCoords.lat}&lng=${clickedCoords.lng}`
-          );
-          if (revRes.ok) {
-            const data = await revRes.json();
-            const resolvedName = data.name || query || 'Custom Pinned Spot';
-            const resolvedAddress = data.address || `${clickedCoords.lat.toFixed(4)}, ${clickedCoords.lng.toFixed(4)}`;
-            setQuery(resolvedName);
-            updateMarker(map, clickedCoords.lat, clickedCoords.lng, resolvedName);
-            onSelectVenue(resolvedName, resolvedAddress, clickedCoords);
-            setIsReverseGeocoding(false);
-            return;
-          }
-        } catch (err) {
-          console.warn('Reverse geocoding error:', err);
+        const revData = await reverseGeocodeLocation(clickedCoords.lat, clickedCoords.lng);
+        if (revData) {
+          const resolvedName = query || revData.displayName || 'Custom Pinned Spot';
+          const resolvedAddress = revData.address || `${clickedCoords.lat.toFixed(4)}, ${clickedCoords.lng.toFixed(4)}`;
+          setQuery(resolvedName);
+          updateMarker(map, clickedCoords.lat, clickedCoords.lng, resolvedName);
+          onSelectVenue(resolvedName, resolvedAddress, clickedCoords);
+          setIsReverseGeocoding(false);
+          return;
         }
 
         setIsReverseGeocoding(false);
@@ -209,75 +194,16 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
       }
-      if (hintTimeoutRef.current) {
-        clearTimeout(hintTimeoutRef.current);
-      }
     };
   }, []);
 
-  // Handle wheel scrolling: Zoom ONLY when Shift / Ctrl / Cmd is pressed; otherwise scroll parent dialog freely
-  useEffect(() => {
-    const container = mapContainerRef.current;
-    if (!container) return;
-
-    let wheelAccumulator = 0;
-    let lastZoomTimestamp = 0;
-
-    const handleWheel = (e: WheelEvent) => {
-      const isModifierPressed = e.shiftKey || e.ctrlKey || e.metaKey;
-
-      if (isModifierPressed) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        wheelAccumulator += e.deltaY;
-        const now = Date.now();
-
-        if (Math.abs(wheelAccumulator) >= 30 && now - lastZoomTimestamp > 120) {
-          if (mapInstanceRef.current) {
-            if (wheelAccumulator < 0) {
-              mapInstanceRef.current.zoomIn();
-            } else {
-              mapInstanceRef.current.zoomOut();
-            }
-          }
-          wheelAccumulator = 0;
-          lastZoomTimestamp = now;
-        }
-      } else {
-        setShowScrollZoomHint(true);
-        if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
-        hintTimeoutRef.current = setTimeout(() => {
-          setShowScrollZoomHint(false);
-        }, 1200);
-      }
-    };
-
-    container.addEventListener('wheel', handleWheel, { passive: false });
-    return () => {
-      container.removeEventListener('wheel', handleWheel);
-    };
-  }, []);
 
   const updateMarker = (map: L.Map, markerLat: number, markerLng: number, titleText: string) => {
     if (markerRef.current) {
       markerRef.current.remove();
     }
 
-    const customIcon = L.divIcon({
-      className: 'custom-venue-pin',
-      html: `
-        <div class="relative flex items-center justify-center">
-          <div class="w-8 h-8 rounded-full bg-violet-600 border-2 border-amber-400 flex items-center justify-center text-white shadow-lg shadow-violet-900/80 animate-bounce">
-            <span style="font-size: 14px;">📍</span>
-          </div>
-          <div class="absolute -bottom-1 w-2.5 h-1 bg-black/60 rounded-full blur-[1px]"></div>
-        </div>
-      `,
-      iconSize: [32, 32],
-      iconAnchor: [16, 30],
-      popupAnchor: [0, -28],
-    });
+    const customIcon = createVenuePinIcon(titleText);
 
     const newMarker = L.marker([markerLat, markerLng], { icon: customIcon }).addTo(map);
     newMarker.bindPopup(`

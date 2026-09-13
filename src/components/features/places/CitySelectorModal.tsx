@@ -5,6 +5,8 @@ import { useFilters } from '../../../context/FilterContext';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
 import { CityOption, ModalType } from '../../../types';
+import { reverseGeocodeLocation } from '../../../utils/maps';
+import { PlacesService } from '../../../services/places';
 import { Modal, Button, InputField, Label } from '../../ui';
 
 export const CitySelectorModal: React.FC = () => {
@@ -34,13 +36,8 @@ export const CitySelectorModal: React.FC = () => {
     const timer = setTimeout(async () => {
       setIsLoading(true);
       try {
-        const res = await fetch(`/api/places/cities-autocomplete?q=${encodeURIComponent(searchQuery.trim())}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.results)) {
-            setAutocompleteResults(data.results);
-          }
-        }
+        const results = await PlacesService.autocompleteCities(searchQuery);
+        setAutocompleteResults(results.length > 0 ? results : POPULAR_CITIES);
       } catch (e) {
         console.error('Failed to autocomplete cities:', e);
       } finally {
@@ -70,27 +67,20 @@ export const CitySelectorModal: React.FC = () => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
 
-        try {
-          const res = await fetch(`/api/places/reverse-geocode?lat=${lat}&lng=${lng}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.city) {
-              const detectedCity: CityOption = {
-                city: data.city,
-                region: data.region || '',
-                country: data.country || 'Detected Location',
-                displayName: data.displayName,
-                lat,
-                lng,
-              };
-              handleSelectCity(detectedCity);
-              triggerToast(`Location detected: ${detectedCity.displayName}!`);
-              setDetecting(false);
-              return;
-            }
-          }
-        } catch (geoErr) {
-          console.warn('Reverse geocode failed:', geoErr);
+        const data = await reverseGeocodeLocation(lat, lng);
+        if (data && data.city) {
+          const detectedCity: CityOption = {
+            city: data.city,
+            region: data.region || '',
+            country: data.country || 'Detected Location',
+            displayName: data.displayName,
+            lat,
+            lng,
+          };
+          handleSelectCity(detectedCity);
+          triggerToast(`Location detected: ${detectedCity.displayName}!`);
+          setDetecting(false);
+          return;
         }
 
         // Fallback to closest popular city
@@ -114,6 +104,7 @@ export const CitySelectorModal: React.FC = () => {
       { timeout: 8000 }
     );
   };
+
 
   return (
     <Modal

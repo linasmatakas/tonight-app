@@ -3,6 +3,7 @@ import { MapPin, Check } from 'lucide-react';
 import { useFilters } from '../../../context/FilterContext';
 import { useModal } from '../../../context/ModalContext';
 import { CityOption, ModalType } from '../../../types';
+import { PlacesService } from '../../../services/places';
 import { AutocompleteSearch } from '../../ui';
 
 export const LocationSearchTop: React.FC = () => {
@@ -21,13 +22,8 @@ export const LocationSearchTop: React.FC = () => {
     const timer = setTimeout(async () => {
       setIsLoading(true);
       try {
-        const res = await fetch(`/api/places/cities-autocomplete?q=${encodeURIComponent(inputValue)}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.results)) {
-            setSuggestions(data.results);
-          }
-        }
+        const results = await PlacesService.autocompleteCities(inputValue);
+        setSuggestions(results);
       } catch (err) {
         console.warn('Autocomplete fetch error:', err);
       } finally {

@@ -14,6 +14,9 @@ import { useActivities } from '../../../context/ActivitiesContext';
 import { useFilters } from '../../../context/FilterContext';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { ModalType, PlanScope, ActivityCategory } from '../../../types';
+import { addStandardTileLayer, createNocturnalMap, createVenuePinIcon } from '../../../utils/maps';
+import { PlacesService } from '../../../services/places';
+import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
 import { Modal, Button, Badge } from '../../ui';
 
 export interface VenueMapModalProps {
@@ -59,12 +62,15 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
   const [activeAddress, setActiveAddress] = useState<string>(address || '');
   const [activeRating, setActiveRating] = useState<number | undefined>(undefined);
 
-  const [showScrollZoomHint, setShowScrollZoomHint] = useState(false);
-  const hintTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+
+  const { showScrollZoomHint } = useMapWheelZoom({
+    containerRef: mapContainerRef,
+    mapRef: mapInstanceRef,
+    enabled: isOpen,
+  });
 
   // City center fallback
   const cityCenter =
@@ -120,14 +126,9 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
     // Case 3: Unknown venue without coordinates - geocode automatically via search API
     if (venue && venue.trim().length > 1) {
       let isCancelled = false;
-      fetch(
-        `/api/places/search?query=${encodeURIComponent(venue)}&city=${encodeURIComponent(
-          city
-        )}&lat=${cityCenter.lat}&lng=${cityCenter.lng}`
-      )
-        .then((res) => (res.ok ? res.json() : null))
+      PlacesService.searchPlaces(venue, city, { lat: cityCenter.lat, lng: cityCenter.lng })
         .then((data) => {
-          if (!isCancelled && data && Array.isArray(data.results) && data.results.length > 0) {
+          if (!isCancelled && data.results.length > 0) {
             const best = data.results[0];
             if (best.lat && best.lng) {
               setMapCoords({ lat: best.lat, lng: best.lng });
@@ -153,20 +154,10 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
     if (!isOpen || !mapContainerRef.current) return;
 
     if (!mapInstanceRef.current) {
-      const map = L.map(mapContainerRef.current, {
+      const map = createNocturnalMap(mapContainerRef.current, {
         center: [mapCoords.lat, mapCoords.lng],
         zoom: 15,
-        zoomControl: false,
-        scrollWheelZoom: false, // Prevents intercepting dialog scroll
       });
-
-      // Standard OpenStreetMap tiles
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
-      }).addTo(map);
-
-      L.control.zoom({ position: 'topright' }).addTo(map);
 
       mapInstanceRef.current = map;
     } else {
@@ -180,19 +171,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
       markerRef.current.remove();
     }
 
-    const customIcon = L.divIcon({
-      className: 'custom-venue-pin',
-      html: `
-        <div class="relative flex items-center justify-center">
-          <div class="w-10 h-10 rounded-full bg-violet-600 border-2 border-amber-400 flex items-center justify-center text-white shadow-xl shadow-violet-900/80 animate-bounce">
-            <span style="font-size: 18px;">📍</span>
-          </div>
-          <div class="absolute -bottom-1 w-3 h-1 bg-black/70 rounded-full blur-[1px]"></div>
-        </div>
-      `,
-      iconSize: [40, 40],
-      iconAnchor: [20, 36],
-    });
+    const customIcon = createVenuePinIcon(activeVenue);
 
     const marker = L.marker([mapCoords.lat, mapCoords.lng], { icon: customIcon }).addTo(currentMap);
     marker.bindPopup(`
@@ -216,53 +195,8 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
       mapInstanceRef.current.remove();
       mapInstanceRef.current = null;
     }
-    if (hintTimeoutRef.current) {
-      clearTimeout(hintTimeoutRef.current);
-    }
   }, [isOpen]);
 
-  // Handle wheel scrolling: Zoom ONLY when Shift / Ctrl / Cmd is pressed; otherwise scroll parent dialog freely
-  useEffect(() => {
-    const container = mapContainerRef.current;
-    if (!container) return;
-
-    let wheelAccumulator = 0;
-    let lastZoomTimestamp = 0;
-
-    const handleWheel = (e: WheelEvent) => {
-      const isModifierPressed = e.shiftKey || e.ctrlKey || e.metaKey;
-
-      if (isModifierPressed) {
-        e.preventDefault();
-        e.stopPropagation();
-        wheelAccumulator += e.deltaY;
-        const now = Date.now();
-
-        if (Math.abs(wheelAccumulator) >= 30 && now - lastZoomTimestamp > 120) {
-          if (mapInstanceRef.current) {
-            if (wheelAccumulator < 0) {
-              mapInstanceRef.current.zoomIn();
-            } else {
-              mapInstanceRef.current.zoomOut();
-            }
-          }
-          wheelAccumulator = 0;
-          lastZoomTimestamp = now;
-        }
-      } else {
-        setShowScrollZoomHint(true);
-        if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
-        hintTimeoutRef.current = setTimeout(() => {
-          setShowScrollZoomHint(false);
-        }, 1200);
-      }
-    };
-
-    container.addEventListener('wheel', handleWheel, { passive: false });
-    return () => {
-      container.removeEventListener('wheel', handleWheel);
-    };
-  }, [isOpen]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(fullSearchQuery);
