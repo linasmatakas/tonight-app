@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db, saveDb, getNextActivityId } from '../db';
 import { getAuthenticatedUser } from '../auth';
-import { Activity, ActivityCategory, CityCategory, FeedSortOrderEnum, ScopeFilterEnum } from '../../src/types';
+import { Activity, ActivityCategory, CityCategory, FeedSortOrderEnum, ScopeFilterEnum, TimeSlotEnum } from '../../src/types';
 import { createActivitySchema, toActivityCategory } from '../../src/schemas/validation';
 import { isHomeActivity } from '../../src/utils/activity';
 import { getTimeSlotSortOrder } from '../../src/utils/timeSlot';
@@ -333,7 +333,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
     region: isHome ? 'Home' : (region?.trim() || 'New York'),
     country: isHome ? 'Worldwide' : (country?.trim() || 'United States'),
     scope: isHome ? ScopeFilterEnum.HOME : (req.body.scope || ScopeFilterEnum.CITY),
-    timeSlot: timeSlot && timeSlot.trim() !== 'Anytime' && timeSlot.trim() !== '' ? timeSlot.trim() : undefined,
+    timeSlot: timeSlot && timeSlot.trim() !== TimeSlotEnum.ANYTIME && timeSlot.trim() !== '' ? timeSlot.trim() : undefined,
     vibe: vibe || 'chill',
     plusOnesCount: 1,
     usedAlias: useAliasForPost,

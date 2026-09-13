@@ -8,6 +8,7 @@ import {
   Activity,
   ActivityCategory,
   TimeSlot,
+  TimeSlotEnum,
   TIME_SLOT_PRESETS,
   ActivityVibe,
   ACTIVITY_VIBES,
@@ -272,7 +273,7 @@ export const AddActivityModal: React.FC = () => {
       venueAddress: venueAddress.trim() || undefined,
       lat: coords?.lat,
       lng: coords?.lng,
-      timeSlot: timeSlot && timeSlot !== 'Anytime' && !timeSlot.startsWith('Anytime') ? timeSlot.trim() : undefined,
+      timeSlot: timeSlot && timeSlot !== TimeSlotEnum.ANYTIME && !timeSlot.startsWith(TimeSlotEnum.ANYTIME) ? timeSlot.trim() : undefined,
       vibe,
       useAlias: postWithAlias,
       city: selectedCity.city,
@@ -654,17 +655,17 @@ export const AddActivityModal: React.FC = () => {
                 </div>
                 <select
                   id="activity-time-select"
-                  value={timeSlot || 'Anytime'}
+                  value={timeSlot || TimeSlotEnum.ANYTIME}
                   onChange={(e) => {
                     const val = e.target.value;
-                    setTimeSlot(val === 'Anytime' ? '' : val);
+                    setTimeSlot(val === TimeSlotEnum.ANYTIME ? '' : val);
                   }}
                   className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-xs text-zinc-100 cursor-pointer focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
                 >
-                  <option value="Anytime" className="bg-zinc-900 text-zinc-400">
+                  <option value={TimeSlotEnum.ANYTIME} className="bg-zinc-900 text-zinc-400">
                     Anytime / Flexible (No specific time)
                   </option>
-                  {timePresets.filter((t) => t !== 'Anytime').map((t) => (
+                  {timePresets.filter((t) => t !== TimeSlotEnum.ANYTIME).map((t) => (
                     <option key={t} value={t} className="bg-zinc-900 text-zinc-100">
                       {t}
                     </option>

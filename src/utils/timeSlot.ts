@@ -1,29 +1,21 @@
-import { TimeSlot } from '../types';
+import { TimeSlot, TimeSlotEnum } from '../types';
 
 /**
  * Numerical sort score for chronological ordering of evening time slots (earliest to latest).
  * Lower number = earlier in the evening.
+ * Maps every active TimeSlotEnum to its sort weight.
  */
-const TIME_SLOT_SCORES: Record<string, number> = {
-  '5:00 PM': 1700,
-  '5:30 PM': 1730,
-  '6:00 PM': 1800,
-  '6:30 PM': 1830,
-  '7:00 PM': 1900,
-  '7:30 PM': 1930,
-  '8:00 PM': 2000,
-  '8:30 PM': 2030,
-  '9:00 PM': 2100,
-  '9:30 PM': 2130,
-  '10:00 PM': 2200,
-  '10:30 PM': 2230,
-  '11:00 PM': 2300,
-  '11:30 PM': 2330,
-  'Late Night': 2350,
-  'Midnight': 2400,
-  '1:00 AM': 2500,
-  '2:00 AM': 2600,
-  'Anytime': 9999,
+export const TIME_SLOT_SCORES: Record<TimeSlotEnum, number> = {
+  [TimeSlotEnum.SLOT_6_00_PM]: 1800,
+  [TimeSlotEnum.SLOT_6_30_PM]: 1830,
+  [TimeSlotEnum.SLOT_7_00_PM]: 1900,
+  [TimeSlotEnum.SLOT_7_30_PM]: 1930,
+  [TimeSlotEnum.SLOT_8_00_PM]: 2000,
+  [TimeSlotEnum.SLOT_8_30_PM]: 2030,
+  [TimeSlotEnum.SLOT_9_00_PM]: 2100,
+  [TimeSlotEnum.LATE_NIGHT]: 2350,
+  [TimeSlotEnum.MIDNIGHT]: 2400,
+  [TimeSlotEnum.ANYTIME]: 9999,
 };
 
 /**
@@ -31,10 +23,10 @@ const TIME_SLOT_SCORES: Record<string, number> = {
  * If slot is empty or 'Anytime', it returns 9999 (sorted towards the end).
  */
 export function getTimeSlotSortOrder(slot?: TimeSlot | string): number {
-  if (!slot || typeof slot !== 'string') return 9999;
+  if (!slot || typeof slot !== 'string') return TIME_SLOT_SCORES[TimeSlotEnum.ANYTIME];
   const trimmed = slot.trim();
   if (trimmed in TIME_SLOT_SCORES) {
-    return TIME_SLOT_SCORES[trimmed];
+    return TIME_SLOT_SCORES[trimmed as TimeSlotEnum];
   }
 
   // Attempt 12-hour or 24-hour time parsing fallback
@@ -50,14 +42,14 @@ export function getTimeSlotSortOrder(slot?: TimeSlot | string): number {
     return hours * 100 + minutes;
   }
 
-  return 9999;
+  return TIME_SLOT_SCORES[TimeSlotEnum.ANYTIME];
 }
 
 /**
  * Cleanly formats a time slot for display in badges or labels.
  */
 export function formatTimeSlotLabel(slot?: TimeSlot | string): string {
-  if (!slot || typeof slot !== 'string' || slot.trim().toLowerCase() === 'anytime') {
+  if (!slot || typeof slot !== 'string' || slot.trim().toLowerCase() === TimeSlotEnum.ANYTIME.toLowerCase()) {
     return 'Anytime Tonight';
   }
   return slot.trim();
@@ -68,6 +60,6 @@ export function formatTimeSlotLabel(slot?: TimeSlot | string): string {
  */
 export function isSpecificTimeSlot(slot?: TimeSlot | string): boolean {
   if (!slot || typeof slot !== 'string') return false;
-  const clean = slot.trim().toLowerCase();
-  return clean !== '' && clean !== 'anytime';
+  const clean = slot.trim();
+  return clean !== '' && clean !== TimeSlotEnum.ANYTIME && clean.toLowerCase() !== 'anytime';
 }

@@ -9,10 +9,6 @@ export enum TimeSlotEnum {
   SLOT_8_00_PM = '8:00 PM',
   SLOT_8_30_PM = '8:30 PM',
   SLOT_9_00_PM = '9:00 PM',
-  SLOT_9_30_PM = '9:30 PM',
-  SLOT_10_00_PM = '10:00 PM',
-  SLOT_10_30_PM = '10:30 PM',
-  SLOT_11_00_PM = '11:00 PM',
   LATE_NIGHT = 'Late Night',
   MIDNIGHT = 'Midnight',
 }
@@ -22,12 +18,13 @@ export const TimeSlot = TimeSlotEnum;
 
 export const TIME_SLOT_PRESETS = [
   TimeSlotEnum.ANYTIME,
+  TimeSlotEnum.SLOT_6_00_PM,
+  TimeSlotEnum.SLOT_6_30_PM,
   TimeSlotEnum.SLOT_7_00_PM,
   TimeSlotEnum.SLOT_7_30_PM,
   TimeSlotEnum.SLOT_8_00_PM,
   TimeSlotEnum.SLOT_8_30_PM,
-  TimeSlotEnum.SLOT_9_30_PM,
-  TimeSlotEnum.SLOT_10_00_PM,
+  TimeSlotEnum.SLOT_9_00_PM,
   TimeSlotEnum.LATE_NIGHT,
   TimeSlotEnum.MIDNIGHT,
 ] as const;

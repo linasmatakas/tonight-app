@@ -60,7 +60,7 @@ export const createActivitySchema = z.object({
     .string()
     .optional()
     .refine(
-      (val) => !val || (timeSlotValues as string[]).includes(val) || /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]\s?(AM|PM)?$/i.test(val) || val === 'Anytime' || val === 'Late Night' || val === 'Midnight',
+      (val) => !val || (timeSlotValues as string[]).includes(val) || /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]\s?(AM|PM)?$/i.test(val),
       { message: 'Invalid time slot format' }
     ),
   venueOrPlace: z.string().max(100).optional().or(z.literal('')),
