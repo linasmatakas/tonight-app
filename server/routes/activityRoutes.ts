@@ -38,6 +38,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
   const q = ((req.query.q as string) || '').trim().toLowerCase();
   const includePast = req.query.includePast === 'true';
   const userTonightDate = (req.query.userDate as string) || (req.query.userTonightDate as string) || getUserTonightDate();
+  const referenceDate = new Date(`${userTonightDate}T12:00:00`);
 
   let filtered = [...db.activities];
 
@@ -45,7 +46,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
   // Nightlife activities belong to the evening cycle until 6:00 AM the following morning in user's time.
   // Unless includePast is explicitly requested, filter out expired activities.
   if (!includePast) {
-    filtered = filtered.filter((act) => !isActivityExpired(act.date, userTonightDate));
+    filtered = filtered.filter((act) => !isActivityExpired(act.createdAt, referenceDate));
   }
 
   // Scope filter: 'home' is strictly separated from city and worldwide
@@ -140,7 +141,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
       },
       createdAt: act.createdAt,
       date: act.date,
-      isExpired: isActivityExpired(act.date, userTonightDate),
+      isExpired: isActivityExpired(act.createdAt, referenceDate),
     };
   });
 
@@ -161,6 +162,7 @@ activityRouter.get('/my-tonight', (req: Request, res: Response) => {
   }
 
   const userTonightDate = (req.query.userDate as string) || (req.query.userTonightDate as string) || getUserTonightDate();
+  const referenceDate = new Date(`${userTonightDate}T12:00:00`);
   const myActivities = getUserTodayActivities(user.id, userTonightDate).map((act) => {
     const isAuthor = String(act.userId) === String(user.id);
     const authorUser = db.users.find((u) => String(u.id) === String(act.userId));
@@ -180,7 +182,7 @@ activityRouter.get('/my-tonight', (req: Request, res: Response) => {
         avatarColor: (authorUser && authorUser.avatarColor) || act.anonymousAuthor?.avatarColor || 'bg-violet-500',
         badgeIcon: act.anonymousAuthor?.badgeIcon || 'Sparkles',
       },
-      isExpired: isActivityExpired(act.date, userTonightDate),
+      isExpired: isActivityExpired(act.createdAt, referenceDate),
     };
   });
 
@@ -397,8 +399,9 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
   }
 
   const userTonightDate = (req.body.userDate as string) || (req.query.userDate as string) || getUserTonightDate();
+  const referenceDate = new Date(`${userTonightDate}T12:00:00`);
 
-  if (isActivityExpired(activity.date, userTonightDate)) {
+  if (isActivityExpired(activity.createdAt, referenceDate)) {
     return res.status(400).json({
       error: 'This activity has ended and can no longer be joined.',
       code: 'ACTIVITY_EXPIRED',

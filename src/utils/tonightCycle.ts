@@ -51,25 +51,18 @@ export function getActiveTonightDate(date: Date = new Date()): string {
 
 /**
  * Checks whether an activity has passed its 6:00 AM cutoff according to the user's time.
- * Accepts Date objects directly, or falls back to YYYY-MM-DD date strings.
+ * Accepts Date objects for strict type safety.
  */
 export function isActivityExpired(
-  activityDate: Date | string,
-  userTonight: Date | string = new Date()
+  activityDate: Date,
+  userTonight: Date = new Date()
 ): boolean {
   if (!activityDate) return false;
 
-  // Derive target activity date string
-  const actDateStr = activityDate instanceof Date
-    ? formatLocalDate(activityDate)
-    : activityDate;
+  const actTonightDate = getUserTonightDate(activityDate);
+  const userTonightDate = getUserTonightDate(userTonight);
 
-  // Derive reference tonight date string
-  const tonightDateStr = userTonight instanceof Date
-    ? getUserTonightDate(userTonight)
-    : userTonight;
-
-  return actDateStr < tonightDateStr;
+  return actTonightDate < userTonightDate;
 }
 
 /**
