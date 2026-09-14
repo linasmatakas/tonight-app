@@ -215,6 +215,7 @@ export const AuthModal: React.FC = () => {
     const res = await sendVerificationCode(cleanEmail, purpose);
     if (!res.success) {
       setServerFieldError({ field: 'email', message: res.error || 'Failed to send verification code' });
+      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', 'error');
       if (res.retryAfter) {
         setResendCooldown(res.retryAfter);
       }
@@ -224,7 +225,7 @@ export const AuthModal: React.FC = () => {
       if (res.deliveryWarning) {
         setDeliveryNotice(res.deliveryWarning);
       }
-      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`);
+      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, 'info');
     }
     setSendingCode(false);
   };
@@ -241,8 +242,9 @@ export const AuthModal: React.FC = () => {
     const res = await verifyEmailCode(user.email, verificationCode.trim());
     if (!res.success) {
       setServerFieldError({ field: 'code', message: res.error || 'Verification code failed' });
+      triggerToast('Verification failed', res.error || 'Invalid or expired code', 'error');
     } else {
-      triggerToast('Email verified! ✅', 'Your account is now verified.');
+      triggerToast('Email verified! ✅', 'Your account is now verified.', 'success');
       setVerificationCode('');
       setCodeSent(false);
       setDeliveryNotice(undefined);
@@ -282,6 +284,7 @@ export const AuthModal: React.FC = () => {
     if (!res.success) {
       const targetField: AuthFormField = res.field || 'general';
       setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
+      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', 'error');
       if (targetField === 'email') {setTouchedEmail(true);}
       else if (targetField === 'password') {setTouchedPassword(true);}
       else if (targetField === 'code') {setTouchedCode(true);}
@@ -292,7 +295,8 @@ export const AuthModal: React.FC = () => {
 
     triggerToast(
       mode === 'login' ? 'Signed in successfully! 🌙' : 'Account registered & verified! 🌙',
-      mode === 'login' ? 'Welcome back to Tonight.' : 'Welcome! Your email has been verified.'
+      mode === 'login' ? 'Welcome back to Tonight.' : 'Welcome! Your email has been verified.',
+      'success'
     );
     setMode('info');
     handleClose();
@@ -324,9 +328,10 @@ export const AuthModal: React.FC = () => {
     if (!res.success) {
       const targetField: AuthFormField = res.field || 'general';
       setServerFieldError({ field: targetField, message: res.error || 'Failed to update profile.' });
+      triggerToast('Could not save profile', res.error || 'Failed to update profile.', 'error');
     } else {
       setProfileSuccessMsg('Profile updated! Names and historic posts synchronized.');
-      triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.');
+      triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.', 'success');
       await refreshActivities();
     }
     setIsSavingProfile(false);
@@ -337,8 +342,10 @@ export const AuthModal: React.FC = () => {
     const newAlias = await regenerateAlias();
     if (newAlias) {
       setAliasInput(newAlias);
-      triggerToast('Generated new unique alias! ✨', newAlias);
+      triggerToast('Generated new unique alias! ✨', newAlias, 'success');
       await refreshActivities();
+    } else {
+      triggerToast('Could not roll alias', 'Failed to generate a new alias. Please try again.', 'error');
     }
   };
 
@@ -471,6 +478,7 @@ export const AuthModal: React.FC = () => {
                 onClick={() => {
                   logout();
                   setMode('login');
+                  triggerToast('Logged out', 'Switched to guest session.', 'info');
                 }}
                 leftIcon={<LogOut className="h-3.5 w-3.5" />}
                 className="!border-zinc-800 !bg-zinc-900 !text-rose-400 hover:!bg-rose-500/10 hover:!text-rose-300 transition"

@@ -191,10 +191,19 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
 
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(fullSearchQuery);
-    setCopied(true);
-    triggerToast('Copied to clipboard', fullSearchQuery);
-    setTimeout(() => setCopied(false), 2000);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(fullSearchQuery)
+        .then(() => {
+          setCopied(true);
+          triggerToast('Copied to clipboard', fullSearchQuery, 'success');
+          setTimeout(() => setCopied(false), 2000);
+        })
+        .catch(() => {
+          triggerToast('Copy failed', 'Clipboard access denied or unavailable', 'error');
+        });
+    } else {
+      triggerToast('Clipboard unavailable', 'Your browser does not allow clipboard copying', 'warning');
+    }
   };
 
   const handlePlanHere = () => {

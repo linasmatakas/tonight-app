@@ -21,13 +21,17 @@ export const NotificationPromptBanner: React.FC = () => {
   const handleQuickEnable = async () => {
     const res = await requestBrowserNotificationPermission();
     if (res.ok && res.permission === 'granted') {
-      await updateNotifications({ enabled: true, browserPermission: 'granted' });
-      triggerToast("Evening reminders activated! 🌙", "We'll ping you at 6:00 PM with tonight's moves.");
-      showBrowserNotification("Reminders enabled for tonight! 🌙", {
-        body: `You'll get an alert at 6:00 PM with trending plans in ${selectedCity.city}.`,
-        icon: '/favicon.ico',
-      });
-      setDismissed(true);
+      const updateRes = await updateNotifications({ enabled: true, browserPermission: 'granted' });
+      if (updateRes.success) {
+        triggerToast("Evening reminders activated! 🌙", "We'll ping you at 6:00 PM with tonight's moves.", 'success');
+        showBrowserNotification("Reminders enabled for tonight! 🌙", {
+          body: `You'll get an alert at 6:00 PM with trending plans in ${selectedCity.city}.`,
+          icon: '/favicon.ico',
+        });
+        setDismissed(true);
+        return;
+      }
+      triggerToast("Could not activate reminders", updateRes.error || 'Please check your connection and try again.', 'error');
       return;
     }
     // Fallback: Open the modal

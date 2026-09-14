@@ -1,20 +1,20 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { ModalType, ModalPayloadMap, ActiveModal } from '../types';
+import { ModalType, ModalPayloadMap, ActiveModal, ToastData, ToastVariant } from '../types';
 
 interface ModalContextType {
   isDialogOpen: boolean;
   activeModal: ActiveModal;
   openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => void;
   closeModal: () => void;
-  notificationToast?: { message: string; subtext?: string };
-  triggerToast: (message: string, subtext?: string) => void;
+  notificationToast?: ToastData;
+  triggerToast: (message: string, subtext?: string, variant?: ToastVariant) => void;
 }
 
 const ModalContext = createContext<ModalContextType | undefined>(undefined);
 
 export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeModal, setActiveModal] = useState<ActiveModal>();
-  const [notificationToast, setNotificationToast] = useState<{ message: string; subtext?: string }>();
+  const [notificationToast, setNotificationToast] = useState<ToastData>();
   const toastTimeoutRef = useRef<NodeJS.Timeout>();
 
   const openModal = useCallback(<T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => {
@@ -25,11 +25,11 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setActiveModal(undefined);
   }, []);
 
-  const triggerToast = useCallback((message: string, subtext?: string) => {
+  const triggerToast = useCallback((message: string, subtext?: string, variant: ToastVariant = 'info') => {
     if (toastTimeoutRef.current) {
       clearTimeout(toastTimeoutRef.current);
     }
-    setNotificationToast({ message, subtext });
+    setNotificationToast({ message, subtext, variant });
     toastTimeoutRef.current = setTimeout(() => {
       setNotificationToast(undefined);
       toastTimeoutRef.current = undefined;

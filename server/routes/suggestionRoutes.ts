@@ -92,9 +92,8 @@ Keep descriptions concise, engaging, and under 120 characters.`;
 
         return res.json({ suggestions, source: 'gemini' });
       }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.warn('Gemini API call failed or timed out, returning fallback:', message);
+    } catch {
+      // Gemini generation unavailable; seamlessly return fallback response
     }
   }
 

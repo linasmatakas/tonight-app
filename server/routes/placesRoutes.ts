@@ -243,11 +243,9 @@ placesRouter.get('/search', async (req: Request, res: Response) => {
             return res.json({ results, source: 'google' });
           }
         }
-      } else {
-        console.warn('Google Places API search returned status:', gResponse.status);
       }
-    } catch (gErr) {
-      console.warn('Google Places API search failed, falling back to OSM:', gErr);
+    } catch {
+      // Google Places API unavailable or failed; seamlessly fall back to Photon OSM
     }
   }
 
@@ -298,8 +296,8 @@ placesRouter.get('/search', async (req: Request, res: Response) => {
         }
       }
     }
-  } catch (osmErr) {
-    console.warn('Photon geocode fallback failed:', osmErr);
+  } catch {
+    // Photon fallback unavailable; returns empty results cleanly
   }
 
   res.json({ results: [], source: 'none' });
@@ -356,8 +354,8 @@ placesRouter.get('/reverse-geocode', async (req: Request, res: Response) => {
         lng,
       });
     }
-  } catch (err) {
-    console.warn('Reverse geocode error:', err);
+  } catch {
+    // Upstream geocoder unavailable; falls back to coordinate placeholder
   }
 
   res.json({
@@ -435,8 +433,8 @@ placesRouter.get('/cities-autocomplete', async (req: Request, res: Response) => 
           .filter((item): item is RankedCityItem => item !== undefined);
       }
     }
-  } catch (err) {
-    console.warn('Cities autocomplete photon query error:', err);
+  } catch {
+    // Upstream query failed; gracefully rely on curated city matching
   }
 
   const seen = new Set<string>();

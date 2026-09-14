@@ -29,31 +29,35 @@ export const NotificationModal: React.FC = () => {
   const handleRequestPermission = async () => {
     const res = await requestBrowserNotificationPermission();
     if (!res.ok) {
-      triggerToast(res.error || 'Web notifications not supported in this browser environment');
+      triggerToast('Notifications unavailable', res.error || 'Web notifications not supported in this browser environment', 'warning');
       return;
     }
 
     const perm = res.permission || 'default';
     setPermissionState(perm);
     if (perm === 'granted') {
-      await updateNotifications({
+      const updateRes = await updateNotifications({
         enabled: true,
         browserPermission: NotificationPermissionState.GRANTED,
         time: reminderTime,
         frequency,
       });
-      triggerToast('Push notifications enabled! 🔔', `We will remind you at ${reminderTime === '18:00' ? '6:00 PM' : reminderTime}`);
-      // Send instant welcome notification
-      showBrowserNotification("You're all set for tonight! 🌙", {
-        body: `We'll remind you at evening kickoff so you never miss what's happening in ${selectedCity.city}.`,
-        icon: '/favicon.ico',
-      });
+      if (updateRes.success) {
+        triggerToast('Push notifications enabled! 🔔', `We will remind you at ${reminderTime === '18:00' ? '6:00 PM' : reminderTime}`, 'success');
+        // Send instant welcome notification
+        showBrowserNotification("You're all set for tonight! 🌙", {
+          body: `We'll remind you at evening kickoff so you never miss what's happening in ${selectedCity.city}.`,
+          icon: '/favicon.ico',
+        });
+      } else {
+        triggerToast('Failed to save push settings', updateRes.error || 'Could not sync settings with server.', 'error');
+      }
     } else {
       await updateNotifications({
         enabled: false,
         browserPermission: NotificationPermissionState.DENIED,
       });
-      triggerToast('Notification permission denied or blocked in browser');
+      triggerToast('Permission denied', 'Notification permission was denied or blocked in your browser.', 'warning');
     }
   };
 
@@ -64,21 +68,25 @@ export const NotificationModal: React.FC = () => {
       const { title, body, icon } = res.data.notification;
       showBrowserNotification(title, { body, icon });
       // Also trigger in-app toast for visual demonstration
-      triggerToast(title, body);
+      triggerToast(title, body, 'info');
     } else {
-      triggerToast('Notification test failed', res.error.message);
+      triggerToast('Notification test failed', res.error.message, 'error');
     }
     setTesting(false);
   };
 
   const handleSaveSettings = async () => {
-    await updateNotifications({
+    const res = await updateNotifications({
       time: reminderTime,
       frequency,
       enabled: permissionState === 'granted',
     });
-    triggerToast('Reminder settings saved! ✨');
-    closeModal();
+    if (res.success) {
+      triggerToast('Reminder settings saved! ✨', undefined, 'success');
+      closeModal();
+    } else {
+      triggerToast('Failed to save settings', res.error || 'Please check your connection and try again.', 'error');
+    }
   };
 
   return (

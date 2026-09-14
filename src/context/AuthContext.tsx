@@ -33,7 +33,7 @@ interface AuthContextType {
   registerWithEmail: (email: string, password: string, verificationCode: string, displayName?: string, alias?: string, useAlias?: boolean) => Promise<AuthActionResult>;
   updateProfile: (data: { displayName?: string; anonymousAlias?: string; useAlias?: boolean; avatarColor?: string; city?: string }) => Promise<AuthActionResult>;
   logout: () => void;
-  updateNotifications: (prefs: Partial<NotificationPreferences>) => Promise<void>;
+  updateNotifications: (prefs: Partial<NotificationPreferences>) => Promise<{ success: boolean; error?: string }>;
   regenerateAlias: () => Promise<string | undefined>;
 }
 
@@ -49,24 +49,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async function initAuth() {
       const storedToken = storageService.getItem(StorageKey.AUTH_TOKEN);
       if (storedToken) {
-        const { data, error } = await authApi.getCurrentUser();
-        if (!error && data) {
-          setUser(data.user);
+        const res = await authApi.getCurrentUser();
+        if (res.ok && res.data) {
+          setUser(res.data.user);
           setToken(storedToken);
           setLoading(false);
           return;
         }
-        console.warn('Session check failed, will start guest session:', error?.message);
       }
 
       // No token or invalid -> automatically initialize seamless guest session
-      const { data: guestData, error: guestError } = await authApi.loginAsGuest();
-      if (guestData) {
-        setUser(guestData.user);
-        setToken(guestData.token);
-        storageService.setItem(StorageKey.AUTH_TOKEN, guestData.token);
-      } else {
-        console.error('Failed to create guest user:', guestError?.message);
+      const guestRes = await authApi.loginAsGuest();
+      if (guestRes.ok && guestRes.data) {
+        setUser(guestRes.data.user);
+        setToken(guestRes.data.token);
+        storageService.setItem(StorageKey.AUTH_TOKEN, guestRes.data.token);
       }
       setLoading(false);
     }
@@ -76,11 +73,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginAsGuest = useCallback(async () => {
     setLoading(true);
-    const { data } = await authApi.loginAsGuest();
-    if (data) {
-      setUser(data.user);
-      setToken(data.token);
-      storageService.setItem(StorageKey.AUTH_TOKEN, data.token);
+    const res = await authApi.loginAsGuest();
+    if (res.ok && res.data) {
+      setUser(res.data.user);
+      setToken(res.data.token);
+      storageService.setItem(StorageKey.AUTH_TOKEN, res.data.token);
     }
     setLoading(false);
   }, []);
@@ -210,25 +207,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loginAsGuest();
   }, [token, loginAsGuest]);
 
-  const updateNotifications = useCallback(async (prefs: Partial<NotificationPreferences>) => {
-    if (!token || !user) {return;}
-    const { data, error } = await authApi.updateNotifications(prefs);
-    if (data) {
-      setUser((prev) => (prev ? { ...prev, notificationSettings: data.notificationSettings } : undefined));
-    } else if (error) {
-      console.error('Failed to update notification preferences:', error.message);
+  const updateNotifications = useCallback(async (prefs: Partial<NotificationPreferences>): Promise<{ success: boolean; error?: string }> => {
+    if (!token || !user) {
+      return { success: false, error: 'Authentication required' };
     }
+    const res = await authApi.updateNotifications(prefs);
+    if (res.ok && res.data) {
+      setUser((prev) => (prev ? { ...prev, notificationSettings: res.data.notificationSettings } : undefined));
+      return { success: true };
+    }
+    return { success: false, error: res.ok ? undefined : res.error.message };
   }, [token, user]);
 
   const regenerateAlias = useCallback(async (): Promise<string | undefined> => {
     if (!user || !token) {return undefined;}
-    const { data, error } = await authApi.regenerateAlias();
-    if (data && data.success) {
-      setUser((prev) => (prev ? { ...prev, anonymousAlias: data.alias } : undefined));
-      return data.alias;
-    }
-    if (error) {
-      console.error('Failed to regenerate unique alias:', error.message);
+    const res = await authApi.regenerateAlias();
+    if (res.ok && res.data && res.data.success) {
+      setUser((prev) => (prev ? { ...prev, anonymousAlias: res.data.alias } : undefined));
+      return res.data.alias;
     }
     return undefined;
   }, [user, token]);

@@ -42,8 +42,8 @@ export const storageService = {
     try {
       const serialized = typeof value === 'string' ? value : JSON.stringify(value);
       localStorage.setItem(key, serialized);
-    } catch (e) {
-      console.warn(`Failed to set item ${key} in storage:`, e);
+    } catch {
+      // Storage unavailable or quota exceeded; fails silently without polluting logs
     }
   },
 
@@ -53,8 +53,8 @@ export const storageService = {
   removeItem: <K extends StorageKey>(key: K): void => {
     try {
       localStorage.removeItem(key);
-    } catch (e) {
-      console.warn(`Failed to remove item ${key} from storage:`, e);
+    } catch {
+      // Fails silently if storage is inaccessible
     }
   },
 
@@ -64,8 +64,8 @@ export const storageService = {
   clearAll: (): void => {
     try {
       localStorage.clear();
-    } catch (e) {
-      console.warn('Failed to clear storage:', e);
+    } catch {
+      // Fails silently if storage is inaccessible
     }
   },
 };

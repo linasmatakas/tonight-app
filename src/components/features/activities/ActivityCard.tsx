@@ -47,10 +47,19 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
     const shareText = isHome
       ? `Tonight: "${activity.title}" (${venueLabel}) via Tonight app`
       : `Tonight in ${activity.city}: "${activity.title}" (${venueLabel}) via Tonight app`;
-    navigator.clipboard?.writeText?.(shareText);
-    setCopied(true);
-    triggerToast('Copied plan to clipboard! 🌙');
-    setTimeout(() => setCopied(false), 2000);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareText)
+        .then(() => {
+          setCopied(true);
+          triggerToast('Copied plan to clipboard! 🌙', undefined, 'success');
+          setTimeout(() => setCopied(false), 2000);
+        })
+        .catch(() => {
+          triggerToast('Could not copy to clipboard', 'Permission denied or clipboard unavailable', 'error');
+        });
+    } else {
+      triggerToast('Clipboard unavailable', 'Your browser does not allow clipboard copying', 'warning');
+    }
   };
 
   return (

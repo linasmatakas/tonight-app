@@ -96,11 +96,12 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const addActivity = useCallback(async (payload: AddActivityPayload): Promise<{ success: boolean; activity?: Activity; error?: string }> => {
     if (!token || !user || user.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-      triggerToast('Registration Required 🛡️', 'To prevent spam and advertising, only registered accounts can create tonight plans.');
+      triggerToast('Registration Required 🛡️', 'To prevent spam and advertising, only registered accounts can create tonight plans.', 'warning');
       return { success: false, error: 'Registration required: Please create a free account to post plans.' };
     }
 
     if (myTonightActivities.length >= 3) {
+      triggerToast('Daily limit reached', 'You can only add 3 activities per day for tonight. Remove one to add another.', 'warning');
       return {
         success: false,
         error: 'Daily limit reached: You can only add 3 activities per day for tonight. Remove one to add another.',
@@ -124,7 +125,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     // Add to current feed and user's tonight list
     setActivities((prev) => [addRes.data.activity, ...prev]);
     setMyTonightActivities((prev) => [addRes.data.activity, ...prev]);
-    triggerToast('Plan locked in for tonight! 🌙', `${3 - (myTonightActivities.length + 1)} slots remaining today.`);
+    triggerToast('Plan locked in for tonight! 🌙', `${3 - (myTonightActivities.length + 1)} slots remaining today.`, 'success');
     return { success: true, activity: addRes.data.activity };
   }, [token, user, myTonightActivities.length, selectedCity.city, selectedCity.region, openModal, triggerToast]);
 
@@ -132,7 +133,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const togglePlusOne = useCallback(async (id: number) => {
     if (!token || !user || user.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.PLUS_ONE);
-      triggerToast('Registration Required 🛡️', 'To prevent spam, only registered accounts can +1 activities.');
+      triggerToast('Registration Required 🛡️', 'To prevent spam, only registered accounts can +1 activities.', 'warning');
       return;
     }
 
@@ -140,7 +141,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     // Past activities that have expired cannot be joined or +1'd
     if (targetActivity?.isExpired) {
-      triggerToast('Plan Closed', 'This plan has ended and can no longer be joined.');
+      triggerToast('Plan Closed', 'This plan has ended and can no longer be joined.', 'warning');
       return;
     }
 
@@ -148,7 +149,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     // If attempting to +1 ("I'm doing this too") and user already used all 3 slots
     if (!wasPlusOned && myTonightActivities.length >= 3) {
-      triggerToast('All 3 tonight slots full!', 'Free up a slot in your itinerary to do this too.');
+      triggerToast('All 3 tonight slots full!', 'Free up a slot in your itinerary to do this too.', 'warning');
       return;
     }
 
@@ -173,10 +174,10 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           { ...targetActivity, hasPlusOned: true },
           ...prev.filter((p) => p.id !== id),
         ]);
-        triggerToast('Doing this too! 🔥', 'Locked into your tonight itinerary.');
+        triggerToast('Doing this too! 🔥', 'Locked into your tonight itinerary.', 'success');
       } else {
         setMyTonightActivities((prev) => prev.filter((p) => p.id !== id));
-        triggerToast('Left plan', 'You freed up a slot in your tonight itinerary.');
+        triggerToast('Left plan', 'You freed up a slot in your tonight itinerary.', 'info');
       }
     }
 
@@ -200,7 +201,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     } else {
       refreshActivities();
       const message = extractErrorMessage(plusRes.error, 'Failed to update plan');
-      triggerToast('Notice', message);
+      triggerToast('Could not update plan', message, 'error');
     }
   }, [token, user, activities, myTonightActivities, refreshActivities, openModal, triggerToast]);
 
@@ -208,7 +209,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const deleteActivity = useCallback(async (id: number) => {
     if (!token || !user || user.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-      triggerToast('Registration Required 🛡️', 'Only registered accounts can manage plans.');
+      triggerToast('Registration Required 🛡️', 'Only registered accounts can manage plans.', 'warning');
       return;
     }
 
@@ -218,13 +219,13 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       // Refresh feed activities to reflect updated plus-one count or transferred post
       refreshActivities();
       if (delRes.data.keptForOthers) {
-        triggerToast('Slot freed 🌙', 'You left this plan. It remains active for the other planners.');
+        triggerToast('Slot freed 🌙', 'You left this plan. It remains active for the other planners.', 'info');
       } else {
-        triggerToast('Plan deleted', 'Your plan was removed from tonight.');
+        triggerToast('Plan deleted', 'Your plan was removed from tonight.', 'info');
       }
     } else {
       const message = extractErrorMessage(delRes.error, 'Failed to remove plan');
-      triggerToast('Notice', message);
+      triggerToast('Could not remove plan', message, 'error');
     }
   }, [token, user, refreshActivities, openModal, triggerToast]);
 
@@ -233,20 +234,21 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const adoptIdea = useCallback(async (activity: Activity): Promise<{ success: boolean; error?: string }> => {
     if (!token || !user || user.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-      triggerToast('Registration Required 🛡️', 'To prevent spam, only registered accounts can adopt and post plans.');
+      triggerToast('Registration Required 🛡️', 'To prevent spam, only registered accounts can adopt and post plans.', 'warning');
       return { success: false, error: 'Registration required' };
     }
 
     if (myTonightActivities.length >= 3) {
-      return {
-        success: false,
-        error: 'You already have 3 activities planned for tonight! Delete or free one from your itinerary to add this.',
-      };
+      const error = 'You already have 3 activities planned for tonight! Delete or free one from your itinerary to add this.';
+      triggerToast('Itinerary full', error, 'warning');
+      return { success: false, error };
     }
 
     // Check if already in my plans
     if (myTonightActivities.some((a) => a.title.toLowerCase() === activity.title.toLowerCase())) {
-      return { success: false, error: 'This activity is already locked in your tonight plans!' };
+      const error = 'This activity is already locked in your tonight plans!';
+      triggerToast('Already in your plans', error, 'warning');
+      return { success: false, error };
     }
 
     // Add into my personal tonight slots (server automatically joins existing trending activity with +1 if it matches)

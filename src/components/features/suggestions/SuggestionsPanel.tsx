@@ -33,10 +33,11 @@ export const SuggestionsPanel: React.FC = () => {
     if (res.ok && res.data.suggestions && res.data.suggestions.length > 0) {
       setAiSuggestions(res.data.suggestions);
       const scopeLabel = scope === ScopeFilterEnum.HOME ? 'at home' : scope === ScopeFilterEnum.WORLDWIDE ? 'worldwide' : selectedCity.city;
-      triggerToast('Generated fresh ideas! ✨', `Tailored for ${scopeLabel}`);
+      triggerToast('Generated fresh ideas! ✨', `Tailored for ${scopeLabel}`, 'success');
     } else {
       // Curated fallback matching current scope
       setAiSuggestions(getSuggestionsForScope(scope, activeCategory, filterType));
+      triggerToast('Offline suggestions loaded', 'Online generator unavailable; showing curated picks.', 'info');
     }
 
     setIsAiLoading(false);
@@ -59,7 +60,7 @@ export const SuggestionsPanel: React.FC = () => {
 
   const handleUseSuggestion = async (sug: SuggestionItem) => {
     if (mySlotsUsed >= maxSlots) {
-      triggerToast('All 3 slots full', 'You have already planned 3 activities for tonight.');
+      triggerToast('All 3 slots full', 'You have already planned 3 activities for tonight.', 'warning');
       return;
     }
 
@@ -75,7 +76,9 @@ export const SuggestionsPanel: React.FC = () => {
     });
 
     if (res.success) {
-      triggerToast('Added to your tonight plans! ✨', sug.title);
+      triggerToast('Added to your tonight plans! ✨', sug.title, 'success');
+    } else {
+      triggerToast('Could not add plan', res.error || 'Please try again.', 'error');
     }
   };
 

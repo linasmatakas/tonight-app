@@ -18,6 +18,22 @@ export enum ModalType {
   VENUE_MAP = 'venue_map',
 }
 
+export enum ToastVariantEnum {
+  SUCCESS = 'success',
+  ERROR = 'error',
+  WARNING = 'warning',
+  INFO = 'info',
+}
+
+export type ToastVariant = ToastVariantEnum | 'success' | 'error' | 'warning' | 'info';
+export const ToastVariant = ToastVariantEnum;
+
+export interface ToastData {
+  message: string;
+  subtext?: string;
+  variant?: ToastVariant;
+}
+
 export interface CitySelectorPayload {
   initialQuery?: string;
 }

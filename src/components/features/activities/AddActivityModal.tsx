@@ -295,7 +295,9 @@ export const AddActivityModal: React.FC = () => {
       setErrorMsg(undefined);
       closeModal();
     } else {
-      setErrorMsg(res.error || 'Failed to save tonight plan.');
+      const errMsg = res.error || 'Failed to save tonight plan.';
+      setErrorMsg(errMsg);
+      triggerToast('Could not save plan', errMsg, 'error');
     }
   };
 

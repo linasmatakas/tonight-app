@@ -58,12 +58,12 @@ export const CitySelectorModal: React.FC = () => {
     setSelectedCity(city);
     closeModal();
     setSearchQuery('');
-    triggerToast(`Location updated to ${city.displayName} 📍`);
+    triggerToast(`Location updated to ${city.displayName} 📍`, undefined, 'success');
   };
 
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      triggerToast('Geolocation is not supported by your browser');
+      triggerToast('Geolocation not supported', 'Your browser environment does not support GPS location.', 'warning');
       return;
     }
 
@@ -84,7 +84,7 @@ export const CitySelectorModal: React.FC = () => {
             lng,
           };
           handleSelectCity(detectedCity);
-          triggerToast(`Location detected: ${detectedCity.displayName}!`);
+          triggerToast(`Location detected: ${detectedCity.displayName}!`, undefined, 'success');
           setDetecting(false);
           return;
         }
@@ -101,11 +101,11 @@ export const CitySelectorModal: React.FC = () => {
           detected = POPULAR_CITIES[2]; // Tokyo
         }
         handleSelectCity(detected);
-        triggerToast(`Location detected near ${detected.displayName}!`);
+        triggerToast(`Location detected near ${detected.displayName}!`, undefined, 'success');
       },
       () => {
         setDetecting(false);
-        triggerToast('Could not access GPS location. Please choose an autocompleted city.');
+        triggerToast('Location access denied', 'Could not access GPS location. Please choose a city from the list or search.', 'warning');
       },
       { timeout: 8000 }
     );
