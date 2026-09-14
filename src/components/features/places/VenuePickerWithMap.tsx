@@ -135,22 +135,22 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
 
     setIsSearchingLive(true);
     const timer = setTimeout(async () => {
-      try {
-        const centerLat = selectedCoordsLat || cityMeta.lat;
-        const centerLng = selectedCoordsLng || cityMeta.lng;
+      const centerLat = selectedCoordsLat || cityMeta.lat;
+      const centerLng = selectedCoordsLng || cityMeta.lng;
 
-        const data = await PlacesService.searchPlaces(trimmedQuery, city, {
-          lat: centerLat,
-          lng: centerLng,
-        });
+      const res = await PlacesService.searchPlaces(trimmedQuery, city, {
+        lat: centerLat,
+        lng: centerLng,
+      });
 
-        setLiveResults(data.results);
-        setLiveSource(data.source || 'google');
-      } catch (err) {
-        console.warn('Live place search failed:', err);
-      } finally {
-        setIsSearchingLive(false);
+      if (res.ok) {
+        setLiveResults(res.data.results);
+        setLiveSource(res.data.source || 'google');
+      } else {
+        setLiveResults([]);
+        setLiveSource(undefined);
       }
+      setIsSearchingLive(false);
     }, 280);
 
     return () => clearTimeout(timer);
@@ -181,8 +181,9 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         updateMarker(map, clickedCoords.lat, clickedCoords.lng, 'Finding address...');
         setIsReverseGeocoding(true);
 
-        const revData = await reverseGeocodeLocation(clickedCoords.lat, clickedCoords.lng);
-        if (revData) {
+        const revRes = await reverseGeocodeLocation(clickedCoords.lat, clickedCoords.lng);
+        if (revRes.ok) {
+          const revData = revRes.data;
           const resolvedName = queryRef.current || revData.displayName || 'Custom Pinned Spot';
           const resolvedAddress = revData.address || `${clickedCoords.lat.toFixed(4)}, ${clickedCoords.lng.toFixed(4)}`;
           setQuery(resolvedName);

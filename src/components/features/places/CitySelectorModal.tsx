@@ -42,14 +42,13 @@ export const CitySelectorModal: React.FC = () => {
 
     const timer = setTimeout(async () => {
       setIsLoading(true);
-      try {
-        const results = await PlacesService.autocompleteCities(searchQuery);
-        setAutocompleteResults(results.length > 0 ? results : POPULAR_CITIES);
-      } catch (e) {
-        console.error('Failed to autocomplete cities:', e);
-      } finally {
-        setIsLoading(false);
+      const res = await PlacesService.autocompleteCities(searchQuery);
+      if (res.ok) {
+        setAutocompleteResults(res.data.length > 0 ? res.data : POPULAR_CITIES);
+      } else {
+        setAutocompleteResults(POPULAR_CITIES);
       }
+      setIsLoading(false);
     }, 280);
 
     return () => clearTimeout(timer);
@@ -74,13 +73,13 @@ export const CitySelectorModal: React.FC = () => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
 
-        const data = await reverseGeocodeLocation(lat, lng);
-        if (data && data.city) {
+        const res = await reverseGeocodeLocation(lat, lng);
+        if (res.ok && res.data.city) {
           const detectedCity: CityOption = {
-            city: data.city,
-            region: data.region || '',
-            country: data.country || 'Detected Location',
-            displayName: data.displayName,
+            city: res.data.city,
+            region: res.data.region || '',
+            country: res.data.country || 'Detected Location',
+            displayName: res.data.displayName,
             lat,
             lng,
           };

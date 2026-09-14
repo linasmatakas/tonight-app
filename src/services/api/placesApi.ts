@@ -1,4 +1,4 @@
-import { api } from '../apiClient';
+import { api, ApiResult } from '../apiClient';
 import { CityOption, PlaceSearchResult } from '../../types';
 
 export interface PlaceSearchResponse {
@@ -16,21 +16,30 @@ export interface ReverseGeocodeResponse {
 }
 
 export const placesApi = {
-  autocompleteCities: async (query: string): Promise<CityOption[]> => {
-    if (!query.trim()) {return [];}
-    const { data } = await api.get<{ results: CityOption[] }>('/api/places/cities-autocomplete', {
+  autocompleteCities: async (query: string): Promise<ApiResult<CityOption[]>> => {
+    if (!query.trim()) {
+      return { ok: true, data: [], error: null };
+    }
+    const res = await api.get<{ results: CityOption[] }>('/api/places/cities-autocomplete', {
       params: { q: query.trim() },
     });
-    return data?.results && Array.isArray(data.results) ? data.results : [];
+    if (!res.ok) {
+      return { ok: false, data: null, error: res.error };
+    }
+    return {
+      ok: true,
+      data: Array.isArray(res.data.results) ? res.data.results : [],
+      error: null,
+    };
   },
 
   searchPlaces: async (
     query: string,
     city: string,
     center?: { lat: number; lng: number }
-  ): Promise<PlaceSearchResponse> => {
+  ): Promise<ApiResult<PlaceSearchResponse>> => {
     if (!query || query.trim().length < 2) {
-      return { results: [] };
+      return { ok: true, data: { results: [] }, error: null };
     }
 
     const params: Record<string, string | number> = {
@@ -42,18 +51,25 @@ export const placesApi = {
       params.lng = center.lng;
     }
 
-    const { data } = await api.get<{ results: PlaceSearchResult[]; source?: 'google' | 'photon' }>(
+    const res = await api.get<{ results: PlaceSearchResult[]; source?: 'google' | 'photon' }>(
       '/api/places/search',
       { params }
     );
+    if (!res.ok) {
+      return { ok: false, data: null, error: res.error };
+    }
     return {
-      results: data?.results && Array.isArray(data.results) ? data.results : [],
-      source: data?.source || 'google',
+      ok: true,
+      data: {
+        results: Array.isArray(res.data.results) ? res.data.results : [],
+        source: res.data.source || 'google',
+      },
+      error: null,
     };
   },
 
-  reverseGeocode: async (lat: number, lng: number): Promise<ReverseGeocodeResponse | undefined> => {
-    const { data } = await api.get<{
+  reverseGeocode: async (lat: number, lng: number): Promise<ApiResult<ReverseGeocodeResponse>> => {
+    const res = await api.get<{
       city?: string;
       region?: string;
       country?: string;
@@ -64,15 +80,21 @@ export const placesApi = {
       params: { lat, lng },
     });
 
-    if (!data) {return undefined;}
+    if (!res.ok) {
+      return { ok: false, data: null, error: res.error };
+    }
 
     return {
-      city: data.city,
-      region: data.region,
-      country: data.country,
-      displayName: data.displayName || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
-      address: data.address,
-      name: data.name,
+      ok: true,
+      data: {
+        city: res.data.city,
+        region: res.data.region,
+        country: res.data.country,
+        displayName: res.data.displayName || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+        address: res.data.address,
+        name: res.data.name,
+      },
+      error: null,
     };
   },
 };

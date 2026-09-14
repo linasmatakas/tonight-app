@@ -4,6 +4,7 @@ import { useModal } from '../../context/ModalContext';
 import { useFilters } from '../../context/FilterContext';
 import { useAuth } from '../../context/AuthContext';
 import { ModalType } from '../../types';
+import { requestBrowserNotificationPermission, showBrowserNotification } from '../../utils/browserNotifications';
 import { Button } from '../ui/Button';
 
 export const NotificationPromptBanner: React.FC = () => {
@@ -18,22 +19,16 @@ export const NotificationPromptBanner: React.FC = () => {
   }
 
   const handleQuickEnable = async () => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      try {
-        const perm = await Notification.requestPermission();
-        if (perm === 'granted') {
-          await updateNotifications({ enabled: true, browserPermission: 'granted' });
-          triggerToast("Evening reminders activated! 🌙", "We'll ping you at 6:00 PM with tonight's moves.");
-          new Notification("Reminders enabled for tonight! 🌙", {
-            body: `You'll get an alert at 6:00 PM with trending plans in ${selectedCity.city}.`,
-            icon: '/favicon.ico',
-          });
-          setDismissed(true);
-          return;
-        }
-      } catch (e) {
-        console.warn('Notification permission error:', e);
-      }
+    const res = await requestBrowserNotificationPermission();
+    if (res.ok && res.permission === 'granted') {
+      await updateNotifications({ enabled: true, browserPermission: 'granted' });
+      triggerToast("Evening reminders activated! 🌙", "We'll ping you at 6:00 PM with tonight's moves.");
+      showBrowserNotification("Reminders enabled for tonight! 🌙", {
+        body: `You'll get an alert at 6:00 PM with trending plans in ${selectedCity.city}.`,
+        icon: '/favicon.ico',
+      });
+      setDismissed(true);
+      return;
     }
     // Fallback: Open the modal
     openModal(ModalType.NOTIFICATION);

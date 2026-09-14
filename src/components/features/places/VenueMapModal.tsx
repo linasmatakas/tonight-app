@@ -127,18 +127,17 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
     // Case 3: Unknown venue without coordinates - geocode automatically via search API
     if (venue && venue.trim().length > 1) {
       let isCancelled = false;
-      PlacesService.searchPlaces(venue, city, { lat: cityCenter.lat, lng: cityCenter.lng })
-        .then((data) => {
-          if (!isCancelled && data.results.length > 0) {
-            const best = data.results[0];
+      void PlacesService.searchPlaces(venue, city, { lat: cityCenter.lat, lng: cityCenter.lng })
+        .then((res) => {
+          if (!isCancelled && res.ok && res.data.results.length > 0) {
+            const best = res.data.results[0];
             if (best.lat && best.lng) {
               setMapCoords({ lat: best.lat, lng: best.lng });
               if (best.address) {setActiveAddress(best.address);}
               if (best.rating) {setActiveRating(best.rating);}
             }
           }
-        })
-        .catch((err) => console.warn('Auto-geocoding venue failed:', err));
+        });
 
       return () => {
         isCancelled = true;

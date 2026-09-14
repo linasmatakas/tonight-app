@@ -5,6 +5,7 @@ import { useFilters } from '../../../context/FilterContext';
 import { useAuth } from '../../../context/AuthContext';
 import { NotificationFrequency, NotificationPermissionState, ModalType } from '../../../types';
 import { notificationsApi } from '../../../services/api';
+import { requestBrowserNotificationPermission, showBrowserNotification } from '../../../utils/browserNotifications';
 import { Modal, Button, Label, SelectableItem } from '../../ui';
 
 export const NotificationModal: React.FC = () => {
@@ -26,56 +27,46 @@ export const NotificationModal: React.FC = () => {
   });
 
   const handleRequestPermission = async () => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      try {
-        const perm = await Notification.requestPermission();
-        setPermissionState(perm);
-        if (perm === 'granted') {
-          await updateNotifications({
-            enabled: true,
-            browserPermission: NotificationPermissionState.GRANTED,
-            time: reminderTime,
-            frequency,
-          });
-          triggerToast('Push notifications enabled! 🔔', `We will remind you at ${reminderTime === '18:00' ? '6:00 PM' : reminderTime}`);
-          // Send instant welcome notification
-          new Notification("You're all set for tonight! 🌙", {
-            body: `We'll remind you at evening kickoff so you never miss what's happening in ${selectedCity.city}.`,
-            icon: '/favicon.ico',
-          });
-        } else {
-          await updateNotifications({
-            enabled: false,
-            browserPermission: NotificationPermissionState.DENIED,
-          });
-          triggerToast('Notification permission denied or blocked in browser');
-        }
-      } catch (e) {
-        console.error('Error requesting notification permission:', e);
-      }
+    const res = await requestBrowserNotificationPermission();
+    if (!res.ok) {
+      triggerToast(res.error || 'Web notifications not supported in this browser environment');
+      return;
+    }
+
+    const perm = res.permission || 'default';
+    setPermissionState(perm);
+    if (perm === 'granted') {
+      await updateNotifications({
+        enabled: true,
+        browserPermission: NotificationPermissionState.GRANTED,
+        time: reminderTime,
+        frequency,
+      });
+      triggerToast('Push notifications enabled! 🔔', `We will remind you at ${reminderTime === '18:00' ? '6:00 PM' : reminderTime}`);
+      // Send instant welcome notification
+      showBrowserNotification("You're all set for tonight! 🌙", {
+        body: `We'll remind you at evening kickoff so you never miss what's happening in ${selectedCity.city}.`,
+        icon: '/favicon.ico',
+      });
     } else {
-      triggerToast('Web notifications not supported in this browser environment');
+      await updateNotifications({
+        enabled: false,
+        browserPermission: NotificationPermissionState.DENIED,
+      });
+      triggerToast('Notification permission denied or blocked in browser');
     }
   };
 
   const handleSendTestPush = async () => {
     setTesting(true);
-    const { data, error } = await notificationsApi.sendTestNotification({ city: selectedCity.city });
-    if (data) {
-      const { title, body, icon } = data.notification;
-
-      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, {
-          body,
-          icon,
-        });
-      }
-
+    const res = await notificationsApi.sendTestNotification({ city: selectedCity.city });
+    if (res.ok) {
+      const { title, body, icon } = res.data.notification;
+      showBrowserNotification(title, { body, icon });
       // Also trigger in-app toast for visual demonstration
       triggerToast(title, body);
-    } else if (error) {
-      console.error('Error testing push notification:', error.message);
-      triggerToast('Notification test failed', error.message);
+    } else {
+      triggerToast('Notification test failed', res.error.message);
     }
     setTesting(false);
   };

@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { ApiResult } from '../services/apiClient';
 import { PlacesService, ReverseGeocodeResponse } from '../services/places';
 
 export type ReverseGeocodeResult = ReverseGeocodeResponse;
@@ -86,7 +87,7 @@ export const createOrUpdateVenueMarker = (
 export const reverseGeocodeLocation = async (
   lat: number,
   lng: number
-): Promise<ReverseGeocodeResult | undefined> => {
+): Promise<ApiResult<ReverseGeocodeResult>> => {
   return PlacesService.reverseGeocode(lat, lng);
 };
 

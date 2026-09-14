@@ -27,14 +27,13 @@ export const LocationSearchTop: React.FC = () => {
 
     const timer = setTimeout(async () => {
       setIsLoading(true);
-      try {
-        const results = await PlacesService.autocompleteCities(inputValue);
-        setSuggestions(results.length > 0 ? results : POPULAR_CITIES);
-      } catch (err) {
-        console.warn('Autocomplete fetch error:', err);
-      } finally {
-        setIsLoading(false);
+      const res = await PlacesService.autocompleteCities(inputValue);
+      if (res.ok) {
+        setSuggestions(res.data.length > 0 ? res.data : POPULAR_CITIES);
+      } else {
+        setSuggestions(POPULAR_CITIES);
       }
+      setIsLoading(false);
     }, 180);
 
     return () => clearTimeout(timer);
