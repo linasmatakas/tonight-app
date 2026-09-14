@@ -1,17 +1,14 @@
 # Agent Instructions
 
-## Architecture & Holistic Principles
-All code modifications, refactors, and bug fixes must adhere to the holistic principles and self-check questions in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md):
-- **Contract Integrity**: Centralize domain types/enums; eliminate loose strings.
-- **Signal-over-Noise**: Maintain one clear, primary path per task; avoid duplicate links or redundant status headers in micro-flows.
-- **Architecture Self-Check**: Verify state ownership, overlay safety, workflow density, and data bounds.
+## Core Engineering Invariants
+All modifications, refactors, and implementations must satisfy these non-negotiable rules:
+- **Production Readiness**: Deliver robust, production-ready code with complete error handling, safe lifecycles, defensive guards, and zero console spam.
+- **Contract Integrity (No Loose Strings)**: Eliminate loose or magic string literals in code logic, state branching, and component variant props. Centralize all domain models, status states, action types, event names, modal keys, scopes, and UI variants into strongly-typed TypeScript `enum`s or string literal unions in designated types modules (plain text content like `title`, `placeholder`, and `aria-label` remain standard strings).
+- **Strict Dependency Pinning**: `package.json` must strictly use exact pinned versions. Never use dynamic ranges (`^`, `~`, `*`) for dependencies, devDependencies, or plugins.
+- **Signal-over-Noise**: Maintain one clear, primary path per task; eliminate redundant status banners, duplicated triggers, and unnecessary UI noise.
+- **Architecture Self-Check**: Before finishing, verify state ownership, overlay safety, workflow density, and data bounds per [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 ## Issue Fixing Workflow
-When diagnosing or fixing an issue, bug, or error, strictly adhere to the instructions in [docs/ISSUE_WORKFLOW.md](./docs/ISSUE_WORKFLOW.md):
+When diagnosing or fixing any issue, bug, or error, you MUST strictly adhere to the mandatory 5-phase procedure in [docs/ISSUE_WORKFLOW.md](./docs/ISSUE_WORKFLOW.md) (isolated branch creation, verification via lint + build, diagnostic breakdown, approval gate, and squashed conventional commit).
 
-1. **Branch Creation**: Ensure workspace is clean, then `git checkout -b fix/<short-descriptive-slug> main`.
-2. **Implement & Verify**: Make surgical edits; verify via `tsc --noEmit` and build before proceeding.
-3. **Structured Explanation**: Explain Root Cause, Conflict Analysis, Resolution, and Observations.
-4. **Commit Changes**: Stage changes and commit with Conventional Commits following [docs/COMMIT_CONVENTIONS.md](./docs/COMMIT_CONVENTIONS.md), detailing problems solved, additions, replacements, and removals.
-5. **Approval Gate & Merge**: **DO NOT** merge into `main` automatically. Ask the user for approval first. Once approved, `git checkout main`, `git merge --squash fix/<slug>`, run verification, commit using the full structured format from [docs/COMMIT_CONVENTIONS.md](./docs/COMMIT_CONVENTIONS.md), and `git branch -D fix/<slug>`.
 

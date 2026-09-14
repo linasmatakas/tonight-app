@@ -11,8 +11,8 @@ When tasked with diagnosing or fixing an issue, bug, or error, strictly adhere t
 
 ## 2. Implement & Verify Fix
 - Implement minimal, surgical code edits to resolve the problem.
-- Verify the fix by running type-checking and build validation (`tsc --noEmit` or `compile_applet`).
-- Ensure no secondary regressions or console warnings are introduced.
+- Verify the fix by running full linting and build validation (`npm run lint` and `npm run build` or `compile_applet`).
+- Ensure no secondary regressions, build errors, or console warnings are introduced.
 
 ## 3. Explain Findings
 Provide a structured diagnostic breakdown before asking for merge approval:

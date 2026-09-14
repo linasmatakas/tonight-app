@@ -1,25 +1,19 @@
 # Architecture & Holistic Engineering Guidelines
 
-This document outlines the core architectural standards and self-check questions for all feature additions, refactors, and bug fixes.
+This document outlines the core architectural standards, module boundaries, and self-check questions for all feature additions, refactors, and bug fixes.
 
 ---
 
 ## 1. Holistic Principles
 
-### Contract Integrity (TypeScript Enums & Discriminators)
-- Centralize all domain identifiers, modal keys, workflow scopes, and filter parameters in TypeScript `enum`s or strongly-typed discriminated unions in `src/types.ts`.
-- Eliminate ad-hoc raw string literals (`'city'`, `'home'`, `'auth'`) across component props, context handlers, and store dispatches.
-- Ensure any dispatched discriminator is fully handled across registries (e.g., `MODAL_REGISTRY`), routing branches, and view containers.
-
 ### Modular Separation & Service Boundaries
 - Avoid monolithic files and mixing different domains; decompose logic into focused, single-responsibility modules (e.g., domain-specific API services and centralized storage abstractions).
 
-### Signal-over-Noise in Workflows
-- Maintain **one clear, primary path** per user task.
-- Eliminate duplicate external links (e.g., redundant map URLs), competing actions, or unnecessary status banners in micro-flows and autocomplete dropdowns.
-- Retain specific user inputs (e.g., custom home spaces/nooks) instead of collapsing into generic defaults, paired with defensive length constraints.
+### Interaction Density & Input Fidelity
+- Retain granular, user-authored inputs (e.g., custom home spaces or venue notes) with defensive length constraints instead of prematurely collapsing them into generic preset buckets.
+- Avoid competing secondary actions in compact micro-flows (e.g., autocomplete popovers, inline filters).
 
-### Temporal State & Interaction Accuracy
+### Temporal State & Entity Lifecycles
 - Accurately represent entity lifecycles: past, expired, or read-only entities must render static indicators instead of active interaction buttons (e.g., no interactive `+1` on concluded plans).
 
 ---
@@ -30,7 +24,7 @@ Before and during implementation, evaluate changes against these 4 guiding quest
 
 ### 1. State & Contract Ownership
 * *Is this state local, contextual, or persisted?*
-* *Are domain `enum`s used consistently to prevent silent typing drift and contract mismatches across components?*
+* *Are domain `enum`s and discriminated unions used consistently to prevent silent typing drift and contract mismatches across components?*
 
 ### 2. Side-Effect & Overlay Safety
 * *Does any modal, drawer, or scroll-lock mechanism guarantee a reachable exit path and proper teardown on unmount?*
@@ -43,3 +37,4 @@ Before and during implementation, evaluate changes against these 4 guiding quest
 ### 4. Data Fidelity & Boundary Constraints
 * *Are user inputs validated, defensively bounded with character limits, and preserved without premature fallbacks?*
 * *Do API routes and client contexts handle empty, error, and loading states gracefully?*
+
