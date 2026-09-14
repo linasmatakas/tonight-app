@@ -154,7 +154,7 @@ export const AddActivityModal: React.FC = () => {
     if (user) {
       setPostWithAlias(user.useAlias !== false);
     }
-  }, [user?.useAlias]);
+  }, [user]);
 
   // Handle plan scope switch between At Home and City
   const handlePlanScopeChange = (newScope: PlanScope) => {
@@ -251,7 +251,7 @@ export const AddActivityModal: React.FC = () => {
     } else {
       setMatchingPlan(undefined);
     }
-  }, [title, venueOrPlace, category, activities, myTonightActivities]);
+  }, [title, venueOrPlace, category, planScope, activities, myTonightActivities]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

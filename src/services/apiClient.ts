@@ -19,9 +19,9 @@ const ISO_DATE_TIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|
 /**
  * Deeply revives serialized ISO 8601 date-time strings into native Date instances
  */
-export function reviveDates<T = any>(data: any): T {
+export function reviveDates<T = unknown>(data: unknown): T {
   if (data === null || data === undefined) {
-    return data;
+    return data as T;
   }
 
   if (typeof data === 'string') {
@@ -39,21 +39,21 @@ export function reviveDates<T = any>(data: any): T {
   }
 
   if (typeof data === 'object' && !(data instanceof Date) && !(data instanceof Blob)) {
-    const copy: Record<string, any> = {};
+    const copy: Record<string, unknown> = {};
     for (const key of Object.keys(data)) {
-      copy[key] = reviveDates(data[key]);
+      copy[key] = reviveDates((data as Record<string, unknown>)[key]);
     }
     return copy as T;
   }
 
-  return data;
+  return data as T;
 }
 
 export class ApiError extends Error {
   public status: number;
-  public data: any;
+  public data: unknown;
 
-  constructor(message: string, status: number, data?: any) {
+  constructor(message: string, status: number, data?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
@@ -61,9 +61,43 @@ export class ApiError extends Error {
   }
 }
 
-export interface RequestOptions extends RequestInit {
+export type ApiResult<T> =
+  | { data: T; error: null; ok: true }
+  | { data: null; error: ApiError; ok: false };
+
+/**
+ * Safely executes an async API call without throwing, returning a typed { data, error, ok } result.
+ */
+export async function safeCall<T>(promise: Promise<T>): Promise<ApiResult<T>> {
+  try {
+    const data = await promise;
+    return { data, error: null, ok: true };
+  } catch (err: unknown) {
+    const apiError =
+      err instanceof ApiError
+        ? err
+        : new ApiError(err instanceof Error ? err.message : 'Network error occurred', 0);
+    return { data: null, error: apiError, ok: false };
+  }
+}
+
+/**
+ * Extracts a concise human-readable error message from any error object.
+ */
+export function extractErrorMessage(error: unknown, fallbackMessage = 'An unexpected error occurred'): string {
+  if (error instanceof ApiError || error instanceof Error) {
+    return error.message || fallbackMessage;
+  }
+  if (typeof error === 'string') {
+    return error || fallbackMessage;
+  }
+  return fallbackMessage;
+}
+
+export interface RequestOptions extends Omit<RequestInit, 'body'> {
   params?: Record<string, string | number | boolean | undefined | null>;
   token?: string;
+  body?: unknown;
 }
 
 /**
@@ -73,12 +107,10 @@ export function getStoredToken(): string | undefined {
   return storageService.getItem(StorageKey.AUTH_TOKEN);
 }
 
-
-
 /**
  * Core HTTP Request Handler
  */
-export async function apiRequest<T = any>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+export async function apiRequest<T = unknown>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const { params, token, headers: customHeaders, body, ...fetchConfig } = options;
 
   // Build URL with query parameters
@@ -114,16 +146,23 @@ export async function apiRequest<T = any>(endpoint: string, options: RequestOpti
   }
 
   try {
+    let requestBody: BodyInit | undefined;
+    if (body !== undefined && body !== null) {
+      if (typeof body === 'string' || body instanceof Blob || body instanceof ArrayBuffer || body instanceof FormData || body instanceof URLSearchParams || body instanceof ReadableStream) {
+        requestBody = body as BodyInit;
+      } else {
+        requestBody = JSON.stringify(body);
+      }
+    }
+
     const response = await fetch(url, {
       ...fetchConfig,
       headers,
-      body: body && typeof body === 'object' && !(body instanceof FormData) && !(body instanceof URLSearchParams)
-        ? JSON.stringify(body)
-        : (body as BodyInit | undefined),
+      body: requestBody,
     });
 
     // Parse JSON response safely
-    let data: any;
+    let data: unknown;
     const contentType = response.headers.get('content-type');
     if (contentType && contentType.includes('application/json')) {
       data = await response.json();
@@ -133,38 +172,37 @@ export async function apiRequest<T = any>(endpoint: string, options: RequestOpti
     }
 
     if (!response.ok) {
+      const errorPayload = data as { error?: string; message?: string } | undefined;
       const errorMessage =
-        data?.error ||
-        data?.message ||
+        errorPayload?.error ||
+        errorPayload?.message ||
         `Request failed with status ${response.status} (${response.statusText})`;
       throw new ApiError(errorMessage, response.status, data);
     }
 
     // Automatically revive ISO date-time strings into Date instances
     return reviveDates<T>(data);
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw error;
     }
+    const message = error instanceof Error ? error.message : 'Network connection error. Please check your connection.';
     // Handle network / offline failures
-    throw new ApiError(
-      error.message || 'Network connection error. Please check your connection.',
-      0
-    );
+    throw new ApiError(message, 0);
   }
 }
 
 // Convenient Method Shortcuts
 export const api = {
-  get: <T = any>(endpoint: string, options?: RequestOptions) =>
+  get: <T = unknown>(endpoint: string, options?: RequestOptions) =>
     apiRequest<T>(endpoint, { ...options, method: 'GET' }),
 
-  post: <T = any>(endpoint: string, body?: any, options?: RequestOptions) =>
+  post: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>(endpoint, { ...options, method: 'POST', body }),
 
-  put: <T = any>(endpoint: string, body?: any, options?: RequestOptions) =>
+  put: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>(endpoint, { ...options, method: 'PUT', body }),
 
-  delete: <T = any>(endpoint: string, options?: RequestOptions) =>
+  delete: <T = unknown>(endpoint: string, options?: RequestOptions) =>
     apiRequest<T>(endpoint, { ...options, method: 'DELETE' }),
 };

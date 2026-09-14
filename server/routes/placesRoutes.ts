@@ -1,4 +1,11 @@
 import { Router, Request, Response } from 'express';
+import {
+  RankedCityItem,
+  GoogleSearchTextPayload,
+  GooglePlaceResult,
+  PhotonFeature,
+  PhotonCityFeature,
+} from '../types';
 
 export const placesRouter = Router();
 
@@ -89,17 +96,6 @@ function normalizeSearchText(str: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
-}
-
-interface RankedCityItem {
-  city: string;
-  region: string;
-  country: string;
-  displayName: string;
-  lat: number;
-  lng: number;
-  isCurated?: boolean;
-  importance?: number;
 }
 
 function computeCitySearchScore(item: RankedCityItem, rawQuery: string): number {
@@ -200,7 +196,7 @@ placesRouter.get('/search', async (req: Request, res: Response) => {
 
   if (googleApiKey) {
     try {
-      const payload: any = {
+      const payload: GoogleSearchTextPayload = {
         textQuery,
         pageSize: 8,
       };
@@ -227,10 +223,10 @@ placesRouter.get('/search', async (req: Request, res: Response) => {
       });
 
       if (gResponse.ok) {
-        const data = await gResponse.json();
+        const data = (await gResponse.json()) as { places?: GooglePlaceResult[] };
         if (Array.isArray(data.places) && data.places.length > 0) {
           const results = data.places
-            .map((p: any) => ({
+            .map((p) => ({
               id: p.id || `gplace-${Math.random().toString(36).substring(2, 9)}`,
               name: p.displayName?.text || query,
               address: p.formattedAddress || (city ? `${city}` : ''),
@@ -241,7 +237,7 @@ placesRouter.get('/search', async (req: Request, res: Response) => {
               category: p.primaryTypeDisplayName?.text || (p.types?.[0]?.replace(/_/g, ' ') ?? 'Place'),
               source: 'google',
             }))
-            .filter((item: any) => item.lat !== undefined && item.lng !== undefined);
+            .filter((item): item is typeof item & { lat: number; lng: number } => item.lat !== undefined && item.lng !== undefined);
 
           if (results.length > 0) {
             return res.json({ results, source: 'google' });
@@ -267,10 +263,10 @@ placesRouter.get('/search', async (req: Request, res: Response) => {
     });
 
     if (photonRes.ok) {
-      const pData = await photonRes.json();
+      const pData = (await photonRes.json()) as { features?: PhotonFeature[] };
       if (Array.isArray(pData.features) && pData.features.length > 0) {
         const results = pData.features
-          .map((feat: any, idx: number) => {
+          .map((feat: PhotonFeature, idx: number) => {
             const props = feat.properties || {};
             const coords = feat.geometry?.coordinates || [];
             const lon = coords[0];
@@ -295,7 +291,7 @@ placesRouter.get('/search', async (req: Request, res: Response) => {
               source: 'photon',
             };
           })
-          .filter((item: any) => item.lat !== undefined && item.lng !== undefined);
+          .filter((item): item is typeof item & { lat: number; lng: number } => item.lat !== undefined && item.lng !== undefined);
 
         if (results.length > 0) {
           return res.json({ results, source: 'photon' });
@@ -399,9 +395,9 @@ placesRouter.get('/cities-autocomplete', async (req: Request, res: Response) => 
     });
 
     if (photonRes.ok) {
-      const pData = await photonRes.json();
+      const pData = (await photonRes.json()) as { features?: PhotonCityFeature[] };
       if (Array.isArray(pData.features) && pData.features.length > 0) {
-        const validFeatures = pData.features.filter((feat: any) => {
+        const validFeatures = pData.features.filter((feat: PhotonCityFeature) => {
           const props = feat.properties || {};
           const osmVal = (props.osm_value || '').toLowerCase();
           if (osmVal === 'square' || osmVal === 'locality' || osmVal === 'neighbourhood' || osmVal === 'quarter') {
@@ -411,7 +407,7 @@ placesRouter.get('/cities-autocomplete', async (req: Request, res: Response) => 
         });
 
         osmResults = validFeatures
-          .map((feat: any) => {
+          .map((feat: PhotonCityFeature): RankedCityItem | undefined => {
             const props = feat.properties || {};
             const coords = feat.geometry?.coordinates || [];
             const cityName = props['name:en'] || props.name || props.city || '';
@@ -436,7 +432,7 @@ placesRouter.get('/cities-autocomplete', async (req: Request, res: Response) => 
               importance,
             };
           })
-          .filter(Boolean) as RankedCityItem[];
+          .filter((item): item is RankedCityItem => item !== undefined);
       }
     }
   } catch (err) {

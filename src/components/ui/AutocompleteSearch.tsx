@@ -2,9 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { Label } from './Label';
 
-export interface AutocompleteOption {
-  [key: string]: any;
-}
+export type AutocompleteOption = Record<string, unknown>;
 
 export interface AutocompleteSearchProps<T> {
   options: T[];
@@ -27,7 +25,7 @@ export interface AutocompleteSearchProps<T> {
   onOpenChange?: (open: boolean) => void;
 }
 
-export function AutocompleteSearch<T extends AutocompleteOption>({
+export function AutocompleteSearch<T>({
   options,
   value,
   onInputChange,

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Activity, AddActivityPayload, AuthPromptReason, ModalType } from '../types';
 import { getUserTonightDate, getTimeUntilLocalCutoff } from '../utils/tonightCycle';
 import { activitiesApi } from '../services/api';
+import { safeCall, extractErrorMessage } from '../services/apiClient';
 import { useAuth } from './AuthContext';
 import { useFilters } from './FilterContext';
 import { useModal } from './ModalContext';
@@ -45,9 +46,9 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   // Fetch activities (waits for initial auth to resolve so duplicate fetch is eliminated)
   const fetchActivitiesData = useCallback(async () => {
     if (authLoading) {return;}
-    try {
-      const userDate = getUserTonightDate();
-      const data = await activitiesApi.getActivities({
+    const userDate = getUserTonightDate();
+    const { data, error } = await safeCall(
+      activitiesApi.getActivities({
         scope,
         city: selectedCity.city,
         region: selectedCity.region,
@@ -56,8 +57,10 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         userDate,
         q: searchQuery.trim() || undefined,
         includePast: includePast ? true : undefined,
-      });
+      })
+    );
 
+    if (data) {
       setActivities(data.activities);
       if (data.activeTonightDate) {
         setActiveTonightDate(data.activeTonightDate);
@@ -72,14 +75,15 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       // Also refresh user's 3 tonight plans if logged in
       if (token) {
-        const myData = await activitiesApi.getMyTonightActivities(userDate);
-        setMyTonightActivities(myData.activities);
+        const { data: myData } = await safeCall(activitiesApi.getMyTonightActivities(userDate));
+        if (myData) {
+          setMyTonightActivities(myData.activities);
+        }
       }
-    } catch (err) {
-      console.error('Failed to fetch activities:', err);
-    } finally {
-      setLoading(false);
+    } else if (error) {
+      console.error('Failed to fetch activities:', error.message);
     }
+    setLoading(false);
   }, [authLoading, scope, selectedCity, selectedCategory, sortOrder, searchQuery, includePast, token]);
 
   const refreshActivities = useCallback(async () => {
@@ -107,24 +111,27 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       };
     }
 
-    try {
-      const userDate = getUserTonightDate();
-      const data = await activitiesApi.addActivity({
+    const userDate = getUserTonightDate();
+    const { data, error } = await safeCall(
+      activitiesApi.addActivity({
         ...payload,
         date: userDate,
         useAlias: payload.useAlias !== undefined ? payload.useAlias : (user?.useAlias !== false),
         city: payload.city || selectedCity.city,
         region: payload.region || selectedCity.region,
-      });
+      })
+    );
 
-      // Add to current feed and user's tonight list
-      setActivities((prev) => [data.activity, ...prev]);
-      setMyTonightActivities((prev) => [data.activity, ...prev]);
-      triggerToast('Plan locked in for tonight! 🌙', `${3 - (myTonightActivities.length + 1)} slots remaining today.`);
-      return { success: true, activity: data.activity };
-    } catch (err: any) {
-      return { success: false, error: err.message || 'Server error' };
+    if (error || !data) {
+      const message = extractErrorMessage(error, 'Failed to add activity');
+      return { success: false, error: message };
     }
+
+    // Add to current feed and user's tonight list
+    setActivities((prev) => [data.activity, ...prev]);
+    setMyTonightActivities((prev) => [data.activity, ...prev]);
+    triggerToast('Plan locked in for tonight! 🌙', `${3 - (myTonightActivities.length + 1)} slots remaining today.`);
+    return { success: true, activity: data.activity };
   }, [token, user, myTonightActivities.length, selectedCity, openModal, triggerToast]);
 
   // Toggle +1 (Means "I'm doing this too!" -> joins personal tonight itinerary)
@@ -179,10 +186,10 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
     }
 
-    try {
-      const userDate = getUserTonightDate();
-      const data = await activitiesApi.togglePlusOne(id, userDate);
+    const userDate = getUserTonightDate();
+    const { data, error } = await safeCall(activitiesApi.togglePlusOne(id, userDate));
 
+    if (data) {
       // Sync confirmed state from server
       setActivities((prev) =>
         prev.map((act) =>
@@ -191,12 +198,15 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       );
 
       // Re-sync my tonight slots from server
-      const myData = await activitiesApi.getMyTonightActivities(userDate);
-      setMyTonightActivities(myData.activities);
-    } catch (err: any) {
-      console.error('Failed to toggle +1:', err);
+      const { data: myData } = await safeCall(activitiesApi.getMyTonightActivities(userDate));
+      if (myData) {
+        setMyTonightActivities(myData.activities);
+      }
+    } else if (error) {
+      console.error('Failed to toggle +1:', error);
       refreshActivities();
-      triggerToast('Notice', err.message || 'Failed to update plan');
+      const message = extractErrorMessage(error, 'Failed to update plan');
+      triggerToast('Notice', message);
     }
   }, [token, user, activities, myTonightActivities, refreshActivities, openModal, triggerToast]);
 
@@ -207,8 +217,9 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       triggerToast('Registration Required 🛡️', 'Only registered accounts can manage plans.');
       return;
     }
-    try {
-      const data = await activitiesApi.deleteActivity(id);
+
+    const { data, error } = await safeCall(activitiesApi.deleteActivity(id));
+    if (data) {
       setMyTonightActivities((prev) => prev.filter((a) => a.id !== id));
       // Refresh feed activities to reflect updated plus-one count or transferred post
       refreshActivities();
@@ -217,8 +228,10 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       } else {
         triggerToast('Plan deleted', 'Your plan was removed from tonight.');
       }
-    } catch (err) {
-      console.error('Failed to delete activity:', err);
+    } else if (error) {
+      console.error('Failed to delete activity:', error);
+      const message = extractErrorMessage(error, 'Failed to remove plan');
+      triggerToast('Notice', message);
     }
   }, [token, user, refreshActivities, openModal, triggerToast]);
 

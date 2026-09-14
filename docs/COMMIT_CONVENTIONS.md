@@ -4,15 +4,15 @@ All Git commit messages in this repository must follow the Conventional Commits 
 
 ## 1. Structure
 
-Every commit message consists of a **header**, an optional **blank line**, and a **structured bulleted body**:
+Every commit message consists of a **header**, an optional **blank line**, and a **bulleted description** highlighting the key aspects of the change:
 
 ```
-<type>(<scope>): <concise title summarizing problems solved and additions>
+<type>(<scope>): <concise title summarizing problems solved or capabilities added>
 
-- Problem solved / core fix
-- What was added / created (new components, helpers, primitives, types)
-- What was replaced or migrated
-- What was removed or deprecated
+- Summary of problem solved or primary objective
+- Additions / creations (new components, endpoints, utilities, or types, if applicable)
+- Migrations / replacements (upgraded patterns or refactored interfaces, if applicable)
+- Removals / deprecations (obsolete code or dead workarounds removed, if applicable)
 ```
 
 ---
@@ -21,27 +21,29 @@ Every commit message consists of a **header**, an optional **blank line**, and a
 
 - Format: `<type>(<scope>): <summary>`
   - `<type>`: `fix`, `feat`, `refactor`, `style`, `docs`, `perf`, `test`, `chore`
-  - `<scope>`: Component or domain name (e.g. `ui`, `feed`, `auth`, `map`, `notifications`)
-  - `<summary>`: Lowercase, imperative mood ("add", "fix", "standardize", NOT "added" or "fixing"). No period at the end.
-- **Content Requirements**:
-  - State **what problems were solved**.
-  - Highlight **major capabilities or components introduced**.
+  - `<scope>`: Component, layer, or domain name (e.g. `ui`, `auth`, `api`, `storage`, `places`)
+  - `<summary>`: Lowercase, imperative mood ("add", "fix", "standardize", NOT "added" or "fixing"). No trailing period.
+- **Content Guidelines**:
+  - State the core problem solved or primary feature delivered.
+  - Highlight major components or capabilities introduced.
   - Example: `fix(ui): resolve cursor pointer affordances and extract selection primitives`
 
 ---
 
 ## 3. Commit Body (Description)
 
-The body must explicitly detail the four key facets of the change:
+The commit body should provide clear, scannable bullet points detailing the change. Include relevant sections as applicable:
 
-1. **Problems Solved / Fixes**:
-   - Specific root causes addressed (e.g., layout collisions, missing cursor affordance, race conditions).
-2. **Additions / Creations**:
-   - New components, UI primitives, endpoints, schemas, or hooks created (e.g., `IconButton`, `SelectableItem`).
-3. **Replacements / Migrations**:
-   - What existing elements or patterns were upgraded or replaced (e.g., replaced ad-hoc `<button>` elements with `<SelectableItem>`, replaced custom tabs with `<SegmentedControl>`).
-4. **Removals / Deprecations**:
-   - Duplicated styles, obsolete props, temporary workarounds, or legacy markup removed.
+1. **Problem Solved / Objective**:
+   - The core issue or requirement addressed (e.g., race conditions, layout clumping, missing validation).
+2. **Additions** *(if applicable)*:
+   - New modules, UI primitives, endpoints, schemas, or hooks created.
+3. **Replacements & Migrations** *(if applicable)*:
+   - Existing patterns or components upgraded or substituted.
+4. **Removals & Deprecations** *(if applicable)*:
+   - Redundant code, obsolete properties, or temporary workarounds eliminated.
+
+For small, single-purpose commits (e.g., minor docs, chore dependency pins), 1–2 concise bullet points explaining the motivation and change are sufficient.
 
 ---
 

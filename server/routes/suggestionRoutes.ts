@@ -3,6 +3,7 @@ import { Type, ThinkingLevel } from '@google/genai';
 import { getGeminiClient } from '../services/gemini';
 import { db } from '../db';
 import { generateSuggestionsSchema } from '../../src/schemas/validation';
+import { RawSuggestionItem } from '../types';
 
 export const suggestionRouter = Router();
 
@@ -77,8 +78,8 @@ Keep descriptions concise, engaging, and under 120 characters.`;
       });
 
       if (response.text) {
-        const parsed = JSON.parse(response.text);
-        const suggestions = parsed.map((item: any, idx: number) => ({
+        const parsed = JSON.parse(response.text) as RawSuggestionItem[];
+        const suggestions = parsed.map((item: RawSuggestionItem, idx: number) => ({
           id: `gemini-sug-${Date.now()}-${idx}`,
           category: targetCategory,
           title: item.title,
@@ -91,8 +92,9 @@ Keep descriptions concise, engaging, and under 120 characters.`;
 
         return res.json({ suggestions, source: 'gemini' });
       }
-    } catch (err: any) {
-      console.warn('Gemini API call failed or timed out, returning fallback:', err?.message || err);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn('Gemini API call failed or timed out, returning fallback:', message);
     }
   }
 

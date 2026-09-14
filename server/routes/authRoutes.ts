@@ -10,7 +10,7 @@ import {
 } from '../auth';
 import { generateUniqueAnonymousAlias, checkNameConflict } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
-import { User } from '../../src/types';
+import { User, NotificationPreferences } from '../../src/types';
 import { updateNotificationsSchema } from '../../src/schemas/validation';
 import { evaluatePassword } from '../../src/utils/passwordPolicy';
 
@@ -115,8 +115,9 @@ authRouter.post('/send-verification', async (req: Request, res: Response) => {
       } else {
         deliveredViaResend = true;
       }
-    } catch (deliveryError: any) {
-      console.warn('Resend exception:', deliveryError.message);
+    } catch (deliveryError: unknown) {
+      const message = deliveryError instanceof Error ? deliveryError.message : String(deliveryError);
+      console.warn('Resend exception:', message);
     }
   }
 
@@ -486,8 +487,8 @@ authRouter.put('/notifications', (req: Request, res: Response) => {
     ...user.notificationSettings,
     enabled: typeof enabled === 'boolean' ? enabled : user.notificationSettings.enabled,
     time: time || user.notificationSettings.time,
-    frequency: (frequency as any) || user.notificationSettings.frequency,
-    browserPermission: (browserPermission as any) || user.notificationSettings.browserPermission,
+    frequency: (frequency as NotificationPreferences['frequency']) || user.notificationSettings.frequency,
+    browserPermission: (browserPermission as NotificationPreferences['browserPermission']) || user.notificationSettings.browserPermission,
   };
   saveDb();
 

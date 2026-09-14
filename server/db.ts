@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { Activity, User } from '../src/types';
+import { DbSchema, SessionRecord, VerificationRecord } from './types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,28 +15,7 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-export interface SessionRecord {
-  userId: number;
-  createdAt: number;
-  expiresAt: number;
-  lastUsedAt: number;
-}
-
-export interface VerificationRecord {
-  code: string;
-  expiresAt: number;
-  attempts: number;
-  lastSentAt: number;
-}
-
-export interface DbSchema {
-  activities: Activity[];
-  users: User[];
-  plusOnes: Record<string, number[]>; // activityId -> array of userIds
-  tokens: Record<string, SessionRecord>; // token -> SessionRecord
-  passwords: Record<string, string>; // userId (stringified ID) -> bcrypt hash
-  verificationCodes: Record<string, VerificationRecord>; // email -> record
-}
+export type { DbSchema, SessionRecord, VerificationRecord };
 
 export const db: DbSchema = {
   activities: [],
@@ -52,10 +32,10 @@ export function loadDb(): void {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const parsed = JSON.parse(raw);
       db.activities = Array.isArray(parsed.activities)
-        ? parsed.activities.map((a: any) => ({ ...a, createdAt: new Date(a.createdAt) }))
+        ? parsed.activities.map((a: Activity) => ({ ...a, createdAt: new Date(a.createdAt) }))
         : [];
       db.users = Array.isArray(parsed.users)
-        ? parsed.users.map((u: any) => ({ ...u, createdAt: new Date(u.createdAt) }))
+        ? parsed.users.map((u: User) => ({ ...u, createdAt: new Date(u.createdAt) }))
         : [];
       db.plusOnes = parsed.plusOnes || {};
       db.tokens = parsed.tokens || {};

@@ -1,6 +1,28 @@
 {
   "activities": [
     {
+      "id": 6,
+      "userId": 4,
+      "title": "test",
+      "description": "",
+      "category": "movies",
+      "venueOrPlace": "Reading Nook",
+      "city": "Home",
+      "region": "Home",
+      "country": "Worldwide",
+      "scope": "home",
+      "vibe": "chill",
+      "plusOnesCount": 1,
+      "usedAlias": true,
+      "anonymousAuthor": {
+        "alias": "Starlit Voyager #63",
+        "avatarColor": "bg-cyan-500",
+        "badgeIcon": "Film"
+      },
+      "createdAt": "2026-09-14T11:13:27.357Z",
+      "date": "2026-09-14"
+    },
+    {
       "id": 1,
       "userId": 1,
       "title": "Late night Tonkotsu ramen & stroll through East Village",
@@ -291,6 +313,21 @@
         "frequency": "daily",
         "browserPermission": "default"
       }
+    },
+    {
+      "id": 11,
+      "email": "guest-3l0mns@tonight.anonymous",
+      "isGuest": true,
+      "anonymousAlias": "Echo Cinephile #23",
+      "useAlias": true,
+      "avatarColor": "bg-cyan-500",
+      "createdAt": "2026-09-14T11:14:27.103Z",
+      "notificationSettings": {
+        "enabled": false,
+        "time": "18:00",
+        "frequency": "daily",
+        "browserPermission": "default"
+      }
     }
   ],
   "plusOnes": {
@@ -308,6 +345,9 @@
     ],
     "5": [
       5
+    ],
+    "6": [
+      4
     ]
   },
   "tokens": {
@@ -350,8 +390,26 @@
     "tok_4ebb766c4d01d9ef3639dd278d04f96203407efe6ea71c40fbf8324b4f87f24b": {
       "userId": 10,
       "createdAt": 1789317875426,
-      "expiresAt": 1790527475426,
-      "lastUsedAt": 1789317875426
+      "expiresAt": 1790593988985,
+      "lastUsedAt": 1789384388985
+    },
+    "tok_be1847a398085cfabeb3861d89cbe8a486abd7f853b6a3fa9808b59e4f4e39f9": {
+      "userId": 4,
+      "createdAt": 1789384390147,
+      "expiresAt": 1790594056476,
+      "lastUsedAt": 1789384456476
+    },
+    "tok_01aa42e0bb47629ed6f22579e2af9773dd71bef953742bdf3e3b29b2facf83e4": {
+      "userId": 11,
+      "createdAt": 1789384467103,
+      "expiresAt": 1790594067209,
+      "lastUsedAt": 1789384467209
+    },
+    "tok_1f4c4c503d2ead4225aa926480a16c3a7a5398efd0dea2a7febee673b3d5e4bf": {
+      "userId": 4,
+      "createdAt": 1789384468963,
+      "expiresAt": 1790594068963,
+      "lastUsedAt": 1789384468963
     }
   },
   "passwords": {

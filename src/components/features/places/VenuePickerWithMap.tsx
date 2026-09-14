@@ -47,6 +47,17 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     lat && lng ? { lat, lng } : undefined
   );
 
+  // Keep latest onSelectVenue and query in refs for map click listener without re-creating map
+  const onSelectVenueRef = useRef(onSelectVenue);
+  useEffect(() => {
+    onSelectVenueRef.current = onSelectVenue;
+  }, [onSelectVenue]);
+
+  const queryRef = useRef(query);
+  useEffect(() => {
+    queryRef.current = query;
+  }, [query]);
+
   // Live Free Search State (Google Places API & OSM)
   const [liveResults, setLiveResults] = useState<PlaceSearchResult[]>([]);
   const [isSearchingLive, setIsSearchingLive] = useState(false);
@@ -162,19 +173,19 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
 
         const revData = await reverseGeocodeLocation(clickedCoords.lat, clickedCoords.lng);
         if (revData) {
-          const resolvedName = query || revData.displayName || 'Custom Pinned Spot';
+          const resolvedName = queryRef.current || revData.displayName || 'Custom Pinned Spot';
           const resolvedAddress = revData.address || `${clickedCoords.lat.toFixed(4)}, ${clickedCoords.lng.toFixed(4)}`;
           setQuery(resolvedName);
           updateMarker(map, clickedCoords.lat, clickedCoords.lng, resolvedName);
-          onSelectVenue(resolvedName, resolvedAddress, clickedCoords);
+          onSelectVenueRef.current(resolvedName, resolvedAddress, clickedCoords);
           setIsReverseGeocoding(false);
           return;
         }
 
         setIsReverseGeocoding(false);
         const fallbackAddress = `Near ${clickedCoords.lat.toFixed(4)}, ${clickedCoords.lng.toFixed(4)}`;
-        updateMarker(map, clickedCoords.lat, clickedCoords.lng, query || 'Pinned Spot');
-        onSelectVenue(query || `${city} Spot`, fallbackAddress, clickedCoords);
+        updateMarker(map, clickedCoords.lat, clickedCoords.lng, queryRef.current || 'Pinned Spot');
+        onSelectVenueRef.current(queryRef.current || `${city} Spot`, fallbackAddress, clickedCoords);
       });
 
       mapInstanceRef.current = map;
@@ -197,7 +208,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     return () => {
       clearTimeout(timer);
     };
-  }, [city, selectedCoords, lat, lng]);
+  }, [city, selectedCoords, lat, lng, venue, cityMeta.lat, cityMeta.lng, cityMeta.zoom, updateMarker]);
 
   // Cleanup map instance on unmount
   useEffect(() => {

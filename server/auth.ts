@@ -3,9 +3,12 @@ import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { db, saveDb } from './db';
 import { User } from '../src/types';
+import { AuthenticatedRequest } from './types';
 
 const BCRYPT_SALT_ROUNDS = 10;
 export const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
+
+export type { AuthenticatedRequest };
 
 export async function hashPassword(password: string): Promise<string> {
   return await bcrypt.hash(password.trim(), BCRYPT_SALT_ROUNDS);
@@ -79,6 +82,6 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (!user) {
     return res.status(401).json({ error: 'Not authenticated' });
   }
-  (req as any).user = user;
+  (req as AuthenticatedRequest).user = user;
   next();
 }

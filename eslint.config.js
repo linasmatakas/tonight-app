@@ -60,7 +60,7 @@ export default tseslint.config(
       // TypeScript clean practices
       '@typescript-eslint/no-unused-vars': 'off', // Replaced by unused-imports/no-unused-vars
       '@typescript-eslint/explicit-module-boundary-types': 'off',
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
     },
   }
 );

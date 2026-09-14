@@ -21,6 +21,7 @@ import { useModal } from '../../../context/ModalContext';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { ModalType } from '../../../types';
 import { evaluatePassword } from '../../../utils/passwordPolicy';
+import { AuthFormField } from '../../../utils/authErrors';
 import {
   Modal,
   Button,
@@ -204,24 +205,22 @@ export const AuthModal: React.FC = () => {
     setServerFieldError(undefined);
     setDeliveryNotice(undefined);
     setSendingCode(true);
-    try {
-      const res = await sendVerificationCode(cleanEmail, purpose);
-      if (!res.success) {
-        setServerFieldError({ field: 'email', message: res.error || 'Failed to send verification code' });
-        if (res.retryAfter) {
-          setResendCooldown(res.retryAfter);
-        }
-      } else {
-        setCodeSent(true);
-        setResendCooldown(60);
-        if (res.deliveryWarning) {
-          setDeliveryNotice(res.deliveryWarning);
-        }
-        triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`);
+
+    const res = await sendVerificationCode(cleanEmail, purpose);
+    if (!res.success) {
+      setServerFieldError({ field: 'email', message: res.error || 'Failed to send verification code' });
+      if (res.retryAfter) {
+        setResendCooldown(res.retryAfter);
       }
-    } finally {
-      setSendingCode(false);
+    } else {
+      setCodeSent(true);
+      setResendCooldown(60);
+      if (res.deliveryWarning) {
+        setDeliveryNotice(res.deliveryWarning);
+      }
+      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`);
     }
+    setSendingCode(false);
   };
 
   const handleVerifyExistingEmail = async () => {
@@ -232,19 +231,17 @@ export const AuthModal: React.FC = () => {
     }
     setIsVerifyingCode(true);
     setServerFieldError(undefined);
-    try {
-      const res = await verifyEmailCode(user.email, verificationCode.trim());
-      if (!res.success) {
-        setServerFieldError({ field: 'code', message: res.error || 'Verification code failed' });
-      } else {
-        triggerToast('Email verified! ✅', 'Your account is now verified.');
-        setVerificationCode('');
-        setCodeSent(false);
-        setDeliveryNotice(undefined);
-      }
-    } finally {
-      setIsVerifyingCode(false);
+
+    const res = await verifyEmailCode(user.email, verificationCode.trim());
+    if (!res.success) {
+      setServerFieldError({ field: 'code', message: res.error || 'Verification code failed' });
+    } else {
+      triggerToast('Email verified! ✅', 'Your account is now verified.');
+      setVerificationCode('');
+      setCodeSent(false);
+      setDeliveryNotice(undefined);
     }
+    setIsVerifyingCode(false);
   };
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -265,12 +262,9 @@ export const AuthModal: React.FC = () => {
     }
 
     setSubmitting(true);
-    try {
-      if (mode === 'login') {
-        await loginWithEmail(email.trim(), password.trim());
-        triggerToast('Signed in successfully! 🌙', 'Welcome back to Tonight.');
-      } else {
-        await registerWithEmail(
+    const res = mode === 'login'
+      ? await loginWithEmail(email.trim(), password.trim())
+      : await registerWithEmail(
           email.trim(),
           password.trim(),
           verificationCode.trim(),
@@ -278,32 +272,26 @@ export const AuthModal: React.FC = () => {
           regAlias.trim() || undefined,
           regUseAlias
         );
-        triggerToast('Account registered & verified! 🌙', 'Welcome! Your email has been verified.');
-      }
-      setMode('info');
-      handleClose();
-      await refreshActivities();
-    } catch (err: any) {
-      const msg = err.message || 'Authentication failed';
-      const lower = msg.toLowerCase();
-      if (lower.includes('email')) {
-        setServerFieldError({ field: 'email', message: msg });
-        setTouchedEmail(true);
-      } else if (lower.includes('password')) {
-        setServerFieldError({ field: 'password', message: msg });
-        setTouchedPassword(true);
-      } else if (lower.includes('code') || lower.includes('verification')) {
-        setServerFieldError({ field: 'code', message: msg });
-        setTouchedCode(true);
-      } else if (lower.includes('alias')) {
-        setServerFieldError({ field: 'alias', message: msg });
-        setTouchedAlias(true);
-      } else {
-        setServerFieldError({ field: 'general', message: msg });
-      }
-    } finally {
+
+    if (!res.success) {
+      const targetField: AuthFormField = res.field || 'general';
+      setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
+      if (targetField === 'email') {setTouchedEmail(true);}
+      else if (targetField === 'password') {setTouchedPassword(true);}
+      else if (targetField === 'code') {setTouchedCode(true);}
+      else if (targetField === 'alias') {setTouchedAlias(true);}
       setSubmitting(false);
+      return;
     }
+
+    triggerToast(
+      mode === 'login' ? 'Signed in successfully! 🌙' : 'Account registered & verified! 🌙',
+      mode === 'login' ? 'Welcome back to Tonight.' : 'Welcome! Your email has been verified.'
+    );
+    setMode('info');
+    handleClose();
+    await refreshActivities();
+    setSubmitting(false);
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -321,34 +309,21 @@ export const AuthModal: React.FC = () => {
 
     setIsSavingProfile(true);
 
-    try {
-      const res = await updateProfile({
-        displayName: displayNameInput.trim() || undefined,
-        anonymousAlias: aliasInput.trim() || undefined,
-        useAlias: useAliasToggle,
-      });
+    const res = await updateProfile({
+      displayName: displayNameInput.trim() || undefined,
+      anonymousAlias: aliasInput.trim() || undefined,
+      useAlias: useAliasToggle,
+    });
 
-      if (!res.success) {
-        const msg = res.error || 'Failed to update profile.';
-        const lower = msg.toLowerCase();
-        if (lower.includes('alias')) {
-          setServerFieldError({ field: 'alias', message: msg });
-        } else if (lower.includes('name') || lower.includes('display')) {
-          setServerFieldError({ field: 'displayName', message: msg });
-        } else {
-          setServerFieldError({ field: 'general', message: msg });
-        }
-      } else {
-        setProfileSuccessMsg('Profile updated! Names and historic posts synchronized.');
-        triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.');
-        await refreshActivities();
-      }
-    } catch (err: any) {
-      const msg = err.message || 'Error updating profile';
-      setServerFieldError({ field: 'general', message: msg });
-    } finally {
-      setIsSavingProfile(false);
+    if (!res.success) {
+      const targetField: AuthFormField = res.field || 'general';
+      setServerFieldError({ field: targetField, message: res.error || 'Failed to update profile.' });
+    } else {
+      setProfileSuccessMsg('Profile updated! Names and historic posts synchronized.');
+      triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.');
+      await refreshActivities();
     }
+    setIsSavingProfile(false);
   };
 
   const handleRerollAlias = async () => {
@@ -674,15 +649,14 @@ export const AuthModal: React.FC = () => {
                     onClick={async () => {
                       setSubmitting(true);
                       setServerFieldError(undefined);
-                      try {
-                        await loginWithEmail(testEmail, 'password1');
+                      const res = await loginWithEmail(testEmail, 'password1');
+                      if (res.success) {
                         triggerToast(`Switched to test-user-${num}! 🌙`, 'From New York');
                         await refreshActivities();
-                      } catch (err: any) {
-                        setServerFieldError({ field: 'general', message: err.message || 'Login failed' });
-                      } finally {
-                        setSubmitting(false);
+                      } else {
+                        setServerFieldError({ field: res.field || 'general', message: res.error || 'Login failed' });
                       }
+                      setSubmitting(false);
                     }}
                     className={`!flex-col !h-auto !py-1.5 !px-1 ${
                       isCurrent
