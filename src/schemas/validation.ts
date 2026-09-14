@@ -15,7 +15,7 @@ import {
  * Type guard: safely validates whether an unknown or string value is an ActivityCategory
  */
 export function isActivityCategory(val: unknown): val is ActivityCategory {
-  if (typeof val !== 'string') return false;
+  if (typeof val !== 'string') {return false;}
   return (ALL_ACTIVITY_CATEGORIES as readonly string[]).includes(val);
 }
 

@@ -18,7 +18,7 @@ export const LocationSearchTop: React.FC = () => {
 
   // Fetch autocompleted places
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {return;}
 
     if (!inputValue.trim()) {
       setSuggestions(POPULAR_CITIES);
@@ -57,7 +57,7 @@ export const LocationSearchTop: React.FC = () => {
       isOpen={isOpen}
       onOpenChange={(open) => {
         setIsOpen(open);
-        if (!open) setInputValue('');
+        if (!open) {setInputValue('');}
       }}
       getKey={(item, idx) => `${item.city}-${item.region}-${item.country}-${idx}`}
       getDisplayValue={(item) => item.displayName}
@@ -77,7 +77,7 @@ export const LocationSearchTop: React.FC = () => {
           Switch
         </button>
       }
-      renderOption={(item, isHighlighted, isSelected) => {
+      renderOption={(item, isHighlighted, _isSelected) => {
         const isCurrentCity =
           selectedCity.city.toLowerCase() === item.city.toLowerCase() &&
           selectedCity.country.toLowerCase() === item.country.toLowerCase();

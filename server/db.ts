@@ -37,7 +37,7 @@ export interface DbSchema {
   verificationCodes: Record<string, VerificationRecord>; // email -> record
 }
 
-export let db: DbSchema = {
+export const db: DbSchema = {
   activities: [],
   users: [],
   plusOnes: {},

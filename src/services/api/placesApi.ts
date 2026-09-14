@@ -17,7 +17,7 @@ export interface ReverseGeocodeResponse {
 
 export const placesApi = {
   autocompleteCities: async (query: string): Promise<CityOption[]> => {
-    if (!query.trim()) return [];
+    if (!query.trim()) {return [];}
     try {
       const data = await api.get<{ results: CityOption[] }>('/api/places/cities-autocomplete', {
         params: { q: query.trim() },

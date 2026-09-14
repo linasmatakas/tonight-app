@@ -24,10 +24,10 @@ export function checkNameConflict(
   currentUserId?: number
 ): { conflict: boolean; message?: string } {
   const clean = proposedName.trim().toLowerCase();
-  if (!clean) return { conflict: false };
+  if (!clean) {return { conflict: false };}
 
   for (const u of users) {
-    if (currentUserId !== undefined && u.id === currentUserId) continue;
+    if (currentUserId !== undefined && u.id === currentUserId) {continue;}
 
     const otherAlias = (u.anonymousAlias || '').trim().toLowerCase();
     const otherDisplay = (u.displayName || '').trim().toLowerCase();

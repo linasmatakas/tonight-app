@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import L from 'leaflet';
 import {
   MapPin,
@@ -13,14 +13,13 @@ import { ActivityCategory, VenueSuggestion, PlaceSearchResult } from '../../../t
 import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { useFilters } from '../../../context/FilterContext';
 import {
-  addStandardTileLayer,
   createNocturnalMap,
-  createVenuePinIcon,
+  createOrUpdateVenueMarker,
   reverseGeocodeLocation,
 } from '../../../utils/maps';
 import { PlacesService } from '../../../services/places';
 import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
-import { Label, InputField, SelectableItem, AutocompleteSearch } from '../../ui';
+import { Label, SelectableItem, AutocompleteSearch } from '../../ui';
 
 interface VenuePickerWithMapProps {
   venue: string;
@@ -73,6 +72,15 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
       ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
       : (CITY_COORDINATES[city] || { lat: 40.7128, lng: -74.006, zoom: 12 });
 
+  const updateMarker = useCallback((map: L.Map, markerLat: number, markerLng: number, titleText: string) => {
+    markerRef.current = createOrUpdateVenueMarker(map, markerRef.current, {
+      title: titleText,
+      subtitle: city,
+      lat: markerLat,
+      lng: markerLng,
+    });
+  }, [city]);
+
   // Sync with prop when venue changes outside
   useEffect(() => {
     setQuery((prev) => (prev !== (venue || '') ? (venue || '') : prev));
@@ -92,24 +100,25 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         }
       }
     }
-  }, [venue, city, lat, lng]);
+  }, [venue, city, lat, lng, selectedCoords, updateMarker]);
 
   // Live Debounced Free Search (Google Maps Places API New + OSM fallback)
   useEffect(() => {
-    if (!query || query.trim().length < 2) {
+    const trimmedQuery = query.trim();
+    if (trimmedQuery.length < 2) {
       setLiveResults([]);
       setIsSearchingLive(false);
       setLiveSource(undefined);
       return;
     }
 
+    setIsSearchingLive(true);
     const timer = setTimeout(async () => {
-      setIsSearchingLive(true);
       try {
         const centerLat = selectedCoords?.lat || cityMeta.lat;
         const centerLng = selectedCoords?.lng || cityMeta.lng;
 
-        const data = await PlacesService.searchPlaces(query, city, {
+        const data = await PlacesService.searchPlaces(trimmedQuery, city, {
           lat: centerLat,
           lng: centerLng,
         });
@@ -126,9 +135,12 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     return () => clearTimeout(timer);
   }, [query, city, selectedCoords, cityMeta.lat, cityMeta.lng]);
 
+  const effectiveLiveResults = query.trim().length < 2 ? [] : liveResults;
+  const effectiveLiveSource = query.trim().length < 2 ? undefined : liveSource;
+
   // Setup / update Leaflet Map
   useEffect(() => {
-    if (!mapContainerRef.current) return;
+    if (!mapContainerRef.current) {return;}
 
     const initialLat = selectedCoords?.lat || lat || cityMeta.lat;
     const initialLng = selectedCoords?.lng || lng || cityMeta.lng;
@@ -197,24 +209,6 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     };
   }, []);
 
-
-  const updateMarker = (map: L.Map, markerLat: number, markerLng: number, titleText: string) => {
-    if (markerRef.current) {
-      markerRef.current.remove();
-    }
-
-    const customIcon = createVenuePinIcon(titleText);
-
-    const newMarker = L.marker([markerLat, markerLng], { icon: customIcon }).addTo(map);
-    newMarker.bindPopup(`
-      <div style="padding: 6px 10px; font-size: 12px; font-family: sans-serif; min-width: 140px;">
-        <strong style="color: #f4f4f5; display: block;">${titleText}</strong>
-        <span style="color: #a1a1aa; font-size: 11px;">${city}</span>
-      </div>
-    `);
-    markerRef.current = newMarker;
-  };
-
   const handleSelectCurated = (item: VenueSuggestion) => {
     setQuery(item.name);
     setIsOpenDropdown(false);
@@ -252,14 +246,12 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     onSelectVenue(val, address, selectedCoords);
   };
 
-  const totalResultsCount = curatedResults.length + liveResults.length;
-
   type CombinedVenueOption =
     | { kind: 'live'; item: PlaceSearchResult }
     | { kind: 'curated'; item: VenueSuggestion };
 
   const combinedVenueOptions: CombinedVenueOption[] = [
-    ...liveResults.map((item) => ({ kind: 'live' as const, item })),
+    ...effectiveLiveResults.map((item) => ({ kind: 'live' as const, item })),
     ...curatedResults.map((item) => ({ kind: 'curated' as const, item })),
   ];
 
@@ -295,8 +287,8 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         getDisplayValue={(opt) => opt.item.name}
         isLoading={isSearchingLive}
         headerLabel={
-          liveResults.length > 0
-            ? liveSource === 'google'
+          effectiveLiveResults.length > 0
+            ? effectiveLiveSource === 'google'
               ? 'Google Maps Verified Places'
               : 'Search Results'
             : `Curated Spots in ${city}`

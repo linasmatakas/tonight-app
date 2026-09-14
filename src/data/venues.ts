@@ -570,7 +570,7 @@ export const CURATED_VENUES: VenueSuggestion[] = [
 export function getVenuesForCity(city: string, category?: string): VenueSuggestion[] {
   return CURATED_VENUES.filter((v) => {
     const cityMatch = v.city.toLowerCase() === city.toLowerCase();
-    if (!cityMatch) return false;
+    if (!cityMatch) {return false;}
     if (category && category !== ALL_FILTER) {
       return v.category === category;
     }
@@ -604,7 +604,7 @@ export function searchVenues(query: string, city: string, category?: string): Ve
 }
 
 export function findMatchingVenue(nameOrQuery: string, city: string): VenueSuggestion | undefined {
-  if (!nameOrQuery || !nameOrQuery.trim()) return undefined;
+  if (!nameOrQuery || !nameOrQuery.trim()) {return undefined;}
   const q = nameOrQuery.toLowerCase().replace(/[^a-z0-9]/g, ' ').trim();
   const qTokens = q.split(/\s+/).filter((t) => t.length > 2 && t !== 'the' && t !== 'and' && t !== 'club' && t !== 'bar');
 
@@ -617,7 +617,7 @@ export function findMatchingVenue(nameOrQuery: string, city: string): VenueSugge
     const cleanVn = v.name.toLowerCase().replace(/[^a-z0-9]/g, ' ').trim();
     return cleanVn.includes(q) || q.includes(cleanVn);
   });
-  if (directMatch) return directMatch;
+  if (directMatch) {return directMatch;}
 
   // Token overlap match
   if (qTokens.length > 0) {

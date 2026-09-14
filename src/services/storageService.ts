@@ -24,7 +24,7 @@ export const storageService = {
   getItem: <K extends StorageKey>(key: K): StorageValueMap[K] | undefined => {
     try {
       const item = localStorage.getItem(key);
-      if (item === null || item === undefined) return undefined;
+      if (item === null || item === undefined) {return undefined;}
       try {
         return JSON.parse(item) as StorageValueMap[K];
       } catch {

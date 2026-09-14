@@ -25,7 +25,7 @@ export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const saved = storageService.getItem(StorageKey.SELECTED_CITY);
     if (saved) {
       const matched = POPULAR_CITIES.find((c) => c.city.toLowerCase() === saved.city.toLowerCase());
-      if (matched) return matched;
+      if (matched) {return matched;}
       return saved;
     }
     return POPULAR_CITIES[0];
@@ -77,10 +77,15 @@ export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       selectedCity,
       setSelectedCity,
       scope,
+      setScope,
       selectedCategory,
+      setSelectedCategory,
       sortOrder,
+      setSortOrder,
       searchQuery,
+      setSearchQuery,
       includePast,
+      setIncludePast,
     ]
   );
 

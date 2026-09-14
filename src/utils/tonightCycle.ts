@@ -57,7 +57,7 @@ export function isActivityExpired(
   activityDate: Date,
   userTonight: Date = new Date()
 ): boolean {
-  if (!activityDate) return false;
+  if (!activityDate) {return false;}
 
   const actTonightDate = getUserTonightDate(activityDate);
   const userTonightDate = getUserTonightDate(userTonight);

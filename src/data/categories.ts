@@ -1,4 +1,4 @@
-import { ActivityCategory, CityCategory, HomeCategory, SuggestionItem, SuggestionType, SuggestionTypeEnum, CityOption, ScopeFilter, PlanScope, ALL_FILTER, AllFilter } from '../types';
+import { ActivityCategory, CityCategory, HomeCategory, SuggestionItem, SuggestionType, CityOption, ScopeFilter, PlanScope, ALL_FILTER, AllFilter } from '../types';
 
 export interface CategoryMeta {
   id: ActivityCategory;
@@ -206,23 +206,23 @@ export function getCategoriesForScope(scope?: ScopeFilter | PlanScope): Category
  */
 export function getCategoryMeta(id: ActivityCategory, scope?: ScopeFilter | PlanScope): CategoryMeta {
   if (scope === ScopeFilter.HOME || scope === PlanScope.HOME) {
-    if (id === HomeCategory.RELAX || id === HomeCategory.COZY) return HOME_CATEGORIES.relax;
-    if (id === HomeCategory.COOKING || id === CityCategory.DINING) return HOME_CATEGORIES.cooking;
-    if (id === HomeCategory.CREATIVE || id === CityCategory.CULTURE) return HOME_CATEGORIES.creative;
-    if (id === HomeCategory.MOVIES) return HOME_CATEGORIES.movies;
-    if (id === HomeCategory.GAMING) return HOME_CATEGORIES.gaming;
-    if (id === HomeCategory.MUSIC) return HOME_CATEGORIES.music;
+    if (id === HomeCategory.RELAX || id === HomeCategory.COZY) {return HOME_CATEGORIES.relax;}
+    if (id === HomeCategory.COOKING || id === CityCategory.DINING) {return HOME_CATEGORIES.cooking;}
+    if (id === HomeCategory.CREATIVE || id === CityCategory.CULTURE) {return HOME_CATEGORIES.creative;}
+    if (id === HomeCategory.MOVIES) {return HOME_CATEGORIES.movies;}
+    if (id === HomeCategory.GAMING) {return HOME_CATEGORIES.gaming;}
+    if (id === HomeCategory.MUSIC) {return HOME_CATEGORIES.music;}
     return HOME_CATEGORIES.relax;
   }
 
   // City, Region, and Worldwide
-  if (id === CityCategory.DINING || id === HomeCategory.COOKING) return CITY_AND_WORLDWIDE_CATEGORIES.dining;
-  if (id === CityCategory.NIGHTLIFE) return CITY_AND_WORLDWIDE_CATEGORIES.nightlife;
-  if (id === CityCategory.MUSIC) return CITY_AND_WORLDWIDE_CATEGORIES.music;
-  if (id === CityCategory.MOVIES) return CITY_AND_WORLDWIDE_CATEGORIES.movies;
-  if (id === CityCategory.OUTDOORS) return CITY_AND_WORLDWIDE_CATEGORIES.outdoors;
-  if (id === CityCategory.CULTURE || id === HomeCategory.CREATIVE) return CITY_AND_WORLDWIDE_CATEGORIES.culture;
-  if (id === CityCategory.GAMING) return CITY_AND_WORLDWIDE_CATEGORIES.gaming;
+  if (id === CityCategory.DINING || id === HomeCategory.COOKING) {return CITY_AND_WORLDWIDE_CATEGORIES.dining;}
+  if (id === CityCategory.NIGHTLIFE) {return CITY_AND_WORLDWIDE_CATEGORIES.nightlife;}
+  if (id === CityCategory.MUSIC) {return CITY_AND_WORLDWIDE_CATEGORIES.music;}
+  if (id === CityCategory.MOVIES) {return CITY_AND_WORLDWIDE_CATEGORIES.movies;}
+  if (id === CityCategory.OUTDOORS) {return CITY_AND_WORLDWIDE_CATEGORIES.outdoors;}
+  if (id === CityCategory.CULTURE || id === HomeCategory.CREATIVE) {return CITY_AND_WORLDWIDE_CATEGORIES.culture;}
+  if (id === CityCategory.GAMING) {return CITY_AND_WORLDWIDE_CATEGORIES.gaming;}
 
   return CATEGORIES[id] || CITY_AND_WORLDWIDE_CATEGORIES.dining;
 }

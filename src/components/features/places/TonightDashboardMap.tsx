@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import { useFilters } from '../../../context/FilterContext';
 import { useActivities } from '../../../context/ActivitiesContext';
@@ -7,7 +7,7 @@ import { Activity, ModalType, ScopeFilterEnum, ALL_FILTER, CategoryFilter } from
 import { isHomeActivity, getHomeSpaceDisplay } from '../../../utils/activity';
 import { CATEGORIES } from '../../../data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { addStandardTileLayer, createNocturnalMap } from '../../../utils/maps';
+import { createNocturnalMap } from '../../../utils/maps';
 import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
 import { Badge, Button, SelectableItem, IconButton } from '../../ui';
 import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
@@ -48,13 +48,13 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
 
   // Physical Map Pins: Exclude ANY at-home plan (Home has no actual location on the map)
   const mappableActivities = activities.filter((act) => {
-    if (isHomeActivity(act)) return false;
+    if (isHomeActivity(act)) {return false;}
 
     const isCity =
       scope === ScopeFilterEnum.WORLDWIDE ||
       act.city.toLowerCase() === selectedCity.city.toLowerCase() ||
       selectedCity.city.toLowerCase() === ALL_FILTER;
-    if (!isCity) return false;
+    if (!isCity) {return false;}
     if (activeCategoryFilter !== ALL_FILTER) {
       return act.category === activeCategoryFilter;
     }
@@ -63,7 +63,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
 
   // At-Home plans (Staying in, no travel or coordinates required)
   const atHomeActivities = activities.filter((act) => {
-    if (!isHomeActivity(act)) return false;
+    if (!isHomeActivity(act)) {return false;}
     if (activeCategoryFilter !== ALL_FILTER) {
       return act.category === activeCategoryFilter;
     }
@@ -71,7 +71,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
   });
 
   // Assign deterministic coordinates to activities if not explicitly provided
-  const getCoordinatesForActivity = (act: Activity, index: number): [number, number] => {
+  const getCoordinatesForActivity = useCallback((act: Activity, index: number): [number, number] => {
     if (act.lat && act.lng) {
       return [act.lat, act.lng];
     }
@@ -90,11 +90,11 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
     const latOffset = Math.sin(angle) * radius;
     const lngOffset = Math.cos(angle) * radius * 1.3;
     return [cityCenter.lat + latOffset, cityCenter.lng + lngOffset];
-  };
+  }, [cityCenter.lat, cityCenter.lng]);
 
   // Initialize Map
   useEffect(() => {
-    if (!mapContainerRef.current) return;
+    if (!mapContainerRef.current) {return;}
 
     if (!mapInstanceRef.current) {
       const map = createNocturnalMap(mapContainerRef.current, {
@@ -119,7 +119,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
 
   // Render markers ONLY for mappable physical activities (NEVER for Home)
   useEffect(() => {
-    if (!mapInstanceRef.current || !markersLayerRef.current) return;
+    if (!mapInstanceRef.current || !markersLayerRef.current) {return;}
 
     const markersGroup = markersLayerRef.current;
     markersGroup.clearLayers();
@@ -168,7 +168,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
         mapInstanceRef.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
       }
     }
-  }, [mappableActivities, selectedActivity]);
+  }, [mappableActivities, selectedActivity, getCoordinatesForActivity]);
 
   return (
     <div className="relative rounded-3xl border border-zinc-800 bg-zinc-950/90 overflow-hidden shadow-2xl">

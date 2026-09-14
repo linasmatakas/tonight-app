@@ -22,10 +22,10 @@ export const isHomeActivity = (act: {
   city?: string;
   scope?: ScopeFilter | string;
 }): boolean => {
-  if (!act) return false;
-  if (act.scope === ScopeFilterEnum.HOME) return true;
+  if (!act) {return false;}
+  if (act.scope === ScopeFilterEnum.HOME) {return true;}
   const cat = (act.category || '').toLowerCase();
-  if (HOME_CATEGORY_VALUES.some((c) => c.toLowerCase() === cat)) return true;
+  if (HOME_CATEGORY_VALUES.some((c) => c.toLowerCase() === cat)) {return true;}
   const venue = (act.venueOrPlace || '').trim().toLowerCase();
   const address = (act.venueAddress || '').trim().toLowerCase();
   const city = (act.city || '').trim().toLowerCase();

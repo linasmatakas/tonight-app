@@ -462,7 +462,7 @@ authRouter.post('/regenerate-alias', (req: Request, res: Response) => {
 
   const { alias, avatarColor } = generateUniqueAnonymousAlias(db.users, user.id);
   user.anonymousAlias = alias;
-  if (!user.avatarColor) user.avatarColor = avatarColor;
+  if (!user.avatarColor) {user.avatarColor = avatarColor;}
   saveDb();
 
   res.json({ user, alias, message: 'Generated new unique alias' });

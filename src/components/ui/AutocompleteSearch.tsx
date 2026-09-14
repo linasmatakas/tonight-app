@@ -33,7 +33,7 @@ export function AutocompleteSearch<T extends AutocompleteOption>({
   onInputChange,
   onSelect,
   getKey,
-  getDisplayValue,
+  getDisplayValue: _getDisplayValue,
   renderOption,
   placeholder = 'Search...',
   isLoading = false,
@@ -62,14 +62,16 @@ export function AutocompleteSearch<T extends AutocompleteOption>({
   );
 
   const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const [prevOptions, setPrevOptions] = useState(options);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | undefined)[]>([]);
 
   // Reset highlight index when options list updates
-  useEffect(() => {
+  if (options !== prevOptions) {
+    setPrevOptions(options);
     setHighlightedIndex(0);
-  }, [options]);
+  }
 
   // Handle click outside container
   useEffect(() => {
@@ -127,6 +129,8 @@ export function AutocompleteSearch<T extends AutocompleteOption>({
     }
   };
 
+  const listboxId = id ? `${id}-listbox` : 'autocomplete-listbox';
+
   return (
     <div ref={containerRef} className={`relative w-full ${className}`}>
       <div
@@ -144,12 +148,13 @@ export function AutocompleteSearch<T extends AutocompleteOption>({
           type="text"
           role="combobox"
           aria-expanded={isOpen}
+          aria-controls={listboxId}
           aria-autocomplete="list"
           value={value}
           onFocus={() => setIsOpen(true)}
           onChange={(e) => {
             onInputChange(e.target.value);
-            if (!isOpen) setIsOpen(true);
+            if (!isOpen) {setIsOpen(true);}
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
@@ -174,6 +179,7 @@ export function AutocompleteSearch<T extends AutocompleteOption>({
 
       {isOpen && (
         <div
+          id={listboxId}
           role="listbox"
           className="absolute top-full left-0 right-0 mt-1.5 max-h-72 overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-950/95 p-1.5 shadow-2xl backdrop-blur-md z-50 animate-in fade-in slide-in-from-top-2 duration-150 w-full"
         >

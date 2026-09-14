@@ -43,8 +43,8 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [cutoffHoursRemaining, setCutoffHoursRemaining] = useState<number>(getTimeUntilLocalCutoff().hours);
 
   // Fetch activities (waits for initial auth to resolve so duplicate fetch is eliminated)
-  const refreshActivities = useCallback(async () => {
-    if (authLoading) return;
+  const fetchActivitiesData = useCallback(async () => {
+    if (authLoading) {return;}
     try {
       const userDate = getUserTonightDate();
       const data = await activitiesApi.getActivities({
@@ -82,11 +82,15 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   }, [authLoading, scope, selectedCity, selectedCategory, sortOrder, searchQuery, includePast, token]);
 
+  const refreshActivities = useCallback(async () => {
+    await fetchActivitiesData();
+  }, [fetchActivitiesData]);
+
   useEffect(() => {
     if (!authLoading) {
-      refreshActivities();
+      void fetchActivitiesData();
     }
-  }, [refreshActivities, authLoading]);
+  }, [fetchActivitiesData, authLoading]);
 
   // Add activity (enforces 3 per day limit)
   const addActivity = useCallback(async (payload: AddActivityPayload): Promise<{ success: boolean; activity?: Activity; error?: string }> => {

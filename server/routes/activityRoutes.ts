@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db, saveDb, getNextActivityId } from '../db';
 import { getAuthenticatedUser } from '../auth';
-import { Activity, ActivityCategory, CityCategory, FeedSortOrderEnum, ScopeFilterEnum, TimeSlotEnum } from '../../src/types';
+import { Activity, CityCategory, FeedSortOrderEnum, ScopeFilterEnum, TimeSlotEnum } from '../../src/types';
 import { createActivitySchema, toActivityCategory } from '../../src/schemas/validation';
 import { isHomeActivity } from '../../src/utils/activity';
 import { getTimeSlotSortOrder } from '../../src/utils/timeSlot';
@@ -90,7 +90,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
     filtered.sort((a, b) => {
       const orderA = getTimeSlotSortOrder(a.timeSlot);
       const orderB = getTimeSlotSortOrder(b.timeSlot);
-      if (orderA !== orderB) return orderA - orderB;
+      if (orderA !== orderB) {return orderA - orderB;}
       return b.plusOnesCount - a.plusOnesCount;
     });
   } else if (sort === 'trending') {
@@ -409,7 +409,7 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
 
   const userIndex = db.plusOnes[actIdStr].indexOf(user.id);
   const userActivities = getUserTodayActivities(user.id, userTonightDate);
-  let hasPlusOned = false;
+  let hasPlusOned: boolean;
 
   if (userIndex >= 0) {
     // Leave plan / remove +1

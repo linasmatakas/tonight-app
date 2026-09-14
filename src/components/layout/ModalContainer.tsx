@@ -31,10 +31,10 @@ export const ModalContainer: React.FC = () => {
     }
   }, [activeModal]);
 
-  if (!renderedModalType) return null;
+  if (!renderedModalType) {return null;}
 
   const ActiveModalComponent = MODAL_REGISTRY[renderedModalType];
-  if (!ActiveModalComponent) return null;
+  if (!ActiveModalComponent) {return null;}
 
   return <ActiveModalComponent />;
 };

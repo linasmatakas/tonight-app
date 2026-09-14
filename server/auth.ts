@@ -16,7 +16,7 @@ export function hashPasswordSync(password: string): string {
 }
 
 export async function verifyPassword(plainPassword: string, storedHash?: string): Promise<boolean> {
-  if (!storedHash) return false;
+  if (!storedHash) {return false;}
   return await bcrypt.compare(plainPassword.trim(), storedHash);
 }
 
@@ -52,12 +52,12 @@ export function invalidateSession(token: string): boolean {
 // Authenticate user from Bearer header with session expiry and sliding refresh
 export function getAuthenticatedUser(req: Request): User | undefined {
   const authHeader = req.headers.authorization;
-  if (!authHeader) return undefined;
+  if (!authHeader) {return undefined;}
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-  if (!token) return undefined;
+  if (!token) {return undefined;}
 
   const sessionEntry = db.tokens[token];
-  if (!sessionEntry) return undefined;
+  if (!sessionEntry) {return undefined;}
 
   const now = Date.now();
   if (now > sessionEntry.expiresAt) {

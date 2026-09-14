@@ -104,7 +104,7 @@ interface RankedCityItem {
 
 function computeCitySearchScore(item: RankedCityItem, rawQuery: string): number {
   const q = normalizeSearchText(rawQuery);
-  if (!q) return 0;
+  if (!q) {return 0;}
 
   const city = normalizeSearchText(item.city);
   const region = normalizeSearchText(item.region);
@@ -129,8 +129,8 @@ function computeCitySearchScore(item: RankedCityItem, rawQuery: string): number 
   }
 
   if (score > 0) {
-    if (item.isCurated) score += 500;
-    if (item.importance) score += Math.min(item.importance * 50, 150);
+    if (item.isCurated) {score += 500;}
+    if (item.importance) {score += Math.min(item.importance * 50, 150);}
     return score;
   }
 
@@ -149,7 +149,7 @@ function computeCitySearchScore(item: RankedCityItem, rawQuery: string): number 
   }
 
   if (score > 0) {
-    if (item.isCurated) score += 50;
+    if (item.isCurated) {score += 50;}
     return score;
   }
 
@@ -168,7 +168,7 @@ function computeCitySearchScore(item: RankedCityItem, rawQuery: string): number 
   }
 
   if (score > 0) {
-    if (item.isCurated) score += 50;
+    if (item.isCurated) {score += 50;}
     return score;
   }
 
@@ -417,13 +417,13 @@ placesRouter.get('/cities-autocomplete', async (req: Request, res: Response) => 
             const cityName = props['name:en'] || props.name || props.city || '';
             const stateName = props['state:en'] || props.state || '';
             const countryName = props['country:en'] || props.country || '';
-            if (!cityName) return undefined;
+            if (!cityName) {return undefined;}
 
             const osmVal = (props.osm_value || '').toLowerCase();
             const osmType = (props.type || '').toLowerCase();
             let importance = 1;
-            if (osmVal === 'city' || osmType === 'city' || osmVal === 'state') importance = 3;
-            else if (osmVal === 'town') importance = 2;
+            if (osmVal === 'city' || osmType === 'city' || osmVal === 'state') {importance = 3;}
+            else if (osmVal === 'town') {importance = 2;}
 
             const displayName = formatCityStateCountry(cityName, stateName, countryName);
             return {

@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Sparkles, MapPin, Compass, RefreshCw, Home, Building2, Globe } from 'lucide-react';
+import { Sparkles, Compass, RefreshCw, Home, Building2, Globe } from 'lucide-react';
 import { useFilters } from '../../../context/FilterContext';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { useModal } from '../../../context/ModalContext';
 import { suggestionsApi } from '../../../services/api';
 import { getSuggestionsForScope } from '../../../data/categories';
 import { SuggestionItem, ActivityCategory, SuggestionType, SuggestionTypeEnum, ActivityVibe, ScopeFilter, ScopeFilterEnum, ALL_FILTER, AllFilter } from '../../../types';
-import { Button, Badge, SegmentedControl, SelectableItem } from '../../ui';
+import { Button, SegmentedControl, SelectableItem } from '../../ui';
 import { SuggestionCard } from './SuggestionCard';
 
 export const SuggestionsPanel: React.FC = () => {

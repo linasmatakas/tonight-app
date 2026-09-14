@@ -75,9 +75,9 @@ export const AddActivityModal: React.FC = () => {
   // Field Validation
   const getTitleError = (): string | undefined => {
     const trimmed = title.trim();
-    if (!trimmed) return 'Please describe what you are doing tonight.';
-    if (trimmed.length < 3) return 'Plan must be at least 3 characters.';
-    if (trimmed.length > 140) return 'Plan must be 140 characters or less.';
+    if (!trimmed) {return 'Please describe what you are doing tonight.';}
+    if (trimmed.length < 3) {return 'Plan must be at least 3 characters.';}
+    if (trimmed.length > 140) {return 'Plan must be 140 characters or less.';}
     return undefined;
   };
 
@@ -206,8 +206,8 @@ export const AddActivityModal: React.FC = () => {
     let highestScore = 0;
 
     for (const act of activities) {
-      if (act.isAuthor || act.hasPlusOned) continue;
-      if (myTonightActivities.some((m) => m.id === act.id)) continue;
+      if (act.isAuthor || act.hasPlusOned) {continue;}
+      if (myTonightActivities.some((m) => m.id === act.id)) {continue;}
 
       let score = 0;
       const actTitle = act.title.toLowerCase();
@@ -635,8 +635,8 @@ export const AddActivityModal: React.FC = () => {
                 category={category}
                 onSelectVenue={(selectedV, selectedAddr, selectedC) => {
                   setVenueOrPlace(selectedV);
-                  if (selectedAddr) setVenueAddress(selectedAddr);
-                  if (selectedC) setCoords(selectedC);
+                  if (selectedAddr) {setVenueAddress(selectedAddr);}
+                  if (selectedC) {setCoords(selectedC);}
                 }}
               />
             )}

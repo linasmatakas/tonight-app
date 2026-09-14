@@ -62,19 +62,19 @@ export function evaluatePassword(password: string): PasswordValidationResult {
 
   let score = 0;
   if (trimmed.length > 0) {
-    if (metCount === 1) score = 1;
-    else if (metCount === 2) score = 2;
-    else if (metCount === 3) score = 3;
+    if (metCount === 1) {score = 1;}
+    else if (metCount === 2) {score = 2;}
+    else if (metCount === 3) {score = 3;}
     else if (metCount === 4) {
       score = trimmed.length >= 12 ? 4 : 3;
     }
   }
 
   let strengthLabel: PasswordValidationResult['strengthLabel'] = 'Too Weak';
-  if (score === 1) strengthLabel = 'Weak';
-  else if (score === 2) strengthLabel = 'Fair';
-  else if (score === 3) strengthLabel = 'Good';
-  else if (score === 4) strengthLabel = 'Strong';
+  if (score === 1) {strengthLabel = 'Weak';}
+  else if (score === 2) {strengthLabel = 'Fair';}
+  else if (score === 3) {strengthLabel = 'Good';}
+  else if (score === 4) {strengthLabel = 'Strong';}
 
   let errorMessage: string | undefined;
   if (!trimmed) {

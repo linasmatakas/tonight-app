@@ -21,9 +21,9 @@ export function useMapWheelZoom({
   const hintTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {return;}
     const container = containerRef.current;
-    if (!container) return;
+    if (!container) {return;}
 
     let wheelAccumulator = 0;
     let lastZoomTimestamp = 0;
@@ -51,7 +51,7 @@ export function useMapWheelZoom({
         }
       } else {
         setShowScrollZoomHint(true);
-        if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
+        if (hintTimeoutRef.current) {clearTimeout(hintTimeoutRef.current);}
         hintTimeoutRef.current = setTimeout(() => {
           setShowScrollZoomHint(false);
         }, 1200);

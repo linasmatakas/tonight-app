@@ -13,6 +13,50 @@ export interface TooltipProps {
   children: React.ReactElement;
 }
 
+const computePlacement = (
+  placement: TooltipPlacement | string | undefined,
+  triggerRect: DOMRect,
+  tooltipRect: DOMRect,
+  viewportWidth: number,
+  viewportHeight: number,
+  padding: number,
+  gap: number
+): 'top' | 'bottom' | 'left' | 'right' => {
+  if (!placement || placement === 'auto') {
+    const spaceAbove = triggerRect.top;
+    const spaceBelow = viewportHeight - triggerRect.bottom;
+
+    if (spaceAbove >= tooltipRect.height + gap + padding) {
+      return 'top';
+    }
+    if (spaceBelow >= tooltipRect.height + gap + padding) {
+      return 'bottom';
+    }
+    return spaceBelow >= spaceAbove ? 'bottom' : 'top';
+  }
+
+  let explicitPlacement: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
+  if (placement === 'top' || placement === 'bottom' || placement === 'left' || placement === 'right') {
+    explicitPlacement = placement;
+  }
+
+  // Flip placement if requested placement would clip outside viewport
+  if (explicitPlacement === 'top' && triggerRect.top - tooltipRect.height - gap < padding) {
+    return 'bottom';
+  }
+  if (explicitPlacement === 'bottom' && triggerRect.bottom + tooltipRect.height + gap > viewportHeight - padding) {
+    return 'top';
+  }
+  if (explicitPlacement === 'left' && triggerRect.left - tooltipRect.width - gap < padding) {
+    return 'right';
+  }
+  if (explicitPlacement === 'right' && triggerRect.right + tooltipRect.width + gap > viewportWidth - padding) {
+    return 'left';
+  }
+
+  return explicitPlacement;
+};
+
 export const Tooltip: React.FC<TooltipProps> = ({
   content,
   placement = 'auto',
@@ -31,7 +75,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   const updatePosition = useCallback(() => {
-    if (!containerRef.current || !tooltipRef.current) return;
+    if (!containerRef.current || !tooltipRef.current) {return;}
 
     const triggerRect = containerRef.current.getBoundingClientRect();
     const tooltipRect = tooltipRef.current.getBoundingClientRect();
@@ -41,34 +85,15 @@ export const Tooltip: React.FC<TooltipProps> = ({
     const padding = 8; // Margin from viewport edges
     const gap = 8; // Gap between trigger and tooltip
 
-    let targetPlacement: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
-
-    if (placement === 'auto') {
-      // If trigger is in the upper part of the viewport or space above is insufficient, prefer bottom
-      const spaceAbove = triggerRect.top;
-      const spaceBelow = viewportHeight - triggerRect.bottom;
-
-      if (spaceAbove >= tooltipRect.height + gap + padding) {
-        targetPlacement = 'top';
-      } else if (spaceBelow >= tooltipRect.height + gap + padding) {
-        targetPlacement = 'bottom';
-      } else {
-        targetPlacement = spaceBelow >= spaceAbove ? 'bottom' : 'top';
-      }
-    } else {
-      targetPlacement = placement as 'top' | 'bottom' | 'left' | 'right';
-
-      // Flip placement if requested placement would clip outside viewport
-      if (targetPlacement === 'top' && triggerRect.top - tooltipRect.height - gap < padding) {
-        targetPlacement = 'bottom';
-      } else if (targetPlacement === 'bottom' && triggerRect.bottom + tooltipRect.height + gap > viewportHeight - padding) {
-        targetPlacement = 'top';
-      } else if (targetPlacement === 'left' && triggerRect.left - tooltipRect.width - gap < padding) {
-        targetPlacement = 'right';
-      } else if (targetPlacement === 'right' && triggerRect.right + tooltipRect.width + gap > viewportWidth - padding) {
-        targetPlacement = 'left';
-      }
-    }
+    const targetPlacement = computePlacement(
+      placement,
+      triggerRect,
+      tooltipRect,
+      viewportWidth,
+      viewportHeight,
+      padding,
+      gap
+    );
 
     setEffectivePlacement(targetPlacement);
 
@@ -113,7 +138,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   }, [isVisible, updatePosition]);
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible) {return;}
 
     const handleScrollOrResize = () => {
       updatePosition();
@@ -129,7 +154,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   }, [isVisible, updatePosition]);
 
   const handleMouseEnter = () => {
-    if (disabled || !content) return;
+    if (disabled || !content) {return;}
     timeoutRef.current = setTimeout(() => {
       setIsVisible(true);
     }, delayMs);

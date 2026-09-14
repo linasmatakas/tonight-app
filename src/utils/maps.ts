@@ -37,7 +37,7 @@ export const createNocturnalMap = (
   return map;
 };
 
-export const createVenuePinIcon = (titleText: string = 'Venue Spot'): L.DivIcon => {
+export const createVenuePinIcon = (_titleText: string = 'Venue Spot'): L.DivIcon => {
   return L.divIcon({
     className: 'custom-venue-pin',
     html: `
@@ -52,6 +52,35 @@ export const createVenuePinIcon = (titleText: string = 'Venue Spot'): L.DivIcon 
     iconAnchor: [16, 38],
     popupAnchor: [0, -38],
   });
+};
+
+export interface VenueMarkerOptions {
+  title: string;
+  subtitle?: string;
+  lat: number;
+  lng: number;
+}
+
+export const createOrUpdateVenueMarker = (
+  map: L.Map,
+  existingMarker: L.Marker | undefined | null,
+  options: VenueMarkerOptions
+): L.Marker => {
+  if (existingMarker) {
+    existingMarker.remove();
+  }
+
+  const customIcon = createVenuePinIcon(options.title);
+  const newMarker = L.marker([options.lat, options.lng], { icon: customIcon }).addTo(map);
+
+  newMarker.bindPopup(`
+    <div style="padding: 6px 10px; font-size: 12px; font-family: sans-serif; min-width: 140px;">
+      <strong style="color: #f4f4f5; display: block;">${options.title}</strong>
+      ${options.subtitle ? `<span style="color: #a1a1aa; font-size: 11px;">${options.subtitle}</span>` : ''}
+    </div>
+  `);
+
+  return newMarker;
 };
 
 export const reverseGeocodeLocation = async (

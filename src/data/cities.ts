@@ -171,7 +171,7 @@ export const SUPPORTED_CITIES_LIST: CityMetadata[] = Object.values(SUPPORTED_CIT
  * Gets city metadata for any supported city, or returns a safe fallback.
  */
 export function getCityMetadata(cityName: string): CityMetadata | undefined {
-  if (!cityName) return undefined;
+  if (!cityName) {return undefined;}
   const match = Object.values(SUPPORTED_CITIES_REGISTRY).find(
     (c) => c.city.toLowerCase() === cityName.trim().toLowerCase()
   );

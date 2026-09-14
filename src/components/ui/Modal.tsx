@@ -65,17 +65,19 @@ export const Modal: React.FC<ModalProps> = ({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
   const closeOnEscRef = useRef(closeOnEsc);
-  closeOnEscRef.current = closeOnEsc;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    closeOnEscRef.current = closeOnEsc;
+  }, [onClose, closeOnEsc]);
 
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
 
   const handleScrollCheck = useCallback(() => {
     const el = scrollContainerRef.current;
-    if (!el) return;
+    if (!el) {return;}
     const hasScrollableContent = el.scrollHeight > el.clientHeight + 4;
     setCanScrollUp(hasScrollableContent && el.scrollTop > 8);
     setCanScrollDown(hasScrollableContent && el.scrollTop + el.clientHeight < el.scrollHeight - 8);
@@ -83,11 +85,11 @@ export const Modal: React.FC<ModalProps> = ({
 
   // Check scroll on open & content resize
   useEffect(() => {
-    if (!isOpen || !scrollable) return;
+    if (!isOpen || !scrollable) {return;}
     const timer = setTimeout(handleScrollCheck, 50);
 
     const el = scrollContainerRef.current;
-    if (!el) return;
+    if (!el) {return;}
 
     const resizeObserver = new ResizeObserver(() => {
       handleScrollCheck();
@@ -102,7 +104,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   // Focus preservation & trapping + ESC handling (runs ONLY on modal open/close transitions)
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {return;}
 
     // Capture the element that was focused BEFORE the modal opened
     const previouslyFocused = (document.activeElement as HTMLElement | null) || undefined;
@@ -118,7 +120,7 @@ export const Modal: React.FC<ModalProps> = ({
         const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
           'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
-        if (focusableElements.length === 0) return;
+        if (focusableElements.length === 0) {return;}
 
         const firstEl = focusableElements[0];
         const lastEl = focusableElements[focusableElements.length - 1];
@@ -141,12 +143,14 @@ export const Modal: React.FC<ModalProps> = ({
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
+    const currentModalElement = modalRef.current;
+
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
       // Restore focus ONLY when modal closes, never during re-renders or typing
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
-        if (!modalRef.current?.contains(previouslyFocused)) {
+        if (!currentModalElement?.contains(previouslyFocused)) {
           previouslyFocused.focus();
         }
       }

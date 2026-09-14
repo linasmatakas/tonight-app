@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Globe, Building2, TrendingUp, Sparkles, Home, Search, X, ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
 import { useFilters } from '../../context/FilterContext';
@@ -26,17 +26,15 @@ export const ScopeFilterBar: React.FC = () => {
   const INITIAL_VISIBLE_COUNT = 4;
   const hasMoreCategories = currentCategories.length > INITIAL_VISIBLE_COUNT;
 
-  // Auto-expand if the currently selected category is one of the hidden categories
-  useEffect(() => {
-    if (selectedCategory !== ALL_FILTER) {
-      const selectedIndex = currentCategories.findIndex((c) => c.id === selectedCategory);
-      if (selectedIndex >= INITIAL_VISIBLE_COUNT) {
-        setShowAllCategories(true);
-      }
-    }
-  }, [selectedCategory, currentCategories]);
+  const isSelectedCategoryHidden = React.useMemo(() => {
+    if (selectedCategory === ALL_FILTER) {return false;}
+    const selectedIndex = currentCategories.findIndex((c) => c.id === selectedCategory);
+    return selectedIndex >= INITIAL_VISIBLE_COUNT;
+  }, [selectedCategory, currentCategories, INITIAL_VISIBLE_COUNT]);
 
-  const visibleCategories = showAllCategories
+  const isExpanded = showAllCategories || isSelectedCategoryHidden;
+
+  const visibleCategories = isExpanded
     ? currentCategories
     : currentCategories.slice(0, INITIAL_VISIBLE_COUNT);
 
@@ -186,13 +184,13 @@ export const ScopeFilterBar: React.FC = () => {
             type="button"
             onClick={() => setShowAllCategories((prev) => !prev)}
             className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium cursor-pointer transition border ${
-              showAllCategories
+              isExpanded
                 ? 'border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                 : 'border-dashed border-zinc-700 hover:border-zinc-500 bg-zinc-900/80 text-zinc-300 hover:text-white'
             }`}
-            title={showAllCategories ? 'Show fewer categories' : 'Show all categories'}
+            title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
           >
-            {showAllCategories ? (
+            {isExpanded ? (
               <>
                 <span>Less</span>
                 <ChevronUp className="h-3 w-3 text-zinc-400" />

@@ -67,7 +67,7 @@ export const AuthModal: React.FC = () => {
 
   // 60-second cooldown timer countdown
   useEffect(() => {
-    if (resendCooldown <= 0) return;
+    if (resendCooldown <= 0) {return;}
     const interval = setInterval(() => {
       setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
@@ -100,9 +100,9 @@ export const AuthModal: React.FC = () => {
 
   // Validation functions
   const getEmailError = (): string | undefined => {
-    if (serverFieldError?.field === 'email') return serverFieldError.message;
+    if (serverFieldError?.field === 'email') {return serverFieldError.message;}
     const trimmed = email.trim();
-    if (!trimmed) return 'Please enter your email address.';
+    if (!trimmed) {return 'Please enter your email address.';}
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       return 'Please enter a valid email address (e.g. name@example.com).';
     }
@@ -110,8 +110,8 @@ export const AuthModal: React.FC = () => {
   };
 
   const getPasswordError = (): string | undefined => {
-    if (serverFieldError?.field === 'password') return serverFieldError.message;
-    if (!password) return 'Please enter your password.';
+    if (serverFieldError?.field === 'password') {return serverFieldError.message;}
+    if (!password) {return 'Please enter your password.';}
     if (mode === 'register') {
       const evalRes = evaluatePassword(password);
       if (!evalRes.isValid) {
@@ -122,24 +122,24 @@ export const AuthModal: React.FC = () => {
   };
 
   const getCodeError = (): string | undefined => {
-    if (mode !== 'register') return undefined;
-    if (serverFieldError?.field === 'code') return serverFieldError.message;
-    if (!codeSent) return 'Please click "Send Verification Code" first.';
+    if (mode !== 'register') {return undefined;}
+    if (serverFieldError?.field === 'code') {return serverFieldError.message;}
+    if (!codeSent) {return 'Please click "Send Verification Code" first.';}
     const trimmed = verificationCode.trim();
-    if (!trimmed) return 'Please enter the 6-digit verification code.';
-    if (trimmed.length !== 6) return 'Verification code must be exactly 6 digits.';
+    if (!trimmed) {return 'Please enter the 6-digit verification code.';}
+    if (trimmed.length !== 6) {return 'Verification code must be exactly 6 digits.';}
     return undefined;
   };
 
   const getDisplayNameError = (): string | undefined => {
-    if (serverFieldError?.field === 'displayName') return serverFieldError.message;
-    if (displayNameInput.trim().length > 30) return 'Display name must be 30 characters or less.';
+    if (serverFieldError?.field === 'displayName') {return serverFieldError.message;}
+    if (displayNameInput.trim().length > 30) {return 'Display name must be 30 characters or less.';}
     return undefined;
   };
 
   const getAliasError = (): string | undefined => {
-    if (serverFieldError?.field === 'alias') return serverFieldError.message;
-    if (aliasInput.trim().length > 30) return 'Alias must be 30 characters or less.';
+    if (serverFieldError?.field === 'alias') {return serverFieldError.message;}
+    if (aliasInput.trim().length > 30) {return 'Alias must be 30 characters or less.';}
     return undefined;
   };
 
@@ -190,7 +190,7 @@ export const AuthModal: React.FC = () => {
     closeModal();
   }, [closeModal]);
 
-  if (!isAuthModalOpen) return null;
+  if (!isAuthModalOpen) {return null;}
 
   const handleSendVerification = async (purpose: 'register' | 'verify' = 'register') => {
     const targetEmail = purpose === 'verify' ? (user?.email || email) : email;
@@ -907,10 +907,10 @@ export const AuthModal: React.FC = () => {
                             const active = passwordEval.score >= step;
                             let colorClass = 'bg-zinc-800';
                             if (active) {
-                              if (passwordEval.score <= 1) colorClass = 'bg-rose-500';
-                              else if (passwordEval.score === 2) colorClass = 'bg-amber-500';
-                              else if (passwordEval.score === 3) colorClass = 'bg-emerald-500';
-                              else colorClass = 'bg-violet-500';
+                              if (passwordEval.score <= 1) {colorClass = 'bg-rose-500';}
+                              else if (passwordEval.score === 2) {colorClass = 'bg-amber-500';}
+                              else if (passwordEval.score === 3) {colorClass = 'bg-emerald-500';}
+                              else {colorClass = 'bg-violet-500';}
                             }
                             return (
                               <div

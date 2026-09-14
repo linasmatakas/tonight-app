@@ -14,7 +14,7 @@ export const FormFieldError: React.FC<FormFieldErrorProps> = ({
   touched = true,
   className = '',
 }) => {
-  if (!touched || !error) return null;
+  if (!touched || !error) {return null;}
 
   return (
     <div

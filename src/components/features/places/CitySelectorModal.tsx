@@ -33,7 +33,7 @@ export const CitySelectorModal: React.FC = () => {
 
   // Fetch autocompleted places when search query changes
   useEffect(() => {
-    if (!isCityModalOpen) return;
+    if (!isCityModalOpen) {return;}
 
     if (!searchQuery.trim()) {
       setAutocompleteResults(POPULAR_CITIES);

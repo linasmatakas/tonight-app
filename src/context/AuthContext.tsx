@@ -87,7 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(data.token);
       storageService.setItem(StorageKey.AUTH_TOKEN, data.token);
     } catch (err: any) {
-      throw new Error(err.message || 'Failed to sign in');
+      throw new Error(err.message || 'Failed to sign in', { cause: err });
     } finally {
       setLoading(false);
     }
@@ -158,7 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(data.token);
       storageService.setItem(StorageKey.AUTH_TOKEN, data.token);
     } catch (err: any) {
-      throw new Error(err.message || 'Failed to register');
+      throw new Error(err.message || 'Failed to register', { cause: err });
     } finally {
       setLoading(false);
     }
@@ -171,7 +171,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     avatarColor?: string;
     city?: string;
   }): Promise<{ success: boolean; error?: string }> => {
-    if (!token || !user) return { success: false, error: 'Not authenticated' };
+    if (!token || !user) {return { success: false, error: 'Not authenticated' };}
     try {
       const resData = await authApi.updateProfile(data);
       setUser(resData.user);
@@ -194,7 +194,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 
   const updateNotifications = useCallback(async (prefs: Partial<NotificationPreferences>) => {
-    if (!token || !user) return;
+    if (!token || !user) {return;}
     try {
       const data = await authApi.updateNotifications(prefs);
       setUser((prev) => (prev ? { ...prev, notificationSettings: data.notificationSettings } : undefined));
@@ -204,7 +204,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [token, user]);
 
   const regenerateAlias = useCallback(async (): Promise<string | undefined> => {
-    if (!user || !token) return undefined;
+    if (!user || !token) {return undefined;}
     try {
       const data = await authApi.regenerateAlias();
       if (data.success) {

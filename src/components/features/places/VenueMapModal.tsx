@@ -15,7 +15,7 @@ import { useFilters } from '../../../context/FilterContext';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { ModalType, PlanScope, ActivityCategory, CityCategory } from '../../../types';
 import { toActivityCategory } from '../../../schemas/validation';
-import { addStandardTileLayer, createNocturnalMap, createVenuePinIcon } from '../../../utils/maps';
+import { createNocturnalMap, createOrUpdateVenueMarker } from '../../../utils/maps';
 import { PlacesService } from '../../../services/places';
 import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
 import { Modal, Button, Badge } from '../../ui';
@@ -101,7 +101,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
 
   // Sync state and resolve coordinates whenever modal opens or venue/props change
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {return;}
 
     // Case 1: Exact coordinates provided
     if (lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng)) {
@@ -110,7 +110,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
       const matched = findMatchingVenue(venue, city);
       if (matched) {
         setActiveRating(matched.rating);
-        if (!address) setActiveAddress(matched.address);
+        if (!address) {setActiveAddress(matched.address);}
       }
       return;
     }
@@ -133,8 +133,8 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
             const best = data.results[0];
             if (best.lat && best.lng) {
               setMapCoords({ lat: best.lat, lng: best.lng });
-              if (best.address) setActiveAddress(best.address);
-              if (best.rating) setActiveRating(best.rating);
+              if (best.address) {setActiveAddress(best.address);}
+              if (best.rating) {setActiveRating(best.rating);}
             }
           }
         })
@@ -152,7 +152,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
 
   // Initialize or update Leaflet Map
   useEffect(() => {
-    if (!isOpen || !mapContainerRef.current) return;
+    if (!isOpen || !mapContainerRef.current) {return;}
 
     if (!mapInstanceRef.current) {
       const map = createNocturnalMap(mapContainerRef.current, {
@@ -167,21 +167,13 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
 
     const currentMap = mapInstanceRef.current;
 
-    // Place marker
-    if (markerRef.current) {
-      markerRef.current.remove();
-    }
-
-    const customIcon = createVenuePinIcon(activeVenue);
-
-    const marker = L.marker([mapCoords.lat, mapCoords.lng], { icon: customIcon }).addTo(currentMap);
-    marker.bindPopup(`
-      <div style="padding: 6px 10px; font-size: 13px; font-family: sans-serif; min-width: 140px;">
-        <strong style="color: #f4f4f5; display: block;">${activeVenue}</strong>
-        <span style="color: #a1a1aa; font-size: 11px;">${activeAddress || city}</span>
-      </div>
-    `);
-    markerRef.current = marker;
+    // Place marker using shared utility
+    markerRef.current = createOrUpdateVenueMarker(currentMap, markerRef.current, {
+      title: activeVenue,
+      subtitle: activeAddress || city,
+      lat: mapCoords.lat,
+      lng: mapCoords.lng,
+    });
 
     const timer = setTimeout(() => {
       currentMap?.invalidateSize();
