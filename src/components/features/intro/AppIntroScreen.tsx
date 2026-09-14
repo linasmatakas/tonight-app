@@ -216,7 +216,7 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
               <CookingGamerFrame />
             </motion.div>
 
-            {/* 3. Bottom Left (Row 3): Western style woman drinking cocktails at cyberpunk bar */}
+            {/* 3. Bottom Left (Row 3): Man enjoying outdoor night festival with ambient lights */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={
@@ -227,10 +227,10 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
               transition={{ duration: 0.6, delay: 0.15, ease: 'easeOut' }}
               className="h-44 sm:h-56 md:h-[300px] lg:h-[330px] w-full"
             >
-              <CyberpunkBarFrame />
+              <RiverwalkManFrame />
             </motion.div>
 
-            {/* 4. Bottom Right (Row 4): Anime style man enjoying outdoors by river walk with background people */}
+            {/* 4. Bottom Right (Row 4): Women enjoying drinks at a stylish city bar */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={
@@ -241,7 +241,7 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
               transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
               className="h-44 sm:h-56 md:h-[300px] lg:h-[330px] w-full"
             >
-              <RiverwalkManFrame />
+              <CyberpunkBarFrame />
             </motion.div>
           </div>
         </div>
@@ -252,7 +252,7 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
           transition={{ duration: 0.4 }}
           className="relative z-20 py-2.5 text-center text-[11px] text-zinc-500 font-mono"
         >
-          <span>What are you doing tonight? • Exploring • Staying In • Nightlife • Outdoors</span>
+          <span>What are you doing tonight? • Exploring • Staying In • Outdoors • Nightlife</span>
         </motion.div>
       </motion.div>
     </AnimatePresence>
