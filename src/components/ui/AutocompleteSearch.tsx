@@ -60,16 +60,13 @@ export function AutocompleteSearch<T>({
   );
 
   const [highlightedIndex, setHighlightedIndex] = useState(0);
-  const [prevOptions, setPrevOptions] = useState(options);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | undefined)[]>([]);
 
-  // Reset highlight index when options list updates
-  if (options !== prevOptions) {
-    setPrevOptions(options);
-    setHighlightedIndex(0);
-  }
+  const safeHighlightedIndex = options.length > 0
+    ? Math.min(Math.max(0, highlightedIndex), options.length - 1)
+    : 0;
 
   // Handle click outside container
   useEffect(() => {
@@ -84,13 +81,13 @@ export function AutocompleteSearch<T>({
 
   // Automatically scroll highlighted option into view
   useEffect(() => {
-    if (isOpen && itemRefs.current[highlightedIndex]) {
-      itemRefs.current[highlightedIndex]?.scrollIntoView({
+    if (isOpen && itemRefs.current[safeHighlightedIndex]) {
+      itemRefs.current[safeHighlightedIndex]?.scrollIntoView({
         block: 'nearest',
         behavior: 'smooth',
       });
     }
-  }, [highlightedIndex, isOpen]);
+  }, [safeHighlightedIndex, isOpen]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen) {
@@ -111,8 +108,8 @@ export function AutocompleteSearch<T>({
         break;
       case 'Enter':
         e.preventDefault();
-        if (options[highlightedIndex]) {
-          onSelect(options[highlightedIndex]);
+        if (options[safeHighlightedIndex]) {
+          onSelect(options[safeHighlightedIndex]);
           setIsOpen(false);
         }
         break;

@@ -114,7 +114,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [selectedCity, cityCenter.lat, cityCenter.lng, cityCenter.zoom]);
+  }, [selectedCity.city, selectedCity.region, cityCenter.lat, cityCenter.lng, cityCenter.zoom]);
 
 
   // Render markers ONLY for mappable physical activities (NEVER for Home)

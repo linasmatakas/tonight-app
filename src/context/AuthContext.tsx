@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { User, NotificationPreferences } from '../types';
 import { authApi } from '../services/api';
-import { safeCall } from '../services/apiClient';
 import { resolveAuthError, AuthFormField } from '../utils/authErrors';
 import { storageService, StorageKey } from '../services/storageService';
 
@@ -50,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async function initAuth() {
       const storedToken = storageService.getItem(StorageKey.AUTH_TOKEN);
       if (storedToken) {
-        const { data, error } = await safeCall(authApi.getCurrentUser());
+        const { data, error } = await authApi.getCurrentUser();
         if (!error && data) {
           setUser(data.user);
           setToken(storedToken);
@@ -61,7 +60,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // No token or invalid -> automatically initialize seamless guest session
-      const { data: guestData, error: guestError } = await safeCall(authApi.loginAsGuest());
+      const { data: guestData, error: guestError } = await authApi.loginAsGuest();
       if (guestData) {
         setUser(guestData.user);
         setToken(guestData.token);
@@ -77,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginAsGuest = useCallback(async () => {
     setLoading(true);
-    const { data } = await safeCall(authApi.loginAsGuest());
+    const { data } = await authApi.loginAsGuest();
     if (data) {
       setUser(data.user);
       setToken(data.token);
@@ -88,7 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginWithEmail = useCallback(async (email: string, password?: string): Promise<AuthActionResult> => {
     setLoading(true);
-    const { data, error } = await safeCall(authApi.loginWithEmail(email, password));
+    const { data, error } = await authApi.loginWithEmail(email, password);
     setLoading(false);
 
     if (error) {
@@ -114,7 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     error?: string;
     retryAfter?: number;
   }> => {
-    const { data, error } = await safeCall(authApi.sendVerificationCode(email, purpose));
+    const { data, error } = await authApi.sendVerificationCode(email, purpose);
 
     if (error) {
       const resolved = resolveAuthError(error, 'Network error sending verification code');
@@ -141,7 +140,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     email: string,
     code: string
   ): Promise<{ success: boolean; error?: string; field?: AuthFormField }> => {
-    const { error } = await safeCall(authApi.verifyEmailCode(email, code));
+    const { error } = await authApi.verifyEmailCode(email, code);
     if (error) {
       const resolved = resolveAuthError(error, 'Network error verifying email');
       return { success: false, error: resolved.message, field: resolved.field };
@@ -158,16 +157,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     useAlias = true
   ): Promise<AuthActionResult> => {
     setLoading(true);
-    const { data, error } = await safeCall(
-      authApi.registerWithEmail({
-        email,
-        password,
-        verificationCode,
-        displayName,
-        alias,
-        useAlias,
-      })
-    );
+    const { data, error } = await authApi.registerWithEmail({
+      email,
+      password,
+      verificationCode,
+      displayName,
+      alias,
+      useAlias,
+    });
     setLoading(false);
 
     if (error) {
@@ -192,7 +189,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, error: 'Not authenticated', field: 'general' };
     }
 
-    const { data: resData, error } = await safeCall(authApi.updateProfile(data));
+    const { data: resData, error } = await authApi.updateProfile(data);
     if (error) {
       const resolved = resolveAuthError(error, 'Network error updating profile');
       return { success: false, error: resolved.message, field: resolved.field };
@@ -215,7 +212,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateNotifications = useCallback(async (prefs: Partial<NotificationPreferences>) => {
     if (!token || !user) {return;}
-    const { data, error } = await safeCall(authApi.updateNotifications(prefs));
+    const { data, error } = await authApi.updateNotifications(prefs);
     if (data) {
       setUser((prev) => (prev ? { ...prev, notificationSettings: data.notificationSettings } : undefined));
     } else if (error) {
@@ -225,7 +222,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const regenerateAlias = useCallback(async (): Promise<string | undefined> => {
     if (!user || !token) {return undefined;}
-    const { data, error } = await safeCall(authApi.regenerateAlias());
+    const { data, error } = await authApi.regenerateAlias();
     if (data && data.success) {
       setUser((prev) => (prev ? { ...prev, anonymousAlias: data.alias } : undefined));
       return data.alias;

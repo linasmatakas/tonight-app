@@ -67,15 +67,20 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
     };
   }, [isAppReady]);
 
+  const onCompleteRef = React.useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
   // When exiting starts, fire onComplete after the frames finish departing
   useEffect(() => {
     if (isExiting) {
       const finishTimer = setTimeout(() => {
-        onComplete();
+        onCompleteRef.current();
       }, 950);
       return () => clearTimeout(finishTimer);
     }
-  }, [isExiting, onComplete]);
+  }, [isExiting]);
 
   const handleSkip = () => {
     setIsExiting(true);

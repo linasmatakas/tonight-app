@@ -66,7 +66,7 @@ export type ApiResult<T> =
   | { data: null; error: ApiError; ok: false };
 
 /**
- * Safely executes an async API call without throwing, returning a typed { data, error, ok } result.
+ * Safely executes any arbitrary promise without throwing, returning a typed ApiResult.
  */
 export async function safeCall<T>(promise: Promise<T>): Promise<ApiResult<T>> {
   try {
@@ -76,7 +76,7 @@ export async function safeCall<T>(promise: Promise<T>): Promise<ApiResult<T>> {
     const apiError =
       err instanceof ApiError
         ? err
-        : new ApiError(err instanceof Error ? err.message : 'Network error occurred', 0);
+        : new ApiError(err instanceof Error ? err.message : 'Operation failed', 0);
     return { data: null, error: apiError, ok: false };
   }
 }
@@ -108,9 +108,9 @@ export function getStoredToken(): string | undefined {
 }
 
 /**
- * Core HTTP Request Handler
+ * Core HTTP Request Handler - inherently safe, never throws, returns ApiResult<T>
  */
-export async function apiRequest<T = unknown>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+export async function apiRequest<T = unknown>(endpoint: string, options: RequestOptions = {}): Promise<ApiResult<T>> {
   const { params, token, headers: customHeaders, body, ...fetchConfig } = options;
 
   // Build URL with query parameters
@@ -177,32 +177,44 @@ export async function apiRequest<T = unknown>(endpoint: string, options: Request
         errorPayload?.error ||
         errorPayload?.message ||
         `Request failed with status ${response.status} (${response.statusText})`;
-      throw new ApiError(errorMessage, response.status, data);
+      return {
+        data: null,
+        error: new ApiError(errorMessage, response.status, data),
+        ok: false,
+      };
     }
 
     // Automatically revive ISO date-time strings into Date instances
-    return reviveDates<T>(data);
+    const revived = reviveDates<T>(data);
+    return {
+      data: revived,
+      error: null,
+      ok: true,
+    };
   } catch (error: unknown) {
     if (error instanceof ApiError) {
-      throw error;
+      return { data: null, error, ok: false };
     }
     const message = error instanceof Error ? error.message : 'Network connection error. Please check your connection.';
-    // Handle network / offline failures
-    throw new ApiError(message, 0);
+    return {
+      data: null,
+      error: new ApiError(message, 0),
+      ok: false,
+    };
   }
 }
 
-// Convenient Method Shortcuts
+// Convenient Method Shortcuts - All return Promise<ApiResult<T>>
 export const api = {
-  get: <T = unknown>(endpoint: string, options?: RequestOptions) =>
+  get: <T = unknown>(endpoint: string, options?: RequestOptions): Promise<ApiResult<T>> =>
     apiRequest<T>(endpoint, { ...options, method: 'GET' }),
 
-  post: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions) =>
+  post: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> =>
     apiRequest<T>(endpoint, { ...options, method: 'POST', body }),
 
-  put: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions) =>
+  put: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> =>
     apiRequest<T>(endpoint, { ...options, method: 'PUT', body }),
 
-  delete: <T = unknown>(endpoint: string, options?: RequestOptions) =>
+  delete: <T = unknown>(endpoint: string, options?: RequestOptions): Promise<ApiResult<T>> =>
     apiRequest<T>(endpoint, { ...options, method: 'DELETE' }),
 };

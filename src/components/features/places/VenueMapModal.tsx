@@ -180,7 +180,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [isOpen, mapCoords, activeVenue, activeAddress, city]);
+  }, [isOpen, mapCoords.lat, mapCoords.lng, activeVenue, activeAddress, city]);
 
   // Cleanup on close
   useEffect(() => {

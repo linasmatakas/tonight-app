@@ -17,19 +17,20 @@ const MODAL_REGISTRY: Record<ModalType, React.ComponentType> = {
 
 export const ModalContainer: React.FC = () => {
   const { activeModal } = useModal();
+  const activeModalType = activeModal?.type;
   // Retain active modal type briefly during close so exit animations finish smoothly
   const [renderedModalType, setRenderedModalType] = useState<ModalType>();
 
   useEffect(() => {
-    if (activeModal) {
-      setRenderedModalType(activeModal.type);
+    if (activeModalType) {
+      setRenderedModalType(activeModalType);
     } else {
       const timer = setTimeout(() => {
         setRenderedModalType(undefined);
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [activeModal]);
+  }, [activeModalType]);
 
   if (!renderedModalType) {return null;}
 

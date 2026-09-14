@@ -144,15 +144,21 @@ export const AuthModal: React.FC = () => {
     return undefined;
   };
 
+  const userDisplayName = user?.displayName;
+  const userAlias = user?.anonymousAlias;
+  const userUseAlias = user?.useAlias;
+  const userId = user?.id;
+  const userIsGuest = user?.isGuest;
+
   // Synchronize profile fields with current user
   useEffect(() => {
-    if (user) {
-      setDisplayNameInput(user.displayName || '');
-      setAliasInput(user.anonymousAlias || '');
-      setUseAliasToggle(user.useAlias !== false);
+    if (userDisplayName !== undefined || userAlias !== undefined) {
+      setDisplayNameInput(userDisplayName || '');
+      setAliasInput(userAlias || '');
+      setUseAliasToggle(userUseAlias !== false);
       setProfileSuccessMsg(undefined);
     }
-  }, [user]);
+  }, [userDisplayName, userAlias, userUseAlias]);
 
   // When opened via an action prompt (like attempting to post a plan or +1 as a guest), jump to register mode
   useEffect(() => {
@@ -167,7 +173,7 @@ export const AuthModal: React.FC = () => {
       setTouchedCode(false);
       setTouchedDisplayName(false);
       setTouchedAlias(false);
-      if (!user || user.isGuest) {
+      if (!userId || userIsGuest) {
         if (authPromptReason === 'create' || authPromptReason === 'plus_one') {
           setMode('register');
         } else {
@@ -177,7 +183,7 @@ export const AuthModal: React.FC = () => {
         setMode('info');
       }
     }
-  }, [isAuthModalOpen, authPromptReason, user]);
+  }, [isAuthModalOpen, authPromptReason, userId, userIsGuest]);
 
   const handleClose = React.useCallback(() => {
     setServerFieldError(undefined);

@@ -4,7 +4,6 @@ import { useFilters } from '../../../context/FilterContext';
 import { useActivities } from '../../../context/ActivitiesContext';
 import { useModal } from '../../../context/ModalContext';
 import { suggestionsApi } from '../../../services/api';
-import { safeCall } from '../../../services/apiClient';
 import { getSuggestionsForScope } from '../../../data/categories';
 import { SuggestionItem, ActivityCategory, SuggestionType, SuggestionTypeEnum, ActivityVibe, ScopeFilter, ScopeFilterEnum, ALL_FILTER, AllFilter } from '../../../types';
 import { Button, SegmentedControl, SelectableItem } from '../../ui';
@@ -24,14 +23,12 @@ export const SuggestionsPanel: React.FC = () => {
   // Generate with Gemini AI
   const handleGenerateAiSuggestions = async () => {
     setIsAiLoading(true);
-    const { data } = await safeCall(
-      suggestionsApi.generateAiSuggestions({
-        category: activeCategory === ALL_FILTER ? (scope === ScopeFilterEnum.HOME ? 'cozy' : 'movies') : activeCategory,
-        city: selectedCity.city,
-        scope,
-        vibe: ActivityVibe.CHILL,
-      })
-    );
+    const { data } = await suggestionsApi.generateAiSuggestions({
+      category: activeCategory === ALL_FILTER ? (scope === ScopeFilterEnum.HOME ? 'cozy' : 'movies') : activeCategory,
+      city: selectedCity.city,
+      scope,
+      vibe: ActivityVibe.CHILL,
+    });
 
     if (data?.suggestions && data.suggestions.length > 0) {
       setAiSuggestions(data.suggestions);

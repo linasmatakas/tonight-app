@@ -60,8 +60,8 @@ export const NotificationModal: React.FC = () => {
 
   const handleSendTestPush = async () => {
     setTesting(true);
-    try {
-      const data = await notificationsApi.sendTestNotification({ city: selectedCity.city });
+    const { data, error } = await notificationsApi.sendTestNotification({ city: selectedCity.city });
+    if (data) {
       const { title, body, icon } = data.notification;
 
       if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
@@ -73,11 +73,11 @@ export const NotificationModal: React.FC = () => {
 
       // Also trigger in-app toast for visual demonstration
       triggerToast(title, body);
-    } catch (e) {
-      console.error('Error testing push notification:', e);
-    } finally {
-      setTesting(false);
+    } else if (error) {
+      console.error('Error testing push notification:', error.message);
+      triggerToast('Notification test failed', error.message);
     }
+    setTesting(false);
   };
 
   const handleSaveSettings = async () => {

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Activity, AddActivityPayload, AuthPromptReason, ModalType } from '../types';
 import { getUserTonightDate, getTimeUntilLocalCutoff } from '../utils/tonightCycle';
 import { activitiesApi } from '../services/api';
-import { safeCall, extractErrorMessage } from '../services/apiClient';
+import { extractErrorMessage } from '../services/apiClient';
 import { useAuth } from './AuthContext';
 import { useFilters } from './FilterContext';
 import { useModal } from './ModalContext';
@@ -47,18 +47,16 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const fetchActivitiesData = useCallback(async () => {
     if (authLoading) {return;}
     const userDate = getUserTonightDate();
-    const { data, error } = await safeCall(
-      activitiesApi.getActivities({
-        scope,
-        city: selectedCity.city,
-        region: selectedCity.region,
-        category: selectedCategory,
-        sort: sortOrder,
-        userDate,
-        q: searchQuery.trim() || undefined,
-        includePast: includePast ? true : undefined,
-      })
-    );
+    const { data, error } = await activitiesApi.getActivities({
+      scope,
+      city: selectedCity.city,
+      region: selectedCity.region,
+      category: selectedCategory,
+      sort: sortOrder,
+      userDate,
+      q: searchQuery.trim() || undefined,
+      includePast: includePast ? true : undefined,
+    });
 
     if (data) {
       setActivities(data.activities);
@@ -75,7 +73,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       // Also refresh user's 3 tonight plans if logged in
       if (token) {
-        const { data: myData } = await safeCall(activitiesApi.getMyTonightActivities(userDate));
+        const { data: myData } = await activitiesApi.getMyTonightActivities(userDate);
         if (myData) {
           setMyTonightActivities(myData.activities);
         }
@@ -84,7 +82,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       console.error('Failed to fetch activities:', error.message);
     }
     setLoading(false);
-  }, [authLoading, scope, selectedCity, selectedCategory, sortOrder, searchQuery, includePast, token]);
+  }, [authLoading, scope, selectedCity.city, selectedCity.region, selectedCategory, sortOrder, searchQuery, includePast, token]);
 
   const refreshActivities = useCallback(async () => {
     await fetchActivitiesData();
@@ -112,15 +110,13 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     const userDate = getUserTonightDate();
-    const { data, error } = await safeCall(
-      activitiesApi.addActivity({
-        ...payload,
-        date: userDate,
-        useAlias: payload.useAlias !== undefined ? payload.useAlias : (user?.useAlias !== false),
-        city: payload.city || selectedCity.city,
-        region: payload.region || selectedCity.region,
-      })
-    );
+    const { data, error } = await activitiesApi.addActivity({
+      ...payload,
+      date: userDate,
+      useAlias: payload.useAlias !== undefined ? payload.useAlias : (user?.useAlias !== false),
+      city: payload.city || selectedCity.city,
+      region: payload.region || selectedCity.region,
+    });
 
     if (error || !data) {
       const message = extractErrorMessage(error, 'Failed to add activity');
@@ -132,7 +128,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setMyTonightActivities((prev) => [data.activity, ...prev]);
     triggerToast('Plan locked in for tonight! 🌙', `${3 - (myTonightActivities.length + 1)} slots remaining today.`);
     return { success: true, activity: data.activity };
-  }, [token, user, myTonightActivities.length, selectedCity, openModal, triggerToast]);
+  }, [token, user, myTonightActivities.length, selectedCity.city, selectedCity.region, openModal, triggerToast]);
 
   // Toggle +1 (Means "I'm doing this too!" -> joins personal tonight itinerary)
   const togglePlusOne = useCallback(async (id: number) => {
@@ -187,7 +183,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     const userDate = getUserTonightDate();
-    const { data, error } = await safeCall(activitiesApi.togglePlusOne(id, userDate));
+    const { data, error } = await activitiesApi.togglePlusOne(id, userDate);
 
     if (data) {
       // Sync confirmed state from server
@@ -198,7 +194,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       );
 
       // Re-sync my tonight slots from server
-      const { data: myData } = await safeCall(activitiesApi.getMyTonightActivities(userDate));
+      const { data: myData } = await activitiesApi.getMyTonightActivities(userDate);
       if (myData) {
         setMyTonightActivities(myData.activities);
       }
@@ -218,7 +214,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       return;
     }
 
-    const { data, error } = await safeCall(activitiesApi.deleteActivity(id));
+    const { data, error } = await activitiesApi.deleteActivity(id);
     if (data) {
       setMyTonightActivities((prev) => prev.filter((a) => a.id !== id));
       // Refresh feed activities to reflect updated plus-one count or transferred post
