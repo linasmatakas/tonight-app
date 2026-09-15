@@ -18,6 +18,7 @@ import {
   CityCategory,
   AuthPromptReason,
   ModalType,
+  ToastVariantEnum,
 } from '../../../types';
 import { isHomeActivity } from '../../../utils/activity';
 import { getCategoriesForScope } from '../../../data/categories';
@@ -61,7 +62,7 @@ export const AddActivityModal: React.FC = () => {
     addModalInitialData?.venueAddress || ''
   );
   const [coords, setCoords] = useState<{ lat: number; lng: number }>();
-  const [timeSlot, setTimeSlot] = useState<TimeSlot | string>(''); // Optional by default (Anytime)
+  const [timeSlot, setTimeSlot] = useState<TimeSlot | undefined>(); // Optional by default (Anytime)
   const [vibe, setVibe] = useState<ActivityVibe>(ActivityVibe.CHILL);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>();
@@ -273,7 +274,7 @@ export const AddActivityModal: React.FC = () => {
       venueAddress: venueAddress.trim() || undefined,
       lat: coords?.lat,
       lng: coords?.lng,
-      timeSlot: timeSlot && timeSlot !== TimeSlotEnum.ANYTIME && !timeSlot.startsWith(TimeSlotEnum.ANYTIME) ? timeSlot.trim() : undefined,
+      timeSlot: timeSlot && timeSlot !== TimeSlotEnum.ANYTIME && !timeSlot.startsWith(TimeSlotEnum.ANYTIME) ? (timeSlot.trim() as TimeSlot) : undefined,
       vibe,
       useAlias: postWithAlias,
       city: selectedCity.city,
@@ -288,7 +289,7 @@ export const AddActivityModal: React.FC = () => {
       setVenueOrPlace('');
       setVenueAddress('');
       setCoords(undefined);
-      setTimeSlot('');
+      setTimeSlot(undefined);
       setMatchingPlan(undefined);
       setDismissedMatchId(undefined);
       setTouchedTitle(false);
@@ -297,7 +298,7 @@ export const AddActivityModal: React.FC = () => {
     } else {
       const errMsg = res.error || 'Failed to save tonight plan.';
       setErrorMsg(errMsg);
-      triggerToast('Could not save plan', errMsg, 'error');
+      triggerToast('Could not save plan', errMsg, ToastVariantEnum.ERROR);
     }
   };
 
@@ -659,8 +660,8 @@ export const AddActivityModal: React.FC = () => {
                   id="activity-time-select"
                   value={timeSlot || TimeSlotEnum.ANYTIME}
                   onChange={(e) => {
-                    const val = e.target.value;
-                    setTimeSlot(val === TimeSlotEnum.ANYTIME ? '' : val);
+                    const val = e.target.value as TimeSlot;
+                    setTimeSlot(val === TimeSlotEnum.ANYTIME ? undefined : val);
                   }}
                   className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-xs text-zinc-100 cursor-pointer focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
                 >

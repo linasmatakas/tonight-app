@@ -66,8 +66,8 @@ export interface Activity {
   region: string;
   country: string;
   scope?: ScopeFilter;
-  timeSlot?: TimeSlot | string; // e.g., TimeSlot.SLOT_7_00_PM, "Late Night", or undefined/empty for Anytime
-  vibe: ActivityVibe | string;
+  timeSlot?: TimeSlot; // e.g., TimeSlot.SLOT_7_00_PM, TimeSlot.LATE_NIGHT, or undefined/empty for Anytime
+  vibe: ActivityVibe;
   plusOnesCount: number;
   hasPlusOned?: boolean; // Evaluated for the current user
   isAuthor?: boolean; // Evaluated for current user
@@ -94,8 +94,8 @@ export interface AddActivityPayload {
   venueOrPlace?: string;
   venueAddress?: string;
   coords?: { lat: number; lng: number };
-  timeSlot?: TimeSlot | string;
-  vibe?: ActivityVibe | string;
+  timeSlot?: TimeSlot;
+  vibe?: ActivityVibe;
   city?: string;
   region?: string;
   useAlias?: boolean;

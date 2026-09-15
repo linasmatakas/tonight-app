@@ -9,7 +9,7 @@ import {
   Loader2,
   Star,
 } from 'lucide-react';
-import { ActivityCategory, VenueSuggestion, PlaceSearchResult } from '../../../types';
+import { ActivityCategory, VenueSuggestion, PlaceSearchResult, PlaceSource } from '../../../types';
 import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { useFilters } from '../../../context/FilterContext';
 import {
@@ -61,7 +61,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
   // Live Free Search State (Google Places API & OSM)
   const [liveResults, setLiveResults] = useState<PlaceSearchResult[]>([]);
   const [isSearchingLive, setIsSearchingLive] = useState(false);
-  const [liveSource, setLiveSource] = useState<'google' | 'photon'>();
+  const [liveSource, setLiveSource] = useState<PlaceSource>();
   const [isReverseGeocoding, setIsReverseGeocoding] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);

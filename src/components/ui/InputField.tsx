@@ -1,6 +1,7 @@
 import React from 'react';
 import { FormFieldError } from './FormFieldError';
 import { Label, LabelProps } from './Label';
+import { LabelVariantEnum } from '../../types';
 
 export interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -23,7 +24,7 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
   (
     {
       label,
-      labelVariant = 'uppercase',
+      labelVariant = LabelVariantEnum.UPPERCASE,
       labelExtra,
       labelOptional,
       labelRequired,

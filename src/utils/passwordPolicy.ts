@@ -11,6 +11,8 @@
  * 3. Prevention of common weak passwords / repetitive patterns
  */
 
+import { PasswordStrengthLabel, PasswordStrengthLabelEnum } from '../types';
+
 export interface PasswordRuleCheck {
   id: string;
   label: string;
@@ -20,7 +22,7 @@ export interface PasswordRuleCheck {
 export interface PasswordValidationResult {
   isValid: boolean;
   score: number; // 0 to 4
-  strengthLabel: 'Too Weak' | 'Weak' | 'Fair' | 'Good' | 'Strong';
+  strengthLabel: PasswordStrengthLabel;
   rules: PasswordRuleCheck[];
   errorMessage?: string;
 }
@@ -70,11 +72,11 @@ export function evaluatePassword(password: string): PasswordValidationResult {
     }
   }
 
-  let strengthLabel: PasswordValidationResult['strengthLabel'] = 'Too Weak';
-  if (score === 1) {strengthLabel = 'Weak';}
-  else if (score === 2) {strengthLabel = 'Fair';}
-  else if (score === 3) {strengthLabel = 'Good';}
-  else if (score === 4) {strengthLabel = 'Strong';}
+  let strengthLabel: PasswordStrengthLabel = PasswordStrengthLabelEnum.TOO_WEAK;
+  if (score === 1) {strengthLabel = PasswordStrengthLabelEnum.WEAK;}
+  else if (score === 2) {strengthLabel = PasswordStrengthLabelEnum.FAIR;}
+  else if (score === 3) {strengthLabel = PasswordStrengthLabelEnum.GOOD;}
+  else if (score === 4) {strengthLabel = PasswordStrengthLabelEnum.STRONG;}
 
   let errorMessage: string | undefined;
   if (!trimmed) {

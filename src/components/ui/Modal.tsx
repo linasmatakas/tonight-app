@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from './IconButton';
+import { ModalMaxWidth, ModalMaxWidthEnum } from '../../types';
+
+export { ModalMaxWidthEnum };
+export type { ModalMaxWidth };
 
 export interface ModalProps {
   isOpen: boolean;
@@ -12,7 +16,7 @@ export interface ModalProps {
   badge?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
+  maxWidth?: ModalMaxWidth;
   showCloseButton?: boolean;
   className?: string;
   headerClassName?: string;
@@ -27,15 +31,15 @@ export interface ModalProps {
   id?: string;
 }
 
-const sizeClasses: Record<NonNullable<ModalProps['maxWidth']>, string> = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-xl',
-  '2xl': 'max-w-2xl',
-  '3xl': 'max-w-3xl',
-  '4xl': 'max-w-4xl',
-  '5xl': 'max-w-5xl',
+const sizeClasses: Record<ModalMaxWidthEnum, string> = {
+  [ModalMaxWidthEnum.SM]: 'max-w-sm',
+  [ModalMaxWidthEnum.MD]: 'max-w-md',
+  [ModalMaxWidthEnum.LG]: 'max-w-lg',
+  [ModalMaxWidthEnum.XL]: 'max-w-xl',
+  [ModalMaxWidthEnum.TWO_XL]: 'max-w-2xl',
+  [ModalMaxWidthEnum.THREE_XL]: 'max-w-3xl',
+  [ModalMaxWidthEnum.FOUR_XL]: 'max-w-4xl',
+  [ModalMaxWidthEnum.FIVE_XL]: 'max-w-5xl',
 };
 
 export const Modal: React.FC<ModalProps> = ({
@@ -47,7 +51,7 @@ export const Modal: React.FC<ModalProps> = ({
   badge,
   children,
   footer,
-  maxWidth = 'lg',
+  maxWidth = ModalMaxWidthEnum.LG,
   showCloseButton = true,
   className = '',
   headerClassName = '',

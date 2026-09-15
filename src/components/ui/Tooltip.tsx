@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { TooltipPlacement, TooltipPlacementEnum } from '../../types';
 
-export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right' | 'auto';
+export { TooltipPlacementEnum };
+export type { TooltipPlacement };
 
 export interface TooltipProps {
   content: React.ReactNode;
@@ -14,7 +16,7 @@ export interface TooltipProps {
 }
 
 const computePlacement = (
-  placement: TooltipPlacement | string | undefined,
+  placement: TooltipPlacement | undefined,
   triggerRect: DOMRect,
   tooltipRect: DOMRect,
   viewportWidth: number,
@@ -22,7 +24,7 @@ const computePlacement = (
   padding: number,
   gap: number
 ): 'top' | 'bottom' | 'left' | 'right' => {
-  if (!placement || placement === 'auto') {
+  if (!placement || placement === TooltipPlacementEnum.AUTO) {
     const spaceAbove = triggerRect.top;
     const spaceBelow = viewportHeight - triggerRect.bottom;
 
@@ -36,7 +38,12 @@ const computePlacement = (
   }
 
   let explicitPlacement: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
-  if (placement === 'top' || placement === 'bottom' || placement === 'left' || placement === 'right') {
+  if (
+    placement === TooltipPlacementEnum.TOP ||
+    placement === TooltipPlacementEnum.BOTTOM ||
+    placement === TooltipPlacementEnum.LEFT ||
+    placement === TooltipPlacementEnum.RIGHT
+  ) {
     explicitPlacement = placement;
   }
 
@@ -59,7 +66,7 @@ const computePlacement = (
 
 export const Tooltip: React.FC<TooltipProps> = ({
   content,
-  placement = 'auto',
+  placement = TooltipPlacementEnum.AUTO,
   delayMs = 150,
   disabled = false,
   className = '',

@@ -1,7 +1,17 @@
 import { Router, Request, Response } from 'express';
 import { db, saveDb, getNextActivityId } from '../db';
 import { getAuthenticatedUser } from '../auth';
-import { Activity, CityCategory, FeedSortOrderEnum, ScopeFilterEnum, TimeSlotEnum } from '../../src/types';
+import {
+  Activity,
+  CityCategory,
+  HomeCategory,
+  FeedSortOrderEnum,
+  ScopeFilterEnum,
+  TimeSlot,
+  TimeSlotEnum,
+  ActivityVibe,
+  ActivityVibeEnum,
+} from '../../src/types';
 import { createActivitySchema, toActivityCategory } from '../../src/schemas/validation';
 import { isHomeActivity } from '../../src/utils/activity';
 import { getTimeSlotSortOrder } from '../../src/utils/timeSlot';
@@ -331,14 +341,14 @@ activityRouter.post('/', (req: Request, res: Response) => {
     region: isHome ? 'Home' : (region?.trim() || 'New York'),
     country: isHome ? 'Worldwide' : (country?.trim() || 'United States'),
     scope: isHome ? ScopeFilterEnum.HOME : (req.body.scope || ScopeFilterEnum.CITY),
-    timeSlot: timeSlot && timeSlot.trim() !== TimeSlotEnum.ANYTIME && timeSlot.trim() !== '' ? timeSlot.trim() : undefined,
-    vibe: vibe || 'chill',
+    timeSlot: timeSlot && timeSlot.trim() !== TimeSlotEnum.ANYTIME && timeSlot.trim() !== '' ? (timeSlot.trim() as TimeSlot) : undefined,
+    vibe: (vibe as ActivityVibe) || ActivityVibeEnum.CHILL,
     plusOnesCount: 1,
     usedAlias: useAliasForPost,
     anonymousAuthor: {
       alias: useAliasForPost ? postAlias : authorDisplayName,
       avatarColor: user.avatarColor || 'bg-violet-500',
-      badgeIcon: category === 'movies' ? 'Film' : category === 'dining' ? 'Utensils' : 'Sparkles',
+      badgeIcon: category === HomeCategory.MOVIES ? 'Film' : category === CityCategory.DINING ? 'Utensils' : 'Sparkles',
     },
     createdAt: new Date(),
     date: today,

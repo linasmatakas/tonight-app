@@ -20,7 +20,7 @@ export const isHomeActivity = (act: {
   venueOrPlace?: string;
   venueAddress?: string;
   city?: string;
-  scope?: ScopeFilter | string;
+  scope?: ScopeFilter;
 }): boolean => {
   if (!act) {return false;}
   if (act.scope === ScopeFilterEnum.HOME) {return true;}

@@ -1,9 +1,9 @@
 import { api, ApiResult } from '../apiClient';
-import { CityOption, PlaceSearchResult } from '../../types';
+import { CityOption, PlaceSearchResult, PlaceSource, PlaceSourceEnum } from '../../types';
 
 export interface PlaceSearchResponse {
   results: PlaceSearchResult[];
-  source?: 'google' | 'photon';
+  source?: PlaceSource;
 }
 
 export interface ReverseGeocodeResponse {
@@ -51,7 +51,7 @@ export const placesApi = {
       params.lng = center.lng;
     }
 
-    const res = await api.get<{ results: PlaceSearchResult[]; source?: 'google' | 'photon' }>(
+    const res = await api.get<{ results: PlaceSearchResult[]; source?: PlaceSource }>(
       '/api/places/search',
       { params }
     );
@@ -62,7 +62,7 @@ export const placesApi = {
       ok: true,
       data: {
         results: Array.isArray(res.data.results) ? res.data.results : [],
-        source: res.data.source || 'google',
+        source: res.data.source || PlaceSourceEnum.GOOGLE,
       },
       error: null,
     };

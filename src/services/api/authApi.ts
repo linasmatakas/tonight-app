@@ -1,5 +1,5 @@
 import { api } from '../apiClient';
-import { User, NotificationPreferences } from '../../types';
+import { User, NotificationPreferences, VerificationPurpose } from '../../types';
 
 export const authApi = {
   getCurrentUser: () => api.get<{ user: User }>('/api/auth/me'),
@@ -18,7 +18,7 @@ export const authApi = {
     useAlias?: boolean;
   }) => api.post<{ user: User; token: string }>('/api/auth/register', data),
 
-  sendVerificationCode: (email: string, purpose?: 'register' | 'verify') =>
+  sendVerificationCode: (email: string, purpose?: VerificationPurpose) =>
     api.post<{
       success: boolean;
       code?: string;

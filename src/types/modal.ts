@@ -25,8 +25,26 @@ export enum ToastVariantEnum {
   INFO = 'info',
 }
 
-export type ToastVariant = ToastVariantEnum | 'success' | 'error' | 'warning' | 'info';
+export type ToastVariant = ToastVariantEnum | `${ToastVariantEnum}`;
 export const ToastVariant = ToastVariantEnum;
+
+export enum NotificationModalSourceEnum {
+  BANNER = 'banner',
+  HEADER = 'header',
+  SETTINGS = 'settings',
+}
+
+export type NotificationModalSource = NotificationModalSourceEnum | `${NotificationModalSourceEnum}`;
+export const NotificationModalSource = NotificationModalSourceEnum;
+
+export enum AuthModalModeEnum {
+  INFO = 'info',
+  LOGIN = 'login',
+  REGISTER = 'register',
+}
+
+export type AuthModalMode = AuthModalModeEnum | `${AuthModalModeEnum}`;
+export const AuthModalMode = AuthModalModeEnum;
 
 export interface ToastData {
   message: string;
@@ -39,7 +57,7 @@ export interface CitySelectorPayload {
 }
 
 export interface NotificationModalPayload {
-  source?: 'banner' | 'header' | 'settings' | string;
+  source?: NotificationModalSource;
 }
 
 export interface VenueMapPayload {

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { User, NotificationPreferences } from '../types';
+import { User, NotificationPreferences, VerificationPurpose, VerificationPurposeEnum } from '../types';
 import { authApi } from '../services/api';
 import { resolveAuthError, AuthFormField } from '../utils/authErrors';
 import { storageService, StorageKey } from '../services/storageService';
@@ -19,7 +19,7 @@ interface AuthContextType {
   loginWithEmail: (email: string, password?: string) => Promise<AuthActionResult>;
   sendVerificationCode: (
     email: string,
-    purpose?: 'register' | 'verify'
+    purpose?: VerificationPurpose
   ) => Promise<{
     success: boolean;
     code?: string;
@@ -100,7 +100,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const sendVerificationCode = useCallback(async (
     email: string,
-    purpose: 'register' | 'verify' = 'register'
+    purpose: VerificationPurpose = VerificationPurposeEnum.REGISTER
   ): Promise<{
     success: boolean;
     code?: string;

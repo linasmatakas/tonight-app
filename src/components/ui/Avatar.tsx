@@ -1,7 +1,9 @@
 import React from 'react';
 import { User, Shield } from 'lucide-react';
+import { AvatarSize, AvatarSizeEnum } from '../../types';
 
-export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export { AvatarSizeEnum };
+export type { AvatarSize };
 
 export interface AvatarProps {
   name?: string;
@@ -14,32 +16,32 @@ export interface AvatarProps {
   title?: string;
 }
 
-const sizeClasses: Record<AvatarSize, { container: string; text: string; icon: string; indicator: string }> = {
-  xs: {
+const sizeClasses: Record<AvatarSizeEnum, { container: string; text: string; icon: string; indicator: string }> = {
+  [AvatarSizeEnum.XS]: {
     container: 'h-5 w-5',
     text: 'text-[9px]',
     icon: 'h-3 w-3',
     indicator: 'h-1.5 w-1.5 ring-1',
   },
-  sm: {
+  [AvatarSizeEnum.SM]: {
     container: 'h-6 w-6 sm:h-7 sm:w-7',
     text: 'text-[10px] sm:text-[11px]',
     icon: 'h-3.5 w-3.5',
     indicator: 'h-2 w-2 ring-1.5',
   },
-  md: {
+  [AvatarSizeEnum.MD]: {
     container: 'h-8 w-8 sm:h-9 sm:w-9',
     text: 'text-xs sm:text-sm',
     icon: 'h-4 w-4',
     indicator: 'h-2.5 w-2.5 ring-2',
   },
-  lg: {
+  [AvatarSizeEnum.LG]: {
     container: 'h-10 w-10 sm:h-12 sm:w-12',
     text: 'text-sm sm:text-base',
     icon: 'h-5 w-5',
     indicator: 'h-3 w-3 ring-2',
   },
-  xl: {
+  [AvatarSizeEnum.XL]: {
     container: 'h-14 w-14 sm:h-16 sm:w-16',
     text: 'text-lg sm:text-xl',
     icon: 'h-7 w-7',
@@ -51,13 +53,13 @@ export const Avatar: React.FC<AvatarProps> = ({
   name = 'Anonymous',
   src,
   color,
-  size = 'md',
+  size = AvatarSizeEnum.MD,
   isAnonymous = false,
   isOnline,
   className = '',
   title,
 }) => {
-  const { container, text, icon, indicator } = sizeClasses[size];
+  const { container, text, icon, indicator } = sizeClasses[size as AvatarSizeEnum] || sizeClasses[AvatarSizeEnum.MD];
 
   // Helper to extract clean initials (up to 2 characters)
   const getInitials = (str: string) => {
@@ -116,7 +118,7 @@ export interface AvatarGroupProps {
 export const AvatarGroup: React.FC<AvatarGroupProps> = ({
   children,
   max = 4,
-  size = 'sm',
+  size = AvatarSizeEnum.SM,
   className = '',
   totalCount,
 }) => {
@@ -124,7 +126,7 @@ export const AvatarGroup: React.FC<AvatarGroupProps> = ({
   const visibleAvatars = childArray.slice(0, max);
   const remainingCount = totalCount !== undefined ? Math.max(0, totalCount - max) : Math.max(0, childArray.length - max);
 
-  const { container, text } = sizeClasses[size];
+  const { container, text } = sizeClasses[size as AvatarSizeEnum] || sizeClasses[AvatarSizeEnum.SM];
 
   return (
     <div className={`flex items-center -space-x-1.5 sm:-space-x-2 overflow-hidden py-0.5 ${className}`}>

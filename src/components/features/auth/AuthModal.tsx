@@ -19,9 +19,18 @@ import {
 import { useAuth } from '../../../context/AuthContext';
 import { useModal } from '../../../context/ModalContext';
 import { useActivities } from '../../../context/ActivitiesContext';
-import { ModalType } from '../../../types';
+import {
+  ModalType,
+  AuthModalMode,
+  AuthModalModeEnum,
+  VerificationPurpose,
+  VerificationPurposeEnum,
+  AuthFormField,
+  AuthFormFieldEnum,
+  AuthPromptReasonEnum,
+  ToastVariantEnum,
+} from '../../../types';
 import { evaluatePassword } from '../../../utils/passwordPolicy';
-import { AuthFormField } from '../../../utils/authErrors';
 import {
   Modal,
   Button,
@@ -53,8 +62,8 @@ export const AuthModal: React.FC = () => {
   const authPromptReason = activeModal?.type === ModalType.AUTH ? activeModal.payload : undefined;
 
   const isGuestOrUnauth = !user || user.isGuest;
-  const [mode, setMode] = useState<'info' | 'login' | 'register'>(() =>
-    user && !user.isGuest ? 'info' : 'login'
+  const [mode, setMode] = useState<AuthModalMode>(() =>
+    user && !user.isGuest ? AuthModalModeEnum.INFO : AuthModalModeEnum.LOGIN
   );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -93,7 +102,7 @@ export const AuthModal: React.FC = () => {
   const [touchedDisplayName, setTouchedDisplayName] = useState(false);
   const [touchedAlias, setTouchedAlias] = useState(false);
   const [serverFieldError, setServerFieldError] = useState<{
-    field: 'email' | 'password' | 'code' | 'displayName' | 'alias' | 'general';
+    field: AuthFormField;
     message: string;
   }>();
 
@@ -101,7 +110,7 @@ export const AuthModal: React.FC = () => {
 
   // Validation functions
   const getEmailError = (): string | undefined => {
-    if (serverFieldError?.field === 'email') {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormFieldEnum.EMAIL) {return serverFieldError.message;}
     const trimmed = email.trim();
     if (!trimmed) {return 'Please enter your email address.';}
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -111,9 +120,9 @@ export const AuthModal: React.FC = () => {
   };
 
   const getPasswordError = (): string | undefined => {
-    if (serverFieldError?.field === 'password') {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormFieldEnum.PASSWORD) {return serverFieldError.message;}
     if (!password) {return 'Please enter your password.';}
-    if (mode === 'register') {
+    if (mode === AuthModalModeEnum.REGISTER) {
       const evalRes = evaluatePassword(password);
       if (!evalRes.isValid) {
         return evalRes.errorMessage || 'Password does not meet security standards.';
@@ -123,8 +132,8 @@ export const AuthModal: React.FC = () => {
   };
 
   const getCodeError = (): string | undefined => {
-    if (mode !== 'register') {return undefined;}
-    if (serverFieldError?.field === 'code') {return serverFieldError.message;}
+    if (mode !== AuthModalModeEnum.REGISTER) {return undefined;}
+    if (serverFieldError?.field === AuthFormFieldEnum.CODE) {return serverFieldError.message;}
     if (!codeSent) {return 'Please click "Send Verification Code" first.';}
     const trimmed = verificationCode.trim();
     if (!trimmed) {return 'Please enter the 6-digit verification code.';}
@@ -133,13 +142,13 @@ export const AuthModal: React.FC = () => {
   };
 
   const getDisplayNameError = (): string | undefined => {
-    if (serverFieldError?.field === 'displayName') {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormFieldEnum.DISPLAY_NAME) {return serverFieldError.message;}
     if (displayNameInput.trim().length > 30) {return 'Display name must be 30 characters or less.';}
     return undefined;
   };
 
   const getAliasError = (): string | undefined => {
-    if (serverFieldError?.field === 'alias') {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormFieldEnum.ALIAS) {return serverFieldError.message;}
     if (aliasInput.trim().length > 30) {return 'Alias must be 30 characters or less.';}
     return undefined;
   };
@@ -174,13 +183,13 @@ export const AuthModal: React.FC = () => {
       setTouchedDisplayName(false);
       setTouchedAlias(false);
       if (!userId || userIsGuest) {
-        if (authPromptReason === 'create' || authPromptReason === 'plus_one') {
-          setMode('register');
+        if (authPromptReason === AuthPromptReasonEnum.CREATE || authPromptReason === AuthPromptReasonEnum.PLUS_ONE) {
+          setMode(AuthModalModeEnum.REGISTER);
         } else {
-          setMode('login');
+          setMode(AuthModalModeEnum.LOGIN);
         }
       } else {
-        setMode('info');
+        setMode(AuthModalModeEnum.INFO);
       }
     }
   }, [isAuthModalOpen, authPromptReason, userId, userIsGuest]);
@@ -199,12 +208,12 @@ export const AuthModal: React.FC = () => {
 
   if (!isAuthModalOpen) {return null;}
 
-  const handleSendVerification = async (purpose: 'register' | 'verify' = 'register') => {
-    const targetEmail = purpose === 'verify' ? (user?.email || email) : email;
+  const handleSendVerification = async (purpose: VerificationPurpose = VerificationPurposeEnum.REGISTER) => {
+    const targetEmail = purpose === VerificationPurposeEnum.VERIFY ? (user?.email || email) : email;
     const cleanEmail = (targetEmail || '').trim();
     setTouchedEmail(true);
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      setServerFieldError({ field: 'email', message: 'Please enter a valid email address first.' });
+      setServerFieldError({ field: AuthFormFieldEnum.EMAIL, message: 'Please enter a valid email address first.' });
       return;
     }
 
@@ -214,8 +223,8 @@ export const AuthModal: React.FC = () => {
 
     const res = await sendVerificationCode(cleanEmail, purpose);
     if (!res.success) {
-      setServerFieldError({ field: 'email', message: res.error || 'Failed to send verification code' });
-      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', 'error');
+      setServerFieldError({ field: AuthFormFieldEnum.EMAIL, message: res.error || 'Failed to send verification code' });
+      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', ToastVariantEnum.ERROR);
       if (res.retryAfter) {
         setResendCooldown(res.retryAfter);
       }
@@ -225,7 +234,7 @@ export const AuthModal: React.FC = () => {
       if (res.deliveryWarning) {
         setDeliveryNotice(res.deliveryWarning);
       }
-      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, 'info');
+      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, ToastVariantEnum.INFO);
     }
     setSendingCode(false);
   };
@@ -233,7 +242,7 @@ export const AuthModal: React.FC = () => {
   const handleVerifyExistingEmail = async () => {
     setTouchedCode(true);
     if (!user?.email || !verificationCode.trim()) {
-      setServerFieldError({ field: 'code', message: 'Please enter your 6-digit verification code.' });
+      setServerFieldError({ field: AuthFormFieldEnum.CODE, message: 'Please enter your 6-digit verification code.' });
       return;
     }
     setIsVerifyingCode(true);
@@ -241,10 +250,10 @@ export const AuthModal: React.FC = () => {
 
     const res = await verifyEmailCode(user.email, verificationCode.trim());
     if (!res.success) {
-      setServerFieldError({ field: 'code', message: res.error || 'Verification code failed' });
-      triggerToast('Verification failed', res.error || 'Invalid or expired code', 'error');
+      setServerFieldError({ field: AuthFormFieldEnum.CODE, message: res.error || 'Verification code failed' });
+      triggerToast('Verification failed', res.error || 'Invalid or expired code', ToastVariantEnum.ERROR);
     } else {
-      triggerToast('Email verified! ✅', 'Your account is now verified.', 'success');
+      triggerToast('Email verified! ✅', 'Your account is now verified.', ToastVariantEnum.SUCCESS);
       setVerificationCode('');
       setCodeSent(false);
       setDeliveryNotice(undefined);
@@ -257,7 +266,7 @@ export const AuthModal: React.FC = () => {
     setServerFieldError(undefined);
     setTouchedEmail(true);
     setTouchedPassword(true);
-    if (mode === 'register') {
+    if (mode === AuthModalModeEnum.REGISTER) {
       setTouchedCode(true);
     }
 
@@ -270,7 +279,7 @@ export const AuthModal: React.FC = () => {
     }
 
     setSubmitting(true);
-    const res = mode === 'login'
+    const res = mode === AuthModalModeEnum.LOGIN
       ? await loginWithEmail(email.trim(), password.trim())
       : await registerWithEmail(
           email.trim(),
@@ -282,23 +291,23 @@ export const AuthModal: React.FC = () => {
         );
 
     if (!res.success) {
-      const targetField: AuthFormField = res.field || 'general';
+      const targetField: AuthFormField = res.field || AuthFormFieldEnum.GENERAL;
       setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
-      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', 'error');
-      if (targetField === 'email') {setTouchedEmail(true);}
-      else if (targetField === 'password') {setTouchedPassword(true);}
-      else if (targetField === 'code') {setTouchedCode(true);}
-      else if (targetField === 'alias') {setTouchedAlias(true);}
+      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariantEnum.ERROR);
+      if (targetField === AuthFormFieldEnum.EMAIL) {setTouchedEmail(true);}
+      else if (targetField === AuthFormFieldEnum.PASSWORD) {setTouchedPassword(true);}
+      else if (targetField === AuthFormFieldEnum.CODE) {setTouchedCode(true);}
+      else if (targetField === AuthFormFieldEnum.ALIAS) {setTouchedAlias(true);}
       setSubmitting(false);
       return;
     }
 
     triggerToast(
-      mode === 'login' ? 'Signed in successfully! 🌙' : 'Account registered & verified! 🌙',
-      mode === 'login' ? 'Welcome back to Tonight.' : 'Welcome! Your email has been verified.',
-      'success'
+      mode === AuthModalModeEnum.LOGIN ? 'Signed in successfully! 🌙' : 'Account registered & verified! 🌙',
+      mode === AuthModalModeEnum.LOGIN ? 'Welcome back to Tonight.' : 'Welcome! Your email has been verified.',
+      ToastVariantEnum.SUCCESS
     );
-    setMode('info');
+    setMode(AuthModalModeEnum.INFO);
     handleClose();
     await refreshActivities();
     setSubmitting(false);
@@ -326,12 +335,12 @@ export const AuthModal: React.FC = () => {
     });
 
     if (!res.success) {
-      const targetField: AuthFormField = res.field || 'general';
+      const targetField: AuthFormField = res.field || AuthFormFieldEnum.GENERAL;
       setServerFieldError({ field: targetField, message: res.error || 'Failed to update profile.' });
-      triggerToast('Could not save profile', res.error || 'Failed to update profile.', 'error');
+      triggerToast('Could not save profile', res.error || 'Failed to update profile.', ToastVariantEnum.ERROR);
     } else {
       setProfileSuccessMsg('Profile updated! Names and historic posts synchronized.');
-      triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.', 'success');
+      triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.', ToastVariantEnum.SUCCESS);
       await refreshActivities();
     }
     setIsSavingProfile(false);
@@ -342,10 +351,10 @@ export const AuthModal: React.FC = () => {
     const newAlias = await regenerateAlias();
     if (newAlias) {
       setAliasInput(newAlias);
-      triggerToast('Generated new unique alias! ✨', newAlias, 'success');
+      triggerToast('Generated new unique alias! ✨', newAlias, ToastVariantEnum.SUCCESS);
       await refreshActivities();
     } else {
-      triggerToast('Could not roll alias', 'Failed to generate a new alias. Please try again.', 'error');
+      triggerToast('Could not roll alias', 'Failed to generate a new alias. Please try again.', ToastVariantEnum.ERROR);
     }
   };
 
@@ -358,9 +367,9 @@ export const AuthModal: React.FC = () => {
       icon={<ShieldCheck className="h-5 w-5" />}
       title={
         isGuestOrUnauth
-          ? mode === 'register'
+          ? mode === AuthModalModeEnum.REGISTER
             ? 'Create Account'
-            : mode === 'login'
+            : mode === AuthModalModeEnum.LOGIN
             ? 'Sign In to Tonight'
             : 'Sign In or Register'
           : 'Account & Identity Settings'
@@ -371,7 +380,7 @@ export const AuthModal: React.FC = () => {
           : 'Manage your unique display name, unique alias, and privacy preferences.'
       }
       footer={
-        user && !user.isGuest && mode === 'info' ? (
+        user && !user.isGuest && mode === AuthModalModeEnum.INFO ? (
           <div className="flex items-center justify-between gap-2 w-full">
             <Button
               variant="ghost"
@@ -402,7 +411,7 @@ export const AuthModal: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 type="button"
-                onClick={() => setMode('info')}
+                onClick={() => setMode(AuthModalModeEnum.INFO)}
                 className="text-zinc-400 hover:text-white"
               >
                 Back to Profile
@@ -428,7 +437,7 @@ export const AuthModal: React.FC = () => {
               isLoading={submitting}
               className="ml-auto shadow-md shadow-violet-600/30"
             >
-              {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Verify & Create Account'}
+              {submitting ? 'Please wait...' : mode === AuthModalModeEnum.LOGIN ? 'Sign In' : 'Verify & Create Account'}
             </Button>
           </div>
         )
@@ -714,17 +723,17 @@ export const AuthModal: React.FC = () => {
 
               {/* Mode Toggle when guest or unauthenticated */}
               {isGuestOrUnauth && (
-                <SegmentedControl
+                <SegmentedControl<AuthModalMode>
                   value={mode}
                   onChange={(val) => {
-                    setMode(val as 'login' | 'register');
+                    setMode(val);
                     setServerFieldError(undefined);
                   }}
                   fullWidth
                   size="sm"
                   options={[
-                    { value: 'register', label: 'Create Account (Free)' },
-                    { value: 'login', label: 'Sign In' },
+                    { value: AuthModalModeEnum.REGISTER, label: 'Create Account (Free)' },
+                    { value: AuthModalModeEnum.LOGIN, label: 'Sign In' },
                   ]}
                 />
               )}
@@ -936,7 +945,7 @@ export const AuthModal: React.FC = () => {
 
 
             {/* Registration Extra Fields (Display Name, Alias, Alias Toggle) */}
-            {mode === 'register' && (
+            {mode === AuthModalModeEnum.REGISTER && (
               <>
                 <InputField
                   id="reg-displayname-input"
@@ -990,7 +999,7 @@ export const AuthModal: React.FC = () => {
             )}
 
             {/* General form error if not field-specific */}
-            {serverFieldError?.field === 'general' && (
+            {serverFieldError?.field === AuthFormFieldEnum.GENERAL && (
               <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-300 flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
                 <span>{serverFieldError.message}</span>
