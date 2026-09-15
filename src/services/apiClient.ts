@@ -20,7 +20,7 @@ const ISO_DATE_TIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|
  * Deeply revives serialized ISO 8601 date-time strings into native Date instances
  */
 export function reviveDates<T = unknown>(data: unknown): T {
-  if (data === null || data === undefined) {
+  if (data === undefined || data === null) {
     return data as T;
   }
 
@@ -62,8 +62,8 @@ export class ApiError extends Error {
 }
 
 export type ApiResult<T> =
-  | { data: T; error: null; ok: true }
-  | { data: null; error: ApiError; ok: false };
+  | { data: T; error?: undefined; ok: true }
+  | { data?: undefined; error: ApiError; ok: false };
 
 /**
  * Safely executes any arbitrary promise without throwing, returning a typed ApiResult.
@@ -71,13 +71,13 @@ export type ApiResult<T> =
 export async function safeCall<T>(promise: Promise<T>): Promise<ApiResult<T>> {
   try {
     const data = await promise;
-    return { data, error: null, ok: true };
+    return { data, ok: true };
   } catch (err: unknown) {
     const apiError =
       err instanceof ApiError
         ? err
         : new ApiError(err instanceof Error ? err.message : 'Operation failed', 0);
-    return { data: null, error: apiError, ok: false };
+    return { error: apiError, ok: false };
   }
 }
 
@@ -95,13 +95,13 @@ export function extractErrorMessage(error: unknown, fallbackMessage = 'An unexpe
 }
 
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
-  params?: Record<string, string | number | boolean | undefined | null>;
+  params?: Record<string, string | number | boolean | undefined>;
   token?: string;
   body?: unknown;
 }
 
 /**
- * Gets the stored authentication token from storage or explicit override
+ * Gets the stored authentication token directly from storageService
  */
 export function getStoredToken(): string | undefined {
   return storageService.getItem(StorageKey.AUTH_TOKEN);
@@ -118,7 +118,7 @@ export async function apiRequest<T = unknown>(endpoint: string, options: Request
   if (params) {
     const searchParams = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
+      if (value !== undefined && value !== '') {
         searchParams.append(key, String(value));
       }
     });
@@ -147,7 +147,7 @@ export async function apiRequest<T = unknown>(endpoint: string, options: Request
 
   try {
     let requestBody: BodyInit | undefined;
-    if (body !== undefined && body !== null) {
+    if (body !== undefined) {
       if (typeof body === 'string' || body instanceof Blob || body instanceof ArrayBuffer || body instanceof FormData || body instanceof URLSearchParams || body instanceof ReadableStream) {
         requestBody = body as BodyInit;
       } else {
@@ -178,7 +178,7 @@ export async function apiRequest<T = unknown>(endpoint: string, options: Request
         errorPayload?.message ||
         `Request failed with status ${response.status} (${response.statusText})`;
       return {
-        data: null,
+        data: undefined,
         error: new ApiError(errorMessage, response.status, data),
         ok: false,
       };
@@ -188,16 +188,15 @@ export async function apiRequest<T = unknown>(endpoint: string, options: Request
     const revived = reviveDates<T>(data);
     return {
       data: revived,
-      error: null,
       ok: true,
     };
   } catch (error: unknown) {
     if (error instanceof ApiError) {
-      return { data: null, error, ok: false };
+      return { data: undefined, error, ok: false };
     }
     const message = error instanceof Error ? error.message : 'Network connection error. Please check your connection.';
     return {
-      data: null,
+      data: undefined,
       error: new ApiError(message, 0),
       ok: false,
     };

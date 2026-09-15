@@ -18,18 +18,17 @@ export interface ReverseGeocodeResponse {
 export const placesApi = {
   autocompleteCities: async (query: string): Promise<ApiResult<CityOption[]>> => {
     if (!query.trim()) {
-      return { ok: true, data: [], error: null };
+      return { ok: true, data: [] };
     }
     const res = await api.get<{ results: CityOption[] }>('/api/places/cities-autocomplete', {
       params: { q: query.trim() },
     });
     if (!res.ok) {
-      return { ok: false, data: null, error: res.error };
+      return { ok: false, error: res.error };
     }
     return {
       ok: true,
       data: Array.isArray(res.data.results) ? res.data.results : [],
-      error: null,
     };
   },
 
@@ -39,7 +38,7 @@ export const placesApi = {
     center?: { lat: number; lng: number }
   ): Promise<ApiResult<PlaceSearchResponse>> => {
     if (!query || query.trim().length < 2) {
-      return { ok: true, data: { results: [] }, error: null };
+      return { ok: true, data: { results: [] } };
     }
 
     const params: Record<string, string | number> = {
@@ -56,7 +55,7 @@ export const placesApi = {
       { params }
     );
     if (!res.ok) {
-      return { ok: false, data: null, error: res.error };
+      return { ok: false, error: res.error };
     }
     return {
       ok: true,
@@ -64,7 +63,6 @@ export const placesApi = {
         results: Array.isArray(res.data.results) ? res.data.results : [],
         source: res.data.source || PlaceSourceEnum.GOOGLE,
       },
-      error: null,
     };
   },
 
@@ -81,7 +79,7 @@ export const placesApi = {
     });
 
     if (!res.ok) {
-      return { ok: false, data: null, error: res.error };
+      return { ok: false, error: res.error };
     }
 
     return {
@@ -94,7 +92,6 @@ export const placesApi = {
         address: res.data.address,
         name: res.data.name,
       },
-      error: null,
     };
   },
 };

@@ -328,6 +328,36 @@
         "frequency": "daily",
         "browserPermission": "default"
       }
+    },
+    {
+      "id": 12,
+      "email": "guest-4o6pjf@tonight.anonymous",
+      "isGuest": true,
+      "anonymousAlias": "Twilight Dreamer #34",
+      "useAlias": true,
+      "avatarColor": "bg-rose-500",
+      "createdAt": "2026-09-15T15:22:28.138Z",
+      "notificationSettings": {
+        "enabled": false,
+        "time": "18:00",
+        "frequency": "daily",
+        "browserPermission": "default"
+      }
+    },
+    {
+      "id": 13,
+      "email": "guest-kq72ag@tonight.anonymous",
+      "isGuest": true,
+      "anonymousAlias": "Twilight Cinephile #18",
+      "useAlias": true,
+      "avatarColor": "bg-amber-500",
+      "createdAt": "2026-09-15T15:22:28.182Z",
+      "notificationSettings": {
+        "enabled": false,
+        "time": "18:00",
+        "frequency": "daily",
+        "browserPermission": "default"
+      }
     }
   ],
   "plusOnes": {
@@ -410,6 +440,18 @@
       "createdAt": 1789384468963,
       "expiresAt": 1790594068963,
       "lastUsedAt": 1789384468963
+    },
+    "tok_17d184648105ae2da0b66d98128d47df670b0912c5e339e22ee808878ad9acbd": {
+      "userId": 12,
+      "createdAt": 1789485748139,
+      "expiresAt": 1790695348139,
+      "lastUsedAt": 1789485748139
+    },
+    "tok_4e36afacb49ccf76ca0666405d83235782f727ede8247792e312b8f50018a4ce": {
+      "userId": 13,
+      "createdAt": 1789485748182,
+      "expiresAt": 1790695348182,
+      "lastUsedAt": 1789485748182
     }
   },
   "passwords": {

@@ -20,7 +20,7 @@ export const activitiesApi = {
       cutoffHoursRemaining?: number;
       mySlotsUsed?: number;
       maxSlots?: number;
-    }>('/api/activities', { params: params as unknown as Record<string, string | number | boolean | null | undefined> }),
+    }>('/api/activities', { params: params as unknown as Record<string, string | number | boolean | undefined> }),
 
   getMyTonightActivities: (userDate: string) =>
     api.get<{ activities: Activity[] }>('/api/activities/my-tonight', { params: { userDate } }),

@@ -64,7 +64,7 @@ export interface VenueMarkerOptions {
 
 export const createOrUpdateVenueMarker = (
   map: L.Map,
-  existingMarker: L.Marker | undefined | null,
+  existingMarker: L.Marker | undefined,
   options: VenueMarkerOptions
 ): L.Marker => {
   if (existingMarker) {
