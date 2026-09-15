@@ -16,9 +16,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { useAuth } from '../../../context/AuthContext';
-import { useModal } from '../../../context/ModalContext';
-import { useActivities } from '../../../context/ActivitiesContext';
+import { useAuth, useModal, useActivities } from '../../../hooks';
 import {
   ModalType,
   AuthModalMode,

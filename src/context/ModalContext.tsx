@@ -1,16 +1,6 @@
-import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { ModalType, ModalPayloadMap, ActiveModal, ToastData, ToastVariant } from '../types';
-
-interface ModalContextType {
-  isDialogOpen: boolean;
-  activeModal: ActiveModal;
-  openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => void;
-  closeModal: () => void;
-  notificationToast?: ToastData;
-  triggerToast: (message: string, subtext?: string, variant?: ToastVariant) => void;
-}
-
-const ModalContext = createContext<ModalContextType | undefined>(undefined);
+import { ModalContext } from './modalContextDef';
 
 export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeModal, setActiveModal] = useState<ActiveModal>();
@@ -98,10 +88,3 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 };
 
-export const useModal = () => {
-  const context = useContext(ModalContext);
-  if (!context) {
-    throw new Error('useModal must be used within a ModalProvider');
-  }
-  return context;
-};

@@ -9,15 +9,12 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useModal } from '../../../context/ModalContext';
-import { useActivities } from '../../../context/ActivitiesContext';
-import { useFilters } from '../../../context/FilterContext';
+import { useModal, useActivities, useFilters, useMapWheelZoom } from '../../../hooks';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { ModalType, PlanScope, ActivityCategory, CityCategory } from '../../../types';
 import { toActivityCategory } from '../../../schemas/validation';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '../../../utils/maps';
 import { PlacesService } from '../../../services/places';
-import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
 import { Modal, Button, Badge } from '../../ui';
 
 export interface VenueMapModalProps {

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Check } from 'lucide-react';
-import { useFilters } from '../../../context/FilterContext';
-import { useModal } from '../../../context/ModalContext';
+import { useFilters, useModal } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { CityOption, ModalType } from '../../../types';
 import { PlacesService } from '../../../services/places';

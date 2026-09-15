@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Search, Navigation, Check, Loader2, Clock } from 'lucide-react';
-import { useModal } from '../../../context/ModalContext';
-import { useFilters } from '../../../context/FilterContext';
+import { useModal, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
 import { CityOption, ModalType } from '../../../types';

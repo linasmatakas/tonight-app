@@ -1,7 +1,6 @@
 import React from 'react';
 import { Moon, Bell } from 'lucide-react';
-import { useModal } from '../../context/ModalContext';
-import { useAuth } from '../../context/AuthContext';
+import { useModal, useAuth } from '../../hooks';
 import { LocationSearchTop } from '../features/places/LocationSearchTop';
 import { Button, Avatar, Tooltip } from '../ui';
 import { AuthPromptReason, ModalType } from '../../types';

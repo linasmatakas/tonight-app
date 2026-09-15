@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, CheckCircle2, AlertCircle, Send, Smartphone } from 'lucide-react';
-import { useModal } from '../../../context/ModalContext';
-import { useFilters } from '../../../context/FilterContext';
-import { useAuth } from '../../../context/AuthContext';
+import { useModal, useFilters, useAuth } from '../../../hooks';
 import { NotificationFrequency, NotificationPermissionState, ModalType } from '../../../types';
 import { notificationsApi } from '../../../services/api';
 import { requestBrowserNotificationPermission, showBrowserNotification } from '../../../utils/browserNotifications';

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useModal } from '../../context/ModalContext';
+import { useModal } from '../../hooks';
 import { ModalType } from '../../types';
 import { CitySelectorModal } from '../features/places/CitySelectorModal';
 import { AuthModal } from '../features/auth/AuthModal';

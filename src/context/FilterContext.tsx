@@ -1,24 +1,8 @@
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { ScopeFilter, FeedSortOrder, CityOption, ALL_FILTER, CategoryFilter } from '../types';
 import { POPULAR_CITIES } from '../data/categories';
 import { storageService, StorageKey } from '../services/storageService';
-
-interface FilterContextType {
-  selectedCity: CityOption;
-  setSelectedCity: (city: CityOption) => void;
-  scope: ScopeFilter;
-  setScope: (scope: ScopeFilter) => void;
-  selectedCategory: CategoryFilter;
-  setSelectedCategory: (cat: CategoryFilter) => void;
-  sortOrder: FeedSortOrder;
-  setSortOrder: (sort: FeedSortOrder) => void;
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
-  includePast: boolean;
-  setIncludePast: (include: boolean) => void;
-}
-
-const FilterContext = createContext<FilterContextType | undefined>(undefined);
+import { FilterContext } from './filterContextDef';
 
 export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [selectedCity, setSelectedCityState] = useState<CityOption>(() => {
@@ -96,10 +80,3 @@ export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 };
 
-export const useFilters = () => {
-  const context = useContext(FilterContext);
-  if (!context) {
-    throw new Error('useFilters must be used within a FilterProvider');
-  }
-  return context;
-};

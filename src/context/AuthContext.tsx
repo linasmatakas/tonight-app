@@ -1,43 +1,9 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { User, NotificationPreferences, VerificationPurpose, VerificationPurposeEnum } from '../types';
 import { authApi } from '../services/api';
 import { resolveAuthError, AuthFormField } from '../utils/authErrors';
 import { storageService, StorageKey } from '../services/storageService';
-
-export interface AuthActionResult {
-  success: boolean;
-  error?: string;
-  field?: AuthFormField;
-  user?: User;
-}
-
-interface AuthContextType {
-  user?: User;
-  token?: string;
-  loading: boolean;
-  loginAsGuest: () => Promise<void>;
-  loginWithEmail: (email: string, password?: string) => Promise<AuthActionResult>;
-  sendVerificationCode: (
-    email: string,
-    purpose?: VerificationPurpose
-  ) => Promise<{
-    success: boolean;
-    code?: string;
-    message?: string;
-    emailSent?: boolean;
-    deliveryWarning?: string;
-    error?: string;
-    retryAfter?: number;
-  }>;
-  verifyEmailCode: (email: string, code: string) => Promise<{ success: boolean; error?: string; field?: AuthFormField }>;
-  registerWithEmail: (email: string, password: string, verificationCode: string, displayName?: string, alias?: string, useAlias?: boolean) => Promise<AuthActionResult>;
-  updateProfile: (data: { displayName?: string; anonymousAlias?: string; useAlias?: boolean; avatarColor?: string; city?: string }) => Promise<AuthActionResult>;
-  logout: () => void;
-  updateNotifications: (prefs: Partial<NotificationPreferences>) => Promise<{ success: boolean; error?: string }>;
-  regenerateAlias: () => Promise<string | undefined>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, AuthActionResult } from './authContextDef';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User>();
@@ -267,10 +233,3 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};

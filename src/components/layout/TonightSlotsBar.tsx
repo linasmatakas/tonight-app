@@ -1,8 +1,6 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
-import { useActivities } from '../../context/ActivitiesContext';
-import { useModal } from '../../context/ModalContext';
-import { useAuth } from '../../context/AuthContext';
+import { useActivities, useModal, useAuth } from '../../hooks';
 import { CATEGORIES } from '../../data/categories';
 import { AuthPromptReason, ModalType } from '../../types';
 import { isHomeActivity, getHomeSpaceDisplay } from '../../utils/activity';

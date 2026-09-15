@@ -11,14 +11,13 @@ import {
 } from 'lucide-react';
 import { ActivityCategory, VenueSuggestion, PlaceSearchResult, PlaceSource } from '../../../types';
 import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { useFilters } from '../../../context/FilterContext';
+import { useFilters, useMapWheelZoom } from '../../../hooks';
 import {
   createNocturnalMap,
   createOrUpdateVenueMarker,
   reverseGeocodeLocation,
 } from '../../../utils/maps';
 import { PlacesService } from '../../../services/places';
-import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
 import { Label, SelectableItem, AutocompleteSearch } from '../../ui';
 
 interface VenuePickerWithMapProps {

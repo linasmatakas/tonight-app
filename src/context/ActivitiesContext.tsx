@@ -1,36 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Activity, AddActivityPayload, AuthPromptReason, ModalType } from '../types';
 import { getUserTonightDate, getTimeUntilLocalCutoff } from '../utils/tonightCycle';
 import { activitiesApi } from '../services/api';
 import { extractErrorMessage } from '../services/apiClient';
-import { useAuth } from './AuthContext';
-import { useFilters } from './FilterContext';
-import { useModal } from './ModalContext';
-
-export interface ActivitySlots {
-  used: number;
-  max: number;
-  remaining: number;
-}
-
-interface ActivitiesContextType {
-  activities: Activity[];
-  myTonightActivities: Activity[];
-  loading: boolean;
-  activeTonightDate: string;
-  cutoffHoursRemaining: number;
-  slots: ActivitySlots;
-  mySlotsUsed: number;
-  mySlotsRemaining: number;
-  maxSlots: number;
-  refreshActivities: () => Promise<void>;
-  addActivity: (payload: AddActivityPayload) => Promise<{ success: boolean; activity?: Activity; error?: string }>;
-  togglePlusOne: (id: number) => Promise<void>;
-  deleteActivity: (id: number) => Promise<void>;
-  adoptIdea: (activity: Activity) => Promise<{ success: boolean; error?: string }>;
-}
-
-const ActivitiesContext = createContext<ActivitiesContextType | undefined>(undefined);
+import { useAuth, useFilters, useModal } from '../hooks';
+import { ActivitiesContext, ActivitySlots } from './activitiesContextDef';
 
 export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, token, loading: authLoading } = useAuth();
@@ -318,10 +292,3 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   );
 };
 
-export const useActivities = () => {
-  const context = useContext(ActivitiesContext);
-  if (!context) {
-    throw new Error('useActivities must be used within an ActivitiesProvider');
-  }
-  return context;
-};

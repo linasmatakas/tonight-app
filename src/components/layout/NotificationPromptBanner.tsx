@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, X, Sparkles } from 'lucide-react';
-import { useModal } from '../../context/ModalContext';
-import { useFilters } from '../../context/FilterContext';
-import { useAuth } from '../../context/AuthContext';
+import { useModal, useFilters, useAuth } from '../../hooks';
 import { ModalType } from '../../types';
 import { requestBrowserNotificationPermission, showBrowserNotification } from '../../utils/browserNotifications';
 import { Button } from '../ui/Button';

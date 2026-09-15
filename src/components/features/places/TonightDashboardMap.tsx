@@ -1,14 +1,11 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
-import { useFilters } from '../../../context/FilterContext';
-import { useActivities } from '../../../context/ActivitiesContext';
-import { useModal } from '../../../context/ModalContext';
+import { useFilters, useActivities, useModal, useMapWheelZoom } from '../../../hooks';
 import { Activity, ModalType, ScopeFilterEnum, ALL_FILTER, CategoryFilter } from '../../../types';
 import { isHomeActivity, getHomeSpaceDisplay } from '../../../utils/activity';
 import { CATEGORIES } from '../../../data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { createNocturnalMap } from '../../../utils/maps';
-import { useMapWheelZoom } from '../../../hooks/useMapWheelZoom';
 import { Badge, Button, SelectableItem, IconButton } from '../../ui';
 import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
 

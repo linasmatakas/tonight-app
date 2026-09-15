@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Globe, Building2, TrendingUp, Sparkles, Home, Search, X, ChevronDown, ChevronUp, Clock } from 'lucide-react';
-import { useModal } from '../../context/ModalContext';
-import { useFilters } from '../../context/FilterContext';
+import { useModal, useFilters } from '../../hooks';
 import { getCategoriesForScope } from '../../data/categories';
 import { ScopeFilter, ScopeFilterEnum, FeedSortOrderEnum, ModalType, ALL_FILTER } from '../../types';
 import { InputField, SegmentedControl, SelectableItem, IconButton } from '../ui';

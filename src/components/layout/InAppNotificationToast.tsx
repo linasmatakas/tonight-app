@@ -1,5 +1,5 @@
 import React from 'react';
-import { useModal } from '../../context/ModalContext';
+import { useModal } from '../../hooks';
 import { Sparkles, AlertCircle, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { ToastVariant } from '../../types';
 

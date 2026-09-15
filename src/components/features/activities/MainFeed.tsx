@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { useActivities } from '../../../context/ActivitiesContext';
-import { useFilters } from '../../../context/FilterContext';
-import { useModal } from '../../../context/ModalContext';
-import { useAuth } from '../../../context/AuthContext';
+import { useActivities, useFilters, useModal, useAuth } from '../../../hooks';
 import { Header, TonightSlotsBar, ScopeFilterBar, NotificationPromptBanner, InAppNotificationToast, ModalContainer } from '../../layout';
 import { ActivityCard } from './ActivityCard';
 import { TonightDashboardMap } from '../places';

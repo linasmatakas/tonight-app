@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, MapPin, Clock, Home, Plus, Building2 } from 'lucide-react';
-import { useModal } from '../../../context/ModalContext';
-import { useFilters } from '../../../context/FilterContext';
-import { useActivities } from '../../../context/ActivitiesContext';
-import { useAuth } from '../../../context/AuthContext';
+import { useModal, useFilters, useActivities, useAuth } from '../../../hooks';
 import {
   Activity,
   ActivityCategory,
