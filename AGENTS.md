@@ -4,8 +4,9 @@
 All modifications, refactors, and implementations must satisfy these non-negotiable rules:
 - **Production Readiness**: Deliver robust, production-ready code with complete error handling, safe lifecycles, defensive guards, and zero console spam.
 - **Contract & Dependency Integrity**:
-  - Eliminate loose or magic string literals; use strongly-typed TypeScript `enum`s or string literal unions in designated types modules.
-  - Pinned dependencies only: `package.json` must strictly use exact versions (never dynamic ranges like `^`, `~`, or `*`).
+  - Pinned versions: Exact versions only in `package.json` (never `^`, `~`, or `*`).
+  - No loose literals: Use strongly-typed TypeScript `enum`s or string unions in designated modules.
+  - No `null`: Strictly use `undefined` and optional fields (`?`) for absence.
 - **Signal-over-Noise**: Maintain one clear, primary path per task; eliminate redundant status banners, duplicated triggers, and unnecessary UI noise.
 
 ## Task & Instruction Routing
