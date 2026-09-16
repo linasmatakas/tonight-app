@@ -1,49 +1,25 @@
 # Architecture & Holistic Engineering Guidelines
 
-This document outlines the core architectural standards, module boundaries, and self-check questions for all feature additions, refactors, and bug fixes.
+Core architectural standards and design self-check criteria for all feature additions, refactors, and structural changes.
 
 ---
 
-## 1. Holistic Principles
+## 1. Core Principles
 
-### Domain-Bounded Separation & Service Boundaries
-- Avoid monolithic catch-all files (e.g., generic `types.ts`, `helpers.ts`, `errorHandler.ts`); decompose logic into focused, single-responsibility domain modules (e.g., domain-specific types, API services, and storage abstractions).
-- Keep generic infrastructure layers (networking, cache engines, UI primitives) strictly domain-agnostic. Business rules, field resolution, and domain heuristics must be colocated within their respective domain folders.
-
-### Predictable Result Contracts (No Control Flow by Exception)
-- Service boundaries, repository methods, and asynchronous data hooks should return explicit, strongly-typed Result structures (`{ ok: true, data } | { ok: false, error }`) rather than relying on uncontrolled exceptions.
-- Consumers (UI components, orchestrators, view models) must not require defensive `try/catch` wrapping for anticipated operational outcomes.
-
-### Interaction Density & Input Fidelity
-- Retain granular, user-authored inputs with defensive length and format constraints instead of prematurely collapsing them into coarse generic buckets.
-- Avoid competing secondary actions in compact micro-flows and contextual popovers.
-
-### Temporal State & Entity Lifecycles
-- Accurately represent entity lifecycles: past, expired, or read-only entities must render static indicators instead of active interaction triggers. Ensure temporal bounds and state transitions are strictly reflected in the UI.
+- **Domain-Bounded Modularity**: Avoid monolithic catch-all modules and untyped utility dumps. Decompose logic into focused, single-responsibility domain modules with localized types, services, and persistence.
+- **Layer Purity & Infrastructure Colocation**: Keep generic infrastructure layers (networking, caching, UI primitives) domain-agnostic. Business rules, validations, and entity lifecycles belong inside their domain directories. Peer services in the same infrastructure layer collaborate directly.
+- **Predictable Result Contracts**: Service boundaries, repository methods, and asynchronous data hooks must return explicit Result structures (`{ ok: true, data } | { ok: false, error }`) instead of throwing exceptions for anticipated operational outcomes.
+- **Interaction Density & Fidelity**: Retain granular, user-authored inputs with defensive length and format constraints. Avoid competing secondary triggers in compact contextual views.
+- **Temporal Bounds & Lifecycles**: Accurately reflect entity states; past or expired entities render static indicators instead of active interaction triggers. Ensure all overlays, modals, and event listeners clean up safely on unmount.
 
 ---
 
-## 2. Architecture Self-Check (Guiding Questions)
+## 2. Pre-Completion Self-Check
 
-Before and during implementation, evaluate changes against these 5 guiding questions:
-
-### 1. State & Contract Ownership
-* *Is this state local, contextual, or persisted?*
-* *Are domain `enum`s and discriminated unions used consistently to prevent silent typing drift and contract mismatches across components?*
-* *Are types grouped by domain responsibility rather than dumped into a global catch-all file?*
-
-### 2. Layer Purity & Domain Colocation
-* *Is generic infrastructure (e.g., HTTP clients, storage wrappers) free of entity-specific keywords or domain logic?*
-* *Are business rules, validations, and field-error mappings located in their respective domain modules?*
-
-### 3. Asynchronous Error & Result Design
-* *Does this API or data bridge return a predictable Result contract rather than forcing consumers into `try/catch` boilerplate?*
-
-### 4. Side-Effect & Overlay Safety
-* *Does any modal, drawer, or scroll-lock mechanism guarantee a reachable exit path and proper teardown on unmount?*
-* *Are listeners and DOM side-effects cleaned up safely without leaving the window trapped or unscrollable?*
-
-### 5. Workflow & Component Density
-* *Is every interactive control providing unique value without duplicating another action in the same view?*
-* *Are complex modal or feed views decomposed into focused, single-responsibility sub-components?*
+Before finalizing changes, verify:
+1. **Contract Ownership**: Are domain models and discriminated unions used consistently without loose string literals?
+2. **Layer Boundary**: Are business rules kept out of generic infrastructure, and UI components kept out of lower-level services?
+3. **Control Flow**: Does this API or data bridge return a typed Result instead of forcing `try/catch` boilerplate?
+4. **Overlay & Teardown Safety**: Do modals, drawers, and scroll locks guarantee an exit path and unmount cleanly?
+5. **Component Focus**: Are complex views decomposed into single-responsibility sub-components?
 

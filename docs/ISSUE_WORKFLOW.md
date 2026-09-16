@@ -1,25 +1,26 @@
-# Issue Fixing Workflow
+# Code Modification Workflow
 
-When tasked with diagnosing or fixing an issue, bug, or error, strictly adhere to the following 5-phase procedure:
+When tasked with creating or modifying code (features, bug fixes, or refactors), strictly adhere to the following 5-phase procedure:
 
 ## 1. Branch Creation
 - Before making any code edits, ensure the workspace is clean (`git status`).
-- Create and switch to an issue-specific branch off `main`:
+- Create and switch to a task-specific branch off `main`:
   ```bash
-  git checkout -b fix/<short-descriptive-slug> main
+  git checkout -b <type>/<short-descriptive-slug> main
   ```
+  *(where `<type>` is `feat`, `fix`, or `refactor`)*
 
-## 2. Implement & Verify Fix
-- Implement minimal, surgical code edits to resolve the problem.
-- Verify the fix by running full linting and build validation (`npm run lint` and `npm run build` or `compile_applet`).
+## 2. Implement & Verify
+- Implement minimal, surgical code edits aligned with task requirements.
+- Verify changes by running full validation (`npm run lint` and `npm run build` or `compile_applet`).
 - Ensure no secondary regressions, build errors, or console warnings are introduced.
 
 ## 3. Explain Findings
-Provide a structured diagnostic breakdown before asking for merge approval:
-- **Root Cause**: Detailed explanation of why the issue happened.
-- **Conflict Analysis**: Assessment of whether previous edits or recent refactors clashed or contributed.
-- **Resolution**: What was changed and why it resolves the issue cleanly.
-- **Observations**: Any edge cases discovered, potential future risks, or relevant performance considerations.
+Provide a structured technical breakdown before asking for merge approval:
+- **Root Cause / Context**: Detailed explanation of the underlying problem or architectural context.
+- **Conflict Analysis**: Assessment of whether existing patterns or recent edits clash.
+- **Resolution**: What was changed, created, or decoupled, and why it satisfies the requirements.
+- **Observations**: Any edge cases discovered, potential risks, or performance considerations.
 
 ## 4. Commit Changes
 - Stage the modified files and commit using Conventional Commits, adhering to [COMMIT_CONVENTIONS.md](./COMMIT_CONVENTIONS.md):
@@ -32,12 +33,12 @@ Provide a structured diagnostic breakdown before asking for merge approval:
 - **DO NOT** merge into `main` automatically.
 - Prompt the user explicitly for review and approval:
   > *"Would you like me to merge this branch into `main`?"*
-- Upon explicit user approval, merge via squash (zero merge commits, staging all changes for a clean single commit on `main` following [COMMIT_CONVENTIONS.md](./COMMIT_CONVENTIONS.md)):
+- Upon explicit user approval, merge cleanly into `main`:
   ```bash
   git checkout main
-  git merge --squash fix/<slug>
+  git merge --squash <type>/<slug>
   npm run lint
-  git commit -m "<type>(<scope>): <problems solved and additions>" -m "- Problems solved" -m "- What was added/created" -m "- What was replaced" -m "- What was removed"
-  git branch -D fix/<slug>
+  git commit -m "<type>(<scope>): <summary>"
+  git branch -D <type>/<slug>
   ```
 - Return to `main` with a clean working tree.
