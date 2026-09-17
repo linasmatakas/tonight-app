@@ -6,7 +6,7 @@ import { TonightDashboardMap } from '../places';
 import { SuggestionsPanel } from '../suggestions';
 import { Button, SegmentedControl, ActivityCardSkeleton, Badge, EmptyState } from '../../ui';
 import { FeedViewMode, AuthPromptReason, ModalType, ScopeFilterEnum } from '../../../types';
-import { Moon, Plus, Shield, LayoutGrid, Map as MapIcon, Play, Clock, History } from 'lucide-react';
+import { Moon, Plus, Shield, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus } from 'lucide-react';
 
 interface MainFeedProps {
   onReplayIntro?: () => void;
@@ -26,7 +26,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
   const [feedViewMode, setFeedViewMode] = useState<FeedViewMode>(FeedViewMode.GRID);
 
   return (
-    <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-zinc-950 text-zinc-100 selection:bg-violet-500 selection:text-white">
+    <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-black text-zinc-100 selection:bg-violet-500 selection:text-white">
       {/* Background Nocturnal Atmosphere Glow */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-violet-600/10 blur-[130px] rounded-full" />
@@ -38,7 +38,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
 
       <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
         {/* Evening Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-zinc-800/80 bg-gradient-to-b from-zinc-900/80 to-zinc-950/80 p-5 sm:p-7 backdrop-blur-md">
+        <div className="relative overflow-hidden rounded-2xl border border-zinc-800/90 bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-black p-5 sm:p-7 backdrop-blur-md shadow-2xl">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -73,26 +73,29 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
 
             {/* Quick Actions & Stats */}
             <div className="flex items-center gap-3">
-              <Button
-                variant="gradient"
-                size="lg"
-                onClick={() => {
-                  if (user?.isGuest) {
-                    openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-                  } else {
-                    openModal(ModalType.ADD_ACTIVITY);
-                  }
-                }}
-                disabled={mySlotsUsed >= maxSlots}
-                leftIcon={<Plus className="h-4 w-4" />}
-                className="shadow-lg shadow-violet-600/30"
-              >
-                {mySlotsUsed >= maxSlots
-                  ? '3/3 Plans Locked In'
-                  : user?.isGuest
-                  ? 'Register to Add Plan'
-                  : 'Add What You’re Doing'}
-              </Button>
+              {user?.isGuest ? (
+                <button
+                  type="button"
+                  onClick={() => openModal(ModalType.AUTH, AuthPromptReason.CREATE)}
+                  disabled={mySlotsUsed >= maxSlots}
+                  className="group relative inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold tracking-tight text-black transition-all duration-150 hover:bg-zinc-200 hover:border-white shadow-sm active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                >
+                  <UserPlus className="h-4 w-4 text-black shrink-0" />
+                  <span>Register to Add Plan</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openModal(ModalType.ADD_ACTIVITY)}
+                  disabled={mySlotsUsed >= maxSlots}
+                  className="group relative inline-flex items-center justify-center gap-2 rounded-lg border border-violet-500/60 bg-violet-600 px-5 py-2.5 text-xs sm:text-sm font-bold tracking-tight text-white transition-all duration-150 hover:bg-violet-500 hover:border-violet-400 shadow-sm active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                >
+                  <Plus className="h-4 w-4 shrink-0" />
+                  <span>
+                    {mySlotsUsed >= maxSlots ? '3/3 Plans Locked In' : 'Add What You’re Doing'}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         </div>

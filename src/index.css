@@ -5,6 +5,8 @@ html,
 body {
   overflow-x: hidden;
   max-width: 100vw;
+  background-color: #000000;
+  color: #f4f4f5;
 }
 
 /* Disabled page (body & html) scrollbar when any dialog is open */

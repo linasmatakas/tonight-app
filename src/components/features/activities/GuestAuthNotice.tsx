@@ -22,7 +22,7 @@ export const GuestAuthNotice: React.FC<GuestAuthNoticeProps> = ({ onRegisterClic
           onClick={onRegisterClick}
           className="shrink-0 font-bold !bg-amber-500 hover:!bg-amber-400 !text-zinc-950"
         >
-          Register Free
+          Register
         </Button>
       </div>
     </div>

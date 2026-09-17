@@ -163,7 +163,7 @@ export const TonightSlotsBar: React.FC = () => {
                 Plan Slot #{index + 1}
               </span>
               <span className="mt-1 text-[11px] text-zinc-500 group-hover:text-zinc-400 transition-colors block text-center">
-                {user?.isGuest ? 'Register free to add plans' : 'Tap to add what you’re doing'}
+                {user?.isGuest ? 'Register to add plans' : 'Tap to add what you’re doing'}
               </span>
             </button>
           );

@@ -12,25 +12,27 @@ export const Header: React.FC = () => {
   const canSetupNotifications = !user?.notificationsEnabled;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-zinc-850 bg-black/90 backdrop-blur-md">
       <div className="mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-4 max-w-7xl px-3 py-2 sm:px-6 sm:py-3">
         {/* Brand */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0 order-1">
-          <div className="relative flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-600 to-amber-500 shadow-md shadow-violet-500/20 shrink-0">
-            <Moon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-            <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2 sm:h-2.5 sm:w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
-              <span className="relative inline-flex h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-amber-400"></span>
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0 order-1 select-none">
+          <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-600 to-fuchsia-500 shadow-md shadow-violet-500/25 shrink-0 ring-1 ring-white/15">
+            <Moon className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-white fill-white/20" />
+            <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
             </span>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-lg sm:text-xl font-bold tracking-tight text-zinc-100">tonight</span>
-              <span className="rounded-full bg-violet-500/10 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold text-violet-400 border border-violet-500/20">
+              <span className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center">
+                to<span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">nite</span>
+              </span>
+              <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold text-emerald-400 border border-emerald-500/30">
                 live
               </span>
             </div>
-            <p className="hidden text-[11px] text-zinc-400 md:block">Plans & discovery</p>
+            <p className="hidden text-[10px] uppercase tracking-wider text-zinc-400 md:block font-medium">Plans & moves</p>
           </div>
         </div>
 

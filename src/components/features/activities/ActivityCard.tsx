@@ -234,7 +234,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
               onClick={handlePlusOneClick}
               title={
                 user?.isGuest
-                  ? 'Register free to join activities'
+                  ? 'Register to join activities'
                   : isDoingThis
                   ? "You're in! Click to leave and free up your tonight slot."
                   : mySlotsRemaining <= 0
