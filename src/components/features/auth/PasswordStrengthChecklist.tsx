@@ -8,7 +8,7 @@ export interface PasswordStrengthChecklistProps {
 
 export const PasswordStrengthChecklist: React.FC<PasswordStrengthChecklistProps> = ({ password }) => {
   if (!password) {
-    return null;
+    return <></>;
   }
 
   const passwordEval = evaluatePassword(password);

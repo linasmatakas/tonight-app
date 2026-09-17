@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Search, Navigation, Check, Loader2, Clock } from 'lucide-react';
+import { MapPin, Search, Navigation, Check, Loader2, Clock, AlertCircle } from 'lucide-react';
 import { useModal, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
@@ -18,6 +18,7 @@ export const CitySelectorModal: React.FC = () => {
   const [autocompleteResults, setAutocompleteResults] = useState<CityOption[]>(POPULAR_CITIES);
   const [isLoading, setIsLoading] = useState(false);
   const [detecting, setDetecting] = useState(false);
+  const [geoStatusMessage, setGeoStatusMessage] = useState<string>();
 
   useEffect(() => {
     if (isCityModalOpen && payload?.initialQuery) {
@@ -28,6 +29,7 @@ export const CitySelectorModal: React.FC = () => {
   const handleClose = React.useCallback(() => {
     closeModal();
     setSearchQuery('');
+    setGeoStatusMessage(undefined);
   }, [closeModal]);
 
   // Fetch autocompleted places when search query changes
@@ -57,12 +59,14 @@ export const CitySelectorModal: React.FC = () => {
     setSelectedCity(city);
     closeModal();
     setSearchQuery('');
+    setGeoStatusMessage(undefined);
     triggerToast(`Location updated to ${city.displayName} 📍`, undefined, 'success');
   };
 
   const handleDetectLocation = () => {
+    setGeoStatusMessage(undefined);
     if (!navigator.geolocation) {
-      triggerToast('Geolocation not supported', 'Your browser environment does not support GPS location.', 'warning');
+      setGeoStatusMessage('Geolocation is not supported in this browser environment.');
       return;
     }
 
@@ -102,9 +106,14 @@ export const CitySelectorModal: React.FC = () => {
         handleSelectCity(detected);
         triggerToast(`Location detected near ${detected.displayName}!`, undefined, 'success');
       },
-      () => {
+      (err) => {
         setDetecting(false);
-        triggerToast('Location access denied', 'Could not access GPS location. Please choose a city from the list or search.', 'warning');
+        const isDenied = err.code === 1;
+        setGeoStatusMessage(
+          isDenied
+            ? 'GPS location access was denied by browser permissions. Choose a city below.'
+            : 'Could not obtain GPS location coordinates. Choose a city below.'
+        );
       },
       { timeout: 8000 }
     );
@@ -138,6 +147,13 @@ export const CitySelectorModal: React.FC = () => {
         >
           {detecting ? 'Detecting place coordinates...' : 'Detect My Location'}
         </Button>
+
+        {geoStatusMessage && (
+          <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+            <AlertCircle className="h-3.5 w-3.5 flex-shrink-0 text-amber-400" />
+            <span>{geoStatusMessage}</span>
+          </div>
+        )}
 
         {/* Autocomplete Search Input */}
         <div className="relative">

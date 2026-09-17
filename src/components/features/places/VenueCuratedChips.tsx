@@ -17,7 +17,7 @@ export const VenueCuratedChips: React.FC<VenueCuratedChipsProps> = ({
   onSelectCurated,
 }) => {
   if (curatedSuggestions.length === 0) {
-    return null;
+    return <></>;
   }
 
   return (

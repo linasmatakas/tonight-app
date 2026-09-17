@@ -6,7 +6,7 @@ import { ToastVariant } from '../../types';
 export const InAppNotificationToast: React.FC = () => {
   const { notificationToast } = useModal();
 
-  if (!notificationToast) {return null;}
+  if (!notificationToast) {return <></>;}
 
   const variant = notificationToast.variant || 'info';
 

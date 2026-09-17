@@ -8,7 +8,7 @@ export interface AuthSpamWarningBannerProps {
 
 export const AuthSpamWarningBanner: React.FC<AuthSpamWarningBannerProps> = ({ reason }) => {
   if (!reason) {
-    return null;
+    return <></>;
   }
 
   const isCreate = reason === AuthPromptReasonEnum.CREATE;
