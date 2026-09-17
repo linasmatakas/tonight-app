@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Search, Navigation, Check, Loader2, Clock, AlertCircle } from 'lucide-react';
+import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
 import { useModal, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
 import { CityOption, ModalType } from '../../../types';
-import { reverseGeocodeLocation } from '../../../utils/maps';
 import { PlacesService } from '../../../services/places';
-import { Modal, Button, InputField, Label } from '../../ui';
+import { Modal, InputField, Label } from '../../ui';
 
 export const CitySelectorModal: React.FC = () => {
   const { activeModal, closeModal, triggerToast } = useModal();
@@ -17,8 +16,6 @@ export const CitySelectorModal: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState(payload?.initialQuery || '');
   const [autocompleteResults, setAutocompleteResults] = useState<CityOption[]>(POPULAR_CITIES);
   const [isLoading, setIsLoading] = useState(false);
-  const [detecting, setDetecting] = useState(false);
-  const [geoStatusMessage, setGeoStatusMessage] = useState<string>();
 
   useEffect(() => {
     if (isCityModalOpen && payload?.initialQuery) {
@@ -29,7 +26,6 @@ export const CitySelectorModal: React.FC = () => {
   const handleClose = React.useCallback(() => {
     closeModal();
     setSearchQuery('');
-    setGeoStatusMessage(undefined);
   }, [closeModal]);
 
   // Fetch autocompleted places when search query changes
@@ -59,66 +55,8 @@ export const CitySelectorModal: React.FC = () => {
     setSelectedCity(city);
     closeModal();
     setSearchQuery('');
-    setGeoStatusMessage(undefined);
     triggerToast(`Location updated to ${city.displayName} 📍`, undefined, 'success');
   };
-
-  const handleDetectLocation = () => {
-    setGeoStatusMessage(undefined);
-    if (!navigator.geolocation) {
-      setGeoStatusMessage('Geolocation is not supported in this browser environment.');
-      return;
-    }
-
-    setDetecting(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-
-        const res = await reverseGeocodeLocation(lat, lng);
-        if (res.ok && res.data.city) {
-          const detectedCity: CityOption = {
-            city: res.data.city,
-            region: res.data.region || '',
-            country: res.data.country || 'Detected Location',
-            displayName: res.data.displayName,
-            lat,
-            lng,
-          };
-          handleSelectCity(detectedCity);
-          triggerToast(`Location detected: ${detectedCity.displayName}!`, undefined, 'success');
-          setDetecting(false);
-          return;
-        }
-
-        // Fallback to closest popular city
-        setDetecting(false);
-        const lon = pos.coords.longitude;
-        let detected = POPULAR_CITIES[0]; // New York
-        if (lon < -100) {
-          detected = POPULAR_CITIES[4]; // LA
-        } else if (lon > -10 && lon < 40) {
-          detected = POPULAR_CITIES[1]; // London
-        } else if (lon > 100) {
-          detected = POPULAR_CITIES[2]; // Tokyo
-        }
-        handleSelectCity(detected);
-        triggerToast(`Location detected near ${detected.displayName}!`, undefined, 'success');
-      },
-      (err) => {
-        setDetecting(false);
-        const isDenied = err.code === 1;
-        setGeoStatusMessage(
-          isDenied
-            ? 'GPS location access was denied by browser permissions. Choose a city below.'
-            : 'Could not obtain GPS location coordinates. Choose a city below.'
-        );
-      },
-      { timeout: 8000 }
-    );
-  };
-
 
   return (
     <Modal
@@ -135,26 +73,6 @@ export const CitySelectorModal: React.FC = () => {
       }
     >
       <div className="flex flex-col gap-3">
-        {/* Auto Detect Location Button */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleDetectLocation}
-          disabled={detecting}
-          isLoading={detecting}
-          leftIcon={<Navigation className="h-3.5 w-3.5" />}
-          className="w-full !border-violet-500/30 !bg-violet-600/10 text-violet-300 hover:!bg-violet-600/20"
-        >
-          {detecting ? 'Detecting place coordinates...' : 'Detect My Location'}
-        </Button>
-
-        {geoStatusMessage && (
-          <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-            <AlertCircle className="h-3.5 w-3.5 flex-shrink-0 text-amber-400" />
-            <span>{geoStatusMessage}</span>
-          </div>
-        )}
-
         {/* Autocomplete Search Input */}
         <div className="relative">
           <InputField
