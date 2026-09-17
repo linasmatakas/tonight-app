@@ -2,13 +2,14 @@
 
 ## Core Engineering Invariants
 All modifications, refactors, and implementations must satisfy these non-negotiable rules:
-- **Production Readiness**: Deliver robust, production-ready code with complete error handling, safe lifecycles, defensive guards, and zero console spam.
+- **Production Readiness**: Deliver robust, production-ready code with complete error handling, safe lifecycles, defensive guards, and zero client console spam (server-side logging is permitted).
   - On-Demand Subsystems: Initialize background workers, push managers, and permission-bound listeners strictly on user action—never in root entry points (`main.tsx`, `App.tsx`).
 - **Contract & Dependency Integrity**:
   - Pinned versions: Exact versions only in `package.json` (never `^`, `~`, or `*`).
   - No loose literals: Use strongly-typed TypeScript `enum`s or string unions in designated modules.
   - No `null`: Strictly use `undefined` and optional fields (`?`) for absence.
 - **Signal-over-Noise**: Maintain one clear, primary path per task; eliminate redundant status banners, duplicated triggers, and unnecessary UI noise.
+  - Targeted Element IDs: Apply HTML `id` attributes strictly when actively targeted or referenced by scripting, styling, or accessibility controls.
   - Execution Singularity: Never implement client polling, interval timers, or simulation loops for tasks handled by a backend service.
   - No Mock Fallbacks: Reflect platform permission states directly in UI; never simulate denied or unsupported browser capabilities with in-app toasts.
   - Dead Code Elimination: Immediately delete orphaned files, unmounted components, unused exports, and commented-out code when replacing functionality.
