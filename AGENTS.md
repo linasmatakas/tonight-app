@@ -3,11 +3,14 @@
 ## Core Engineering Invariants
 All modifications, refactors, and implementations must satisfy these non-negotiable rules:
 - **Production Readiness**: Deliver robust, production-ready code with complete error handling, safe lifecycles, defensive guards, and zero console spam.
+  - On-Demand Subsystems: Initialize background workers, push managers, and permission-bound listeners strictly on user action—never in root entry points (`main.tsx`, `App.tsx`).
 - **Contract & Dependency Integrity**:
   - Pinned versions: Exact versions only in `package.json` (never `^`, `~`, or `*`).
   - No loose literals: Use strongly-typed TypeScript `enum`s or string unions in designated modules.
   - No `null`: Strictly use `undefined` and optional fields (`?`) for absence.
 - **Signal-over-Noise**: Maintain one clear, primary path per task; eliminate redundant status banners, duplicated triggers, and unnecessary UI noise.
+  - Execution Singularity: Never implement client polling, interval timers, or simulation loops for tasks handled by a backend service.
+  - No Mock Fallbacks: Reflect platform permission states directly in UI; never simulate denied or unsupported browser capabilities with in-app toasts.
 
 ## Task & Instruction Routing
 - **Every Code Modification**: Before creating or modifying code, you MUST follow the 5-phase procedure in [docs/ISSUE_WORKFLOW.md](./docs/ISSUE_WORKFLOW.md) (diagnose, plan non-breaking separation, implement, verify with lint/compile, clean check-in).
