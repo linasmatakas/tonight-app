@@ -10,4 +10,5 @@ export * from './suggestion';
 export * from './user';
 export * from './modal';
 export * from './city';
+export * from './notification';
 export * from './ui';

@@ -59,11 +59,26 @@ export enum AuthErrorCodeEnum {
 export type AuthErrorCode = AuthErrorCodeEnum | `${AuthErrorCodeEnum}`;
 export const AuthErrorCode = AuthErrorCodeEnum;
 
+export interface WebPushSubscriptionKeys {
+  p256dh: string;
+  auth: string;
+}
+
+export interface WebPushSubscription {
+  endpoint: string;
+  expirationTime?: number;
+  keys: WebPushSubscriptionKeys;
+}
+
 export interface NotificationPreferences {
   enabled: boolean;
-  time: string; // "18:00" (6 PM), "20:00" (8 PM), etc.
+  time: string; // "18:00" (6 PM), "20:00" (8 PM), or custom "HH:MM"
   frequency: NotificationFrequency;
   browserPermission: NotificationPermissionState;
+  timezone?: string; // IANA timezone e.g. "America/New_York", "Europe/London"
+  lastNotifiedDate?: string; // YYYY-MM-DD deduplication marker
+  lastNotifiedSlot?: string; // YYYY-MM-DD_HH:MM slot marker to allow testing different times
+  pushSubscription?: WebPushSubscription;
 }
 
 export interface User {

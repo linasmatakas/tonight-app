@@ -8,6 +8,7 @@ import { activityRouter } from './server/routes/activityRoutes';
 import { placesRouter } from './server/routes/placesRoutes';
 import { suggestionRouter } from './server/routes/suggestionRoutes';
 import { notificationRouter } from './server/routes/notificationRoutes';
+import { startNotificationScheduler } from './server/services/notificationScheduler';
 
 dotenv.config();
 
@@ -47,6 +48,7 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Tonight server running cleanly on http://localhost:${PORT}`);
+    startNotificationScheduler();
   });
 }
 

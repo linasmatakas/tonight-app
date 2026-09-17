@@ -14,9 +14,10 @@ import { UserProfileView } from './UserProfileView';
 
 export const AuthModal: React.FC = () => {
   const { user } = useAuth();
-  const { activeModal, closeModal, authPromptReason } = useModal();
+  const { activeModal, closeModal } = useModal();
 
-  const isAuthModalOpen = activeModal === ModalType.AUTH;
+  const isAuthModalOpen = activeModal?.type === ModalType.AUTH;
+  const authPromptReason = activeModal?.type === ModalType.AUTH ? activeModal.payload : undefined;
 
   // Track sub-component busy states to disable modal close / show loading
   const [isBusy, setIsBusy] = useState(false);

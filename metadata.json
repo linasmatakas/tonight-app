@@ -1,6 +1,6 @@
 {
   "name": "Tonight",
   "description": "Discover what people are doing tonight, share your evening plans anonymously, and find inspiration locally or worldwide.",
-  "requestFramePermissions": ["notifications", "geolocation"],
+  "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

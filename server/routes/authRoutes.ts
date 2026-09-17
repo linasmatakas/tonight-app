@@ -476,21 +476,37 @@ authRouter.put('/notifications', (req: Request, res: Response) => {
     return res.status(401).json({ error: 'Not authenticated' });
   }
 
-  const validation = updateNotificationsSchema.safeParse(req.body);
+  if (user.isGuest) {
+    return res.status(403).json({ error: 'Guests cannot enable push notifications. Please sign in or register to save notification preferences.' });
+  }
+
+  const payload = (req.body && typeof req.body.notificationSettings === 'object' && req.body.notificationSettings !== null)
+    ? req.body.notificationSettings
+    : req.body;
+
+  const validation = updateNotificationsSchema.safeParse(payload);
   if (!validation.success) {
     const firstError = validation.error.issues[0]?.message || 'Invalid notification settings';
     return res.status(400).json({ error: firstError, details: validation.error.issues });
   }
 
-  const { enabled, time, frequency, browserPermission } = validation.data;
+  const { enabled, time, frequency, browserPermission, timezone, pushSubscription } = validation.data;
+  const isTimeChanged = Boolean(time && time !== user.notificationSettings.time);
+  const isToggledOn = enabled === true && !user.notificationSettings.enabled;
+  const shouldResetHistory = isTimeChanged || isToggledOn;
+
   user.notificationSettings = {
     ...user.notificationSettings,
     enabled: typeof enabled === 'boolean' ? enabled : user.notificationSettings.enabled,
     time: time || user.notificationSettings.time,
     frequency: (frequency as NotificationPreferences['frequency']) || user.notificationSettings.frequency,
     browserPermission: (browserPermission as NotificationPreferences['browserPermission']) || user.notificationSettings.browserPermission,
+    timezone: timezone || user.notificationSettings.timezone || 'UTC',
+    pushSubscription: pushSubscription !== undefined ? pushSubscription : user.notificationSettings.pushSubscription,
+    lastNotifiedDate: shouldResetHistory ? undefined : user.notificationSettings.lastNotifiedDate,
+    lastNotifiedSlot: shouldResetHistory ? undefined : user.notificationSettings.lastNotifiedSlot,
   };
   saveDb();
 
-  res.json({ notificationSettings: user.notificationSettings });
+  res.json({ success: true, notificationSettings: user.notificationSettings });
 });

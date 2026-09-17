@@ -9,7 +9,7 @@ export const Header: React.FC = () => {
   const { openModal } = useModal();
 
   const { user } = useAuth();
-  const notifEnabled = user?.notificationSettings?.enabled;
+  const canSetupNotifications = !user?.notificationSettings?.enabled;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
@@ -42,7 +42,7 @@ export const Header: React.FC = () => {
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 order-2 sm:order-3">
           {/* Notification Button */}
-          <Tooltip placement="bottom" content={notifEnabled ? 'Push notifications active' : 'Evening Push Reminders'}>
+          <Tooltip placement="bottom" content={canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders'}>
             <Button
               variant="secondary"
               size="icon"
@@ -50,10 +50,8 @@ export const Header: React.FC = () => {
               className="relative !rounded-full !h-8 !w-8 sm:!h-9 sm:!w-9 text-zinc-300 hover:text-white"
             >
               <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              {notifEnabled ? (
-                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-zinc-950" />
-              ) : (
-                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-zinc-950 animate-pulse" />
+              {canSetupNotifications && (
+                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-zinc-950" />
               )}
             </Button>
           </Tooltip>

@@ -177,6 +177,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!token || !user) {
       return { success: false, error: 'Authentication required' };
     }
+    if (user.isGuest) {
+      return { success: false, error: 'Guests cannot configure push notifications. Please sign in or register.' };
+    }
     const res = await authApi.updateNotifications(prefs);
     if (res.ok && res.data) {
       setUser((prev) => (prev ? { ...prev, notificationSettings: res.data.notificationSettings } : undefined));

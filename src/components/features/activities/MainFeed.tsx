@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useActivities, useFilters, useModal, useAuth } from '../../../hooks';
-import { Header, TonightSlotsBar, ScopeFilterBar, NotificationPromptBanner, InAppNotificationToast, ModalContainer } from '../../layout';
+import { Header, TonightSlotsBar, ScopeFilterBar, InAppNotificationToast, ModalContainer } from '../../layout';
 import { ActivityCard } from './ActivityCard';
 import { TonightDashboardMap } from '../places';
 import { SuggestionsPanel } from '../suggestions';
@@ -99,9 +99,6 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
 
         {/* 3 Activities per day Slot Bar */}
         <TonightSlotsBar />
-
-        {/* Push Notification Suggestion Callout Banner */}
-        <NotificationPromptBanner />
 
         {/* Scope (City / Region / Worldwide) & Categories Filter */}
         <ScopeFilterBar />

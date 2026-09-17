@@ -87,6 +87,15 @@ export const generateSuggestionsSchema = z.object({
 
 export type GenerateSuggestionsInput = z.infer<typeof generateSuggestionsSchema>;
 
+export const pushSubscriptionSchema = z.object({
+  endpoint: z.string().url(),
+  expirationTime: z.number().optional(),
+  keys: z.object({
+    p256dh: z.string(),
+    auth: z.string(),
+  }),
+});
+
 /**
  * Validation schema for updating user notifications
  */
@@ -98,6 +107,8 @@ export const updateNotificationsSchema = z.object({
     .optional(),
   frequency: z.enum(frequencyValues).optional(),
   browserPermission: z.enum(permissionValues).optional(),
+  timezone: z.string().max(80).optional(),
+  pushSubscription: pushSubscriptionSchema.optional(),
 });
 
 export type UpdateNotificationsInput = z.infer<typeof updateNotificationsSchema>;

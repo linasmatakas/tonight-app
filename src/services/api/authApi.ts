@@ -41,7 +41,7 @@ export const authApi = {
   }) => api.put<{ success: boolean; user: User }>('/api/auth/profile', data),
 
   updateNotifications: (notificationSettings: Partial<NotificationPreferences>) =>
-    api.put<{ success: boolean; notificationSettings: NotificationPreferences }>('/api/auth/notifications', { notificationSettings }),
+    api.put<{ success: boolean; notificationSettings: NotificationPreferences }>('/api/auth/notifications', notificationSettings),
 
   regenerateAlias: () => api.post<{ success: boolean; alias: string }>('/api/auth/regenerate-alias'),
 

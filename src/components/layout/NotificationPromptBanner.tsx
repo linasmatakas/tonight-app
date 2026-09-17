@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Bell, X, Sparkles } from 'lucide-react';
 import { useModal, useFilters, useAuth } from '../../hooks';
 import { ModalType } from '../../types';
-import { requestBrowserNotificationPermission, showBrowserNotification } from '../../utils/browserNotifications';
+import { requestBrowserNotificationPermission } from '../../utils/browserNotifications';
 import { Button } from '../ui/Button';
 
 export const NotificationPromptBanner: React.FC = () => {
@@ -11,8 +11,8 @@ export const NotificationPromptBanner: React.FC = () => {
   const { user, updateNotifications } = useAuth();
   const [dismissed, setDismissed] = useState(false);
 
-  // If already enabled or user dismissed, don't show
-  if (dismissed || user?.notificationSettings?.enabled) {
+  // If already enabled, user dismissed, or guest user, don't show
+  if (dismissed || user?.notificationSettings?.enabled || user?.isGuest) {
     return null;
   }
 
@@ -21,18 +21,13 @@ export const NotificationPromptBanner: React.FC = () => {
     if (res.ok && res.permission === 'granted') {
       const updateRes = await updateNotifications({ enabled: true, browserPermission: 'granted' });
       if (updateRes.success) {
-        triggerToast("Evening reminders activated! 🌙", "We'll ping you at 6:00 PM with tonight's moves.", 'success');
-        showBrowserNotification("Reminders enabled for tonight! 🌙", {
-          body: `You'll get an alert at 6:00 PM with trending plans in ${selectedCity.city}.`,
-          icon: '/favicon.ico',
-        });
         setDismissed(true);
         return;
       }
       triggerToast("Could not activate reminders", updateRes.error || 'Please check your connection and try again.', 'error');
       return;
     }
-    // Fallback: Open the modal
+    // Fallback: Open the modal so user can view status and retry
     openModal(ModalType.NOTIFICATION);
   };
 
