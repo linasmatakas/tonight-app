@@ -3,7 +3,7 @@
  * Standardizes reminder copy, timing display, and push payload structure.
  */
 
-import { NotificationMessageParams, GeneratedNotificationPayload } from '../types';
+import { NotificationMessageParams, GeneratedNotificationPayload, NotificationTimeEnum } from '../types';
 
 export const NOTIFICATION_TITLE_EVENING = "What's the move tonight? 🌙";
 export const DEFAULT_OPEN_SLOTS_COUNT = 3;
@@ -41,7 +41,7 @@ export function formatReminderTime(timeStr?: string): string {
  * Example: "It's 8:00 PM in London. 3 evening activity slots are open for tonight!"
  */
 export function buildEveningReminderBody(params?: NotificationMessageParams): string {
-  const displayTime = formatReminderTime(params?.time || '18:00');
+  const displayTime = formatReminderTime(params?.time || NotificationTimeEnum.KICKOFF_1800);
   const cityName = params?.city?.trim() || 'your city';
   const slots = params?.slotsCount ?? DEFAULT_OPEN_SLOTS_COUNT;
 

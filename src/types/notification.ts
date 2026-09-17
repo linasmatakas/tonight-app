@@ -1,5 +1,14 @@
 import { WebPushSubscription } from './user';
 
+export enum NotificationTimeEnum {
+  KICKOFF_1800 = '18:00',
+  PRIME_2000 = '20:00',
+  LATE_2200 = '22:00',
+}
+
+export type NotificationTime = NotificationTimeEnum | `${NotificationTimeEnum}`;
+export const NotificationTime = NotificationTimeEnum;
+
 export interface NotificationMessageParams {
   time?: string;
   city?: string;

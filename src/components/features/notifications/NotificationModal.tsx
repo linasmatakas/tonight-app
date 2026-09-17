@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, CheckCircle2, AlertCircle, Send, Smartphone, Lock, Clock } from 'lucide-react';
 import { useModal, useFilters, useAuth } from '../../../hooks';
-import { NotificationFrequency, NotificationPermissionState, ModalType, AuthPromptReason } from '../../../types';
+import {
+  NotificationFrequency,
+  NotificationPermissionState,
+  NotificationTimeEnum,
+  ModalType,
+  AuthPromptReason,
+} from '../../../types';
 import { notificationsApi } from '../../../services/api';
 import {
   requestBrowserNotificationPermission,
@@ -26,7 +32,9 @@ export const NotificationModal: React.FC = () => {
   const isGuest = user?.isGuest ?? true;
 
   const [isEnabled, setIsEnabled] = useState<boolean>(!isGuest && (user?.notificationSettings?.enabled ?? false));
-  const [reminderTime, setReminderTime] = useState<string>(user?.notificationSettings?.time || '18:00');
+  const [reminderTime, setReminderTime] = useState<string>(
+    user?.notificationSettings?.time || NotificationTimeEnum.KICKOFF_1800
+  );
   const [frequency, setFrequency] = useState<NotificationFrequency>(
     (user?.notificationSettings?.frequency as NotificationFrequency) || NotificationFrequency.DAILY
   );
@@ -43,7 +51,7 @@ export const NotificationModal: React.FC = () => {
   useEffect(() => {
     if (isNotificationModalOpen && !wasOpenRef.current) {
       setIsEnabled(!isGuest && (user?.notificationSettings?.enabled ?? false));
-      setReminderTime(user?.notificationSettings?.time || '18:00');
+      setReminderTime(user?.notificationSettings?.time || NotificationTimeEnum.KICKOFF_1800);
       setFrequency((user?.notificationSettings?.frequency as NotificationFrequency) || NotificationFrequency.DAILY);
       setPermissionState(getNotificationPermission());
     }
@@ -66,22 +74,17 @@ export const NotificationModal: React.FC = () => {
     // Toggling ON: request browser notification permission if supported
     setIsEnabled(true);
     if (supportsNotification()) {
-      try {
-        const res = await requestBrowserNotificationPermission();
-        const perm = res.permission || getNotificationPermission();
-        setPermissionState(perm);
-        if (perm === 'granted') {
-          triggerToast('Browser alerts allowed', 'Evening reminders will alert on this device.', 'success');
-        } else if (perm === 'denied') {
-          triggerToast(
-            'Browser alerts blocked',
-            'Notifications were blocked by your browser, but your schedule will be saved to your account.',
-            'info'
-          );
-        }
-      } catch {
-        // Sandboxed iframes may restrict Notification.requestPermission()
-        setPermissionState(getNotificationPermission());
+      const res = await requestBrowserNotificationPermission();
+      const perm = res.permission || getNotificationPermission();
+      setPermissionState(perm);
+      if (perm === 'granted') {
+        triggerToast('Browser alerts allowed', 'Evening reminders will alert on this device.', 'success');
+      } else if (perm === 'denied') {
+        triggerToast(
+          'Browser alerts blocked',
+          'Notifications are blocked in your browser settings, but your schedule will be saved to your account.',
+          'info'
+        );
       }
     }
   };
@@ -95,13 +98,11 @@ export const NotificationModal: React.FC = () => {
     setTesting(true);
     let currentSub = user?.notificationSettings?.pushSubscription;
     if (permissionState === 'granted' && !currentSub) {
-      try {
-        const sub = await subscribeToWebPush();
-        if (sub) {
-          currentSub = sub;
-        }
-      } catch {
-        // ignore
+      const subRes = await subscribeToWebPush();
+      if (subRes.ok && subRes.subscription) {
+        currentSub = subRes.subscription;
+      } else if (!subRes.ok && subRes.error) {
+        triggerToast('Push Registration Notice', subRes.error, 'warning');
       }
     }
 
@@ -115,19 +116,16 @@ export const NotificationModal: React.FC = () => {
       const { notification, webPushSent } = res.data;
       if (permissionState === 'granted') {
         if (!webPushSent) {
-          const shown = await showBrowserNotification(notification.title, {
+          await showBrowserNotification(notification.title, {
             body: notification.body,
             icon: notification.icon,
             badge: notification.badge,
             tag: notification.tag,
           });
-          if (!shown) {
-            triggerToast(notification.title, notification.body, 'info');
-          }
         }
+        triggerToast('Test sent', 'Notification dispatched to your browser.', 'success');
       } else {
-        // Provide friendly preview in-app if browser permissions are default/denied
-        triggerToast(notification.title, notification.body, 'info');
+        triggerToast('Test sent', 'Notification processed on server. Allow browser notifications to see desktop alerts.', 'info');
       }
     } else {
       triggerToast('Notification test failed', res.error.message, 'error');
@@ -146,20 +144,14 @@ export const NotificationModal: React.FC = () => {
     setSaving(true);
     let currentSub = user?.notificationSettings?.pushSubscription;
     if (isEnabled && permissionState === 'granted') {
-      try {
-        const sub = await subscribeToWebPush();
-        if (sub) {
-          currentSub = sub;
-        }
-      } catch (subErr) {
-        console.warn('Could not register Web Push subscription:', subErr);
+      const subRes = await subscribeToWebPush();
+      if (subRes.ok && subRes.subscription) {
+        currentSub = subRes.subscription;
+      } else if (!subRes.ok && subRes.error) {
+        triggerToast('Push Registration Notice', subRes.error, 'warning');
       }
     } else if (!isEnabled) {
-      try {
-        await unsubscribeFromWebPush();
-      } catch {
-        // ignore
-      }
+      await unsubscribeFromWebPush();
       currentSub = undefined;
     }
 
@@ -318,24 +310,24 @@ export const NotificationModal: React.FC = () => {
           <div className="grid grid-cols-3 gap-2 text-xs">
             <SelectableItem
               variant="card"
-              isSelected={reminderTime === '18:00'}
-              onClick={() => setReminderTime('18:00')}
+              isSelected={reminderTime === NotificationTimeEnum.KICKOFF_1800}
+              onClick={() => setReminderTime(NotificationTimeEnum.KICKOFF_1800)}
               icon="🌆"
               label="6:00 PM"
               sublabel="Kickoff"
             />
             <SelectableItem
               variant="card"
-              isSelected={reminderTime === '20:00'}
-              onClick={() => setReminderTime('20:00')}
+              isSelected={reminderTime === NotificationTimeEnum.PRIME_2000}
+              onClick={() => setReminderTime(NotificationTimeEnum.PRIME_2000)}
               icon="🌙"
               label="8:00 PM"
               sublabel="Prime Vibe"
             />
             <SelectableItem
               variant="card"
-              isSelected={reminderTime === '22:00'}
-              onClick={() => setReminderTime('22:00')}
+              isSelected={reminderTime === NotificationTimeEnum.LATE_2200}
+              onClick={() => setReminderTime(NotificationTimeEnum.LATE_2200)}
               icon="🚀"
               label="10:00 PM"
               sublabel="Late Night"
@@ -418,4 +410,3 @@ export const NotificationModal: React.FC = () => {
     </Modal>
   );
 };
-
