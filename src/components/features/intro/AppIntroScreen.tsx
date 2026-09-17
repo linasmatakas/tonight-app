@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Moon, Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { CityGirlFrame } from './CityGirlFrame';
 import { CookingGamerFrame } from './CookingGamerFrame';
 import { CyberpunkBarFrame } from './CyberpunkBarFrame';
@@ -22,9 +22,8 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
     return false;
   });
 
-  const [progress, setProgress] = useState(15);
   const [isExiting, setIsExiting] = useState(false);
-  const [statusMessage, setStatusMessage] = useState('Gathering tonight’s vibe...');
+  const [loadingMessage, setLoadingMessage] = useState('Gathering tonight’s vibes...');
 
   // Track viewport size for mobile vs desktop exit animation
   useEffect(() => {
@@ -35,29 +34,52 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Smooth loading progression
+  // Lock body/html scrolling while intro is active to prevent background scrolling
+  useEffect(() => {
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const originalOverscroll = document.body.style.overscrollBehavior;
+
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+
+    const preventScroll = (e: Event) => {
+      e.preventDefault();
+    };
+
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.overscrollBehavior = originalOverscroll;
+
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+    };
+  }, []);
+
+  // Progression of loading messages and automatic transition
   useEffect(() => {
     const timer1 = setTimeout(() => {
-      setProgress(45);
-      setStatusMessage('Loading anonymous plans & city maps...');
-    }, 600);
+      setLoadingMessage('Loading anonymous plans & city maps...');
+    }, 700);
 
     const timer2 = setTimeout(() => {
-      setProgress(85);
-      setStatusMessage('Connecting nocturnal explorers...');
-    }, 1300);
+      setLoadingMessage('Connecting nocturnal explorers...');
+    }, 1400);
 
     const timer3 = setTimeout(() => {
-      setProgress(100);
-      setStatusMessage('Tonight is live!');
-    }, 2000);
+      setLoadingMessage('Tonight is live!');
+    }, 2100);
 
-    // Auto-trigger exit once loaded (minimum 2.4s so art is experienced)
     const exitTimer = setTimeout(() => {
       if (isAppReady) {
         setIsExiting(true);
       }
-    }, 2400);
+    }, 2600);
 
     return () => {
       clearTimeout(timer1);
@@ -116,7 +138,7 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, transition: { duration: 0.4, delay: 0.5 } }}
-        className="fixed inset-0 z-[100] flex flex-col bg-zinc-950 text-zinc-100 overflow-x-hidden overflow-y-auto"
+        className="fixed inset-0 z-[100] flex flex-col bg-zinc-950 text-zinc-100 overflow-hidden select-none touch-none overscroll-none"
       >
         {/* Ambient background glow */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -125,67 +147,12 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
           <div className="absolute top-10 right-10 w-[450px] h-[450px] bg-amber-500/10 blur-[140px] rounded-full" />
         </div>
 
-        {/* Top Header Bar with Logo and Skip Action */}
-        <motion.header
-          animate={isExiting ? { y: -50, opacity: 0 } : { y: 0, opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="relative z-20 flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-zinc-900/80 bg-zinc-950/70 backdrop-blur-md"
-        >
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-violet-600 to-amber-500 shadow-md shadow-violet-600/30">
-              <Moon className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <span className="text-lg font-black tracking-tight text-white flex items-center gap-1.5">
-                tonight
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              </span>
-            </div>
-          </div>
-
-          {/* Skip / Enter Action */}
-          <button
-            type="button"
-            onClick={handleSkip}
-            className="flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/80 px-3.5 py-1.5 text-xs font-semibold text-zinc-300 shadow-sm transition hover:border-violet-500/40 hover:bg-zinc-800 hover:text-white active:scale-95"
-          >
-            <span>Enter App</span>
-            <ArrowRight className="w-3.5 h-3.5 text-violet-400" />
-          </button>
-        </motion.header>
-
-        {/* Center / Top Loading Bar Indicator */}
-        <motion.div
-          animate={isExiting ? { scale: 0.8, opacity: 0 } : { scale: 1, opacity: 1 }}
-          transition={{ duration: 0.4 }}
-          className="relative z-20 mx-auto w-full max-w-md px-4 pt-3 pb-2 text-center"
-        >
-          <div className="flex items-center justify-between text-xs font-medium text-zinc-400 mb-1.5">
-            <span className="flex items-center gap-1.5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500"></span>
-              </span>
-              {statusMessage}
-            </span>
-            <span className="font-mono text-zinc-500 text-[11px]">{progress}%</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-900 border border-zinc-800/80">
-            <motion.div
-              className="h-full bg-gradient-to-r from-violet-600 via-indigo-500 to-amber-400 rounded-full"
-              initial={{ width: '10%' }}
-              animate={{ width: `${progress}%` }}
-              transition={{ ease: 'easeOut', duration: 0.4 }}
-            />
-          </div>
-        </motion.div>
-
         {/* Main Frames Grid / Rows Container */}
-        {/* On desktop: 2x2 grid (top-left, top-right, bottom-left, bottom-right) */}
-        {/* On mobile: 4 rows */}
-        <div className="relative z-10 flex-1 mx-auto w-full max-w-6xl p-3 sm:p-5 flex items-center justify-center">
+        {/* On desktop: 2x2 grid filling screen while strictly preserving 16:9 image aspect ratio */}
+        {/* On mobile: 4 rows filling 100% of vertical height with 0 horizontal padding */}
+        <div className="relative z-10 flex-1 w-full h-full p-0 md:p-3 lg:p-4 flex items-center justify-center">
           <div
-            className="w-full grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-5 h-full max-h-[720px]"
+            className="w-full h-full md:h-auto max-w-none md:max-w-[calc((100vh-2.5rem)*16/9)] md:max-h-[calc(100vh-2.5rem)] md:aspect-video grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-0 md:gap-3 lg:gap-4 items-center justify-center"
           >
             {/* 1. Top Left (Row 1): Anime style girl in vibrant rustic city exploring */}
             <motion.div
@@ -196,7 +163,7 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
                   : { opacity: 1, scale: 1, y: 0, x: 0 }
               }
               transition={{ duration: 0.6, ease: 'easeOut' }}
-              className="h-44 sm:h-56 md:h-[300px] lg:h-[330px] w-full"
+              className="h-[25vh] md:h-full md:w-full md:aspect-video"
             >
               <CityGirlFrame />
             </motion.div>
@@ -209,8 +176,8 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
                   ? frame2Exit
                   : { opacity: 1, scale: 1, y: 0, x: 0 }
               }
-              transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
-              className="h-44 sm:h-56 md:h-[300px] lg:h-[330px] w-full"
+              transition={{ duration: 0.6, delay: 0.08, ease: 'easeOut' }}
+              className="h-[25vh] md:h-full md:w-full md:aspect-video"
             >
               <CookingGamerFrame />
             </motion.div>
@@ -223,8 +190,8 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
                   ? frame3Exit
                   : { opacity: 1, scale: 1, y: 0, x: 0 }
               }
-              transition={{ duration: 0.6, delay: 0.15, ease: 'easeOut' }}
-              className="h-44 sm:h-56 md:h-[300px] lg:h-[330px] w-full"
+              transition={{ duration: 0.6, delay: 0.12, ease: 'easeOut' }}
+              className="h-[25vh] md:h-full md:w-full md:aspect-video"
             >
               <RiverwalkManFrame />
             </motion.div>
@@ -237,21 +204,45 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
                   ? frame4Exit
                   : { opacity: 1, scale: 1, y: 0, x: 0 }
               }
-              transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
-              className="h-44 sm:h-56 md:h-[300px] lg:h-[330px] w-full"
+              transition={{ duration: 0.6, delay: 0.16, ease: 'easeOut' }}
+              className="h-[25vh] md:h-full md:w-full md:aspect-video"
             >
               <CyberpunkBarFrame />
             </motion.div>
           </div>
         </div>
 
-        {/* Bottom subtle message */}
+        {/* Floating Loading Message Status - Semi-transparent */}
         <motion.div
-          animate={isExiting ? { opacity: 0, y: 20 } : { opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 15 }}
+          animate={isExiting ? { opacity: 0, y: 15, scale: 0.95 } : { opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.4 }}
-          className="relative z-20 py-2.5 text-center text-[11px] text-zinc-500 font-mono"
+          className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none"
         >
-          <span>What are you doing tonight? • Exploring • Staying In • Outdoors • Nightlife</span>
+          <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-1.5 text-xs font-medium text-zinc-200/90 backdrop-blur-md shadow-xl">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-60" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500/80" />
+            </span>
+            <span className="tracking-wide select-none">{loadingMessage}</span>
+          </div>
+        </motion.div>
+
+        {/* Minimal floating skip button for rapid entry without taking vertical layout space */}
+        <motion.div
+          animate={isExiting ? { opacity: 0, scale: 0.8 } : { opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+          className="absolute top-3 right-3 z-30 pointer-events-auto"
+        >
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md shadow-lg transition hover:bg-black/80 active:scale-95"
+            aria-label="Enter App"
+          >
+            <span>Enter</span>
+            <ArrowRight className="w-3.5 h-3.5 text-violet-400" />
+          </button>
         </motion.div>
       </motion.div>
     </AnimatePresence>

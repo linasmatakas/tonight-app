@@ -20,7 +20,12 @@ const AppContent: React.FC = () => {
       )}
 
       {/* Main application feed */}
-      <MainFeed onReplayIntro={() => setShowIntro(true)} />
+      <div
+        className={showIntro ? 'h-screen overflow-hidden pointer-events-none select-none' : undefined}
+        aria-hidden={showIntro}
+      >
+        <MainFeed onReplayIntro={() => setShowIntro(true)} />
+      </div>
     </>
   );
 };
