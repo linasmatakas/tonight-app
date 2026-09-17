@@ -1,5 +1,12 @@
 import { api } from '../apiClient';
-import { User, NotificationPreferences, VerificationPurpose } from '../../types';
+import {
+  User,
+  NotificationPreferences,
+  NotificationFrequency,
+  NotificationPermissionState,
+  WebPushSubscription,
+  VerificationPurpose,
+} from '../../types';
 
 export const authApi = {
   getCurrentUser: () => api.get<{ user: User }>('/api/auth/me'),
@@ -40,8 +47,20 @@ export const authApi = {
     city?: string;
   }) => api.put<{ success: boolean; user: User }>('/api/auth/profile', data),
 
-  updateNotifications: (notificationSettings: Partial<NotificationPreferences>) =>
-    api.put<{ success: boolean; notificationSettings: NotificationPreferences }>('/api/auth/notifications', notificationSettings),
+  updateNotifications: (data: {
+    enabled?: boolean;
+    time?: string;
+    frequency?: NotificationFrequency;
+    browserPermission?: NotificationPermissionState;
+    timezone?: string;
+    pushSubscription?: WebPushSubscription;
+  }) =>
+    api.put<{
+      success: boolean;
+      user: User;
+      notificationsEnabled: boolean;
+      notificationSettings?: NotificationPreferences;
+    }>('/api/auth/notifications', data),
 
   regenerateAlias: () => api.post<{ success: boolean; alias: string }>('/api/auth/regenerate-alias'),
 

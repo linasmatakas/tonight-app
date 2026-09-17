@@ -9,7 +9,7 @@ export const Header: React.FC = () => {
   const { openModal } = useModal();
 
   const { user } = useAuth();
-  const canSetupNotifications = !user?.notificationSettings?.enabled;
+  const canSetupNotifications = !user?.notificationsEnabled;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">

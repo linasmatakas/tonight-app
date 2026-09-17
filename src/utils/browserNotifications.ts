@@ -1,9 +1,9 @@
-import { WebPushSubscription } from '../types';
+import { WebPushSubscription, NotificationPermissionState, NotificationPermissionStateEnum } from '../types';
 import { notificationsApi } from '../services/api';
 
 export interface BrowserNotificationResult {
   ok: boolean;
-  permission?: NotificationPermission;
+  permission?: NotificationPermissionState;
   error?: string;
 }
 
@@ -28,13 +28,26 @@ export const supportsNotification = (): boolean => {
 };
 
 /**
+ * Maps raw browser permission string to strongly typed NotificationPermissionState enum
+ */
+export const mapBrowserPermission = (raw?: string): NotificationPermissionState => {
+  if (raw === 'granted') {
+    return NotificationPermissionStateEnum.GRANTED;
+  }
+  if (raw === 'denied') {
+    return NotificationPermissionStateEnum.DENIED;
+  }
+  return NotificationPermissionStateEnum.DEFAULT;
+};
+
+/**
  * Gets current notification permission safely.
  */
-export const getNotificationPermission = (): NotificationPermission => {
+export const getNotificationPermission = (): NotificationPermissionState => {
   if (supportsNotification()) {
-    return Notification.permission;
+    return mapBrowserPermission(Notification.permission);
   }
-  return 'default';
+  return NotificationPermissionStateEnum.DEFAULT;
 };
 
 /**
@@ -184,8 +197,8 @@ export const requestBrowserNotificationPermission = async (): Promise<BrowserNot
   }
 
   try {
-    const permission = await Notification.requestPermission();
-    return { ok: true, permission };
+    const rawPermission = await Notification.requestPermission();
+    return { ok: true, permission: mapBrowserPermission(rawPermission) };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Notification permission request failed';
     return { ok: false, error: message };
@@ -200,7 +213,7 @@ export const showBrowserNotification = async (
   title: string,
   options?: NotificationOptions
 ): Promise<boolean> => {
-  if (!supportsNotification() || Notification.permission !== 'granted') {
+  if (!supportsNotification() || getNotificationPermission() !== NotificationPermissionStateEnum.GRANTED) {
     return false;
   }
 

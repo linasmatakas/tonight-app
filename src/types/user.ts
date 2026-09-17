@@ -71,11 +71,10 @@ export interface WebPushSubscription {
 }
 
 export interface NotificationPreferences {
-  enabled: boolean;
   time: string; // "18:00" (6 PM), "20:00" (8 PM), or custom "HH:MM"
   frequency: NotificationFrequency;
   browserPermission: NotificationPermissionState;
-  timezone?: string; // IANA timezone e.g. "America/New_York", "Europe/London"
+  timezone: string; // IANA timezone e.g. "America/New_York", "Europe/London"
   lastNotifiedDate?: string; // YYYY-MM-DD deduplication marker
   lastNotifiedSlot?: string; // YYYY-MM-DD_HH:MM slot marker to allow testing different times
   pushSubscription?: WebPushSubscription;
@@ -92,5 +91,6 @@ export interface User {
   avatarColor: string;
   city?: string;
   createdAt: Date;
-  notificationSettings: NotificationPreferences;
+  notificationsEnabled: boolean;
+  notificationSettings?: NotificationPreferences;
 }

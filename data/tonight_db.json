@@ -138,12 +138,7 @@
       "avatarColor": "bg-rose-500",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
-      "notificationSettings": {
-        "enabled": true,
-        "time": "18:00",
-        "frequency": "daily",
-        "browserPermission": "granted"
-      }
+      "notificationsEnabled": false
     },
     {
       "id": 2,
@@ -156,12 +151,7 @@
       "avatarColor": "bg-amber-500",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
-      "notificationSettings": {
-        "enabled": true,
-        "time": "18:00",
-        "frequency": "daily",
-        "browserPermission": "granted"
-      }
+      "notificationsEnabled": false
     },
     {
       "id": 3,
@@ -174,12 +164,7 @@
       "avatarColor": "bg-violet-500",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
-      "notificationSettings": {
-        "enabled": true,
-        "time": "18:00",
-        "frequency": "daily",
-        "browserPermission": "granted"
-      }
+      "notificationsEnabled": false
     },
     {
       "id": 4,
@@ -192,12 +177,7 @@
       "avatarColor": "bg-cyan-500",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
-      "notificationSettings": {
-        "enabled": false,
-        "time": "18:00",
-        "frequency": "daily",
-        "browserPermission": "default"
-      }
+      "notificationsEnabled": false
     },
     {
       "id": 5,
@@ -210,20 +190,25 @@
       "avatarColor": "bg-emerald-500",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
-      "notificationSettings": {
-        "enabled": true,
-        "time": "18:00",
-        "frequency": "daily",
-        "browserPermission": "granted"
-      }
+      "notificationsEnabled": false
     }
   ],
   "plusOnes": {
-    "1": [1],
-    "2": [2],
-    "3": [3],
-    "4": [4],
-    "5": [5]
+    "1": [
+      1
+    ],
+    "2": [
+      2
+    ],
+    "3": [
+      3
+    ],
+    "4": [
+      4
+    ],
+    "5": [
+      5
+    ]
   },
   "tokens": {},
   "passwords": {

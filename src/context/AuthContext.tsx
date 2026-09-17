@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { User, NotificationPreferences, VerificationPurpose, VerificationPurposeEnum } from '../types';
+import {
+  User,
+  NotificationFrequency,
+  NotificationPermissionState,
+  WebPushSubscription,
+  VerificationPurpose,
+  VerificationPurposeEnum,
+} from '../types';
 import { authApi } from '../services/api';
 import { resolveAuthError, AuthFormField } from '../utils/authErrors';
 import { storageService, StorageKey } from '../services/storageService';
@@ -173,20 +180,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loginAsGuest();
   }, [token, loginAsGuest]);
 
-  const updateNotifications = useCallback(async (prefs: Partial<NotificationPreferences>): Promise<{ success: boolean; error?: string }> => {
-    if (!token || !user) {
-      return { success: false, error: 'Authentication required' };
-    }
-    if (user.isGuest) {
-      return { success: false, error: 'Guests cannot configure push notifications. Please sign in or register.' };
-    }
-    const res = await authApi.updateNotifications(prefs);
-    if (res.ok && res.data) {
-      setUser((prev) => (prev ? { ...prev, notificationSettings: res.data.notificationSettings } : undefined));
-      return { success: true };
-    }
-    return { success: false, error: res.ok ? undefined : res.error.message };
-  }, [token, user]);
+  const updateNotifications = useCallback(
+    async (prefs: {
+      enabled?: boolean;
+      time?: string;
+      frequency?: NotificationFrequency;
+      browserPermission?: NotificationPermissionState;
+      timezone?: string;
+      pushSubscription?: WebPushSubscription;
+    }): Promise<{ success: boolean; error?: string }> => {
+      if (!token || !user) {
+        return { success: false, error: 'Authentication required' };
+      }
+      if (user.isGuest) {
+        return { success: false, error: 'Guests cannot configure push notifications. Please sign in or register.' };
+      }
+      const res = await authApi.updateNotifications(prefs);
+      if (res.ok && res.data) {
+        setUser(res.data.user);
+        return { success: true };
+      }
+      return { success: false, error: res.ok ? undefined : res.error.message };
+    },
+    [token, user]
+  );
 
   const regenerateAlias = useCallback(async (): Promise<string | undefined> => {
     if (!user || !token) {return undefined;}

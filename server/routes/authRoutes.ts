@@ -10,7 +10,7 @@ import {
 } from '../auth';
 import { generateUniqueAnonymousAlias, checkNameConflict } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
-import { User, NotificationPreferences } from '../../src/types';
+import { User, NotificationPreferences, NotificationPermissionStateEnum, NotificationTimeEnum, NotificationFrequencyEnum } from '../../src/types';
 import { updateNotificationsSchema } from '../../src/schemas/validation';
 import { evaluatePassword } from '../../src/utils/passwordPolicy';
 
@@ -31,12 +31,7 @@ authRouter.post('/guest', (_req: Request, res: Response) => {
     useAlias: true,
     avatarColor,
     createdAt: new Date(),
-    notificationSettings: {
-      enabled: false,
-      time: '18:00',
-      frequency: 'daily',
-      browserPermission: 'default',
-    },
+    notificationsEnabled: false,
   };
 
   db.users.push(guestUser);
@@ -293,12 +288,7 @@ authRouter.post('/register', async (req: Request, res: Response) => {
     avatarColor: fallback.avatarColor,
     city: 'New York',
     createdAt: new Date(),
-    notificationSettings: {
-      enabled: true,
-      time: '18:00',
-      frequency: 'daily',
-      browserPermission: 'default',
-    },
+    notificationsEnabled: false,
   };
 
   const hashedPassword = await hashPassword(password);
@@ -491,22 +481,36 @@ authRouter.put('/notifications', (req: Request, res: Response) => {
   }
 
   const { enabled, time, frequency, browserPermission, timezone, pushSubscription } = validation.data;
-  const isTimeChanged = Boolean(time && time !== user.notificationSettings.time);
-  const isToggledOn = enabled === true && !user.notificationSettings.enabled;
+
+  if (enabled === false) {
+    user.notificationsEnabled = false;
+    delete user.notificationSettings;
+    saveDb();
+    return res.json({ success: true, user, notificationsEnabled: false });
+  }
+
+  const isTimeChanged = Boolean(user.notificationSettings && time && time !== user.notificationSettings.time);
+  const isToggledOn = !user.notificationsEnabled;
   const shouldResetHistory = isTimeChanged || isToggledOn;
 
-  user.notificationSettings = {
-    ...user.notificationSettings,
-    enabled: typeof enabled === 'boolean' ? enabled : user.notificationSettings.enabled,
-    time: time || user.notificationSettings.time,
-    frequency: (frequency as NotificationPreferences['frequency']) || user.notificationSettings.frequency,
-    browserPermission: (browserPermission as NotificationPreferences['browserPermission']) || user.notificationSettings.browserPermission,
-    timezone: timezone || user.notificationSettings.timezone || 'UTC',
-    pushSubscription: pushSubscription !== undefined ? pushSubscription : user.notificationSettings.pushSubscription,
-    lastNotifiedDate: shouldResetHistory ? undefined : user.notificationSettings.lastNotifiedDate,
-    lastNotifiedSlot: shouldResetHistory ? undefined : user.notificationSettings.lastNotifiedSlot,
+  const newPreferences: NotificationPreferences = {
+    time: time || user.notificationSettings?.time || NotificationTimeEnum.KICKOFF_1800,
+    frequency: (frequency as NotificationPreferences['frequency']) || user.notificationSettings?.frequency || NotificationFrequencyEnum.DAILY,
+    browserPermission: (browserPermission as NotificationPreferences['browserPermission']) || user.notificationSettings?.browserPermission || NotificationPermissionStateEnum.DEFAULT,
+    timezone: timezone || 'UTC',
+    pushSubscription: pushSubscription !== undefined ? pushSubscription : user.notificationSettings?.pushSubscription,
+    lastNotifiedDate: shouldResetHistory ? undefined : user.notificationSettings?.lastNotifiedDate,
+    lastNotifiedSlot: shouldResetHistory ? undefined : user.notificationSettings?.lastNotifiedSlot,
   };
+
+  user.notificationsEnabled = true;
+  user.notificationSettings = newPreferences;
   saveDb();
 
-  res.json({ success: true, notificationSettings: user.notificationSettings });
+  res.json({
+    success: true,
+    user,
+    notificationsEnabled: true,
+    notificationSettings: user.notificationSettings,
+  });
 });

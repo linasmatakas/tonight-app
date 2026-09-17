@@ -1,5 +1,11 @@
 import { createContext } from 'react';
-import { User, NotificationPreferences, VerificationPurpose } from '../types';
+import {
+  User,
+  NotificationFrequency,
+  NotificationPermissionState,
+  WebPushSubscription,
+  VerificationPurpose,
+} from '../types';
 import { AuthFormField } from '../utils/authErrors';
 
 export interface AuthActionResult {
@@ -31,7 +37,14 @@ export interface AuthContextType {
   registerWithEmail: (email: string, password: string, verificationCode: string, displayName?: string, alias?: string, useAlias?: boolean) => Promise<AuthActionResult>;
   updateProfile: (data: { displayName?: string; anonymousAlias?: string; useAlias?: boolean; avatarColor?: string; city?: string }) => Promise<AuthActionResult>;
   logout: () => void;
-  updateNotifications: (prefs: Partial<NotificationPreferences>) => Promise<{ success: boolean; error?: string }>;
+  updateNotifications: (data: {
+    enabled?: boolean;
+    time?: string;
+    frequency?: NotificationFrequency;
+    browserPermission?: NotificationPermissionState;
+    timezone?: string;
+    pushSubscription?: WebPushSubscription;
+  }) => Promise<{ success: boolean; error?: string }>;
   regenerateAlias: () => Promise<string | undefined>;
 }
 
