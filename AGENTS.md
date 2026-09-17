@@ -11,6 +11,7 @@ All modifications, refactors, and implementations must satisfy these non-negotia
 - **Signal-over-Noise**: Maintain one clear, primary path per task; eliminate redundant status banners, duplicated triggers, and unnecessary UI noise.
   - Execution Singularity: Never implement client polling, interval timers, or simulation loops for tasks handled by a backend service.
   - No Mock Fallbacks: Reflect platform permission states directly in UI; never simulate denied or unsupported browser capabilities with in-app toasts.
+  - Dead Code Elimination: Immediately delete orphaned files, unmounted components, unused exports, and commented-out code when replacing functionality.
 
 ## Task & Instruction Routing
 - **Every Code Modification**: Before creating or modifying code, you MUST follow the 5-phase procedure in [docs/ISSUE_WORKFLOW.md](./docs/ISSUE_WORKFLOW.md) (diagnose, plan non-breaking separation, implement, verify with lint/compile, clean check-in).
