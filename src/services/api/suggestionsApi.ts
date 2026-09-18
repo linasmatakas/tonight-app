@@ -1,7 +1,14 @@
 import { api } from '../apiClient';
-import { SuggestionItem } from '../../types';
+import { SuggestionItem, ScopeFilter, ActivityVibe, ActivityCategory } from '../../types';
+
+export interface GenerateAiSuggestionsPayload {
+  category?: ActivityCategory | string;
+  city?: string;
+  scope?: ScopeFilter;
+  vibe?: ActivityVibe;
+}
 
 export const suggestionsApi = {
-  generateAiSuggestions: (payload: { category: string; city: string; scope: string; vibe: string }) =>
+  generateAiSuggestions: (payload: GenerateAiSuggestionsPayload) =>
     api.post<{ suggestions: SuggestionItem[] }>('/api/suggestions/generate', payload),
 };

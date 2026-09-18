@@ -3,7 +3,15 @@ import { Globe, Building2, TrendingUp, Sparkles, Home, Search, X, ChevronDown, C
 import { useModal, useFilters } from '../../hooks';
 import { getCategoriesForScope } from '../../data/categories';
 import { ScopeFilter, ScopeFilterEnum, FeedSortOrderEnum, ModalType, ALL_FILTER } from '../../types';
-import { InputField, SegmentedControl, SelectableItem, IconButton } from '../ui';
+import {
+  InputField,
+  SegmentedControl,
+  SelectableItem,
+  IconButton,
+  Button,
+  ButtonVariantEnum,
+  ButtonSizeEnum,
+} from '../ui';
 
 export const ScopeFilterBar: React.FC = () => {
   const { openModal } = useModal();
@@ -110,13 +118,14 @@ export const ScopeFilterBar: React.FC = () => {
           </div>
 
           {scope === ScopeFilterEnum.CITY && (
-            <button
-              type="button"
+            <Button
+              variant={ButtonVariantEnum.GHOST}
+              size={ButtonSizeEnum.XS}
               onClick={() => openModal(ModalType.CITY_SELECTOR)}
-              className="text-xs text-violet-400 hover:text-violet-300 underline underline-offset-4 whitespace-nowrap cursor-pointer"
+              className="!text-xs !text-violet-400 hover:!text-violet-300 underline underline-offset-4 whitespace-nowrap !p-0 !h-auto !bg-transparent"
             >
               Switch city
-            </button>
+            </Button>
           )}
 
           {/* Sort Controls via SegmentedControl */}
@@ -179,31 +188,29 @@ export const ScopeFilterBar: React.FC = () => {
 
         {/* More button at the end to show all / Less button to collapse */}
         {hasMoreCategories && (
-          <button
-            type="button"
+          <Button
+            variant={isExpanded ? ButtonVariantEnum.SECONDARY : ButtonVariantEnum.OUTLINE}
+            size={ButtonSizeEnum.XS}
             onClick={() => setShowAllCategories((prev) => !prev)}
-            className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium cursor-pointer transition border ${
-              isExpanded
-                ? 'border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-                : 'border-dashed border-zinc-700 hover:border-zinc-500 bg-zinc-900/80 text-zinc-300 hover:text-white'
-            }`}
+            rightIcon={isExpanded ? <ChevronUp className="h-3 w-3 text-zinc-400" /> : <ChevronDown className="h-3 w-3 text-zinc-400" />}
             title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
+            className={`shrink-0 !rounded-full !px-3 !py-1.5 ${
+              isExpanded
+                ? '!border-zinc-800 !bg-zinc-900/80 !text-zinc-400 hover:!border-zinc-700 hover:!text-zinc-200'
+                : '!border-dashed !border-zinc-700 hover:!border-zinc-500 !bg-zinc-900/80 !text-zinc-300 hover:!text-white'
+            }`}
           >
             {isExpanded ? (
-              <>
-                <span>Less</span>
-                <ChevronUp className="h-3 w-3 text-zinc-400" />
-              </>
+              <span>Less</span>
             ) : (
               <>
                 <span>More</span>
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-normal">
                   +{currentCategories.length - INITIAL_VISIBLE_COUNT}
                 </span>
-                <ChevronDown className="h-3 w-3 text-zinc-400" />
               </>
             )}
-          </button>
+          </Button>
         )}
       </div>
     </div>

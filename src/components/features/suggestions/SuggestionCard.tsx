@@ -1,49 +1,77 @@
 import React from 'react';
-import { ArrowRight, Home, Globe, MapPin } from 'lucide-react';
+import { Home, Globe, MapPin, Check, Plus, Edit3 } from 'lucide-react';
 import { SuggestionItem, ScopeFilter, ScopeFilterEnum } from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
-import { Badge, Button, Card } from '../../ui';
+import { Badge, Button, IconButton, ButtonVariantEnum, ButtonSizeEnum } from '../../ui';
 
 export interface SuggestionCardProps {
   suggestion: SuggestionItem;
   scope: ScopeFilter;
+  isHighlighted?: boolean;
+  alreadyInPlan?: boolean;
+  isLocking?: boolean;
   isDisabled?: boolean;
-  onUseSuggestion: (suggestion: SuggestionItem) => void;
+  onLockIn: (suggestion: SuggestionItem) => void;
+  onCustomize?: (suggestion: SuggestionItem) => void;
+  id?: string;
 }
 
 export const SuggestionCard: React.FC<SuggestionCardProps> = ({
   suggestion,
   scope,
+  isHighlighted = false,
+  alreadyInPlan = false,
+  isLocking = false,
   isDisabled = false,
-  onUseSuggestion,
+  onLockIn,
+  onCustomize,
+  id,
 }) => {
   const catMeta = getCategoryMeta(suggestion.category, scope);
 
   return (
-    <Card variant="glass" className="flex flex-col justify-between !rounded-xl !p-3.5 hover:border-zinc-700 hover:bg-zinc-950 transition-all">
+    <div
+      id={id}
+      className={`relative flex flex-col justify-between rounded-xl p-4 transition-all duration-200 ${
+        isHighlighted
+          ? 'bg-zinc-900/90 border-2 border-amber-400/90 shadow-lg shadow-amber-500/10 ring-1 ring-amber-400/50'
+          : 'bg-zinc-950/80 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50'
+      }`}
+    >
       <div>
-        <div className="mb-2 flex items-center justify-between gap-1">
-          <span className="flex items-center gap-1 rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-medium text-zinc-300 truncate">
+        {/* Category & Badge */}
+        <div className="flex items-center justify-between gap-1.5 mb-2">
+          <span className="inline-flex items-center gap-1 rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-medium text-zinc-300 border border-zinc-800">
             <span>{catMeta.emoji}</span>
             <span className="truncate">{catMeta.name}</span>
           </span>
-          {suggestion.badge && (
-            <Badge variant="violet" size="xs">
-              {suggestion.badge}
-            </Badge>
-          )}
+
+          <div className="flex items-center gap-1.5">
+            {isHighlighted && (
+              <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-black uppercase text-black">
+                Picked 🎲
+              </span>
+            )}
+            {suggestion.badge && !isHighlighted && (
+              <Badge variant="violet" size="xs">
+                {suggestion.badge}
+              </Badge>
+            )}
+          </div>
         </div>
 
-        <h3 className="text-xs font-semibold text-zinc-100 line-clamp-1 sm:text-sm">
+        {/* Title & Description */}
+        <h3 className="text-sm font-bold text-zinc-100 tracking-tight line-clamp-1">
           {suggestion.title}
         </h3>
-        <p className="mt-1 text-[11px] text-zinc-400 line-clamp-2">
+        <p className="mt-1 text-xs text-zinc-400 leading-relaxed line-clamp-2">
           {suggestion.description}
         </p>
 
+        {/* Venue or Location */}
         {suggestion.venueOrPlace && (
-          <div className="mt-2 flex items-center gap-1 text-[11px] text-zinc-500 truncate">
+          <div className="mt-2.5 flex items-center gap-1 text-[11px] text-zinc-400 truncate">
             {scope === ScopeFilterEnum.HOME || suggestion.scope === ScopeFilterEnum.HOME ? (
               <Home className="h-3 w-3 text-amber-400 shrink-0" />
             ) : scope === ScopeFilterEnum.WORLDWIDE ? (
@@ -60,19 +88,47 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
         )}
       </div>
 
-      <div className="mt-3 pt-2 border-t border-zinc-900 flex items-center justify-between">
-        <span className="text-[10px] text-zinc-500 capitalize">{suggestion.vibe} vibe</span>
-        <Button
-          variant="outline"
-          size="xs"
-          onClick={() => onUseSuggestion(suggestion)}
-          disabled={isDisabled}
-          rightIcon={<ArrowRight className="h-3 w-3" />}
-          className="!rounded-lg text-violet-300 hover:border-violet-500/40 hover:!bg-violet-600/20 hover:text-white"
-        >
-          Plan this
-        </Button>
+      {/* Footer Actions */}
+      <div className="mt-4 pt-3 border-t border-zinc-850/80 flex items-center justify-between gap-2">
+        <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
+          {suggestion.vibe}
+        </span>
+
+        <div className="flex items-center gap-1.5">
+          {alreadyInPlan ? (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+              <Check className="h-3.5 w-3.5" />
+              In Itinerary
+            </span>
+          ) : (
+            <>
+              {onCustomize && (
+                <IconButton
+                  icon={<Edit3 className="h-3.5 w-3.5" />}
+                  aria-label="Customize notes or time before adding"
+                  title="Customize notes or time before adding"
+                  variant={ButtonVariantEnum.GHOST}
+                  size={ButtonSizeEnum.XS}
+                  onClick={() => onCustomize(suggestion)}
+                  className="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
+                />
+              )}
+
+              <Button
+                variant={ButtonVariantEnum.SECONDARY}
+                size={ButtonSizeEnum.XS}
+                disabled={isLocking || isDisabled}
+                isLoading={isLocking}
+                leftIcon={<Plus className="h-3.5 w-3.5 shrink-0" />}
+                onClick={() => onLockIn(suggestion)}
+                className="!bg-white !text-black hover:!bg-zinc-200 border-none font-bold tracking-tight !rounded-lg !px-2.5 !py-1"
+              >
+                Lock In
+              </Button>
+            </>
+          )}
+        </div>
       </div>
-    </Card>
+    </div>
   );
 };

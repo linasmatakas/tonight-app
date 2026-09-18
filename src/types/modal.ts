@@ -1,4 +1,4 @@
-import { ActivityCategory } from './category';
+import { ActivityCategory, ScopeFilter } from './category';
 import { AddModalInitialData } from './activity';
 
 export enum AuthPromptReasonEnum {
@@ -16,6 +16,7 @@ export enum ModalType {
   AUTH = 'auth',
   NOTIFICATION = 'notification',
   VENUE_MAP = 'venue_map',
+  SUGGESTIONS = 'suggestions',
 }
 
 export enum ToastVariantEnum {
@@ -60,6 +61,10 @@ export interface NotificationModalPayload {
   source?: NotificationModalSource;
 }
 
+export interface SuggestionsModalPayload {
+  initialScope?: ScopeFilter;
+}
+
 export interface VenueMapPayload {
   venue: string;
   city: string;
@@ -76,6 +81,7 @@ export type ModalPayloadMap = {
   [ModalType.AUTH]?: AuthPromptReason;
   [ModalType.NOTIFICATION]?: NotificationModalPayload;
   [ModalType.VENUE_MAP]: VenueMapPayload;
+  [ModalType.SUGGESTIONS]?: SuggestionsModalPayload;
 };
 
 export type ActiveModal =
@@ -84,4 +90,5 @@ export type ActiveModal =
   | { type: ModalType.AUTH; payload?: AuthPromptReason }
   | { type: ModalType.NOTIFICATION; payload?: NotificationModalPayload }
   | { type: ModalType.VENUE_MAP; payload: VenueMapPayload }
+  | { type: ModalType.SUGGESTIONS; payload?: SuggestionsModalPayload }
   | undefined;

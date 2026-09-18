@@ -4,7 +4,7 @@ import { useActivities, useModal, useAuth } from '../../hooks';
 import { CATEGORIES } from '../../data/categories';
 import { AuthPromptReason, ModalType } from '../../types';
 import { isHomeActivity, getHomeSpaceDisplay } from '../../utils/activity';
-import { Badge, Tooltip } from '../ui';
+import { Badge, Tooltip, Button, ButtonVariantEnum, ButtonSizeEnum } from '../ui';
 
 export const TonightSlotsBar: React.FC = () => {
   const {
@@ -38,6 +38,19 @@ export const TonightSlotsBar: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
+          {mySlotsUsed < maxSlots && (
+            <Button
+              variant={ButtonVariantEnum.OUTLINE}
+              size={ButtonSizeEnum.XS}
+              leftIcon={<Sparkles className="h-3 w-3 text-amber-400" />}
+              onClick={() => openModal(ModalType.SUGGESTIONS)}
+              title="Get ideas to fill your itinerary"
+              className="!text-amber-300 !bg-amber-500/10 !border-amber-500/20 hover:!bg-amber-500/20 !rounded-lg"
+            >
+              Ideas
+            </Button>
+          )}
+
           <Tooltip content={mySlotsUsed >= maxSlots ? 'All 3 slots filled for tonight' : `${maxSlots - mySlotsUsed} slots remaining`}>
             <Badge
               variant={mySlotsUsed >= maxSlots ? 'emerald' : 'default'}
@@ -85,8 +98,10 @@ export const TonightSlotsBar: React.FC = () => {
                         <span className="truncate max-w-[120px]">{getHomeSpaceDisplay(activity.venueOrPlace)}</span>
                       </span>
                     ) : activity.venueOrPlace ? (
-                      <button
-                        type="button"
+                      <Button
+                        variant={ButtonVariantEnum.GHOST}
+                        size={ButtonSizeEnum.XS}
+                        leftIcon={<MapPin className="h-3 w-3 text-amber-400 shrink-0" />}
                         onClick={() =>
                           openModal(ModalType.VENUE_MAP, {
                             venue: activity.venueOrPlace!,
@@ -98,13 +113,12 @@ export const TonightSlotsBar: React.FC = () => {
                             category: activity.category,
                           })
                         }
-                        className="inline-flex items-center gap-1 font-medium text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 px-2 py-0.5 rounded text-[11px] transition-colors cursor-pointer"
+                        className="!inline-flex !items-center !gap-1 !font-medium !text-amber-300 hover:!text-amber-200 !bg-amber-500/10 hover:!bg-amber-500/20 !border !border-amber-500/20 !px-2 !py-0.5 !rounded !text-[11px]"
                         title="View venue location & map"
                       >
-                        <MapPin className="h-3 w-3 text-amber-400 shrink-0" />
                         <span className="truncate max-w-[110px]">{activity.venueOrPlace}</span>
                         <span className="text-[9px] text-amber-400/80 underline ml-0.5">Map</span>
-                      </button>
+                      </Button>
                     ) : undefined}
                     {activity.timeSlot ? (
                       <span className="flex items-center gap-1">
@@ -129,15 +143,16 @@ export const TonightSlotsBar: React.FC = () => {
                   ) : (
                     <span className="truncate text-emerald-400/90 font-medium">✓ Locked for tonight</span>
                   )}
-                  <button
-                    type="button"
+                  <Button
+                    variant={ButtonVariantEnum.GHOST}
+                    size={ButtonSizeEnum.XS}
+                    leftIcon={<Trash2 className="h-3.5 w-3.5" />}
                     onClick={() => deleteActivity(activity.id)}
                     title="Remove to free up this slot"
-                    className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-zinc-500 hover:bg-zinc-800 hover:text-rose-400 transition-colors cursor-pointer"
+                    className="!inline-flex !items-center !gap-1 !rounded !px-1.5 !py-0.5 !text-[10px] !text-zinc-500 hover:!bg-zinc-800 hover:!text-rose-400"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Free</span>
-                  </button>
+                    Free
+                  </Button>
                 </div>
               </div>
             );

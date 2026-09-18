@@ -5,7 +5,7 @@ import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
 import { CityOption, ModalType } from '../../../types';
 import { PlacesService } from '../../../services/places';
-import { Modal, InputField, Label } from '../../ui';
+import { Modal, InputField, Label, SelectableItem, SelectableItemVariantEnum } from '../../ui';
 
 export const CitySelectorModal: React.FC = () => {
   const { activeModal, closeModal, triggerToast } = useModal();
@@ -109,39 +109,33 @@ export const CitySelectorModal: React.FC = () => {
                 ? c.displayName.slice(c.city.length + 2)
                 : c.country;
               return (
-                <button
+                <SelectableItem
                   key={`${c.city}-${c.region}-${c.country}-${idx}`}
-                  type="button"
+                  variant={SelectableItemVariantEnum.TILE}
+                  isSelected={isSelected}
                   onClick={() => handleSelectCity(c)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer transition ${
-                    isSelected
-                      ? 'border border-violet-500/40 bg-violet-500/15 text-white font-semibold'
-                      : 'border border-transparent text-zinc-300 hover:border-zinc-800 hover:bg-zinc-900/60'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  icon={
                     <MapPin
                       className={`h-3.5 w-3.5 shrink-0 ${
                         isSelected ? 'text-violet-400' : 'text-zinc-500'
                       }`}
                     />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-zinc-100">{c.city}</span>
-                        {meta?.peakEveningHour && (
-                          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-amber-400 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.2 rounded-md">
-                            <Clock className="w-2.5 h-2.5" />
-                            Peak {meta.peakEveningHour}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-zinc-400 text-[11px] truncate block">
-                        {subLabel}
-                      </span>
+                  }
+                  label={
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-zinc-100">{c.city}</span>
+                      {meta?.peakEveningHour && (
+                        <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-amber-400 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.2 rounded-md">
+                          <Clock className="w-2.5 h-2.5" />
+                          Peak {meta.peakEveningHour}
+                        </span>
+                      )}
                     </div>
-                  </div>
-                  {isSelected && <Check className="h-4 w-4 text-violet-400 shrink-0" />}
-                </button>
+                  }
+                  sublabel={subLabel}
+                  badge={isSelected ? <Check className="h-4 w-4 text-violet-400 shrink-0" /> : undefined}
+                  className="w-full !p-2"
+                />
               );
             })
           )}

@@ -4,7 +4,7 @@ import { useFilters, useModal } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { CityOption, ModalType } from '../../../types';
 import { PlacesService } from '../../../services/places';
-import { AutocompleteSearch } from '../../ui';
+import { AutocompleteSearch, Button, ButtonVariantEnum, ButtonSizeEnum } from '../../ui';
 
 export const LocationSearchTop: React.FC = () => {
   const { selectedCity, setSelectedCity } = useFilters();
@@ -66,14 +66,15 @@ export const LocationSearchTop: React.FC = () => {
       placeholder="Search city or destination..."
       leftIcon={<MapPin className="h-3.5 w-3.5 text-violet-400 shrink-0" />}
       actionButton={
-        <button
-          type="button"
+        <Button
+          variant={ButtonVariantEnum.GHOST}
+          size={ButtonSizeEnum.XS}
           onClick={() => openModal(ModalType.CITY_SELECTOR)}
-          className="text-[11px] font-semibold text-violet-400 hover:text-violet-300 cursor-pointer transition shrink-0 px-1 py-0.5 rounded hover:bg-violet-500/10"
+          className="!text-[11px] !font-semibold !text-violet-400 hover:!text-violet-300 shrink-0 !px-1.5 !py-0.5 !rounded hover:!bg-violet-500/10"
           title="Open Switch City dialog"
         >
           Switch
-        </button>
+        </Button>
       }
       renderOption={(item, isHighlighted, _isSelected) => {
         const isCurrentCity =

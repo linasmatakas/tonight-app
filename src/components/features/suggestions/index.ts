@@ -1,2 +1,2 @@
 export * from './SuggestionCard';
-export * from './SuggestionsPanel';
+export * from './SuggestionsModal';

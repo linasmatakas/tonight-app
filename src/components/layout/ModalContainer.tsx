@@ -6,6 +6,7 @@ import { AuthModal } from '../features/auth/AuthModal';
 import { AddActivityModal } from '../features/activities/AddActivityModal';
 import { VenueMapModal } from '../features/places/VenueMapModal';
 import { NotificationModal } from '../features/notifications/NotificationModal';
+import { SuggestionsModal } from '../features/suggestions';
 
 const MODAL_REGISTRY: Record<ModalType, React.ComponentType> = {
   [ModalType.CITY_SELECTOR]: CitySelectorModal,
@@ -13,6 +14,7 @@ const MODAL_REGISTRY: Record<ModalType, React.ComponentType> = {
   [ModalType.ADD_ACTIVITY]: AddActivityModal,
   [ModalType.VENUE_MAP]: VenueMapModal,
   [ModalType.NOTIFICATION]: NotificationModal,
+  [ModalType.SUGGESTIONS]: SuggestionsModal,
 };
 
 export const ModalContainer: React.FC = () => {

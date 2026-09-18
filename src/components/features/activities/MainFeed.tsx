@@ -3,10 +3,19 @@ import { useActivities, useFilters, useModal, useAuth } from '../../../hooks';
 import { Header, TonightSlotsBar, ScopeFilterBar, InAppNotificationToast, ModalContainer } from '../../layout';
 import { ActivityCard } from './ActivityCard';
 import { TonightDashboardMap } from '../places';
-import { SuggestionsPanel } from '../suggestions';
-import { Button, SegmentedControl, ActivityCardSkeleton, Badge, EmptyState } from '../../ui';
+import {
+  Button,
+  SegmentedControl,
+  ActivityCardSkeleton,
+  Badge,
+  EmptyState,
+  SelectableItem,
+  SelectableItemVariantEnum,
+  ButtonVariantEnum,
+  ButtonSizeEnum,
+} from '../../ui';
 import { FeedViewMode, AuthPromptReason, ModalType, ScopeFilterEnum } from '../../../types';
-import { Moon, Plus, Shield, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus } from 'lucide-react';
+import { Moon, Plus, Shield, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
 
 interface MainFeedProps {
   onReplayIntro?: () => void;
@@ -72,29 +81,40 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
             </div>
 
             {/* Quick Actions & Stats */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                variant={ButtonVariantEnum.SECONDARY}
+                size={ButtonSizeEnum.MD}
+                leftIcon={<Sparkles className="h-4 w-4 text-amber-400 shrink-0" />}
+                onClick={() => openModal(ModalType.SUGGESTIONS)}
+                title="Browse curated & AI ideas for tonite"
+                className="!rounded-lg font-semibold"
+              >
+                Need Ideas?
+              </Button>
+
               {user?.isGuest ? (
-                <button
-                  type="button"
+                <Button
+                  variant={ButtonVariantEnum.SECONDARY}
+                  size={ButtonSizeEnum.MD}
+                  disabled={mySlotsUsed >= maxSlots}
+                  leftIcon={<UserPlus className="h-4 w-4 text-black shrink-0" />}
                   onClick={() => openModal(ModalType.AUTH, AuthPromptReason.CREATE)}
-                  disabled={mySlotsUsed >= maxSlots}
-                  className="group relative inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold tracking-tight text-black transition-all duration-150 hover:bg-zinc-200 hover:border-white shadow-sm active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                  className="!bg-white !text-black hover:!bg-zinc-200 border-none font-bold !rounded-lg"
                 >
-                  <UserPlus className="h-4 w-4 text-black shrink-0" />
-                  <span>Register to Add Plan</span>
-                </button>
+                  Register to Add Plan
+                </Button>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => openModal(ModalType.ADD_ACTIVITY)}
+                <Button
+                  variant={ButtonVariantEnum.PRIMARY}
+                  size={ButtonSizeEnum.MD}
                   disabled={mySlotsUsed >= maxSlots}
-                  className="group relative inline-flex items-center justify-center gap-2 rounded-lg border border-violet-500/60 bg-violet-600 px-5 py-2.5 text-xs sm:text-sm font-bold tracking-tight text-white transition-all duration-150 hover:bg-violet-500 hover:border-violet-400 shadow-sm active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                  leftIcon={<Plus className="h-4 w-4 shrink-0" />}
+                  onClick={() => openModal(ModalType.ADD_ACTIVITY)}
+                  className="!rounded-lg font-bold"
                 >
-                  <Plus className="h-4 w-4 shrink-0" />
-                  <span>
-                    {mySlotsUsed >= maxSlots ? '3/3 Plans Locked In' : 'Add What You’re Doing'}
-                  </span>
-                </button>
+                  {mySlotsUsed >= maxSlots ? '3/3 Plans Locked In' : 'Add What You’re Doing'}
+                </Button>
               )}
             </div>
           </div>
@@ -131,19 +151,16 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                   <span>Cutoff 6:00 AM</span>
                 </span>
 
-                <button
-                  type="button"
+                <SelectableItem
+                  variant={SelectableItemVariantEnum.CHIP}
+                  isSelected={includePast}
                   onClick={() => setIncludePast(!includePast)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer border ${
-                    includePast
-                      ? 'bg-amber-500/15 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
-                      : 'bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
-                  }`}
+                  icon={<History className="h-3 w-3 shrink-0" />}
+                  label={includePast ? 'Showing Past' : 'Include past night'}
                   title={includePast ? 'Hide past archived plans' : 'Show past plans'}
-                >
-                  <History className="h-3 w-3 shrink-0" />
-                  <span>{includePast ? 'Showing Past' : 'Include past night'}</span>
-                </button>
+                  className="!rounded-full !py-0.5 !text-[11px]"
+                  accentColor="bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20"
+                />
               </div>
             </div>
 
@@ -205,12 +222,14 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                   }
                 },
               }}
+              secondaryAction={{
+                label: 'Get Ideas',
+                icon: <Sparkles className="h-3.5 w-3.5 text-amber-400" />,
+                onClick: () => openModal(ModalType.SUGGESTIONS),
+              }}
             />
           )}
         </section>
-
-        {/* Suggestions & Inspiration Panel (Places, Movies, Experiences) */}
-        <SuggestionsPanel />
 
         {/* Footer info */}
         <footer className="pt-6 pb-12 border-t border-zinc-900 text-center text-xs text-zinc-500 space-y-2">
