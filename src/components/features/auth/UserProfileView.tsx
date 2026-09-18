@@ -15,7 +15,6 @@ import {
   ToastVariantEnum,
 } from '../../../types';
 import { Button, InputField, Label, ToggleSwitch, Badge } from '../../ui';
-import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
 export interface UserProfileViewProps {
   onLoggedOut: () => void;
@@ -35,7 +34,6 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     updateProfile,
     logout,
     regenerateAlias,
-    loginWithEmail,
   } = useAuth();
   const { triggerToast } = useModal();
   const { refreshActivities } = useActivities();
@@ -186,17 +184,6 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       await refreshActivities();
     } else {
       triggerToast('Could not roll alias', 'Failed to generate a new alias. Please try again.', ToastVariantEnum.ERROR);
-    }
-  };
-
-  const handleTestUserSwitch = async (num: number, testEmail: string) => {
-    setServerFieldError(undefined);
-    const res = await loginWithEmail(testEmail, 'password1');
-    if (res.success) {
-      triggerToast(`Switched to test-user-${num}! 🌙`, 'From New York');
-      await refreshActivities();
-    } else {
-      setServerFieldError({ field: res.field || AuthFormFieldEnum.GENERAL, message: res.error || 'Login failed' });
     }
   };
 
@@ -418,13 +405,6 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           </p>
         </div>
       </div>
-
-      {/* Quick Test Users Switcher */}
-      <QuickTestUsersSwitcher
-        variant="grid"
-        currentEmail={user?.email}
-        onSelectUser={handleTestUserSwitch}
-      />
     </form>
   );
 };

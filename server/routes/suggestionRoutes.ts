@@ -102,13 +102,19 @@ Keep descriptions concise, engaging, and under 120 characters.`;
 
 // Trending stats
 suggestionRouter.get('/stats', (req: Request, res: Response) => {
-  const city = (req.query.city as string) || 'New York';
-  const region = (req.query.region as string) || 'New York';
+  const city = typeof req.query.city === 'string' ? req.query.city.trim() : undefined;
+  const region = typeof req.query.region === 'string' ? req.query.region.trim() : undefined;
 
-  const cityCount = db.activities.filter((a) => a.city.toLowerCase() === city.toLowerCase()).length;
-  const regionCount = db.activities.filter(
-    (a) => a.region.toLowerCase() === region.toLowerCase() || a.city.toLowerCase() === city.toLowerCase()
-  ).length;
+  const cityCount = city
+    ? db.activities.filter((a) => a.city && a.city.toLowerCase() === city.toLowerCase()).length
+    : 0;
+  const regionCount = region
+    ? db.activities.filter(
+        (a) =>
+          (a.region && a.region.toLowerCase() === region.toLowerCase()) ||
+          (city && a.city && a.city.toLowerCase() === city.toLowerCase())
+      ).length
+    : cityCount;
   const worldwideCount = db.activities.length;
 
   res.json({

@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import { useFilters, useActivities, useModal, useMapWheelZoom } from '../../../hooks';
-import { Activity, ModalType, ScopeFilterEnum, ALL_FILTER, CategoryFilter } from '../../../types';
-import { isHomeActivity, getHomeSpaceDisplay } from '../../../utils/activity';
+import { Activity, ModalType, ScopeFilterEnum, PlanScope, ALL_FILTER, CategoryFilter } from '../../../types';
+import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { CATEGORIES } from '../../../data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { createNocturnalMap } from '../../../utils/maps';
@@ -45,7 +45,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
 
   // Physical Map Pins: Exclude ANY at-home plan (Home has no actual location on the map)
   const mappableActivities = activities.filter((act) => {
-    if (isHomeActivity(act)) {return false;}
+    if (act.scope === PlanScope.HOME) {return false;}
 
     const isCity =
       scope === ScopeFilterEnum.WORLDWIDE ||
@@ -60,7 +60,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
 
   // At-Home plans (Staying in, no travel or coordinates required)
   const atHomeActivities = activities.filter((act) => {
-    if (!isHomeActivity(act)) {return false;}
+    if (act.scope !== PlanScope.HOME) {return false;}
     if (activeCategoryFilter !== ALL_FILTER) {
       return act.category === activeCategoryFilter;
     }
@@ -237,13 +237,13 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
                 <h4 className="text-sm font-bold text-white line-clamp-2">{selectedActivity.title}</h4>
                 {selectedActivity.venueOrPlace && (
                   <p className="text-xs text-zinc-300 flex items-center gap-1 font-medium">
-                    {isHomeActivity(selectedActivity) ? (
+                    {selectedActivity.scope === PlanScope.HOME ? (
                       <HomeIcon className="h-3 w-3 text-amber-400 shrink-0" />
                     ) : (
                       <MapPin className="h-3 w-3 text-rose-400 shrink-0" />
                     )}
                     <span>
-                      {isHomeActivity(selectedActivity)
+                      {selectedActivity.scope === PlanScope.HOME
                         ? getHomeSpaceDisplay(selectedActivity.venueOrPlace)
                         : selectedActivity.venueOrPlace}
                     </span>
@@ -304,7 +304,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
                 </Button>
               )}
 
-              {!isHomeActivity(selectedActivity) && (
+              {selectedActivity.scope !== PlanScope.HOME && (
                 <Button
                   variant="secondary"
                   size="icon"

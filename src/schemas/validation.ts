@@ -5,6 +5,7 @@ import {
   ActivityCategory,
   ALL_ACTIVITY_CATEGORIES,
   ScopeFilterEnum,
+  PlanScope,
   ActivityVibeEnum,
   TimeSlotEnum,
   NotificationFrequencyEnum,
@@ -34,6 +35,7 @@ const cityCategoryValues = Object.values(CityCategory) as [string, ...string[]];
 const homeCategoryValues = Object.values(HomeCategory) as [string, ...string[]];
 const allCategoryValues = [...new Set([...cityCategoryValues, ...homeCategoryValues])] as [string, ...string[]];
 const scopeFilterValues = Object.values(ScopeFilterEnum) as [string, ...string[]];
+const planScopeValues = Object.values(PlanScope) as [string, ...string[]];
 const vibeValues = Object.values(ActivityVibeEnum) as [string, ...string[]];
 const timeSlotValues = Object.values(TimeSlotEnum) as [string, ...string[]];
 const frequencyValues = Object.values(NotificationFrequencyEnum) as [string, ...string[]];
@@ -54,7 +56,7 @@ export const createActivitySchema = z.object({
     .optional()
     .or(z.literal('')),
   category: z.enum(allCategoryValues),
-  scope: z.enum(scopeFilterValues).optional().default(ScopeFilterEnum.CITY),
+  scope: z.enum(planScopeValues).optional().default(PlanScope.CITY),
   vibe: z.enum(vibeValues).optional().default(ActivityVibeEnum.CHILL),
   timeSlot: z
     .string()

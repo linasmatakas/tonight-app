@@ -18,28 +18,6 @@ export const authRouter = Router();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Instant Guest Auth (Zero-friction anonymous start with numeric ID)
-authRouter.post('/guest', (_req: Request, res: Response) => {
-  const { alias, avatarColor } = generateUniqueAnonymousAlias(db.users);
-  const nextId = getNextUserId();
-
-  const guestUser: User = {
-    id: nextId,
-    email: `guest-${Math.random().toString(36).substring(2, 8)}@tonight.anonymous`,
-    isGuest: true,
-    anonymousAlias: alias,
-    useAlias: true,
-    avatarColor,
-    createdAt: new Date(),
-    notificationsEnabled: false,
-  };
-
-  db.users.push(guestUser);
-  const token = createSession(guestUser.id);
-
-  res.json({ user: guestUser, token });
-});
-
 // Send 6-digit Email Verification Code
 authRouter.post('/send-verification', async (req: Request, res: Response) => {
   const { email, purpose } = req.body;
@@ -77,7 +55,6 @@ authRouter.post('/send-verification', async (req: Request, res: Response) => {
     attempts: 0,
     lastSentAt: now,
   };
-  saveDb();
 
   const resend = getResendClient();
   let deliveredViaResend = false;
@@ -148,7 +125,6 @@ authRouter.post('/verify-email', (req: Request, res: Response) => {
 
   if (Date.now() > record.expiresAt) {
     delete db.verificationCodes[cleanEmail];
-    saveDb();
     return res.status(400).json({
       error: 'Verification code has expired. Please request a new code.',
       code: 'VERIFICATION_EXPIRED',
@@ -157,10 +133,8 @@ authRouter.post('/verify-email', (req: Request, res: Response) => {
 
   if (record.code !== inputCode) {
     record.attempts = (record.attempts || 0) + 1;
-    saveDb();
     if (record.attempts >= 5) {
       delete db.verificationCodes[cleanEmail];
-      saveDb();
       return res.status(400).json({
         error: 'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
         code: 'VERIFICATION_LOCKED',
@@ -176,9 +150,9 @@ authRouter.post('/verify-email', (req: Request, res: Response) => {
   const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
   if (user) {
     user.isEmailVerified = true;
+    saveDb();
   }
   delete db.verificationCodes[cleanEmail];
-  saveDb();
 
   res.json({ success: true, message: 'Email verified successfully!', user });
 });
@@ -219,7 +193,6 @@ authRouter.post('/register', async (req: Request, res: Response) => {
 
   if (Date.now() > record.expiresAt) {
     delete db.verificationCodes[cleanEmail];
-    saveDb();
     return res.status(400).json({
       error: 'Verification code has expired. Please request a new code.',
       code: 'VERIFICATION_EXPIRED',
@@ -229,10 +202,8 @@ authRouter.post('/register', async (req: Request, res: Response) => {
   const inputCode = String(verificationCode || '').trim();
   if (inputCode !== record.code) {
     record.attempts = (record.attempts || 0) + 1;
-    saveDb();
     if (record.attempts >= 5) {
       delete db.verificationCodes[cleanEmail];
-      saveDb();
       return res.status(400).json({
         error: 'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
         code: 'VERIFICATION_LOCKED',
@@ -297,6 +268,7 @@ authRouter.post('/register', async (req: Request, res: Response) => {
   db.passwords = db.passwords || {};
   db.passwords[String(newUser.id)] = hashedPassword;
   delete db.verificationCodes[cleanEmail];
+  saveDb();
 
   const token = createSession(newUser.id);
 

@@ -48,12 +48,31 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     return undefined;
   };
 
-  const handleTestUserSelect = (_num: number, testEmail: string) => {
+  const handleTestUserSelect = async (num: number, testEmail: string) => {
     setEmail(testEmail);
     setPassword('password1');
     setServerFieldError(undefined);
     setTouchedEmail(false);
     setTouchedPassword(false);
+
+    setSubmitting(true);
+    onSubmittingChange?.(true);
+
+    const res = await loginWithEmail(testEmail, 'password1');
+    if (!res.success) {
+      const targetField: AuthFormField = res.field || AuthFormFieldEnum.GENERAL;
+      setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
+      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariantEnum.ERROR);
+      setSubmitting(false);
+      onSubmittingChange?.(false);
+      return;
+    }
+
+    triggerToast(`Signed in as User ${num}! 🌙`, 'Welcome to Tonight.', ToastVariantEnum.SUCCESS);
+    setSubmitting(false);
+    onSubmittingChange?.(false);
+    onSuccess();
+    await refreshActivities();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -94,7 +113,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-3.5">
       {/* Quick Test Users Autofill Pills */}
       <QuickTestUsersSwitcher
-        variant="pills"
         onSelectUser={handleTestUserSelect}
         disabled={submitting}
       />

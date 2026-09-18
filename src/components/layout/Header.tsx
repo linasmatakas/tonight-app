@@ -59,7 +59,7 @@ export const Header: React.FC = () => {
           </Tooltip>
 
           {/* User Profile / Auth Pill */}
-          <Tooltip placement="bottom" content={user?.isGuest ? 'Guest User — click to sign in or register' : 'Registered Member'}>
+          <Tooltip placement="bottom" content={!user || user.isGuest ? 'Sign in or register' : 'Registered Member'}>
             <Button
               variant="secondary"
               size="sm"
@@ -67,19 +67,19 @@ export const Header: React.FC = () => {
               className="!rounded-full !py-1 !pr-2.5 !pl-1 sm:!pr-3 sm:!pl-1.5 text-xs text-zinc-300 hover:text-white"
             >
               <Avatar
-                name={user?.useAlias !== false ? user?.anonymousAlias : user?.displayName || 'Member'}
-                color={user?.avatarColor || 'bg-violet-600'}
+                name={user?.useAlias !== false ? (user?.anonymousAlias || 'Guest') : user?.displayName || 'Member'}
+                color={user?.avatarColor || 'bg-zinc-700'}
                 size="xs"
                 isAnonymous={user?.useAlias !== false}
                 className="mr-1.5"
               />
-              {user?.isGuest ? (
-                <span className="text-zinc-300 font-medium text-xs">Guest</span>
+              {!user || user.isGuest ? (
+                <span className="text-zinc-300 font-medium text-xs">Sign In</span>
               ) : (
                 <span className="max-w-[70px] truncate sm:max-w-[130px] text-xs">
-                  {user?.useAlias !== false
-                    ? user?.anonymousAlias || 'Member'
-                    : user?.displayName || user?.email?.split('@')[0] || 'Member'}
+                  {user.useAlias !== false
+                    ? user.anonymousAlias || 'Member'
+                    : user.displayName || user.email?.split('@')[0] || 'Member'}
                 </span>
               )}
             </Button>

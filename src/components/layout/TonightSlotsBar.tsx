@@ -1,9 +1,9 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
 import { useActivities, useModal, useAuth } from '../../hooks';
-import { CATEGORIES } from '../../data/categories';
-import { AuthPromptReason, ModalType } from '../../types';
-import { isHomeActivity, getHomeSpaceDisplay } from '../../utils/activity';
+import { getCategoryMeta } from '../../data/categories';
+import { AuthPromptReason, ModalType, PlanScope } from '../../types';
+import { getHomeSpaceDisplay } from '../../utils/activity';
 import { Badge, Tooltip, Button, ButtonVariantEnum, ButtonSizeEnum } from '../ui';
 
 export const TonightSlotsBar: React.FC = () => {
@@ -72,7 +72,7 @@ export const TonightSlotsBar: React.FC = () => {
           const activity = myTonightActivities[index];
 
           if (activity) {
-            const catMeta = CATEGORIES[activity.category] || CATEGORIES.dining;
+            const catMeta = getCategoryMeta(activity.category, activity.scope);
             return (
               <div
                 key={activity.id}
@@ -92,7 +92,7 @@ export const TonightSlotsBar: React.FC = () => {
                   </h3>
 
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
-                    {isHomeActivity(activity) ? (
+                    {activity.scope === PlanScope.HOME ? (
                       <span className="inline-flex items-center gap-1 text-[11px] text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
                         <Home className="h-3 w-3 text-amber-400 shrink-0" />
                         <span className="truncate max-w-[120px]">{getHomeSpaceDisplay(activity.venueOrPlace)}</span>
@@ -163,7 +163,7 @@ export const TonightSlotsBar: React.FC = () => {
               type="button"
               key={`empty-${index}`}
               onClick={() => {
-                if (user?.isGuest) {
+                if (!user || user.isGuest) {
                   openModal(ModalType.AUTH, AuthPromptReason.CREATE);
                 } else {
                   openModal(ModalType.ADD_ACTIVITY);
@@ -172,13 +172,13 @@ export const TonightSlotsBar: React.FC = () => {
               className="flex min-h-[125px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-950/40 p-4 text-center transition-all duration-200 hover:border-violet-500/50 hover:bg-zinc-900/40 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-zinc-400 group-hover:bg-violet-600/20 group-hover:text-violet-400 transition-colors">
-                {user?.isGuest ? <Lock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                {!user || user.isGuest ? <Lock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
               </div>
               <span className="mt-2 text-xs font-semibold text-zinc-200 group-hover:text-white transition-colors block text-center">
                 Plan Slot #{index + 1}
               </span>
               <span className="mt-1 text-[11px] text-zinc-500 group-hover:text-zinc-400 transition-colors block text-center">
-                {user?.isGuest ? 'Register to add plans' : 'Tap to add what you’re doing'}
+                {!user || user.isGuest ? 'Sign in to add plans' : 'Tap to add what you’re doing'}
               </span>
             </button>
           );

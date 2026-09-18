@@ -7,13 +7,13 @@ import {
   HomeCategory,
   FeedSortOrderEnum,
   ScopeFilterEnum,
+  PlanScope,
   TimeSlot,
   TimeSlotEnum,
   ActivityVibe,
   ActivityVibeEnum,
 } from '../../src/types';
 import { createActivitySchema, toActivityCategory } from '../../src/schemas/validation';
-import { isHomeActivity } from '../../src/utils/activity';
 import { getTimeSlotSortOrder } from '../../src/utils/timeSlot';
 import {
   getUserTonightDate,
@@ -58,19 +58,19 @@ activityRouter.get('/', (req: Request, res: Response) => {
   }
 
   // Scope filter: 'home' is strictly separated from city and worldwide
-  if (scope === 'home') {
-    filtered = filtered.filter((act) => isHomeActivity(act));
+  if (scope === ScopeFilterEnum.HOME || scope === PlanScope.HOME) {
+    filtered = filtered.filter((act) => act.scope === PlanScope.HOME);
   } else {
     // City, Region, Worldwide: Strict separation - do NOT show private at-home activities
-    filtered = filtered.filter((act) => !isHomeActivity(act));
+    filtered = filtered.filter((act) => act.scope === PlanScope.CITY);
 
     if (scope === 'city' && city) {
       const targetCity = city.trim().toLowerCase();
-      filtered = filtered.filter((act) => act.city.toLowerCase() === targetCity);
+      filtered = filtered.filter((act) => act.city?.toLowerCase() === targetCity);
     } else if (scope === 'region' && region) {
       const targetRegion = region.trim().toLowerCase();
       filtered = filtered.filter(
-        (act) => act.region.toLowerCase() === targetRegion || (city && act.city.toLowerCase() === city.toLowerCase())
+        (act) => (act.region?.toLowerCase() === targetRegion) || (city && act.city?.toLowerCase() === city.toLowerCase())
       );
     }
   }
@@ -91,7 +91,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
         act.title.toLowerCase().includes(q) ||
         (act.description && act.description.toLowerCase().includes(q)) ||
         (act.venueOrPlace && act.venueOrPlace.toLowerCase().includes(q)) ||
-        act.city.toLowerCase().includes(q)
+        (act.city && act.city.toLowerCase().includes(q))
     );
   }
 
@@ -251,11 +251,14 @@ activityRouter.post('/', (req: Request, res: Response) => {
 
   const cleanTitle = title.trim();
   const normalizedTitle = cleanTitle.toLowerCase();
-  const targetCity = (city || 'New York').trim().toLowerCase();
+  const targetCity = city?.trim().toLowerCase();
 
   // Check if an activity for this idea already exists in the same city for today
   const existingActivity = db.activities.find(
-    (a) => a.date === today && a.city.toLowerCase() === targetCity && a.title.trim().toLowerCase() === normalizedTitle
+    (a) =>
+      a.date === today &&
+      (targetCity ? a.city?.toLowerCase() === targetCity : !a.city) &&
+      a.title.trim().toLowerCase() === normalizedTitle
   );
 
   if (existingActivity) {
@@ -314,13 +317,8 @@ activityRouter.post('/', (req: Request, res: Response) => {
 
   const validatedCategory = toActivityCategory(category, CityCategory.DINING);
 
-  const isHome = isHomeActivity({
-    category: validatedCategory,
-    venueOrPlace,
-    venueAddress,
-    city,
-    scope: req.body.scope,
-  });
+  const isHome = req.body.scope === ScopeFilterEnum.HOME || req.body.scope === PlanScope.HOME;
+  const activityScope: PlanScope = isHome ? PlanScope.HOME : PlanScope.CITY;
 
   const useAliasForPost = useAlias !== undefined ? Boolean(useAlias) : (user.useAlias !== false);
   const authorDisplayName = user.displayName || user.email.split('@')[0];
@@ -337,10 +335,10 @@ activityRouter.post('/', (req: Request, res: Response) => {
     venueAddress: isHome ? undefined : (venueAddress?.trim() || ''),
     lat: isHome ? undefined : (typeof lat === 'number' ? lat : undefined),
     lng: isHome ? undefined : (typeof lng === 'number' ? lng : undefined),
-    city: isHome ? 'Home' : (city?.trim() || 'New York'),
-    region: isHome ? 'Home' : (region?.trim() || 'New York'),
-    country: isHome ? 'Worldwide' : (country?.trim() || 'United States'),
-    scope: isHome ? ScopeFilterEnum.HOME : (req.body.scope || ScopeFilterEnum.CITY),
+    city: isHome ? undefined : (city?.trim() || undefined),
+    region: isHome ? undefined : (region?.trim() || undefined),
+    country: isHome ? undefined : (country?.trim() || undefined),
+    scope: activityScope,
     timeSlot: timeSlot && timeSlot.trim() !== TimeSlotEnum.ANYTIME && timeSlot.trim() !== '' ? (timeSlot.trim() as TimeSlot) : undefined,
     vibe: (vibe as ActivityVibe) || ActivityVibeEnum.CHILL,
     plusOnesCount: 1,

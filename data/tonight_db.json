@@ -13,6 +13,7 @@
       "city": "New York",
       "region": "New York",
       "country": "United States",
+      "scope": "city",
       "timeSlot": "Late Night",
       "vibe": "solo",
       "plusOnesCount": 1,
@@ -38,6 +39,7 @@
       "city": "New York",
       "region": "New York",
       "country": "United States",
+      "scope": "city",
       "timeSlot": "7:30 PM",
       "vibe": "social",
       "plusOnesCount": 1,
@@ -63,6 +65,7 @@
       "city": "New York",
       "region": "New York",
       "country": "United States",
+      "scope": "city",
       "timeSlot": "8:00 PM",
       "vibe": "chill",
       "plusOnesCount": 1,
@@ -88,6 +91,7 @@
       "city": "New York",
       "region": "New York",
       "country": "United States",
+      "scope": "city",
       "timeSlot": "9:00 PM",
       "vibe": "chill",
       "plusOnesCount": 1,
@@ -113,6 +117,7 @@
       "city": "New York",
       "region": "New York",
       "country": "United States",
+      "scope": "city",
       "timeSlot": "6:30 PM",
       "vibe": "chill",
       "plusOnesCount": 1,
@@ -210,13 +215,11 @@
       5
     ]
   },
-  "tokens": {},
   "passwords": {
     "1": "$2b$10$DzkYiiZnkYMpBUaXbsqIuO33VnsYw7N6vMuwiY/9JY6sF8KxTQgt6",
     "2": "$2b$10$BpZ7oksTPC6me/.cevEr1ehmOfdo7o85l7OvckeWDMQydb5KkHrZu",
     "3": "$2b$10$x2I0v/GBvxyWD5DAPhTrKeZ8/0r97W0qQKI0tg06mnW1R.Xq9dWUq",
     "4": "$2b$10$0BkmWZJtGH/oIVY/0h3JBO6bMh.G9o8EPs/v26dYD.r1MEXcbLmZy",
     "5": "$2b$10$.g7WMgqOEDbr3ytODIvmqeJjgWMxwtapfFa8ZXiyrUZ0zQf1YOFYm"
-  },
-  "verificationCodes": {}
+  }
 }

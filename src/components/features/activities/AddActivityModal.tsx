@@ -15,7 +15,6 @@ import {
   ModalType,
   ToastVariantEnum,
 } from '../../../types';
-import { isHomeActivity } from '../../../utils/activity';
 import { getCategoriesForScope } from '../../../data/categories';
 import { VenuePickerWithMap } from '../places/VenuePickerWithMap';
 import { Modal, InputField, Button } from '../../ui';
@@ -110,7 +109,7 @@ export const AddActivityModal: React.FC = () => {
     if (isAddModalOpen) {
       if (addModalInitialData) {
         const initialScope: PlanScope =
-          addModalInitialData.scope === ScopeFilter.HOME ||
+          addModalInitialData.scope === PlanScope.HOME ||
           (!addModalInitialData.venueOrPlace && scope === ScopeFilter.HOME)
             ? PlanScope.HOME
             : PlanScope.CITY;
@@ -194,8 +193,8 @@ export const AddActivityModal: React.FC = () => {
       const actTitle = act.title.toLowerCase();
       const actVenue = (act.venueOrPlace || '').toLowerCase();
 
-      const isUserHome = planScope === PlanScope.HOME || isHomeActivity({ category, venueOrPlace: cleanVenue });
-      const isActHome = isHomeActivity(act);
+      const isUserHome = planScope === PlanScope.HOME;
+      const isActHome = act.scope === PlanScope.HOME;
 
       if (!isUserHome && !isActHome && cleanVenue && actVenue) {
         if (cleanVenue === actVenue) {
@@ -262,10 +261,10 @@ export const AddActivityModal: React.FC = () => {
       title: title.trim(),
       description: description.trim(),
       category,
+      scope: planScope,
       venueOrPlace: venueOrPlace.trim(),
       venueAddress: venueAddress.trim() || undefined,
-      lat: coords?.lat,
-      lng: coords?.lng,
+      coords,
       timeSlot: timeSlot && timeSlot !== TimeSlotEnum.ANYTIME && !timeSlot.startsWith(TimeSlotEnum.ANYTIME) ? (timeSlot.trim() as TimeSlot) : undefined,
       vibe,
       useAlias: postWithAlias,

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
-import { db, saveDb } from './db';
+import { db } from './db';
 import { User } from '../src/types';
 import { AuthenticatedRequest } from './types';
 
@@ -38,7 +38,6 @@ export function createSession(userId: number): string {
     expiresAt: now + SESSION_TTL_MS,
     lastUsedAt: now,
   };
-  saveDb();
   return token;
 }
 
@@ -46,7 +45,6 @@ export function createSession(userId: number): string {
 export function invalidateSession(token: string): boolean {
   if (db.tokens && db.tokens[token]) {
     delete db.tokens[token];
-    saveDb();
     return true;
   }
   return false;
@@ -65,7 +63,6 @@ export function getAuthenticatedUser(req: Request): User | undefined {
   const now = Date.now();
   if (now > sessionEntry.expiresAt) {
     delete db.tokens[token];
-    saveDb();
     return undefined;
   }
 

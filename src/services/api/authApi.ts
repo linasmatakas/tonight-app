@@ -11,8 +11,6 @@ import {
 export const authApi = {
   getCurrentUser: () => api.get<{ user: User }>('/api/auth/me'),
 
-  loginAsGuest: () => api.post<{ user: User; token: string }>('/api/auth/guest'),
-
   loginWithEmail: (email: string, password?: string) =>
     api.post<{ user: User; token: string }>('/api/auth/login', { email, password }),
 

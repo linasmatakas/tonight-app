@@ -1,4 +1,4 @@
-import { ActivityCategory, ActivityVibe, ScopeFilter } from './category';
+import { ActivityCategory, ActivityVibe, PlanScope } from './category';
 
 export enum TimeSlotEnum {
   ANYTIME = 'Anytime',
@@ -62,10 +62,10 @@ export interface Activity {
   venueAddress?: string;
   lat?: number;
   lng?: number;
-  city: string;
-  region: string;
-  country: string;
-  scope?: ScopeFilter;
+  city?: string;
+  region?: string;
+  country?: string;
+  scope: PlanScope;
   timeSlot?: TimeSlot; // e.g., TimeSlot.SLOT_7_00_PM, TimeSlot.LATE_NIGHT, or undefined/empty for Anytime
   vibe: ActivityVibe;
   plusOnesCount: number;
@@ -84,13 +84,14 @@ export interface AddModalInitialData {
   venueOrPlace?: string;
   venueAddress?: string;
   coords?: { lat: number; lng: number };
-  scope?: ScopeFilter;
+  scope?: PlanScope;
 }
 
 export interface AddActivityPayload {
   title: string;
   description: string;
   category: ActivityCategory;
+  scope?: PlanScope;
   venueOrPlace?: string;
   venueAddress?: string;
   coords?: { lat: number; lng: number };

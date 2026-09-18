@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, ModalType, ScopeFilterEnum } from '../../../types';
-import { isHomeActivity, getHomeSpaceDisplay } from '../../../utils/activity';
+import { Activity, ModalType, PlanScope } from '../../../types';
+import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
 import { useActivities, useModal, useAuth } from '../../../hooks';
 import { formatTimeAgo } from '../../../utils/time';
@@ -27,9 +27,9 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
     (a) => a.id === activity.id || a.title.toLowerCase() === activity.title.toLowerCase()
   );
 
-  const isHome = isHomeActivity(activity);
+  const isHome = activity.scope === PlanScope.HOME;
 
-  const catMeta = getCategoryMeta(activity.category, isHome ? ScopeFilterEnum.HOME : ScopeFilterEnum.CITY);
+  const catMeta = getCategoryMeta(activity.category, activity.scope);
   const isMine = !!activity.isAuthor;
 
   const handlePlusOneClick = async () => {
@@ -233,8 +233,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
               size="sm"
               onClick={handlePlusOneClick}
               title={
-                user?.isGuest
-                  ? 'Register to join activities'
+                !user || user.isGuest
+                  ? 'Sign in or register to join activities'
                   : isDoingThis
                   ? "You're in! Click to leave and free up your tonight slot."
                   : mySlotsRemaining <= 0

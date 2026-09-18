@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { Activity, User } from '../src/types';
+import { Activity, User, PlanScope } from '../src/types';
 import { DbSchema, SessionRecord, VerificationRecord } from './types';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,7 +32,11 @@ export function loadDb(): void {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const parsed = JSON.parse(raw);
       db.activities = Array.isArray(parsed.activities)
-        ? parsed.activities.map((a: Activity) => ({ ...a, createdAt: new Date(a.createdAt) }))
+        ? parsed.activities.map((a: Activity) => ({
+            ...a,
+            scope: a.scope === PlanScope.HOME ? PlanScope.HOME : PlanScope.CITY,
+            createdAt: new Date(a.createdAt),
+          }))
         : [];
       db.users = Array.isArray(parsed.users)
         ? parsed.users.map((u: User) => ({ ...u, createdAt: new Date(u.createdAt) }))
@@ -55,7 +59,13 @@ export function loadDb(): void {
 
 export function saveDb(): void {
   try {
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, undefined, 2), 'utf-8');
+    const persistentData = {
+      activities: db.activities,
+      users: db.users,
+      plusOnes: db.plusOnes,
+      passwords: db.passwords,
+    };
+    fs.writeFileSync(DB_FILE, JSON.stringify(persistentData, undefined, 2), 'utf-8');
   } catch (err) {
     console.error('Error saving database:', err);
   }

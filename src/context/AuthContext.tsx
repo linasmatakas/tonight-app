@@ -29,30 +29,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setLoading(false);
           return;
         }
+        storageService.removeItem(StorageKey.AUTH_TOKEN);
       }
 
-      // No token or invalid -> automatically initialize seamless guest session
-      const guestRes = await authApi.loginAsGuest();
-      if (guestRes.ok && guestRes.data) {
-        setUser(guestRes.data.user);
-        setToken(guestRes.data.token);
-        storageService.setItem(StorageKey.AUTH_TOKEN, guestRes.data.token);
-      }
+      setUser(undefined);
+      setToken(undefined);
       setLoading(false);
     }
 
     void initAuth();
-  }, []);
-
-  const loginAsGuest = useCallback(async () => {
-    setLoading(true);
-    const res = await authApi.loginAsGuest();
-    if (res.ok && res.data) {
-      setUser(res.data.user);
-      setToken(res.data.token);
-      storageService.setItem(StorageKey.AUTH_TOKEN, res.data.token);
-    }
-    setLoading(false);
   }, []);
 
   const loginWithEmail = useCallback(async (email: string, password?: string): Promise<AuthActionResult> => {
@@ -177,8 +162,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (prevToken) {
       authApi.logout().catch(() => {});
     }
-    loginAsGuest();
-  }, [token, loginAsGuest]);
+  }, [token]);
 
   const updateNotifications = useCallback(
     async (prefs: {
@@ -220,7 +204,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       user,
       token,
       loading,
-      loginAsGuest,
       loginWithEmail,
       sendVerificationCode,
       verifyEmailCode,
@@ -234,7 +217,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       user,
       token,
       loading,
-      loginAsGuest,
       loginWithEmail,
       sendVerificationCode,
       verifyEmailCode,

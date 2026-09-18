@@ -10,7 +10,6 @@ import {
 import { evaluatePassword } from '../../../utils/passwordPolicy';
 import { InputField, Button, ToggleSwitch } from '../../ui';
 import { PasswordStrengthChecklist } from './PasswordStrengthChecklist';
-import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
 export interface RegisterFormProps {
   onSuccess: () => void;
@@ -132,14 +131,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     setSendingCode(false);
   };
 
-  const handleTestUserSelect = (_num: number, testEmail: string) => {
-    setEmail(testEmail);
-    setPassword('password1');
-    setServerFieldError(undefined);
-    setTouchedEmail(false);
-    setTouchedPassword(false);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerFieldError(undefined);
@@ -191,13 +182,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
   return (
     <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-3.5">
-      {/* Quick Test Users Autofill Pills */}
-      <QuickTestUsersSwitcher
-        variant="pills"
-        onSelectUser={handleTestUserSelect}
-        disabled={submitting}
-      />
-
       {/* Email Field with Verification Trigger */}
       <div>
         <InputField

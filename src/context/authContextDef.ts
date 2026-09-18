@@ -19,7 +19,6 @@ export interface AuthContextType {
   user?: User;
   token?: string;
   loading: boolean;
-  loginAsGuest: () => Promise<void>;
   loginWithEmail: (email: string, password?: string) => Promise<AuthActionResult>;
   sendVerificationCode: (
     email: string,

@@ -230,6 +230,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       title: activity.title,
       description: activity.description,
       category: activity.category,
+      scope: activity.scope,
       venueOrPlace: activity.venueOrPlace,
       timeSlot: activity.timeSlot,
       vibe: activity.vibe,
