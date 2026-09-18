@@ -58,7 +58,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
   }
 
   // Scope filter: 'home' is strictly separated from city and worldwide
-  if (scope === ScopeFilterEnum.HOME || scope === PlanScope.HOME) {
+  if (scope === ScopeFilterEnum.HOME) {
     filtered = filtered.filter((act) => act.scope === PlanScope.HOME);
   } else {
     // City, Region, Worldwide: Strict separation - do NOT show private at-home activities
@@ -237,6 +237,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
     title,
     description,
     category,
+    scope: activityScope = PlanScope.CITY,
     venueOrPlace,
     venueAddress,
     lat,
@@ -316,9 +317,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
   }
 
   const validatedCategory = toActivityCategory(category, CityCategory.DINING);
-
-  const isHome = req.body.scope === ScopeFilterEnum.HOME || req.body.scope === PlanScope.HOME;
-  const activityScope: PlanScope = isHome ? PlanScope.HOME : PlanScope.CITY;
+  const isHome = activityScope === PlanScope.HOME;
 
   const useAliasForPost = useAlias !== undefined ? Boolean(useAlias) : (user.useAlias !== false);
   const authorDisplayName = user.displayName || user.email.split('@')[0];

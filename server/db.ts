@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { Activity, User, PlanScope } from '../src/types';
+import { Activity, User } from '../src/types';
 import { DbSchema, SessionRecord, VerificationRecord } from './types';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -34,7 +34,6 @@ export function loadDb(): void {
       db.activities = Array.isArray(parsed.activities)
         ? parsed.activities.map((a: Activity) => ({
             ...a,
-            scope: a.scope === PlanScope.HOME ? PlanScope.HOME : PlanScope.CITY,
             createdAt: new Date(a.createdAt),
           }))
         : [];
