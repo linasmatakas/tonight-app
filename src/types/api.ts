@@ -12,6 +12,6 @@ export interface ApiErrorShape {
   data?: unknown;
 }
 
-export type ApiResult<T, E = ApiErrorShape> =
+export type HttpResult<T, E = ApiErrorShape> =
   | { data: T; error?: undefined; ok: true }
   | { data?: undefined; error: E; ok: false };

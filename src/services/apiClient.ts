@@ -8,8 +8,8 @@
  * - Type-safe endpoint wrappers for Auth, Activities, and Suggestions
  */
 
-import { storageService } from './storageService';
-import { StorageKey, ApiResult as GenericApiResult, ApiErrorShape, QueryParams } from '../types';
+import { getStorageItem } from './storageService';
+import { StorageKey, HttpResult, ApiErrorShape, QueryParams } from '../types';
 
 /**
  * Matches ISO 8601 full date-time strings (e.g. 2026-09-13T08:24:45.000Z)
@@ -62,7 +62,7 @@ export class ApiError extends Error implements ApiErrorShape {
   }
 }
 
-export type ApiResult<T> = GenericApiResult<T, ApiError>;
+export type ApiResult<T> = HttpResult<T, ApiError>;
 
 /**
  * Safely executes any arbitrary promise without throwing, returning a typed ApiResult.
@@ -100,10 +100,10 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
 }
 
 /**
- * Gets the stored authentication token directly from storageService
+ * Gets the stored authentication token directly from getStorageItem
  */
 export const getStoredToken = (): string | undefined => {
-  return storageService.getItem(StorageKey.AUTH_TOKEN);
+  return getStorageItem(StorageKey.AUTH_TOKEN);
 };
 
 /**

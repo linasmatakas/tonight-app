@@ -2,4 +2,4 @@ export * from './apiClient';
 export * from './storageService';
 export * from './browserPushService';
 export * from './browserNotificationService';
-export { placesApi, activitiesApi, authApi, notificationsApi, suggestionsApi } from './api';
+export * from './api';

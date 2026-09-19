@@ -11,18 +11,18 @@ import {
 } from '../types';
 import { authApi } from '../services/api';
 import { resolveAuthError } from '../utils/authErrors';
-import { storageService } from '../services/storageService';
+import { getStorageItem, setStorageItem, removeStorageItem } from '../services/storageService';
 import { AuthContext, AuthActionResult } from './authContextDef';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User>();
-  const [token, setToken] = useState<string>(() => storageService.getItem(StorageKey.AUTH_TOKEN) || '');
+  const [token, setToken] = useState<string>(() => getStorageItem(StorageKey.AUTH_TOKEN) || '');
   const [loading, setLoading] = useState<boolean>(true);
 
   // Initialize auth
   useEffect(() => {
     async function initAuth() {
-      const storedToken = storageService.getItem(StorageKey.AUTH_TOKEN);
+      const storedToken = getStorageItem(StorageKey.AUTH_TOKEN);
       if (storedToken) {
         const res = await authApi.getCurrentUser();
         if (res.ok && res.data) {
@@ -31,7 +31,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setLoading(false);
           return;
         }
-        storageService.removeItem(StorageKey.AUTH_TOKEN);
+        removeStorageItem(StorageKey.AUTH_TOKEN);
       }
 
       setUser(undefined);
@@ -54,7 +54,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setUser(data.user);
     setToken(data.token);
-    storageService.setItem(StorageKey.AUTH_TOKEN, data.token);
+    setStorageItem(StorageKey.AUTH_TOKEN, data.token);
     return { success: true, user: data.user };
   }, []);
 
@@ -130,7 +130,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setUser(data.user);
     setToken(data.token);
-    storageService.setItem(StorageKey.AUTH_TOKEN, data.token);
+    setStorageItem(StorageKey.AUTH_TOKEN, data.token);
     return { success: true, user: data.user };
   }, []);
 
@@ -157,7 +157,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback(() => {
     const prevToken = token;
-    storageService.removeItem(StorageKey.AUTH_TOKEN);
+    removeStorageItem(StorageKey.AUTH_TOKEN);
     setToken(undefined);
     setUser(undefined);
     if (prevToken) {

@@ -1,12 +1,12 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { ScopeFilter, FeedSortOrder, CityOption, ALL_FILTER, CategoryFilter, StorageKey } from '../types';
 import { POPULAR_CITIES } from '../data/categories';
-import { storageService } from '../services/storageService';
+import { getStorageItem, setStorageItem } from '../services/storageService';
 import { FilterContext } from './filterContextDef';
 
 export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [selectedCity, setSelectedCityState] = useState<CityOption>(() => {
-    const saved = storageService.getItem(StorageKey.SELECTED_CITY);
+    const saved = getStorageItem(StorageKey.SELECTED_CITY);
     if (saved) {
       const matched = POPULAR_CITIES.find((c) => c.city.toLowerCase() === saved.city.toLowerCase());
       if (matched) {return matched;}
@@ -17,26 +17,26 @@ export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const setSelectedCity = useCallback((city: CityOption) => {
     setSelectedCityState(city);
-    storageService.setItem(StorageKey.SELECTED_CITY, city);
+    setStorageItem(StorageKey.SELECTED_CITY, city);
   }, []);
 
 
   const [scope, setScopeState] = useState<ScopeFilter>(() => {
-    return storageService.getItem(StorageKey.FILTER_SCOPE) || ScopeFilter.CITY;
+    return getStorageItem(StorageKey.FILTER_SCOPE) || ScopeFilter.CITY;
   });
 
   const setScope = useCallback((newScope: ScopeFilter) => {
     setScopeState(newScope);
-    storageService.setItem(StorageKey.FILTER_SCOPE, newScope);
+    setStorageItem(StorageKey.FILTER_SCOPE, newScope);
   }, []);
 
   const [selectedCategory, setSelectedCategoryState] = useState<CategoryFilter>(() => {
-    return storageService.getItem(StorageKey.FILTER_CATEGORY) || ALL_FILTER;
+    return getStorageItem(StorageKey.FILTER_CATEGORY) || ALL_FILTER;
   });
 
   const setSelectedCategory = useCallback((cat: CategoryFilter) => {
     setSelectedCategoryState(cat);
-    storageService.setItem(StorageKey.FILTER_CATEGORY, cat);
+    setStorageItem(StorageKey.FILTER_CATEGORY, cat);
   }, []);
   const [sortOrder, setSortOrder] = useState<FeedSortOrder>(FeedSortOrder.TRENDING);
   const [searchQuery, setSearchQuery] = useState('');
