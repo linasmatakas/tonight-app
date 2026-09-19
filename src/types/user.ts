@@ -116,3 +116,74 @@ export interface User {
   notificationsEnabled: boolean;
   notificationSettings?: NotificationPreferences;
 }
+
+export interface AuthUserResponse {
+  user: User;
+}
+
+export interface LoginResponse {
+  user: User;
+  token: string;
+}
+
+export interface RegisterRequestPayload {
+  email: string;
+  password: string;
+  verificationCode: string;
+  displayName?: string;
+  alias?: string;
+  useAlias?: boolean;
+}
+
+export interface SendVerificationCodeResponse {
+  success: boolean;
+  code?: string;
+  message?: string;
+  emailSent?: boolean;
+  deliveryWarning?: string;
+  error?: string;
+  retryAfter?: number;
+}
+
+export interface VerifyEmailCodeResponse {
+  success: boolean;
+  error?: string;
+}
+
+export interface UpdateProfilePayload {
+  displayName?: string;
+  anonymousAlias?: string;
+  useAlias?: boolean;
+  avatarColor?: string;
+  city?: string;
+}
+
+export interface UpdateProfileResponse {
+  success: boolean;
+  user: User;
+}
+
+export interface UpdateNotificationsPayload {
+  enabled?: boolean;
+  time?: string;
+  frequency?: NotificationFrequency;
+  browserPermission?: NotificationPermissionState;
+  timezone?: string;
+  pushSubscription?: WebPushSubscription;
+}
+
+export interface UpdateNotificationsResponse {
+  success: boolean;
+  user: User;
+  notificationsEnabled: boolean;
+  notificationSettings?: NotificationPreferences;
+}
+
+export interface RegenerateAliasResponse {
+  success: boolean;
+  alias: string;
+}
+
+export interface LogoutResponse {
+  success: boolean;
+}

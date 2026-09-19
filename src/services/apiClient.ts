@@ -9,7 +9,7 @@
  */
 
 import { storageService } from './storageService';
-import { StorageKey, ApiResult as GenericApiResult, ApiErrorShape } from '../types';
+import { StorageKey, ApiResult as GenericApiResult, ApiErrorShape, QueryParams } from '../types';
 
 /**
  * Matches ISO 8601 full date-time strings (e.g. 2026-09-13T08:24:45.000Z)
@@ -20,7 +20,7 @@ const ISO_DATE_TIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|
 /**
  * Deeply revives serialized ISO 8601 date-time strings into native Date instances
  */
-export function reviveDates<T = unknown>(data: unknown): T {
+export const reviveDates = <T = unknown>(data: unknown): T => {
   if (data === undefined || data === null) {
     return data as T;
   }
@@ -48,7 +48,7 @@ export function reviveDates<T = unknown>(data: unknown): T {
   }
 
   return data as T;
-}
+};
 
 export class ApiError extends Error implements ApiErrorShape {
   public status: number;
@@ -67,7 +67,7 @@ export type ApiResult<T> = GenericApiResult<T, ApiError>;
 /**
  * Safely executes any arbitrary promise without throwing, returning a typed ApiResult.
  */
-export async function safeCall<T>(promise: Promise<T>): Promise<ApiResult<T>> {
+export const safeCall = async <T>(promise: Promise<T>): Promise<ApiResult<T>> => {
   try {
     const data = await promise;
     return { data, ok: true };
@@ -78,12 +78,12 @@ export async function safeCall<T>(promise: Promise<T>): Promise<ApiResult<T>> {
         : new ApiError(err instanceof Error ? err.message : 'Operation failed', 0);
     return { error: apiError, ok: false };
   }
-}
+};
 
 /**
  * Extracts a concise human-readable error message from any error object.
  */
-export function extractErrorMessage(error: unknown, fallbackMessage = 'An unexpected error occurred'): string {
+export const extractErrorMessage = (error: unknown, fallbackMessage = 'An unexpected error occurred'): string => {
   if (error instanceof ApiError || error instanceof Error) {
     return error.message || fallbackMessage;
   }
@@ -91,10 +91,10 @@ export function extractErrorMessage(error: unknown, fallbackMessage = 'An unexpe
     return error || fallbackMessage;
   }
   return fallbackMessage;
-}
+};
 
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
-  params?: Record<string, string | number | boolean | undefined>;
+  params?: QueryParams;
   token?: string;
   body?: unknown;
 }
@@ -102,14 +102,14 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
 /**
  * Gets the stored authentication token directly from storageService
  */
-export function getStoredToken(): string | undefined {
+export const getStoredToken = (): string | undefined => {
   return storageService.getItem(StorageKey.AUTH_TOKEN);
-}
+};
 
 /**
  * Core HTTP Request Handler - inherently safe, never throws, returns ApiResult<T>
  */
-export async function apiRequest<T = unknown>(endpoint: string, options: RequestOptions = {}): Promise<ApiResult<T>> {
+export const apiRequest = async <T = unknown>(endpoint: string, options: RequestOptions = {}): Promise<ApiResult<T>> => {
   const { params, token, headers: customHeaders, body, ...fetchConfig } = options;
 
   // Build URL with query parameters

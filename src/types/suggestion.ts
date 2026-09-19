@@ -71,3 +71,7 @@ export interface GenerateAiSuggestionsPayload {
   scope?: ScopeFilter;
   vibe?: ActivityVibe;
 }
+
+export interface GenerateAiSuggestionsResponse {
+  suggestions: SuggestionItem[];
+}

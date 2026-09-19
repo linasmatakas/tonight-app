@@ -139,3 +139,9 @@ export const unsubscribeFromWebPush = async (): Promise<boolean> => {
     return false;
   }
 };
+
+export const browserPushService = {
+  registerNotificationServiceWorker,
+  subscribeToWebPush,
+  unsubscribeFromWebPush,
+};

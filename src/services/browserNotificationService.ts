@@ -89,3 +89,12 @@ export const showBrowserNotification = async (
     return false;
   }
 };
+
+export const browserNotificationService = {
+  supportsServiceWorker,
+  supportsNotification,
+  mapBrowserPermission,
+  getNotificationPermission,
+  requestBrowserNotificationPermission,
+  showBrowserNotification,
+};

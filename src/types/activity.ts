@@ -1,4 +1,5 @@
 import { ActivityCategory, ActivityVibe, PlanScope } from './category';
+import { QueryParams } from './api';
 
 export enum TimeSlotEnum {
   ANYTIME = 'Anytime',
@@ -108,7 +109,7 @@ export interface TonightCutoffRemaining {
   cutoffDate: Date;
 }
 
-export interface FetchActivitiesParams {
+export interface FetchActivitiesParams extends QueryParams {
   scope: string;
   city: string;
   region?: string;
@@ -117,5 +118,44 @@ export interface FetchActivitiesParams {
   userDate: string;
   q?: string;
   includePast?: boolean;
+}
+
+export interface GetActivitiesResponse {
+  activities: Activity[];
+  activeTonightDate?: string;
+  cutoffHoursRemaining?: number;
+  mySlotsUsed?: number;
+  maxSlots?: number;
+}
+
+export interface GetMyTonightActivitiesResponse {
+  activities: Activity[];
+}
+
+export interface AddActivityRequest extends AddActivityPayload {
+  date?: string;
+  city?: string;
+  region?: string;
+}
+
+export interface AddActivityResponse {
+  success: boolean;
+  activity: Activity;
+}
+
+export interface TogglePlusOneResponse {
+  success: boolean;
+  hasPlusOned: boolean;
+  plusOnesCount: number;
+}
+
+export interface DeleteActivityResponse {
+  success: boolean;
+  keptForOthers?: boolean;
+}
+
+export interface AdoptIdeaResponse {
+  success: boolean;
+  activity: Activity;
 }
 

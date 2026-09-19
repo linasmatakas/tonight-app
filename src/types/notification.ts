@@ -53,3 +53,7 @@ export interface TestNotificationResponse {
   webPushSent?: boolean;
   webPushError?: string;
 }
+
+export interface VapidPublicKeyResponse {
+  publicKey: string;
+}

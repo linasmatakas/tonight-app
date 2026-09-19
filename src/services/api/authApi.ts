@@ -1,66 +1,41 @@
 import { api } from '../apiClient';
 import {
-  User,
-  NotificationPreferences,
-  NotificationFrequency,
-  NotificationPermissionState,
-  WebPushSubscription,
   VerificationPurpose,
+  AuthUserResponse,
+  LoginResponse,
+  RegisterRequestPayload,
+  SendVerificationCodeResponse,
+  VerifyEmailCodeResponse,
+  UpdateProfilePayload,
+  UpdateProfileResponse,
+  UpdateNotificationsPayload,
+  UpdateNotificationsResponse,
+  RegenerateAliasResponse,
+  LogoutResponse,
 } from '../../types';
 
 export const authApi = {
-  getCurrentUser: () => api.get<{ user: User }>('/api/auth/me'),
+  getCurrentUser: () => api.get<AuthUserResponse>('/api/auth/me'),
 
   loginWithEmail: (email: string, password?: string) =>
-    api.post<{ user: User; token: string }>('/api/auth/login', { email, password }),
+    api.post<LoginResponse>('/api/auth/login', { email, password }),
 
-  registerWithEmail: (data: {
-    email: string;
-    password: string;
-    verificationCode: string;
-    displayName?: string;
-    alias?: string;
-    useAlias?: boolean;
-  }) => api.post<{ user: User; token: string }>('/api/auth/register', data),
+  registerWithEmail: (data: RegisterRequestPayload) =>
+    api.post<LoginResponse>('/api/auth/register', data),
 
   sendVerificationCode: (email: string, purpose?: VerificationPurpose) =>
-    api.post<{
-      success: boolean;
-      code?: string;
-      message?: string;
-      emailSent?: boolean;
-      deliveryWarning?: string;
-      error?: string;
-      retryAfter?: number;
-    }>('/api/auth/send-verification', { email, purpose }),
+    api.post<SendVerificationCodeResponse>('/api/auth/send-verification', { email, purpose }),
 
   verifyEmailCode: (email: string, code: string) =>
-    api.post<{ success: boolean; error?: string }>('/api/auth/verify-code', { email, code }),
+    api.post<VerifyEmailCodeResponse>('/api/auth/verify-code', { email, code }),
 
-  updateProfile: (data: {
-    displayName?: string;
-    anonymousAlias?: string;
-    useAlias?: boolean;
-    avatarColor?: string;
-    city?: string;
-  }) => api.put<{ success: boolean; user: User }>('/api/auth/profile', data),
+  updateProfile: (data: UpdateProfilePayload) =>
+    api.put<UpdateProfileResponse>('/api/auth/profile', data),
 
-  updateNotifications: (data: {
-    enabled?: boolean;
-    time?: string;
-    frequency?: NotificationFrequency;
-    browserPermission?: NotificationPermissionState;
-    timezone?: string;
-    pushSubscription?: WebPushSubscription;
-  }) =>
-    api.put<{
-      success: boolean;
-      user: User;
-      notificationsEnabled: boolean;
-      notificationSettings?: NotificationPreferences;
-    }>('/api/auth/notifications', data),
+  updateNotifications: (data: UpdateNotificationsPayload) =>
+    api.put<UpdateNotificationsResponse>('/api/auth/notifications', data),
 
-  regenerateAlias: () => api.post<{ success: boolean; alias: string }>('/api/auth/regenerate-alias'),
+  regenerateAlias: () => api.post<RegenerateAliasResponse>('/api/auth/regenerate-alias'),
 
-  logout: () => api.post<{ success: boolean }>('/api/auth/logout'),
+  logout: () => api.post<LogoutResponse>('/api/auth/logout'),
 };

@@ -1,11 +1,10 @@
 import { api, ApiResult } from '../apiClient';
 import {
   CityOption,
-  PlaceSearchResult,
-  PlaceSource,
   PlaceSourceEnum,
   PlaceSearchResponse,
   ReverseGeocodeResponse,
+  CityAutocompleteResponse,
 } from '../../types';
 
 export const placesApi = {
@@ -13,7 +12,7 @@ export const placesApi = {
     if (!query.trim()) {
       return { ok: true, data: [] };
     }
-    const res = await api.get<{ results: CityOption[] }>('/api/places/cities-autocomplete', {
+    const res = await api.get<CityAutocompleteResponse>('/api/places/cities-autocomplete', {
       params: { q: query.trim() },
     });
     if (!res.ok) {
@@ -43,7 +42,7 @@ export const placesApi = {
       params.lng = center.lng;
     }
 
-    const res = await api.get<{ results: PlaceSearchResult[]; source?: PlaceSource }>(
+    const res = await api.get<PlaceSearchResponse>(
       '/api/places/search',
       { params }
     );
@@ -60,14 +59,7 @@ export const placesApi = {
   },
 
   reverseGeocode: async (lat: number, lng: number): Promise<ApiResult<ReverseGeocodeResponse>> => {
-    const res = await api.get<{
-      city?: string;
-      region?: string;
-      country?: string;
-      displayName?: string;
-      address?: string;
-      name?: string;
-    }>('/api/places/reverse-geocode', {
+    const res = await api.get<ReverseGeocodeResponse>('/api/places/reverse-geocode', {
       params: { lat, lng },
     });
 

@@ -3,6 +3,9 @@
  * Headless, discriminated unions for network and asynchronous operational outcomes.
  */
 
+export type QueryParamValue = string | number | boolean | undefined;
+export type QueryParams = Record<string, QueryParamValue>;
+
 export interface ApiErrorShape {
   message: string;
   status: number;

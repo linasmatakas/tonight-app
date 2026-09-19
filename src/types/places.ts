@@ -1,4 +1,9 @@
 import { PlaceSearchResult, PlaceSource } from './suggestion';
+import { CityOption } from './city';
+
+export interface CityAutocompleteResponse {
+  results: CityOption[];
+}
 
 export interface PlaceSearchResponse {
   results: PlaceSearchResult[];
