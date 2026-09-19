@@ -1,8 +1,6 @@
-import { CityOption } from '../types';
+import { CityOption, PlaceSearchResponse, ReverseGeocodeResponse } from '../types';
 import { ApiResult } from './apiClient';
-import { placesApi, PlaceSearchResponse, ReverseGeocodeResponse } from './api/placesApi';
-
-export type { PlaceSearchResponse, ReverseGeocodeResponse };
+import { placesApi } from './api/placesApi';
 
 export class PlacesService {
   /**

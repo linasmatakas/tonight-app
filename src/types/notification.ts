@@ -1,4 +1,16 @@
-import { WebPushSubscription } from './user';
+import { WebPushSubscription, NotificationPermissionState } from './user';
+
+export interface BrowserNotificationResult {
+  ok: boolean;
+  permission?: NotificationPermissionState;
+  error?: string;
+}
+
+export interface SubscribeWebPushResult {
+  ok: boolean;
+  subscription?: WebPushSubscription;
+  error?: string;
+}
 
 export enum NotificationTimeEnum {
   KICKOFF_1800 = '18:00',

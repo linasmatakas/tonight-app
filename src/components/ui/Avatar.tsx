@@ -2,9 +2,6 @@ import React from 'react';
 import { User, Shield } from 'lucide-react';
 import { AvatarSize, AvatarSizeEnum } from '../../types';
 
-export { AvatarSizeEnum };
-export type { AvatarSize };
-
 export interface AvatarProps {
   name?: string;
   src?: string;

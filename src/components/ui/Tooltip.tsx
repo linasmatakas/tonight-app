@@ -2,9 +2,6 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from
 import { createPortal } from 'react-dom';
 import { TooltipPlacement, TooltipPlacementEnum } from '../../types';
 
-export { TooltipPlacementEnum };
-export type { TooltipPlacement };
-
 export interface TooltipProps {
   content: React.ReactNode;
   placement?: TooltipPlacement;

@@ -22,8 +22,10 @@ export const TIME_SLOT_SCORES: Record<TimeSlotEnum, number> = {
  * Returns a chronological sort value (0-9999) for any time slot.
  * If slot is empty or 'Anytime', it returns 9999 (sorted towards the end).
  */
-export function getTimeSlotSortOrder(slot?: TimeSlot): number {
-  if (!slot || typeof slot !== 'string') {return TIME_SLOT_SCORES[TimeSlotEnum.ANYTIME];}
+export const getTimeSlotSortOrder = (slot?: TimeSlot): number => {
+  if (!slot || typeof slot !== 'string') {
+    return TIME_SLOT_SCORES[TimeSlotEnum.ANYTIME];
+  }
   const trimmed = slot.trim();
   if (trimmed in TIME_SLOT_SCORES) {
     return TIME_SLOT_SCORES[trimmed as TimeSlotEnum];
@@ -35,31 +37,39 @@ export function getTimeSlotSortOrder(slot?: TimeSlot): number {
     let hours = parseInt(match12[1], 10);
     const minutes = parseInt(match12[2], 10);
     const isPM = match12[3].toUpperCase() === 'PM';
-    if (isPM && hours < 12) {hours += 12;}
-    if (!isPM && hours === 12) {hours = 0;}
+    if (isPM && hours < 12) {
+      hours += 12;
+    }
+    if (!isPM && hours === 12) {
+      hours = 0;
+    }
     // For overnight times like 1 AM, sort after midnight
-    if (hours < 5) {hours += 24;}
+    if (hours < 5) {
+      hours += 24;
+    }
     return hours * 100 + minutes;
   }
 
   return TIME_SLOT_SCORES[TimeSlotEnum.ANYTIME];
-}
+};
 
 /**
  * Cleanly formats a time slot for display in badges or labels.
  */
-export function formatTimeSlotLabel(slot?: TimeSlot): string {
+export const formatTimeSlotLabel = (slot?: TimeSlot): string => {
   if (!slot || typeof slot !== 'string' || slot.trim().toLowerCase() === TimeSlotEnum.ANYTIME.toLowerCase()) {
     return 'Anytime Tonight';
   }
   return slot.trim();
-}
+};
 
 /**
  * Determines whether a time slot has a specific pinned time (vs Anytime).
  */
-export function isSpecificTimeSlot(slot?: TimeSlot): boolean {
-  if (!slot || typeof slot !== 'string') {return false;}
+export const isSpecificTimeSlot = (slot?: TimeSlot): boolean => {
+  if (!slot || typeof slot !== 'string') {
+    return false;
+  }
   const clean = slot.trim();
   return clean !== '' && clean !== TimeSlotEnum.ANYTIME && clean.toLowerCase() !== 'anytime';
-}
+};

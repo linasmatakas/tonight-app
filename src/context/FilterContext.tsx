@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { ScopeFilter, FeedSortOrder, CityOption, ALL_FILTER, CategoryFilter } from '../types';
+import { ScopeFilter, FeedSortOrder, CityOption, ALL_FILTER, CategoryFilter, StorageKey } from '../types';
 import { POPULAR_CITIES } from '../data/categories';
-import { storageService, StorageKey } from '../services/storageService';
+import { storageService } from '../services/storageService';
 import { FilterContext } from './filterContextDef';
 
 export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

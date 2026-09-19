@@ -8,8 +8,6 @@ import { AuthenticatedRequest } from './types';
 const BCRYPT_SALT_ROUNDS = 10;
 export const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 
-export type { AuthenticatedRequest };
-
 export async function hashPassword(password: string): Promise<string> {
   return await bcrypt.hash(password.trim(), BCRYPT_SALT_ROUNDS);
 }

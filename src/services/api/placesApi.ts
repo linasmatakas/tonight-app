@@ -1,19 +1,12 @@
 import { api, ApiResult } from '../apiClient';
-import { CityOption, PlaceSearchResult, PlaceSource, PlaceSourceEnum } from '../../types';
-
-export interface PlaceSearchResponse {
-  results: PlaceSearchResult[];
-  source?: PlaceSource;
-}
-
-export interface ReverseGeocodeResponse {
-  city?: string;
-  region?: string;
-  country?: string;
-  displayName: string;
-  address?: string;
-  name?: string;
-}
+import {
+  CityOption,
+  PlaceSearchResult,
+  PlaceSource,
+  PlaceSourceEnum,
+  PlaceSearchResponse,
+  ReverseGeocodeResponse,
+} from '../../types';
 
 export const placesApi = {
   autocompleteCities: async (query: string): Promise<ApiResult<CityOption[]>> => {

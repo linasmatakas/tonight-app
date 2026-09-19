@@ -1,15 +1,16 @@
-import { ActivityCategory, CityCategory, HomeCategory, SuggestionItem, SuggestionType, CityOption, ScopeFilter, PlanScope, ALL_FILTER, AllFilter } from '../types';
-
-export interface CategoryMeta {
-  id: ActivityCategory;
-  name: string;
-  iconName: string;
-  emoji: string;
-  tagline: string;
-  accentColor: string; // Tailwind color classes
-  bgLight: string;
-  borderActive: string;
-}
+import {
+  ActivityCategory,
+  CityCategory,
+  HomeCategory,
+  SuggestionItem,
+  SuggestionType,
+  CityOption,
+  ScopeFilter,
+  PlanScope,
+  ALL_FILTER,
+  AllFilter,
+  CategoryMeta,
+} from '../types';
 
 // ----------------------------------------------------
 // 1. MATCHING CATEGORIES FOR CITY & WORLDWIDE

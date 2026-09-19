@@ -1,9 +1,6 @@
 import React from 'react';
 import { SelectableItemVariant, SelectableItemVariantEnum } from '../../types';
 
-export { SelectableItemVariantEnum };
-export type { SelectableItemVariant };
-
 export interface SelectableItemProps {
   id?: string;
   isSelected: boolean;

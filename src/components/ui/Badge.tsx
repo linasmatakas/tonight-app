@@ -2,9 +2,6 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { BadgeVariant, BadgeVariantEnum, BadgeSize, BadgeSizeEnum } from '../../types';
 
-export { BadgeVariantEnum, BadgeSizeEnum };
-export type { BadgeVariant, BadgeSize };
-
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
   size?: BadgeSize;

@@ -16,9 +16,8 @@ import {
   showBrowserNotification,
   getNotificationPermission,
   supportsNotification,
-  subscribeToWebPush,
-  unsubscribeFromWebPush,
 } from '../../../utils/browserNotifications';
+import { subscribeToWebPush, unsubscribeFromWebPush } from '../../../services/browserPushService';
 import { Modal, Button, Label, SelectableItem } from '../../ui';
 import {
   buildEveningReminderBody,

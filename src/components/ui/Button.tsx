@@ -2,9 +2,6 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { ButtonVariant, ButtonVariantEnum, ButtonSize, ButtonSizeEnum } from '../../types';
 
-export { ButtonVariantEnum, ButtonSizeEnum };
-export type { ButtonVariant, ButtonSize };
-
 export interface BaseButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;

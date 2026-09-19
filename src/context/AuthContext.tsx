@@ -6,10 +6,12 @@ import {
   WebPushSubscription,
   VerificationPurpose,
   VerificationPurposeEnum,
+  AuthFormField,
+  StorageKey,
 } from '../types';
 import { authApi } from '../services/api';
-import { resolveAuthError, AuthFormField } from '../utils/authErrors';
-import { storageService, StorageKey } from '../services/storageService';
+import { resolveAuthError } from '../utils/authErrors';
+import { storageService } from '../services/storageService';
 import { AuthContext, AuthActionResult } from './authContextDef';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

@@ -12,7 +12,7 @@ export const DEFAULT_OPEN_SLOTS_COUNT = 3;
  * Converts a 24-hour time string ("18:00", "20:30") or ISO string to a friendly 12-hour format ("6:00 PM", "8:30 PM").
  * If the input already contains AM/PM, it is returned trimmed.
  */
-export function formatReminderTime(timeStr?: string): string {
+export const formatReminderTime = (timeStr?: string): string => {
   if (!timeStr) {
     return '6:00 PM';
   }
@@ -34,25 +34,25 @@ export function formatReminderTime(timeStr?: string): string {
   }
 
   return trimmed;
-}
+};
 
 /**
  * Generates the unified real body text for an evening reminder.
  * Example: "It's 8:00 PM in London. 3 evening activity slots are open for tonight!"
  */
-export function buildEveningReminderBody(params?: NotificationMessageParams): string {
+export const buildEveningReminderBody = (params?: NotificationMessageParams): string => {
   const displayTime = formatReminderTime(params?.time || NotificationTimeEnum.KICKOFF_1800);
   const cityName = params?.city?.trim() || 'your city';
   const slots = params?.slotsCount ?? DEFAULT_OPEN_SLOTS_COUNT;
 
   return `It's ${displayTime} in ${cityName}. ${slots} evening activity slots are open for tonight!`;
-}
+};
 
 /**
  * Builds the complete notification payload contract for Web Push or browser alerts.
  * Ensures consistent title, body, icon, badge, tag, and payload across client and server.
  */
-export function buildEveningReminderNotification(params?: NotificationMessageParams): GeneratedNotificationPayload {
+export const buildEveningReminderNotification = (params?: NotificationMessageParams): GeneratedNotificationPayload => {
   const title = NOTIFICATION_TITLE_EVENING;
   const body = buildEveningReminderBody(params);
   const tag = params?.tag || 'tonight-reminder';
@@ -69,4 +69,4 @@ export function buildEveningReminderNotification(params?: NotificationMessagePar
     },
     timestamp: Date.now(),
   };
-}
+};

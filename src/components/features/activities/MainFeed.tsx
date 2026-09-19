@@ -10,11 +10,16 @@ import {
   Badge,
   EmptyState,
   SelectableItem,
+} from '../../ui';
+import {
+  FeedViewMode,
+  AuthPromptReason,
+  ModalType,
+  ScopeFilterEnum,
   SelectableItemVariantEnum,
   ButtonVariantEnum,
   ButtonSizeEnum,
-} from '../../ui';
-import { FeedViewMode, AuthPromptReason, ModalType, ScopeFilterEnum } from '../../../types';
+} from '../../../types';
 import { Moon, Plus, Shield, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
 
 interface MainFeedProps {

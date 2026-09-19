@@ -8,7 +8,8 @@
  * - Type-safe endpoint wrappers for Auth, Activities, and Suggestions
  */
 
-import { storageService, StorageKey } from './storageService';
+import { storageService } from './storageService';
+import { StorageKey } from '../types';
 
 /**
  * Matches ISO 8601 full date-time strings (e.g. 2026-09-13T08:24:45.000Z)

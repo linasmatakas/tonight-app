@@ -5,8 +5,8 @@ import {
   NotificationPermissionState,
   WebPushSubscription,
   VerificationPurpose,
+  AuthFormField,
 } from '../types';
-import { AuthFormField } from '../utils/authErrors';
 
 export interface AuthActionResult {
   success: boolean;

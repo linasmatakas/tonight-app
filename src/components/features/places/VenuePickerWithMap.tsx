@@ -14,7 +14,6 @@ import { useFilters, useMapWheelZoom } from '../../../hooks';
 import {
   createNocturnalMap,
   createOrUpdateVenueMarker,
-  reverseGeocodeLocation,
 } from '../../../utils/maps';
 import { PlacesService } from '../../../services/places';
 import { Label, AutocompleteSearch } from '../../ui';
@@ -181,7 +180,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         updateMarker(map, clickedCoords.lat, clickedCoords.lng, 'Finding address...');
         setIsReverseGeocoding(true);
 
-        const revRes = await reverseGeocodeLocation(clickedCoords.lat, clickedCoords.lng);
+        const revRes = await PlacesService.reverseGeocode(clickedCoords.lat, clickedCoords.lng);
         if (revRes.ok) {
           const revData = revRes.data;
           const resolvedName = queryRef.current || revData.displayName || 'Custom Pinned Spot';

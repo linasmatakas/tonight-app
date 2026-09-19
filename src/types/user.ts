@@ -59,6 +59,28 @@ export enum AuthErrorCodeEnum {
 export type AuthErrorCode = AuthErrorCodeEnum | `${AuthErrorCodeEnum}`;
 export const AuthErrorCode = AuthErrorCodeEnum;
 
+export interface AuthDomainError {
+  field: AuthFormField;
+  message: string;
+  code?: AuthErrorCode;
+  requiresRegistration?: boolean;
+  requiresVerification?: boolean;
+}
+
+export interface PasswordRuleCheck {
+  id: string;
+  label: string;
+  met: boolean;
+}
+
+export interface PasswordValidationResult {
+  isValid: boolean;
+  score: number; // 0 to 4
+  strengthLabel: PasswordStrengthLabel;
+  rules: PasswordRuleCheck[];
+  errorMessage?: string;
+}
+
 export interface WebPushSubscriptionKeys {
   p256dh: string;
   auth: string;

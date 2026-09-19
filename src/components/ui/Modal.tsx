@@ -4,9 +4,6 @@ import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from './IconButton';
 import { ModalMaxWidth, ModalMaxWidthEnum } from '../../types';
 
-export { ModalMaxWidthEnum };
-export type { ModalMaxWidth };
-
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;

@@ -1,9 +1,15 @@
 import React from 'react';
 import { Home, Globe, MapPin, Check, Plus, Edit3 } from 'lucide-react';
-import { SuggestionItem, ScopeFilter, ScopeFilterEnum } from '../../../types';
+import {
+  SuggestionItem,
+  ScopeFilter,
+  ScopeFilterEnum,
+  ButtonVariantEnum,
+  ButtonSizeEnum,
+} from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
-import { Badge, Button, IconButton, ButtonVariantEnum, ButtonSizeEnum } from '../../ui';
+import { Badge, Button, IconButton } from '../../ui';
 
 export interface SuggestionCardProps {
   suggestion: SuggestionItem;

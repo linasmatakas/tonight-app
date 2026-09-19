@@ -19,6 +19,9 @@ import {
   ActivityVibe,
   HomeCategory,
   CityCategory,
+  SelectableItemVariantEnum,
+  ButtonVariantEnum,
+  ButtonSizeEnum,
 } from '../../../types';
 import { getSuggestionsForScope } from '../../../data/categories';
 import { suggestionsApi } from '../../../services/api';
@@ -28,9 +31,6 @@ import {
   IconButton,
   SegmentedControl,
   SelectableItem,
-  SelectableItemVariantEnum,
-  ButtonVariantEnum,
-  ButtonSizeEnum,
 } from '../../ui';
 import { SuggestionCard } from './SuggestionCard';
 

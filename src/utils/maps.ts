@@ -1,8 +1,5 @@
 import L from 'leaflet';
-import { ApiResult } from '../services/apiClient';
-import { PlacesService, ReverseGeocodeResponse } from '../services/places';
-
-export type ReverseGeocodeResult = ReverseGeocodeResponse;
+import { VenueMarkerOptions } from '../types';
 
 export const getGoogleMapsUrl = (venue: string, city?: string): string => {
   const query = venue && city ? `${venue}, ${city}` : venue || city || '';
@@ -55,13 +52,6 @@ export const createVenuePinIcon = (_titleText: string = 'Venue Spot'): L.DivIcon
   });
 };
 
-export interface VenueMarkerOptions {
-  title: string;
-  subtitle?: string;
-  lat: number;
-  lng: number;
-}
-
 export const createOrUpdateVenueMarker = (
   map: L.Map,
   existingMarker: L.Marker | undefined,
@@ -83,11 +73,3 @@ export const createOrUpdateVenueMarker = (
 
   return newMarker;
 };
-
-export const reverseGeocodeLocation = async (
-  lat: number,
-  lng: number
-): Promise<ApiResult<ReverseGeocodeResult>> => {
-  return PlacesService.reverseGeocode(lat, lng);
-};
-

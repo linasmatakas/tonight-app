@@ -50,6 +50,17 @@ export const ALL_ACTIVITY_CATEGORIES: readonly ActivityCategory[] = [
   ...Object.values(HomeCategory),
 ] as const;
 
+export interface CategoryMeta {
+  id: ActivityCategory;
+  name: string;
+  iconName: string;
+  emoji: string;
+  tagline: string;
+  accentColor: string; // Tailwind color classes
+  bgLight: string;
+  borderActive: string;
+}
+
 export type CategoryFilter = ActivityCategory | AllFilter;
 
 export enum ActivityVibeEnum {

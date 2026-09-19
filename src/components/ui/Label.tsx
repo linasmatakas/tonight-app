@@ -8,9 +8,6 @@ import {
   LabelAsTagEnum,
 } from '../../types';
 
-export { LabelVariantEnum, LabelSizeEnum, LabelAsTagEnum };
-export type { LabelVariant, LabelSize, LabelAsTag };
-
 export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   children?: React.ReactNode;
   variant?: LabelVariant;

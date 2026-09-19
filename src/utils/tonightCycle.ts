@@ -19,61 +19,61 @@
  * local clock.
  */
 
+import { TonightCutoffRemaining } from '../types';
+
 /**
  * Formats a Date object to YYYY-MM-DD in the user's local time.
  */
-export function formatLocalDate(date: Date = new Date()): string {
+export const formatLocalDate = (date: Date = new Date()): string => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
-}
+};
 
 /**
  * Calculates the active "tonight" date string (YYYY-MM-DD) based on the user's local time,
  * accounting for the 6:00 AM sunrise cutoff.
  */
-export function getUserTonightDate(date: Date = new Date()): string {
+export const getUserTonightDate = (date: Date = new Date()): string => {
   const d = new Date(date);
   if (d.getHours() < 6) {
     // Before 6:00 AM: the night started yesterday evening
     d.setDate(d.getDate() - 1);
   }
   return formatLocalDate(d);
-}
+};
 
 /**
  * Backwards compatible alias for getUserTonightDate.
  */
-export function getActiveTonightDate(date: Date = new Date()): string {
+export const getActiveTonightDate = (date: Date = new Date()): string => {
   return getUserTonightDate(date);
-}
+};
 
 /**
  * Checks whether an activity has passed its 6:00 AM cutoff according to the user's time.
  * Accepts Date objects for strict type safety.
  */
-export function isActivityExpired(
+export const isActivityExpired = (
   activityDate: Date,
   userTonight: Date = new Date()
-): boolean {
-  if (!activityDate) {return false;}
+): boolean => {
+  if (!activityDate) {
+    return false;
+  }
 
   const actTonightDate = getUserTonightDate(activityDate);
   const userTonightDate = getUserTonightDate(userTonight);
 
   return actTonightDate < userTonightDate;
-}
+};
 
 /**
  * Returns hours and minutes remaining until the next 6:00 AM cutoff in user's local time,
  * along with the exact cutoff Date instance.
  */
-export function getTimeUntilLocalCutoff(now: Date = new Date()): {
-  hours: number;
-  minutes: number;
-  cutoffDate: Date;
-} {
+export const getTimeUntilLocalCutoff = (now: Date = new Date()): TonightCutoffRemaining => {
   const cutoff = new Date(now);
   if (cutoff.getHours() < 6) {
     cutoff.setHours(6, 0, 0, 0);
@@ -91,15 +91,14 @@ export function getTimeUntilLocalCutoff(now: Date = new Date()): {
     minutes,
     cutoffDate: cutoff,
   };
-}
+};
 
 /**
  * Backwards compatible alias for getTimeUntilLocalCutoff.
  */
-export function getTimeUntilNextCutoff(_timezone?: string, now: Date = new Date()): {
-  hours: number;
-  minutes: number;
-  cutoffDate: Date;
-} {
+export const getTimeUntilNextCutoff = (
+  _timezone?: string,
+  now: Date = new Date()
+): TonightCutoffRemaining => {
   return getTimeUntilLocalCutoff(now);
-}
+};

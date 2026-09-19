@@ -1,9 +1,6 @@
 import React from 'react';
 import { CardVariant, CardVariantEnum } from '../../types';
 
-export { CardVariantEnum };
-export type { CardVariant };
-
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant;
 }

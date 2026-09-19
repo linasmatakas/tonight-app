@@ -1,26 +1,4 @@
-import { CityOption } from '../types';
-
-export enum SupportedCity {
-  NEW_YORK = 'New York',
-  LONDON = 'London',
-  TOKYO = 'Tokyo',
-  BERLIN = 'Berlin',
-  LOS_ANGELES = 'Los Angeles',
-  PARIS = 'Paris',
-  AUSTIN = 'Austin',
-  SYDNEY = 'Sydney',
-  TORONTO = 'Toronto',
-  SINGAPORE = 'Singapore',
-}
-
-export interface CityMetadata extends CityOption {
-  timezone: string;
-  currency: string;
-  currencySymbol: string;
-  peakEveningHour: string;
-  tagline: string;
-  countryCode: string;
-}
+import { SupportedCity, CityMetadata } from '../types';
 
 export const SUPPORTED_CITIES_REGISTRY: Record<SupportedCity, CityMetadata> = {
   [SupportedCity.NEW_YORK]: {

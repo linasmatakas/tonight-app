@@ -12,6 +12,15 @@ export interface CityOption {
   tagline?: string;
 }
 
+export interface CityMetadata extends CityOption {
+  timezone: string;
+  currency: string;
+  currencySymbol: string;
+  peakEveningHour: string;
+  tagline: string;
+  countryCode: string;
+}
+
 export enum SupportedCity {
   NEW_YORK = 'New York',
   LONDON = 'London',

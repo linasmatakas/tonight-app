@@ -101,3 +101,10 @@ export interface AddActivityPayload {
   region?: string;
   useAlias?: boolean;
 }
+
+export interface TonightCutoffRemaining {
+  hours: number;
+  minutes: number;
+  cutoffDate: Date;
+}
+

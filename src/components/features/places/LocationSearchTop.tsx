@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Check } from 'lucide-react';
 import { useFilters, useModal } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
-import { CityOption, ModalType } from '../../../types';
+import { CityOption, ModalType, ButtonVariantEnum, ButtonSizeEnum } from '../../../types';
 import { PlacesService } from '../../../services/places';
-import { AutocompleteSearch, Button, ButtonVariantEnum, ButtonSizeEnum } from '../../ui';
+import { AutocompleteSearch, Button } from '../../ui';
 
 export const LocationSearchTop: React.FC = () => {
   const { selectedCity, setSelectedCity } = useFilters();

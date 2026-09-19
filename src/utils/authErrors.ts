@@ -4,16 +4,12 @@
  * Categorizes auth/profile errors to appropriate form fields and user-friendly messages.
  */
 
-import { AuthFormField, AuthFormFieldEnum } from '../types';
+import { AuthFormFieldEnum, AuthDomainError } from '../types';
 
-export type { AuthFormField };
-
-export interface AuthDomainError {
-  field: AuthFormField;
-  message: string;
-}
-
-export function resolveAuthError(error: unknown, fallbackMessage = 'Authentication failed'): AuthDomainError {
+export const resolveAuthError = (
+  error: unknown,
+  fallbackMessage = 'Authentication failed'
+): AuthDomainError => {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : fallbackMessage;
   const lower = message.toLowerCase();
 
@@ -33,4 +29,4 @@ export function resolveAuthError(error: unknown, fallbackMessage = 'Authenticati
     return { field: AuthFormFieldEnum.DISPLAY_NAME, message };
   }
   return { field: AuthFormFieldEnum.GENERAL, message };
-}
+};

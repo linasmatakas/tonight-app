@@ -11,23 +11,14 @@
  * 3. Prevention of common weak passwords / repetitive patterns
  */
 
-import { PasswordStrengthLabel, PasswordStrengthLabelEnum } from '../types';
+import {
+  PasswordStrengthLabel,
+  PasswordStrengthLabelEnum,
+  PasswordRuleCheck,
+  PasswordValidationResult,
+} from '../types';
 
-export interface PasswordRuleCheck {
-  id: string;
-  label: string;
-  met: boolean;
-}
-
-export interface PasswordValidationResult {
-  isValid: boolean;
-  score: number; // 0 to 4
-  strengthLabel: PasswordStrengthLabel;
-  rules: PasswordRuleCheck[];
-  errorMessage?: string;
-}
-
-export function evaluatePassword(password: string): PasswordValidationResult {
+export const evaluatePassword = (password: string): PasswordValidationResult => {
   const trimmed = password || '';
 
   const minLength = trimmed.length >= 8;
@@ -102,5 +93,4 @@ export function evaluatePassword(password: string): PasswordValidationResult {
     rules,
     errorMessage,
   };
-}
-
+};

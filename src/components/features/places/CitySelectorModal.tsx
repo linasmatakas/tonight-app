@@ -3,9 +3,9 @@ import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
 import { useModal, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
-import { CityOption, ModalType } from '../../../types';
+import { CityOption, ModalType, SelectableItemVariantEnum } from '../../../types';
 import { PlacesService } from '../../../services/places';
-import { Modal, InputField, Label, SelectableItem, SelectableItemVariantEnum } from '../../ui';
+import { Modal, InputField, Label, SelectableItem } from '../../ui';
 
 export const CitySelectorModal: React.FC = () => {
   const { activeModal, closeModal, triggerToast } = useModal();

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { Activity, User } from '../src/types';
-import { DbSchema, SessionRecord, VerificationRecord } from './types';
+import { DbSchema } from './types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,8 +14,6 @@ export const DB_FILE = path.join(DATA_DIR, 'tonight_db.json');
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
-
-export type { DbSchema, SessionRecord, VerificationRecord };
 
 export const db: DbSchema = {
   activities: [],
