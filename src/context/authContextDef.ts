@@ -26,7 +26,6 @@ export interface AuthContextType {
   ) => Promise<{
     success: boolean;
     code?: string;
-    message?: string;
     emailSent?: boolean;
     deliveryWarning?: string;
     error?: string;

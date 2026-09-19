@@ -60,7 +60,6 @@ notificationRouter.post('/check-now', (req: Request, res: Response) => {
   const customIsoDate = req.body.time ? new Date(req.body.time) : undefined;
   const dispatched = checkScheduledNotifications(customIsoDate);
   res.json({
-    success: true,
     dispatchedCount: dispatched.length,
     dispatched,
     status: getSchedulerStatus(),

@@ -535,22 +535,18 @@ activityRouter.delete('/:id', (req: Request, res: Response) => {
 
     saveDb();
     return res.json({
-      success: true,
       freedSlot: true,
       keptForOthers: true,
       remainingCount: remainingPlanners.length,
-      message: 'Plan removed from your tonight itinerary. It remains active for the others who planned it.',
     });
   } else {
     db.activities.splice(index, 1);
     delete db.plusOnes[actIdStr];
     saveDb();
     return res.json({
-      success: true,
       deletedId: activity.id,
       freedSlot: true,
       keptForOthers: false,
-      message: 'Plan deleted from tonight feed.',
     });
   }
 });

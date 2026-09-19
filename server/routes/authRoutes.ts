@@ -96,10 +96,6 @@ authRouter.post('/send-verification', async (req: Request, res: Response) => {
   console.log(`[AUTH] Verification code for ${cleanEmail}: ${code} (Delivered via Resend: ${deliveredViaResend})`);
 
   res.json({
-    success: true,
-    message: deliveredViaResend
-      ? 'Verification code sent to your inbox!'
-      : 'Verification code sent (check server logs in preview mode)',
     deliveredViaResend,
     expiresInSeconds: 600,
   });
@@ -154,7 +150,7 @@ authRouter.post('/verify-email', (req: Request, res: Response) => {
   }
   delete db.verificationCodes[cleanEmail];
 
-  res.json({ success: true, message: 'Email verified successfully!', user });
+  res.json({ user });
 });
 
 // Register with Email (Requires Email Verification, Secured with Bcrypt & Cryptographic Sessions)
@@ -320,7 +316,7 @@ authRouter.post('/logout', (req: Request, res: Response) => {
       invalidateSession(token);
     }
   }
-  res.json({ success: true, message: 'Logged out successfully' });
+  res.json({});
 });
 
 // List Test Accounts (For developer testing and quick-switching)
@@ -413,7 +409,7 @@ authRouter.put('/profile', (req: Request, res: Response) => {
   }
 
   saveDb();
-  res.json({ user, message: 'Profile updated successfully' });
+  res.json({ user });
 });
 
 // Regenerate Anonymous Persona
@@ -428,7 +424,7 @@ authRouter.post('/regenerate-alias', (req: Request, res: Response) => {
   if (!user.avatarColor) {user.avatarColor = avatarColor;}
   saveDb();
 
-  res.json({ user, alias, message: 'Generated new unique alias' });
+  res.json({ user, alias });
 });
 
 // Update Notification Preferences
@@ -458,7 +454,7 @@ authRouter.put('/notifications', (req: Request, res: Response) => {
     user.notificationsEnabled = false;
     delete user.notificationSettings;
     saveDb();
-    return res.json({ success: true, user, notificationsEnabled: false });
+    return res.json({ user, notificationsEnabled: false });
   }
 
   const isTimeChanged = Boolean(user.notificationSettings && time && time !== user.notificationSettings.time);
@@ -480,7 +476,6 @@ authRouter.put('/notifications', (req: Request, res: Response) => {
   saveDb();
 
   res.json({
-    success: true,
     user,
     notificationsEnabled: true,
     notificationSettings: user.notificationSettings,

@@ -87,7 +87,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return {
       success: true,
       code: data.code,
-      message: data.message,
       emailSent: data.emailSent,
       deliveryWarning: data.deliveryWarning,
     };
@@ -194,7 +193,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const regenerateAlias = useCallback(async (): Promise<string | undefined> => {
     if (!user || !token) {return undefined;}
     const res = await authApi.regenerateAlias();
-    if (res.ok && res.data && res.data.success) {
+    if (res.ok && res.data) {
       setUser((prev) => (prev ? { ...prev, anonymousAlias: res.data.alias } : undefined));
       return res.data.alias;
     }

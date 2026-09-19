@@ -136,18 +136,17 @@ export interface RegisterRequestPayload {
 }
 
 export interface SendVerificationCodeResponse {
-  success: boolean;
   code?: string;
-  message?: string;
   emailSent?: boolean;
   deliveryWarning?: string;
   error?: string;
   retryAfter?: number;
+  deliveredViaResend?: boolean;
+  expiresInSeconds?: number;
 }
 
 export interface VerifyEmailCodeResponse {
-  success: boolean;
-  error?: string;
+  user?: User;
 }
 
 export interface UpdateProfilePayload {
@@ -159,7 +158,6 @@ export interface UpdateProfilePayload {
 }
 
 export interface UpdateProfileResponse {
-  success: boolean;
   user: User;
 }
 
@@ -173,17 +171,14 @@ export interface UpdateNotificationsPayload {
 }
 
 export interface UpdateNotificationsResponse {
-  success: boolean;
   user: User;
   notificationsEnabled: boolean;
   notificationSettings?: NotificationPreferences;
 }
 
 export interface RegenerateAliasResponse {
-  success: boolean;
   alias: string;
+  user?: User;
 }
 
-export interface LogoutResponse {
-  success: boolean;
-}
+export type LogoutResponse = Record<string, never>;

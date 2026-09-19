@@ -139,23 +139,28 @@ export interface AddActivityRequest extends AddActivityPayload {
 }
 
 export interface AddActivityResponse {
-  success: boolean;
   activity: Activity;
+  currentCount?: number;
+  remaining?: number;
 }
 
 export interface TogglePlusOneResponse {
-  success: boolean;
+  id?: number;
   hasPlusOned: boolean;
   plusOnesCount: number;
+  inMyTonight?: boolean;
+  currentCount?: number;
+  remaining?: number;
 }
 
 export interface DeleteActivityResponse {
-  success: boolean;
   keptForOthers?: boolean;
+  freedSlot?: boolean;
+  deletedId?: number;
+  remainingCount?: number;
 }
 
 export interface AdoptIdeaResponse {
-  success: boolean;
   activity: Activity;
 }
 
