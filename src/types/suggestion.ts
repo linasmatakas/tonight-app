@@ -64,3 +64,10 @@ export interface TrendingMetric {
   topCategory: ActivityCategory;
   hotVenue: string;
 }
+
+export interface GenerateAiSuggestionsPayload {
+  category?: ActivityCategory | string;
+  city?: string;
+  scope?: ScopeFilter;
+  vibe?: ActivityVibe;
+}

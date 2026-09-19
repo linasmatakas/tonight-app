@@ -3,7 +3,7 @@ import { MapPin, Check } from 'lucide-react';
 import { useFilters, useModal } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { CityOption, ModalType, ButtonVariantEnum, ButtonSizeEnum } from '../../../types';
-import { PlacesService } from '../../../services/places';
+import { placesApi } from '../../../services';
 import { AutocompleteSearch, Button } from '../../ui';
 
 export const LocationSearchTop: React.FC = () => {
@@ -26,7 +26,7 @@ export const LocationSearchTop: React.FC = () => {
 
     const timer = setTimeout(async () => {
       setIsLoading(true);
-      const res = await PlacesService.autocompleteCities(inputValue);
+      const res = await placesApi.autocompleteCities(inputValue);
       if (res.ok) {
         setSuggestions(res.data.length > 0 ? res.data : POPULAR_CITIES);
       } else {

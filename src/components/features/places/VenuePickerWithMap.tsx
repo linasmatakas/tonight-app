@@ -15,7 +15,7 @@ import {
   createNocturnalMap,
   createOrUpdateVenueMarker,
 } from '../../../utils/maps';
-import { PlacesService } from '../../../services/places';
+import { placesApi } from '../../../services';
 import { Label, AutocompleteSearch } from '../../ui';
 import { VenueCuratedChips } from './VenueCuratedChips';
 import { VenueMapCanvas } from './VenueMapCanvas';
@@ -137,7 +137,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
       const centerLat = selectedCoordsLat || cityMeta.lat;
       const centerLng = selectedCoordsLng || cityMeta.lng;
 
-      const res = await PlacesService.searchPlaces(trimmedQuery, city, {
+      const res = await placesApi.searchPlaces(trimmedQuery, city, {
         lat: centerLat,
         lng: centerLng,
       });
@@ -180,7 +180,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         updateMarker(map, clickedCoords.lat, clickedCoords.lng, 'Finding address...');
         setIsReverseGeocoding(true);
 
-        const revRes = await PlacesService.reverseGeocode(clickedCoords.lat, clickedCoords.lng);
+        const revRes = await placesApi.reverseGeocode(clickedCoords.lat, clickedCoords.lng);
         if (revRes.ok) {
           const revData = revRes.data;
           const resolvedName = queryRef.current || revData.displayName || 'Custom Pinned Spot';

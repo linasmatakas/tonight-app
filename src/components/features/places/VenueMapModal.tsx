@@ -14,7 +14,7 @@ import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { ModalType, PlanScope, ActivityCategory, CityCategory } from '../../../types';
 import { toActivityCategory } from '../../../schemas/validation';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '../../../utils/maps';
-import { PlacesService } from '../../../services/places';
+import { placesApi } from '../../../services';
 import { Modal, Button, Badge } from '../../ui';
 
 export interface VenueMapModalProps {
@@ -124,7 +124,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
     // Case 3: Unknown venue without coordinates - geocode automatically via search API
     if (venue && venue.trim().length > 1) {
       let isCancelled = false;
-      void PlacesService.searchPlaces(venue, city, { lat: cityCenter.lat, lng: cityCenter.lng })
+      void placesApi.searchPlaces(venue, city, { lat: cityCenter.lat, lng: cityCenter.lng })
         .then((res) => {
           if (!isCancelled && res.ok && res.data.results.length > 0) {
             const best = res.data.results[0];

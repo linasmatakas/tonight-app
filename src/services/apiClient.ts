@@ -9,7 +9,7 @@
  */
 
 import { storageService } from './storageService';
-import { StorageKey } from '../types';
+import { StorageKey, ApiResult as GenericApiResult, ApiErrorShape } from '../types';
 
 /**
  * Matches ISO 8601 full date-time strings (e.g. 2026-09-13T08:24:45.000Z)
@@ -50,7 +50,7 @@ export function reviveDates<T = unknown>(data: unknown): T {
   return data as T;
 }
 
-export class ApiError extends Error {
+export class ApiError extends Error implements ApiErrorShape {
   public status: number;
   public data: unknown;
 
@@ -62,9 +62,7 @@ export class ApiError extends Error {
   }
 }
 
-export type ApiResult<T> =
-  | { data: T; error?: undefined; ok: true }
-  | { data?: undefined; error: ApiError; ok: false };
+export type ApiResult<T> = GenericApiResult<T, ApiError>;
 
 /**
  * Safely executes any arbitrary promise without throwing, returning a typed ApiResult.

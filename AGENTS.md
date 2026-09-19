@@ -19,5 +19,6 @@ All modifications, refactors, and implementations must satisfy these non-negotia
 - **Architecture Trigger**: Read [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) whenever a task involves—or mid-flight evolves into—creating new services, cross-domain contracts, data persistence, or introducing new boundaries.
 - **Instruction Trigger**: Read [docs/INSTRUCTION_AUTHORING.md](./docs/INSTRUCTION_AUTHORING.md) strictly when adding or modifying agent rules, keeping root instructions minimal and offloading specialized workflows to targeted task files.
 - **Utils Trigger**: Read [docs/UTILS.md](./docs/UTILS.md) whenever creating, modifying, or refactoring utility functions.
+- **Services Trigger**: Read [docs/SERVICES.md](./docs/SERVICES.md) whenever creating, modifying, or refactoring service modules or subsystem boundaries.
 
 

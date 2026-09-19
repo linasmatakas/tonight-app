@@ -108,3 +108,14 @@ export interface TonightCutoffRemaining {
   cutoffDate: Date;
 }
 
+export interface FetchActivitiesParams {
+  scope: string;
+  city: string;
+  region?: string;
+  category: string;
+  sort: string;
+  userDate: string;
+  q?: string;
+  includePast?: boolean;
+}
+

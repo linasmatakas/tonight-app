@@ -4,7 +4,7 @@ import { useModal, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
 import { CityOption, ModalType, SelectableItemVariantEnum } from '../../../types';
-import { PlacesService } from '../../../services/places';
+import { placesApi } from '../../../services';
 import { Modal, InputField, Label, SelectableItem } from '../../ui';
 
 export const CitySelectorModal: React.FC = () => {
@@ -39,7 +39,7 @@ export const CitySelectorModal: React.FC = () => {
 
     const timer = setTimeout(async () => {
       setIsLoading(true);
-      const res = await PlacesService.autocompleteCities(searchQuery);
+      const res = await placesApi.autocompleteCities(searchQuery);
       if (res.ok) {
         setAutocompleteResults(res.data.length > 0 ? res.data : POPULAR_CITIES);
       } else {

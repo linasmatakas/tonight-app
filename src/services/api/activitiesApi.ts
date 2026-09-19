@@ -1,16 +1,5 @@
 import { api } from '../apiClient';
-import { Activity, AddActivityPayload } from '../../types';
-
-export interface FetchActivitiesParams {
-  scope: string;
-  city: string;
-  region?: string;
-  category: string;
-  sort: string;
-  userDate: string;
-  q?: string;
-  includePast?: boolean;
-}
+import { Activity, AddActivityPayload, FetchActivitiesParams } from '../../types';
 
 export const activitiesApi = {
   getActivities: (params: FetchActivitiesParams) =>
