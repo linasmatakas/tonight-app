@@ -1,12 +1,6 @@
 import { SubscribeWebPushResult } from '../types';
 import { notificationsApi } from './api';
-
-/**
-  * Checks if the runtime environment supports Service Workers.
-  */
-export const supportsServiceWorker = (): boolean => {
-  return typeof window !== 'undefined' && 'serviceWorker' in navigator;
-};
+import { supportsServiceWorker } from './browserNotificationService';
 
 /**
   * Registers the Service Worker on-demand for push notifications.

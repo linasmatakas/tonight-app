@@ -16,7 +16,7 @@ import {
   showBrowserNotification,
   getNotificationPermission,
   supportsNotification,
-} from '../../../utils/browserNotifications';
+} from '../../../services/browserNotificationService';
 import { subscribeToWebPush, unsubscribeFromWebPush } from '../../../services/browserPushService';
 import { Modal, Button, Label, SelectableItem } from '../../ui';
 import {
