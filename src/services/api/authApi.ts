@@ -22,6 +22,7 @@ import {
   updateProfileResponseSchema,
   updateNotificationsResponseSchema,
   regenerateAliasResponseSchema,
+  logoutResponseSchema,
 } from '../../schemas/validation';
 
 export const authApi = {
@@ -66,5 +67,8 @@ export const authApi = {
       schema: regenerateAliasResponseSchema,
     }),
 
-  logout: () => api.post<LogoutResponse, AuthErrorPayload>('/api/auth/logout'),
+  logout: () =>
+    api.post<LogoutResponse, AuthErrorPayload>('/api/auth/logout', undefined, {
+      schema: logoutResponseSchema,
+    }),
 };

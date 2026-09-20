@@ -1,6 +1,6 @@
-import { VenueSuggestion, ALL_FILTER, ActivityVibe, CityCategory } from '../types';
+import { VenueSuggestion, ALL_FILTER, ActivityVibe, CityCategory, CityCoordinates } from '../types';
 
-export const CITY_COORDINATES: Record<string, { lat: number; lng: number; zoom: number }> = {
+export const CITY_COORDINATES: Record<string, CityCoordinates> = {
   'New York': { lat: 40.7128, lng: -74.006, zoom: 12 },
   'London': { lat: 51.5074, lng: -0.1278, zoom: 12 },
   'Tokyo': { lat: 35.6762, lng: 139.6503, zoom: 12 },

@@ -1,10 +1,13 @@
-export interface RankedCityItem {
+export interface Coordinates {
+  lat: number;
+  lng: number;
+}
+
+export interface RankedCityItem extends Coordinates {
   city: string;
   region: string;
   country: string;
   displayName: string;
-  lat: number;
-  lng: number;
   isCurated?: boolean;
   importance?: number;
 }

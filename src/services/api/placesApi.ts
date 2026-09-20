@@ -5,6 +5,7 @@ import {
   PlaceSearchResponse,
   ReverseGeocodeResponse,
   CityAutocompleteResponse,
+  Coordinates,
 } from '../../types';
 import {
   cityAutocompleteResponseSchema,
@@ -37,7 +38,7 @@ export const placesApi = {
   searchPlaces: async (
     query: string,
     city: string,
-    center?: { lat: number; lng: number },
+    center?: Coordinates,
     cancelGroup?: string
   ): Promise<ApiResult<PlaceSearchResponse>> => {
     if (!query || query.trim().length < 2) {

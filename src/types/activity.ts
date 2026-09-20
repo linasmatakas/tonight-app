@@ -1,5 +1,6 @@
 import { ActivityCategory, ActivityVibe, PlanScope, ScopeFilter, CategoryFilter } from './category';
 import { QueryParams } from './api';
+import { Coordinates } from './places';
 
 export enum TimeSlot {
   ANYTIME = 'Anytime',
@@ -75,7 +76,7 @@ export interface AddModalInitialData {
   category?: ActivityCategory;
   venueOrPlace?: string;
   venueAddress?: string;
-  coords?: { lat: number; lng: number };
+  coords?: Coordinates;
   scope?: PlanScope;
 }
 
@@ -86,7 +87,7 @@ export interface AddActivityRequest {
   scope?: PlanScope;
   venueOrPlace?: string;
   venueAddress?: string;
-  coords?: { lat: number; lng: number };
+  coords?: Coordinates;
   timeSlot?: TimeSlot;
   vibe?: ActivityVibe;
   city?: string;

@@ -8,7 +8,7 @@ import {
   Loader2,
   Star,
 } from 'lucide-react';
-import { ActivityCategory, VenueSuggestion, PlaceSearchResult, PlaceSource } from '../../../types';
+import { ActivityCategory, VenueSuggestion, PlaceSearchResult, PlaceSource, Coordinates } from '../../../types';
 import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { useFilters, useMapWheelZoom } from '../../../hooks';
 import {
@@ -27,7 +27,7 @@ interface VenuePickerWithMapProps {
   lng?: number;
   city: string;
   category: ActivityCategory;
-  onSelectVenue: (venue: string, address?: string, coords?: { lat: number; lng: number }) => void;
+  onSelectVenue: (venue: string, address?: string, coords?: Coordinates) => void;
 }
 
 export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
@@ -42,7 +42,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
   const { selectedCity } = useFilters();
   const [query, setQuery] = useState(venue || '');
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
-  const [selectedCoords, setSelectedCoords] = useState<{ lat: number; lng: number }>(
+  const [selectedCoords, setSelectedCoords] = useState<Coordinates | undefined>(
     lat && lng ? { lat, lng } : undefined
   );
 

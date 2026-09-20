@@ -39,6 +39,8 @@ import {
   PlaceSearchResult,
   PlaceSearchResponse,
   ReverseGeocodeResponse,
+  Coordinates,
+  LogoutResponse,
 } from '../types';
 
 /**
@@ -400,3 +402,11 @@ export const reverseGeocodeResponseSchema: z.ZodType<ReverseGeocodeResponse> = z
   address: z.string().optional(),
   name: z.string().optional(),
 });
+
+export const coordinatesSchema: z.ZodType<Coordinates> = z.object({
+  lat: z.number(),
+  lng: z.number(),
+});
+
+export const logoutResponseSchema: z.ZodType<LogoutResponse> = z.object({}) as z.ZodType<LogoutResponse>;
+

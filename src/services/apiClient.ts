@@ -93,13 +93,13 @@ export type SchemaValidator<T> = {
       };
 };
 
-export interface RequestOptions<T = unknown, _EData = unknown> extends Omit<RequestInit, 'body' | 'signal'> {
+export interface RequestOptions<T, _EData = unknown> extends Omit<RequestInit, 'body' | 'signal'> {
+  schema: SchemaValidator<T>;
   params?: QueryParams;
   token?: string;
   body?: unknown;
   signal?: AbortSignal;
   cancelGroup?: string;
-  schema?: SchemaValidator<T>;
   timeoutMs?: number;
 }
 
@@ -113,9 +113,9 @@ export const getStoredToken = (): string | undefined => {
 /**
  * Core HTTP Request Handler - inherently safe, never throws, returns ApiResult<T, EData>
  */
-export const apiRequest = async <T = unknown, EData = unknown>(
+export const apiRequest = async <T, EData = unknown>(
   endpoint: string,
-  options: RequestOptions<T, EData> = {}
+  options: RequestOptions<T, EData>
 ): Promise<ApiResult<T, EData>> => {
   const {
     params,
@@ -244,33 +244,27 @@ export const apiRequest = async <T = unknown, EData = unknown>(
       };
     }
 
-    if (schema) {
-      const parsed = schema.safeParse(data);
-      if (!parsed.success) {
-        const validationMsg = parsed.error.issues
-          .map((i) => `${i.path.map(String).join('.')}: ${i.message}`)
-          .join('; ');
-        return {
-          data: undefined,
-          error: new ApiError<EData>(
-            `Response validation failed: ${validationMsg}`,
-            response.status,
-            undefined,
-            false,
-            false,
-            parsed.error.issues
-          ),
-          ok: false,
-        };
-      }
+    const parsed = schema.safeParse(data);
+    if (!parsed.success) {
+      const validationMsg = parsed.error.issues
+        .map((i) => `${i.path.map(String).join('.')}: ${i.message}`)
+        .join('; ');
       return {
-        data: parsed.data,
-        ok: true,
+        data: undefined,
+        error: new ApiError<EData>(
+          `Response validation failed: ${validationMsg}`,
+          response.status,
+          undefined,
+          false,
+          false,
+          parsed.error.issues
+        ),
+        ok: false,
       };
     }
 
     return {
-      data: data as T,
+      data: parsed.data,
       ok: true,
     };
   } catch (err: unknown) {
@@ -313,16 +307,22 @@ export const apiRequest = async <T = unknown, EData = unknown>(
  * Convenient typed HTTP method wrappers
  */
 export const api = {
-  get: <T, EData = unknown>(endpoint: string, options?: Omit<RequestOptions<T, EData>, 'body'>) =>
+  get: <T, EData = unknown>(endpoint: string, options: Omit<RequestOptions<T, EData>, 'body' | 'method'>) =>
     apiRequest<T, EData>(endpoint, { ...options, method: 'GET' }),
 
-  post: <T, EData = unknown>(endpoint: string, body?: unknown, options?: Omit<RequestOptions<T, EData>, 'body'>) =>
-    apiRequest<T, EData>(endpoint, { ...options, body, method: 'POST' }),
+  post: <T, EData = unknown>(
+    endpoint: string,
+    body: unknown,
+    options: Omit<RequestOptions<T, EData>, 'body' | 'method'>
+  ) => apiRequest<T, EData>(endpoint, { ...options, body, method: 'POST' }),
 
-  put: <T, EData = unknown>(endpoint: string, body?: unknown, options?: Omit<RequestOptions<T, EData>, 'body'>) =>
-    apiRequest<T, EData>(endpoint, { ...options, body, method: 'PUT' }),
+  put: <T, EData = unknown>(
+    endpoint: string,
+    body: unknown,
+    options: Omit<RequestOptions<T, EData>, 'body' | 'method'>
+  ) => apiRequest<T, EData>(endpoint, { ...options, body, method: 'PUT' }),
 
-  delete: <T, EData = unknown>(endpoint: string, options?: Omit<RequestOptions<T, EData>, 'body'>) =>
+  delete: <T, EData = unknown>(endpoint: string, options: Omit<RequestOptions<T, EData>, 'body' | 'method'>) =>
     apiRequest<T, EData>(endpoint, { ...options, method: 'DELETE' }),
 
   cancel: cancelInFlight,
