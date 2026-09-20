@@ -36,17 +36,27 @@ export const createNocturnalMap = (
   return map;
 };
 
+/**
+ * Safely escapes raw string text into HTML entities to prevent DOM XSS injection.
+ */
+export const escapeHtml = (str: string): string => {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
 export const createVenuePinIcon = (): L.DivIcon => {
   return L.divIcon({
     className: 'custom-venue-pin',
     html: `
-      <div class="relative flex items-center justify-center">
-        <div class="w-8 h-8 bg-violet-600 rounded-full border-2 border-white shadow-xl flex items-center justify-center text-white text-xs font-bold animate-bounce">
-          📍
-        </div>
-        <div class="absolute -bottom-1 w-2 h-2 bg-violet-400 rotate-45"></div>
+      <div class="custom-venue-pin-wrapper">
+        <div class="custom-venue-pin-badge">📍</div>
+        <div class="custom-venue-pin-pointer"></div>
       </div>
-    `,
+    `.trim(),
     iconSize: [32, 38],
     iconAnchor: [16, 38],
     popupAnchor: [0, -38],
@@ -54,10 +64,13 @@ export const createVenuePinIcon = (): L.DivIcon => {
 };
 
 export const createVenuePopupHtml = (title: string, subtitle?: string): string => {
+  const safeTitle = escapeHtml(title.trim());
+  const safeSubtitle = subtitle ? escapeHtml(subtitle.trim()) : undefined;
+
   const rawHtml = `
-    <div class="px-2.5 py-1.5 min-w-[140px] font-sans text-xs">
-      <strong class="block text-zinc-100 font-semibold leading-tight">${title}</strong>
-      ${subtitle ? `<span class="mt-0.5 block text-zinc-400 text-[11px] leading-normal">${subtitle}</span>` : ''}
+    <div class="custom-venue-popup-card">
+      <strong class="custom-venue-popup-title">${safeTitle}</strong>
+      ${safeSubtitle ? `<span class="custom-venue-popup-subtitle">${safeSubtitle}</span>` : ''}
     </div>
   `.trim();
 

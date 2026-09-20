@@ -12,6 +12,33 @@ import {
   PlaceSource,
   NotificationFrequency,
   NotificationPermissionState,
+  AnonymousAuthor,
+  Activity,
+  GetActivitiesResponse,
+  GetMyTonightActivitiesResponse,
+  AddActivityResponse,
+  TogglePlusOneResponse,
+  DeleteActivityResponse,
+  NotificationPreferences,
+  WebPushSubscription,
+  User,
+  AuthUserResponse,
+  LoginResponse,
+  SendVerificationCodeResponse,
+  VerifyEmailCodeResponse,
+  UpdateProfileResponse,
+  UpdateNotificationsResponse,
+  RegenerateAliasResponse,
+  VapidPublicKeyResponse,
+  GeneratedNotificationPayload,
+  TestNotificationResponse,
+  SuggestionItem,
+  GenerateAiSuggestionsResponse,
+  CityOption,
+  CityAutocompleteResponse,
+  PlaceSearchResult,
+  PlaceSearchResponse,
+  ReverseGeocodeResponse,
 } from '../types';
 
 /**
@@ -91,9 +118,9 @@ export const generateSuggestionsSchema = z.object({
 
 export type GenerateSuggestionsInput = z.infer<typeof generateSuggestionsSchema>;
 
-export const pushSubscriptionSchema = z.object({
+export const pushSubscriptionSchema: z.ZodType<WebPushSubscription> = z.object({
   endpoint: z.string().url(),
-  expirationTime: z.number().optional().nullable(),
+  expirationTime: z.number().optional(),
   keys: z.object({
     p256dh: z.string(),
     auth: z.string(),
@@ -157,16 +184,16 @@ export const registerUserSchema = z.object({
 export type RegisterUserInput = z.infer<typeof registerUserSchema>;
 
 // ==========================================
-// Response Schemas for Type-Safe Date Revival
+// Response Schemas for Type-Safe Date Revival & Domain Contracts
 // ==========================================
 
-export const anonymousAuthorSchema = z.object({
+export const anonymousAuthorSchema: z.ZodType<AnonymousAuthor> = z.object({
   alias: z.string(),
   avatarColor: z.string(),
   badgeIcon: z.string(),
 });
 
-export const activitySchema = z.object({
+export const activitySchema: z.ZodType<Activity> = z.object({
   id: z.number(),
   userId: z.number(),
   title: z.string(),
@@ -192,7 +219,7 @@ export const activitySchema = z.object({
   isExpired: z.boolean().optional(),
 });
 
-export const getActivitiesResponseSchema = z.object({
+export const getActivitiesResponseSchema: z.ZodType<GetActivitiesResponse> = z.object({
   activities: z.array(activitySchema),
   activeTonightDate: z.string().optional(),
   cutoffHoursRemaining: z.number().optional(),
@@ -200,17 +227,17 @@ export const getActivitiesResponseSchema = z.object({
   maxSlots: z.number().optional(),
 });
 
-export const getMyTonightActivitiesResponseSchema = z.object({
+export const getMyTonightActivitiesResponseSchema: z.ZodType<GetMyTonightActivitiesResponse> = z.object({
   activities: z.array(activitySchema),
 });
 
-export const addActivityResponseSchema = z.object({
+export const addActivityResponseSchema: z.ZodType<AddActivityResponse> = z.object({
   activity: activitySchema,
   currentCount: z.number().optional(),
   remaining: z.number().optional(),
 });
 
-export const togglePlusOneResponseSchema = z.object({
+export const togglePlusOneResponseSchema: z.ZodType<TogglePlusOneResponse> = z.object({
   id: z.number().optional(),
   hasPlusOned: z.boolean(),
   plusOnesCount: z.number(),
@@ -219,14 +246,14 @@ export const togglePlusOneResponseSchema = z.object({
   remaining: z.number().optional(),
 });
 
-export const deleteActivityResponseSchema = z.object({
+export const deleteActivityResponseSchema: z.ZodType<DeleteActivityResponse> = z.object({
   keptForOthers: z.boolean().optional(),
   freedSlot: z.boolean().optional(),
   deletedId: z.number().optional(),
   remainingCount: z.number().optional(),
 });
 
-export const notificationPreferencesSchema = z.object({
+export const notificationPreferencesSchema: z.ZodType<NotificationPreferences> = z.object({
   time: z.string(),
   frequency: z.nativeEnum(NotificationFrequency),
   browserPermission: z.nativeEnum(NotificationPermissionState),
@@ -236,7 +263,7 @@ export const notificationPreferencesSchema = z.object({
   pushSubscription: pushSubscriptionSchema.optional(),
 });
 
-export const userSchema = z.object({
+export const userSchema: z.ZodType<User> = z.object({
   id: z.number(),
   email: z.string(),
   displayName: z.string().optional(),
@@ -251,16 +278,16 @@ export const userSchema = z.object({
   notificationSettings: notificationPreferencesSchema.optional(),
 });
 
-export const authUserResponseSchema = z.object({
+export const authUserResponseSchema: z.ZodType<AuthUserResponse> = z.object({
   user: userSchema,
 });
 
-export const loginResponseSchema = z.object({
+export const loginResponseSchema: z.ZodType<LoginResponse> = z.object({
   user: userSchema,
   token: z.string(),
 });
 
-export const sendVerificationCodeResponseSchema = z.object({
+export const sendVerificationCodeResponseSchema: z.ZodType<SendVerificationCodeResponse> = z.object({
   code: z.string().optional(),
   emailSent: z.boolean().optional(),
   deliveryWarning: z.string().optional(),
@@ -270,30 +297,30 @@ export const sendVerificationCodeResponseSchema = z.object({
   expiresInSeconds: z.number().optional(),
 });
 
-export const verifyEmailCodeResponseSchema = z.object({
+export const verifyEmailCodeResponseSchema: z.ZodType<VerifyEmailCodeResponse> = z.object({
   user: userSchema.optional(),
 });
 
-export const updateProfileResponseSchema = z.object({
+export const updateProfileResponseSchema: z.ZodType<UpdateProfileResponse> = z.object({
   user: userSchema,
 });
 
-export const updateNotificationsResponseSchema = z.object({
+export const updateNotificationsResponseSchema: z.ZodType<UpdateNotificationsResponse> = z.object({
   user: userSchema,
   notificationsEnabled: z.boolean(),
   notificationSettings: notificationPreferencesSchema.optional(),
 });
 
-export const regenerateAliasResponseSchema = z.object({
+export const regenerateAliasResponseSchema: z.ZodType<RegenerateAliasResponse> = z.object({
   alias: z.string(),
   user: userSchema.optional(),
 });
 
-export const vapidPublicKeyResponseSchema = z.object({
+export const vapidPublicKeyResponseSchema: z.ZodType<VapidPublicKeyResponse> = z.object({
   publicKey: z.string(),
 });
 
-export const generatedNotificationPayloadSchema = z.object({
+export const generatedNotificationPayloadSchema: z.ZodType<GeneratedNotificationPayload> = z.object({
   title: z.string(),
   body: z.string(),
   icon: z.string(),
@@ -307,13 +334,13 @@ export const generatedNotificationPayloadSchema = z.object({
   timestamp: z.number(),
 });
 
-export const testNotificationResponseSchema = z.object({
+export const testNotificationResponseSchema: z.ZodType<TestNotificationResponse> = z.object({
   notification: generatedNotificationPayloadSchema,
   webPushSent: z.boolean().optional(),
   webPushError: z.string().optional(),
 });
 
-export const suggestionItemSchema = z.object({
+export const suggestionItemSchema: z.ZodType<SuggestionItem> = z.object({
   id: z.string(),
   title: z.string(),
   category: z.custom<ActivityCategory>((val) => isActivityCategory(val)),
@@ -325,12 +352,12 @@ export const suggestionItemSchema = z.object({
   scope: z.nativeEnum(ScopeFilter).optional(),
 });
 
-export const generateAiSuggestionsResponseSchema = z.object({
+export const generateAiSuggestionsResponseSchema: z.ZodType<GenerateAiSuggestionsResponse> = z.object({
   suggestions: z.array(suggestionItemSchema),
   source: z.string().optional(),
 });
 
-export const cityOptionSchema = z.object({
+export const cityOptionSchema: z.ZodType<CityOption> = z.object({
   city: z.string(),
   region: z.string(),
   country: z.string(),
@@ -344,11 +371,11 @@ export const cityOptionSchema = z.object({
   tagline: z.string().optional(),
 });
 
-export const cityAutocompleteResponseSchema = z.object({
+export const cityAutocompleteResponseSchema: z.ZodType<CityAutocompleteResponse> = z.object({
   results: z.array(cityOptionSchema),
 });
 
-export const placeSearchResultSchema = z.object({
+export const placeSearchResultSchema: z.ZodType<PlaceSearchResult> = z.object({
   id: z.string(),
   name: z.string(),
   address: z.string(),
@@ -360,12 +387,12 @@ export const placeSearchResultSchema = z.object({
   source: z.nativeEnum(PlaceSource).optional(),
 });
 
-export const placeSearchResponseSchema = z.object({
+export const placeSearchResponseSchema: z.ZodType<PlaceSearchResponse> = z.object({
   results: z.array(placeSearchResultSchema),
   source: z.nativeEnum(PlaceSource).optional(),
 });
 
-export const reverseGeocodeResponseSchema = z.object({
+export const reverseGeocodeResponseSchema: z.ZodType<ReverseGeocodeResponse> = z.object({
   city: z.string().optional(),
   region: z.string().optional(),
   country: z.string().optional(),

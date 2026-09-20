@@ -6,10 +6,18 @@
 export type QueryParamValue = string | number | boolean | undefined;
 export type QueryParams = Record<string, QueryParamValue>;
 
+export interface ValidationIssue {
+  path: readonly PropertyKey[];
+  message: string;
+}
+
 export interface ApiErrorShape<TData = unknown> {
   message: string;
   status: number;
   data?: TData;
+  isAborted?: boolean;
+  isTimeout?: boolean;
+  validationIssues?: readonly ValidationIssue[];
 }
 
 export type HttpResult<T, E = ApiErrorShape> =

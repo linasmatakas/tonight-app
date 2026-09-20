@@ -12,6 +12,7 @@ import {
   UpdateNotificationsResponse,
   RegenerateAliasResponse,
   LogoutResponse,
+  AuthErrorPayload,
 } from '../../types';
 import {
   authUserResponseSchema,
@@ -25,45 +26,45 @@ import {
 
 export const authApi = {
   getCurrentUser: (cancelGroup?: string) =>
-    api.get<AuthUserResponse>('/api/auth/me', {
+    api.get<AuthUserResponse, AuthErrorPayload>('/api/auth/me', {
       cancelGroup,
       schema: authUserResponseSchema,
     }),
 
   loginWithEmail: (email: string, password?: string) =>
-    api.post<LoginResponse>('/api/auth/login', { email, password }, {
+    api.post<LoginResponse, AuthErrorPayload>('/api/auth/login', { email, password }, {
       schema: loginResponseSchema,
     }),
 
   registerWithEmail: (data: RegisterRequestPayload) =>
-    api.post<LoginResponse>('/api/auth/register', data, {
+    api.post<LoginResponse, AuthErrorPayload>('/api/auth/register', data, {
       schema: loginResponseSchema,
     }),
 
   sendVerificationCode: (email: string, purpose?: VerificationPurpose) =>
-    api.post<SendVerificationCodeResponse>('/api/auth/send-verification', { email, purpose }, {
+    api.post<SendVerificationCodeResponse, AuthErrorPayload>('/api/auth/send-verification', { email, purpose }, {
       schema: sendVerificationCodeResponseSchema,
     }),
 
   verifyEmailCode: (email: string, code: string) =>
-    api.post<VerifyEmailCodeResponse>('/api/auth/verify-code', { email, code }, {
+    api.post<VerifyEmailCodeResponse, AuthErrorPayload>('/api/auth/verify-code', { email, code }, {
       schema: verifyEmailCodeResponseSchema,
     }),
 
   updateProfile: (data: UpdateProfilePayload) =>
-    api.put<UpdateProfileResponse>('/api/auth/profile', data, {
+    api.put<UpdateProfileResponse, AuthErrorPayload>('/api/auth/profile', data, {
       schema: updateProfileResponseSchema,
     }),
 
   updateNotifications: (data: UpdateNotificationsPayload) =>
-    api.put<UpdateNotificationsResponse>('/api/auth/notifications', data, {
+    api.put<UpdateNotificationsResponse, AuthErrorPayload>('/api/auth/notifications', data, {
       schema: updateNotificationsResponseSchema,
     }),
 
   regenerateAlias: () =>
-    api.post<RegenerateAliasResponse>('/api/auth/regenerate-alias', undefined, {
+    api.post<RegenerateAliasResponse, AuthErrorPayload>('/api/auth/regenerate-alias', undefined, {
       schema: regenerateAliasResponseSchema,
     }),
 
-  logout: () => api.post<LogoutResponse>('/api/auth/logout'),
+  logout: () => api.post<LogoutResponse, AuthErrorPayload>('/api/auth/logout'),
 };

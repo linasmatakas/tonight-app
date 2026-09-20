@@ -61,3 +61,69 @@
 .leaflet-container a.leaflet-popup-close-button:hover {
   color: #ffffff !important;
 }
+
+/* Custom Venue Pin & Popup Styles (Safe from Tailwind Purging & CSS Isolation) */
+.custom-venue-pin {
+  background: transparent !important;
+  border: none !important;
+}
+
+.custom-venue-pin-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 38px;
+}
+
+.custom-venue-pin-badge {
+  width: 32px;
+  height: 32px;
+  background-color: #7c3aed;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.custom-venue-pin-pointer {
+  position: absolute;
+  bottom: 0px;
+  width: 8px;
+  height: 8px;
+  background-color: #a78bfa;
+  transform: rotate(45deg);
+  border-bottom-right-radius: 2px;
+}
+
+.custom-venue-popup-card {
+  padding: 8px 12px;
+  min-width: 140px;
+  max-width: 220px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.custom-venue-popup-title {
+  display: block;
+  color: #f4f4f5;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.custom-venue-popup-subtitle {
+  display: block;
+  margin-top: 3px;
+  color: #a1a1aa;
+  font-size: 11px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+

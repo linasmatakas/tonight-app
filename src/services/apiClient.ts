@@ -12,17 +12,30 @@
 import { getStorageItem } from './storageService';
 import { StorageKey, HttpResult, ApiErrorShape, QueryParams } from '../types';
 
+export const DEFAULT_REQUEST_TIMEOUT_MS = 20000;
+
 export class ApiError<TData = unknown> extends Error implements ApiErrorShape<TData> {
   public status: number;
   public data?: TData;
   public isAborted?: boolean;
+  public isTimeout?: boolean;
+  public validationIssues?: readonly { path: readonly PropertyKey[]; message: string }[];
 
-  constructor(message: string, status: number, data?: TData, isAborted = false) {
+  constructor(
+    message: string,
+    status: number,
+    data?: TData,
+    isAborted = false,
+    isTimeout = false,
+    validationIssues?: readonly { path: readonly PropertyKey[]; message: string }[]
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.data = data;
     this.isAborted = isAborted;
+    this.isTimeout = isTimeout;
+    this.validationIssues = validationIssues;
   }
 }
 
@@ -44,15 +57,15 @@ export const cancelInFlight = (groupKey: string): void => {
 /**
  * Safely executes any arbitrary promise without throwing, returning a typed ApiResult.
  */
-export const safeCall = async <T>(promise: Promise<T>): Promise<ApiResult<T>> => {
+export const safeCall = async <T, EData = unknown>(promise: Promise<T>): Promise<ApiResult<T, EData>> => {
   try {
     const data = await promise;
     return { data, ok: true };
   } catch (err: unknown) {
     const apiError =
       err instanceof ApiError
-        ? err
-        : new ApiError(err instanceof Error ? err.message : 'Operation failed', 0);
+        ? (err as ApiError<EData>)
+        : new ApiError<EData>(err instanceof Error ? err.message : 'Operation failed', 0);
     return { error: apiError, ok: false };
   }
 };
@@ -80,13 +93,14 @@ export type SchemaValidator<T> = {
       };
 };
 
-export interface RequestOptions<T = unknown> extends Omit<RequestInit, 'body' | 'signal'> {
+export interface RequestOptions<T = unknown, _EData = unknown> extends Omit<RequestInit, 'body' | 'signal'> {
   params?: QueryParams;
   token?: string;
   body?: unknown;
   signal?: AbortSignal;
   cancelGroup?: string;
   schema?: SchemaValidator<T>;
+  timeoutMs?: number;
 }
 
 /**
@@ -97,12 +111,12 @@ export const getStoredToken = (): string | undefined => {
 };
 
 /**
- * Core HTTP Request Handler - inherently safe, never throws, returns ApiResult<T>
+ * Core HTTP Request Handler - inherently safe, never throws, returns ApiResult<T, EData>
  */
-export const apiRequest = async <T = unknown>(
+export const apiRequest = async <T = unknown, EData = unknown>(
   endpoint: string,
-  options: RequestOptions<T> = {}
-): Promise<ApiResult<T>> => {
+  options: RequestOptions<T, EData> = {}
+): Promise<ApiResult<T, EData>> => {
   const {
     params,
     token,
@@ -111,19 +125,27 @@ export const apiRequest = async <T = unknown>(
     signal: callerSignal,
     cancelGroup,
     schema,
+    timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
     ...fetchConfig
   } = options;
 
   let internalController: AbortController | undefined;
-  let effectiveSignal: AbortSignal | undefined = callerSignal;
+  let didTimeout = false;
+  let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
 
-  if (cancelGroup) {
-    const existing = activeControllersByGroup.get(cancelGroup);
-    if (existing) {
-      existing.abort();
+  const needsInternalController = Boolean(cancelGroup || (timeoutMs > 0 && timeoutMs < Infinity));
+
+  if (needsInternalController) {
+    if (cancelGroup) {
+      const existing = activeControllersByGroup.get(cancelGroup);
+      if (existing) {
+        existing.abort();
+      }
     }
     internalController = new AbortController();
-    activeControllersByGroup.set(cancelGroup, internalController);
+    if (cancelGroup) {
+      activeControllersByGroup.set(cancelGroup, internalController);
+    }
 
     if (callerSignal) {
       if (callerSignal.aborted) {
@@ -132,8 +154,16 @@ export const apiRequest = async <T = unknown>(
         callerSignal.addEventListener('abort', () => internalController?.abort(), { once: true });
       }
     }
-    effectiveSignal = internalController.signal;
+
+    if (timeoutMs > 0 && timeoutMs < Infinity) {
+      timeoutTimer = setTimeout(() => {
+        didTimeout = true;
+        internalController?.abort();
+      }, timeoutMs);
+    }
   }
+
+  const effectiveSignal = internalController ? internalController.signal : callerSignal;
 
   // Build URL with query parameters
   let url = endpoint;
@@ -209,7 +239,7 @@ export const apiRequest = async <T = unknown>(
         `Request failed with status ${response.status} (${response.statusText})`;
       return {
         data: undefined,
-        error: new ApiError(errorMessage, response.status, data),
+        error: new ApiError<EData>(errorMessage, response.status, data as EData),
         ok: false,
       };
     }
@@ -222,7 +252,14 @@ export const apiRequest = async <T = unknown>(
           .join('; ');
         return {
           data: undefined,
-          error: new ApiError(`Response validation failed: ${validationMsg}`, response.status, parsed.error),
+          error: new ApiError<EData>(
+            `Response validation failed: ${validationMsg}`,
+            response.status,
+            undefined,
+            false,
+            false,
+            parsed.error.issues
+          ),
           ok: false,
         };
       }
@@ -237,23 +274,33 @@ export const apiRequest = async <T = unknown>(
       ok: true,
     };
   } catch (err: unknown) {
+    if (didTimeout) {
+      return {
+        data: undefined,
+        error: new ApiError<EData>(`Request timed out after ${timeoutMs}ms`, 408, undefined, true, true),
+        ok: false,
+      };
+    }
     if (
       (err instanceof DOMException && err.name === 'AbortError') ||
       (effectiveSignal && effectiveSignal.aborted)
     ) {
       return {
         data: undefined,
-        error: new ApiError('Request was aborted by caller', 499, undefined, true),
+        error: new ApiError<EData>('Request was aborted by caller', 499, undefined, true, false),
         ok: false,
       };
     }
     const message = err instanceof Error ? err.message : 'Network request failed';
     return {
       data: undefined,
-      error: new ApiError(message, 0),
+      error: new ApiError<EData>(message, 0),
       ok: false,
     };
   } finally {
+    if (timeoutTimer !== undefined) {
+      clearTimeout(timeoutTimer);
+    }
     if (cancelGroup && internalController) {
       if (activeControllersByGroup.get(cancelGroup) === internalController) {
         activeControllersByGroup.delete(cancelGroup);
@@ -266,17 +313,17 @@ export const apiRequest = async <T = unknown>(
  * Convenient typed HTTP method wrappers
  */
 export const api = {
-  get: <T>(endpoint: string, options?: Omit<RequestOptions<T>, 'body'>) =>
-    apiRequest<T>(endpoint, { ...options, method: 'GET' }),
+  get: <T, EData = unknown>(endpoint: string, options?: Omit<RequestOptions<T, EData>, 'body'>) =>
+    apiRequest<T, EData>(endpoint, { ...options, method: 'GET' }),
 
-  post: <T>(endpoint: string, body?: unknown, options?: Omit<RequestOptions<T>, 'body'>) =>
-    apiRequest<T>(endpoint, { ...options, body, method: 'POST' }),
+  post: <T, EData = unknown>(endpoint: string, body?: unknown, options?: Omit<RequestOptions<T, EData>, 'body'>) =>
+    apiRequest<T, EData>(endpoint, { ...options, body, method: 'POST' }),
 
-  put: <T>(endpoint: string, body?: unknown, options?: Omit<RequestOptions<T>, 'body'>) =>
-    apiRequest<T>(endpoint, { ...options, body, method: 'PUT' }),
+  put: <T, EData = unknown>(endpoint: string, body?: unknown, options?: Omit<RequestOptions<T, EData>, 'body'>) =>
+    apiRequest<T, EData>(endpoint, { ...options, body, method: 'PUT' }),
 
-  delete: <T>(endpoint: string, options?: Omit<RequestOptions<T>, 'body'>) =>
-    apiRequest<T>(endpoint, { ...options, method: 'DELETE' }),
+  delete: <T, EData = unknown>(endpoint: string, options?: Omit<RequestOptions<T, EData>, 'body'>) =>
+    apiRequest<T, EData>(endpoint, { ...options, method: 'DELETE' }),
 
   cancel: cancelInFlight,
 };
