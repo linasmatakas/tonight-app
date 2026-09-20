@@ -20,20 +20,12 @@
  */
 
 import { TonightCutoffRemaining } from '../types';
-
-/**
- * Formats a Date object to YYYY-MM-DD in the user's local time.
- */
-export const formatLocalDate = (date: Date = new Date()): string => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
+import { dateToString } from './date';
 
 /**
  * Calculates the active "tonight" date string (YYYY-MM-DD) based on the user's local time,
  * accounting for the 6:00 AM sunrise cutoff.
+ * Strictly accepts Date instances.
  */
 export const getUserTonightDate = (date: Date = new Date()): string => {
   const d = new Date(date);
@@ -41,7 +33,7 @@ export const getUserTonightDate = (date: Date = new Date()): string => {
     // Before 6:00 AM: the night started yesterday evening
     d.setDate(d.getDate() - 1);
   }
-  return formatLocalDate(d);
+  return dateToString(d);
 };
 
 /**
@@ -53,30 +45,14 @@ export const getActiveTonightDate = (date: Date = new Date()): string => {
 
 /**
  * Checks whether an activity has passed its 6:00 AM cutoff according to the user's time.
- * Accepts Date objects for strict type safety.
+ * Strictly accepts Date objects for strict type safety.
  */
 export const isActivityExpired = (
-  activityDate: Date | string,
-  userTonight: Date | string = new Date()
+  activityDate: Date,
+  userTonight: Date = new Date()
 ): boolean => {
-  if (!activityDate) {
-    return false;
-  }
-
-  // If activityDate is already a YYYY-MM-DD date string
-  if (typeof activityDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(activityDate)) {
-    const userDateStr = typeof userTonight === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(userTonight)
-      ? userTonight
-      : getUserTonightDate(typeof userTonight === 'string' ? new Date(userTonight) : userTonight);
-    return activityDate < userDateStr;
-  }
-
-  const actDateObj = typeof activityDate === 'string' ? new Date(activityDate) : activityDate;
-  const userTonightObj = typeof userTonight === 'string' ? new Date(userTonight) : userTonight;
-
-  const actTonightDate = getUserTonightDate(actDateObj);
-  const userTonightDate = getUserTonightDate(userTonightObj);
-
+  const actTonightDate = getUserTonightDate(activityDate);
+  const userTonightDate = getUserTonightDate(userTonight);
   return actTonightDate < userTonightDate;
 };
 

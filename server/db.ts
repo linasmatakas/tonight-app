@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { User } from '../src/types';
+import { dateToString } from '../src/utils/date';
 import { DbSchema, StoredActivity } from './types';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -33,6 +34,7 @@ export function loadDb(): void {
         ? parsed.activities.map((a: StoredActivity) => ({
             ...a,
             createdAt: new Date(a.createdAt),
+            date: a.date || dateToString(new Date(a.createdAt)),
           }))
         : [];
       db.users = Array.isArray(parsed.users)

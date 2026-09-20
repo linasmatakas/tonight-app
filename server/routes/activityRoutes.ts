@@ -18,6 +18,7 @@ import {
   isActivityExpired,
   getTimeUntilLocalCutoff,
 } from '../../src/utils/tonightCycle';
+import { stringToDate } from '../../src/utils/date';
 
 export const activityRouter = Router();
 
@@ -25,7 +26,6 @@ export const activityRouter = Router();
 function formatActivityResponse(
   act: StoredActivity,
   currentUserId: number | undefined,
-  userTonightDate: string,
   referenceDate: Date
 ) {
   const userPlusOnes = db.plusOnes[String(act.id)] || [];
@@ -38,6 +38,8 @@ function formatActivityResponse(
   if (!wasAliasUsed && authorUser) {
     authorDisplay = authorUser.displayName || authorUser.email.split('@')[0];
   }
+
+  const isExpired = isActivityExpired(stringToDate(act.date, true), referenceDate);
 
   return {
     id: act.id,
@@ -65,7 +67,7 @@ function formatActivityResponse(
     },
     createdAt: act.createdAt,
     date: act.date,
-    isExpired: act.date ? act.date < userTonightDate : isActivityExpired(act.createdAt, referenceDate),
+    isExpired,
   };
 }
 
@@ -74,7 +76,7 @@ export function getUserTodayActivities(userId: number, userDate?: string): Store
   const activeTonightDate = userDate || getUserTonightDate();
   return db.activities.filter(
     (a) =>
-      (a.date ? a.date === activeTonightDate : getUserTonightDate(new Date(a.createdAt)) === activeTonightDate) &&
+      a.date === activeTonightDate &&
       (a.userId === userId || (db.plusOnes[String(a.id)] || []).includes(userId))
   );
 }
@@ -92,7 +94,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
   const q = ((req.query.q as string) || '').trim().toLowerCase();
   const includePast = req.query.includePast === 'true';
   const userTonightDate = (req.query.userDate as string) || (req.query.userTonightDate as string) || getUserTonightDate();
-  const referenceDate = new Date(`${userTonightDate}T12:00:00`);
+  const referenceDate = stringToDate(userTonightDate, true);
 
   let filtered = [...db.activities];
 
@@ -100,9 +102,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
   // Nightlife activities belong to the evening cycle until 6:00 AM the following morning in user's time.
   // Unless includePast is explicitly requested, filter out expired activities.
   if (!includePast) {
-    filtered = filtered.filter((act) =>
-      act.date ? act.date === userTonightDate : !isActivityExpired(act.createdAt, referenceDate)
-    );
+    filtered = filtered.filter((act) => !isActivityExpired(stringToDate(act.date, true), referenceDate));
   }
 
   // Scope filter: 'home' is strictly separated from city and worldwide
@@ -160,7 +160,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
   // Anonymize & enrich response:
   // Never expose author's private email or user ID.
   const responseData = filtered.map((act) =>
-    formatActivityResponse(act, currentUserId, userTonightDate, referenceDate)
+    formatActivityResponse(act, currentUserId, referenceDate)
   );
 
   const cutoffInfo = getTimeUntilLocalCutoff();
@@ -180,9 +180,9 @@ activityRouter.get('/my-tonight', (req: Request, res: Response) => {
   }
 
   const userTonightDate = (req.query.userDate as string) || (req.query.userTonightDate as string) || getUserTonightDate();
-  const referenceDate = new Date(`${userTonightDate}T12:00:00`);
+  const referenceDate = stringToDate(userTonightDate, true);
   const myActivities = getUserTodayActivities(user.id, userTonightDate).map((act) => {
-    const formatted = formatActivityResponse(act, user.id, userTonightDate, referenceDate);
+    const formatted = formatActivityResponse(act, user.id, referenceDate);
     return {
       ...formatted,
       hasPlusOned: true,
@@ -220,6 +220,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
 
   const userTonightDate = (req.body.date as string) || (req.query.userDate as string) || getUserTonightDate();
   const today = userTonightDate;
+  const referenceDate = stringToDate(userTonightDate, true);
   const userActivities = getUserTodayActivities(user.id, userTonightDate);
 
   const validation = createActivitySchema.safeParse(req.body);
@@ -266,8 +267,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
       const formattedExisting = formatActivityResponse(
         existingActivity,
         user.id,
-        today,
-        new Date(`${today}T12:00:00`)
+        referenceDate
       );
       return res.status(200).json({
         activity: {
@@ -298,8 +298,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
     const formattedJoined = formatActivityResponse(
       existingActivity,
       user.id,
-      today,
-      new Date(`${today}T12:00:00`)
+      referenceDate
     );
 
     return res.status(200).json({
@@ -364,8 +363,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
   const formattedCreated = formatActivityResponse(
     newActivity,
     user.id,
-    today,
-    new Date(`${today}T12:00:00`)
+    referenceDate
   );
 
   res.status(201).json({
@@ -418,9 +416,9 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
   }
 
   const userTonightDate = (req.body.userDate as string) || (req.query.userDate as string) || getUserTonightDate();
-  const referenceDate = new Date(`${userTonightDate}T12:00:00`);
+  const referenceDate = stringToDate(userTonightDate, true);
 
-  const isExpired = activity.date ? activity.date < userTonightDate : isActivityExpired(activity.createdAt, referenceDate);
+  const isExpired = isActivityExpired(stringToDate(activity.date, true), referenceDate);
   if (isExpired) {
     return res.status(400).json({
       error: 'This activity has ended and can no longer be joined.',

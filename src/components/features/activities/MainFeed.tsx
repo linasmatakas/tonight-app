@@ -20,6 +20,7 @@ import {
   ButtonVariant,
   ButtonSize,
 } from '../../../types';
+import { stringToDate } from '../../../utils/date';
 import { Moon, Plus, Shield, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
 
 interface MainFeedProps {
@@ -32,6 +33,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
     loading,
     mySlotsUsed,
     maxSlots,
+    activeTonightDate,
   } = useActivities();
   const { scope, selectedCity, includePast, setIncludePast } = useFilters();
   const { openModal } = useModal();
@@ -61,7 +63,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                   size="sm"
                   leftIcon={<Moon className="h-3.5 w-3.5 text-amber-400" />}
                 >
-                  Tonight • {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+                  Tonight • {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
                 </Badge>
 
                 {onReplayIntro && (

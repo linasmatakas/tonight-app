@@ -94,7 +94,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
                 {activity.vibe}
               </Badge>
             )}
-            <span>{formatTimeAgo(activity.createdAt)}</span>
+            <span>{formatTimeAgo(activity.createdAt instanceof Date ? activity.createdAt : new Date(activity.createdAt))}</span>
           </div>
         </div>
 
