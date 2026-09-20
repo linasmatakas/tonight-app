@@ -1,8 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { db, saveDb, getNextActivityId } from '../db';
 import { getAuthenticatedUser } from '../auth';
+import { StoredActivity } from '../types';
 import {
-  Activity,
   CityCategory,
   HomeCategory,
   FeedSortOrder,
@@ -21,12 +21,60 @@ import {
 
 export const activityRouter = Router();
 
+// Helper: format activity for client responses without leaking private userId and preserving optional properties
+function formatActivityResponse(
+  act: StoredActivity,
+  currentUserId: number | undefined,
+  userTonightDate: string,
+  referenceDate: Date
+) {
+  const userPlusOnes = db.plusOnes[String(act.id)] || [];
+  const hasPlusOned = currentUserId !== undefined ? userPlusOnes.includes(currentUserId) : false;
+  const isAuthor = currentUserId !== undefined ? act.userId === currentUserId : false;
+
+  const authorUser = db.users.find((u) => u.id === act.userId);
+  const wasAliasUsed = act.usedAlias !== false;
+  let authorDisplay = act.anonymousAuthor?.alias || 'Anonymous Owl';
+  if (!wasAliasUsed && authorUser) {
+    authorDisplay = authorUser.displayName || authorUser.email.split('@')[0];
+  }
+
+  return {
+    id: act.id,
+    title: act.title,
+    ...(act.description !== undefined ? { description: act.description } : {}),
+    category: act.category,
+    ...(act.venueOrPlace !== undefined ? { venueOrPlace: act.venueOrPlace } : {}),
+    ...(act.venueAddress !== undefined ? { venueAddress: act.venueAddress } : {}),
+    ...(act.lat !== undefined ? { lat: act.lat } : {}),
+    ...(act.lng !== undefined ? { lng: act.lng } : {}),
+    ...(act.city !== undefined ? { city: act.city } : {}),
+    ...(act.region !== undefined ? { region: act.region } : {}),
+    ...(act.country !== undefined ? { country: act.country } : {}),
+    ...(act.scope !== undefined ? { scope: act.scope } : {}),
+    ...(act.timeSlot !== undefined ? { timeSlot: act.timeSlot } : {}),
+    ...(act.vibe !== undefined ? { vibe: act.vibe } : {}),
+    plusOnesCount: act.plusOnesCount,
+    hasPlusOned,
+    isAuthor,
+    usedAlias: wasAliasUsed,
+    anonymousAuthor: {
+      alias: authorDisplay,
+      avatarColor: (authorUser && authorUser.avatarColor) || act.anonymousAuthor?.avatarColor || 'bg-violet-500',
+      badgeIcon: act.anonymousAuthor?.badgeIcon || 'Sparkles',
+    },
+    createdAt: act.createdAt,
+    date: act.date,
+    isExpired: act.date ? act.date < userTonightDate : isActivityExpired(act.createdAt, referenceDate),
+  };
+}
+
 // Helper: get all activities the user is participating in tonight (created or +1'd)
-export function getUserTodayActivities(userId: number, userDate?: string): Activity[] {
+export function getUserTodayActivities(userId: number, userDate?: string): StoredActivity[] {
   const activeTonightDate = userDate || getUserTonightDate();
   return db.activities.filter(
     (a) =>
-      a.date === activeTonightDate &&
+      (a.date ? a.date === activeTonightDate : getUserTonightDate(new Date(a.createdAt)) === activeTonightDate) &&
       (a.userId === userId || (db.plusOnes[String(a.id)] || []).includes(userId))
   );
 }
@@ -52,7 +100,9 @@ activityRouter.get('/', (req: Request, res: Response) => {
   // Nightlife activities belong to the evening cycle until 6:00 AM the following morning in user's time.
   // Unless includePast is explicitly requested, filter out expired activities.
   if (!includePast) {
-    filtered = filtered.filter((act) => !isActivityExpired(act.createdAt, referenceDate));
+    filtered = filtered.filter((act) =>
+      act.date ? act.date === userTonightDate : !isActivityExpired(act.createdAt, referenceDate)
+    );
   }
 
   // Scope filter: 'home' is strictly separated from city and worldwide
@@ -109,47 +159,9 @@ activityRouter.get('/', (req: Request, res: Response) => {
 
   // Anonymize & enrich response:
   // Never expose author's private email or user ID.
-  const responseData = filtered.map((act) => {
-    const userPlusOnes = db.plusOnes[String(act.id)] || [];
-    const hasPlusOned = currentUserId !== undefined ? userPlusOnes.includes(currentUserId) : false;
-    const isAuthor = currentUserId !== undefined ? act.userId === currentUserId : false;
-
-    // Dynamic author resolution
-    const authorUser = db.users.find((u) => u.id === act.userId);
-    const wasAliasUsed = act.usedAlias !== false;
-    let authorDisplay = act.anonymousAuthor?.alias || 'Anonymous Owl';
-    if (!wasAliasUsed && authorUser) {
-      authorDisplay = authorUser.displayName || authorUser.email.split('@')[0];
-    }
-
-    return {
-      id: act.id,
-      title: act.title,
-      description: act.description || '',
-      category: act.category,
-      venueOrPlace: act.venueOrPlace || '',
-      venueAddress: act.venueAddress || '',
-      lat: act.lat,
-      lng: act.lng,
-      city: act.city,
-      region: act.region,
-      country: act.country,
-      timeSlot: act.timeSlot,
-      vibe: act.vibe,
-      plusOnesCount: act.plusOnesCount,
-      hasPlusOned,
-      isAuthor,
-      usedAlias: wasAliasUsed,
-      anonymousAuthor: {
-        alias: authorDisplay,
-        avatarColor: (authorUser && authorUser.avatarColor) || act.anonymousAuthor?.avatarColor || 'bg-violet-500',
-        badgeIcon: act.anonymousAuthor?.badgeIcon || 'Sparkles',
-      },
-      createdAt: act.createdAt,
-      date: act.date,
-      isExpired: isActivityExpired(act.createdAt, referenceDate),
-    };
-  });
+  const responseData = filtered.map((act) =>
+    formatActivityResponse(act, currentUserId, userTonightDate, referenceDate)
+  );
 
   const cutoffInfo = getTimeUntilLocalCutoff();
 
@@ -170,25 +182,10 @@ activityRouter.get('/my-tonight', (req: Request, res: Response) => {
   const userTonightDate = (req.query.userDate as string) || (req.query.userTonightDate as string) || getUserTonightDate();
   const referenceDate = new Date(`${userTonightDate}T12:00:00`);
   const myActivities = getUserTodayActivities(user.id, userTonightDate).map((act) => {
-    const isAuthor = act.userId === user.id;
-    const authorUser = db.users.find((u) => u.id === act.userId);
-    const wasAliasUsed = act.usedAlias !== false;
-    let authorDisplay = act.anonymousAuthor?.alias || 'Anonymous Owl';
-    if (!wasAliasUsed && authorUser) {
-      authorDisplay = authorUser.displayName || authorUser.email.split('@')[0];
-    }
-
+    const formatted = formatActivityResponse(act, user.id, userTonightDate, referenceDate);
     return {
-      ...act,
+      ...formatted,
       hasPlusOned: true,
-      isAuthor,
-      usedAlias: wasAliasUsed,
-      anonymousAuthor: {
-        alias: authorDisplay,
-        avatarColor: (authorUser && authorUser.avatarColor) || act.anonymousAuthor?.avatarColor || 'bg-violet-500',
-        badgeIcon: act.anonymousAuthor?.badgeIcon || 'Sparkles',
-      },
-      isExpired: isActivityExpired(act.createdAt, referenceDate),
     };
   });
 
@@ -266,11 +263,16 @@ activityRouter.post('/', (req: Request, res: Response) => {
     const isAlreadyDoing = userPlusOnes.includes(user.id) || existingActivity.userId === user.id;
 
     if (isAlreadyDoing) {
+      const formattedExisting = formatActivityResponse(
+        existingActivity,
+        user.id,
+        today,
+        new Date(`${today}T12:00:00`)
+      );
       return res.status(200).json({
         activity: {
-          ...existingActivity,
+          ...formattedExisting,
           hasPlusOned: true,
-          isAuthor: existingActivity.userId === user.id,
         },
         message: 'This activity is already locked in your tonight itinerary!',
         currentCount: userActivities.length,
@@ -293,11 +295,17 @@ activityRouter.post('/', (req: Request, res: Response) => {
     existingActivity.plusOnesCount += 1;
     saveDb();
 
+    const formattedJoined = formatActivityResponse(
+      existingActivity,
+      user.id,
+      today,
+      new Date(`${today}T12:00:00`)
+    );
+
     return res.status(200).json({
       activity: {
-        ...existingActivity,
+        ...formattedJoined,
         hasPlusOned: true,
-        isAuthor: existingActivity.userId === user.id,
       },
       message: 'Joined plan! +1 added to your tonight itinerary.',
       currentCount: userActivities.length + 1,
@@ -322,14 +330,14 @@ activityRouter.post('/', (req: Request, res: Response) => {
   const postAlias = user.anonymousAlias || 'Anonymous Night Owl';
   const newId = getNextActivityId();
 
-  const newActivity: Activity = {
+  const newActivity: StoredActivity = {
     id: newId,
     userId: user.id,
     title: cleanTitle,
-    description: description?.trim() || '',
+    description: description?.trim() || undefined,
     category: validatedCategory,
-    venueOrPlace: venueOrPlace?.trim() || '',
-    venueAddress: isHome ? undefined : (venueAddress?.trim() || ''),
+    venueOrPlace: venueOrPlace?.trim() || undefined,
+    venueAddress: isHome ? undefined : (venueAddress?.trim() || undefined),
     lat: isHome ? undefined : (typeof lat === 'number' ? lat : undefined),
     lng: isHome ? undefined : (typeof lng === 'number' ? lng : undefined),
     city: isHome ? undefined : (city?.trim() || undefined),
@@ -337,7 +345,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
     country: isHome ? undefined : (country?.trim() || undefined),
     scope: activityScope,
     timeSlot: timeSlot && timeSlot.trim() !== TimeSlot.ANYTIME && timeSlot.trim() !== '' ? (timeSlot.trim() as TimeSlot) : undefined,
-    vibe: (vibe as ActivityVibe) || ActivityVibe.CHILL,
+    vibe: vibe as ActivityVibe | undefined,
     plusOnesCount: 1,
     usedAlias: useAliasForPost,
     anonymousAuthor: {
@@ -353,9 +361,16 @@ activityRouter.post('/', (req: Request, res: Response) => {
   db.plusOnes[String(newId)] = [user.id];
   saveDb();
 
+  const formattedCreated = formatActivityResponse(
+    newActivity,
+    user.id,
+    today,
+    new Date(`${today}T12:00:00`)
+  );
+
   res.status(201).json({
     activity: {
-      ...newActivity,
+      ...formattedCreated,
       hasPlusOned: true,
       isAuthor: true,
     },
@@ -405,7 +420,8 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
   const userTonightDate = (req.body.userDate as string) || (req.query.userDate as string) || getUserTonightDate();
   const referenceDate = new Date(`${userTonightDate}T12:00:00`);
 
-  if (isActivityExpired(activity.createdAt, referenceDate)) {
+  const isExpired = activity.date ? activity.date < userTonightDate : isActivityExpired(activity.createdAt, referenceDate);
+  if (isExpired) {
     return res.status(400).json({
       error: 'This activity has ended and can no longer be joined.',
       code: 'ACTIVITY_EXPIRED',

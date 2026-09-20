@@ -1,4 +1,27 @@
-import { Activity, User } from '../../src/types';
+import { ActivityCategory, ActivityVibe, PlanScope, TimeSlot, AnonymousAuthor, User } from '../../src/types';
+
+export interface StoredActivity {
+  id: number;
+  userId: number;
+  title: string;
+  description?: string;
+  category: ActivityCategory;
+  venueOrPlace?: string;
+  venueAddress?: string;
+  lat?: number;
+  lng?: number;
+  city?: string;
+  region?: string;
+  country?: string;
+  scope?: PlanScope;
+  timeSlot?: TimeSlot;
+  vibe?: ActivityVibe;
+  plusOnesCount: number;
+  usedAlias?: boolean;
+  anonymousAuthor?: AnonymousAuthor;
+  createdAt: Date;
+  date: string;
+}
 
 export interface SessionRecord {
   userId: number;
@@ -15,7 +38,7 @@ export interface VerificationRecord {
 }
 
 export interface DbSchema {
-  activities: Activity[];
+  activities: StoredActivity[];
   users: User[];
   plusOnes: Record<string, number[]>; // activityId -> array of userIds
   tokens: Record<string, SessionRecord>; // token -> SessionRecord

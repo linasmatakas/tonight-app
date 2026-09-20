@@ -31,7 +31,7 @@ export const AddActivityModal: React.FC = () => {
     openModal,
     triggerToast,
   } = useModal();
-  const { selectedCity, scope } = useFilters();
+  const { selectedCity, scope, setScope } = useFilters();
   const {
     addActivity,
     adoptIdea,
@@ -232,11 +232,20 @@ export const AddActivityModal: React.FC = () => {
     }
   }, [title, venueOrPlace, category, planScope, activities, myTonightActivities]);
 
+  const syncScopeWithPlan = (targetScope: PlanScope | undefined) => {
+    if (targetScope === PlanScope.HOME && scope !== ScopeFilter.HOME) {
+      setScope(ScopeFilter.HOME);
+    } else if (targetScope === PlanScope.CITY && scope === ScopeFilter.HOME) {
+      setScope(ScopeFilter.CITY);
+    }
+  };
+
   const handleAdoptPlan = async (plan: Activity) => {
     setIsAdoptingPlan(true);
     const res = await adoptIdea(plan);
     setIsAdoptingPlan(false);
     if (res.success) {
+      syncScopeWithPlan(plan.scope);
       triggerToast('Joined plan! ✨', `+1 added to "${plan.title}"`);
       handleCloseModal();
     } else {
@@ -274,6 +283,7 @@ export const AddActivityModal: React.FC = () => {
     setSubmitting(false);
 
     if (res.success) {
+      syncScopeWithPlan(planScope);
       setTitle('');
       setDescription('');
       setVenueOrPlace('');

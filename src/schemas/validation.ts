@@ -197,7 +197,6 @@ export const anonymousAuthorSchema: z.ZodType<AnonymousAuthor> = z.object({
 
 export const activitySchema: z.ZodType<Activity> = z.object({
   id: z.number(),
-  userId: z.number(),
   title: z.string(),
   description: z.string().optional(),
   category: z.custom<ActivityCategory>((val) => isActivityCategory(val)),
@@ -208,9 +207,9 @@ export const activitySchema: z.ZodType<Activity> = z.object({
   city: z.string().optional(),
   region: z.string().optional(),
   country: z.string().optional(),
-  scope: z.nativeEnum(PlanScope),
+  scope: z.nativeEnum(PlanScope).optional(),
   timeSlot: z.nativeEnum(TimeSlot).optional(),
-  vibe: z.nativeEnum(ActivityVibe),
+  vibe: z.nativeEnum(ActivityVibe).optional(),
   plusOnesCount: z.number(),
   hasPlusOned: z.boolean().optional(),
   isAuthor: z.boolean().optional(),

@@ -1,6 +1,47 @@
 {
   "activities": [
     {
+      "id": 7,
+      "userId": 1,
+      "title": "test2",
+      "description": "",
+      "category": "dining",
+      "venueOrPlace": "Ippudo NY East Village",
+      "venueAddress": "65 4th Ave, New York, NY 10003",
+      "city": "New York",
+      "region": "New York",
+      "scope": "city",
+      "vibe": "chill",
+      "plusOnesCount": 1,
+      "usedAlias": true,
+      "anonymousAuthor": {
+        "alias": "Neon Flâneur #18",
+        "avatarColor": "bg-rose-500",
+        "badgeIcon": "Utensils"
+      },
+      "createdAt": "2026-09-20T14:45:07.786Z",
+      "date": "2026-09-20"
+    },
+    {
+      "id": 6,
+      "userId": 1,
+      "title": "test1",
+      "description": "",
+      "category": "relax",
+      "venueOrPlace": "Balcony / Porch",
+      "scope": "home",
+      "vibe": "chill",
+      "plusOnesCount": 1,
+      "usedAlias": true,
+      "anonymousAuthor": {
+        "alias": "Neon Flâneur #18",
+        "avatarColor": "bg-rose-500",
+        "badgeIcon": "Sparkles"
+      },
+      "createdAt": "2026-09-20T14:44:06.032Z",
+      "date": "2026-09-20"
+    },
+    {
       "id": 1,
       "userId": 1,
       "title": "Late night Tonkotsu ramen & stroll through East Village",
@@ -213,6 +254,12 @@
     ],
     "5": [
       5
+    ],
+    "6": [
+      1
+    ],
+    "7": [
+      1
     ]
   },
   "passwords": {

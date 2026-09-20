@@ -47,7 +47,6 @@ export interface AnonymousAuthor {
 
 export interface Activity {
   id: number;
-  userId: number; // Stored privately on server, never exposes email/real identity
   title: string;
   description?: string;
   category: ActivityCategory;
@@ -58,9 +57,9 @@ export interface Activity {
   city?: string;
   region?: string;
   country?: string;
-  scope: PlanScope;
+  scope?: PlanScope;
   timeSlot?: TimeSlot; // e.g., TimeSlot.SLOT_7_00_PM, TimeSlot.LATE_NIGHT, or undefined/empty for Anytime
-  vibe: ActivityVibe;
+  vibe?: ActivityVibe;
   plusOnesCount: number;
   hasPlusOned?: boolean; // Evaluated for the current user
   isAuthor?: boolean; // Evaluated for current user

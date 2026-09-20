@@ -56,15 +56,26 @@ export const getActiveTonightDate = (date: Date = new Date()): string => {
  * Accepts Date objects for strict type safety.
  */
 export const isActivityExpired = (
-  activityDate: Date,
-  userTonight: Date = new Date()
+  activityDate: Date | string,
+  userTonight: Date | string = new Date()
 ): boolean => {
   if (!activityDate) {
     return false;
   }
 
-  const actTonightDate = getUserTonightDate(activityDate);
-  const userTonightDate = getUserTonightDate(userTonight);
+  // If activityDate is already a YYYY-MM-DD date string
+  if (typeof activityDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(activityDate)) {
+    const userDateStr = typeof userTonight === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(userTonight)
+      ? userTonight
+      : getUserTonightDate(typeof userTonight === 'string' ? new Date(userTonight) : userTonight);
+    return activityDate < userDateStr;
+  }
+
+  const actDateObj = typeof activityDate === 'string' ? new Date(activityDate) : activityDate;
+  const userTonightObj = typeof userTonight === 'string' ? new Date(userTonight) : userTonight;
+
+  const actTonightDate = getUserTonightDate(actDateObj);
+  const userTonightDate = getUserTonightDate(userTonightObj);
 
   return actTonightDate < userTonightDate;
 };

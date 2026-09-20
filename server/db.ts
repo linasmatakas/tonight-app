@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { Activity, User } from '../src/types';
-import { DbSchema } from './types';
+import { User } from '../src/types';
+import { DbSchema, StoredActivity } from './types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,7 +30,7 @@ export function loadDb(): void {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const parsed = JSON.parse(raw);
       db.activities = Array.isArray(parsed.activities)
-        ? parsed.activities.map((a: Activity) => ({
+        ? parsed.activities.map((a: StoredActivity) => ({
             ...a,
             createdAt: new Date(a.createdAt),
           }))
@@ -46,7 +46,7 @@ export function loadDb(): void {
       console.log(`Database loaded from file: ${db.users.length} users, ${db.activities.length} activities.`);
     } else {
       saveDb();
-      console.log('Initialized empty database.');
+      console.log('Initialized database.');
     }
   } catch (err) {
     console.error('Error loading database file, initializing clean state:', err);

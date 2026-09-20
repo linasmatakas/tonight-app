@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Activity, AddActivityPayload, AuthPromptReason, ModalType } from '../types';
 import { getUserTonightDate, getTimeUntilLocalCutoff } from '../utils/tonightCycle';
 import { activitiesApi } from '../services/api';
-import { extractErrorMessage, api } from '../services/apiClient';
+import { api, extractErrorMessage } from '../services/apiClient';
 import { useAuth, useFilters, useModal } from '../hooks';
 import { ActivitiesContext, ActivitySlots } from './activitiesContextDef';
 
@@ -67,6 +67,8 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         if (myRes.ok) {
           setMyTonightActivities(myRes.data.activities);
         }
+      } else {
+        setMyTonightActivities([]);
       }
     }
     setLoading(false);
@@ -80,7 +82,6 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     if (!authLoading) {
       void fetchActivitiesData();
     }
-
     return () => {
       api.cancel(ACTIVITIES_FEED_CANCEL_GROUP);
       api.cancel(ACTIVITIES_MY_TONIGHT_CANCEL_GROUP);
@@ -118,8 +119,8 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     // Add to current feed and user's tonight list
-    setActivities((prev) => [addRes.data.activity, ...prev]);
-    setMyTonightActivities((prev) => [addRes.data.activity, ...prev]);
+    setActivities((prev) => [addRes.data.activity, ...prev.filter((a) => a.id !== addRes.data.activity.id)]);
+    setMyTonightActivities((prev) => [addRes.data.activity, ...prev.filter((a) => a.id !== addRes.data.activity.id)]);
     triggerToast('Plan locked in for tonight! 🌙', `${3 - (myTonightActivities.length + 1)} slots remaining today.`, 'success');
     return { success: true, activity: addRes.data.activity };
   }, [token, user, myTonightActivities.length, selectedCity.city, selectedCity.region, openModal, triggerToast]);
