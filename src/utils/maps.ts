@@ -36,18 +36,6 @@ export const createNocturnalMap = (
   return map;
 };
 
-/**
- * Safely escapes raw string text into HTML entities to prevent DOM XSS injection.
- */
-export const escapeHtml = (str: string): string => {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-};
-
 export const createVenuePinIcon = (): L.DivIcon => {
   return L.divIcon({
     className: 'custom-venue-pin',
@@ -64,13 +52,13 @@ export const createVenuePinIcon = (): L.DivIcon => {
 };
 
 export const createVenuePopupHtml = (title: string, subtitle?: string): string => {
-  const safeTitle = escapeHtml(title.trim());
-  const safeSubtitle = subtitle ? escapeHtml(subtitle.trim()) : undefined;
+  const cleanTitle = title.trim();
+  const cleanSubtitle = subtitle?.trim();
 
   const rawHtml = `
     <div class="custom-venue-popup-card">
-      <strong class="custom-venue-popup-title">${safeTitle}</strong>
-      ${safeSubtitle ? `<span class="custom-venue-popup-subtitle">${safeSubtitle}</span>` : ''}
+      <strong class="custom-venue-popup-title">${cleanTitle}</strong>
+      ${cleanSubtitle ? `<span class="custom-venue-popup-subtitle">${cleanSubtitle}</span>` : ''}
     </div>
   `.trim();
 
