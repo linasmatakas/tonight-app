@@ -10,9 +10,8 @@ import {
 import { useAuth, useModal, useActivities } from '../../../hooks';
 import {
   AuthFormField,
-  AuthFormFieldEnum,
-  VerificationPurposeEnum,
-  ToastVariantEnum,
+  VerificationPurpose,
+  ToastVariant,
 } from '../../../types';
 import { Button, InputField, Label, ToggleSwitch, Badge } from '../../ui';
 
@@ -85,13 +84,13 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   }, [userDisplayName, userAlias, userUseAlias]);
 
   const getDisplayNameError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.DISPLAY_NAME) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.DISPLAY_NAME) {return serverFieldError.message;}
     if (displayNameInput.trim().length > 30) {return 'Display name must be 30 characters or less.';}
     return undefined;
   };
 
   const getAliasError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.ALIAS) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.ALIAS) {return serverFieldError.message;}
     if (aliasInput.trim().length > 30) {return 'Alias must be 30 characters or less.';}
     return undefined;
   };
@@ -102,9 +101,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     setServerFieldError(undefined);
     setDeliveryNotice(undefined);
 
-    const res = await sendVerificationCode(user.email, VerificationPurposeEnum.VERIFY);
+    const res = await sendVerificationCode(user.email, VerificationPurpose.VERIFY);
     if (!res.success) {
-      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', ToastVariantEnum.ERROR);
+      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', ToastVariant.ERROR);
       if (res.retryAfter) {
         setResendCooldown(res.retryAfter);
       }
@@ -114,14 +113,14 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       if (res.deliveryWarning) {
         setDeliveryNotice(res.deliveryWarning);
       }
-      triggerToast('Verification code sent! ✉️', `Check ${user.email} for your 6-digit code`, ToastVariantEnum.INFO);
+      triggerToast('Verification code sent! ✉️', `Check ${user.email} for your 6-digit code`, ToastVariant.INFO);
     }
     setSendingCode(false);
   };
 
   const handleVerifyExistingEmail = async () => {
     if (!user?.email || !verificationCode.trim()) {
-      setServerFieldError({ field: AuthFormFieldEnum.CODE, message: 'Please enter your 6-digit verification code.' });
+      setServerFieldError({ field: AuthFormField.CODE, message: 'Please enter your 6-digit verification code.' });
       return;
     }
     setIsVerifyingCode(true);
@@ -129,10 +128,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
     const res = await verifyEmailCode(user.email, verificationCode.trim());
     if (!res.success) {
-      setServerFieldError({ field: AuthFormFieldEnum.CODE, message: res.error || 'Verification code failed' });
-      triggerToast('Verification failed', res.error || 'Invalid or expired code', ToastVariantEnum.ERROR);
+      setServerFieldError({ field: AuthFormField.CODE, message: res.error || 'Verification code failed' });
+      triggerToast('Verification failed', res.error || 'Invalid or expired code', ToastVariant.ERROR);
     } else {
-      triggerToast('Email verified! ✅', 'Your account is now verified.', ToastVariantEnum.SUCCESS);
+      triggerToast('Email verified! ✅', 'Your account is now verified.', ToastVariant.SUCCESS);
       setVerificationCode('');
       setCodeSent(false);
       setDeliveryNotice(undefined);
@@ -163,12 +162,12 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     });
 
     if (!res.success) {
-      const targetField: AuthFormField = res.field || AuthFormFieldEnum.GENERAL;
+      const targetField: AuthFormField = res.field || AuthFormField.GENERAL;
       setServerFieldError({ field: targetField, message: res.error || 'Failed to update profile.' });
-      triggerToast('Could not save profile', res.error || 'Failed to update profile.', ToastVariantEnum.ERROR);
+      triggerToast('Could not save profile', res.error || 'Failed to update profile.', ToastVariant.ERROR);
     } else {
       setProfileSuccessMsg('Profile updated! Names and historic posts synchronized.');
-      triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.', ToastVariantEnum.SUCCESS);
+      triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.', ToastVariant.SUCCESS);
       await refreshActivities();
     }
     setIsSavingProfile(false);
@@ -180,17 +179,17 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     const newAlias = await regenerateAlias();
     if (newAlias) {
       setAliasInput(newAlias);
-      triggerToast('Generated new unique alias! ✨', newAlias, ToastVariantEnum.SUCCESS);
+      triggerToast('Generated new unique alias! ✨', newAlias, ToastVariant.SUCCESS);
       await refreshActivities();
     } else {
-      triggerToast('Could not roll alias', 'Failed to generate a new alias. Please try again.', ToastVariantEnum.ERROR);
+      triggerToast('Could not roll alias', 'Failed to generate a new alias. Please try again.', ToastVariant.ERROR);
     }
   };
 
   const handleLogout = () => {
     logout();
     onLoggedOut();
-    triggerToast('Logged out', 'Switched to guest session.', ToastVariantEnum.INFO);
+    triggerToast('Logged out', 'Switched to guest session.', ToastVariant.INFO);
   };
 
   const currentPostingName = useAliasToggle

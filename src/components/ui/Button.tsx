@@ -1,6 +1,6 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { ButtonVariant, ButtonVariantEnum, ButtonSize, ButtonSizeEnum } from '../../types';
+import { ButtonVariant, ButtonSize } from '../../types';
 
 export interface BaseButtonProps {
   variant?: ButtonVariant;
@@ -29,27 +29,27 @@ export type ButtonAsAnchorProps = BaseButtonProps &
 
 export type ButtonProps = ButtonAsButtonProps | ButtonAsAnchorProps;
 
-const variantStyles: Record<ButtonVariantEnum, string> = {
-  [ButtonVariantEnum.PRIMARY]:
+const variantStyles: Record<ButtonVariant, string> = {
+  [ButtonVariant.PRIMARY]:
     'bg-violet-600 text-white hover:bg-violet-500 border border-violet-500/40 shadow-sm shadow-violet-600/20 active:scale-[0.98]',
-  [ButtonVariantEnum.SECONDARY]:
+  [ButtonVariant.SECONDARY]:
     'bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white border border-zinc-800 active:scale-[0.98]',
-  [ButtonVariantEnum.OUTLINE]:
+  [ButtonVariant.OUTLINE]:
     'bg-transparent text-zinc-300 hover:bg-zinc-900 hover:text-white border border-zinc-700/80 active:scale-[0.98]',
-  [ButtonVariantEnum.GHOST]:
+  [ButtonVariant.GHOST]:
     'bg-transparent text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100 border border-transparent active:scale-[0.98]',
-  [ButtonVariantEnum.DANGER]:
+  [ButtonVariant.DANGER]:
     'bg-rose-600/10 text-rose-400 hover:bg-rose-600/20 border border-rose-500/30 active:scale-[0.98]',
-  [ButtonVariantEnum.GRADIENT]:
+  [ButtonVariant.GRADIENT]:
     'bg-gradient-to-r from-violet-600 via-indigo-600 to-amber-500 text-white hover:opacity-95 shadow-lg shadow-violet-600/25 active:scale-[0.98]',
 };
 
-const sizeStyles: Record<ButtonSizeEnum, string> = {
-  [ButtonSizeEnum.XS]: 'px-2.5 py-1 text-[11px] font-medium rounded-lg gap-1.5',
-  [ButtonSizeEnum.SM]: 'px-3 py-1.5 text-xs font-semibold rounded-xl gap-1.5',
-  [ButtonSizeEnum.MD]: 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl gap-2',
-  [ButtonSizeEnum.LG]: 'px-5 py-2.5 sm:py-3 text-sm sm:text-base font-bold rounded-2xl gap-2.5',
-  [ButtonSizeEnum.ICON]: 'p-2 sm:p-2.5 text-xs rounded-xl aspect-square items-center justify-center',
+const sizeStyles: Record<ButtonSize, string> = {
+  [ButtonSize.XS]: 'px-2.5 py-1 text-[11px] font-medium rounded-lg gap-1.5',
+  [ButtonSize.SM]: 'px-3 py-1.5 text-xs font-semibold rounded-xl gap-1.5',
+  [ButtonSize.MD]: 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl gap-2',
+  [ButtonSize.LG]: 'px-5 py-2.5 sm:py-3 text-sm sm:text-base font-bold rounded-2xl gap-2.5',
+  [ButtonSize.ICON]: 'p-2 sm:p-2.5 text-xs rounded-xl aspect-square items-center justify-center',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
@@ -57,8 +57,8 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
     const {
       as,
       href,
-      variant = ButtonVariantEnum.PRIMARY,
-      size = ButtonSizeEnum.MD,
+      variant = ButtonVariant.PRIMARY,
+      size = ButtonSize.MD,
       isLoading = false,
       leftIcon,
       rightIcon,

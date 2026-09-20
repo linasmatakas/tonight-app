@@ -5,50 +5,12 @@
  * - Automatic Authorization token injection from localStorage
  * - Centralized JSON parsing & HTTP error throwing (ApiError)
  * - Structured error handling with status codes and backend error messages
- * - Type-safe endpoint wrappers for Auth, Activities, and Suggestions
+ * - Type-safe endpoint wrappers with Zod response schema validation
+ * - Native AbortSignal support for request cancellation
  */
 
 import { getStorageItem } from './storageService';
 import { StorageKey, HttpResult, ApiErrorShape, QueryParams } from '../types';
-
-/**
- * Matches ISO 8601 full date-time strings (e.g. 2026-09-13T08:24:45.000Z)
- * Excludes date-only strings (like 'YYYY-MM-DD') to preserve date tokens
- */
-const ISO_DATE_TIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?$/;
-
-/**
- * Deeply revives serialized ISO 8601 date-time strings into native Date instances
- */
-export const reviveDates = <T = unknown>(data: unknown): T => {
-  if (data === undefined || data === null) {
-    return data as T;
-  }
-
-  if (typeof data === 'string') {
-    if (ISO_DATE_TIME_REGEX.test(data)) {
-      const parsed = new Date(data);
-      if (!isNaN(parsed.getTime())) {
-        return parsed as unknown as T;
-      }
-    }
-    return data as unknown as T;
-  }
-
-  if (Array.isArray(data)) {
-    return data.map((item) => reviveDates(item)) as unknown as T;
-  }
-
-  if (typeof data === 'object' && !(data instanceof Date) && !(data instanceof Blob)) {
-    const copy: Record<string, unknown> = {};
-    for (const key of Object.keys(data)) {
-      copy[key] = reviveDates((data as Record<string, unknown>)[key]);
-    }
-    return copy as T;
-  }
-
-  return data as T;
-};
 
 export class ApiError extends Error implements ApiErrorShape {
   public status: number;
@@ -93,10 +55,22 @@ export const extractErrorMessage = (error: unknown, fallbackMessage = 'An unexpe
   return fallbackMessage;
 };
 
-export interface RequestOptions extends Omit<RequestInit, 'body'> {
+export type SchemaValidator<T> = {
+  safeParse: (data: unknown) =>
+    | { success: true; data: T; error?: never }
+    | {
+        success: false;
+        error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] };
+        data?: never;
+      };
+};
+
+export interface RequestOptions<T = unknown> extends Omit<RequestInit, 'body' | 'signal'> {
   params?: QueryParams;
   token?: string;
   body?: unknown;
+  signal?: AbortSignal;
+  schema?: SchemaValidator<T>;
 }
 
 /**
@@ -109,8 +83,11 @@ export const getStoredToken = (): string | undefined => {
 /**
  * Core HTTP Request Handler - inherently safe, never throws, returns ApiResult<T>
  */
-export const apiRequest = async <T = unknown>(endpoint: string, options: RequestOptions = {}): Promise<ApiResult<T>> => {
-  const { params, token, headers: customHeaders, body, ...fetchConfig } = options;
+export const apiRequest = async <T = unknown>(
+  endpoint: string,
+  options: RequestOptions<T> = {}
+): Promise<ApiResult<T>> => {
+  const { params, token, headers: customHeaders, body, signal, schema, ...fetchConfig } = options;
 
   // Build URL with query parameters
   let url = endpoint;
@@ -132,7 +109,7 @@ export const apiRequest = async <T = unknown>(endpoint: string, options: Request
 
   // Assemble Headers
   const headers: Record<string, string> = {
-    'Accept': 'application/json',
+    Accept: 'application/json',
     ...(customHeaders as Record<string, string>),
   };
 
@@ -147,7 +124,14 @@ export const apiRequest = async <T = unknown>(endpoint: string, options: Request
   try {
     let requestBody: BodyInit | undefined;
     if (body !== undefined) {
-      if (typeof body === 'string' || body instanceof Blob || body instanceof ArrayBuffer || body instanceof FormData || body instanceof URLSearchParams || body instanceof ReadableStream) {
+      if (
+        typeof body === 'string' ||
+        body instanceof Blob ||
+        body instanceof ArrayBuffer ||
+        body instanceof FormData ||
+        body instanceof URLSearchParams ||
+        body instanceof ReadableStream
+      ) {
         requestBody = body as BodyInit;
       } else {
         requestBody = JSON.stringify(body);
@@ -158,6 +142,7 @@ export const apiRequest = async <T = unknown>(endpoint: string, options: Request
       ...fetchConfig,
       headers,
       body: requestBody,
+      signal,
     });
 
     // Parse JSON response safely
@@ -183,36 +168,58 @@ export const apiRequest = async <T = unknown>(endpoint: string, options: Request
       };
     }
 
-    // Automatically revive ISO date-time strings into Date instances
-    const revived = reviveDates<T>(data);
+    if (schema) {
+      const parsed = schema.safeParse(data);
+      if (!parsed.success) {
+        const validationMsg = parsed.error.issues
+          .map((i) => `${i.path.map(String).join('.')}: ${i.message}`)
+          .join('; ');
+        return {
+          data: undefined,
+          error: new ApiError(`Response validation failed: ${validationMsg}`, response.status, parsed.error),
+          ok: false,
+        };
+      }
+      return {
+        data: parsed.data,
+        ok: true,
+      };
+    }
+
     return {
-      data: revived,
+      data: data as T,
       ok: true,
     };
-  } catch (error: unknown) {
-    if (error instanceof ApiError) {
-      return { data: undefined, error, ok: false };
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      return {
+        data: undefined,
+        error: new ApiError('Request was aborted by caller', 499),
+        ok: false,
+      };
     }
-    const message = error instanceof Error ? error.message : 'Network connection error. Please check your connection.';
+    const message = err instanceof Error ? err.message : 'Network request failed';
     return {
       data: undefined,
       error: new ApiError(message, 0),
       ok: false,
     };
   }
-}
+};
 
-// Convenient Method Shortcuts - All return Promise<ApiResult<T>>
+/**
+ * Convenient typed HTTP method wrappers
+ */
 export const api = {
-  get: <T = unknown>(endpoint: string, options?: RequestOptions): Promise<ApiResult<T>> =>
+  get: <T>(endpoint: string, options?: Omit<RequestOptions<T>, 'body'>) =>
     apiRequest<T>(endpoint, { ...options, method: 'GET' }),
 
-  post: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> =>
-    apiRequest<T>(endpoint, { ...options, method: 'POST', body }),
+  post: <T>(endpoint: string, body?: unknown, options?: Omit<RequestOptions<T>, 'body'>) =>
+    apiRequest<T>(endpoint, { ...options, body, method: 'POST' }),
 
-  put: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> =>
-    apiRequest<T>(endpoint, { ...options, method: 'PUT', body }),
+  put: <T>(endpoint: string, body?: unknown, options?: Omit<RequestOptions<T>, 'body'>) =>
+    apiRequest<T>(endpoint, { ...options, body, method: 'PUT' }),
 
-  delete: <T = unknown>(endpoint: string, options?: RequestOptions): Promise<ApiResult<T>> =>
+  delete: <T>(endpoint: string, options?: Omit<RequestOptions<T>, 'body'>) =>
     apiRequest<T>(endpoint, { ...options, method: 'DELETE' }),
 };

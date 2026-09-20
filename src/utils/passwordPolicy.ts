@@ -13,7 +13,6 @@
 
 import {
   PasswordStrengthLabel,
-  PasswordStrengthLabelEnum,
   PasswordRuleCheck,
   PasswordValidationResult,
 } from '../types';
@@ -63,11 +62,11 @@ export const evaluatePassword = (password: string): PasswordValidationResult => 
     }
   }
 
-  let strengthLabel: PasswordStrengthLabel = PasswordStrengthLabelEnum.TOO_WEAK;
-  if (score === 1) {strengthLabel = PasswordStrengthLabelEnum.WEAK;}
-  else if (score === 2) {strengthLabel = PasswordStrengthLabelEnum.FAIR;}
-  else if (score === 3) {strengthLabel = PasswordStrengthLabelEnum.GOOD;}
-  else if (score === 4) {strengthLabel = PasswordStrengthLabelEnum.STRONG;}
+  let strengthLabel: PasswordStrengthLabel = PasswordStrengthLabel.TOO_WEAK;
+  if (score === 1) {strengthLabel = PasswordStrengthLabel.WEAK;}
+  else if (score === 2) {strengthLabel = PasswordStrengthLabel.FAIR;}
+  else if (score === 3) {strengthLabel = PasswordStrengthLabel.GOOD;}
+  else if (score === 4) {strengthLabel = PasswordStrengthLabel.STRONG;}
 
   let errorMessage: string | undefined;
   if (!trimmed) {

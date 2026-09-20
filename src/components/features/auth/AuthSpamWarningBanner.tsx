@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { AuthPromptReason, AuthPromptReasonEnum } from '../../../types';
+import { AuthPromptReason } from '../../../types';
 
 export interface AuthSpamWarningBannerProps {
   reason?: AuthPromptReason;
@@ -11,7 +11,7 @@ export const AuthSpamWarningBanner: React.FC<AuthSpamWarningBannerProps> = ({ re
     return <></>;
   }
 
-  const isCreate = reason === AuthPromptReasonEnum.CREATE;
+  const isCreate = reason === AuthPromptReason.CREATE;
 
   return (
     <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-200">

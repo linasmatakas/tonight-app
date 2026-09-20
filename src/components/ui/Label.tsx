@@ -1,11 +1,8 @@
 import React from 'react';
 import {
   LabelVariant,
-  LabelVariantEnum,
   LabelSize,
-  LabelSizeEnum,
   LabelAsTag,
-  LabelAsTagEnum,
 } from '../../types';
 
 export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
@@ -21,41 +18,41 @@ export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> 
 
 export const Label: React.FC<LabelProps> = ({
   children,
-  variant = LabelVariantEnum.UPPERCASE,
-  size = LabelSizeEnum.XS,
+  variant = LabelVariant.UPPERCASE,
+  size = LabelSize.XS,
   required = false,
   optional = false,
   icon,
   extra,
-  as: Component = LabelAsTagEnum.LABEL,
+  as: Component = LabelAsTag.LABEL,
   className = '',
   id,
   htmlFor,
   ...props
 }) => {
-  const sizeClasses: Record<LabelSizeEnum, string> = {
-    [LabelSizeEnum.TWO_XS]: 'text-[9px] sm:text-[10px]',
-    [LabelSizeEnum.XS]: 'text-xs',
-    [LabelSizeEnum.SM]: 'text-sm',
-    [LabelSizeEnum.MD]: 'text-base',
+  const sizeClasses: Record<LabelSize, string> = {
+    [LabelSize.TWO_XS]: 'text-[9px] sm:text-[10px]',
+    [LabelSize.XS]: 'text-xs',
+    [LabelSize.SM]: 'text-sm',
+    [LabelSize.MD]: 'text-base',
   };
 
-  const variantClasses: Record<LabelVariantEnum, string> = {
-    [LabelVariantEnum.UPPERCASE]: 'font-semibold uppercase tracking-wider text-zinc-300',
-    [LabelVariantEnum.UPPERCASE_LIGHT]: 'font-semibold uppercase tracking-wider text-zinc-200',
-    [LabelVariantEnum.UPPERCASE_MUTED]: 'font-semibold uppercase tracking-wider text-zinc-400',
-    [LabelVariantEnum.UPPERCASE_SUBTLE]: 'font-semibold uppercase tracking-wider text-zinc-500',
-    [LabelVariantEnum.UPPERCASE_ACCENT]: 'font-semibold uppercase tracking-wider text-violet-300',
-    [LabelVariantEnum.DEFAULT]: 'font-medium text-zinc-200',
-    [LabelVariantEnum.MUTED]: 'font-normal text-zinc-400',
-    [LabelVariantEnum.SUBTLE]: 'font-medium text-zinc-400',
-    [LabelVariantEnum.SECONDARY]: 'font-semibold text-zinc-200',
+  const variantClasses: Record<LabelVariant, string> = {
+    [LabelVariant.UPPERCASE]: 'font-semibold uppercase tracking-wider text-zinc-300',
+    [LabelVariant.UPPERCASE_LIGHT]: 'font-semibold uppercase tracking-wider text-zinc-200',
+    [LabelVariant.UPPERCASE_MUTED]: 'font-semibold uppercase tracking-wider text-zinc-400',
+    [LabelVariant.UPPERCASE_SUBTLE]: 'font-semibold uppercase tracking-wider text-zinc-500',
+    [LabelVariant.UPPERCASE_ACCENT]: 'font-semibold uppercase tracking-wider text-violet-300',
+    [LabelVariant.DEFAULT]: 'font-medium text-zinc-200',
+    [LabelVariant.MUTED]: 'font-normal text-zinc-400',
+    [LabelVariant.SUBTLE]: 'font-medium text-zinc-400',
+    [LabelVariant.SECONDARY]: 'font-semibold text-zinc-200',
   };
 
   const isBlock = className.includes('block') || className.includes('w-full');
   const baseDisplay = isBlock ? 'block' : 'inline-flex items-center gap-1.5';
 
-  const combinedClassName = `${baseDisplay} ${sizeClasses[size as LabelSizeEnum] || sizeClasses[LabelSizeEnum.XS]} ${variantClasses[variant as LabelVariantEnum] || variantClasses[LabelVariantEnum.UPPERCASE]} ${className}`.trim();
+  const combinedClassName = `${baseDisplay} ${sizeClasses[size as LabelSize] || sizeClasses[LabelSize.XS]} ${variantClasses[variant as LabelVariant] || variantClasses[LabelVariant.UPPERCASE]} ${className}`.trim();
 
   // If rendered as non-label, strip htmlFor to satisfy HTML semantics
   const elementProps = Component === 'label' ? { htmlFor, id, ...props } : { id, ...props };

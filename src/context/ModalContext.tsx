@@ -15,7 +15,7 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setActiveModal(undefined);
   }, []);
 
-  const triggerToast = useCallback((message: string, subtext?: string, variant: ToastVariant = 'info') => {
+  const triggerToast = useCallback((message: string, subtext?: string, variant: ToastVariant = ToastVariant.INFO) => {
     if (toastTimeoutRef.current) {
       clearTimeout(toastTimeoutRef.current);
     }

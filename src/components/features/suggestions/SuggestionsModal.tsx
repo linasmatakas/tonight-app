@@ -12,16 +12,15 @@ import {
   ModalType,
   AuthPromptReason,
   ScopeFilter,
-  ScopeFilterEnum,
   PlanScope,
   SuggestionItem,
-  ModalMaxWidthEnum,
+  ModalMaxWidth,
   ActivityVibe,
   HomeCategory,
   CityCategory,
-  SelectableItemVariantEnum,
-  ButtonVariantEnum,
-  ButtonSizeEnum,
+  SelectableItemVariant,
+  ButtonVariant,
+  ButtonSize,
 } from '../../../types';
 import { getSuggestionsForScope } from '../../../data/categories';
 import { suggestionsApi } from '../../../services/api';
@@ -53,7 +52,7 @@ export const SuggestionsModal: React.FC = () => {
 
   // Modal state is fully isolated and does not alter globalScope
   const [modalScope, setModalScope] = useState<ScopeFilter>(
-    payload?.initialScope || globalScope || ScopeFilterEnum.CITY
+    payload?.initialScope || globalScope || ScopeFilter.CITY
   );
   const [selectedMood, setSelectedMood] = useState<DecisiveMood>(DecisiveMood.ALL);
   const [aiSuggestions, setAiSuggestions] = useState<SuggestionItem[]>([]);
@@ -65,7 +64,7 @@ export const SuggestionsModal: React.FC = () => {
   // Sync initial scope from current filter when modal opens
   useEffect(() => {
     if (isOpen) {
-      setModalScope(payload?.initialScope || globalScope || ScopeFilterEnum.CITY);
+      setModalScope(payload?.initialScope || globalScope || ScopeFilter.CITY);
       setHighlightedId(undefined);
     }
   }, [isOpen, payload?.initialScope, globalScope]);
@@ -191,7 +190,7 @@ export const SuggestionsModal: React.FC = () => {
       title: item.title,
       description: item.description,
       category: item.category,
-      scope: modalScope === ScopeFilterEnum.HOME ? PlanScope.HOME : PlanScope.CITY,
+      scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
       venueOrPlace: item.venueOrPlace,
       timeSlot: 'Tonight',
       vibe: item.vibe,
@@ -236,7 +235,7 @@ export const SuggestionsModal: React.FC = () => {
     <Modal
       isOpen={isOpen}
       onClose={closeModal}
-      maxWidth={ModalMaxWidthEnum.FOUR_XL}
+      maxWidth={ModalMaxWidth.FOUR_XL}
       title={
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-violet-600 to-amber-500 text-white shadow-sm">
@@ -277,17 +276,17 @@ export const SuggestionsModal: React.FC = () => {
           }}
           options={[
             {
-              value: ScopeFilterEnum.HOME,
+              value: ScopeFilter.HOME,
               label: 'Staying In',
               icon: <Home className="h-3.5 w-3.5" />,
             },
             {
-              value: ScopeFilterEnum.CITY,
+              value: ScopeFilter.CITY,
               label: `Out in ${selectedCity.city}`,
               icon: <Building2 className="h-3.5 w-3.5" />,
             },
             {
-              value: ScopeFilterEnum.WORLDWIDE,
+              value: ScopeFilter.WORLDWIDE,
               label: 'Worldwide',
               icon: <Globe className="h-3.5 w-3.5" />,
             },
@@ -296,7 +295,7 @@ export const SuggestionsModal: React.FC = () => {
       </div>
 
       {/* Mood Filter & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-zinc-850">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-zinc-855">
         {/* Mood Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
           {[
@@ -308,7 +307,7 @@ export const SuggestionsModal: React.FC = () => {
           ].map((mood) => (
             <SelectableItem
               key={mood.id}
-              variant={SelectableItemVariantEnum.CHIP}
+              variant={SelectableItemVariant.CHIP}
               isSelected={selectedMood === mood.id}
               onClick={() => {
                 setSelectedMood(mood.id);
@@ -323,8 +322,8 @@ export const SuggestionsModal: React.FC = () => {
         {/* Decisive Tools: Pick For Me & AI Planner */}
         <div className="flex items-center gap-2 shrink-0">
           <Button
-            variant={ButtonVariantEnum.SECONDARY}
-            size={ButtonSizeEnum.XS}
+            variant={ButtonVariant.SECONDARY}
+            size={ButtonSize.XS}
             leftIcon={<Shuffle className="h-3.5 w-3.5 text-amber-400" />}
             onClick={handlePickForMe}
             title="Roll a random decisive move"
@@ -334,8 +333,8 @@ export const SuggestionsModal: React.FC = () => {
           </Button>
 
           <Button
-            variant={ButtonVariantEnum.OUTLINE}
-            size={ButtonSizeEnum.XS}
+            variant={ButtonVariant.OUTLINE}
+            size={ButtonSize.XS}
             disabled={isAiLoading}
             isLoading={isAiLoading}
             onClick={handleGenerateAi}
@@ -350,8 +349,8 @@ export const SuggestionsModal: React.FC = () => {
               icon={<RefreshCw className="h-3.5 w-3.5" />}
               aria-label="Reset to curated ideas"
               title="Reset to curated ideas"
-              variant={ButtonVariantEnum.GHOST}
-              size={ButtonSizeEnum.XS}
+              variant={ButtonVariant.GHOST}
+              size={ButtonSize.XS}
               onClick={() => {
                 setHasAiRun(false);
                 setAiSuggestions([]);
@@ -368,8 +367,8 @@ export const SuggestionsModal: React.FC = () => {
         <div className="py-12 text-center space-y-3">
           <p className="text-sm text-zinc-400">No suggestions match this mood right now.</p>
           <Button
-            variant={ButtonVariantEnum.GHOST}
-            size={ButtonSizeEnum.XS}
+            variant={ButtonVariant.GHOST}
+            size={ButtonSize.XS}
             onClick={() => setSelectedMood(DecisiveMood.ALL)}
             className="text-violet-400 hover:text-violet-300"
           >

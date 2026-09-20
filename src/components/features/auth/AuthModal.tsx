@@ -3,7 +3,6 @@ import { ShieldCheck, Save } from 'lucide-react';
 import { useAuth, useModal } from '../../../hooks';
 import {
   AuthModalMode,
-  AuthModalModeEnum,
   ModalType,
 } from '../../../types';
 import { Modal, Button, SegmentedControl } from '../../ui';
@@ -24,7 +23,7 @@ export const AuthModal: React.FC = () => {
 
   // 'register' | 'login' | 'info'
   const [mode, setMode] = useState<AuthModalMode>(() =>
-    user && !user.isGuest ? AuthModalModeEnum.INFO : AuthModalModeEnum.REGISTER
+    user && !user.isGuest ? AuthModalMode.INFO : AuthModalMode.REGISTER
   );
 
   const isGuestOrUnauth = !user || user.isGuest;
@@ -35,11 +34,11 @@ export const AuthModal: React.FC = () => {
       return;
     }
     if (user && !user.isGuest) {
-      setMode(AuthModalModeEnum.INFO);
+      setMode(AuthModalMode.INFO);
     } else if (authPromptReason) {
-      setMode(AuthModalModeEnum.REGISTER);
+      setMode(AuthModalMode.REGISTER);
     } else {
-      setMode(AuthModalModeEnum.LOGIN);
+      setMode(AuthModalMode.LOGIN);
     }
     setIsBusy(false);
   }, [isAuthModalOpen, user, authPromptReason]);
@@ -51,7 +50,7 @@ export const AuthModal: React.FC = () => {
     closeModal();
   };
 
-  const isProfileMode = Boolean(user && !user.isGuest && mode === AuthModalModeEnum.INFO);
+  const isProfileMode = Boolean(user && !user.isGuest && mode === AuthModalMode.INFO);
 
   return (
     <Modal
@@ -62,9 +61,9 @@ export const AuthModal: React.FC = () => {
       icon={<ShieldCheck className="h-5 w-5" />}
       title={
         isGuestOrUnauth
-          ? mode === AuthModalModeEnum.REGISTER
+          ? mode === AuthModalMode.REGISTER
             ? 'Create Account'
-            : mode === AuthModalModeEnum.LOGIN
+            : mode === AuthModalMode.LOGIN
             ? 'Sign In to Tonight'
             : 'Sign In or Register'
           : 'Account & Identity Settings'
@@ -107,7 +106,7 @@ export const AuthModal: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 type="button"
-                onClick={() => setMode(AuthModalModeEnum.INFO)}
+                onClick={() => setMode(AuthModalMode.INFO)}
                 disabled={isBusy}
                 className="text-zinc-400 hover:text-white"
               >
@@ -137,7 +136,7 @@ export const AuthModal: React.FC = () => {
             >
               {isBusy
                 ? 'Please wait...'
-                : mode === AuthModalModeEnum.LOGIN
+                : mode === AuthModalMode.LOGIN
                 ? 'Sign In'
                 : 'Verify & Create Account'}
             </Button>
@@ -150,7 +149,7 @@ export const AuthModal: React.FC = () => {
         <UserProfileView
           formId="profile-settings-form"
           onSavingChange={setIsBusy}
-          onLoggedOut={() => setMode(AuthModalModeEnum.LOGIN)}
+          onLoggedOut={() => setMode(AuthModalMode.LOGIN)}
         />
       ) : (
         /* Guest / Unauthenticated Flow */
@@ -168,14 +167,14 @@ export const AuthModal: React.FC = () => {
               fullWidth
               size="sm"
               options={[
-                { value: AuthModalModeEnum.REGISTER, label: 'Create Account' },
-                { value: AuthModalModeEnum.LOGIN, label: 'Sign In' },
+                { value: AuthModalMode.REGISTER, label: 'Create Account' },
+                { value: AuthModalMode.LOGIN, label: 'Sign In' },
               ]}
             />
           )}
 
           {/* Login or Register Form */}
-          {mode === AuthModalModeEnum.LOGIN ? (
+          {mode === AuthModalMode.LOGIN ? (
             <LoginForm
               formId="auth-account-form"
               onSuccess={handleClose}

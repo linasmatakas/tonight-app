@@ -12,14 +12,11 @@ export interface SubscribeWebPushResult {
   error?: string;
 }
 
-export enum NotificationTimeEnum {
+export enum NotificationTime {
   KICKOFF_1800 = '18:00',
   PRIME_2000 = '20:00',
   LATE_2200 = '22:00',
 }
-
-export type NotificationTime = NotificationTimeEnum | `${NotificationTimeEnum}`;
-export const NotificationTime = NotificationTimeEnum;
 
 export interface NotificationMessageParams {
   time?: string;

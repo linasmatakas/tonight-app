@@ -3,9 +3,8 @@ import { Home, Globe, MapPin, Check, Plus, Edit3 } from 'lucide-react';
 import {
   SuggestionItem,
   ScopeFilter,
-  ScopeFilterEnum,
-  ButtonVariantEnum,
-  ButtonSizeEnum,
+  ButtonVariant,
+  ButtonSize,
 } from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
@@ -78,15 +77,15 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
         {/* Venue or Location */}
         {suggestion.venueOrPlace && (
           <div className="mt-2.5 flex items-center gap-1 text-[11px] text-zinc-400 truncate">
-            {scope === ScopeFilterEnum.HOME || suggestion.scope === ScopeFilterEnum.HOME ? (
+            {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME ? (
               <Home className="h-3 w-3 text-amber-400 shrink-0" />
-            ) : scope === ScopeFilterEnum.WORLDWIDE ? (
+            ) : scope === ScopeFilter.WORLDWIDE ? (
               <Globe className="h-3 w-3 text-cyan-400 shrink-0" />
             ) : (
               <MapPin className="h-3 w-3 text-rose-400 shrink-0" />
             )}
             <span className="truncate">
-              {scope === ScopeFilterEnum.HOME || suggestion.scope === ScopeFilterEnum.HOME
+              {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME
                 ? getHomeSpaceDisplay(suggestion.venueOrPlace)
                 : suggestion.venueOrPlace}
             </span>
@@ -113,16 +112,16 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
                   icon={<Edit3 className="h-3.5 w-3.5" />}
                   aria-label="Customize notes or time before adding"
                   title="Customize notes or time before adding"
-                  variant={ButtonVariantEnum.GHOST}
-                  size={ButtonSizeEnum.XS}
+                  variant={ButtonVariant.GHOST}
+                  size={ButtonSize.XS}
                   onClick={() => onCustomize(suggestion)}
                   className="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
                 />
               )}
 
               <Button
-                variant={ButtonVariantEnum.SECONDARY}
-                size={ButtonSizeEnum.XS}
+                variant={ButtonVariant.SECONDARY}
+                size={ButtonSize.XS}
                 disabled={isLocking || isDisabled}
                 isLoading={isLocking}
                 leftIcon={<Plus className="h-3.5 w-3.5 shrink-0" />}

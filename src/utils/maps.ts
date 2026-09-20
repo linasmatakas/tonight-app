@@ -35,7 +35,7 @@ export const createNocturnalMap = (
   return map;
 };
 
-export const createVenuePinIcon = (_titleText: string = 'Venue Spot'): L.DivIcon => {
+export const createVenuePinIcon = (): L.DivIcon => {
   return L.divIcon({
     className: 'custom-venue-pin',
     html: `
@@ -61,15 +61,33 @@ export const createOrUpdateVenueMarker = (
     existingMarker.remove();
   }
 
-  const customIcon = createVenuePinIcon(options.title);
+  const customIcon = createVenuePinIcon();
   const newMarker = L.marker([options.lat, options.lng], { icon: customIcon }).addTo(map);
 
-  newMarker.bindPopup(`
-    <div style="padding: 6px 10px; font-size: 12px; font-family: sans-serif; min-width: 140px;">
-      <strong style="color: #f4f4f5; display: block;">${options.title}</strong>
-      ${options.subtitle ? `<span style="color: #a1a1aa; font-size: 11px;">${options.subtitle}</span>` : ''}
-    </div>
-  `);
+  // Safely construct popup DOM nodes to eliminate reflected XSS risks
+  if (typeof document !== 'undefined') {
+    const container = document.createElement('div');
+    container.style.padding = '6px 10px';
+    container.style.fontSize = '12px';
+    container.style.fontFamily = 'sans-serif';
+    container.style.minWidth = '140px';
+
+    const titleEl = document.createElement('strong');
+    titleEl.style.color = '#f4f4f5';
+    titleEl.style.display = 'block';
+    titleEl.textContent = options.title;
+    container.appendChild(titleEl);
+
+    if (options.subtitle) {
+      const subtitleEl = document.createElement('span');
+      subtitleEl.style.color = '#a1a1aa';
+      subtitleEl.style.fontSize = '11px';
+      subtitleEl.textContent = options.subtitle;
+      container.appendChild(subtitleEl);
+    }
+
+    newMarker.bindPopup(container);
+  }
 
   return newMarker;
 };

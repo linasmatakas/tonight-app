@@ -13,15 +13,27 @@ import {
   RegenerateAliasResponse,
   LogoutResponse,
 } from '../../types';
+import {
+  authUserResponseSchema,
+  loginResponseSchema,
+} from '../../schemas/validation';
 
 export const authApi = {
-  getCurrentUser: () => api.get<AuthUserResponse>('/api/auth/me'),
+  getCurrentUser: (signal?: AbortSignal) =>
+    api.get<AuthUserResponse>('/api/auth/me', {
+      signal,
+      schema: authUserResponseSchema,
+    }),
 
   loginWithEmail: (email: string, password?: string) =>
-    api.post<LoginResponse>('/api/auth/login', { email, password }),
+    api.post<LoginResponse>('/api/auth/login', { email, password }, {
+      schema: loginResponseSchema,
+    }),
 
   registerWithEmail: (data: RegisterRequestPayload) =>
-    api.post<LoginResponse>('/api/auth/register', data),
+    api.post<LoginResponse>('/api/auth/register', data, {
+      schema: loginResponseSchema,
+    }),
 
   sendVerificationCode: (email: string, purpose?: VerificationPurpose) =>
     api.post<SendVerificationCodeResponse>('/api/auth/send-verification', { email, purpose }),

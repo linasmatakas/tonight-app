@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Check } from 'lucide-react';
 import { useFilters, useModal } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
-import { CityOption, ModalType, ButtonVariantEnum, ButtonSizeEnum } from '../../../types';
+import { CityOption, ModalType, ButtonVariant, ButtonSize } from '../../../types';
 import { placesApi } from '../../../services';
 import { AutocompleteSearch, Button } from '../../ui';
 
@@ -67,8 +67,8 @@ export const LocationSearchTop: React.FC = () => {
       leftIcon={<MapPin className="h-3.5 w-3.5 text-violet-400 shrink-0" />}
       actionButton={
         <Button
-          variant={ButtonVariantEnum.GHOST}
-          size={ButtonSizeEnum.XS}
+          variant={ButtonVariant.GHOST}
+          size={ButtonSize.XS}
           onClick={() => openModal(ModalType.CITY_SELECTOR)}
           className="!text-[11px] !font-semibold !text-violet-400 hover:!text-violet-300 shrink-0 !px-1.5 !py-0.5 !rounded hover:!bg-violet-500/10"
           title="Open Switch City dialog"

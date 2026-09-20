@@ -3,9 +3,8 @@ import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff, Shiel
 import { useAuth, useModal, useActivities } from '../../../hooks';
 import {
   AuthFormField,
-  AuthFormFieldEnum,
-  VerificationPurposeEnum,
-  ToastVariantEnum,
+  VerificationPurpose,
+  ToastVariant,
 } from '../../../types';
 import { evaluatePassword } from '../../../utils/passwordPolicy';
 import { InputField, Button, ToggleSwitch } from '../../ui';
@@ -61,7 +60,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   }, [resendCooldown]);
 
   const getEmailError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.EMAIL) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.EMAIL) {return serverFieldError.message;}
     const trimmed = email.trim();
     if (!trimmed) {return 'Please enter your email address.';}
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -71,7 +70,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   };
 
   const getPasswordError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.PASSWORD) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.PASSWORD) {return serverFieldError.message;}
     if (!password) {return 'Please enter your password.';}
     const evalRes = evaluatePassword(password);
     if (!evalRes.isValid) {
@@ -81,7 +80,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   };
 
   const getCodeError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.CODE) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.CODE) {return serverFieldError.message;}
     if (!codeSent) {return 'Please click "Send Verification Code" first.';}
     const trimmed = verificationCode.trim();
     if (!trimmed) {return 'Please enter the 6-digit verification code.';}
@@ -90,13 +89,13 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   };
 
   const getDisplayNameError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.DISPLAY_NAME) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.DISPLAY_NAME) {return serverFieldError.message;}
     if (regDisplayName.trim().length > 30) {return 'Display name must be 30 characters or less.';}
     return undefined;
   };
 
   const getAliasError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.ALIAS) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.ALIAS) {return serverFieldError.message;}
     if (regAlias.trim().length > 30) {return 'Alias must be 30 characters or less.';}
     return undefined;
   };
@@ -105,7 +104,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     const cleanEmail = email.trim();
     setTouchedEmail(true);
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      setServerFieldError({ field: AuthFormFieldEnum.EMAIL, message: 'Please enter a valid email address first.' });
+      setServerFieldError({ field: AuthFormField.EMAIL, message: 'Please enter a valid email address first.' });
       return;
     }
 
@@ -113,10 +112,10 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     setDeliveryNotice(undefined);
     setSendingCode(true);
 
-    const res = await sendVerificationCode(cleanEmail, VerificationPurposeEnum.REGISTER);
+    const res = await sendVerificationCode(cleanEmail, VerificationPurpose.REGISTER);
     if (!res.success) {
-      setServerFieldError({ field: AuthFormFieldEnum.EMAIL, message: res.error || 'Failed to send verification code' });
-      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', ToastVariantEnum.ERROR);
+      setServerFieldError({ field: AuthFormField.EMAIL, message: res.error || 'Failed to send verification code' });
+      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', ToastVariant.ERROR);
       if (res.retryAfter) {
         setResendCooldown(res.retryAfter);
       }
@@ -126,7 +125,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
       if (res.deliveryWarning) {
         setDeliveryNotice(res.deliveryWarning);
       }
-      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, ToastVariantEnum.INFO);
+      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, ToastVariant.INFO);
     }
     setSendingCode(false);
   };
@@ -161,19 +160,19 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     );
 
     if (!res.success) {
-      const targetField: AuthFormField = res.field || AuthFormFieldEnum.GENERAL;
+      const targetField: AuthFormField = res.field || AuthFormField.GENERAL;
       setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
-      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariantEnum.ERROR);
-      if (targetField === AuthFormFieldEnum.EMAIL) {setTouchedEmail(true);}
-      else if (targetField === AuthFormFieldEnum.PASSWORD) {setTouchedPassword(true);}
-      else if (targetField === AuthFormFieldEnum.CODE) {setTouchedCode(true);}
-      else if (targetField === AuthFormFieldEnum.ALIAS) {setTouchedAlias(true);}
+      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariant.ERROR);
+      if (targetField === AuthFormField.EMAIL) {setTouchedEmail(true);}
+      else if (targetField === AuthFormField.PASSWORD) {setTouchedPassword(true);}
+      else if (targetField === AuthFormField.CODE) {setTouchedCode(true);}
+      else if (targetField === AuthFormField.ALIAS) {setTouchedAlias(true);}
       setSubmitting(false);
       onSubmittingChange?.(false);
       return;
     }
 
-    triggerToast('Account registered & verified! 🌙', 'Welcome! Your email has been verified.', ToastVariantEnum.SUCCESS);
+    triggerToast('Account registered & verified! 🌙', 'Welcome! Your email has been verified.', ToastVariant.SUCCESS);
     setSubmitting(false);
     onSubmittingChange?.(false);
     onSuccess();
@@ -339,7 +338,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
       />
 
       {/* General Form Error Alert */}
-      {serverFieldError?.field === AuthFormFieldEnum.GENERAL && (
+      {serverFieldError?.field === AuthFormField.GENERAL && (
         <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-300 flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
           <span>{serverFieldError.message}</span>

@@ -10,7 +10,7 @@ import {
 } from '../auth';
 import { generateUniqueAnonymousAlias, checkNameConflict } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
-import { User, NotificationPreferences, NotificationPermissionStateEnum, NotificationTimeEnum, NotificationFrequencyEnum } from '../../src/types';
+import { User, NotificationPreferences, NotificationPermissionState, NotificationTime, NotificationFrequency } from '../../src/types';
 import { updateNotificationsSchema } from '../../src/schemas/validation';
 import { evaluatePassword } from '../../src/utils/passwordPolicy';
 
@@ -462,9 +462,9 @@ authRouter.put('/notifications', (req: Request, res: Response) => {
   const shouldResetHistory = isTimeChanged || isToggledOn;
 
   const newPreferences: NotificationPreferences = {
-    time: time || user.notificationSettings?.time || NotificationTimeEnum.KICKOFF_1800,
-    frequency: (frequency as NotificationPreferences['frequency']) || user.notificationSettings?.frequency || NotificationFrequencyEnum.DAILY,
-    browserPermission: (browserPermission as NotificationPreferences['browserPermission']) || user.notificationSettings?.browserPermission || NotificationPermissionStateEnum.DEFAULT,
+    time: time || user.notificationSettings?.time || NotificationTime.KICKOFF_1800,
+    frequency: (frequency as NotificationPreferences['frequency']) || user.notificationSettings?.frequency || NotificationFrequency.DAILY,
+    browserPermission: (browserPermission as NotificationPreferences['browserPermission']) || user.notificationSettings?.browserPermission || NotificationPermissionState.DEFAULT,
     timezone: timezone || 'UTC',
     pushSubscription: pushSubscription !== undefined ? pushSubscription : user.notificationSettings?.pushSubscription,
     lastNotifiedDate: shouldResetHistory ? undefined : user.notificationSettings?.lastNotifiedDate,

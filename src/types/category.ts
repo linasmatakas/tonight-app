@@ -1,14 +1,11 @@
 export const ALL_FILTER = 'all';
 export type AllFilter = typeof ALL_FILTER;
 
-export enum ScopeFilterEnum {
+export enum ScopeFilter {
   HOME = 'home',
   CITY = 'city',
   WORLDWIDE = 'worldwide',
 }
-
-export type ScopeFilter = ScopeFilterEnum | `${ScopeFilterEnum}`;
-export const ScopeFilter = ScopeFilterEnum;
 
 export enum PlanScope {
   HOME = 'home',
@@ -16,9 +13,9 @@ export enum PlanScope {
 }
 
 export const SCOPE_FILTERS = [
-  ScopeFilterEnum.HOME,
-  ScopeFilterEnum.CITY,
-  ScopeFilterEnum.WORLDWIDE,
+  ScopeFilter.HOME,
+  ScopeFilter.CITY,
+  ScopeFilter.WORLDWIDE,
 ] as const;
 
 // Matching categories for City & Worldwide (strictly public/external, no at-home categories)
@@ -63,7 +60,7 @@ export interface CategoryMeta {
 
 export type CategoryFilter = ActivityCategory | AllFilter;
 
-export enum ActivityVibeEnum {
+export enum ActivityVibe {
   CHILL = 'chill',
   SOCIAL = 'social',
   ENERGETIC = 'energetic',
@@ -71,13 +68,10 @@ export enum ActivityVibeEnum {
   SOLO = 'solo',
 }
 
-export type ActivityVibe = ActivityVibeEnum | `${ActivityVibeEnum}`;
-export const ActivityVibe = ActivityVibeEnum;
-
 export const ACTIVITY_VIBES = [
-  ActivityVibeEnum.CHILL,
-  ActivityVibeEnum.SOCIAL,
-  ActivityVibeEnum.ENERGETIC,
-  ActivityVibeEnum.ROMANTIC,
-  ActivityVibeEnum.SOLO,
+  ActivityVibe.CHILL,
+  ActivityVibe.SOCIAL,
+  ActivityVibe.ENERGETIC,
+  ActivityVibe.ROMANTIC,
+  ActivityVibe.SOLO,
 ] as const;

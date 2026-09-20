@@ -1,8 +1,8 @@
 import {
   NotificationPermissionState,
-  NotificationPermissionStateEnum,
   BrowserNotificationResult,
 } from '../types';
+import { getReadyServiceWorker } from './browserPushService';
 
 /**
  * Checks if the runtime environment supports Service Workers.
@@ -23,12 +23,12 @@ export const supportsNotification = (): boolean => {
  */
 export const mapBrowserPermission = (raw?: string): NotificationPermissionState => {
   if (raw === 'granted') {
-    return NotificationPermissionStateEnum.GRANTED;
+    return NotificationPermissionState.GRANTED;
   }
   if (raw === 'denied') {
-    return NotificationPermissionStateEnum.DENIED;
+    return NotificationPermissionState.DENIED;
   }
-  return NotificationPermissionStateEnum.DEFAULT;
+  return NotificationPermissionState.DEFAULT;
 };
 
 /**
@@ -38,7 +38,7 @@ export const getNotificationPermission = (): NotificationPermissionState => {
   if (supportsNotification()) {
     return mapBrowserPermission(Notification.permission);
   }
-  return NotificationPermissionStateEnum.DEFAULT;
+  return NotificationPermissionState.DEFAULT;
 };
 
 /**
@@ -66,13 +66,13 @@ export const showBrowserNotification = async (
   title: string,
   options?: NotificationOptions
 ): Promise<boolean> => {
-  if (!supportsNotification() || getNotificationPermission() !== NotificationPermissionStateEnum.GRANTED) {
+  if (!supportsNotification() || getNotificationPermission() !== NotificationPermissionState.GRANTED) {
     return false;
   }
 
   if (supportsServiceWorker()) {
     try {
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await getReadyServiceWorker(3000);
       if (registration && 'showNotification' in registration) {
         await registration.showNotification(title, options);
         return true;

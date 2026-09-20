@@ -4,19 +4,21 @@ import {
   HomeCategory,
   ActivityCategory,
   ALL_ACTIVITY_CATEGORIES,
-  ScopeFilterEnum,
+  ScopeFilter,
   PlanScope,
-  ActivityVibeEnum,
-  TimeSlotEnum,
-  NotificationFrequencyEnum,
-  NotificationPermissionStateEnum,
+  ActivityVibe,
+  TimeSlot,
+  NotificationFrequency,
+  NotificationPermissionState,
 } from '../types';
 
 /**
  * Type guard: safely validates whether an unknown or string value is an ActivityCategory
  */
 export function isActivityCategory(val: unknown): val is ActivityCategory {
-  if (typeof val !== 'string') {return false;}
+  if (typeof val !== 'string') {
+    return false;
+  }
   return (ALL_ACTIVITY_CATEGORIES as readonly string[]).includes(val);
 }
 
@@ -34,10 +36,10 @@ export function toActivityCategory(
 const cityCategoryValues = Object.values(CityCategory) as [string, ...string[]];
 const homeCategoryValues = Object.values(HomeCategory) as [string, ...string[]];
 const allCategoryValues = [...new Set([...cityCategoryValues, ...homeCategoryValues])] as [string, ...string[]];
-const vibeValues = Object.values(ActivityVibeEnum) as [string, ...string[]];
-const timeSlotValues = Object.values(TimeSlotEnum) as [string, ...string[]];
-const frequencyValues = Object.values(NotificationFrequencyEnum) as [string, ...string[]];
-const permissionValues = Object.values(NotificationPermissionStateEnum) as [string, ...string[]];
+const vibeValues = Object.values(ActivityVibe) as [string, ...string[]];
+const timeSlotValues = Object.values(TimeSlot) as [string, ...string[]];
+const frequencyValues = Object.values(NotificationFrequency) as [string, ...string[]];
+const permissionValues = Object.values(NotificationPermissionState) as [string, ...string[]];
 
 /**
  * Validation schema for creating a new tonight activity
@@ -55,7 +57,7 @@ export const createActivitySchema = z.object({
     .or(z.literal('')),
   category: z.enum(allCategoryValues),
   scope: z.nativeEnum(PlanScope).optional().default(PlanScope.CITY),
-  vibe: z.enum(vibeValues).optional().default(ActivityVibeEnum.CHILL),
+  vibe: z.enum(vibeValues).optional().default(ActivityVibe.CHILL),
   timeSlot: z
     .string()
     .optional()
@@ -81,15 +83,15 @@ export type CreateActivityInput = z.infer<typeof createActivitySchema>;
 export const generateSuggestionsSchema = z.object({
   category: z.string().optional().default('movies'),
   city: z.string().optional().default('New York'),
-  vibe: z.enum(vibeValues).optional().default(ActivityVibeEnum.CHILL),
-  scope: z.nativeEnum(ScopeFilterEnum).optional().default(ScopeFilterEnum.CITY),
+  vibe: z.enum(vibeValues).optional().default(ActivityVibe.CHILL),
+  scope: z.nativeEnum(ScopeFilter).optional().default(ScopeFilter.CITY),
 });
 
 export type GenerateSuggestionsInput = z.infer<typeof generateSuggestionsSchema>;
 
 export const pushSubscriptionSchema = z.object({
   endpoint: z.string().url(),
-  expirationTime: z.number().optional(),
+  expirationTime: z.number().optional().nullable(),
   keys: z.object({
     p256dh: z.string(),
     auth: z.string(),
@@ -151,3 +153,95 @@ export const registerUserSchema = z.object({
 });
 
 export type RegisterUserInput = z.infer<typeof registerUserSchema>;
+
+// ==========================================
+// Response Schemas for Type-Safe Date Revival
+// ==========================================
+
+export const anonymousAuthorSchema = z.object({
+  alias: z.string(),
+  avatarColor: z.string(),
+  badgeIcon: z.string(),
+});
+
+export const activitySchema = z.object({
+  id: z.number(),
+  userId: z.number(),
+  title: z.string(),
+  description: z.string().optional(),
+  category: z.custom<ActivityCategory>((val) => isActivityCategory(val)),
+  venueOrPlace: z.string().optional(),
+  venueAddress: z.string().optional(),
+  lat: z.number().optional(),
+  lng: z.number().optional(),
+  city: z.string().optional(),
+  region: z.string().optional(),
+  country: z.string().optional(),
+  scope: z.nativeEnum(PlanScope),
+  timeSlot: z.nativeEnum(TimeSlot).optional(),
+  vibe: z.nativeEnum(ActivityVibe),
+  plusOnesCount: z.number(),
+  hasPlusOned: z.boolean().optional(),
+  isAuthor: z.boolean().optional(),
+  usedAlias: z.boolean().optional(),
+  anonymousAuthor: anonymousAuthorSchema,
+  createdAt: z.coerce.date(),
+  date: z.string(),
+  isExpired: z.boolean().optional(),
+});
+
+export const getActivitiesResponseSchema = z.object({
+  activities: z.array(activitySchema),
+  activeTonightDate: z.string().optional(),
+  cutoffHoursRemaining: z.number().optional(),
+  mySlotsUsed: z.number().optional(),
+  maxSlots: z.number().optional(),
+});
+
+export const getMyTonightActivitiesResponseSchema = z.object({
+  activities: z.array(activitySchema),
+});
+
+export const addActivityResponseSchema = z.object({
+  activity: activitySchema,
+  currentCount: z.number().optional(),
+  remaining: z.number().optional(),
+});
+
+export const adoptIdeaResponseSchema = z.object({
+  activity: activitySchema,
+});
+
+export const notificationPreferencesSchema = z.object({
+  time: z.string(),
+  frequency: z.nativeEnum(NotificationFrequency),
+  browserPermission: z.nativeEnum(NotificationPermissionState),
+  timezone: z.string(),
+  lastNotifiedDate: z.string().optional(),
+  lastNotifiedSlot: z.string().optional(),
+  pushSubscription: pushSubscriptionSchema.optional(),
+});
+
+export const userSchema = z.object({
+  id: z.number(),
+  email: z.string(),
+  displayName: z.string().optional(),
+  anonymousAlias: z.string(),
+  useAlias: z.boolean(),
+  isGuest: z.boolean(),
+  isEmailVerified: z.boolean().optional(),
+  avatarColor: z.string(),
+  city: z.string().optional(),
+  createdAt: z.coerce.date(),
+  notificationsEnabled: z.boolean(),
+  notificationSettings: notificationPreferencesSchema.optional(),
+});
+
+export const authUserResponseSchema = z.object({
+  user: userSchema,
+});
+
+export const loginResponseSchema = z.object({
+  user: userSchema,
+  token: z.string(),
+});

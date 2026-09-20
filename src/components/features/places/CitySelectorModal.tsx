@@ -3,7 +3,7 @@ import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
 import { useModal, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
-import { CityOption, ModalType, SelectableItemVariantEnum } from '../../../types';
+import { CityOption, ModalType, SelectableItemVariant } from '../../../types';
 import { placesApi } from '../../../services';
 import { Modal, InputField, Label, SelectableItem } from '../../ui';
 
@@ -111,7 +111,7 @@ export const CitySelectorModal: React.FC = () => {
               return (
                 <SelectableItem
                   key={`${c.city}-${c.region}-${c.country}-${idx}`}
-                  variant={SelectableItemVariantEnum.TILE}
+                  variant={SelectableItemVariant.TILE}
                   isSelected={isSelected}
                   onClick={() => handleSelectCity(c)}
                   icon={

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import { useFilters, useActivities, useModal, useMapWheelZoom } from '../../../hooks';
-import { Activity, ModalType, ScopeFilterEnum, PlanScope, ALL_FILTER, CategoryFilter } from '../../../types';
+import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter } from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { CATEGORIES } from '../../../data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
@@ -25,7 +25,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
 
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<CategoryFilter>(ALL_FILTER);
   const [selectedActivity, setSelectedActivity] = useState<Activity>();
-  const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === ScopeFilterEnum.HOME);
+  const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === ScopeFilter.HOME);
 
   const { showScrollZoomHint } = useMapWheelZoom({
     containerRef: mapContainerRef,
@@ -33,7 +33,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
   });
 
   useEffect(() => {
-    if (scope === ScopeFilterEnum.HOME) {
+    if (scope === ScopeFilter.HOME) {
       setShowHomeTray(true);
     }
   }, [scope]);
@@ -48,7 +48,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
     if (act.scope === PlanScope.HOME) {return false;}
 
     const isCity =
-      scope === ScopeFilterEnum.WORLDWIDE ||
+      scope === ScopeFilter.WORLDWIDE ||
       act.city.toLowerCase() === selectedCity.city.toLowerCase() ||
       selectedCity.city.toLowerCase() === ALL_FILTER;
     if (!isCity) {return false;}

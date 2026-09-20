@@ -5,13 +5,11 @@ import {
   Activity,
   CityCategory,
   HomeCategory,
-  FeedSortOrderEnum,
-  ScopeFilterEnum,
+  FeedSortOrder,
+  ScopeFilter,
   PlanScope,
   TimeSlot,
-  TimeSlotEnum,
   ActivityVibe,
-  ActivityVibeEnum,
 } from '../../src/types';
 import { createActivitySchema, toActivityCategory } from '../../src/schemas/validation';
 import { getTimeSlotSortOrder } from '../../src/utils/timeSlot';
@@ -58,7 +56,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
   }
 
   // Scope filter: 'home' is strictly separated from city and worldwide
-  if (scope === ScopeFilterEnum.HOME) {
+  if (scope === ScopeFilter.HOME) {
     filtered = filtered.filter((act) => act.scope === PlanScope.HOME);
   } else {
     // City, Region, Worldwide: Strict separation - do NOT show private at-home activities
@@ -96,7 +94,7 @@ activityRouter.get('/', (req: Request, res: Response) => {
   }
 
   // Sort
-  if (sort === FeedSortOrderEnum.TIME_SLOT || sort === 'time_slot') {
+  if (sort === FeedSortOrder.TIME_SLOT || sort === 'time_slot') {
     filtered.sort((a, b) => {
       const orderA = getTimeSlotSortOrder(a.timeSlot);
       const orderB = getTimeSlotSortOrder(b.timeSlot);
@@ -338,8 +336,8 @@ activityRouter.post('/', (req: Request, res: Response) => {
     region: isHome ? undefined : (region?.trim() || undefined),
     country: isHome ? undefined : (country?.trim() || undefined),
     scope: activityScope,
-    timeSlot: timeSlot && timeSlot.trim() !== TimeSlotEnum.ANYTIME && timeSlot.trim() !== '' ? (timeSlot.trim() as TimeSlot) : undefined,
-    vibe: (vibe as ActivityVibe) || ActivityVibeEnum.CHILL,
+    timeSlot: timeSlot && timeSlot.trim() !== TimeSlot.ANYTIME && timeSlot.trim() !== '' ? (timeSlot.trim() as TimeSlot) : undefined,
+    vibe: (vibe as ActivityVibe) || ActivityVibe.CHILL,
     plusOnesCount: 1,
     usedAlias: useAliasForPost,
     anonymousAuthor: {

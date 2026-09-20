@@ -15,10 +15,10 @@ import {
   FeedViewMode,
   AuthPromptReason,
   ModalType,
-  ScopeFilterEnum,
-  SelectableItemVariantEnum,
-  ButtonVariantEnum,
-  ButtonSizeEnum,
+  ScopeFilter,
+  SelectableItemVariant,
+  ButtonVariant,
+  ButtonSize,
 } from '../../../types';
 import { Moon, Plus, Shield, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
 
@@ -88,8 +88,8 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
             {/* Quick Actions & Stats */}
             <div className="flex flex-wrap items-center gap-2.5">
               <Button
-                variant={ButtonVariantEnum.SECONDARY}
-                size={ButtonSizeEnum.MD}
+                variant={ButtonVariant.SECONDARY}
+                size={ButtonSize.MD}
                 leftIcon={<Sparkles className="h-4 w-4 text-amber-400 shrink-0" />}
                 onClick={() => openModal(ModalType.SUGGESTIONS)}
                 title="Browse curated & AI ideas for tonite"
@@ -100,8 +100,8 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
 
               {user?.isGuest ? (
                 <Button
-                  variant={ButtonVariantEnum.SECONDARY}
-                  size={ButtonSizeEnum.MD}
+                  variant={ButtonVariant.SECONDARY}
+                  size={ButtonSize.MD}
                   disabled={mySlotsUsed >= maxSlots}
                   leftIcon={<UserPlus className="h-4 w-4 text-black shrink-0" />}
                   onClick={() => openModal(ModalType.AUTH, AuthPromptReason.CREATE)}
@@ -111,8 +111,8 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                 </Button>
               ) : (
                 <Button
-                  variant={ButtonVariantEnum.PRIMARY}
-                  size={ButtonSizeEnum.MD}
+                  variant={ButtonVariant.PRIMARY}
+                  size={ButtonSize.MD}
                   disabled={mySlotsUsed >= maxSlots}
                   leftIcon={<Plus className="h-4 w-4 shrink-0" />}
                   onClick={() => openModal(ModalType.ADD_ACTIVITY)}
@@ -136,9 +136,9 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-bold text-zinc-100 sm:text-lg">
-                {scope === ScopeFilterEnum.HOME
+                {scope === ScopeFilter.HOME
                   ? '🏡 At Home & Staying In Tonight'
-                  : scope === ScopeFilterEnum.CITY
+                  : scope === ScopeFilter.CITY
                   ? `Happening in ${selectedCity.city}`
                   : 'Worldwide Tonight Feed'}
               </h2>
@@ -157,7 +157,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                 </span>
 
                 <SelectableItem
-                  variant={SelectableItemVariantEnum.CHIP}
+                  variant={SelectableItemVariant.CHIP}
                   isSelected={includePast}
                   onClick={() => setIncludePast(!includePast)}
                   icon={<History className="h-3 w-3 shrink-0" />}
@@ -207,12 +207,12 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
             <EmptyState
               icon={<Moon className="h-6 w-6 text-violet-400" />}
               title={
-                scope === ScopeFilterEnum.HOME
+                scope === ScopeFilter.HOME
                   ? 'No staying-in plans posted yet tonight'
                   : `No plans posted yet for tonight in ${selectedCity.city}`
               }
               description={
-                scope === ScopeFilterEnum.HOME
+                scope === ScopeFilter.HOME
                   ? 'Be the first to share your cozy staying-in idea, movie marathon, or home feast!'
                   : `Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight in ${selectedCity.displayName}!`
               }

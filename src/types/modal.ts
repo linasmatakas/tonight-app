@@ -1,14 +1,11 @@
 import { ActivityCategory, ScopeFilter } from './category';
 import { AddModalInitialData } from './activity';
 
-export enum AuthPromptReasonEnum {
+export enum AuthPromptReason {
   CREATE = 'create',
   PLUS_ONE = 'plus_one',
   GENERAL = 'general',
 }
-
-export type AuthPromptReason = AuthPromptReasonEnum | `${AuthPromptReasonEnum}`;
-export const AuthPromptReason = AuthPromptReasonEnum;
 
 export enum ModalType {
   ADD_ACTIVITY = 'add_activity',
@@ -19,33 +16,24 @@ export enum ModalType {
   SUGGESTIONS = 'suggestions',
 }
 
-export enum ToastVariantEnum {
+export enum ToastVariant {
   SUCCESS = 'success',
   ERROR = 'error',
   WARNING = 'warning',
   INFO = 'info',
 }
 
-export type ToastVariant = ToastVariantEnum | `${ToastVariantEnum}`;
-export const ToastVariant = ToastVariantEnum;
-
-export enum NotificationModalSourceEnum {
+export enum NotificationModalSource {
   BANNER = 'banner',
   HEADER = 'header',
   SETTINGS = 'settings',
 }
 
-export type NotificationModalSource = NotificationModalSourceEnum | `${NotificationModalSourceEnum}`;
-export const NotificationModalSource = NotificationModalSourceEnum;
-
-export enum AuthModalModeEnum {
+export enum AuthModalMode {
   INFO = 'info',
   LOGIN = 'login',
   REGISTER = 'register',
 }
-
-export type AuthModalMode = AuthModalModeEnum | `${AuthModalModeEnum}`;
-export const AuthModalMode = AuthModalModeEnum;
 
 export interface ToastData {
   message: string;

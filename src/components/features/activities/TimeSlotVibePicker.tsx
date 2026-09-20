@@ -2,7 +2,6 @@ import React from 'react';
 import { Clock } from 'lucide-react';
 import {
   TimeSlot,
-  TimeSlotEnum,
   TIME_SLOT_PRESETS,
   ActivityVibe,
   ACTIVITY_VIBES,
@@ -37,17 +36,17 @@ export const TimeSlotVibePicker: React.FC<TimeSlotVibePickerProps> = ({
         </div>
         <select
           id="activity-time-select"
-          value={timeSlot || TimeSlotEnum.ANYTIME}
+          value={timeSlot || TimeSlot.ANYTIME}
           onChange={(e) => {
             const val = e.target.value as TimeSlot;
-            onChangeTimeSlot(val === TimeSlotEnum.ANYTIME ? undefined : val);
+            onChangeTimeSlot(val === TimeSlot.ANYTIME ? undefined : val);
           }}
           className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-xs text-zinc-100 cursor-pointer focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
         >
-          <option value={TimeSlotEnum.ANYTIME} className="bg-zinc-900 text-zinc-400">
+          <option value={TimeSlot.ANYTIME} className="bg-zinc-900 text-zinc-400">
             Anytime / Flexible (No specific time)
           </option>
-          {TIME_SLOT_PRESETS.filter((t) => t !== TimeSlotEnum.ANYTIME).map((t) => (
+          {TIME_SLOT_PRESETS.filter((t) => t !== TimeSlot.ANYTIME).map((t) => (
             <option key={t} value={t} className="bg-zinc-900 text-zinc-100">
               {t}
             </option>

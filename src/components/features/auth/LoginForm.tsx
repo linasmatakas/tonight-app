@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 import { useAuth, useModal, useActivities } from '../../../hooks';
-import { AuthFormField, AuthFormFieldEnum, ToastVariantEnum } from '../../../types';
+import { AuthFormField, ToastVariant } from '../../../types';
 import { InputField } from '../../ui';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
@@ -33,7 +33,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   }>();
 
   const getEmailError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.EMAIL) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.EMAIL) {return serverFieldError.message;}
     const trimmed = email.trim();
     if (!trimmed) {return 'Please enter your email address.';}
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -43,7 +43,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   };
 
   const getPasswordError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormFieldEnum.PASSWORD) {return serverFieldError.message;}
+    if (serverFieldError?.field === AuthFormField.PASSWORD) {return serverFieldError.message;}
     if (!password) {return 'Please enter your password.';}
     return undefined;
   };
@@ -60,15 +60,15 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
     const res = await loginWithEmail(testEmail, 'password1');
     if (!res.success) {
-      const targetField: AuthFormField = res.field || AuthFormFieldEnum.GENERAL;
+      const targetField: AuthFormField = res.field || AuthFormField.GENERAL;
       setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
-      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariantEnum.ERROR);
+      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariant.ERROR);
       setSubmitting(false);
       onSubmittingChange?.(false);
       return;
     }
 
-    triggerToast(`Signed in as User ${num}! 🌙`, 'Welcome to Tonight.', ToastVariantEnum.SUCCESS);
+    triggerToast(`Signed in as User ${num}! 🌙`, 'Welcome to Tonight.', ToastVariant.SUCCESS);
     setSubmitting(false);
     onSubmittingChange?.(false);
     onSuccess();
@@ -92,17 +92,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
     const res = await loginWithEmail(email.trim(), password.trim());
     if (!res.success) {
-      const targetField: AuthFormField = res.field || AuthFormFieldEnum.GENERAL;
+      const targetField: AuthFormField = res.field || AuthFormField.GENERAL;
       setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
-      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariantEnum.ERROR);
-      if (targetField === AuthFormFieldEnum.EMAIL) {setTouchedEmail(true);}
-      else if (targetField === AuthFormFieldEnum.PASSWORD) {setTouchedPassword(true);}
+      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariant.ERROR);
+      if (targetField === AuthFormField.EMAIL) {setTouchedEmail(true);}
+      else if (targetField === AuthFormField.PASSWORD) {setTouchedPassword(true);}
       setSubmitting(false);
       onSubmittingChange?.(false);
       return;
     }
 
-    triggerToast('Signed in successfully! 🌙', 'Welcome back to Tonight.', ToastVariantEnum.SUCCESS);
+    triggerToast('Signed in successfully! 🌙', 'Welcome back to Tonight.', ToastVariant.SUCCESS);
     setSubmitting(false);
     onSubmittingChange?.(false);
     onSuccess();
@@ -171,7 +171,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       </div>
 
       {/* General Form Error Alert */}
-      {serverFieldError?.field === AuthFormFieldEnum.GENERAL && (
+      {serverFieldError?.field === AuthFormField.GENERAL && (
         <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-300 flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
           <span>{serverFieldError.message}</span>

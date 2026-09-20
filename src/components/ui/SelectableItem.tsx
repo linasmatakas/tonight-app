@@ -1,5 +1,5 @@
 import React from 'react';
-import { SelectableItemVariant, SelectableItemVariantEnum } from '../../types';
+import { SelectableItemVariant } from '../../types';
 
 export interface SelectableItemProps {
   id?: string;
@@ -21,7 +21,7 @@ export const SelectableItem: React.FC<SelectableItemProps> = ({
   id,
   isSelected,
   onClick,
-  variant = SelectableItemVariantEnum.CARD,
+  variant = SelectableItemVariant.CARD,
   disabled = false,
   icon,
   label,
@@ -35,7 +35,7 @@ export const SelectableItem: React.FC<SelectableItemProps> = ({
   const disabledClasses = disabled ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer';
 
   // 1. Chip variant: compact inline pill/tag (vibes, filter tags)
-  if (variant === SelectableItemVariantEnum.CHIP) {
+  if (variant === SelectableItemVariant.CHIP) {
     return (
       <button
         id={id}
@@ -60,7 +60,7 @@ export const SelectableItem: React.FC<SelectableItemProps> = ({
   }
 
   // 2. Tile variant: horizontal full/half block (frequencies, binary modes)
-  if (variant === SelectableItemVariantEnum.TILE) {
+  if (variant === SelectableItemVariant.TILE) {
     return (
       <button
         id={id}

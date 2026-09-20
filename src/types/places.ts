@@ -19,8 +19,6 @@ export interface ReverseGeocodeResponse {
   name?: string;
 }
 
-export type ReverseGeocodeResult = ReverseGeocodeResponse;
-
 export interface VenueMarkerOptions {
   title: string;
   subtitle?: string;

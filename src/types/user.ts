@@ -1,29 +1,20 @@
-export enum NotificationFrequencyEnum {
+export enum NotificationFrequency {
   DAILY = 'daily',
   WEEKENDS = 'weekends',
 }
 
-export type NotificationFrequency = NotificationFrequencyEnum | `${NotificationFrequencyEnum}`;
-export const NotificationFrequency = NotificationFrequencyEnum;
-
-export enum NotificationPermissionStateEnum {
+export enum NotificationPermissionState {
   DEFAULT = 'default',
   GRANTED = 'granted',
   DENIED = 'denied',
 }
 
-export type NotificationPermissionState = NotificationPermissionStateEnum | `${NotificationPermissionStateEnum}`;
-export const NotificationPermissionState = NotificationPermissionStateEnum;
-
-export enum VerificationPurposeEnum {
+export enum VerificationPurpose {
   REGISTER = 'register',
   VERIFY = 'verify',
 }
 
-export type VerificationPurpose = VerificationPurposeEnum | `${VerificationPurposeEnum}`;
-export const VerificationPurpose = VerificationPurposeEnum;
-
-export enum PasswordStrengthLabelEnum {
+export enum PasswordStrengthLabel {
   TOO_WEAK = 'Too Weak',
   WEAK = 'Weak',
   FAIR = 'Fair',
@@ -31,10 +22,7 @@ export enum PasswordStrengthLabelEnum {
   STRONG = 'Strong',
 }
 
-export type PasswordStrengthLabel = PasswordStrengthLabelEnum | `${PasswordStrengthLabelEnum}`;
-export const PasswordStrengthLabel = PasswordStrengthLabelEnum;
-
-export enum AuthFormFieldEnum {
+export enum AuthFormField {
   EMAIL = 'email',
   PASSWORD = 'password',
   CODE = 'code',
@@ -43,10 +31,7 @@ export enum AuthFormFieldEnum {
   GENERAL = 'general',
 }
 
-export type AuthFormField = AuthFormFieldEnum | `${AuthFormFieldEnum}`;
-export const AuthFormField = AuthFormFieldEnum;
-
-export enum AuthErrorCodeEnum {
+export enum AuthErrorCode {
   REGISTRATION_REQUIRED = 'REGISTRATION_REQUIRED',
   EMAIL_VERIFICATION_REQUIRED = 'EMAIL_VERIFICATION_REQUIRED',
   INVALID_CREDENTIALS = 'INVALID_CREDENTIALS',
@@ -55,9 +40,6 @@ export enum AuthErrorCodeEnum {
   CODE_EXPIRED = 'CODE_EXPIRED',
   UNAUTHORIZED = 'UNAUTHORIZED',
 }
-
-export type AuthErrorCode = AuthErrorCodeEnum | `${AuthErrorCodeEnum}`;
-export const AuthErrorCode = AuthErrorCodeEnum;
 
 export interface AuthDomainError {
   field: AuthFormField;

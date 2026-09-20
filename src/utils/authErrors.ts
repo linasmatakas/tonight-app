@@ -4,7 +4,7 @@
  * Categorizes auth/profile errors to appropriate form fields and user-friendly messages.
  */
 
-import { AuthFormFieldEnum, AuthDomainError } from '../types';
+import { AuthFormField, AuthDomainError } from '../types';
 
 export const resolveAuthError = (
   error: unknown,
@@ -14,19 +14,19 @@ export const resolveAuthError = (
   const lower = message.toLowerCase();
 
   if (lower.includes('email')) {
-    return { field: AuthFormFieldEnum.EMAIL, message };
+    return { field: AuthFormField.EMAIL, message };
   }
   if (lower.includes('password')) {
-    return { field: AuthFormFieldEnum.PASSWORD, message };
+    return { field: AuthFormField.PASSWORD, message };
   }
   if (lower.includes('code') || lower.includes('verification')) {
-    return { field: AuthFormFieldEnum.CODE, message };
+    return { field: AuthFormField.CODE, message };
   }
   if (lower.includes('alias')) {
-    return { field: AuthFormFieldEnum.ALIAS, message };
+    return { field: AuthFormField.ALIAS, message };
   }
   if (lower.includes('display') || lower.includes('name')) {
-    return { field: AuthFormFieldEnum.DISPLAY_NAME, message };
+    return { field: AuthFormField.DISPLAY_NAME, message };
   }
-  return { field: AuthFormFieldEnum.GENERAL, message };
+  return { field: AuthFormField.GENERAL, message };
 };

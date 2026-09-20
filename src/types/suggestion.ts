@@ -1,30 +1,24 @@
 import { ActivityCategory, ActivityVibe, ScopeFilter } from './category';
 
-export enum SuggestionTypeEnum {
+export enum SuggestionType {
   PLACE = 'place',
   MOVIE = 'movie',
   ACTIVITY = 'activity',
 }
 
-export type SuggestionType = SuggestionTypeEnum | `${SuggestionTypeEnum}`;
-export const SuggestionType = SuggestionTypeEnum;
-
-export enum PlaceSourceEnum {
+export enum PlaceSource {
   GOOGLE = 'google',
   PHOTON = 'photon',
   CURATED = 'curated',
 }
 
-export type PlaceSource = PlaceSourceEnum | `${PlaceSourceEnum}`;
-export const PlaceSource = PlaceSourceEnum;
-
 export interface SuggestionItem {
   id: string;
   title: string;
   category: ActivityCategory;
-  type: SuggestionType;
+  type: SuggestionType | `${SuggestionType}`;
   venueOrPlace: string;
-  vibe: ActivityVibe;
+  vibe: ActivityVibe | `${ActivityVibe}`;
   description: string;
   badge?: string;
   scope?: ScopeFilter;
@@ -39,7 +33,7 @@ export interface VenueSuggestion {
   neighborhood: string;
   lat: number;
   lng: number;
-  vibe: ActivityVibe;
+  vibe: ActivityVibe | `${ActivityVibe}`;
   recommendedPlan: string;
   popularFor: string;
   rating?: number;

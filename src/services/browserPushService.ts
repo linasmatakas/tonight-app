@@ -2,9 +2,37 @@ import { SubscribeWebPushResult } from '../types';
 import { notificationsApi } from './api';
 import { supportsServiceWorker } from './browserNotificationService';
 
+export const SERVICE_WORKER_TIMEOUT_MS = 6000;
+
 /**
-  * Registers the Service Worker on-demand for push notifications.
-  */
+ * Bounds navigator.serviceWorker.ready with a defensive timeout
+ * to prevent hanging forever in unsupported or blocked contexts.
+ */
+export const getReadyServiceWorker = async (
+  timeoutMs: number = SERVICE_WORKER_TIMEOUT_MS
+): Promise<ServiceWorkerRegistration | undefined> => {
+  if (!supportsServiceWorker()) {
+    return undefined;
+  }
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<undefined>((resolve) => {
+    timerId = setTimeout(() => resolve(undefined), timeoutMs);
+  });
+  try {
+    const ready = await Promise.race([navigator.serviceWorker.ready, timeoutPromise]);
+    return ready;
+  } catch {
+    return undefined;
+  } finally {
+    if (timerId !== undefined) {
+      clearTimeout(timerId);
+    }
+  }
+};
+
+/**
+ * Registers the Service Worker on-demand for push notifications.
+ */
 export const registerNotificationServiceWorker = async (): Promise<ServiceWorkerRegistration | undefined> => {
   if (!supportsServiceWorker()) {
     return undefined;
@@ -17,8 +45,8 @@ export const registerNotificationServiceWorker = async (): Promise<ServiceWorker
 };
 
 /**
-  * Converts a URL-safe base64 string to a Uint8Array for VAPID applicationServerKey.
-  */
+ * Converts a URL-safe base64 string to a Uint8Array for VAPID applicationServerKey.
+ */
 const urlBase64ToUint8Array = (base64String: string): Uint8Array => {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -31,9 +59,9 @@ const urlBase64ToUint8Array = (base64String: string): Uint8Array => {
 };
 
 /**
-  * Subscribes the current device to Web Push using the server's VAPID key.
-  * Returns an explicit Result contract with either the subscription metadata or an error explanation.
-  */
+ * Subscribes the current device to Web Push using the server's VAPID key.
+ * Returns an explicit Result contract with either the subscription metadata or an error explanation.
+ */
 export const subscribeToWebPush = async (): Promise<SubscribeWebPushResult> => {
   if (!supportsServiceWorker() || !('PushManager' in window)) {
     return {
@@ -50,11 +78,13 @@ export const subscribeToWebPush = async (): Promise<SubscribeWebPushResult> => {
     };
   }
 
-  const readyReg = await navigator.serviceWorker.ready;
-  if (!readyReg.pushManager) {
+  const readyReg = await getReadyServiceWorker();
+  if (!readyReg || !readyReg.pushManager) {
     return {
       ok: false,
-      error: 'Push manager is unavailable on this device.',
+      error: !readyReg
+        ? 'Service worker timed out before becoming active.'
+        : 'Push manager is unavailable on this device.',
     };
   }
 
@@ -122,14 +152,17 @@ export const subscribeToWebPush = async (): Promise<SubscribeWebPushResult> => {
 };
 
 /**
-  * Unsubscribes from Web Push on this device.
-  */
+ * Unsubscribes from Web Push on this device.
+ */
 export const unsubscribeFromWebPush = async (): Promise<boolean> => {
   if (!supportsServiceWorker() || !('PushManager' in window)) {
     return false;
   }
   try {
-    const readyReg = await navigator.serviceWorker.ready;
+    const readyReg = await getReadyServiceWorker();
+    if (!readyReg || !readyReg.pushManager) {
+      return false;
+    }
     const sub = await readyReg.pushManager.getSubscription();
     if (sub) {
       return await sub.unsubscribe();

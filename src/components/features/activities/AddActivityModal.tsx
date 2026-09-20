@@ -5,7 +5,6 @@ import {
   Activity,
   ActivityCategory,
   TimeSlot,
-  TimeSlotEnum,
   ActivityVibe,
   ScopeFilter,
   PlanScope,
@@ -13,7 +12,7 @@ import {
   CityCategory,
   AuthPromptReason,
   ModalType,
-  ToastVariantEnum,
+  ToastVariant,
 } from '../../../types';
 import { getCategoriesForScope } from '../../../data/categories';
 import { VenuePickerWithMap } from '../places/VenuePickerWithMap';
@@ -265,7 +264,7 @@ export const AddActivityModal: React.FC = () => {
       venueOrPlace: venueOrPlace.trim(),
       venueAddress: venueAddress.trim() || undefined,
       coords,
-      timeSlot: timeSlot && timeSlot !== TimeSlotEnum.ANYTIME && !timeSlot.startsWith(TimeSlotEnum.ANYTIME) ? (timeSlot.trim() as TimeSlot) : undefined,
+      timeSlot: timeSlot && timeSlot !== TimeSlot.ANYTIME && !timeSlot.startsWith(TimeSlot.ANYTIME) ? (timeSlot.trim() as TimeSlot) : undefined,
       vibe,
       useAlias: postWithAlias,
       city: selectedCity.city,
@@ -289,7 +288,7 @@ export const AddActivityModal: React.FC = () => {
     } else {
       const errMsg = res.error || 'Failed to save tonight plan.';
       setErrorMsg(errMsg);
-      triggerToast('Could not save plan', errMsg, ToastVariantEnum.ERROR);
+      triggerToast('Could not save plan', errMsg, ToastVariant.ERROR);
     }
   };
 

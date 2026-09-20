@@ -3,10 +3,8 @@ import { Bell, CheckCircle2, AlertCircle, Send, Smartphone, Lock, Clock } from '
 import { useModal, useFilters, useAuth } from '../../../hooks';
 import {
   NotificationFrequency,
-  NotificationFrequencyEnum,
   NotificationPermissionState,
-  NotificationPermissionStateEnum,
-  NotificationTimeEnum,
+  NotificationTime,
   ModalType,
   AuthPromptReason,
 } from '../../../types';
@@ -35,10 +33,10 @@ export const NotificationModal: React.FC = () => {
   const isEnabledOnAccount = !isGuest && (user?.notificationsEnabled ?? false);
   const [isEnabled, setIsEnabled] = useState<boolean>(isEnabledOnAccount);
   const [reminderTime, setReminderTime] = useState<string>(
-    user?.notificationSettings?.time || NotificationTimeEnum.KICKOFF_1800
+    user?.notificationSettings?.time || NotificationTime.KICKOFF_1800
   );
   const [frequency, setFrequency] = useState<NotificationFrequency>(
-    user?.notificationSettings?.frequency || NotificationFrequencyEnum.DAILY
+    user?.notificationSettings?.frequency || NotificationFrequency.DAILY
   );
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -53,8 +51,8 @@ export const NotificationModal: React.FC = () => {
   useEffect(() => {
     if (isNotificationModalOpen && !wasOpenRef.current) {
       setIsEnabled(!isGuest && (user?.notificationsEnabled ?? false));
-      setReminderTime(user?.notificationSettings?.time || NotificationTimeEnum.KICKOFF_1800);
-      setFrequency(user?.notificationSettings?.frequency || NotificationFrequencyEnum.DAILY);
+      setReminderTime(user?.notificationSettings?.time || NotificationTime.KICKOFF_1800);
+      setFrequency(user?.notificationSettings?.frequency || NotificationFrequency.DAILY);
       setPermissionState(getNotificationPermission());
     }
     wasOpenRef.current = isNotificationModalOpen;
@@ -79,7 +77,7 @@ export const NotificationModal: React.FC = () => {
       const perm = res.permission ?? getNotificationPermission();
       setPermissionState(perm);
 
-      if (perm === NotificationPermissionStateEnum.DENIED) {
+      if (perm === NotificationPermissionState.DENIED) {
         // Notifications are blocked by browser: do not turn on, keep button in Turn On state
         setIsEnabled(false);
         triggerToast(
@@ -90,7 +88,7 @@ export const NotificationModal: React.FC = () => {
         return;
       }
 
-      if (perm === NotificationPermissionStateEnum.GRANTED) {
+      if (perm === NotificationPermissionState.GRANTED) {
         setIsEnabled(true);
         triggerToast('Browser alerts allowed', 'Evening reminders will alert on this device.', 'success');
         return;
@@ -113,7 +111,7 @@ export const NotificationModal: React.FC = () => {
 
     setTesting(true);
     let currentSub = user?.notificationSettings?.pushSubscription;
-    if (permissionState === NotificationPermissionStateEnum.GRANTED && !currentSub) {
+    if (permissionState === NotificationPermissionState.GRANTED && !currentSub) {
       const subRes = await subscribeToWebPush();
       if (subRes.ok && subRes.subscription) {
         currentSub = subRes.subscription;
@@ -130,7 +128,7 @@ export const NotificationModal: React.FC = () => {
 
     if (res.ok) {
       const { notification, webPushSent } = res.data;
-      if (permissionState === NotificationPermissionStateEnum.GRANTED) {
+      if (permissionState === NotificationPermissionState.GRANTED) {
         if (!webPushSent) {
           await showBrowserNotification(notification.title, {
             body: notification.body,
@@ -159,7 +157,7 @@ export const NotificationModal: React.FC = () => {
 
     setSaving(true);
     let currentSub = user?.notificationSettings?.pushSubscription;
-    if (isEnabled && permissionState === NotificationPermissionStateEnum.GRANTED) {
+    if (isEnabled && permissionState === NotificationPermissionState.GRANTED) {
       const subRes = await subscribeToWebPush();
       if (subRes.ok && subRes.subscription) {
         currentSub = subRes.subscription;
@@ -182,7 +180,7 @@ export const NotificationModal: React.FC = () => {
     setSaving(false);
 
     if (res.success) {
-      const freqLabel = frequency === NotificationFrequencyEnum.DAILY ? 'Every evening' : 'Weekends only';
+      const freqLabel = frequency === NotificationFrequency.DAILY ? 'Every evening' : 'Weekends only';
       triggerToast(
         'Preferences saved',
         isEnabled
@@ -273,7 +271,7 @@ export const NotificationModal: React.FC = () => {
           <div className="flex items-center justify-between gap-4 sm:gap-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5 sm:p-4">
             <div className="flex items-center gap-3 text-xs min-w-0 flex-1">
               {isEnabled ? (
-                permissionState === NotificationPermissionStateEnum.GRANTED ? (
+                permissionState === NotificationPermissionState.GRANTED ? (
                   <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                 ) : (
                   <AlertCircle className="h-4 w-4 text-amber-400 shrink-0" />
@@ -284,14 +282,14 @@ export const NotificationModal: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <span className="font-semibold text-zinc-200 block">
                   {isEnabled
-                    ? permissionState === NotificationPermissionStateEnum.GRANTED
+                    ? permissionState === NotificationPermissionState.GRANTED
                       ? 'Push Reminders: Active'
                       : 'Push Reminders: Enabled on Account'
                     : 'Push Reminders: Disabled'}
                 </span>
                 <p className="text-[11px] text-zinc-400 mt-0.5 leading-normal">
                   {isEnabled
-                    ? permissionState === NotificationPermissionStateEnum.GRANTED
+                    ? permissionState === NotificationPermissionState.GRANTED
                       ? 'System browser alerts will trigger at your chosen check-in time.'
                       : `Reminders scheduled on server. (Browser permission: ${permissionState})`
                     : 'Turn on to get reminders when tonight\'s activities go live.'}
@@ -323,24 +321,24 @@ export const NotificationModal: React.FC = () => {
             <div className="grid grid-cols-3 gap-2 text-xs">
               <SelectableItem
                 variant="card"
-                isSelected={reminderTime === NotificationTimeEnum.KICKOFF_1800}
-                onClick={() => setReminderTime(NotificationTimeEnum.KICKOFF_1800)}
+                isSelected={reminderTime === NotificationTime.KICKOFF_1800}
+                onClick={() => setReminderTime(NotificationTime.KICKOFF_1800)}
                 icon="🌆"
                 label="6:00 PM"
                 sublabel="Kickoff"
               />
               <SelectableItem
                 variant="card"
-                isSelected={reminderTime === NotificationTimeEnum.PRIME_2000}
-                onClick={() => setReminderTime(NotificationTimeEnum.PRIME_2000)}
+                isSelected={reminderTime === NotificationTime.PRIME_2000}
+                onClick={() => setReminderTime(NotificationTime.PRIME_2000)}
                 icon="🌙"
                 label="8:00 PM"
                 sublabel="Prime Vibe"
               />
               <SelectableItem
                 variant="card"
-                isSelected={reminderTime === NotificationTimeEnum.LATE_2200}
-                onClick={() => setReminderTime(NotificationTimeEnum.LATE_2200)}
+                isSelected={reminderTime === NotificationTime.LATE_2200}
+                onClick={() => setReminderTime(NotificationTime.LATE_2200)}
                 icon="🚀"
                 label="10:00 PM"
                 sublabel="Late Night"
@@ -369,15 +367,15 @@ export const NotificationModal: React.FC = () => {
             <div className="grid grid-cols-2 gap-2 text-xs">
               <SelectableItem
                 variant="tile"
-                isSelected={frequency === NotificationFrequencyEnum.DAILY}
-                onClick={() => setFrequency(NotificationFrequencyEnum.DAILY)}
+                isSelected={frequency === NotificationFrequency.DAILY}
+                onClick={() => setFrequency(NotificationFrequency.DAILY)}
                 label="Every Evening"
                 sublabel="7 days a week"
               />
               <SelectableItem
                 variant="tile"
-                isSelected={frequency === NotificationFrequencyEnum.WEEKENDS}
-                onClick={() => setFrequency(NotificationFrequencyEnum.WEEKENDS)}
+                isSelected={frequency === NotificationFrequency.WEEKENDS}
+                onClick={() => setFrequency(NotificationFrequency.WEEKENDS)}
                 label="Fri & Sat Nights Only"
                 sublabel="Weekend moves only"
               />

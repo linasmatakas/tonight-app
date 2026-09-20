@@ -5,7 +5,6 @@ import {
   NotificationPermissionState,
   WebPushSubscription,
   VerificationPurpose,
-  VerificationPurposeEnum,
   AuthFormField,
   StorageKey,
 } from '../types';
@@ -60,7 +59,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const sendVerificationCode = useCallback(async (
     email: string,
-    purpose: VerificationPurpose = VerificationPurposeEnum.REGISTER
+    purpose: VerificationPurpose = VerificationPurpose.REGISTER
   ): Promise<{
     success: boolean;
     code?: string;
@@ -142,7 +141,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     city?: string;
   }): Promise<AuthActionResult> => {
     if (!token || !user) {
-      return { success: false, error: 'Not authenticated', field: 'general' };
+      return { success: false, error: 'Not authenticated', field: AuthFormField.GENERAL };
     }
 
     const { data: resData, error } = await authApi.updateProfile(data);

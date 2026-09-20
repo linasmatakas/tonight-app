@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
 import { useActivities, useModal, useAuth } from '../../hooks';
 import { getCategoryMeta } from '../../data/categories';
-import { AuthPromptReason, ModalType, PlanScope, ButtonVariantEnum, ButtonSizeEnum } from '../../types';
+import { AuthPromptReason, ModalType, PlanScope, ButtonVariant, ButtonSize } from '../../types';
 import { getHomeSpaceDisplay } from '../../utils/activity';
 import { Badge, Tooltip, Button } from '../ui';
 
@@ -40,8 +40,8 @@ export const TonightSlotsBar: React.FC = () => {
         <div className="flex items-center gap-2">
           {mySlotsUsed < maxSlots && (
             <Button
-              variant={ButtonVariantEnum.OUTLINE}
-              size={ButtonSizeEnum.XS}
+              variant={ButtonVariant.OUTLINE}
+              size={ButtonSize.XS}
               leftIcon={<Sparkles className="h-3 w-3 text-amber-400" />}
               onClick={() => openModal(ModalType.SUGGESTIONS)}
               title="Get ideas to fill your itinerary"
@@ -99,8 +99,8 @@ export const TonightSlotsBar: React.FC = () => {
                       </span>
                     ) : activity.venueOrPlace ? (
                       <Button
-                        variant={ButtonVariantEnum.GHOST}
-                        size={ButtonSizeEnum.XS}
+                        variant={ButtonVariant.GHOST}
+                        size={ButtonSize.XS}
                         leftIcon={<MapPin className="h-3 w-3 text-amber-400 shrink-0" />}
                         onClick={() =>
                           openModal(ModalType.VENUE_MAP, {
@@ -144,8 +144,8 @@ export const TonightSlotsBar: React.FC = () => {
                     <span className="truncate text-emerald-400/90 font-medium">✓ Locked for tonight</span>
                   )}
                   <Button
-                    variant={ButtonVariantEnum.GHOST}
-                    size={ButtonSizeEnum.XS}
+                    variant={ButtonVariant.GHOST}
+                    size={ButtonSize.XS}
                     leftIcon={<Trash2 className="h-3.5 w-3.5" />}
                     onClick={() => deleteActivity(activity.id)}
                     title="Remove to free up this slot"

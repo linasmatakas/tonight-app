@@ -1,7 +1,7 @@
 import { ActivityCategory, ActivityVibe, PlanScope } from './category';
 import { QueryParams } from './api';
 
-export enum TimeSlotEnum {
+export enum TimeSlot {
   ANYTIME = 'Anytime',
   SLOT_6_00_PM = '6:00 PM',
   SLOT_6_30_PM = '6:30 PM',
@@ -14,38 +14,29 @@ export enum TimeSlotEnum {
   MIDNIGHT = 'Midnight',
 }
 
-export type TimeSlot = TimeSlotEnum | `${TimeSlotEnum}`;
-export const TimeSlot = TimeSlotEnum;
-
 export const TIME_SLOT_PRESETS = [
-  TimeSlotEnum.ANYTIME,
-  TimeSlotEnum.SLOT_6_00_PM,
-  TimeSlotEnum.SLOT_6_30_PM,
-  TimeSlotEnum.SLOT_7_00_PM,
-  TimeSlotEnum.SLOT_7_30_PM,
-  TimeSlotEnum.SLOT_8_00_PM,
-  TimeSlotEnum.SLOT_8_30_PM,
-  TimeSlotEnum.SLOT_9_00_PM,
-  TimeSlotEnum.LATE_NIGHT,
-  TimeSlotEnum.MIDNIGHT,
+  TimeSlot.ANYTIME,
+  TimeSlot.SLOT_6_00_PM,
+  TimeSlot.SLOT_6_30_PM,
+  TimeSlot.SLOT_7_00_PM,
+  TimeSlot.SLOT_7_30_PM,
+  TimeSlot.SLOT_8_00_PM,
+  TimeSlot.SLOT_8_30_PM,
+  TimeSlot.SLOT_9_00_PM,
+  TimeSlot.LATE_NIGHT,
+  TimeSlot.MIDNIGHT,
 ] as const;
 
-export enum FeedSortOrderEnum {
+export enum FeedSortOrder {
   TRENDING = 'trending',
   NEWEST = 'newest',
   TIME_SLOT = 'time_slot',
 }
 
-export type FeedSortOrder = FeedSortOrderEnum | `${FeedSortOrderEnum}`;
-export const FeedSortOrder = FeedSortOrderEnum;
-
-export enum FeedViewModeEnum {
+export enum FeedViewMode {
   GRID = 'grid',
   MAP = 'map',
 }
-
-export type FeedViewMode = FeedViewModeEnum | `${FeedViewModeEnum}`;
-export const FeedViewMode = FeedViewModeEnum;
 
 export interface AnonymousAuthor {
   alias: string; // e.g., "Neon Wanderer", "Midnight Reader", "Velvet Stargazer"
@@ -68,7 +59,7 @@ export interface Activity {
   country?: string;
   scope: PlanScope;
   timeSlot?: TimeSlot; // e.g., TimeSlot.SLOT_7_00_PM, TimeSlot.LATE_NIGHT, or undefined/empty for Anytime
-  vibe: ActivityVibe;
+  vibe: ActivityVibe | `${ActivityVibe}`;
   plusOnesCount: number;
   hasPlusOned?: boolean; // Evaluated for the current user
   isAuthor?: boolean; // Evaluated for current user
@@ -88,20 +79,23 @@ export interface AddModalInitialData {
   scope?: PlanScope;
 }
 
-export interface AddActivityPayload {
+export interface AddActivityRequest {
   title: string;
-  description: string;
+  description?: string;
   category: ActivityCategory;
   scope?: PlanScope;
   venueOrPlace?: string;
   venueAddress?: string;
   coords?: { lat: number; lng: number };
   timeSlot?: TimeSlot;
-  vibe?: ActivityVibe;
+  vibe?: ActivityVibe | `${ActivityVibe}`;
   city?: string;
   region?: string;
   useAlias?: boolean;
+  date?: string;
 }
+
+export type AddActivityPayload = AddActivityRequest;
 
 export interface TonightCutoffRemaining {
   hours: number;
@@ -130,12 +124,6 @@ export interface GetActivitiesResponse {
 
 export interface GetMyTonightActivitiesResponse {
   activities: Activity[];
-}
-
-export interface AddActivityRequest extends AddActivityPayload {
-  date?: string;
-  city?: string;
-  region?: string;
 }
 
 export interface AddActivityResponse {

@@ -6,7 +6,7 @@
  */
 
 // Button Variants & Sizes
-export enum ButtonVariantEnum {
+export enum ButtonVariant {
   PRIMARY = 'primary',
   SECONDARY = 'secondary',
   OUTLINE = 'outline',
@@ -14,21 +14,17 @@ export enum ButtonVariantEnum {
   DANGER = 'danger',
   GRADIENT = 'gradient',
 }
-export type ButtonVariant = ButtonVariantEnum | `${ButtonVariantEnum}`;
-export const ButtonVariant = ButtonVariantEnum;
 
-export enum ButtonSizeEnum {
+export enum ButtonSize {
   XS = 'xs',
   SM = 'sm',
   MD = 'md',
   LG = 'lg',
   ICON = 'icon',
 }
-export type ButtonSize = ButtonSizeEnum | `${ButtonSizeEnum}`;
-export const ButtonSize = ButtonSizeEnum;
 
 // Badge Variants & Sizes
-export enum BadgeVariantEnum {
+export enum BadgeVariant {
   DEFAULT = 'default',
   VIOLET = 'violet',
   AMBER = 'amber',
@@ -38,38 +34,30 @@ export enum BadgeVariantEnum {
   OUTLINE = 'outline',
   GHOST = 'ghost',
 }
-export type BadgeVariant = BadgeVariantEnum | `${BadgeVariantEnum}`;
-export const BadgeVariant = BadgeVariantEnum;
 
-export enum BadgeSizeEnum {
+export enum BadgeSize {
   XS = 'xs',
   SM = 'sm',
   MD = 'md',
 }
-export type BadgeSize = BadgeSizeEnum | `${BadgeSizeEnum}`;
-export const BadgeSize = BadgeSizeEnum;
 
 // Selectable Item Variants
-export enum SelectableItemVariantEnum {
+export enum SelectableItemVariant {
   CARD = 'card',
   CHIP = 'chip',
   TILE = 'tile',
 }
-export type SelectableItemVariant = SelectableItemVariantEnum | `${SelectableItemVariantEnum}`;
-export const SelectableItemVariant = SelectableItemVariantEnum;
 
 // Card Variants
-export enum CardVariantEnum {
+export enum CardVariant {
   DEFAULT = 'default',
   ELEVATED = 'elevated',
   GLASS = 'glass',
   INTERACTIVE = 'interactive',
 }
-export type CardVariant = CardVariantEnum | `${CardVariantEnum}`;
-export const CardVariant = CardVariantEnum;
 
 // Modal Max Widths
-export enum ModalMaxWidthEnum {
+export enum ModalMaxWidth {
   SM = 'sm',
   MD = 'md',
   LG = 'lg',
@@ -79,43 +67,35 @@ export enum ModalMaxWidthEnum {
   FOUR_XL = '4xl',
   FIVE_XL = '5xl',
 }
-export type ModalMaxWidth = ModalMaxWidthEnum | `${ModalMaxWidthEnum}`;
-export const ModalMaxWidth = ModalMaxWidthEnum;
 
 // Tooltip Placements
-export enum TooltipPlacementEnum {
+export enum TooltipPlacement {
   TOP = 'top',
   BOTTOM = 'bottom',
   LEFT = 'left',
   RIGHT = 'right',
   AUTO = 'auto',
 }
-export type TooltipPlacement = TooltipPlacementEnum | `${TooltipPlacementEnum}`;
-export const TooltipPlacement = TooltipPlacementEnum;
 
 // Avatar Sizes
-export enum AvatarSizeEnum {
+export enum AvatarSize {
   XS = 'xs',
   SM = 'sm',
   MD = 'md',
   LG = 'lg',
   XL = 'xl',
 }
-export type AvatarSize = AvatarSizeEnum | `${AvatarSizeEnum}`;
-export const AvatarSize = AvatarSizeEnum;
 
 // Skeleton Variants
-export enum SkeletonVariantEnum {
+export enum SkeletonVariant {
   TEXT = 'text',
   CIRCULAR = 'circular',
   RECTANGULAR = 'rectangular',
   ROUNDED = 'rounded',
 }
-export type SkeletonVariant = SkeletonVariantEnum | `${SkeletonVariantEnum}`;
-export const SkeletonVariant = SkeletonVariantEnum;
 
 // Label Variants & Sizes
-export enum LabelVariantEnum {
+export enum LabelVariant {
   UPPERCASE = 'uppercase',
   UPPERCASE_LIGHT = 'uppercase-light',
   UPPERCASE_MUTED = 'uppercase-muted',
@@ -126,41 +106,31 @@ export enum LabelVariantEnum {
   SUBTLE = 'subtle',
   SECONDARY = 'secondary',
 }
-export type LabelVariant = LabelVariantEnum | `${LabelVariantEnum}`;
-export const LabelVariant = LabelVariantEnum;
 
-export enum LabelSizeEnum {
+export enum LabelSize {
   TWO_XS = '2xs',
   XS = 'xs',
   SM = 'sm',
   MD = 'md',
 }
-export type LabelSize = LabelSizeEnum | `${LabelSizeEnum}`;
-export const LabelSize = LabelSizeEnum;
 
-export enum LabelAsTagEnum {
+export enum LabelAsTag {
   LABEL = 'label',
   SPAN = 'span',
   P = 'p',
   DIV = 'div',
 }
-export type LabelAsTag = LabelAsTagEnum | `${LabelAsTagEnum}`;
-export const LabelAsTag = LabelAsTagEnum;
 
 // Segmented Control Sizes
-export enum SegmentedControlSizeEnum {
+export enum SegmentedControlSize {
   XS = 'xs',
   SM = 'sm',
   MD = 'md',
   LG = 'lg',
 }
-export type SegmentedControlSize = SegmentedControlSizeEnum | `${SegmentedControlSizeEnum}`;
-export const SegmentedControlSize = SegmentedControlSizeEnum;
 
 // Toast Role
-export enum ToastRoleEnum {
+export enum ToastRole {
   ALERT = 'alert',
   STATUS = 'status',
 }
-export type ToastRole = ToastRoleEnum | `${ToastRoleEnum}`;
-export const ToastRole = ToastRoleEnum;

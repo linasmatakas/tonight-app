@@ -1,5 +1,5 @@
 import React from 'react';
-import { CardVariant, CardVariantEnum } from '../../types';
+import { CardVariant } from '../../types';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant;
@@ -7,15 +7,15 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Card: React.FC<CardProps> = ({
   children,
-  variant = CardVariantEnum.DEFAULT,
+  variant = CardVariant.DEFAULT,
   className = '',
   ...props
 }) => {
-  const variantStyles: Record<CardVariantEnum, string> = {
-    [CardVariantEnum.DEFAULT]: 'border border-zinc-800/90 bg-zinc-900/60 shadow-lg',
-    [CardVariantEnum.ELEVATED]: 'border border-zinc-800 bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 shadow-xl shadow-black/40',
-    [CardVariantEnum.GLASS]: 'border border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md shadow-2xl',
-    [CardVariantEnum.INTERACTIVE]: 'border border-zinc-800/90 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900/80 transition-all duration-200 cursor-pointer',
+  const variantStyles: Record<CardVariant, string> = {
+    [CardVariant.DEFAULT]: 'border border-zinc-800/90 bg-zinc-900/60 shadow-lg',
+    [CardVariant.ELEVATED]: 'border border-zinc-800 bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 shadow-xl shadow-black/40',
+    [CardVariant.GLASS]: 'border border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md shadow-2xl',
+    [CardVariant.INTERACTIVE]: 'border border-zinc-800/90 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900/80 transition-all duration-200 cursor-pointer',
   };
 
   return (

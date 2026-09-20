@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from './Button';
-import { ButtonVariant, ButtonSize, ButtonVariantEnum, ButtonSizeEnum } from '../../types';
+import { ButtonVariant, ButtonSize } from '../../types';
 
 export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -14,8 +14,8 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
   (
     {
-      variant = ButtonVariantEnum.GHOST,
-      size = ButtonSizeEnum.SM,
+      variant = ButtonVariant.GHOST,
+      size = ButtonSize.SM,
       icon,
       'aria-label': ariaLabel,
       isLoading = false,
@@ -29,7 +29,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         ref={ref}
         type="button"
         variant={variant}
-        size={size === ButtonSizeEnum.MD ? ButtonSizeEnum.ICON : size}
+        size={size === ButtonSize.MD ? ButtonSize.ICON : size}
         isLoading={isLoading}
         aria-label={ariaLabel}
         className={`!aspect-square !p-1.5 shrink-0 ${className}`}

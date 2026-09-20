@@ -4,12 +4,11 @@ import { useModal, useFilters } from '../../hooks';
 import { getCategoriesForScope } from '../../data/categories';
 import {
   ScopeFilter,
-  ScopeFilterEnum,
-  FeedSortOrderEnum,
+  FeedSortOrder,
   ModalType,
   ALL_FILTER,
-  ButtonVariantEnum,
-  ButtonSizeEnum,
+  ButtonVariant,
+  ButtonSize,
 } from '../../types';
 import {
   InputField,
@@ -123,10 +122,10 @@ export const ScopeFilterBar: React.FC = () => {
             />
           </div>
 
-          {scope === ScopeFilterEnum.CITY && (
+          {scope === ScopeFilter.CITY && (
             <Button
-              variant={ButtonVariantEnum.GHOST}
-              size={ButtonSizeEnum.XS}
+              variant={ButtonVariant.GHOST}
+              size={ButtonSize.XS}
               onClick={() => openModal(ModalType.CITY_SELECTOR)}
               className="!text-xs !text-violet-400 hover:!text-violet-300 underline underline-offset-4 whitespace-nowrap !p-0 !h-auto !bg-transparent"
             >
@@ -138,23 +137,23 @@ export const ScopeFilterBar: React.FC = () => {
           <SegmentedControl
             options={[
               {
-                value: FeedSortOrderEnum.TRENDING,
+                value: FeedSortOrder.TRENDING,
                 label: 'Trending',
                 icon: <TrendingUp className="h-3 w-3 text-amber-400" />,
               },
               {
-                value: FeedSortOrderEnum.NEWEST,
+                value: FeedSortOrder.NEWEST,
                 label: 'Newest',
                 icon: <Sparkles className="h-3 w-3 text-violet-400" />,
               },
               {
-                value: FeedSortOrderEnum.TIME_SLOT,
+                value: FeedSortOrder.TIME_SLOT,
                 label: 'Time',
                 icon: <Clock className="h-3 w-3 text-cyan-400" />,
               },
             ]}
             value={sortOrder}
-            onChange={(val) => setSortOrder(val as FeedSortOrderEnum)}
+            onChange={(val) => setSortOrder(val as FeedSortOrder)}
             size="xs"
           />
         </div>
@@ -195,8 +194,8 @@ export const ScopeFilterBar: React.FC = () => {
         {/* More button at the end to show all / Less button to collapse */}
         {hasMoreCategories && (
           <Button
-            variant={isExpanded ? ButtonVariantEnum.SECONDARY : ButtonVariantEnum.OUTLINE}
-            size={ButtonSizeEnum.XS}
+            variant={isExpanded ? ButtonVariant.SECONDARY : ButtonVariant.OUTLINE}
+            size={ButtonSize.XS}
             onClick={() => setShowAllCategories((prev) => !prev)}
             rightIcon={isExpanded ? <ChevronUp className="h-3 w-3 text-zinc-400" /> : <ChevronDown className="h-3 w-3 text-zinc-400" />}
             title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
