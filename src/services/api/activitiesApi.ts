@@ -1,6 +1,5 @@
 import { api } from '../apiClient';
 import {
-  Activity,
   FetchActivitiesParams,
   GetActivitiesResponse,
   GetMyTonightActivitiesResponse,
@@ -8,27 +7,27 @@ import {
   AddActivityResponse,
   TogglePlusOneResponse,
   DeleteActivityResponse,
-  AdoptIdeaResponse,
 } from '../../types';
 import {
   getActivitiesResponseSchema,
   getMyTonightActivitiesResponseSchema,
   addActivityResponseSchema,
-  adoptIdeaResponseSchema,
+  togglePlusOneResponseSchema,
+  deleteActivityResponseSchema,
 } from '../../schemas/validation';
 
 export const activitiesApi = {
-  getActivities: (params: FetchActivitiesParams, signal?: AbortSignal) =>
+  getActivities: (params: FetchActivitiesParams, cancelGroup?: string) =>
     api.get<GetActivitiesResponse>('/api/activities', {
       params,
-      signal,
+      cancelGroup,
       schema: getActivitiesResponseSchema,
     }),
 
-  getMyTonightActivities: (userDate: string, signal?: AbortSignal) =>
+  getMyTonightActivities: (userDate: string, cancelGroup?: string) =>
     api.get<GetMyTonightActivitiesResponse>('/api/activities/my-tonight', {
       params: { userDate },
-      signal,
+      cancelGroup,
       schema: getMyTonightActivitiesResponseSchema,
     }),
 
@@ -38,13 +37,12 @@ export const activitiesApi = {
     }),
 
   togglePlusOne: (id: number, userDate: string) =>
-    api.post<TogglePlusOneResponse>(`/api/activities/${id}/plus-one`, { userDate }),
+    api.post<TogglePlusOneResponse>(`/api/activities/${id}/plus-one`, { userDate }, {
+      schema: togglePlusOneResponseSchema,
+    }),
 
   deleteActivity: (id: number) =>
-    api.delete<DeleteActivityResponse>(`/api/activities/${id}`),
-
-  adoptIdea: (activity: Activity) =>
-    api.post<AdoptIdeaResponse>('/api/activities/adopt', { activity }, {
-      schema: adoptIdeaResponseSchema,
+    api.delete<DeleteActivityResponse>(`/api/activities/${id}`, {
+      schema: deleteActivityResponseSchema,
     }),
 };

@@ -6,10 +6,10 @@
 export type QueryParamValue = string | number | boolean | undefined;
 export type QueryParams = Record<string, QueryParamValue>;
 
-export interface ApiErrorShape {
+export interface ApiErrorShape<TData = unknown> {
   message: string;
   status: number;
-  data?: unknown;
+  data?: TData;
 }
 
 export type HttpResult<T, E = ApiErrorShape> =

@@ -16,9 +16,9 @@ export interface SuggestionItem {
   id: string;
   title: string;
   category: ActivityCategory;
-  type: SuggestionType | `${SuggestionType}`;
+  type: SuggestionType;
   venueOrPlace: string;
-  vibe: ActivityVibe | `${ActivityVibe}`;
+  vibe: ActivityVibe;
   description: string;
   badge?: string;
   scope?: ScopeFilter;
@@ -33,7 +33,7 @@ export interface VenueSuggestion {
   neighborhood: string;
   lat: number;
   lng: number;
-  vibe: ActivityVibe | `${ActivityVibe}`;
+  vibe: ActivityVibe;
   recommendedPlan: string;
   popularFor: string;
   rating?: number;
@@ -68,4 +68,5 @@ export interface GenerateAiSuggestionsPayload {
 
 export interface GenerateAiSuggestionsResponse {
   suggestions: SuggestionItem[];
+  source?: string;
 }

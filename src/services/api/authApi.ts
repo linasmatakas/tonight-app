@@ -16,12 +16,17 @@ import {
 import {
   authUserResponseSchema,
   loginResponseSchema,
+  sendVerificationCodeResponseSchema,
+  verifyEmailCodeResponseSchema,
+  updateProfileResponseSchema,
+  updateNotificationsResponseSchema,
+  regenerateAliasResponseSchema,
 } from '../../schemas/validation';
 
 export const authApi = {
-  getCurrentUser: (signal?: AbortSignal) =>
+  getCurrentUser: (cancelGroup?: string) =>
     api.get<AuthUserResponse>('/api/auth/me', {
-      signal,
+      cancelGroup,
       schema: authUserResponseSchema,
     }),
 
@@ -36,18 +41,29 @@ export const authApi = {
     }),
 
   sendVerificationCode: (email: string, purpose?: VerificationPurpose) =>
-    api.post<SendVerificationCodeResponse>('/api/auth/send-verification', { email, purpose }),
+    api.post<SendVerificationCodeResponse>('/api/auth/send-verification', { email, purpose }, {
+      schema: sendVerificationCodeResponseSchema,
+    }),
 
   verifyEmailCode: (email: string, code: string) =>
-    api.post<VerifyEmailCodeResponse>('/api/auth/verify-code', { email, code }),
+    api.post<VerifyEmailCodeResponse>('/api/auth/verify-code', { email, code }, {
+      schema: verifyEmailCodeResponseSchema,
+    }),
 
   updateProfile: (data: UpdateProfilePayload) =>
-    api.put<UpdateProfileResponse>('/api/auth/profile', data),
+    api.put<UpdateProfileResponse>('/api/auth/profile', data, {
+      schema: updateProfileResponseSchema,
+    }),
 
   updateNotifications: (data: UpdateNotificationsPayload) =>
-    api.put<UpdateNotificationsResponse>('/api/auth/notifications', data),
+    api.put<UpdateNotificationsResponse>('/api/auth/notifications', data, {
+      schema: updateNotificationsResponseSchema,
+    }),
 
-  regenerateAlias: () => api.post<RegenerateAliasResponse>('/api/auth/regenerate-alias'),
+  regenerateAlias: () =>
+    api.post<RegenerateAliasResponse>('/api/auth/regenerate-alias', undefined, {
+      schema: regenerateAliasResponseSchema,
+    }),
 
   logout: () => api.post<LogoutResponse>('/api/auth/logout'),
 };

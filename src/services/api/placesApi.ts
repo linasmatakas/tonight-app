@@ -6,15 +6,24 @@ import {
   ReverseGeocodeResponse,
   CityAutocompleteResponse,
 } from '../../types';
+import {
+  cityAutocompleteResponseSchema,
+  placeSearchResponseSchema,
+  reverseGeocodeResponseSchema,
+} from '../../schemas/validation';
 
 export const placesApi = {
-  autocompleteCities: async (query: string, signal?: AbortSignal): Promise<ApiResult<CityOption[]>> => {
+  autocompleteCities: async (
+    query: string,
+    cancelGroup?: string
+  ): Promise<ApiResult<CityOption[]>> => {
     if (!query.trim()) {
       return { ok: true, data: [] };
     }
     const res = await api.get<CityAutocompleteResponse>('/api/places/cities-autocomplete', {
       params: { q: query.trim() },
-      signal,
+      cancelGroup,
+      schema: cityAutocompleteResponseSchema,
     });
     if (!res.ok) {
       return { ok: false, error: res.error };
@@ -29,7 +38,7 @@ export const placesApi = {
     query: string,
     city: string,
     center?: { lat: number; lng: number },
-    signal?: AbortSignal
+    cancelGroup?: string
   ): Promise<ApiResult<PlaceSearchResponse>> => {
     if (!query || query.trim().length < 2) {
       return { ok: true, data: { results: [] } };
@@ -46,7 +55,7 @@ export const placesApi = {
 
     const res = await api.get<PlaceSearchResponse>(
       '/api/places/search',
-      { params, signal }
+      { params, cancelGroup, schema: placeSearchResponseSchema }
     );
     if (!res.ok) {
       return { ok: false, error: res.error };
@@ -60,10 +69,10 @@ export const placesApi = {
     };
   },
 
-  reverseGeocode: async (lat: number, lng: number, signal?: AbortSignal): Promise<ApiResult<ReverseGeocodeResponse>> => {
+  reverseGeocode: async (lat: number, lng: number): Promise<ApiResult<ReverseGeocodeResponse>> => {
     const res = await api.get<ReverseGeocodeResponse>('/api/places/reverse-geocode', {
       params: { lat, lng },
-      signal,
+      schema: reverseGeocodeResponseSchema,
     });
 
     if (!res.ok) {

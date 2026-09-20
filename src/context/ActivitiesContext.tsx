@@ -2,9 +2,12 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Activity, AddActivityPayload, AuthPromptReason, ModalType } from '../types';
 import { getUserTonightDate, getTimeUntilLocalCutoff } from '../utils/tonightCycle';
 import { activitiesApi } from '../services/api';
-import { extractErrorMessage } from '../services/apiClient';
+import { extractErrorMessage, api } from '../services/apiClient';
 import { useAuth, useFilters, useModal } from '../hooks';
 import { ActivitiesContext, ActivitySlots } from './activitiesContextDef';
+
+const ACTIVITIES_FEED_CANCEL_GROUP = 'activities:feed';
+const ACTIVITIES_MY_TONIGHT_CANCEL_GROUP = 'activities:my-tonight';
 
 export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, token, loading: authLoading } = useAuth();
@@ -19,18 +22,28 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   // Fetch activities (waits for initial auth to resolve so duplicate fetch is eliminated)
   const fetchActivitiesData = useCallback(async () => {
-    if (authLoading) {return;}
+    if (authLoading) {
+      return;
+    }
+    setLoading(true);
     const userDate = getUserTonightDate();
-    const res = await activitiesApi.getActivities({
-      scope,
-      city: selectedCity.city,
-      region: selectedCity.region,
-      category: selectedCategory,
-      sort: sortOrder,
-      userDate,
-      q: searchQuery.trim() || undefined,
-      includePast: includePast ? true : undefined,
-    });
+    const res = await activitiesApi.getActivities(
+      {
+        scope,
+        city: selectedCity.city,
+        region: selectedCity.region,
+        category: selectedCategory,
+        sort: sortOrder,
+        userDate,
+        q: searchQuery.trim() || undefined,
+        includePast: includePast ? true : undefined,
+      },
+      ACTIVITIES_FEED_CANCEL_GROUP
+    );
+
+    if (res.error?.isAborted) {
+      return;
+    }
 
     if (res.ok) {
       setActivities(res.data.activities);
@@ -47,7 +60,10 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       // Also refresh user's 3 tonight plans if logged in
       if (token) {
-        const myRes = await activitiesApi.getMyTonightActivities(userDate);
+        const myRes = await activitiesApi.getMyTonightActivities(userDate, ACTIVITIES_MY_TONIGHT_CANCEL_GROUP);
+        if (myRes.error?.isAborted) {
+          return;
+        }
         if (myRes.ok) {
           setMyTonightActivities(myRes.data.activities);
         }
@@ -64,6 +80,11 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     if (!authLoading) {
       void fetchActivitiesData();
     }
+
+    return () => {
+      api.cancel(ACTIVITIES_FEED_CANCEL_GROUP);
+      api.cancel(ACTIVITIES_MY_TONIGHT_CANCEL_GROUP);
+    };
   }, [fetchActivitiesData, authLoading]);
 
   // Add activity (enforces 3 per day limit)

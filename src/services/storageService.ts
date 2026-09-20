@@ -1,5 +1,32 @@
 import { StorageKey, StorageValueMap } from '../types';
 
+export type StorageOperation = 'get' | 'set' | 'remove' | 'clear';
+
+export interface StorageErrorContext {
+  operation: StorageOperation;
+  key?: string;
+  error: unknown;
+}
+
+export type StorageErrorHandler = (context: StorageErrorContext) => void;
+
+let globalStorageErrorHandler: StorageErrorHandler | undefined;
+
+/**
+ * Registers an observer or diagnostic handler for storage failures (e.g. quota limits, access denial).
+ */
+export const setStorageErrorHandler = (handler: StorageErrorHandler | undefined): void => {
+  globalStorageErrorHandler = handler;
+};
+
+const notifyStorageError = (operation: StorageOperation, error: unknown, key?: string): void => {
+  if (globalStorageErrorHandler) {
+    globalStorageErrorHandler({ operation, key, error });
+  } else if (typeof process !== 'undefined' && process.env.NODE_ENV !== 'production') {
+    console.warn(`[storageService] Failed ${operation} on storage key "${key || '*'}"`, error);
+  }
+};
+
 /**
  * Checks whether the browser's localStorage API is available in the current context.
  */
@@ -26,7 +53,8 @@ export const getStorageItem = <K extends StorageKey>(key: K): StorageValueMap[K]
       // Graceful fallback for legacy unquoted string values
       return item as unknown as StorageValueMap[K];
     }
-  } catch {
+  } catch (error) {
+    notifyStorageError('get', error, key);
     return undefined;
   }
 };
@@ -41,8 +69,8 @@ export const setStorageItem = <K extends StorageKey>(key: K, value: StorageValue
   }
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage unavailable or quota exceeded; fails silently without polluting logs
+  } catch (error) {
+    notifyStorageError('set', error, key);
   }
 };
 
@@ -55,8 +83,8 @@ export const removeStorageItem = <K extends StorageKey>(key: K): void => {
   }
   try {
     localStorage.removeItem(key);
-  } catch {
-    // Fails silently if storage is inaccessible
+  } catch (error) {
+    notifyStorageError('remove', error, key);
   }
 };
 
@@ -69,7 +97,7 @@ export const clearStorage = (): void => {
   }
   try {
     localStorage.clear();
-  } catch {
-    // Fails silently if storage is inaccessible
+  } catch (error) {
+    notifyStorageError('clear', error);
   }
 };

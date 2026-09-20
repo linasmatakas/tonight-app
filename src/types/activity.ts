@@ -1,4 +1,4 @@
-import { ActivityCategory, ActivityVibe, PlanScope } from './category';
+import { ActivityCategory, ActivityVibe, PlanScope, ScopeFilter, CategoryFilter } from './category';
 import { QueryParams } from './api';
 
 export enum TimeSlot {
@@ -59,7 +59,7 @@ export interface Activity {
   country?: string;
   scope: PlanScope;
   timeSlot?: TimeSlot; // e.g., TimeSlot.SLOT_7_00_PM, TimeSlot.LATE_NIGHT, or undefined/empty for Anytime
-  vibe: ActivityVibe | `${ActivityVibe}`;
+  vibe: ActivityVibe;
   plusOnesCount: number;
   hasPlusOned?: boolean; // Evaluated for the current user
   isAuthor?: boolean; // Evaluated for current user
@@ -88,7 +88,7 @@ export interface AddActivityRequest {
   venueAddress?: string;
   coords?: { lat: number; lng: number };
   timeSlot?: TimeSlot;
-  vibe?: ActivityVibe | `${ActivityVibe}`;
+  vibe?: ActivityVibe;
   city?: string;
   region?: string;
   useAlias?: boolean;
@@ -104,11 +104,11 @@ export interface TonightCutoffRemaining {
 }
 
 export interface FetchActivitiesParams extends QueryParams {
-  scope: string;
+  scope: ScopeFilter;
   city: string;
   region?: string;
-  category: string;
-  sort: string;
+  category: CategoryFilter;
+  sort: FeedSortOrder;
   userDate: string;
   q?: string;
   includePast?: boolean;
@@ -146,9 +146,5 @@ export interface DeleteActivityResponse {
   freedSlot?: boolean;
   deletedId?: number;
   remainingCount?: number;
-}
-
-export interface AdoptIdeaResponse {
-  activity: Activity;
 }
 

@@ -12,19 +12,34 @@
 import { getStorageItem } from './storageService';
 import { StorageKey, HttpResult, ApiErrorShape, QueryParams } from '../types';
 
-export class ApiError extends Error implements ApiErrorShape {
+export class ApiError<TData = unknown> extends Error implements ApiErrorShape<TData> {
   public status: number;
-  public data: unknown;
+  public data?: TData;
+  public isAborted?: boolean;
 
-  constructor(message: string, status: number, data?: unknown) {
+  constructor(message: string, status: number, data?: TData, isAborted = false) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.data = data;
+    this.isAborted = isAborted;
   }
 }
 
-export type ApiResult<T> = HttpResult<T, ApiError>;
+export type ApiResult<T, EData = unknown> = HttpResult<T, ApiError<EData>>;
+
+const activeControllersByGroup = new Map<string, AbortController>();
+
+/**
+ * Cancels any active in-flight request matching the specified cancellation group key.
+ */
+export const cancelInFlight = (groupKey: string): void => {
+  const existing = activeControllersByGroup.get(groupKey);
+  if (existing) {
+    existing.abort();
+    activeControllersByGroup.delete(groupKey);
+  }
+};
 
 /**
  * Safely executes any arbitrary promise without throwing, returning a typed ApiResult.
@@ -70,6 +85,7 @@ export interface RequestOptions<T = unknown> extends Omit<RequestInit, 'body' | 
   token?: string;
   body?: unknown;
   signal?: AbortSignal;
+  cancelGroup?: string;
   schema?: SchemaValidator<T>;
 }
 
@@ -87,7 +103,37 @@ export const apiRequest = async <T = unknown>(
   endpoint: string,
   options: RequestOptions<T> = {}
 ): Promise<ApiResult<T>> => {
-  const { params, token, headers: customHeaders, body, signal, schema, ...fetchConfig } = options;
+  const {
+    params,
+    token,
+    headers: customHeaders,
+    body,
+    signal: callerSignal,
+    cancelGroup,
+    schema,
+    ...fetchConfig
+  } = options;
+
+  let internalController: AbortController | undefined;
+  let effectiveSignal: AbortSignal | undefined = callerSignal;
+
+  if (cancelGroup) {
+    const existing = activeControllersByGroup.get(cancelGroup);
+    if (existing) {
+      existing.abort();
+    }
+    internalController = new AbortController();
+    activeControllersByGroup.set(cancelGroup, internalController);
+
+    if (callerSignal) {
+      if (callerSignal.aborted) {
+        internalController.abort();
+      } else {
+        callerSignal.addEventListener('abort', () => internalController?.abort(), { once: true });
+      }
+    }
+    effectiveSignal = internalController.signal;
+  }
 
   // Build URL with query parameters
   let url = endpoint;
@@ -142,7 +188,7 @@ export const apiRequest = async <T = unknown>(
       ...fetchConfig,
       headers,
       body: requestBody,
-      signal,
+      signal: effectiveSignal,
     });
 
     // Parse JSON response safely
@@ -191,10 +237,13 @@ export const apiRequest = async <T = unknown>(
       ok: true,
     };
   } catch (err: unknown) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
+    if (
+      (err instanceof DOMException && err.name === 'AbortError') ||
+      (effectiveSignal && effectiveSignal.aborted)
+    ) {
       return {
         data: undefined,
-        error: new ApiError('Request was aborted by caller', 499),
+        error: new ApiError('Request was aborted by caller', 499, undefined, true),
         ok: false,
       };
     }
@@ -204,6 +253,12 @@ export const apiRequest = async <T = unknown>(
       error: new ApiError(message, 0),
       ok: false,
     };
+  } finally {
+    if (cancelGroup && internalController) {
+      if (activeControllersByGroup.get(cancelGroup) === internalController) {
+        activeControllersByGroup.delete(cancelGroup);
+      }
+    }
   }
 };
 
@@ -222,4 +277,6 @@ export const api = {
 
   delete: <T>(endpoint: string, options?: Omit<RequestOptions<T>, 'body'>) =>
     apiRequest<T>(endpoint, { ...options, method: 'DELETE' }),
+
+  cancel: cancelInFlight,
 };

@@ -40,7 +40,7 @@ export enum HomeCategory {
   COZY = 'cozy', // Backward compatibility alias for relax
 }
 
-export type ActivityCategory = CityCategory | HomeCategory | `${CityCategory}` | `${HomeCategory}`;
+export type ActivityCategory = CityCategory | HomeCategory;
 
 export const ALL_ACTIVITY_CATEGORIES: readonly ActivityCategory[] = [
   ...Object.values(CityCategory),

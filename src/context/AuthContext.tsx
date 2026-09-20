@@ -9,9 +9,12 @@ import {
   StorageKey,
 } from '../types';
 import { authApi } from '../services/api';
+import { api } from '../services/apiClient';
 import { resolveAuthError } from '../utils/authErrors';
 import { getStorageItem, setStorageItem, removeStorageItem } from '../services/storageService';
 import { AuthContext, AuthActionResult } from './authContextDef';
+
+const AUTH_ME_CANCEL_GROUP = 'auth:me';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User>();
@@ -23,7 +26,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async function initAuth() {
       const storedToken = getStorageItem(StorageKey.AUTH_TOKEN);
       if (storedToken) {
-        const res = await authApi.getCurrentUser();
+        const res = await authApi.getCurrentUser(AUTH_ME_CANCEL_GROUP);
+        if (res.error?.isAborted) {
+          return;
+        }
         if (res.ok && res.data) {
           setUser(res.data.user);
           setToken(storedToken);
@@ -39,6 +45,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     void initAuth();
+
+    return () => {
+      api.cancel(AUTH_ME_CANCEL_GROUP);
+    };
   }, []);
 
   const loginWithEmail = useCallback(async (email: string, password?: string): Promise<AuthActionResult> => {

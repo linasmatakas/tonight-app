@@ -49,6 +49,13 @@ export interface AuthDomainError {
   requiresVerification?: boolean;
 }
 
+export interface AuthErrorPayload {
+  error?: string;
+  code?: AuthErrorCode | string;
+  field?: AuthFormField | string;
+  retryAfterSeconds?: number;
+}
+
 export interface PasswordRuleCheck {
   id: string;
   label: string;

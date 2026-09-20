@@ -8,6 +8,8 @@ import {
   PlanScope,
   ActivityVibe,
   TimeSlot,
+  SuggestionType,
+  PlaceSource,
   NotificationFrequency,
   NotificationPermissionState,
 } from '../types';
@@ -208,8 +210,20 @@ export const addActivityResponseSchema = z.object({
   remaining: z.number().optional(),
 });
 
-export const adoptIdeaResponseSchema = z.object({
-  activity: activitySchema,
+export const togglePlusOneResponseSchema = z.object({
+  id: z.number().optional(),
+  hasPlusOned: z.boolean(),
+  plusOnesCount: z.number(),
+  inMyTonight: z.boolean().optional(),
+  currentCount: z.number().optional(),
+  remaining: z.number().optional(),
+});
+
+export const deleteActivityResponseSchema = z.object({
+  keptForOthers: z.boolean().optional(),
+  freedSlot: z.boolean().optional(),
+  deletedId: z.number().optional(),
+  remainingCount: z.number().optional(),
 });
 
 export const notificationPreferencesSchema = z.object({
@@ -244,4 +258,118 @@ export const authUserResponseSchema = z.object({
 export const loginResponseSchema = z.object({
   user: userSchema,
   token: z.string(),
+});
+
+export const sendVerificationCodeResponseSchema = z.object({
+  code: z.string().optional(),
+  emailSent: z.boolean().optional(),
+  deliveryWarning: z.string().optional(),
+  error: z.string().optional(),
+  retryAfter: z.number().optional(),
+  deliveredViaResend: z.boolean().optional(),
+  expiresInSeconds: z.number().optional(),
+});
+
+export const verifyEmailCodeResponseSchema = z.object({
+  user: userSchema.optional(),
+});
+
+export const updateProfileResponseSchema = z.object({
+  user: userSchema,
+});
+
+export const updateNotificationsResponseSchema = z.object({
+  user: userSchema,
+  notificationsEnabled: z.boolean(),
+  notificationSettings: notificationPreferencesSchema.optional(),
+});
+
+export const regenerateAliasResponseSchema = z.object({
+  alias: z.string(),
+  user: userSchema.optional(),
+});
+
+export const vapidPublicKeyResponseSchema = z.object({
+  publicKey: z.string(),
+});
+
+export const generatedNotificationPayloadSchema = z.object({
+  title: z.string(),
+  body: z.string(),
+  icon: z.string(),
+  badge: z.string(),
+  tag: z.string(),
+  data: z.object({
+    url: z.string(),
+    slot: z.string().optional(),
+    city: z.string().optional(),
+  }),
+  timestamp: z.number(),
+});
+
+export const testNotificationResponseSchema = z.object({
+  notification: generatedNotificationPayloadSchema,
+  webPushSent: z.boolean().optional(),
+  webPushError: z.string().optional(),
+});
+
+export const suggestionItemSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  category: z.custom<ActivityCategory>((val) => isActivityCategory(val)),
+  type: z.nativeEnum(SuggestionType),
+  venueOrPlace: z.string(),
+  vibe: z.nativeEnum(ActivityVibe),
+  description: z.string(),
+  badge: z.string().optional(),
+  scope: z.nativeEnum(ScopeFilter).optional(),
+});
+
+export const generateAiSuggestionsResponseSchema = z.object({
+  suggestions: z.array(suggestionItemSchema),
+  source: z.string().optional(),
+});
+
+export const cityOptionSchema = z.object({
+  city: z.string(),
+  region: z.string(),
+  country: z.string(),
+  displayName: z.string(),
+  lat: z.number().optional(),
+  lng: z.number().optional(),
+  timezone: z.string().optional(),
+  currency: z.string().optional(),
+  currencySymbol: z.string().optional(),
+  peakEveningHour: z.string().optional(),
+  tagline: z.string().optional(),
+});
+
+export const cityAutocompleteResponseSchema = z.object({
+  results: z.array(cityOptionSchema),
+});
+
+export const placeSearchResultSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  address: z.string(),
+  lat: z.number(),
+  lng: z.number(),
+  rating: z.number().optional(),
+  userRatingCount: z.number().optional(),
+  category: z.string().optional(),
+  source: z.nativeEnum(PlaceSource).optional(),
+});
+
+export const placeSearchResponseSchema = z.object({
+  results: z.array(placeSearchResultSchema),
+  source: z.nativeEnum(PlaceSource).optional(),
+});
+
+export const reverseGeocodeResponseSchema = z.object({
+  city: z.string().optional(),
+  region: z.string().optional(),
+  country: z.string().optional(),
+  displayName: z.string(),
+  address: z.string().optional(),
+  name: z.string().optional(),
 });
