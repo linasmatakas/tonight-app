@@ -4,7 +4,8 @@ import { FilterProvider } from './context/FilterContext';
 import { ActivitiesProvider } from './context/ActivitiesContext';
 import { ModalProvider } from './context/ModalContext';
 import { AppIntroScreen } from './components/features/intro';
-import { MainFeed } from './components/features/activities/MainFeed';
+import { MainFeed } from './components/features/activities';
+import { AppShell } from './components/shell';
 
 const AppContent: React.FC = () => {
   const [showIntro, setShowIntro] = useState<boolean>(true);
@@ -19,12 +20,14 @@ const AppContent: React.FC = () => {
         />
       )}
 
-      {/* Main application feed */}
+      {/* Main application shell and feed */}
       <div
         className={showIntro ? 'h-screen overflow-hidden pointer-events-none select-none' : undefined}
         aria-hidden={showIntro}
       >
-        <MainFeed onReplayIntro={() => setShowIntro(true)} />
+        <AppShell>
+          <MainFeed onReplayIntro={() => setShowIntro(true)} />
+        </AppShell>
       </div>
     </>
   );
@@ -43,4 +46,3 @@ export default function App() {
     </AuthProvider>
   );
 }
-

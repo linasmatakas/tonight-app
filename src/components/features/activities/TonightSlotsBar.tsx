@@ -1,10 +1,10 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
-import { useActivities, useModal, useAuth } from '../../hooks';
-import { getCategoryMeta } from '../../data/categories';
-import { AuthPromptReason, ModalType, PlanScope, ButtonVariant, ButtonSize } from '../../types';
-import { getHomeSpaceDisplay } from '../../utils/activity';
-import { Badge, Tooltip, Button } from '../ui';
+import { useActivities, useModal, useAuth } from '../../../hooks';
+import { getCategoryMeta } from '../../../data/categories';
+import { AuthPromptReason, ModalType, PlanScope, ButtonVariant, ButtonSize } from '../../../types';
+import { getHomeSpaceDisplay } from '../../../utils/activity';
+import { Badge, Tooltip, Button } from '../../ui';
 
 export const TonightSlotsBar: React.FC = () => {
   const {

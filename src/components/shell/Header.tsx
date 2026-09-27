@@ -7,7 +7,6 @@ import { AuthPromptReason, ModalType } from '../../types';
 
 export const Header: React.FC = () => {
   const { openModal } = useModal();
-
   const { user } = useAuth();
   const canSetupNotifications = !user?.notificationsEnabled;
 
@@ -36,7 +35,7 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {/* Location Search - In center on sm+, full-width second row on mobile */}
+        {/* Location Search */}
         <div className="w-full sm:w-auto sm:flex-1 flex justify-center max-w-none sm:max-w-md px-0 sm:px-2 min-w-0 order-3 sm:order-2 mt-1.5 sm:mt-0">
           <LocationSearchTop />
         </div>

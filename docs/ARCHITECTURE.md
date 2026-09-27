@@ -1,12 +1,16 @@
-# Architecture & Holistic Engineering Guidelines
+# Architecture & Engineering Guidelines
 
-Core architectural standards and design self-check criteria for all feature additions, refactors, and structural changes.
+Core architectural standards and design self-check criteria for feature additions, refactors, and structural changes.
 
 ---
 
 ## 1. Core Principles
 
 - **Domain-Bounded Modularity**: Avoid monolithic catch-all modules and untyped utility dumps. Decompose logic into focused, single-responsibility domain modules with localized types, services, and persistence.
+- **Frontend Layering (UI / Shell / Features)**:
+  - `ui/`: Atomic, domain-agnostic UI primitives (buttons, inputs, dialog frames, badges, cards, controls).
+  - `shell/`: Application-wide frame, layout containers, navigation mastheads, footers, and global overlay/dialog hosts.
+  - `features/`: Domain-bounded business slices encapsulating feature logic, specialized views, and domain-specific subcomponents.
 - **Layer Purity & Infrastructure Colocation**: Keep generic infrastructure layers (networking, caching, UI primitives) domain-agnostic. Business rules, validations, and entity lifecycles belong inside their domain directories. Peer services in the same infrastructure layer collaborate directly.
 - **Predictable Result Contracts**: Service boundaries, repository methods, and asynchronous data hooks must return explicit Result structures (`{ ok: true, data } | { ok: false, error }`) instead of throwing exceptions for anticipated operational outcomes.
 - **Interaction Density & Fidelity**: Retain granular, user-authored inputs with defensive length and format constraints. Avoid competing secondary triggers in compact contextual views.
@@ -22,4 +26,3 @@ Before finalizing changes, verify:
 3. **Control Flow**: Does this API or data bridge return a typed Result instead of forcing `try/catch` boilerplate?
 4. **Overlay & Teardown Safety**: Do modals, drawers, and scroll locks guarantee an exit path and unmount cleanly?
 5. **Component Focus**: Are complex views decomposed into single-responsibility sub-components?
-
