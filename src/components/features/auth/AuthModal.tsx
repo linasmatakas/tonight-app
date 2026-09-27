@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Save } from 'lucide-react';
-import { useAuth, useModal } from '../../../hooks';
+import { useAuth } from '../../../hooks';
 import {
   AuthModalMode,
-  ModalType,
+  AuthPromptReason,
+  BaseModalProps,
 } from '../../../types';
 import { Modal, Button, SegmentedControl } from '../../ui';
 import { AuthSpamWarningBanner } from './AuthSpamWarningBanner';
@@ -11,12 +12,15 @@ import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
 import { UserProfileView } from './UserProfileView';
 
-export const AuthModal: React.FC = () => {
-  const { user } = useAuth();
-  const { activeModal, closeModal } = useModal();
+export type AuthModalProps = BaseModalProps<AuthPromptReason>;
 
-  const isAuthModalOpen = activeModal?.type === ModalType.AUTH;
-  const authPromptReason = activeModal?.type === ModalType.AUTH ? activeModal.payload : undefined;
+export const AuthModal: React.FC<AuthModalProps> = ({
+  isOpen,
+  onClose,
+  payload,
+  onExitComplete,
+}) => {
+  const { user } = useAuth();
 
   // Track sub-component busy states to disable modal close / show loading
   const [isBusy, setIsBusy] = useState(false);
@@ -30,32 +34,33 @@ export const AuthModal: React.FC = () => {
 
   // Whenever modal opens or user auth status changes, pick the logical default mode
   useEffect(() => {
-    if (!isAuthModalOpen) {
+    if (!isOpen) {
       return;
     }
     if (user && !user.isGuest) {
       setMode(AuthModalMode.INFO);
-    } else if (authPromptReason) {
+    } else if (payload) {
       setMode(AuthModalMode.REGISTER);
     } else {
       setMode(AuthModalMode.LOGIN);
     }
     setIsBusy(false);
-  }, [isAuthModalOpen, user, authPromptReason]);
+  }, [isOpen, user, payload]);
 
   const handleClose = () => {
     if (isBusy) {
       return;
     }
-    closeModal();
+    onClose();
   };
 
   const isProfileMode = Boolean(user && !user.isGuest && mode === AuthModalMode.INFO);
 
   return (
     <Modal
-      isOpen={isAuthModalOpen}
+      isOpen={isOpen}
       onClose={handleClose}
+      onExitComplete={onExitComplete}
       maxWidth="lg"
       showScrollHint={true}
       icon={<ShieldCheck className="h-5 w-5" />}
@@ -155,8 +160,8 @@ export const AuthModal: React.FC = () => {
         /* Guest / Unauthenticated Flow */
         <div className="space-y-3.5">
           {/* Action-Specific Anti-Spam Warning Banner */}
-          {isGuestOrUnauth && authPromptReason && (
-            <AuthSpamWarningBanner reason={authPromptReason} />
+          {isGuestOrUnauth && payload && (
+            <AuthSpamWarningBanner reason={payload} />
           )}
 
           {/* Mode Segmented Control */}

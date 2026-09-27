@@ -11,15 +11,13 @@ import {
 } from 'lucide-react';
 import { useModal, useActivities, useFilters, useMapWheelZoom } from '../../../hooks';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { ModalType, PlanScope, ActivityCategory, CityCategory } from '../../../types';
+import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps } from '../../../types';
 import { toActivityCategory } from '../../../schemas/validation';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '../../../utils/maps';
 import { placesApi } from '../../../services';
 import { Modal, Button, Badge } from '../../ui';
 
-export interface VenueMapModalProps {
-  isOpen?: boolean;
-  onClose?: () => void;
+export interface VenueMapModalProps extends BaseModalProps<VenueMapPayload> {
   venue?: string;
   city?: string;
   activityTitle?: string;
@@ -30,8 +28,10 @@ export interface VenueMapModalProps {
 }
 
 export const VenueMapModal: React.FC<VenueMapModalProps> = ({
-  isOpen: propIsOpen,
-  onClose: propOnClose,
+  isOpen,
+  onClose,
+  payload,
+  onExitComplete,
   venue: propVenue,
   city: propCity,
   activityTitle: propActivityTitle,
@@ -40,19 +40,15 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
   lng: propLng,
   address: propAddress,
 }) => {
-  const { activeModal, closeModal, triggerToast, openModal } = useModal();
-  const payload = activeModal?.type === ModalType.VENUE_MAP ? activeModal.payload : undefined;
+  const { triggerToast, openModal } = useModal();
 
-  const isOpen = propIsOpen !== undefined ? propIsOpen : activeModal?.type === ModalType.VENUE_MAP;
-  const onClose = propOnClose || closeModal;
-
-  const venue = propVenue !== undefined ? propVenue : (payload?.venue || '');
-  const city = propCity !== undefined ? propCity : (payload?.city || '');
-  const activityTitle = propActivityTitle !== undefined ? propActivityTitle : payload?.activityTitle;
-  const category = propCategory !== undefined ? propCategory : payload?.category;
-  const lat = propLat !== undefined ? propLat : payload?.lat;
-  const lng = propLng !== undefined ? propLng : payload?.lng;
-  const address = propAddress !== undefined ? propAddress : payload?.address;
+  const venue = propVenue || payload?.venue || '';
+  const city = propCity || payload?.city || '';
+  const activityTitle = propActivityTitle || payload?.activityTitle;
+  const category = propCategory || payload?.category;
+  const lat = propLat ?? payload?.lat;
+  const lng = propLng ?? payload?.lng;
+  const address = propAddress || payload?.address;
 
   const { mySlotsRemaining } = useActivities();
   const { selectedCity } = useFilters();
@@ -219,6 +215,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      onExitComplete={onExitComplete}
       maxWidth="2xl"
       noPadding={true}
       scrollable={false}

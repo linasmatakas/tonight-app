@@ -21,6 +21,8 @@ import {
   SelectableItemVariant,
   ButtonVariant,
   ButtonSize,
+  SuggestionsModalPayload,
+  BaseModalProps,
 } from '../../../types';
 import { getSuggestionsForScope } from '../../../data/categories';
 import { suggestionsApi } from '../../../services/api';
@@ -41,14 +43,18 @@ enum DecisiveMood {
   NIGHTLIFE = 'nightlife',
 }
 
-export const SuggestionsModal: React.FC = () => {
-  const { activeModal, closeModal, openModal, triggerToast } = useModal();
+export type SuggestionsModalProps = BaseModalProps<SuggestionsModalPayload>;
+
+export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
+  isOpen,
+  onClose,
+  payload,
+  onExitComplete,
+}) => {
+  const { openModal, triggerToast } = useModal();
   const { scope: globalScope, selectedCity } = useFilters();
   const { addActivity, mySlotsUsed, maxSlots, myTonightActivities } = useActivities();
   const { user } = useAuth();
-
-  const isOpen = activeModal?.type === ModalType.SUGGESTIONS;
-  const payload = activeModal?.type === ModalType.SUGGESTIONS ? activeModal.payload : undefined;
 
   // Modal state is fully isolated and does not alter globalScope
   const [modalScope, setModalScope] = useState<ScopeFilter>(
@@ -202,7 +208,7 @@ export const SuggestionsModal: React.FC = () => {
 
     if (res.success) {
       triggerToast('Locked in for tonite! 🌙', `"${item.title}" added to your 3 slots`, 'success');
-      closeModal();
+      onClose();
     } else {
       triggerToast('Could not add plan', res.error || 'Please try again.', 'error');
     }
@@ -234,7 +240,8 @@ export const SuggestionsModal: React.FC = () => {
   return (
     <Modal
       isOpen={isOpen}
-      onClose={closeModal}
+      onClose={onClose}
+      onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.FOUR_XL}
       title={
         <div className="flex items-center gap-2.5">

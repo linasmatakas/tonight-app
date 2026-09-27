@@ -13,6 +13,8 @@ import {
   AuthPromptReason,
   ModalType,
   ToastVariant,
+  AddModalInitialData,
+  BaseModalProps,
 } from '../../../types';
 import { getCategoriesForScope } from '../../../data/categories';
 import { VenuePickerWithMap } from '../places/VenuePickerWithMap';
@@ -24,10 +26,15 @@ import { HomeNookPicker } from './HomeNookPicker';
 import { TimeSlotVibePicker } from './TimeSlotVibePicker';
 import { PlanIdentityAttribution } from './PlanIdentityAttribution';
 
-export const AddActivityModal: React.FC = () => {
+export type AddActivityModalProps = BaseModalProps<AddModalInitialData>;
+
+export const AddActivityModal: React.FC<AddActivityModalProps> = ({
+  isOpen,
+  onClose,
+  payload,
+  onExitComplete,
+}) => {
   const {
-    activeModal,
-    closeModal,
     openModal,
     triggerToast,
   } = useModal();
@@ -42,9 +49,6 @@ export const AddActivityModal: React.FC = () => {
   } = useActivities();
   const { user } = useAuth();
 
-  const isAddModalOpen = activeModal?.type === ModalType.ADD_ACTIVITY;
-  const addModalInitialData = activeModal?.type === ModalType.ADD_ACTIVITY ? activeModal.payload : undefined;
-
   // When creating an activity, only HOME or CITY scopes are valid authoring targets.
   const getDefaultPlanScope = (currentScope: ScopeFilter): PlanScope =>
     currentScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY;
@@ -57,7 +61,7 @@ export const AddActivityModal: React.FC = () => {
   );
   const [venueOrPlace, setVenueOrPlace] = useState('');
   const [venueAddress, setVenueAddress] = useState(
-    addModalInitialData?.venueAddress || ''
+    payload?.venueAddress || ''
   );
   const [coords, setCoords] = useState<{ lat: number; lng: number }>();
   const [timeSlot, setTimeSlot] = useState<TimeSlot | undefined>();
@@ -90,38 +94,38 @@ export const AddActivityModal: React.FC = () => {
 
   // Close handler that resets dismissed match and initial data
   const handleCloseModal = useCallback(() => {
-    closeModal();
+    onClose();
     setDismissedMatchId(undefined);
     setTouchedTitle(false);
     setErrorMsg(undefined);
-  }, [closeModal]);
+  }, [onClose]);
 
   // When modal closes, always return similar plan suggestion state and clear prefill
   useEffect(() => {
-    if (!isAddModalOpen) {
+    if (!isOpen) {
       setDismissedMatchId(undefined);
     }
-  }, [isAddModalOpen]);
+  }, [isOpen]);
 
   // Sync initial scope and prefilled data whenever modal opens
   useEffect(() => {
-    if (isAddModalOpen) {
-      if (addModalInitialData) {
+    if (isOpen) {
+      if (payload) {
         const initialScope: PlanScope =
-          addModalInitialData.scope === PlanScope.HOME ||
-          (!addModalInitialData.venueOrPlace && scope === ScopeFilter.HOME)
+          payload.scope === PlanScope.HOME ||
+          (!payload.venueOrPlace && scope === ScopeFilter.HOME)
             ? PlanScope.HOME
             : PlanScope.CITY;
         setPlanScope(initialScope);
-        if (addModalInitialData.category) {
-          setCategory(addModalInitialData.category);
+        if (payload.category) {
+          setCategory(payload.category);
         } else {
           setCategory(initialScope === PlanScope.HOME ? HomeCategory.RELAX : CityCategory.DINING);
         }
-        setVenueOrPlace(addModalInitialData.venueOrPlace || '');
-        setVenueAddress(addModalInitialData.venueAddress || '');
-        setCoords(addModalInitialData.coords || undefined);
-        setTitle(addModalInitialData.title || '');
+        setVenueOrPlace(payload.venueOrPlace || '');
+        setVenueAddress(payload.venueAddress || '');
+        setCoords(payload.coords || undefined);
+        setTitle(payload.title || '');
         setDescription('');
       } else {
         const initialScope = getDefaultPlanScope(scope);
@@ -134,7 +138,7 @@ export const AddActivityModal: React.FC = () => {
         setDescription('');
       }
     }
-  }, [isAddModalOpen, scope, addModalInitialData]);
+  }, [isOpen, scope, payload]);
 
   useEffect(() => {
     if (user) {
@@ -294,7 +298,7 @@ export const AddActivityModal: React.FC = () => {
       setDismissedMatchId(undefined);
       setTouchedTitle(false);
       setErrorMsg(undefined);
-      closeModal();
+      handleCloseModal();
     } else {
       const errMsg = res.error || 'Failed to save tonight plan.';
       setErrorMsg(errMsg);
@@ -324,8 +328,9 @@ export const AddActivityModal: React.FC = () => {
 
   return (
     <Modal
-      isOpen={isAddModalOpen}
+      isOpen={isOpen}
       onClose={handleCloseModal}
+      onExitComplete={onExitComplete}
       maxWidth="lg"
       showScrollHint={true}
       icon={<Sparkles className="h-5 w-5" />}

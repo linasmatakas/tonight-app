@@ -7,6 +7,8 @@ import {
   NotificationTime,
   ModalType,
   AuthPromptReason,
+  NotificationModalPayload,
+  BaseModalProps,
 } from '../../../types';
 import { notificationsApi } from '../../../services/api';
 import {
@@ -23,10 +25,15 @@ import {
   NOTIFICATION_TITLE_EVENING,
 } from '../../../utils/notificationMessage';
 
-export const NotificationModal: React.FC = () => {
-  const { activeModal, closeModal, triggerToast, openModal } = useModal();
+export type NotificationModalProps = BaseModalProps<NotificationModalPayload>;
+
+export const NotificationModal: React.FC<NotificationModalProps> = ({
+  isOpen,
+  onClose,
+  onExitComplete,
+}) => {
+  const { triggerToast, openModal } = useModal();
   const { selectedCity } = useFilters();
-  const isNotificationModalOpen = activeModal?.type === ModalType.NOTIFICATION;
   const { user, updateNotifications } = useAuth();
   const isGuest = user?.isGuest ?? true;
 
@@ -49,18 +56,18 @@ export const NotificationModal: React.FC = () => {
   // Only re-synchronize local modal state when the modal transitions from closed to open
   const wasOpenRef = useRef(false);
   useEffect(() => {
-    if (isNotificationModalOpen && !wasOpenRef.current) {
+    if (isOpen && !wasOpenRef.current) {
       setIsEnabled(!isGuest && (user?.notificationsEnabled ?? false));
       setReminderTime(user?.notificationSettings?.time || NotificationTime.KICKOFF_1800);
       setFrequency(user?.notificationSettings?.frequency || NotificationFrequency.DAILY);
       setPermissionState(getNotificationPermission());
     }
-    wasOpenRef.current = isNotificationModalOpen;
-  }, [isNotificationModalOpen, isGuest, user?.notificationsEnabled, user?.notificationSettings]);
+    wasOpenRef.current = isOpen;
+  }, [isOpen, isGuest, user?.notificationsEnabled, user?.notificationSettings]);
 
   const handleToggleNotifications = async () => {
     if (isGuest) {
-      closeModal();
+      onClose();
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
       triggerToast('Account Required', 'Please sign in or register to enable evening push reminders.', 'info');
       return;
@@ -149,7 +156,7 @@ export const NotificationModal: React.FC = () => {
 
   const handleSaveSettings = async () => {
     if (isGuest) {
-      closeModal();
+      onClose();
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
       triggerToast('Account Required', 'Please sign in or register to save notification preferences.', 'info');
       return;
@@ -188,7 +195,7 @@ export const NotificationModal: React.FC = () => {
           : 'Evening reminders disabled on your profile.',
         'success'
       );
-      closeModal();
+      onClose();
     } else {
       triggerToast('Failed to save settings', res.error || 'Please check your connection and try again.', 'error');
     }
@@ -196,8 +203,9 @@ export const NotificationModal: React.FC = () => {
 
   return (
     <Modal
-      isOpen={isNotificationModalOpen}
-      onClose={closeModal}
+      isOpen={isOpen}
+      onClose={onClose}
+      onExitComplete={onExitComplete}
       maxWidth="md"
       showScrollHint={true}
       icon={<Bell className="h-4 w-4" />}
@@ -222,7 +230,7 @@ export const NotificationModal: React.FC = () => {
               variant="primary"
               size="sm"
               onClick={() => {
-                closeModal();
+                onClose();
                 openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
               }}
             >
@@ -259,7 +267,7 @@ export const NotificationModal: React.FC = () => {
               variant="primary"
               size="xs"
               onClick={() => {
-                closeModal();
+                onClose();
                 openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
               }}
               className="shrink-0 whitespace-nowrap px-3.5 py-1.5"

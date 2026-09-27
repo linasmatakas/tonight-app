@@ -7,6 +7,7 @@ import { ModalMaxWidth } from '../../types';
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   icon?: React.ReactNode;
@@ -42,6 +43,7 @@ const sizeClasses: Record<ModalMaxWidth, string> = {
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
+  onExitComplete,
   title,
   subtitle,
   icon,
@@ -159,7 +161,7 @@ export const Modal: React.FC<ModalProps> = ({
   }, [isOpen]);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onExitComplete}>
       {isOpen && (
         <div
           id={id ? `${id}-overlay` : undefined}

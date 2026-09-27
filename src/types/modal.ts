@@ -72,6 +72,13 @@ export type ModalPayloadMap = {
   [ModalType.SUGGESTIONS]?: SuggestionsModalPayload;
 };
 
+export interface BaseModalProps<T = undefined> {
+  isOpen: boolean;
+  onClose: () => void;
+  payload?: T;
+  onExitComplete?: () => void;
+}
+
 export type ActiveModal =
   | { type: ModalType.ADD_ACTIVITY; payload?: AddModalInitialData }
   | { type: ModalType.CITY_SELECTOR; payload?: CitySelectorPayload }

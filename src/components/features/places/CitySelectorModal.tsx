@@ -3,34 +3,39 @@ import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
 import { useModal, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
-import { CityOption, ModalType, SelectableItemVariant } from '../../../types';
+import { CityOption, CitySelectorPayload, BaseModalProps, SelectableItemVariant } from '../../../types';
 import { placesApi } from '../../../services';
 import { Modal, InputField, Label, SelectableItem } from '../../ui';
 
-export const CitySelectorModal: React.FC = () => {
-  const { activeModal, closeModal, triggerToast } = useModal();
+export type CitySelectorModalProps = BaseModalProps<CitySelectorPayload>;
+
+export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
+  isOpen,
+  onClose,
+  payload,
+  onExitComplete,
+}) => {
+  const { triggerToast } = useModal();
   const { selectedCity, setSelectedCity } = useFilters();
-  const isCityModalOpen = activeModal?.type === ModalType.CITY_SELECTOR;
-  const payload = activeModal?.type === ModalType.CITY_SELECTOR ? activeModal.payload : undefined;
 
   const [searchQuery, setSearchQuery] = useState(payload?.initialQuery || '');
   const [autocompleteResults, setAutocompleteResults] = useState<CityOption[]>(POPULAR_CITIES);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (isCityModalOpen && payload?.initialQuery) {
+    if (isOpen && payload?.initialQuery) {
       setSearchQuery(payload.initialQuery);
     }
-  }, [isCityModalOpen, payload?.initialQuery]);
+  }, [isOpen, payload?.initialQuery]);
 
   const handleClose = React.useCallback(() => {
-    closeModal();
+    onClose();
     setSearchQuery('');
-  }, [closeModal]);
+  }, [onClose]);
 
   // Fetch autocompleted places when search query changes
   useEffect(() => {
-    if (!isCityModalOpen) {return;}
+    if (!isOpen) {return;}
 
     if (!searchQuery.trim()) {
       setAutocompleteResults(POPULAR_CITIES);
@@ -49,19 +54,19 @@ export const CitySelectorModal: React.FC = () => {
     }, 280);
 
     return () => clearTimeout(timer);
-  }, [searchQuery, isCityModalOpen]);
+  }, [searchQuery, isOpen]);
 
   const handleSelectCity = (city: CityOption) => {
     setSelectedCity(city);
-    closeModal();
-    setSearchQuery('');
+    handleClose();
     triggerToast(`Location updated to ${city.displayName} 📍`, undefined, 'success');
   };
 
   return (
     <Modal
-      isOpen={isCityModalOpen}
+      isOpen={isOpen}
       onClose={handleClose}
+      onExitComplete={onExitComplete}
       maxWidth="md"
       icon={<MapPin className="h-4 w-4" />}
       title="Switch City & Location"
