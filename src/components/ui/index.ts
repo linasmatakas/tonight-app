@@ -1,4 +1,5 @@
 export * from './Modal';
+export * from './ModalSkeleton';
 export * from './Toast';
 export * from './Card';
 export * from './Button';

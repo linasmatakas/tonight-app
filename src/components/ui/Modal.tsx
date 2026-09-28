@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState, useCallback, useId } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useId, useContext } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from './IconButton';
 import { ModalMaxWidth } from '../../types';
+import { ModalBackdropContext } from '../../context/modalContextDef';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export interface ModalProps {
   showScrollHint?: boolean;
   closeOnOverlayClick?: boolean;
   closeOnEsc?: boolean;
+  hideBackdrop?: boolean;
   id?: string;
 }
 
@@ -62,8 +64,11 @@ export const Modal: React.FC<ModalProps> = ({
   showScrollHint = false,
   closeOnOverlayClick = false,
   closeOnEsc = true,
+  hideBackdrop = false,
   id,
 }) => {
+  const hasSharedBackdrop = useContext(ModalBackdropContext);
+  const shouldRenderBackdrop = !hasSharedBackdrop && !hideBackdrop;
   const reactId = useId();
   const dialogId = id || `modal-${reactId.replace(/:/g, '')}`;
   const titleId = `${dialogId}-title`;
@@ -189,18 +194,20 @@ export const Modal: React.FC<ModalProps> = ({
       {isOpen && (
         <div
           id={id ? `${id}-overlay` : undefined}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain touch-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain touch-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden pointer-events-none"
         >
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/80 backdrop-blur-md"
-            onClick={closeOnOverlayClick ? onClose : undefined}
-            aria-hidden="true"
-          />
+          {/* Backdrop (rendered only when not provided by shared ModalContainer) */}
+          {shouldRenderBackdrop && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-md pointer-events-auto"
+              onClick={closeOnOverlayClick ? onClose : undefined}
+              aria-hidden="true"
+            />
+          )}
 
           {/* Modal Dialog Card */}
           <motion.div
@@ -216,7 +223,7 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ type: 'spring', damping: 26, stiffness: 360 }}
-            className={`relative z-10 w-full ${sizeClasses[maxWidth]} max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-2xl sm:rounded-3xl border border-zinc-800/90 bg-zinc-950 shadow-2xl shadow-violet-950/30 text-zinc-100 overflow-hidden outline-none focus:outline-none ${
+            className={`pointer-events-auto relative z-10 w-full ${sizeClasses[maxWidth]} max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-2xl sm:rounded-3xl border border-zinc-800/90 bg-zinc-950 shadow-2xl shadow-violet-950/30 text-zinc-100 overflow-hidden outline-none focus:outline-none ${
               noPadding ? '' : 'p-4 sm:p-6'
             } ${className}`}
           >
