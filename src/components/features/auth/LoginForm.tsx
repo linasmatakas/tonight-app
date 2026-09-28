@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff, ShieldAlert } from 'lucide-react';
-import { useAuth, useModal, useActivities } from '../../../hooks';
+import { useAuth, useToast, useActivities } from '../../../hooks';
 import { AuthFormField, ToastVariant } from '../../../types';
 import { InputField } from '../../ui';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
@@ -17,7 +17,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   onSubmittingChange,
 }) => {
   const { loginWithEmail } = useAuth();
-  const { triggerToast } = useModal();
+  const { triggerToast } = useToast();
   const { refreshActivities } = useActivities();
 
   const [email, setEmail] = useState('');

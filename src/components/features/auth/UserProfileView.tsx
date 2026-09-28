@@ -7,11 +7,12 @@ import {
   User as UserIcon,
   RefreshCw,
 } from 'lucide-react';
-import { useAuth, useModal, useActivities } from '../../../hooks';
+import { useAuth, useToast, useActivities } from '../../../hooks';
 import {
   AuthFormField,
   VerificationPurpose,
   ToastVariant,
+  TOAST_TIMING,
 } from '../../../types';
 import { Button, InputField, Label, ToggleSwitch, Badge } from '../../ui';
 
@@ -34,7 +35,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     logout,
     regenerateAlias,
   } = useAuth();
-  const { triggerToast } = useModal();
+  const { triggerToast } = useToast();
   const { refreshActivities } = useActivities();
 
   // Profile edit fields
@@ -113,7 +114,12 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       if (res.deliveryWarning) {
         setDeliveryNotice(res.deliveryWarning);
       }
-      triggerToast('Verification code sent! ✉️', `Check ${user.email} for your 6-digit code`, ToastVariant.INFO);
+      triggerToast(
+        'Verification code sent! ✉️',
+        `Check ${user.email} for your 6-digit code`,
+        ToastVariant.INFO,
+        { duration: TOAST_TIMING.PERSISTENT_NOTICE }
+      );
     }
     setSendingCode(false);
   };

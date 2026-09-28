@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, CheckCircle2, AlertCircle, Send, Smartphone, Lock, Clock } from 'lucide-react';
-import { useModal, useFilters, useAuth } from '../../../hooks';
+import { useModal, useToast, useFilters, useAuth } from '../../../hooks';
 import {
   NotificationFrequency,
   NotificationPermissionState,
@@ -9,6 +9,8 @@ import {
   AuthPromptReason,
   NotificationModalPayload,
   BaseModalProps,
+  ToastVariant,
+  TOAST_TIMING,
 } from '../../../types';
 import { notificationsApi } from '../../../services/api';
 import {
@@ -32,7 +34,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   onClose,
   onExitComplete,
 }) => {
-  const { triggerToast, openModal } = useModal();
+  const { openModal } = useModal();
+  const { triggerToast } = useToast();
   const { selectedCity } = useFilters();
   const { user, updateNotifications } = useAuth();
   const isGuest = user?.isGuest ?? true;
@@ -69,7 +72,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     if (isGuest) {
       onClose();
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-      triggerToast('Account Required', 'Please sign in or register to enable evening push reminders.', 'info');
+      triggerToast(
+        'Account Required',
+        'Please sign in or register to enable evening push reminders.',
+        ToastVariant.INFO
+      );
       return;
     }
 
@@ -90,20 +97,21 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         triggerToast(
           'Notifications Blocked',
           'Notifications are blocked in your browser settings. Please allow notifications for this site to turn on reminders.',
-          'warning'
+          ToastVariant.WARNING,
+          { duration: TOAST_TIMING.PERSISTENT_NOTICE }
         );
         return;
       }
 
       if (perm === NotificationPermissionState.GRANTED) {
         setIsEnabled(true);
-        triggerToast('Browser alerts allowed', 'Evening reminders will alert on this device.', 'success');
+        triggerToast('Browser alerts allowed', 'Evening reminders will alert on this device.', ToastVariant.SUCCESS);
         return;
       }
 
       // Default or dismissed
       setIsEnabled(false);
-      triggerToast('Permission Required', 'Notification permission was not granted.', 'info');
+      triggerToast('Permission Required', 'Notification permission was not granted.', ToastVariant.INFO);
       return;
     }
 
@@ -112,7 +120,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
   const handleSendTestPush = async () => {
     if (isGuest) {
-      triggerToast('Account Required', 'Please sign in to test evening notifications.', 'info');
+      triggerToast('Account Required', 'Please sign in to test evening notifications.', ToastVariant.INFO);
       return;
     }
 
@@ -123,7 +131,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       if (subRes.ok && subRes.subscription) {
         currentSub = subRes.subscription;
       } else if (!subRes.ok && subRes.error) {
-        triggerToast('Push Registration Notice', subRes.error, 'warning');
+        triggerToast('Push Registration Notice', subRes.error, ToastVariant.WARNING);
       }
     }
 
@@ -144,12 +152,16 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             tag: notification.tag,
           });
         }
-        triggerToast('Test sent', 'Notification dispatched to your browser.', 'success');
+        triggerToast('Test sent', 'Notification dispatched to your browser.', ToastVariant.SUCCESS);
       } else {
-        triggerToast('Test sent', 'Notification processed on server. Allow browser notifications to see desktop alerts.', 'info');
+        triggerToast(
+          'Test sent',
+          'Notification processed on server. Allow browser notifications to see desktop alerts.',
+          ToastVariant.INFO
+        );
       }
     } else {
-      triggerToast('Notification test failed', res.error.message, 'error');
+      triggerToast('Notification test failed', res.error.message, ToastVariant.ERROR);
     }
     setTesting(false);
   };
@@ -158,7 +170,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     if (isGuest) {
       onClose();
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-      triggerToast('Account Required', 'Please sign in or register to save notification preferences.', 'info');
+      triggerToast('Account Required', 'Please sign in or register to save notification preferences.', ToastVariant.INFO);
       return;
     }
 
@@ -169,7 +181,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       if (subRes.ok && subRes.subscription) {
         currentSub = subRes.subscription;
       } else if (!subRes.ok && subRes.error) {
-        triggerToast('Push Registration Notice', subRes.error, 'warning');
+        triggerToast('Push Registration Notice', subRes.error, ToastVariant.WARNING);
       }
     } else if (!isEnabled) {
       await unsubscribeFromWebPush();
@@ -193,11 +205,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         isEnabled
           ? `Evening reminders set for ${formattedReminderTime} (${freqLabel}).`
           : 'Evening reminders disabled on your profile.',
-        'success'
+        ToastVariant.SUCCESS
       );
       onClose();
     } else {
-      triggerToast('Failed to save settings', res.error || 'Please check your connection and try again.', 'error');
+      triggerToast(
+        'Failed to save settings',
+        res.error || 'Please check your connection and try again.',
+        ToastVariant.ERROR
+      );
     }
   };
 

@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Check } from 'lucide-react';
-import { useFilters, useModal } from '../../../hooks';
+import { useFilters, useModal, useToast } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
-import { CityOption, ModalType, ButtonVariant, ButtonSize } from '../../../types';
+import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant } from '../../../types';
 import { placesApi } from '../../../services';
 import { AutocompleteSearch, Button } from '../../ui';
 
 export const LocationSearchTop: React.FC = () => {
   const { selectedCity, setSelectedCity } = useFilters();
-  const { triggerToast, openModal } = useModal();
+  const { openModal } = useModal();
+  const { triggerToast } = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
@@ -40,7 +41,7 @@ export const LocationSearchTop: React.FC = () => {
 
   const handleSelectPlace = (place: CityOption) => {
     setSelectedCity(place);
-    triggerToast(`Switched city to ${place.displayName} 📍`);
+    triggerToast(`Switched city to ${place.displayName} 📍`, undefined, ToastVariant.SUCCESS);
     setIsOpen(false);
     setInputValue('');
   };

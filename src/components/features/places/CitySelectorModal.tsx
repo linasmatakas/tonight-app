@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
-import { useModal, useFilters } from '../../../hooks';
+import { useToast, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
-import { CityOption, CitySelectorPayload, BaseModalProps, SelectableItemVariant } from '../../../types';
+import { CityOption, CitySelectorPayload, BaseModalProps, SelectableItemVariant, ToastVariant } from '../../../types';
 import { placesApi } from '../../../services';
 import { Modal, InputField, Label, SelectableItem } from '../../ui';
 
@@ -15,7 +15,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
   payload,
   onExitComplete,
 }) => {
-  const { triggerToast } = useModal();
+  const { triggerToast } = useToast();
   const { selectedCity, setSelectedCity } = useFilters();
 
   const [searchQuery, setSearchQuery] = useState(payload?.initialQuery || '');
@@ -59,7 +59,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
   const handleSelectCity = (city: CityOption) => {
     setSelectedCity(city);
     handleClose();
-    triggerToast(`Location updated to ${city.displayName} 📍`, undefined, 'success');
+    triggerToast(`Location updated to ${city.displayName} 📍`, undefined, ToastVariant.SUCCESS);
   };
 
   return (

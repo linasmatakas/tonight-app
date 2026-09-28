@@ -1,6 +1,13 @@
 import { ActivityCategory, ScopeFilter } from './category';
 import { AddModalInitialData } from './activity';
 
+export interface BaseModalProps<T = undefined> {
+  isOpen: boolean;
+  onClose: () => void;
+  payload?: T;
+  onExitComplete?: () => void;
+}
+
 export enum AuthPromptReason {
   CREATE = 'create',
   PLUS_ONE = 'plus_one',
@@ -16,13 +23,6 @@ export enum ModalType {
   SUGGESTIONS = 'suggestions',
 }
 
-export enum ToastVariant {
-  SUCCESS = 'success',
-  ERROR = 'error',
-  WARNING = 'warning',
-  INFO = 'info',
-}
-
 export enum NotificationModalSource {
   BANNER = 'banner',
   HEADER = 'header',
@@ -35,22 +35,12 @@ export enum AuthModalMode {
   REGISTER = 'register',
 }
 
-export interface ToastData {
-  message: string;
-  subtext?: string;
-  variant?: ToastVariant;
-}
-
 export interface CitySelectorPayload {
   initialQuery?: string;
 }
 
 export interface NotificationModalPayload {
   source?: NotificationModalSource;
-}
-
-export interface SuggestionsModalPayload {
-  initialScope?: ScopeFilter;
 }
 
 export interface VenueMapPayload {
@@ -63,27 +53,22 @@ export interface VenueMapPayload {
   address?: string;
 }
 
-export type ModalPayloadMap = {
-  [ModalType.ADD_ACTIVITY]?: AddModalInitialData;
-  [ModalType.CITY_SELECTOR]?: CitySelectorPayload;
-  [ModalType.AUTH]?: AuthPromptReason;
-  [ModalType.NOTIFICATION]?: NotificationModalPayload;
-  [ModalType.VENUE_MAP]: VenueMapPayload;
-  [ModalType.SUGGESTIONS]?: SuggestionsModalPayload;
-};
+export interface SuggestionsModalPayload {
+  initialScope?: ScopeFilter;
+}
 
-export interface BaseModalProps<T = undefined> {
-  isOpen: boolean;
-  onClose: () => void;
-  payload?: T;
-  onExitComplete?: () => void;
+export interface ModalPayloadMap {
+  [ModalType.ADD_ACTIVITY]: AddModalInitialData | undefined;
+  [ModalType.CITY_SELECTOR]: CitySelectorPayload | undefined;
+  [ModalType.AUTH]: AuthPromptReason | undefined;
+  [ModalType.NOTIFICATION]: NotificationModalPayload | undefined;
+  [ModalType.VENUE_MAP]: VenueMapPayload | undefined;
+  [ModalType.SUGGESTIONS]: SuggestionsModalPayload | undefined;
 }
 
 export type ActiveModal =
-  | { type: ModalType.ADD_ACTIVITY; payload?: AddModalInitialData }
-  | { type: ModalType.CITY_SELECTOR; payload?: CitySelectorPayload }
-  | { type: ModalType.AUTH; payload?: AuthPromptReason }
-  | { type: ModalType.NOTIFICATION; payload?: NotificationModalPayload }
-  | { type: ModalType.VENUE_MAP; payload: VenueMapPayload }
-  | { type: ModalType.SUGGESTIONS; payload?: SuggestionsModalPayload }
+  | {
+      type: ModalType;
+      payload?: ModalPayloadMap[ModalType];
+    }
   | undefined;

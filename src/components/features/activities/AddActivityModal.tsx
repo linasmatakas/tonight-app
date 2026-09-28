@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Sparkles } from 'lucide-react';
-import { useModal, useFilters, useActivities, useAuth } from '../../../hooks';
+import { useModal, useToast, useFilters, useActivities, useAuth } from '../../../hooks';
 import {
   Activity,
   ActivityCategory,
@@ -34,10 +34,8 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
   payload,
   onExitComplete,
 }) => {
-  const {
-    openModal,
-    triggerToast,
-  } = useModal();
+  const { openModal } = useModal();
+  const { triggerToast } = useToast();
   const { selectedCity, scope, setScope } = useFilters();
   const {
     addActivity,

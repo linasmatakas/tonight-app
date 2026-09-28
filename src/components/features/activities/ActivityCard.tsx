@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, ModalType, PlanScope } from '../../../types';
+import { Activity, ModalType, PlanScope, ToastVariant } from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
-import { useActivities, useModal, useAuth } from '../../../hooks';
+import { useActivities, useModal, useToast, useAuth } from '../../../hooks';
 import { formatTimeAgo } from '../../../utils/time';
 import { Card, Button, Badge, Avatar } from '../../ui';
 
@@ -18,7 +18,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
     myTonightActivities,
     mySlotsRemaining,
   } = useActivities();
-  const { triggerToast, openModal } = useModal();
+  const { openModal } = useModal();
+  const { triggerToast } = useToast();
   const { user } = useAuth();
   const [animatingPlus, setAnimatingPlus] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -49,14 +50,22 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
       navigator.clipboard.writeText(shareText)
         .then(() => {
           setCopied(true);
-          triggerToast('Copied plan to clipboard! 🌙', undefined, 'success');
+          triggerToast('Copied plan to clipboard! 🌙', undefined, ToastVariant.SUCCESS);
           setTimeout(() => setCopied(false), 2000);
         })
         .catch(() => {
-          triggerToast('Could not copy to clipboard', 'Permission denied or clipboard unavailable', 'error');
+          triggerToast(
+            'Could not copy to clipboard',
+            'Permission denied or clipboard unavailable',
+            ToastVariant.ERROR
+          );
         });
     } else {
-      triggerToast('Clipboard unavailable', 'Your browser does not allow clipboard copying', 'warning');
+      triggerToast(
+        'Clipboard unavailable',
+        'Your browser does not allow clipboard copying',
+        ToastVariant.WARNING
+      );
     }
   };
 

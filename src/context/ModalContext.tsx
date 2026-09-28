@@ -1,11 +1,13 @@
-import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { ModalType, ModalPayloadMap, ActiveModal, ToastData, ToastVariant } from '../types';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import {
+  ModalType,
+  ModalPayloadMap,
+  ActiveModal,
+} from '../types';
 import { ModalContext } from './modalContextDef';
 
 export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeModal, setActiveModal] = useState<ActiveModal>();
-  const [notificationToast, setNotificationToast] = useState<ToastData>();
-  const toastTimeoutRef = useRef<NodeJS.Timeout>();
 
   const openModal = useCallback(<T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => {
     setActiveModal({ type, payload } as ActiveModal);
@@ -13,25 +15,6 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const closeModal = useCallback(() => {
     setActiveModal(undefined);
-  }, []);
-
-  const triggerToast = useCallback((message: string, subtext?: string, variant: ToastVariant = ToastVariant.INFO) => {
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current);
-    }
-    setNotificationToast({ message, subtext, variant });
-    toastTimeoutRef.current = setTimeout(() => {
-      setNotificationToast(undefined);
-      toastTimeoutRef.current = undefined;
-    }, 4500);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimeoutRef.current) {
-        clearTimeout(toastTimeoutRef.current);
-      }
-    };
   }, []);
 
   const isDialogOpen = activeModal !== undefined;
@@ -75,10 +58,8 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       activeModal,
       openModal,
       closeModal,
-      notificationToast,
-      triggerToast,
     }),
-    [isDialogOpen, activeModal, openModal, closeModal, notificationToast, triggerToast]
+    [isDialogOpen, activeModal, openModal, closeModal]
   );
 
   return (
@@ -87,4 +68,3 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     </ModalContext.Provider>
   );
 };
-

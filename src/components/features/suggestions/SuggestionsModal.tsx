@@ -7,7 +7,7 @@ import {
   Globe,
   RefreshCw,
 } from 'lucide-react';
-import { useModal, useFilters, useActivities, useAuth } from '../../../hooks';
+import { useModal, useToast, useFilters, useActivities, useAuth } from '../../../hooks';
 import {
   ModalType,
   AuthPromptReason,
@@ -23,6 +23,7 @@ import {
   ButtonSize,
   SuggestionsModalPayload,
   BaseModalProps,
+  ToastVariant,
 } from '../../../types';
 import { getSuggestionsForScope } from '../../../data/categories';
 import { suggestionsApi } from '../../../services/api';
@@ -51,7 +52,8 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
   payload,
   onExitComplete,
 }) => {
-  const { openModal, triggerToast } = useModal();
+  const { openModal } = useModal();
+  const { triggerToast } = useToast();
   const { scope: globalScope, selectedCity } = useFilters();
   const { addActivity, mySlotsUsed, maxSlots, myTonightActivities } = useActivities();
   const { user } = useAuth();
@@ -148,11 +150,11 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
       if (res.ok && res.data.suggestions && res.data.suggestions.length > 0) {
         setAiSuggestions(res.data.suggestions);
         setHasAiRun(true);
-        triggerToast('AI brainstorm complete ✨', 'Loaded fresh bespoke tonite ideas', 'success');
+        triggerToast('AI brainstorm complete ✨', 'Loaded fresh bespoke tonite ideas', ToastVariant.SUCCESS);
       } else {
         setAiSuggestions(curatedPool);
         setHasAiRun(true);
-        triggerToast('Curated picks refreshed', 'Showing tonite inspiration pool', 'info');
+        triggerToast('Curated picks refreshed', 'Showing tonite inspiration pool', ToastVariant.INFO);
       }
     } catch {
       setAiSuggestions(curatedPool);
@@ -176,7 +178,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
       cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    triggerToast('Surprise pick! 🎲', `"${chosen.title}" selected`, 'info');
+    triggerToast('Surprise pick! 🎲', `"${chosen.title}" selected`, ToastVariant.INFO);
   }, [filteredSuggestions, triggerToast]);
 
   // 1-Click decisive lock into itinerary
@@ -187,7 +189,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
     }
 
     if (mySlotsUsed >= maxSlots) {
-      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', 'warning');
+      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
       return;
     }
 
@@ -207,10 +209,10 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
     setIsLockingId(undefined);
 
     if (res.success) {
-      triggerToast('Locked in for tonite! 🌙', `"${item.title}" added to your 3 slots`, 'success');
+      triggerToast('Locked in for tonite! 🌙', `"${item.title}" added to your 3 slots`, ToastVariant.SUCCESS);
       onClose();
     } else {
-      triggerToast('Could not add plan', res.error || 'Please try again.', 'error');
+      triggerToast('Could not add plan', res.error || 'Please try again.', ToastVariant.ERROR);
     }
   };
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 import { FilterProvider } from './context/FilterContext';
 import { ActivitiesProvider } from './context/ActivitiesContext';
 import { ModalProvider } from './context/ModalContext';
@@ -36,13 +37,15 @@ const AppContent: React.FC = () => {
 export default function App() {
   return (
     <AuthProvider>
-      <ModalProvider>
-        <FilterProvider>
-          <ActivitiesProvider>
-            <AppContent />
-          </ActivitiesProvider>
-        </FilterProvider>
-      </ModalProvider>
+      <ToastProvider>
+        <ModalProvider>
+          <FilterProvider>
+            <ActivitiesProvider>
+              <AppContent />
+            </ActivitiesProvider>
+          </FilterProvider>
+        </ModalProvider>
+      </ToastProvider>
     </AuthProvider>
   );
 }

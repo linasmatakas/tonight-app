@@ -9,9 +9,9 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useModal, useActivities, useFilters, useMapWheelZoom } from '../../../hooks';
+import { useModal, useToast, useActivities, useFilters, useMapWheelZoom } from '../../../hooks';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps } from '../../../types';
+import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, ToastVariant } from '../../../types';
 import { toActivityCategory } from '../../../schemas/validation';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '../../../utils/maps';
 import { placesApi } from '../../../services';
@@ -40,7 +40,8 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
   lng: propLng,
   address: propAddress,
 }) => {
-  const { triggerToast, openModal } = useModal();
+  const { openModal } = useModal();
+  const { triggerToast } = useToast();
 
   const venue = propVenue || payload?.venue || '';
   const city = propCity || payload?.city || '';
@@ -188,14 +189,14 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
       navigator.clipboard.writeText(fullSearchQuery)
         .then(() => {
           setCopied(true);
-          triggerToast('Copied to clipboard', fullSearchQuery, 'success');
+          triggerToast('Copied to clipboard', fullSearchQuery, ToastVariant.SUCCESS);
           setTimeout(() => setCopied(false), 2000);
         })
         .catch(() => {
-          triggerToast('Copy failed', 'Clipboard access denied or unavailable', 'error');
+          triggerToast('Copy failed', 'Clipboard access denied or unavailable', ToastVariant.ERROR);
         });
     } else {
-      triggerToast('Clipboard unavailable', 'Your browser does not allow clipboard copying', 'warning');
+      triggerToast('Clipboard unavailable', 'Your browser does not allow clipboard copying', ToastVariant.WARNING);
     }
   };
 
@@ -208,7 +209,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
       scope: PlanScope.CITY,
       category: toActivityCategory(category, CityCategory.DINING),
     });
-    triggerToast('Venue Selected 📍', `Prefilled ${venue} in your new activity plan.`);
+    triggerToast('Venue Selected 📍', `Prefilled ${venue} in your new activity plan.`, ToastVariant.SUCCESS);
   };
 
   return (

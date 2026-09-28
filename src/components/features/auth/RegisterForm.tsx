@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff, ShieldAlert } from 'lucide-react';
-import { useAuth, useModal, useActivities } from '../../../hooks';
+import { useAuth, useToast, useActivities } from '../../../hooks';
 import {
   AuthFormField,
   VerificationPurpose,
   ToastVariant,
+  TOAST_TIMING,
 } from '../../../types';
 import { evaluatePassword } from '../../../utils/passwordPolicy';
 import { InputField, Button, ToggleSwitch } from '../../ui';
@@ -22,7 +23,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   onSubmittingChange,
 }) => {
   const { registerWithEmail, sendVerificationCode } = useAuth();
-  const { triggerToast } = useModal();
+  const { triggerToast } = useToast();
   const { refreshActivities } = useActivities();
 
   const [email, setEmail] = useState('');
@@ -125,7 +126,12 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
       if (res.deliveryWarning) {
         setDeliveryNotice(res.deliveryWarning);
       }
-      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, ToastVariant.INFO);
+      triggerToast(
+        'Verification code sent! ✉️',
+        `Check ${cleanEmail} for your 6-digit code`,
+        ToastVariant.INFO,
+        { duration: TOAST_TIMING.PERSISTENT_NOTICE }
+      );
     }
     setSendingCode(false);
   };
