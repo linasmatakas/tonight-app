@@ -223,7 +223,6 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       onClose={onClose}
       onExitComplete={onExitComplete}
       maxWidth="md"
-      showScrollHint={true}
       icon={<Bell className="h-4 w-4" />}
       title="Evening Push Reminders"
       subtitle={`Never miss an evening move. Get a gentle reminder to add your plans or see what's trending in ${selectedCity.displayName}.`}

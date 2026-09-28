@@ -62,7 +62,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       onClose={handleClose}
       onExitComplete={onExitComplete}
       maxWidth="lg"
-      showScrollHint={true}
       icon={<ShieldCheck className="h-5 w-5" />}
       title={
         isGuestOrUnauth

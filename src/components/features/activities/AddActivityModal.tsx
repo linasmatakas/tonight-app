@@ -330,7 +330,6 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
       onClose={handleCloseModal}
       onExitComplete={onExitComplete}
       maxWidth="lg"
-      showScrollHint={true}
       icon={<Sparkles className="h-5 w-5" />}
       title="What are you doing tonight?"
       subtitle={
