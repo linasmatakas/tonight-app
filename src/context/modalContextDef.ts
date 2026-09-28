@@ -6,6 +6,7 @@ export interface ModalContextType {
   activeModal: ActiveModal;
   openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => void;
   closeModal: () => void;
+  notifyExitComplete: () => void;
 }
 
 export const ModalContext = createContext<ModalContextType | undefined>(undefined);

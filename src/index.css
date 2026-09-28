@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "./styles/map.css";
 
+:root {
+  --scrollbar-compensation: 0px;
+  --toast-offset-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --toast-offset-right: 1.25rem;
+  }
+}
+
 html,
 body {
   overflow-x: hidden;
@@ -17,6 +28,7 @@ body.modal-open {
   overscroll-behavior: none !important;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
+  touch-action: none;
 }
 
 html.modal-open::-webkit-scrollbar,
@@ -25,5 +37,3 @@ body.modal-open::-webkit-scrollbar {
   width: 0 !important;
   height: 0 !important;
 }
-
-

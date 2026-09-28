@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   ModalType,
   ModalPayloadMap,
@@ -8,18 +8,53 @@ import { ModalContext } from './modalContextDef';
 
 export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeModal, setActiveModal] = useState<ActiveModal>();
+  const [isExiting, setIsExiting] = useState(false);
+  const exitSafetyTimerRef = useRef<NodeJS.Timeout>();
 
   const openModal = useCallback(<T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => {
+    if (exitSafetyTimerRef.current) {
+      clearTimeout(exitSafetyTimerRef.current);
+      exitSafetyTimerRef.current = undefined;
+    }
+    setIsExiting(false);
     setActiveModal({ type, payload } as ActiveModal);
   }, []);
 
   const closeModal = useCallback(() => {
-    setActiveModal(undefined);
+    setActiveModal((current) => {
+      if (current) {
+        setIsExiting(true);
+      }
+      return undefined;
+    });
   }, []);
 
-  const isDialogOpen = activeModal !== undefined;
+  const notifyExitComplete = useCallback(() => {
+    if (exitSafetyTimerRef.current) {
+      clearTimeout(exitSafetyTimerRef.current);
+      exitSafetyTimerRef.current = undefined;
+    }
+    setIsExiting(false);
+  }, []);
 
-  // Prevent background page scrolling and disable scrollbar when any modal is open
+  // Safety fallback: ensure exiting state clears if animation complete callback fails
+  useEffect(() => {
+    if (isExiting) {
+      exitSafetyTimerRef.current = setTimeout(() => {
+        setIsExiting(false);
+      }, 600);
+      return () => {
+        if (exitSafetyTimerRef.current) {
+          clearTimeout(exitSafetyTimerRef.current);
+          exitSafetyTimerRef.current = undefined;
+        }
+      };
+    }
+  }, [isExiting]);
+
+  const isDialogOpen = activeModal !== undefined || isExiting;
+
+  // Prevent background page scrolling and prevent layout shifts when any modal is open
   useEffect(() => {
     if (isDialogOpen) {
       const originalBodyOverflow = document.body.style.overflow;
@@ -36,6 +71,8 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       document.documentElement.classList.add('modal-open');
       document.body.classList.add('modal-open');
 
+      document.documentElement.style.setProperty('--scrollbar-compensation', `${scrollBarWidth}px`);
+
       if (scrollBarWidth > 0) {
         document.body.style.paddingRight = `${scrollBarWidth}px`;
       }
@@ -47,6 +84,7 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         document.body.style.overflowY = originalBodyOverflowY;
         document.documentElement.classList.remove('modal-open');
         document.body.classList.remove('modal-open');
+        document.documentElement.style.removeProperty('--scrollbar-compensation');
         document.body.style.paddingRight = originalBodyPaddingRight;
       };
     }
@@ -58,8 +96,9 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       activeModal,
       openModal,
       closeModal,
+      notifyExitComplete,
     }),
-    [isDialogOpen, activeModal, openModal, closeModal]
+    [isDialogOpen, activeModal, openModal, closeModal, notifyExitComplete]
   );
 
   return (

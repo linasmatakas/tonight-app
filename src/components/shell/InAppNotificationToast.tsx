@@ -11,8 +11,7 @@ interface ToastCardProps {
 
 export interface ToastVariantVisualConfig {
   icon: React.ReactNode;
-  tagLabel: string;
-  tagClass: string;
+  titleColorClass: string;
   borderClass: string;
   glowClass: string;
   iconBgClass: string;
@@ -23,8 +22,7 @@ export interface ToastVariantVisualConfig {
 const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
   [ToastVariant.SUCCESS]: {
     icon: <CheckCircle2 className="h-4 w-4" />,
-    tagLabel: 'Success',
-    tagClass: 'text-emerald-400',
+    titleColorClass: 'text-emerald-400',
     borderClass: 'border-emerald-500/40',
     glowClass: 'shadow-emerald-950/20 ring-emerald-500/20',
     iconBgClass: 'bg-emerald-500/20 text-emerald-300 ring-emerald-500/30',
@@ -33,8 +31,7 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
   },
   [ToastVariant.ERROR]: {
     icon: <AlertCircle className="h-4 w-4" />,
-    tagLabel: 'Action Alert',
-    tagClass: 'text-rose-400',
+    titleColorClass: 'text-rose-400',
     borderClass: 'border-rose-500/50',
     glowClass: 'shadow-rose-950/30 ring-rose-500/25',
     iconBgClass: 'bg-rose-500/20 text-rose-300 ring-rose-500/30',
@@ -43,8 +40,7 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
   },
   [ToastVariant.WARNING]: {
     icon: <AlertTriangle className="h-4 w-4" />,
-    tagLabel: 'Notice',
-    tagClass: 'text-amber-400',
+    titleColorClass: 'text-amber-400',
     borderClass: 'border-amber-500/40',
     glowClass: 'shadow-amber-950/20 ring-amber-500/20',
     iconBgClass: 'bg-amber-500/20 text-amber-300 ring-amber-500/30',
@@ -53,8 +49,7 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
   },
   [ToastVariant.INFO]: {
     icon: <Sparkles className="h-4 w-4" />,
-    tagLabel: 'Tonite Alert',
-    tagClass: 'text-violet-400',
+    titleColorClass: 'text-violet-400',
     borderClass: 'border-violet-500/40',
     glowClass: 'shadow-violet-950/20 ring-violet-500/20',
     iconBgClass: 'bg-violet-500/20 text-violet-300 ring-violet-500/30',
@@ -69,7 +64,7 @@ const ToastCard: React.FC<ToastCardProps> = React.memo(({ toast, onDismiss }) =>
     onDismiss(toast.id);
   }, [onDismiss, toast.id]);
 
-  const { progressBarRef, isPaused, pause, resume } = useToastProgress({
+  const { progressBarRef, pause, resume } = useToastProgress({
     duration: toast.duration,
     onExpire: handleExpire,
   });
@@ -83,7 +78,7 @@ const ToastCard: React.FC<ToastCardProps> = React.memo(({ toast, onDismiss }) =>
 
   return (
     <motion.div
-      layout
+      layout="position"
       initial={{ opacity: 0, y: 16, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, x: 24, scale: 0.94 }}
@@ -123,17 +118,7 @@ const ToastCard: React.FC<ToastCardProps> = React.memo(({ toast, onDismiss }) =>
 
           {/* Toast Message & Subtext */}
           <div className="flex-1 min-w-0 pr-6">
-            <div className="flex items-center gap-1.5 mb-1">
-              <span className={`text-[11px] font-semibold uppercase tracking-wider ${config.tagClass}`}>
-                {config.tagLabel}
-              </span>
-              <span className="text-[10px] text-zinc-500">•</span>
-              <span className="text-[10px] text-zinc-400">
-                {toast.duration === 0 ? 'Persistent' : isPaused ? 'Reading paused' : 'Just now'}
-              </span>
-            </div>
-
-            <h4 className="text-sm font-semibold text-white leading-snug break-words">
+            <h4 className={`text-sm font-semibold leading-snug break-words ${config.titleColorClass}`}>
               {toast.message}
             </h4>
 
@@ -185,7 +170,10 @@ export const InAppNotificationToast: React.FC = () => {
   return (
     <aside
       aria-label="In-app notifications"
-      className="fixed bottom-6 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2.5 max-w-sm sm:max-w-md w-[calc(100vw-2rem)] sm:w-96 pointer-events-none pb-[env(safe-area-inset-bottom,0px)]"
+      className="fixed bottom-6 sm:bottom-5 z-50 flex flex-col gap-2.5 max-w-sm sm:max-w-md w-[calc(100vw-2rem)] sm:w-96 pointer-events-none pb-[env(safe-area-inset-bottom,0px)]"
+      style={{
+        right: 'calc(var(--toast-offset-right) + var(--scrollbar-compensation))',
+      }}
     >
       <AnimatePresence mode="popLayout">
         {toasts.map((toast) => (

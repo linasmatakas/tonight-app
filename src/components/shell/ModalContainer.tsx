@@ -4,7 +4,7 @@ import { ActiveModal } from '../../types';
 import { ModalDispatcher } from './modalRegistry';
 
 export const ModalContainer: React.FC = () => {
-  const { activeModal, closeModal } = useModal();
+  const { activeModal, closeModal, notifyExitComplete } = useModal();
 
   // Keep track of the currently rendering modal so that when activeModal becomes undefined,
   // the modal component stays mounted while playing its exit animation.
@@ -24,6 +24,7 @@ export const ModalContainer: React.FC = () => {
 
   const handleExitComplete = () => {
     setRenderedModal((current) => (activeModal ? current : undefined));
+    notifyExitComplete();
   };
 
   return (

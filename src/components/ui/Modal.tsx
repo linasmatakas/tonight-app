@@ -160,15 +160,20 @@ export const Modal: React.FC<ModalProps> = ({
       }
     };
 
-    // Body scroll lock
-    document.body.style.overflow = 'hidden';
+    // Fallback body scroll lock if modal is used without ModalProvider
+    const isManagedByProvider = document.documentElement.classList.contains('modal-open');
+    if (!isManagedByProvider) {
+      document.body.style.overflow = 'hidden';
+    }
     window.addEventListener('keydown', handleKeyDown);
 
     const currentModalElement = modalRef.current;
 
     return () => {
       cancelAnimationFrame(focusTimer);
-      document.body.style.overflow = '';
+      if (!isManagedByProvider) {
+        document.body.style.overflow = '';
+      }
       window.removeEventListener('keydown', handleKeyDown);
       // Restore focus ONLY when modal closes, never during re-renders or typing
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
@@ -184,7 +189,7 @@ export const Modal: React.FC<ModalProps> = ({
       {isOpen && (
         <div
           id={id ? `${id}-overlay` : undefined}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain touch-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {/* Backdrop */}
           <motion.div
