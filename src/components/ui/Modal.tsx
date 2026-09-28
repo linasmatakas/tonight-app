@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from './IconButton';
@@ -64,6 +64,11 @@ export const Modal: React.FC<ModalProps> = ({
   closeOnEsc = true,
   id,
 }) => {
+  const reactId = useId();
+  const dialogId = id || `modal-${reactId.replace(/:/g, '')}`;
+  const titleId = `${dialogId}-title`;
+  const subtitleId = `${dialogId}-subtitle`;
+
   const modalRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -110,7 +115,15 @@ export const Modal: React.FC<ModalProps> = ({
     if (!isOpen) {return;}
 
     // Capture the element that was focused BEFORE the modal opened
-    const previouslyFocused = (document.activeElement as HTMLElement | null) || undefined;
+    const activeEl = document.activeElement;
+    const previouslyFocused = activeEl instanceof HTMLElement ? activeEl : undefined;
+
+    // Focus whole modal container on open for screen readers and accessible context
+    const focusTimer = requestAnimationFrame(() => {
+      if (modalRef.current) {
+        modalRef.current.focus({ preventScroll: true });
+      }
+    });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (closeOnEscRef.current && e.key === 'Escape') {
@@ -121,19 +134,24 @@ export const Modal: React.FC<ModalProps> = ({
       // Trap focus
       if (e.key === 'Tab' && modalRef.current) {
         const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])'
         );
-        if (focusableElements.length === 0) {return;}
+        if (focusableElements.length === 0) {
+          e.preventDefault();
+          return;
+        }
 
         const firstEl = focusableElements[0];
         const lastEl = focusableElements[focusableElements.length - 1];
 
         if (e.shiftKey) {
-          if (document.activeElement === firstEl) {
+          // If shift+tabbing from first element or from the modal container itself, cycle to last element
+          if (document.activeElement === firstEl || document.activeElement === modalRef.current) {
             e.preventDefault();
             lastEl.focus();
           }
         } else {
+          // If tabbing from last element, cycle to first element
           if (document.activeElement === lastEl) {
             e.preventDefault();
             firstEl.focus();
@@ -149,6 +167,7 @@ export const Modal: React.FC<ModalProps> = ({
     const currentModalElement = modalRef.current;
 
     return () => {
+      cancelAnimationFrame(focusTimer);
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
       // Restore focus ONLY when modal closes, never during re-renders or typing
@@ -166,8 +185,6 @@ export const Modal: React.FC<ModalProps> = ({
         <div
           id={id ? `${id}-overlay` : undefined}
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          role="dialog"
-          aria-modal="true"
         >
           {/* Backdrop */}
           <motion.div
@@ -184,11 +201,17 @@ export const Modal: React.FC<ModalProps> = ({
           <motion.div
             id={id}
             ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            aria-label={!title ? 'Modal dialog' : undefined}
+            aria-describedby={subtitle ? subtitleId : undefined}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ type: 'spring', damping: 26, stiffness: 360 }}
-            className={`relative z-10 w-full ${sizeClasses[maxWidth]} max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-2xl sm:rounded-3xl border border-zinc-800/90 bg-zinc-950 shadow-2xl shadow-violet-950/30 text-zinc-100 overflow-hidden ${
+            className={`relative z-10 w-full ${sizeClasses[maxWidth]} max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-2xl sm:rounded-3xl border border-zinc-800/90 bg-zinc-950 shadow-2xl shadow-violet-950/30 text-zinc-100 overflow-hidden outline-none focus:outline-none ${
               noPadding ? '' : 'p-4 sm:p-6'
             } ${className}`}
           >
@@ -208,13 +231,13 @@ export const Modal: React.FC<ModalProps> = ({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       {title && (
-                        <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                        <h2 id={titleId} className="text-base sm:text-lg font-bold text-white tracking-tight">
                           {title}
                         </h2>
                       )}
                       {badge}
                     </div>
-                    {subtitle && <div className="text-xs text-zinc-400 mt-0.5">{subtitle}</div>}
+                    {subtitle && <div id={subtitleId} className="text-xs text-zinc-400 mt-0.5">{subtitle}</div>}
                   </div>
                 </div>
 
