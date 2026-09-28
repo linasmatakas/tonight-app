@@ -1,11 +1,11 @@
 import React from 'react';
 import { Moon, Bell } from 'lucide-react';
 import { useModal, useAuth } from '../../hooks';
-import { LocationSearchTop } from '../features/places/LocationSearchTop';
+import { LocationSearchBar } from '../features/places/LocationSearchBar';
 import { Button, Avatar, Tooltip } from '../ui';
 import { AuthPromptReason, ModalType } from '../../types';
 
-export const Header: React.FC = () => {
+export const AppHeader: React.FC = () => {
   const { openModal } = useModal();
   const { user } = useAuth();
   const canSetupNotifications = !user?.notificationsEnabled;
@@ -37,7 +37,7 @@ export const Header: React.FC = () => {
 
         {/* Location Search */}
         <div className="w-full sm:w-auto sm:flex-1 flex justify-center max-w-none sm:max-w-md px-0 sm:px-2 min-w-0 order-3 sm:order-2 mt-1.5 sm:mt-0">
-          <LocationSearchTop />
+          <LocationSearchBar />
         </div>
 
         {/* Right Actions */}

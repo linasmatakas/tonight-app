@@ -1,7 +1,16 @@
 import React, { Suspense, useState, useEffect } from 'react';
 import { useModal } from '../../hooks';
-import { ActiveModal } from '../../types';
-import { ModalDispatcher } from './modalRegistry';
+import { ActiveModal, ModalType, ModalPayloadMap } from '../../types';
+import { MODAL_REGISTRY } from './modalRegistry';
+
+const renderModalInstance = <T extends ModalType>(
+  type: T,
+  payload: ModalPayloadMap[T],
+  props: { isOpen: boolean; onClose: () => void; onExitComplete?: () => void }
+) => {
+  const Component = MODAL_REGISTRY[type];
+  return <Component {...props} payload={payload} />;
+};
 
 export const ModalContainer: React.FC = () => {
   const { activeModal, closeModal, notifyExitComplete } = useModal();
@@ -29,12 +38,11 @@ export const ModalContainer: React.FC = () => {
 
   return (
     <Suspense fallback={undefined}>
-      <ModalDispatcher
-        modal={renderedModal}
-        isOpen={isOpen}
-        onClose={closeModal}
-        onExitComplete={handleExitComplete}
-      />
+      {renderModalInstance(renderedModal.type, renderedModal.payload, {
+        isOpen,
+        onClose: closeModal,
+        onExitComplete: handleExitComplete,
+      })}
     </Suspense>
   );
 };

@@ -4,5 +4,4 @@ export * from './VenueCuratedChips';
 export * from './VenueMapCanvas';
 export * from './TonightDashboardMap';
 export * from './CitySelectorModal';
-export * from './LocationSearchTop';
-
+export * from './LocationSearchBar';

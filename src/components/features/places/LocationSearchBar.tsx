@@ -6,7 +6,7 @@ import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant } from '
 import { placesApi } from '../../../services';
 import { AutocompleteSearch, Button } from '../../ui';
 
-export const LocationSearchTop: React.FC = () => {
+export const LocationSearchBar: React.FC = () => {
   const { selectedCity, setSelectedCity } = useFilters();
   const { openModal } = useModal();
   const { triggerToast } = useToast();

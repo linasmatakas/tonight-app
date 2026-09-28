@@ -1,8 +1,8 @@
 import React from 'react';
-import { Header } from './Header';
+import { AppHeader } from './AppHeader';
 import { AppFooter } from './AppFooter';
 import { ModalContainer } from './ModalContainer';
-import { InAppNotificationToast } from './InAppNotificationToast';
+import { ToastContainer } from './ToastContainer';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -18,7 +18,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         <div className="absolute bottom-10 right-[-100px] w-[600px] h-[600px] bg-amber-500/5 blur-[140px] rounded-full" />
       </div>
 
-      <Header />
+      <AppHeader />
 
       <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-6">
         {children}
@@ -28,7 +28,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
       {/* Global Modals & Overlays Host */}
       <ModalContainer />
-      <InAppNotificationToast />
+      <ToastContainer />
     </div>
   );
 };

@@ -1,9 +1,11 @@
 import React from 'react';
-import { ModalType, ModalPayloadMap, BaseModalProps, ActiveModal } from '../../types';
+import { ModalType, ModalPayloadMap, BaseModalProps } from '../../types';
 
-const MODAL_COMPONENTS: {
+export type ModalComponentMap = {
   [K in ModalType]: React.LazyExoticComponent<React.ComponentType<BaseModalProps<ModalPayloadMap[K]>>>;
-} = {
+};
+
+export const MODAL_REGISTRY: ModalComponentMap = {
   [ModalType.AUTH]: React.lazy(() =>
     import('../features/auth/AuthModal').then((m) => ({ default: m.AuthModal }))
   ),
@@ -22,29 +24,4 @@ const MODAL_COMPONENTS: {
   [ModalType.NOTIFICATION]: React.lazy(() =>
     import('../features/notifications/NotificationModal').then((m) => ({ default: m.NotificationModal }))
   ),
-};
-
-export interface ModalDispatcherProps {
-  modal: NonNullable<ActiveModal>;
-  isOpen: boolean;
-  onClose: () => void;
-  onExitComplete?: () => void;
-}
-
-const renderModal = <K extends ModalType>(
-  type: K,
-  payload: ModalPayloadMap[K],
-  commonProps: { isOpen: boolean; onClose: () => void; onExitComplete?: () => void }
-) => {
-  const Component = MODAL_COMPONENTS[type];
-  return <Component {...commonProps} payload={payload} />;
-};
-
-export const ModalDispatcher: React.FC<ModalDispatcherProps> = ({
-  modal,
-  isOpen,
-  onClose,
-  onExitComplete,
-}) => {
-  return renderModal(modal.type, modal.payload, { isOpen, onClose, onExitComplete });
 };

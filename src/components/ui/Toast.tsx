@@ -1,15 +1,15 @@
 import React, { useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Sparkles, X, ChevronRight } from 'lucide-react';
-import { useToast, useToastProgress } from '../../hooks';
+import { useToastProgress } from '../../hooks';
 import { ToastItem, ToastVariant } from '../../types';
 
-interface ToastCardProps {
+export interface ToastProps {
   toast: ToastItem;
   onDismiss: (id: string) => void;
 }
 
-export interface ToastVariantVisualConfig {
+interface ToastVariantVisualConfig {
   icon: React.ReactNode;
   titleColorClass: string;
   borderClass: string;
@@ -58,7 +58,7 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
   },
 };
 
-const ToastCard: React.FC<ToastCardProps> = React.memo(({ toast, onDismiss }) => {
+export const Toast: React.FC<ToastProps> = React.memo(({ toast, onDismiss }) => {
   const config = variantConfig[toast.variant];
   const handleExpire = useCallback(() => {
     onDismiss(toast.id);
@@ -158,28 +158,4 @@ const ToastCard: React.FC<ToastCardProps> = React.memo(({ toast, onDismiss }) =>
   );
 });
 
-ToastCard.displayName = 'ToastCard';
-
-export const InAppNotificationToast: React.FC = () => {
-  const { toasts, dismissToast } = useToast();
-
-  if (toasts.length === 0) {
-    return undefined;
-  }
-
-  return (
-    <aside
-      aria-label="In-app notifications"
-      className="fixed bottom-6 sm:bottom-5 z-50 flex flex-col gap-2.5 max-w-sm sm:max-w-md w-[calc(100vw-2rem)] sm:w-96 pointer-events-none pb-[env(safe-area-inset-bottom,0px)]"
-      style={{
-        right: 'calc(var(--toast-offset-right) + var(--scrollbar-compensation))',
-      }}
-    >
-      <AnimatePresence mode="popLayout">
-        {toasts.map((toast) => (
-          <ToastCard key={toast.id} toast={toast} onDismiss={dismissToast} />
-        ))}
-      </AnimatePresence>
-    </aside>
-  );
-};
+Toast.displayName = 'Toast';
