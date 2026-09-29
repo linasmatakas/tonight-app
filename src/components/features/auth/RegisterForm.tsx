@@ -101,7 +101,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     return undefined;
   };
 
-  const handleSendCode = async () => {
+  const actionSendCode = async () => {
     const cleanEmail = email.trim();
     setTouchedEmail(true);
     if (!cleanEmail || !cleanEmail.includes('@')) {
@@ -136,7 +136,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     setSendingCode(false);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const actionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerFieldError(undefined);
     setTouchedEmail(true);
@@ -185,8 +185,61 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     await refreshActivities();
   };
 
+  const actionBlurEmail = () => {
+    setTouchedEmail(true);
+  };
+
+  const actionChangeEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+    setServerFieldError(undefined);
+  };
+
+  const actionBlurCode = () => {
+    setTouchedCode(true);
+  };
+
+  const actionChangeCode = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setVerificationCode(e.target.value.replace(/\D/g, ''));
+    setServerFieldError(undefined);
+  };
+
+  const actionToggleShowPassword = () => {
+    setShowPassword((prev) => !prev);
+  };
+
+  const actionBlurPassword = () => {
+    setTouchedPassword(true);
+  };
+
+  const actionChangePassword = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPassword(e.target.value);
+    setServerFieldError(undefined);
+  };
+
+  const actionBlurDisplayName = () => {
+    setTouchedDisplayName(true);
+  };
+
+  const actionChangeDisplayName = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setRegDisplayName(e.target.value);
+    setServerFieldError(undefined);
+  };
+
+  const actionBlurAlias = () => {
+    setTouchedAlias(true);
+  };
+
+  const actionChangeAlias = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setRegAlias(e.target.value);
+    setServerFieldError(undefined);
+  };
+
+  const actionToggleUseAlias = (checked: boolean) => {
+    setRegUseAlias(checked);
+  };
+
   return (
-    <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-3.5">
+    <form id={formId} onSubmit={actionSubmit} noValidate className="space-y-3.5">
       {/* Email Field with Verification Trigger */}
       <div>
         <InputField
@@ -197,11 +250,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
           labelExtra={<span className="text-[10px] text-violet-400 font-medium">Must be verified</span>}
           icon={<Mail className="h-4 w-4 text-zinc-500" />}
           value={email}
-          onBlur={() => setTouchedEmail(true)}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            setServerFieldError(undefined);
-          }}
+          onBlur={actionBlurEmail}
+          onChange={actionChangeEmail}
           placeholder="e.g. your@email.com"
           error={getEmailError()}
           touched={touchedEmail}
@@ -215,7 +265,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
             type="button"
             variant="secondary"
             size="xs"
-            onClick={handleSendCode}
+            onClick={actionSendCode}
             disabled={sendingCode || resendCooldown > 0 || !email.trim() || !email.includes('@')}
             className="!border-violet-500/40 !bg-violet-600/20 text-violet-300 hover:!bg-violet-600/30"
           >
@@ -240,11 +290,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
           icon={<ShieldCheck className="h-4 w-4 text-zinc-500" />}
           maxLength={6}
           value={verificationCode}
-          onBlur={() => setTouchedCode(true)}
-          onChange={(e) => {
-            setVerificationCode(e.target.value.replace(/\D/g, ''));
-            setServerFieldError(undefined);
-          }}
+          onBlur={actionBlurCode}
+          onChange={actionChangeCode}
           placeholder="Enter 6-digit code"
           className="font-mono tracking-widest text-center"
           error={getCodeError()}
@@ -270,7 +317,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
           rightElement={
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={actionToggleShowPassword}
               tabIndex={-1}
               className="text-zinc-500 hover:text-zinc-300 p-1 focus:outline-none transition-colors"
               title={showPassword ? 'Hide password' : 'Show password'}
@@ -279,11 +326,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
             </button>
           }
           value={password}
-          onBlur={() => setTouchedPassword(true)}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            setServerFieldError(undefined);
-          }}
+          onBlur={actionBlurPassword}
+          onChange={actionChangePassword}
           placeholder=""
           error={getPasswordError()}
           touched={touchedPassword}
@@ -301,11 +345,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
         labelOptional="Optional"
         icon={<UserIcon className="h-4 w-4 text-zinc-500" />}
         value={regDisplayName}
-        onBlur={() => setTouchedDisplayName(true)}
-        onChange={(e) => {
-          setRegDisplayName(e.target.value);
-          setServerFieldError(undefined);
-        }}
+        onBlur={actionBlurDisplayName}
+        onChange={actionChangeDisplayName}
         placeholder="e.g. Alex Rivera (must be unique)"
         maxLength={30}
         error={getDisplayNameError()}
@@ -321,11 +362,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
         labelOptional="Optional"
         icon={<Sparkles className="h-4 w-4 text-zinc-500" />}
         value={regAlias}
-        onBlur={() => setTouchedAlias(true)}
-        onChange={(e) => {
-          setRegAlias(e.target.value);
-          setServerFieldError(undefined);
-        }}
+        onBlur={actionBlurAlias}
+        onChange={actionChangeAlias}
         placeholder="Leave empty for unique random persona"
         maxLength={30}
         error={getAliasError()}
@@ -335,7 +373,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
       <ToggleSwitch
         checked={regUseAlias}
-        onChange={setRegUseAlias}
+        onChange={actionToggleUseAlias}
         label="Start with Alias Active"
         description={regUseAlias ? 'Posts will be anonymous' : 'Posts will use your display name'}
         activeText="Alias ON"

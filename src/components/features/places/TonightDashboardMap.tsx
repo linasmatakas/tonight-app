@@ -32,6 +32,38 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
     mapRef: mapInstanceRef,
   });
 
+  const actionToggleHomeTray = () => {
+    setShowHomeTray((prev) => !prev);
+  };
+
+  const actionSelectAllCategory = () => {
+    setActiveCategoryFilter(ALL_FILTER);
+  };
+
+  const actionSelectCategory = (catId: CategoryFilter) => () => {
+    setActiveCategoryFilter(catId);
+  };
+
+  const actionClosePreview = () => {
+    setSelectedActivity(undefined);
+  };
+
+  const actionTogglePlusOne = (actId: string) => () => {
+    togglePlusOne(actId);
+  };
+
+  const actionOpenVenueModal = (act: Activity) => () => {
+    openModal(ModalType.VENUE_MAP, {
+      venue: act.venueOrPlace || act.title,
+      city: act.city,
+      activityTitle: act.title,
+      lat: act.lat,
+      lng: act.lng,
+      address: act.venueAddress,
+      category: act.category,
+    });
+  };
+
   useEffect(() => {
     if (scope === ScopeFilter.HOME) {
       setShowHomeTray(true);
@@ -186,7 +218,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
               variant={showHomeTray ? 'amber' : 'default'}
               size="xs"
               leftIcon={<HomeIcon className="h-3 w-3 text-amber-400" />}
-              onClick={() => setShowHomeTray((prev) => !prev)}
+              onClick={actionToggleHomeTray}
               className="cursor-pointer hover:border-amber-400/50"
               title="At Home activities don't have physical coordinates on the map"
             >
@@ -200,7 +232,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
           <SelectableItem
             variant="chip"
             isSelected={activeCategoryFilter === ALL_FILTER}
-            onClick={() => setActiveCategoryFilter(ALL_FILTER)}
+            onClick={actionSelectAllCategory}
             label="All Categories"
             className="!rounded-xl text-[11px] whitespace-nowrap"
           />
@@ -209,7 +241,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
               key={c.id}
               variant="chip"
               isSelected={activeCategoryFilter === c.id}
-              onClick={() => setActiveCategoryFilter(c.id)}
+              onClick={actionSelectCategory(c.id)}
               icon={<span>{c.emoji}</span>}
               label={c.name.split(' ')[0]}
               accentColor={`${c.accentColor} font-semibold ring-1 ring-white/20`}
@@ -256,7 +288,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
                 aria-label="Close activity preview"
                 size="xs"
                 variant="ghost"
-                onClick={() => setSelectedActivity(undefined)}
+                onClick={actionClosePreview}
                 className="text-zinc-400 hover:text-white"
               />
             </div>
@@ -280,7 +312,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
                 <Button
                   variant={selectedActivity.hasPlusOned ? 'secondary' : 'gradient'}
                   size="sm"
-                  onClick={() => togglePlusOne(selectedActivity.id)}
+                  onClick={actionTogglePlusOne(selectedActivity.id)}
                   disabled={!selectedActivity.hasPlusOned && mySlotsUsed >= maxSlots}
                   className="flex-1 !rounded-xl"
                 >
@@ -308,17 +340,7 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
                 <Button
                   variant="secondary"
                   size="icon"
-                  onClick={() =>
-                    openModal(ModalType.VENUE_MAP, {
-                      venue: selectedActivity.venueOrPlace || selectedActivity.title,
-                      city: selectedActivity.city,
-                      activityTitle: selectedActivity.title,
-                      lat: selectedActivity.lat,
-                      lng: selectedActivity.lng,
-                      address: selectedActivity.venueAddress,
-                      category: selectedActivity.category,
-                    })
-                  }
+                  onClick={actionOpenVenueModal(selectedActivity)}
                   className="!h-9 !w-9 !rounded-xl text-amber-400 hover:text-amber-300"
                   title="View venue details & map"
                 >

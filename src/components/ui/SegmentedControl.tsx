@@ -48,6 +48,10 @@ export function SegmentedControl<T extends string = string>({
 }: SegmentedControlProps<T>) {
   const styles = sizeStyles[size];
 
+  const actionSelectOption = (optionValue: T) => () => {
+    onChange(optionValue);
+  };
+
   return (
     <div
       id={id}
@@ -68,7 +72,7 @@ export function SegmentedControl<T extends string = string>({
             role="tab"
             aria-selected={isSelected}
             disabled={option.disabled}
-            onClick={() => onChange(option.value)}
+            onClick={actionSelectOption(option.value)}
             className={`relative flex items-center justify-center transition-all ${
               styles.item
             } ${

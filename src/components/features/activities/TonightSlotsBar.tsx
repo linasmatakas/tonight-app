@@ -18,6 +18,35 @@ export const TonightSlotsBar: React.FC = () => {
 
   const slots = [0, 1, 2];
 
+  const actionOpenSuggestions = () => {
+    openModal(ModalType.SUGGESTIONS);
+  };
+
+  const actionOpenVenueMap = (activity: (typeof myTonightActivities)[number]) => () => {
+    if (!activity.venueOrPlace) {return;}
+    openModal(ModalType.VENUE_MAP, {
+      venue: activity.venueOrPlace,
+      city: activity.city,
+      activityTitle: activity.title,
+      lat: activity.lat,
+      lng: activity.lng,
+      address: activity.venueAddress,
+      category: activity.category,
+    });
+  };
+
+  const actionDeleteSlotActivity = (activityId: string) => () => {
+    deleteActivity(activityId);
+  };
+
+  const actionClickEmptySlot = () => {
+    if (!user || user.isGuest) {
+      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+    } else {
+      openModal(ModalType.ADD_ACTIVITY);
+    }
+  };
+
   return (
     <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4 shadow-sm backdrop-blur-sm sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -43,7 +72,7 @@ export const TonightSlotsBar: React.FC = () => {
               variant={ButtonVariant.OUTLINE}
               size={ButtonSize.XS}
               leftIcon={<Sparkles className="h-3 w-3 text-amber-400" />}
-              onClick={() => openModal(ModalType.SUGGESTIONS)}
+              onClick={actionOpenSuggestions}
               title="Get ideas to fill your itinerary"
               className="!text-amber-300 !bg-amber-500/10 !border-amber-500/20 hover:!bg-amber-500/20 !rounded-lg"
             >
@@ -102,17 +131,7 @@ export const TonightSlotsBar: React.FC = () => {
                         variant={ButtonVariant.GHOST}
                         size={ButtonSize.XS}
                         leftIcon={<MapPin className="h-3 w-3 text-amber-400 shrink-0" />}
-                        onClick={() =>
-                          openModal(ModalType.VENUE_MAP, {
-                            venue: activity.venueOrPlace!,
-                            city: activity.city,
-                            activityTitle: activity.title,
-                            lat: activity.lat,
-                            lng: activity.lng,
-                            address: activity.venueAddress,
-                            category: activity.category,
-                          })
-                        }
+                        onClick={actionOpenVenueMap(activity)}
                         className="!inline-flex !items-center !gap-1 !font-medium !text-amber-300 hover:!text-amber-200 !bg-amber-500/10 hover:!bg-amber-500/20 !border !border-amber-500/20 !px-2 !py-0.5 !rounded !text-[11px]"
                         title="View venue location & map"
                       >
@@ -147,7 +166,7 @@ export const TonightSlotsBar: React.FC = () => {
                     variant={ButtonVariant.GHOST}
                     size={ButtonSize.XS}
                     leftIcon={<Trash2 className="h-3.5 w-3.5" />}
-                    onClick={() => deleteActivity(activity.id)}
+                    onClick={actionDeleteSlotActivity(activity.id)}
                     title="Remove to free up this slot"
                     className="!inline-flex !items-center !gap-1 !rounded !px-1.5 !py-0.5 !text-[10px] !text-zinc-500 hover:!bg-zinc-800 hover:!text-rose-400"
                   >
@@ -162,13 +181,7 @@ export const TonightSlotsBar: React.FC = () => {
             <button
               type="button"
               key={`empty-${index}`}
-              onClick={() => {
-                if (!user || user.isGuest) {
-                  openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-                } else {
-                  openModal(ModalType.ADD_ACTIVITY);
-                }
-              }}
+              onClick={actionClickEmptySlot}
               className="flex min-h-[125px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-950/40 p-4 text-center transition-all duration-200 hover:border-violet-500/50 hover:bg-zinc-900/40 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-zinc-400 group-hover:bg-violet-600/20 group-hover:text-violet-400 transition-colors">

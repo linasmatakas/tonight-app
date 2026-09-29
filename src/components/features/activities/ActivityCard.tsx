@@ -33,13 +33,13 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
   const catMeta = getCategoryMeta(activity.category, activity.scope);
   const isMine = !!activity.isAuthor;
 
-  const handlePlusOneClick = async () => {
+  const actionPlusOneClick = async () => {
     setAnimatingPlus(true);
     setTimeout(() => setAnimatingPlus(false), 600);
     await togglePlusOne(activity.id);
   };
 
-  const handleShareClick = () => {
+  const actionShareClick = () => {
     const venueLabel = isHome
       ? getHomeSpaceDisplay(activity.venueOrPlace)
       : (activity.venueOrPlace || catMeta.name);
@@ -67,6 +67,23 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
         ToastVariant.WARNING
       );
     }
+  };
+
+  const actionOpenVenueMap = () => {
+    if (!activity.venueOrPlace) {return;}
+    openModal(ModalType.VENUE_MAP, {
+      venue: activity.venueOrPlace,
+      city: activity.city,
+      activityTitle: activity.title,
+      lat: activity.lat,
+      lng: activity.lng,
+      address: activity.venueAddress,
+      category: activity.category,
+    });
+  };
+
+  const actionDeleteActivity = () => {
+    deleteActivity(activity.id);
   };
 
   return (
@@ -127,17 +144,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
                 <Button
                   variant="ghost"
                   size="xs"
-                  onClick={() =>
-                    openModal(ModalType.VENUE_MAP, {
-                      venue: activity.venueOrPlace!,
-                      city: activity.city,
-                      activityTitle: activity.title,
-                      lat: activity.lat,
-                      lng: activity.lng,
-                      address: activity.venueAddress,
-                      category: activity.category,
-                    })
-                  }
+                  onClick={actionOpenVenueMap}
                   className="!inline-flex font-medium !text-amber-300 hover:!text-amber-200 !bg-amber-500/10 hover:!bg-amber-500/20 !border !border-amber-500/20 !px-2 !py-0.5 !rounded-md group/map"
                   title="View venue location & map"
                   leftIcon={<MapPin className="h-3 w-3 text-amber-400 shrink-0 group-hover/map:scale-110 transition-transform" />}
@@ -204,7 +211,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
             <Button
               variant="secondary"
               size="icon"
-              onClick={() => deleteActivity(activity.id)}
+              onClick={actionDeleteActivity}
               title={
                 activity.plusOnesCount > 1
                   ? 'Leave plan & free your slot (remains active for others)'
@@ -220,7 +227,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
           <Button
             variant="secondary"
             size="icon"
-            onClick={handleShareClick}
+            onClick={actionShareClick}
             title="Share idea"
             className="!h-8 !w-8 !rounded-lg text-zinc-400 hover:text-white"
           >
@@ -240,7 +247,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
             <Button
               variant={isDoingThis ? 'gradient' : 'outline'}
               size="sm"
-              onClick={handlePlusOneClick}
+              onClick={actionPlusOneClick}
               title={
                 !user || user.isGuest
                   ? 'Sign in or register to join activities'

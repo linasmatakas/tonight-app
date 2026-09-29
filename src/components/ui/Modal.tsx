@@ -88,7 +88,7 @@ export const Modal: React.FC<ModalProps> = ({
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
 
-  const handleScrollCheck = useCallback(() => {
+  const listenScrollCheck = useCallback(() => {
     const el = scrollContainerRef.current;
     if (!el) {return;}
     const hasScrollableContent = el.scrollHeight > el.clientHeight + 4;
@@ -99,13 +99,13 @@ export const Modal: React.FC<ModalProps> = ({
   // Check scroll on open & content resize
   useEffect(() => {
     if (!isOpen || !scrollable) {return;}
-    const timer = setTimeout(handleScrollCheck, 50);
+    const timer = setTimeout(listenScrollCheck, 50);
 
     const el = scrollContainerRef.current;
     if (!el) {return;}
 
     const resizeObserver = new ResizeObserver(() => {
-      handleScrollCheck();
+      listenScrollCheck();
     });
     resizeObserver.observe(el);
 
@@ -113,7 +113,7 @@ export const Modal: React.FC<ModalProps> = ({
       clearTimeout(timer);
       resizeObserver.disconnect();
     };
-  }, [isOpen, scrollable, handleScrollCheck]);
+  }, [isOpen, scrollable, listenScrollCheck]);
 
   // Focus preservation & trapping + ESC handling (runs ONLY on modal open/close transitions)
   useEffect(() => {
@@ -130,7 +130,7 @@ export const Modal: React.FC<ModalProps> = ({
       }
     });
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const listenKeyDown = (e: KeyboardEvent) => {
       if (closeOnEscRef.current && e.key === 'Escape') {
         onCloseRef.current();
         return;
@@ -170,7 +170,7 @@ export const Modal: React.FC<ModalProps> = ({
     if (!isManagedByProvider) {
       document.body.style.overflow = 'hidden';
     }
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', listenKeyDown);
 
     const currentModalElement = modalRef.current;
 
@@ -179,7 +179,7 @@ export const Modal: React.FC<ModalProps> = ({
       if (!isManagedByProvider) {
         document.body.style.overflow = '';
       }
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', listenKeyDown);
       // Restore focus ONLY when modal closes, never during re-renders or typing
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
         if (!currentModalElement?.contains(previouslyFocused)) {
@@ -188,6 +188,12 @@ export const Modal: React.FC<ModalProps> = ({
       }
     };
   }, [isOpen]);
+
+  const actionBackdropClick = () => {
+    if (closeOnOverlayClick) {
+      onClose();
+    }
+  };
 
   return (
     <AnimatePresence onExitComplete={onExitComplete}>
@@ -204,7 +210,7 @@ export const Modal: React.FC<ModalProps> = ({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               className="fixed inset-0 bg-black/80 backdrop-blur-md pointer-events-auto"
-              onClick={closeOnOverlayClick ? onClose : undefined}
+              onClick={actionBackdropClick}
               aria-hidden="true"
             />
           )}
@@ -282,7 +288,7 @@ export const Modal: React.FC<ModalProps> = ({
               {/* Main Content */}
               <div
                 ref={scrollContainerRef}
-                onScroll={scrollable ? handleScrollCheck : undefined}
+                onScroll={scrollable ? listenScrollCheck : undefined}
                 className={`flex-1 min-h-0 ${
                   scrollable
                     ? 'overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'

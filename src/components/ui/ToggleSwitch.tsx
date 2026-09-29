@@ -23,6 +23,10 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   inactiveText = 'OFF',
   className = '',
 }) => {
+  const actionToggle = () => {
+    onChange(!checked);
+  };
+
   return (
     <div className={`rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-3.5 flex items-center justify-between gap-3 ${className}`}>
       <div>
@@ -39,7 +43,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         type="button"
         role="switch"
         aria-checked={checked}
-        onClick={() => onChange(!checked)}
+        onClick={actionToggle}
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition shrink-0 ${
           checked
             ? 'border-indigo-500/50 bg-indigo-600/20 text-indigo-300'

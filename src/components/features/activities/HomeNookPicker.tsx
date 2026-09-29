@@ -19,6 +19,14 @@ export const HomeNookPicker: React.FC<HomeNookPickerProps> = ({
   venueOrPlace,
   onChangeVenueOrPlace,
 }) => {
+  const actionToggleNook = (room: string) => () => {
+    onChangeVenueOrPlace(venueOrPlace === room ? '' : room);
+  };
+
+  const actionChangeInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onChangeVenueOrPlace(e.target.value.slice(0, 24));
+  };
+
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
@@ -44,7 +52,7 @@ export const HomeNookPicker: React.FC<HomeNookPickerProps> = ({
             key={room}
             variant="chip"
             isSelected={venueOrPlace === room}
-            onClick={() => onChangeVenueOrPlace(venueOrPlace === room ? '' : room)}
+            onClick={actionToggleNook(room)}
             label={room}
             accentColor="border-amber-500/50 bg-amber-500/15 text-amber-300 font-semibold"
           />
@@ -55,7 +63,7 @@ export const HomeNookPicker: React.FC<HomeNookPickerProps> = ({
         id="activity-home-nook-input"
         type="text"
         value={venueOrPlace}
-        onChange={(e) => onChangeVenueOrPlace(e.target.value.slice(0, 24))}
+        onChange={actionChangeInput}
         maxLength={24}
         placeholder="e.g. Living Room, Blanket Fort, Balcony"
         icon={<Home className="h-3.5 w-3.5 text-zinc-500" />}

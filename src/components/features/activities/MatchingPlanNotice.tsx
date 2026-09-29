@@ -20,6 +20,13 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
   onAdoptPlan,
   isAdopting = false,
 }) => {
+  const actionRestore = onRestore;
+  const actionDismiss = onDismiss;
+
+  const actionAdoptPlan = () => {
+    onAdoptPlan(matchingPlan);
+  };
+
   if (isDismissed) {
     return (
       <div className="flex items-center justify-between text-[11px] text-zinc-400 bg-zinc-900/60 border border-zinc-800/80 rounded-lg px-2.5 py-1.5 mt-1.5">
@@ -30,7 +37,7 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
           type="button"
           variant="ghost"
           size="xs"
-          onClick={onRestore}
+          onClick={actionRestore}
           className="!text-amber-400 hover:!text-amber-300 font-medium underline shrink-0 !p-0 !h-auto"
         >
           Show suggestion
@@ -50,7 +57,7 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
           type="button"
           variant="ghost"
           size="xs"
-          onClick={onDismiss}
+          onClick={actionDismiss}
           className="!text-[11px] text-zinc-400 hover:text-zinc-200 underline decoration-zinc-600 !p-0 !h-auto"
           title="Dismiss suggestion for now"
         >
@@ -92,7 +99,7 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
           size="xs"
           disabled={isAdopting}
           isLoading={isAdopting}
-          onClick={() => onAdoptPlan(matchingPlan)}
+          onClick={actionAdoptPlan}
           className="!bg-amber-400 hover:!bg-amber-300 !text-zinc-950 font-bold shadow-md shadow-amber-950/40"
           leftIcon={<Plus className="h-3.5 w-3.5 stroke-[2.5]" />}
         >
@@ -104,7 +111,7 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
           variant="secondary"
           size="xs"
           disabled={isAdopting}
-          onClick={onDismiss}
+          onClick={actionDismiss}
           className="!border-zinc-700/80 !bg-zinc-800/80 hover:!bg-zinc-700 text-zinc-200 font-medium"
         >
           Make as New Separate Plan

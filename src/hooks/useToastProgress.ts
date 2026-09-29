@@ -106,7 +106,7 @@ export const useToastProgress = ({
       return;
     }
 
-    const handleVisibilityChange = () => {
+    const listenVisibilityChange = () => {
       if (document.hidden) {
         if (!isPausedRef.current) {
           if (timerIdRef.current) {
@@ -126,9 +126,9 @@ export const useToastProgress = ({
       }
     };
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('visibilitychange', listenVisibilityChange);
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('visibilitychange', listenVisibilityChange);
     };
   }, [duration, startTimer, startAnimation, stopAnimation]);
 

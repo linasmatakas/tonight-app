@@ -28,7 +28,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
     }
   }, [isOpen, payload?.initialQuery]);
 
-  const handleClose = React.useCallback(() => {
+  const actionClose = React.useCallback(() => {
     onClose();
     setSearchQuery('');
   }, [onClose]);
@@ -56,16 +56,20 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
     return () => clearTimeout(timer);
   }, [searchQuery, isOpen]);
 
-  const handleSelectCity = (city: CityOption) => {
+  const actionSelectCity = (city: CityOption) => () => {
     setSelectedCity(city);
-    handleClose();
+    actionClose();
     triggerToast(`Location updated to ${city.displayName} 📍`, undefined, ToastVariant.SUCCESS);
+  };
+
+  const actionChangeSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
   };
 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={handleClose}
+      onClose={actionClose}
       onExitComplete={onExitComplete}
       maxWidth="md"
       icon={<MapPin className="h-4 w-4" />}
@@ -82,7 +86,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
         <div className="relative">
           <InputField
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={actionChangeSearch}
             placeholder="Type city name (e.g. Austin, Paris, Tokyo)..."
             icon={<Search className="h-4 w-4 text-zinc-500" />}
             rightElement={
@@ -118,7 +122,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                   key={`${c.city}-${c.region}-${c.country}-${idx}`}
                   variant={SelectableItemVariant.TILE}
                   isSelected={isSelected}
-                  onClick={() => handleSelectCity(c)}
+                  onClick={actionSelectCity(c)}
                   icon={
                     <MapPin
                       className={`h-3.5 w-3.5 shrink-0 ${

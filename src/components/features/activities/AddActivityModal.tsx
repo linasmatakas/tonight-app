@@ -15,6 +15,7 @@ import {
   ToastVariant,
   AddModalInitialData,
   BaseModalProps,
+  Coordinates,
 } from '../../../types';
 import { getCategoriesForScope } from '../../../data/categories';
 import { VenuePickerWithMap } from '../places/VenuePickerWithMap';
@@ -91,7 +92,7 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
   };
 
   // Close handler that resets dismissed match and initial data
-  const handleCloseModal = useCallback(() => {
+  const actionCloseModal = useCallback(() => {
     onClose();
     setDismissedMatchId(undefined);
     setTouchedTitle(false);
@@ -145,7 +146,7 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
   }, [user]);
 
   // Handle plan scope switch between At Home and City
-  const handlePlanScopeChange = (newScope: PlanScope) => {
+  const actionPlanScopeChange = (newScope: PlanScope) => {
     setPlanScope(newScope);
     const validCategories = getCategoriesForScope(newScope);
     if (!validCategories.some((c) => c.id === category)) {
@@ -242,20 +243,20 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
     }
   };
 
-  const handleAdoptPlan = async (plan: Activity) => {
+  const actionAdoptPlan = async (plan: Activity) => {
     setIsAdoptingPlan(true);
     const res = await adoptIdea(plan);
     setIsAdoptingPlan(false);
     if (res.success) {
       syncScopeWithPlan(plan.scope);
       triggerToast('Joined plan! ✨', `+1 added to "${plan.title}"`);
-      handleCloseModal();
+      actionCloseModal();
     } else {
       setErrorMsg(res.error || 'Failed to join plan');
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const actionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouchedTitle(true);
     const titleErr = getTitleError();
@@ -296,13 +297,49 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
       setDismissedMatchId(undefined);
       setTouchedTitle(false);
       setErrorMsg(undefined);
-      handleCloseModal();
+      actionCloseModal();
     } else {
       const errMsg = res.error || 'Failed to save tonight plan.';
       setErrorMsg(errMsg);
       triggerToast('Could not save plan', errMsg, ToastVariant.ERROR);
     }
   };
+
+  const actionOpenCitySelector = () => {
+    openModal(ModalType.CITY_SELECTOR);
+  };
+
+  const actionTitleBlur = () => {
+    setTouchedTitle(true);
+  };
+
+  const actionTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setTitle(e.target.value);
+    setErrorMsg(undefined);
+  };
+
+  const actionDismissMatch = (matchId: string) => () => {
+    setDismissedMatchId(matchId);
+  };
+
+  const actionRestoreMatch = () => {
+    setDismissedMatchId(undefined);
+  };
+
+  const actionSelectVenue = (selectedV: string, selectedAddr?: string, selectedC?: Coordinates) => {
+    setVenueOrPlace(selectedV);
+    if (selectedAddr) {setVenueAddress(selectedAddr);}
+    if (selectedC) {setCoords(selectedC);}
+  };
+
+  const actionToggleAlias = () => {
+    setPostWithAlias((prev) => !prev);
+  };
+
+  const actionCategoryChange = setCategory;
+  const actionVenueOrPlaceChange = setVenueOrPlace;
+  const actionTimeSlotChange = setTimeSlot;
+  const actionVibeChange = setVibe;
 
   const getTitlePlaceholder = () => {
     if (planScope === 'home') {
@@ -324,10 +361,14 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
     }
   };
 
+  const actionOpenAuthRegister = () => {
+    openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+  };
+
   return (
     <Modal
       isOpen={isOpen}
-      onClose={handleCloseModal}
+      onClose={actionCloseModal}
       onExitComplete={onExitComplete}
       maxWidth="lg"
       icon={<Sparkles className="h-5 w-5" />}
@@ -343,7 +384,7 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
             type="button"
             variant="ghost"
             size="sm"
-            onClick={handleCloseModal}
+            onClick={actionCloseModal}
             className="!rounded-xl text-zinc-400 hover:text-white"
           >
             Cancel
@@ -367,11 +408,11 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
         </div>
       }
     >
-      <form id="add-activity-form" onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form id="add-activity-form" onSubmit={actionSubmit} noValidate className="space-y-4">
         {/* Guest Anti-Spam Notice */}
         {user?.isGuest && (
           <GuestAuthNotice
-            onRegisterClick={() => openModal(ModalType.AUTH, AuthPromptReason.CREATE)}
+            onRegisterClick={actionOpenAuthRegister}
           />
         )}
 
@@ -380,9 +421,9 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
           planScope={planScope}
           category={category}
           cityName={selectedCity.city}
-          onScopeChange={handlePlanScopeChange}
-          onCategoryChange={setCategory}
-          onChangeCityClick={() => openModal(ModalType.CITY_SELECTOR)}
+          onScopeChange={actionPlanScopeChange}
+          onCategoryChange={actionCategoryChange}
+          onChangeCityClick={actionOpenCitySelector}
         />
 
         {/* Activity Title Input with UI InputField */}
@@ -407,11 +448,8 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
             }
             type="text"
             value={title}
-            onBlur={() => setTouchedTitle(true)}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setErrorMsg(undefined);
-            }}
+            onBlur={actionTitleBlur}
+            onChange={actionTitleChange}
             placeholder={getTitlePlaceholder()}
             maxLength={140}
             error={getTitleError() || getSlotError() || errorMsg}
@@ -424,9 +462,9 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
             <MatchingPlanNotice
               matchingPlan={matchingPlan}
               isDismissed={true}
-              onDismiss={() => setDismissedMatchId(matchingPlan.id)}
-              onRestore={() => setDismissedMatchId(undefined)}
-              onAdoptPlan={handleAdoptPlan}
+              onDismiss={actionDismissMatch(matchingPlan.id)}
+              onRestore={actionRestoreMatch}
+              onAdoptPlan={actionAdoptPlan}
             />
           )}
         </div>
@@ -437,9 +475,9 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
             matchingPlan={matchingPlan}
             isDismissed={false}
             isAdopting={isAdoptingPlan}
-            onDismiss={() => setDismissedMatchId(matchingPlan.id)}
-            onRestore={() => setDismissedMatchId(undefined)}
-            onAdoptPlan={handleAdoptPlan}
+            onDismiss={actionDismissMatch(matchingPlan.id)}
+            onRestore={actionRestoreMatch}
+            onAdoptPlan={actionAdoptPlan}
           />
         )}
 
@@ -447,7 +485,7 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
         {planScope === PlanScope.HOME ? (
           <HomeNookPicker
             venueOrPlace={venueOrPlace}
-            onChangeVenueOrPlace={setVenueOrPlace}
+            onChangeVenueOrPlace={actionVenueOrPlaceChange}
           />
         ) : (
           <VenuePickerWithMap
@@ -457,27 +495,23 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
             lng={coords?.lng}
             city={selectedCity.city}
             category={category}
-            onSelectVenue={(selectedV, selectedAddr, selectedC) => {
-              setVenueOrPlace(selectedV);
-              if (selectedAddr) {setVenueAddress(selectedAddr);}
-              if (selectedC) {setCoords(selectedC);}
-            }}
+            onSelectVenue={actionSelectVenue}
           />
         )}
 
         {/* Time Slot & Vibe Picker */}
         <TimeSlotVibePicker
           timeSlot={timeSlot}
-          onChangeTimeSlot={setTimeSlot}
+          onChangeTimeSlot={actionTimeSlotChange}
           vibe={vibe}
-          onChangeVibe={setVibe}
+          onChangeVibe={actionVibeChange}
         />
 
         {/* Posting Identity & Alias Toggle */}
         <PlanIdentityAttribution
           user={user}
           postWithAlias={postWithAlias}
-          onToggleAlias={() => setPostWithAlias(!postWithAlias)}
+          onToggleAlias={actionToggleAlias}
         />
       </form>
     </Modal>

@@ -21,6 +21,15 @@ export const TimeSlotVibePicker: React.FC<TimeSlotVibePickerProps> = ({
   vibe,
   onChangeVibe,
 }) => {
+  const actionChangeTimeSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value as TimeSlot;
+    onChangeTimeSlot(val === TimeSlot.ANYTIME ? undefined : val);
+  };
+
+  const actionSelectVibe = (selectedVibe: ActivityVibe) => () => {
+    onChangeVibe(selectedVibe);
+  };
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {/* Time Slot Selector */}
@@ -37,10 +46,7 @@ export const TimeSlotVibePicker: React.FC<TimeSlotVibePickerProps> = ({
         <select
           id="activity-time-select"
           value={timeSlot || TimeSlot.ANYTIME}
-          onChange={(e) => {
-            const val = e.target.value as TimeSlot;
-            onChangeTimeSlot(val === TimeSlot.ANYTIME ? undefined : val);
-          }}
+          onChange={actionChangeTimeSelect}
           className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-xs text-zinc-100 cursor-pointer focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
         >
           <option value={TimeSlot.ANYTIME} className="bg-zinc-900 text-zinc-400">
@@ -65,7 +71,7 @@ export const TimeSlotVibePicker: React.FC<TimeSlotVibePickerProps> = ({
               key={v}
               variant="chip"
               isSelected={vibe === v}
-              onClick={() => onChangeVibe(v)}
+              onClick={actionSelectVibe(v)}
               label={v}
               className="capitalize"
             />

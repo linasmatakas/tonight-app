@@ -10,6 +10,10 @@ export const QuickTestUsersSwitcher: React.FC<QuickTestUsersSwitcherProps> = ({
   onSelectUser,
   disabled = false,
 }) => {
+  const actionSelectUser = (userNum: number, email: string) => () => {
+    onSelectUser(userNum, email);
+  };
+
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-2.5">
       <div className="flex items-center justify-between mb-1.5">
@@ -26,7 +30,7 @@ export const QuickTestUsersSwitcher: React.FC<QuickTestUsersSwitcherProps> = ({
               variant="secondary"
               size="xs"
               disabled={disabled}
-              onClick={() => onSelectUser(num, testEmail)}
+              onClick={actionSelectUser(num, testEmail)}
               className="!py-1 !text-[11px] !border-zinc-700 !bg-zinc-800/90 text-zinc-200 hover:!border-violet-500 hover:!bg-violet-950/40 hover:text-white justify-center"
             >
               User {num}

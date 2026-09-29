@@ -23,6 +23,20 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
 }) => {
   const activeCategories = getCategoriesForScope(planScope);
 
+  const actionSelectHomeScope = () => {
+    onScopeChange(PlanScope.HOME);
+  };
+
+  const actionSelectCityScope = () => {
+    onScopeChange(PlanScope.CITY);
+  };
+
+  const actionSelectCategory = (catId: ActivityCategory) => () => {
+    onCategoryChange(catId);
+  };
+
+  const actionChangeCity = onChangeCityClick;
+
   return (
     <div className="space-y-4">
       {/* Scope Selector: At Home vs Selected City */}
@@ -35,7 +49,7 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
             type="button"
             variant="ghost"
             size="xs"
-            onClick={onChangeCityClick}
+            onClick={actionChangeCity}
             className="!text-[11px] !p-0 !h-auto text-zinc-400 hover:!text-amber-300 font-medium"
             title="Change location in header"
           >
@@ -47,7 +61,7 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
             type="button"
             variant={planScope === PlanScope.HOME ? 'outline' : 'secondary'}
             size="sm"
-            onClick={() => onScopeChange(PlanScope.HOME)}
+            onClick={actionSelectHomeScope}
             className={`!rounded-xl !py-2.5 !px-3 font-medium border ${
               planScope === PlanScope.HOME
                 ? '!border-amber-500/50 !bg-amber-500/15 !text-amber-300 font-semibold shadow-sm'
@@ -61,7 +75,7 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
             type="button"
             variant={planScope === PlanScope.CITY ? 'outline' : 'secondary'}
             size="sm"
-            onClick={() => onScopeChange(PlanScope.CITY)}
+            onClick={actionSelectCityScope}
             className={`!rounded-xl !py-2.5 !px-3 font-medium border ${
               planScope === PlanScope.CITY
                 ? '!border-violet-500/50 !bg-violet-500/15 !text-violet-300 font-semibold shadow-sm'
@@ -91,7 +105,7 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
                 key={cat.id}
                 variant="card"
                 isSelected={isSelected}
-                onClick={() => onCategoryChange(cat.id)}
+                onClick={actionSelectCategory(cat.id)}
                 icon={cat.emoji}
                 label={cat.name}
                 accentColor={cat.accentColor}

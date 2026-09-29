@@ -35,6 +35,14 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
 }) => {
   const catMeta = getCategoryMeta(suggestion.category, scope);
 
+  const actionCustomize = () => {
+    onCustomize?.(suggestion);
+  };
+
+  const actionLockIn = () => {
+    onLockIn(suggestion);
+  };
+
   return (
     <div
       id={id}
@@ -114,7 +122,7 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
                   title="Customize notes or time before adding"
                   variant={ButtonVariant.GHOST}
                   size={ButtonSize.XS}
-                  onClick={() => onCustomize(suggestion)}
+                  onClick={actionCustomize}
                   className="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
                 />
               )}
@@ -125,7 +133,7 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
                 disabled={isLocking || isDisabled}
                 isLoading={isLocking}
                 leftIcon={<Plus className="h-3.5 w-3.5 shrink-0" />}
-                onClick={() => onLockIn(suggestion)}
+                onClick={actionLockIn}
                 className="!bg-white !text-black hover:!bg-zinc-200 border-none font-bold tracking-tight !rounded-lg !px-2.5 !py-1"
               >
                 Lock In

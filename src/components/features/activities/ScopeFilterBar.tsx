@@ -50,12 +50,40 @@ export const ScopeFilterBar: React.FC = () => {
     ? currentCategories
     : currentCategories.slice(0, INITIAL_VISIBLE_COUNT);
 
-  const handleScopeChange = (newScope: ScopeFilter) => {
+  const actionScopeChange = (newScope: ScopeFilter) => {
     setScope(newScope);
     const validInNewScope = getCategoriesForScope(newScope).some((c) => c.id === selectedCategory);
     if (!validInNewScope && selectedCategory !== ALL_FILTER) {
       setSelectedCategory(ALL_FILTER);
     }
+  };
+
+  const actionSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
+
+  const actionClearSearch = () => {
+    setSearchQuery('');
+  };
+
+  const actionOpenCitySelector = () => {
+    openModal(ModalType.CITY_SELECTOR);
+  };
+
+  const actionSortChange = (val: FeedSortOrder) => {
+    setSortOrder(val);
+  };
+
+  const actionSelectAllCategory = () => {
+    setSelectedCategory(ALL_FILTER);
+  };
+
+  const actionSelectCategory = (catId: string) => () => {
+    setSelectedCategory(catId);
+  };
+
+  const actionToggleShowAllCategories = () => {
+    setShowAllCategories((prev) => !prev);
   };
 
   const scopes: { id: ScopeFilter; label: string; icon: React.ReactNode; desc: string }[] = [
@@ -91,7 +119,7 @@ export const ScopeFilterBar: React.FC = () => {
             icon: s.icon,
           }))}
           value={scope}
-          onChange={(val) => handleScopeChange(val as ScopeFilter)}
+          onChange={actionScopeChange}
           size="sm"
           className="overflow-x-auto scrollbar-none"
         />
@@ -103,7 +131,7 @@ export const ScopeFilterBar: React.FC = () => {
             <InputField
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={actionSearchChange}
               placeholder="Search plans, venues, vibes..."
               className="!py-1.5"
               icon={<Search className="h-3.5 w-3.5 text-zinc-500" />}
@@ -114,7 +142,7 @@ export const ScopeFilterBar: React.FC = () => {
                     aria-label="Clear search"
                     size="xs"
                     variant="ghost"
-                    onClick={() => setSearchQuery('')}
+                    onClick={actionClearSearch}
                     className="text-zinc-500 hover:text-zinc-300"
                   />
                 ) : undefined
@@ -126,7 +154,7 @@ export const ScopeFilterBar: React.FC = () => {
             <Button
               variant={ButtonVariant.GHOST}
               size={ButtonSize.XS}
-              onClick={() => openModal(ModalType.CITY_SELECTOR)}
+              onClick={actionOpenCitySelector}
               className="!text-xs !text-violet-400 hover:!text-violet-300 underline underline-offset-4 whitespace-nowrap !p-0 !h-auto !bg-transparent"
             >
               Switch city
@@ -153,7 +181,7 @@ export const ScopeFilterBar: React.FC = () => {
               },
             ]}
             value={sortOrder}
-            onChange={(val) => setSortOrder(val as FeedSortOrder)}
+            onChange={actionSortChange}
             size="xs"
           />
         </div>
@@ -168,7 +196,7 @@ export const ScopeFilterBar: React.FC = () => {
         <SelectableItem
           variant="chip"
           isSelected={selectedCategory === ALL_FILTER}
-          onClick={() => setSelectedCategory(ALL_FILTER)}
+          onClick={actionSelectAllCategory}
           icon="✨"
           label="All Ideas"
           accentColor="border border-violet-500/30 bg-violet-500/15 text-violet-300 font-semibold"
@@ -182,7 +210,7 @@ export const ScopeFilterBar: React.FC = () => {
               key={cat.id}
               variant="chip"
               isSelected={isActive}
-              onClick={() => setSelectedCategory(cat.id)}
+              onClick={actionSelectCategory(cat.id)}
               icon={cat.emoji}
               label={cat.name}
               accentColor={`border ${cat.accentColor}`}
@@ -191,12 +219,11 @@ export const ScopeFilterBar: React.FC = () => {
           );
         })}
 
-        {/* More button at the end to show all / Less button to collapse */}
         {hasMoreCategories && (
           <Button
             variant={isExpanded ? ButtonVariant.SECONDARY : ButtonVariant.OUTLINE}
             size={ButtonSize.XS}
-            onClick={() => setShowAllCategories((prev) => !prev)}
+            onClick={actionToggleShowAllCategories}
             rightIcon={isExpanded ? <ChevronUp className="h-3 w-3 text-zinc-400" /> : <ChevronDown className="h-3 w-3 text-zinc-400" />}
             title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
             className={`shrink-0 !rounded-full !px-3 !py-1.5 ${

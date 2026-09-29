@@ -68,7 +68,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     wasOpenRef.current = isOpen;
   }, [isOpen, isGuest, user?.notificationsEnabled, user?.notificationSettings]);
 
-  const handleToggleNotifications = async () => {
+  const actionToggleNotifications = async () => {
     if (isGuest) {
       onClose();
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
@@ -118,7 +118,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     setIsEnabled(true);
   };
 
-  const handleSendTestPush = async () => {
+  const actionSendTestPush = async () => {
     if (isGuest) {
       triggerToast('Account Required', 'Please sign in to test evening notifications.', ToastVariant.INFO);
       return;
@@ -166,7 +166,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     setTesting(false);
   };
 
-  const handleSaveSettings = async () => {
+  const actionSaveSettings = async () => {
     if (isGuest) {
       onClose();
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
@@ -217,6 +217,23 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     }
   };
 
+  const actionSignInToEnable = () => {
+    onClose();
+    openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
+  };
+
+  const actionSelectReminderTime = (time: string) => () => {
+    setReminderTime(time);
+  };
+
+  const actionChangeCustomTime = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setReminderTime(e.target.value);
+  };
+
+  const actionSelectFrequency = (freq: NotificationFrequency) => () => {
+    setFrequency(freq);
+  };
+
   return (
     <Modal
       isOpen={isOpen}
@@ -233,7 +250,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             size="xs"
             disabled={testing || saving || isGuest || !isEnabled}
             isLoading={testing}
-            onClick={handleSendTestPush}
+            onClick={actionSendTestPush}
             leftIcon={<Send className="h-3 w-3" />}
             className="text-violet-400 hover:text-violet-300 hover:bg-violet-950/30 disabled:opacity-40 disabled:pointer-events-none"
           >
@@ -244,10 +261,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             <Button
               variant="primary"
               size="sm"
-              onClick={() => {
-                onClose();
-                openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-              }}
+              onClick={actionSignInToEnable}
             >
               Sign In to Enable
             </Button>
@@ -257,7 +271,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               size="sm"
               disabled={saving}
               isLoading={saving}
-              onClick={handleSaveSettings}
+              onClick={actionSaveSettings}
             >
               Save Preferences
             </Button>
@@ -281,10 +295,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             <Button
               variant="primary"
               size="xs"
-              onClick={() => {
-                onClose();
-                openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-              }}
+              onClick={actionSignInToEnable}
               className="shrink-0 whitespace-nowrap px-3.5 py-1.5"
             >
               Sign In
@@ -322,7 +333,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             <Button
               variant={isEnabled ? 'secondary' : 'primary'}
               size="xs"
-              onClick={handleToggleNotifications}
+              onClick={actionToggleNotifications}
               className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 ${
                 isEnabled ? 'text-rose-400 hover:text-rose-300 hover:bg-rose-950/20' : ''
               }`}
@@ -345,7 +356,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <SelectableItem
                 variant="card"
                 isSelected={reminderTime === NotificationTime.KICKOFF_1800}
-                onClick={() => setReminderTime(NotificationTime.KICKOFF_1800)}
+                onClick={actionSelectReminderTime(NotificationTime.KICKOFF_1800)}
                 icon="🌆"
                 label="6:00 PM"
                 sublabel="Kickoff"
@@ -353,7 +364,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <SelectableItem
                 variant="card"
                 isSelected={reminderTime === NotificationTime.PRIME_2000}
-                onClick={() => setReminderTime(NotificationTime.PRIME_2000)}
+                onClick={actionSelectReminderTime(NotificationTime.PRIME_2000)}
                 icon="🌙"
                 label="8:00 PM"
                 sublabel="Prime Vibe"
@@ -361,7 +372,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <SelectableItem
                 variant="card"
                 isSelected={reminderTime === NotificationTime.LATE_2200}
-                onClick={() => setReminderTime(NotificationTime.LATE_2200)}
+                onClick={actionSelectReminderTime(NotificationTime.LATE_2200)}
                 icon="🚀"
                 label="10:00 PM"
                 sublabel="Late Night"
@@ -378,7 +389,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 type="time"
                 id="notification-reminder-custom-time"
                 value={reminderTime}
-                onChange={(e) => setReminderTime(e.target.value)}
+                onChange={actionChangeCustomTime}
                 className="rounded-md border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs font-mono text-zinc-200 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
               />
             </div>
@@ -391,14 +402,14 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <SelectableItem
                 variant="tile"
                 isSelected={frequency === NotificationFrequency.DAILY}
-                onClick={() => setFrequency(NotificationFrequency.DAILY)}
+                onClick={actionSelectFrequency(NotificationFrequency.DAILY)}
                 label="Every Evening"
                 sublabel="7 days a week"
               />
               <SelectableItem
                 variant="tile"
                 isSelected={frequency === NotificationFrequency.WEEKENDS}
-                onClick={() => setFrequency(NotificationFrequency.WEEKENDS)}
+                onClick={actionSelectFrequency(NotificationFrequency.WEEKENDS)}
                 label="Fri & Sat Nights Only"
                 sublabel="Weekend moves only"
               />

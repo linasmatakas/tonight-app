@@ -96,7 +96,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     return undefined;
   };
 
-  const handleSendVerification = async () => {
+  const actionSendVerification = async () => {
     if (!user?.email) {return;}
     setSendingCode(true);
     setServerFieldError(undefined);
@@ -124,7 +124,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     setSendingCode(false);
   };
 
-  const handleVerifyExistingEmail = async () => {
+  const actionVerifyExistingEmail = async () => {
     if (!user?.email || !verificationCode.trim()) {
       setServerFieldError({ field: AuthFormField.CODE, message: 'Please enter your 6-digit verification code.' });
       return;
@@ -145,7 +145,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     setIsVerifyingCode(false);
   };
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
+  const actionSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerFieldError(undefined);
     setProfileSuccessMsg(undefined);
@@ -180,7 +180,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     onSavingChange?.(false);
   };
 
-  const handleRerollAlias = async () => {
+  const actionRerollAlias = async () => {
     setServerFieldError(undefined);
     const newAlias = await regenerateAlias();
     if (newAlias) {
@@ -192,10 +192,36 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     }
   };
 
-  const handleLogout = () => {
+  const actionLogout = () => {
     logout();
     onLoggedOut();
     triggerToast('Logged out', 'Switched to guest session.', ToastVariant.INFO);
+  };
+
+  const actionChangeVerificationCode = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setVerificationCode(e.target.value.replace(/\D/g, ''));
+  };
+
+  const actionToggleUseAlias = (checked: boolean) => {
+    setUseAliasToggle(checked);
+  };
+
+  const actionBlurDisplayName = () => {
+    setTouchedDisplayName(true);
+  };
+
+  const actionChangeDisplayName = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setDisplayNameInput(e.target.value);
+    setServerFieldError(undefined);
+  };
+
+  const actionBlurAlias = () => {
+    setTouchedAlias(true);
+  };
+
+  const actionChangeAlias = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setAliasInput(e.target.value);
+    setServerFieldError(undefined);
   };
 
   const currentPostingName = useAliasToggle
@@ -203,7 +229,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     : (user?.displayName || user?.email?.split('@')[0]);
 
   return (
-    <form id={formId} onSubmit={handleSaveProfile} noValidate className="space-y-4">
+    <form id={formId} onSubmit={actionSaveProfile} noValidate className="space-y-4">
       {profileSuccessMsg && (
         <div className="shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300 flex items-start gap-2">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
@@ -242,7 +268,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             type="button"
             variant="secondary"
             size="xs"
-            onClick={handleLogout}
+            onClick={actionLogout}
             leftIcon={<LogOut className="h-3.5 w-3.5" />}
             className="!border-zinc-800 !bg-zinc-900 !text-rose-400 hover:!bg-rose-500/10 hover:!text-rose-300 transition"
             title="Switch to guest or another account"
@@ -277,7 +303,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 type="button"
                 variant="amber"
                 size="xs"
-                onClick={handleSendVerification}
+                onClick={actionSendVerification}
                 disabled={sendingCode || resendCooldown > 0}
               >
                 {sendingCode
@@ -302,7 +328,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     type="text"
                     maxLength={6}
                     value={verificationCode}
-                    onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
+                    onChange={actionChangeVerificationCode}
                     placeholder="6-digit code"
                     className="font-mono tracking-widest text-center"
                   />
@@ -311,7 +337,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   type="button"
                   variant="emerald"
                   size="sm"
-                  onClick={handleVerifyExistingEmail}
+                  onClick={actionVerifyExistingEmail}
                   disabled={isVerifyingCode || verificationCode.trim().length !== 6}
                   isLoading={isVerifyingCode}
                 >
@@ -331,7 +357,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         <ToggleSwitch
           id="toggle-alias-active-btn"
           checked={useAliasToggle}
-          onChange={setUseAliasToggle}
+          onChange={actionToggleUseAlias}
           disabled={isSavingProfile}
           label="Use Anonymous Alias"
           description={
@@ -353,11 +379,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           icon={<UserIcon className="h-4 w-4 text-zinc-500" />}
           value={displayNameInput}
           disabled={isSavingProfile}
-          onBlur={() => setTouchedDisplayName(true)}
-          onChange={(e) => {
-            setDisplayNameInput(e.target.value);
-            setServerFieldError(undefined);
-          }}
+          onBlur={actionBlurDisplayName}
+          onChange={actionChangeDisplayName}
           placeholder="e.g. Alex Rivera"
           maxLength={30}
           error={getDisplayNameError()}
@@ -378,11 +401,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 icon={<Sparkles className="h-4 w-4 text-zinc-500" />}
                 value={aliasInput}
                 disabled={isSavingProfile}
-                onBlur={() => setTouchedAlias(true)}
-                onChange={(e) => {
-                  setAliasInput(e.target.value);
-                  setServerFieldError(undefined);
-                }}
+                onBlur={actionBlurAlias}
+                onChange={actionChangeAlias}
                 placeholder="e.g. Neon Flâneur #18"
                 maxLength={30}
                 error={getAliasError()}
@@ -396,7 +416,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 variant="secondary"
                 size="sm"
                 disabled={isSavingProfile}
-                onClick={handleRerollAlias}
+                onClick={actionRerollAlias}
                 title="Generate a guaranteed conflict-free random nocturnal alias"
                 leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
                 className="border-violet-500/30 bg-violet-900/30 text-violet-200 hover:bg-violet-900/50 shrink-0 h-[38px]"

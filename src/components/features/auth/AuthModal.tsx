@@ -47,11 +47,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setIsBusy(false);
   }, [isOpen, user, payload]);
 
-  const handleClose = () => {
+  const actionClose = () => {
     if (isBusy) {
       return;
     }
     onClose();
+  };
+
+  const actionBackToProfile = () => {
+    setMode(AuthModalMode.INFO);
+  };
+
+  const actionChangeMode = (val: AuthModalMode) => {
+    setMode(val);
+  };
+
+  const actionLoggedOut = () => {
+    setMode(AuthModalMode.LOGIN);
+  };
+
+  const listenBusyChange = (busy: boolean) => {
+    setIsBusy(busy);
   };
 
   const isProfileMode = Boolean(user && !user.isGuest && mode === AuthModalMode.INFO);
@@ -59,7 +75,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={handleClose}
+      onClose={actionClose}
       onExitComplete={onExitComplete}
       maxWidth="lg"
       icon={<ShieldCheck className="h-5 w-5" />}
@@ -84,7 +100,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               variant="ghost"
               size="sm"
               type="button"
-              onClick={handleClose}
+              onClick={actionClose}
               disabled={isBusy}
               className="text-zinc-400 hover:text-white"
             >
@@ -110,7 +126,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 variant="ghost"
                 size="sm"
                 type="button"
-                onClick={() => setMode(AuthModalMode.INFO)}
+                onClick={actionBackToProfile}
                 disabled={isBusy}
                 className="text-zinc-400 hover:text-white"
               >
@@ -121,7 +137,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 variant="ghost"
                 size="sm"
                 type="button"
-                onClick={handleClose}
+                onClick={actionClose}
                 disabled={isBusy}
                 className="text-zinc-400 hover:text-white"
               >
@@ -152,8 +168,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {isProfileMode ? (
         <UserProfileView
           formId="profile-settings-form"
-          onSavingChange={setIsBusy}
-          onLoggedOut={() => setMode(AuthModalMode.LOGIN)}
+          onSavingChange={listenBusyChange}
+          onLoggedOut={actionLoggedOut}
         />
       ) : (
         /* Guest / Unauthenticated Flow */
@@ -167,7 +183,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {isGuestOrUnauth && (
             <SegmentedControl<AuthModalMode>
               value={mode}
-              onChange={(val) => setMode(val)}
+              onChange={actionChangeMode}
               fullWidth
               size="sm"
               options={[
@@ -181,14 +197,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {mode === AuthModalMode.LOGIN ? (
             <LoginForm
               formId="auth-account-form"
-              onSuccess={handleClose}
-              onSubmittingChange={setIsBusy}
+              onSuccess={actionClose}
+              onSubmittingChange={listenBusyChange}
             />
           ) : (
             <RegisterForm
               formId="auth-account-form"
-              onSuccess={handleClose}
-              onSubmittingChange={setIsBusy}
+              onSuccess={actionClose}
+              onSubmittingChange={listenBusyChange}
             />
           )}
         </div>

@@ -230,7 +230,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     };
   }, []);
 
-  const handleSelectCurated = (item: VenueSuggestion) => {
+  const actionSelectCurated = (item: VenueSuggestion) => {
     setQuery(item.name);
     setIsOpenDropdown(false);
     const coords = { lat: item.lat, lng: item.lng };
@@ -243,7 +243,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     }
   };
 
-  const handleSelectLivePlace = (place: PlaceSearchResult) => {
+  const actionSelectLivePlace = (place: PlaceSearchResult) => {
     setQuery(place.name);
     setIsOpenDropdown(false);
     const coords = { lat: place.lat, lng: place.lng };
@@ -256,15 +256,31 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
     }
   };
 
-  const handleCustomUse = () => {
+  const actionCustomUse = () => {
     setIsOpenDropdown(false);
     onSelectVenue(query, address, selectedCoords);
   };
 
-  const handleInputChange = (val: string) => {
+  const actionInputChange = (val: string) => {
     setQuery(val);
     setIsOpenDropdown(true);
     onSelectVenue(val, address, selectedCoords);
+  };
+
+  const actionSelectOption = (option: CombinedVenueOption) => {
+    if (option.kind === 'live') {
+      actionSelectLivePlace(option.item);
+    } else {
+      actionSelectCurated(option.item);
+    }
+  };
+
+  const actionOpenChange = (open: boolean) => {
+    setIsOpenDropdown(open);
+  };
+
+  const actionToggleDropdown = () => {
+    setIsOpenDropdown((prev) => !prev);
   };
 
   type CombinedVenueOption =
@@ -294,16 +310,10 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         id="activity-venue-input"
         options={combinedVenueOptions}
         value={query}
-        onInputChange={handleInputChange}
-        onSelect={(option) => {
-          if (option.kind === 'live') {
-            handleSelectLivePlace(option.item);
-          } else {
-            handleSelectCurated(option.item);
-          }
-        }}
+        onInputChange={actionInputChange}
+        onSelect={actionSelectOption}
         isOpen={isOpenDropdown}
-        onOpenChange={(open) => setIsOpenDropdown(open)}
+        onOpenChange={actionOpenChange}
         getKey={(opt) => (opt.kind === 'live' ? `live-${opt.item.id}` : `curated-${opt.item.id}`)}
         getDisplayValue={(opt) => opt.item.name}
         isLoading={isSearchingLive}
@@ -320,7 +330,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
               <span className="text-zinc-400 text-xs truncate">No match for "{query}"</span>
               <button
                 type="button"
-                onClick={handleCustomUse}
+                onClick={actionCustomUse}
                 className="text-xs px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-medium cursor-pointer transition shrink-0 flex items-center gap-1.5"
               >
                 <Check className="h-3 w-3" />
@@ -342,7 +352,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         actionButton={
           <button
             type="button"
-            onClick={() => setIsOpenDropdown(!isOpenDropdown)}
+            onClick={actionToggleDropdown}
             className="text-zinc-400 hover:text-zinc-200 p-1 cursor-pointer shrink-0"
             aria-label="Toggle venue dropdown"
           >
@@ -406,7 +416,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
         city={city}
         curatedSuggestions={curatedSuggestions}
         selectedName={query}
-        onSelectCurated={handleSelectCurated}
+        onSelectCurated={actionSelectCurated}
       />
 
       {/* Embedded Interactive Nocturnal Map */}

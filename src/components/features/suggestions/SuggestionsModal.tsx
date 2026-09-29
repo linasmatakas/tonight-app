@@ -136,7 +136,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
   }, [hasAiRun, aiSuggestions, curatedPool, selectedMood]);
 
   // Gemini AI brainstorm with typed enums
-  const handleGenerateAi = async () => {
+  const actionGenerateAi = async () => {
     setIsAiLoading(true);
     setHighlightedId(undefined);
     try {
@@ -165,7 +165,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
   };
 
   // "Pick For Me" surprise move
-  const handlePickForMe = useCallback(() => {
+  const actionPickForMe = useCallback(() => {
     if (filteredSuggestions.length === 0) {
       return;
     }
@@ -182,7 +182,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
   }, [filteredSuggestions, triggerToast]);
 
   // 1-Click decisive lock into itinerary
-  const handleLockIn = async (item: SuggestionItem) => {
+  const actionLockIn = async (item: SuggestionItem) => {
     if (user?.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
       return;
@@ -217,7 +217,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
   };
 
   // Customize & Add
-  const handleCustomize = (item: SuggestionItem) => {
+  const actionCustomize = (item: SuggestionItem) => {
     if (user?.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
       return;
@@ -229,6 +229,27 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
       venueOrPlace: item.venueOrPlace,
       scope: modalScope,
     });
+  };
+
+  const actionChangeScope = (newScope: ScopeFilter) => {
+    setModalScope(newScope);
+    setHasAiRun(false);
+    setHighlightedId(undefined);
+  };
+
+  const actionSelectMood = (moodId: DecisiveMood) => () => {
+    setSelectedMood(moodId);
+    setHighlightedId(undefined);
+  };
+
+  const actionResetAi = () => {
+    setHasAiRun(false);
+    setAiSuggestions([]);
+    setHighlightedId(undefined);
+  };
+
+  const actionViewAllMoves = () => {
+    setSelectedMood(DecisiveMood.ALL);
   };
 
   const isAlreadyAdded = (item: SuggestionItem) => {
@@ -278,11 +299,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
         <SegmentedControl<ScopeFilter>
           size="sm"
           value={modalScope}
-          onChange={(newScope) => {
-            setModalScope(newScope);
-            setHasAiRun(false);
-            setHighlightedId(undefined);
-          }}
+          onChange={actionChangeScope}
           options={[
             {
               value: ScopeFilter.HOME,
@@ -318,10 +335,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
               key={mood.id}
               variant={SelectableItemVariant.CHIP}
               isSelected={selectedMood === mood.id}
-              onClick={() => {
-                setSelectedMood(mood.id);
-                setHighlightedId(undefined);
-              }}
+              onClick={actionSelectMood(mood.id)}
               label={mood.label}
               accentColor="bg-white text-black font-semibold shadow-sm"
             />
@@ -334,7 +348,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
             variant={ButtonVariant.SECONDARY}
             size={ButtonSize.XS}
             leftIcon={<Shuffle className="h-3.5 w-3.5 text-amber-400" />}
-            onClick={handlePickForMe}
+            onClick={actionPickForMe}
             title="Roll a random decisive move"
             className="!rounded-lg border-zinc-750"
           >
@@ -346,7 +360,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
             size={ButtonSize.XS}
             disabled={isAiLoading}
             isLoading={isAiLoading}
-            onClick={handleGenerateAi}
+            onClick={actionGenerateAi}
             leftIcon={<Sparkles className="h-3.5 w-3.5 text-violet-400" />}
             className="!rounded-lg border-violet-500/30 bg-violet-600/15 text-violet-200 hover:bg-violet-600/30"
           >
@@ -360,11 +374,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
               title="Reset to curated ideas"
               variant={ButtonVariant.GHOST}
               size={ButtonSize.XS}
-              onClick={() => {
-                setHasAiRun(false);
-                setAiSuggestions([]);
-                setHighlightedId(undefined);
-              }}
+              onClick={actionResetAi}
               className="text-zinc-500 hover:text-zinc-300"
             />
           )}
@@ -378,7 +388,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
           <Button
             variant={ButtonVariant.GHOST}
             size={ButtonSize.XS}
-            onClick={() => setSelectedMood(DecisiveMood.ALL)}
+            onClick={actionViewAllMoves}
             className="text-violet-400 hover:text-violet-300"
           >
             View all {modalScope} moves
@@ -396,8 +406,8 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
               alreadyInPlan={isAlreadyAdded(item)}
               isLocking={isLockingId === item.id}
               isDisabled={mySlotsUsed >= maxSlots}
-              onLockIn={handleLockIn}
-              onCustomize={handleCustomize}
+              onLockIn={actionLockIn}
+              onCustomize={actionCustomize}
             />
           ))}
         </div>

@@ -48,7 +48,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     return undefined;
   };
 
-  const handleTestUserSelect = async (num: number, testEmail: string) => {
+  const actionSelectTestUser = async (num: number, testEmail: string) => {
     setEmail(testEmail);
     setPassword('password1');
     setServerFieldError(undefined);
@@ -75,7 +75,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     await refreshActivities();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const actionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerFieldError(undefined);
     setTouchedEmail(true);
@@ -109,11 +109,33 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     await refreshActivities();
   };
 
+  const actionBlurEmail = () => {
+    setTouchedEmail(true);
+  };
+
+  const actionChangeEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+    setServerFieldError(undefined);
+  };
+
+  const actionToggleShowPassword = () => {
+    setShowPassword((prev) => !prev);
+  };
+
+  const actionBlurPassword = () => {
+    setTouchedPassword(true);
+  };
+
+  const actionChangePassword = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPassword(e.target.value);
+    setServerFieldError(undefined);
+  };
+
   return (
-    <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-3.5">
+    <form id={formId} onSubmit={actionSubmit} noValidate className="space-y-3.5">
       {/* Quick Test Users Autofill Pills */}
       <QuickTestUsersSwitcher
-        onSelectUser={handleTestUserSelect}
+        onSelectUser={actionSelectTestUser}
         disabled={submitting}
       />
 
@@ -126,11 +148,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           labelVariant="uppercase-muted"
           icon={<Mail className="h-4 w-4 text-zinc-500" />}
           value={email}
-          onBlur={() => setTouchedEmail(true)}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            setServerFieldError(undefined);
-          }}
+          onBlur={actionBlurEmail}
+          onChange={actionChangeEmail}
           placeholder="e.g. your@email.com"
           error={getEmailError()}
           touched={touchedEmail}
@@ -149,7 +168,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           rightElement={
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={actionToggleShowPassword}
               tabIndex={-1}
               className="text-zinc-500 hover:text-zinc-300 p-1 focus:outline-none transition-colors"
               title={showPassword ? 'Hide password' : 'Show password'}
@@ -158,11 +177,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             </button>
           }
           value={password}
-          onBlur={() => setTouchedPassword(true)}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            setServerFieldError(undefined);
-          }}
+          onBlur={actionBlurPassword}
+          onChange={actionChangePassword}
           placeholder=""
           error={getPasswordError()}
           touched={touchedPassword}

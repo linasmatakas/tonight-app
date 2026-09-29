@@ -42,6 +42,40 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
 
   const [feedViewMode, setFeedViewMode] = useState<FeedViewMode>(FeedViewMode.GRID);
 
+  const actionReplayIntro = onReplayIntro;
+
+  const actionOpenSuggestions = () => {
+    openModal(ModalType.SUGGESTIONS);
+  };
+
+  const actionOpenAuthCreate = () => {
+    openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+  };
+
+  const actionOpenAddActivity = () => {
+    openModal(ModalType.ADD_ACTIVITY);
+  };
+
+  const actionToggleIncludePast = () => {
+    setIncludePast((prev) => !prev);
+  };
+
+  const actionChangeFeedViewMode = (val: FeedViewMode) => {
+    setFeedViewMode(val);
+  };
+
+  const actionEmptyStateAdd = () => {
+    if (user?.isGuest) {
+      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+    } else {
+      openModal(ModalType.ADD_ACTIVITY);
+    }
+  };
+
+  const actionEmptyStateIdeas = () => {
+    openModal(ModalType.SUGGESTIONS);
+  };
+
   return (
     <div className="space-y-6">
       {/* Evening Hero Banner */}
@@ -61,7 +95,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                 <Button
                   variant="outline"
                   size="xs"
-                  onClick={onReplayIntro}
+                  onClick={actionReplayIntro}
                   className="!rounded-full text-zinc-300 hover:border-violet-500/50 hover:text-white"
                   title="View Intro Art Frames Again"
                   leftIcon={<Play className="h-3 w-3 text-violet-400 fill-violet-400" />}
@@ -84,7 +118,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
               variant={ButtonVariant.SECONDARY}
               size={ButtonSize.MD}
               leftIcon={<Sparkles className="h-4 w-4 text-amber-400 shrink-0" />}
-              onClick={() => openModal(ModalType.SUGGESTIONS)}
+              onClick={actionOpenSuggestions}
               title="Browse curated & AI ideas for tonite"
               className="!rounded-lg font-semibold"
             >
@@ -97,7 +131,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                 size={ButtonSize.MD}
                 disabled={mySlotsUsed >= maxSlots}
                 leftIcon={<UserPlus className="h-4 w-4 text-black shrink-0" />}
-                onClick={() => openModal(ModalType.AUTH, AuthPromptReason.CREATE)}
+                onClick={actionOpenAuthCreate}
                 className="!bg-white !text-black hover:!bg-zinc-200 border-none font-bold !rounded-lg"
               >
                 Register to Add Plan
@@ -108,7 +142,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                 size={ButtonSize.MD}
                 disabled={mySlotsUsed >= maxSlots}
                 leftIcon={<Plus className="h-4 w-4 shrink-0" />}
-                onClick={() => openModal(ModalType.ADD_ACTIVITY)}
+                onClick={actionOpenAddActivity}
                 className="!rounded-lg font-bold"
               >
                 {mySlotsUsed >= maxSlots ? '3/3 Plans Locked In' : 'Add What You’re Doing'}
@@ -152,7 +186,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
               <SelectableItem
                 variant={SelectableItemVariant.CHIP}
                 isSelected={includePast}
-                onClick={() => setIncludePast(!includePast)}
+                onClick={actionToggleIncludePast}
                 icon={<History className="h-3 w-3 shrink-0" />}
                 label={includePast ? 'Showing Past' : 'Include past night'}
                 title={includePast ? 'Hide past archived plans' : 'Show past plans'}
@@ -166,7 +200,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
           <SegmentedControl<FeedViewMode>
             size="xs"
             value={feedViewMode}
-            onChange={(val) => setFeedViewMode(val)}
+            onChange={actionChangeFeedViewMode}
             options={[
               {
                 value: FeedViewMode.GRID,
@@ -212,18 +246,12 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
             action={{
               label: user?.isGuest ? 'Register to Post Plan' : 'Post Tonight’s Plan',
               icon: <Plus className="h-3.5 w-3.5" />,
-              onClick: () => {
-                if (user?.isGuest) {
-                  openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-                } else {
-                  openModal(ModalType.ADD_ACTIVITY);
-                }
-              },
+              onClick: actionEmptyStateAdd,
             }}
             secondaryAction={{
               label: 'Get Ideas',
               icon: <Sparkles className="h-3.5 w-3.5 text-amber-400" />,
-              onClick: () => openModal(ModalType.SUGGESTIONS),
+              onClick: actionEmptyStateIdeas,
             }}
           />
         )}

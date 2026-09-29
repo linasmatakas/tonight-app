@@ -28,7 +28,7 @@ export function useMapWheelZoom({
     let wheelAccumulator = 0;
     let lastZoomTimestamp = 0;
 
-    const handleWheel = (e: WheelEvent) => {
+    const listenWheel = (e: WheelEvent) => {
       const isModifierPressed = e.shiftKey || e.ctrlKey || e.metaKey;
 
       if (isModifierPressed) {
@@ -58,9 +58,9 @@ export function useMapWheelZoom({
       }
     };
 
-    container.addEventListener('wheel', handleWheel, { passive: false });
+    container.addEventListener('wheel', listenWheel, { passive: false });
     return () => {
-      container.removeEventListener('wheel', handleWheel);
+      container.removeEventListener('wheel', listenWheel);
       if (hintTimeoutRef.current) {
         clearTimeout(hintTimeoutRef.current);
       }

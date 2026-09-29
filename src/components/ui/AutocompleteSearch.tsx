@@ -70,13 +70,13 @@ export function AutocompleteSearch<T>({
 
   // Handle click outside container
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const listenClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', listenClickOutside);
+    return () => document.removeEventListener('mousedown', listenClickOutside);
   }, [setIsOpen]);
 
   // Automatically scroll highlighted option into view
@@ -89,7 +89,7 @@ export function AutocompleteSearch<T>({
     }
   }, [safeHighlightedIndex, isOpen]);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const listenKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen) {
       if (e.key === 'ArrowDown' || e.key === 'Enter') {
         setIsOpen(true);
@@ -124,6 +124,30 @@ export function AutocompleteSearch<T>({
     }
   };
 
+  const actionFocusInput = () => {
+    setIsOpen(true);
+  };
+
+  const actionChangeInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onInputChange(e.target.value);
+    if (!isOpen) {
+      setIsOpen(true);
+    }
+  };
+
+  const actionClearInput = () => {
+    onInputChange('');
+  };
+
+  const actionSelectOption = (option: T) => () => {
+    onSelect(option);
+    setIsOpen(false);
+  };
+
+  const actionHoverOption = (idx: number) => () => {
+    setHighlightedIndex(idx);
+  };
+
   const listboxId = id ? `${id}-listbox` : 'autocomplete-listbox';
 
   return (
@@ -146,12 +170,9 @@ export function AutocompleteSearch<T>({
           aria-controls={listboxId}
           aria-autocomplete="list"
           value={value}
-          onFocus={() => setIsOpen(true)}
-          onChange={(e) => {
-            onInputChange(e.target.value);
-            if (!isOpen) {setIsOpen(true);}
-          }}
-          onKeyDown={handleKeyDown}
+          onFocus={actionFocusInput}
+          onChange={actionChangeInput}
+          onKeyDown={listenKeyDown}
           placeholder={placeholder}
           className="w-full min-w-0 flex-1 bg-transparent text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none truncate"
         />
@@ -161,7 +182,7 @@ export function AutocompleteSearch<T>({
         ) : isOpen && value ? (
           <button
             type="button"
-            onClick={() => onInputChange('')}
+            onClick={actionClearInput}
             className="text-zinc-500 hover:text-zinc-300 cursor-pointer transition shrink-0"
             aria-label="Clear search input"
           >
@@ -201,11 +222,8 @@ export function AutocompleteSearch<T>({
                   type="button"
                   role="option"
                   aria-selected={isHighlighted}
-                  onClick={() => {
-                    onSelect(option);
-                    setIsOpen(false);
-                  }}
-                  onMouseEnter={() => setHighlightedIndex(idx)}
+                  onClick={actionSelectOption(option)}
+                  onMouseEnter={actionHoverOption(idx)}
                   className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left cursor-pointer transition ${
                     isHighlighted
                       ? 'bg-violet-600/20 text-white border border-violet-500/30'

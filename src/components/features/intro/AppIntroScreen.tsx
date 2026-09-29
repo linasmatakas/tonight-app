@@ -27,11 +27,11 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
 
   // Track viewport size for mobile vs desktop exit animation
   useEffect(() => {
-    const handleResize = () => {
+    const listenResize = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('resize', listenResize);
+    return () => window.removeEventListener('resize', listenResize);
   }, []);
 
   // Lock body/html scrolling while intro is active to prevent background scrolling
@@ -44,20 +44,20 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overscrollBehavior = 'none';
 
-    const preventScroll = (e: Event) => {
+    const listenPreventScroll = (e: Event) => {
       e.preventDefault();
     };
 
-    window.addEventListener('wheel', preventScroll, { passive: false });
-    window.addEventListener('touchmove', preventScroll, { passive: false });
+    window.addEventListener('wheel', listenPreventScroll, { passive: false });
+    window.addEventListener('touchmove', listenPreventScroll, { passive: false });
 
     return () => {
       document.body.style.overflow = originalBodyOverflow;
       document.documentElement.style.overflow = originalHtmlOverflow;
       document.body.style.overscrollBehavior = originalOverscroll;
 
-      window.removeEventListener('wheel', preventScroll);
-      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('wheel', listenPreventScroll);
+      window.removeEventListener('touchmove', listenPreventScroll);
     };
   }, []);
 
@@ -104,7 +104,7 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
     }
   }, [isExiting]);
 
-  const handleSkip = () => {
+  const actionSkip = () => {
     setIsExiting(true);
   };
 
@@ -236,7 +236,7 @@ export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
         >
           <button
             type="button"
-            onClick={handleSkip}
+            onClick={actionSkip}
             className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md shadow-lg transition hover:bg-black/80 active:scale-95"
             aria-label="Enter App"
           >

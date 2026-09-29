@@ -60,21 +60,28 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
 
 export const Toast: React.FC<ToastProps> = React.memo(({ toast, onDismiss }) => {
   const config = variantConfig[toast.variant];
-  const handleExpire = useCallback(() => {
+  const listenExpire = useCallback(() => {
     onDismiss(toast.id);
   }, [onDismiss, toast.id]);
 
   const { progressBarRef, pause, resume } = useToastProgress({
     duration: toast.duration,
-    onExpire: handleExpire,
+    onExpire: listenExpire,
   });
 
-  const handleActionClick = () => {
+  const actionClickAction = () => {
     if (toast.action) {
       toast.action.onClick();
       onDismiss(toast.id);
     }
   };
+
+  const actionDismiss = () => {
+    onDismiss(toast.id);
+  };
+
+  const actionPauseProgress = pause;
+  const actionResumeProgress = resume;
 
   return (
     <motion.div
@@ -85,10 +92,10 @@ export const Toast: React.FC<ToastProps> = React.memo(({ toast, onDismiss }) => 
       transition={{ type: 'spring', damping: 28, stiffness: 380 }}
       role={config.role}
       aria-live={config.role === 'alert' ? 'assertive' : 'polite'}
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      onFocus={pause}
-      onBlur={resume}
+      onMouseEnter={actionPauseProgress}
+      onMouseLeave={actionResumeProgress}
+      onFocus={actionPauseProgress}
+      onBlur={actionResumeProgress}
       className="pointer-events-auto w-full max-w-sm sm:max-w-md"
     >
       <div
@@ -132,7 +139,7 @@ export const Toast: React.FC<ToastProps> = React.memo(({ toast, onDismiss }) => 
             {toast.action && (
               <button
                 type="button"
-                onClick={handleActionClick}
+                onClick={actionClickAction}
                 className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-violet-400 hover:text-violet-300 transition-colors focus:outline-none focus:underline"
               >
                 <span>{toast.action.label}</span>
@@ -145,7 +152,7 @@ export const Toast: React.FC<ToastProps> = React.memo(({ toast, onDismiss }) => 
           {toast.dismissible && (
             <button
               type="button"
-              onClick={() => onDismiss(toast.id)}
+              onClick={actionDismiss}
               className="absolute top-3 right-3 p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-colors focus:outline-none focus:ring-1 focus:ring-zinc-600"
               aria-label="Dismiss notification"
             >

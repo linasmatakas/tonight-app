@@ -95,19 +95,21 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
     // Render semantic anchor tag when href or as="a" is provided
     if (as === 'a' || href !== undefined) {
       const anchorProps = rest as React.AnchorHTMLAttributes<HTMLAnchorElement>;
+      const actionAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (disabled || isLoading) {
+          e.preventDefault();
+          return;
+        }
+        anchorProps.onClick?.(e);
+      };
+
       return (
         <a
           ref={ref as React.Ref<HTMLAnchorElement>}
           href={disabled || isLoading ? undefined : href}
           aria-disabled={disabled || isLoading ? 'true' : undefined}
           tabIndex={disabled || isLoading ? -1 : anchorProps.tabIndex}
-          onClick={(e) => {
-            if (disabled || isLoading) {
-              e.preventDefault();
-              return;
-            }
-            anchorProps.onClick?.(e);
-          }}
+          onClick={actionAnchorClick}
           className={baseClasses}
           {...anchorProps}
         >

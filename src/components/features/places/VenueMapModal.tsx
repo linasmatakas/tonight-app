@@ -184,7 +184,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
   }, [isOpen]);
 
 
-  const handleCopy = () => {
+  const actionCopyAddress = () => {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(fullSearchQuery)
         .then(() => {
@@ -200,7 +200,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
     }
   };
 
-  const handlePlanHere = () => {
+  const actionPlanHere = () => {
     onClose();
     openModal(ModalType.ADD_ACTIVITY, {
       venueOrPlace: venue,
@@ -284,7 +284,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
             <Button
               variant="secondary"
               size="icon"
-              onClick={handleCopy}
+              onClick={actionCopyAddress}
               className="!h-9 !w-9"
               title="Copy place name and city"
             >
@@ -297,7 +297,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
             <Button
               variant="outline"
               size="sm"
-              onClick={handlePlanHere}
+              onClick={actionPlanHere}
               leftIcon={<Sparkles className="w-3.5 h-3.5 text-amber-400" />}
               className="w-full sm:w-auto !border-amber-500/30 !bg-gradient-to-r !from-violet-600/30 !to-amber-500/30 hover:!from-violet-600/40 hover:!to-amber-500/40 text-amber-300 font-semibold"
             >

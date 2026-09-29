@@ -5,6 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import unusedImports from 'eslint-plugin-unused-imports';
+import { strictInteractionsPlugin } from './eslint-rules/strict-interactions.js';
 
 export default tseslint.config(
   {
@@ -19,6 +20,7 @@ export default tseslint.config(
       'react-refresh': reactRefresh,
       'jsx-a11y': jsxA11y,
       'unused-imports': unusedImports,
+      'strict-interactions': strictInteractionsPlugin,
     },
     languageOptions: {
       ecmaVersion: 2020,
@@ -61,6 +63,9 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': 'off', // Replaced by unused-imports/no-unused-vars
       '@typescript-eslint/explicit-module-boundary-types': 'off',
       '@typescript-eslint/no-explicit-any': 'error',
+
+      // Strict Public Action Methods & Event Handling Standards
+      'strict-interactions/enforce-action-methods': 'error',
     },
   }
 );

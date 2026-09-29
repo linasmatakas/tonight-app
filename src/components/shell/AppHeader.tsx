@@ -10,6 +10,14 @@ export const AppHeader: React.FC = () => {
   const { user } = useAuth();
   const canSetupNotifications = !user?.notificationsEnabled;
 
+  const actionOpenNotifications = () => {
+    openModal(ModalType.NOTIFICATION);
+  };
+
+  const actionOpenAuth = () => {
+    openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-850 bg-black/90 backdrop-blur-md">
       <div className="mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-4 max-w-7xl px-3 py-2 sm:px-6 sm:py-3">
@@ -47,7 +55,7 @@ export const AppHeader: React.FC = () => {
             <Button
               variant="secondary"
               size="icon"
-              onClick={() => openModal(ModalType.NOTIFICATION)}
+              onClick={actionOpenNotifications}
               className="relative !rounded-full !h-8 !w-8 sm:!h-9 sm:!w-9 text-zinc-300 hover:text-white"
             >
               <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -62,7 +70,7 @@ export const AppHeader: React.FC = () => {
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => openModal(ModalType.AUTH, AuthPromptReason.GENERAL)}
+              onClick={actionOpenAuth}
               className="!rounded-full !py-1 !pr-2.5 !pl-1 sm:!pr-3 sm:!pl-1.5 text-xs text-zinc-300 hover:text-white"
             >
               <Avatar

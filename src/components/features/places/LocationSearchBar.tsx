@@ -39,11 +39,24 @@ export const LocationSearchBar: React.FC = () => {
     return () => clearTimeout(timer);
   }, [inputValue, isOpen]);
 
-  const handleSelectPlace = (place: CityOption) => {
+  const actionSelectPlace = (place: CityOption) => {
     setSelectedCity(place);
     triggerToast(`Switched city to ${place.displayName} 📍`, undefined, ToastVariant.SUCCESS);
     setIsOpen(false);
     setInputValue('');
+  };
+
+  const actionInputChange = (val: string) => {
+    setInputValue(val);
+  };
+
+  const actionOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) {setInputValue('');}
+  };
+
+  const actionOpenCitySelector = () => {
+    openModal(ModalType.CITY_SELECTOR);
   };
 
   return (
@@ -51,13 +64,10 @@ export const LocationSearchBar: React.FC = () => {
       className="max-w-none sm:max-w-md min-w-0"
       options={suggestions}
       value={isOpen ? inputValue : selectedCity.displayName}
-      onInputChange={(val) => setInputValue(val)}
-      onSelect={handleSelectPlace}
+      onInputChange={actionInputChange}
+      onSelect={actionSelectPlace}
       isOpen={isOpen}
-      onOpenChange={(open) => {
-        setIsOpen(open);
-        if (!open) {setInputValue('');}
-      }}
+      onOpenChange={actionOpenChange}
       getKey={(item, idx) => `${item.city}-${item.region}-${item.country}-${idx}`}
       getDisplayValue={(item) => item.displayName}
       selectedOptionKey={`${selectedCity.city}-${selectedCity.region}-${selectedCity.country}-selected`}
@@ -70,7 +80,7 @@ export const LocationSearchBar: React.FC = () => {
         <Button
           variant={ButtonVariant.GHOST}
           size={ButtonSize.XS}
-          onClick={() => openModal(ModalType.CITY_SELECTOR)}
+          onClick={actionOpenCitySelector}
           className="!text-[11px] !font-semibold !text-violet-400 hover:!text-violet-300 shrink-0 !px-1.5 !py-0.5 !rounded hover:!bg-violet-500/10"
           title="Open Switch City dialog"
         >

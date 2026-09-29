@@ -5,6 +5,7 @@ import { Toast } from '../ui';
 
 export const ToastContainer: React.FC = () => {
   const { toasts, dismissToast } = useToast();
+  const actionDismissToast = dismissToast;
 
   if (toasts.length === 0) {
     return undefined;
@@ -20,7 +21,7 @@ export const ToastContainer: React.FC = () => {
     >
       <AnimatePresence mode="popLayout">
         {toasts.map((toast) => (
-          <Toast key={toast.id} toast={toast} onDismiss={dismissToast} />
+          <Toast key={toast.id} toast={toast} onDismiss={actionDismissToast} />
         ))}
       </AnimatePresence>
     </aside>

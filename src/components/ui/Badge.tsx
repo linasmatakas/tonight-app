@@ -45,6 +45,11 @@ export const Badge: React.FC<BadgeProps> = ({
   children,
   ...rest
 }) => {
+  const actionRemove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    onRemove?.();
+  };
+
   return (
     <span
       className={`inline-flex items-center rounded-full border shrink-0 transition-colors select-none ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
@@ -72,10 +77,7 @@ export const Badge: React.FC<BadgeProps> = ({
       {onRemove && (
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove();
-          }}
+          onClick={actionRemove}
           aria-label={removeLabel}
           className="ml-0.5 rounded-full p-0.5 hover:bg-black/30 text-current/70 hover:text-current transition-colors"
         >

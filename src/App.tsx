@@ -11,12 +11,20 @@ import { AppShell } from './components/shell';
 const AppContent: React.FC = () => {
   const [showIntro, setShowIntro] = useState<boolean>(true);
 
+  const actionCompleteIntro = () => {
+    setShowIntro(false);
+  };
+
+  const actionReplayIntro = () => {
+    setShowIntro(true);
+  };
+
   return (
     <>
       {/* App Intro / Loading Screen with 4 Drawn Frames */}
       {showIntro && (
         <AppIntroScreen
-          onComplete={() => setShowIntro(false)}
+          onComplete={actionCompleteIntro}
           isAppReady={true}
         />
       )}
@@ -27,7 +35,7 @@ const AppContent: React.FC = () => {
         aria-hidden={showIntro}
       >
         <AppShell>
-          <MainFeed onReplayIntro={() => setShowIntro(true)} />
+          <MainFeed onReplayIntro={actionReplayIntro} />
         </AppShell>
       </div>
     </>

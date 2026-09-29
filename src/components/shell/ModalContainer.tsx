@@ -34,10 +34,12 @@ export const ModalContainer: React.FC = () => {
 
   const isOpen = Boolean(activeModal && activeModal.type === renderedModal.type);
 
-  const handleExitComplete = () => {
+  const actionExitComplete = () => {
     setRenderedModal((current) => (activeModal ? current : undefined));
     notifyExitComplete();
   };
+
+  const actionClose = closeModal;
 
   return (
     <ModalBackdropContext.Provider value={true}>
@@ -51,18 +53,18 @@ export const ModalContainer: React.FC = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 pointer-events-auto"
-            onClick={closeModal}
+            onClick={actionClose}
             aria-hidden="true"
           />
         )}
       </AnimatePresence>
 
       {/* 2. Dialog Card: Swaps from tall skeleton to resolved modal on top of the shared backdrop */}
-      <Suspense fallback={<ModalSkeleton onClose={closeModal} />}>
+      <Suspense fallback={<ModalSkeleton onClose={actionClose} />}>
         {renderModalInstance(renderedModal.type, renderedModal.payload, {
           isOpen,
-          onClose: closeModal,
-          onExitComplete: handleExitComplete,
+          onClose: actionClose,
+          onExitComplete: actionExitComplete,
         })}
       </Suspense>
     </ModalBackdropContext.Provider>

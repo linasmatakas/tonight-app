@@ -16,6 +16,10 @@ export const VenueCuratedChips: React.FC<VenueCuratedChipsProps> = ({
   selectedName,
   onSelectCurated,
 }) => {
+  const actionSelectCurated = (item: VenueSuggestion) => () => {
+    onSelectCurated(item);
+  };
+
   if (curatedSuggestions.length === 0) {
     return <></>;
   }
@@ -34,7 +38,7 @@ export const VenueCuratedChips: React.FC<VenueCuratedChipsProps> = ({
             key={item.id}
             variant="chip"
             isSelected={selectedName === item.name}
-            onClick={() => onSelectCurated(item)}
+            onClick={actionSelectCurated(item)}
             icon={<MapPin className="h-3 w-3 text-rose-400" />}
             label={
               <span className="flex items-center gap-1">

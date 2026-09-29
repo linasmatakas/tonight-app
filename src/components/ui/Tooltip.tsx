@@ -145,32 +145,40 @@ export const Tooltip: React.FC<TooltipProps> = ({
   useEffect(() => {
     if (!isVisible) {return;}
 
-    const handleScrollOrResize = () => {
+    const listenScrollOrResize = () => {
       updatePosition();
     };
 
-    window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', listenScrollOrResize);
+    window.addEventListener('scroll', listenScrollOrResize, true);
 
     return () => {
-      window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', listenScrollOrResize);
+      window.removeEventListener('scroll', listenScrollOrResize, true);
     };
   }, [isVisible, updatePosition]);
 
-  const handleMouseEnter = () => {
+  const actionMouseEnter = () => {
     if (disabled || !content) {return;}
     timeoutRef.current = setTimeout(() => {
       setIsVisible(true);
     }, delayMs);
   };
 
-  const handleMouseLeave = () => {
+  const actionMouseLeave = () => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
     setIsVisible(false);
     setCoords(undefined);
+  };
+
+  const actionFocus = () => {
+    actionMouseEnter();
+  };
+
+  const actionBlur = () => {
+    actionMouseLeave();
   };
 
   useEffect(() => {
@@ -225,10 +233,10 @@ export const Tooltip: React.FC<TooltipProps> = ({
     <div
       ref={containerRef}
       className="relative inline-flex items-center"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onFocus={handleMouseEnter}
-      onBlur={handleMouseLeave}
+      onMouseEnter={actionMouseEnter}
+      onMouseLeave={actionMouseLeave}
+      onFocus={actionFocus}
+      onBlur={actionBlur}
     >
       {children}
       {tooltipElement && (usePortal || typeof document !== 'undefined' ? createPortal(tooltipElement, document.body) : tooltipElement)}
