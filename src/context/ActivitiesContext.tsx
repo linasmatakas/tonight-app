@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Activity, AddActivityPayload, AuthPromptReason, ModalType, ToastVariant } from '../types';
+import { Activity, AddActivityRequest, AuthPromptReason, ModalType, ToastVariant } from '../types';
 import { getUserTonightDate, getTimeUntilLocalCutoff } from '../utils/tonightCycle';
 import { activitiesApi } from '../services/api';
 import { api, extractErrorMessage } from '../services/apiClient';
@@ -90,7 +90,7 @@ export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   }, [fetchActivitiesData, authLoading]);
 
   // Add activity (enforces 3 per day limit)
-  const addActivity = useCallback(async (payload: AddActivityPayload): Promise<{ success: boolean; activity?: Activity; error?: string }> => {
+  const addActivity = useCallback(async (payload: AddActivityRequest): Promise<{ success: boolean; activity?: Activity; error?: string }> => {
     if (!token || !user || user.isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
       triggerToast(

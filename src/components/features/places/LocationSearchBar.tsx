@@ -4,7 +4,7 @@ import { useFilters, useModal, useToast } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant } from '../../../types';
 import { placesApi } from '../../../services';
-import { AutocompleteSearch, Button } from '../../ui';
+import { Autocomplete, Button } from '../../ui';
 
 export const LocationSearchBar: React.FC = () => {
   const { selectedCity, setSelectedCity } = useFilters();
@@ -60,7 +60,7 @@ export const LocationSearchBar: React.FC = () => {
   };
 
   return (
-    <AutocompleteSearch<CityOption>
+    <Autocomplete<CityOption>
       className="max-w-none sm:max-w-md min-w-0"
       options={suggestions}
       value={isOpen ? inputValue : selectedCity.displayName}

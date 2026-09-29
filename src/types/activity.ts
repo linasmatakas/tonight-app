@@ -95,8 +95,6 @@ export interface AddActivityRequest {
   date?: string;
 }
 
-export type AddActivityPayload = AddActivityRequest;
-
 export interface TonightCutoffRemaining {
   hours: number;
   minutes: number;

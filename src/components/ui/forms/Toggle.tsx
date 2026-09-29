@@ -65,6 +65,3 @@ export const Toggle: React.FC<ToggleProps> = ({
     </div>
   );
 };
-
-export type ToggleSwitchProps = ToggleProps;
-export const ToggleSwitch = Toggle;

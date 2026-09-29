@@ -8,7 +8,7 @@ import {
   TOAST_TIMING,
 } from '../../../types';
 import { evaluatePassword } from '../../../utils/passwordPolicy';
-import { InputField, Button, ToggleSwitch } from '../../ui';
+import { InputField, Button, Toggle } from '../../ui';
 import { PasswordStrengthChecklist } from './PasswordStrengthChecklist';
 
 export interface RegisterFormProps {
@@ -371,7 +371,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
         disabled={submitting}
       />
 
-      <ToggleSwitch
+      <Toggle
         checked={regUseAlias}
         onChange={actionToggleUseAlias}
         label="Start with Alias Active"

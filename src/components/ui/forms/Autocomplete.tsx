@@ -242,6 +242,3 @@ export function Autocomplete<T>({
     </div>
   );
 }
-
-export type AutocompleteSearchProps<T> = AutocompleteProps<T>;
-export const AutocompleteSearch = Autocomplete;

@@ -14,7 +14,7 @@ import {
   ToastVariant,
   TOAST_TIMING,
 } from '../../../types';
-import { Button, InputField, Label, ToggleSwitch, Badge } from '../../ui';
+import { Button, InputField, Label, Toggle, Badge } from '../../ui';
 
 export interface UserProfileViewProps {
   onLoggedOut: () => void;
@@ -354,7 +354,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         </div>
 
         {/* Turn Off / On Alias Toggle */}
-        <ToggleSwitch
+        <Toggle
           id="toggle-alias-active-btn"
           checked={useAliasToggle}
           onChange={actionToggleUseAlias}

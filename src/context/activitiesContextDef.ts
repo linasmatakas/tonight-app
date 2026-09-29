@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { Activity, AddActivityPayload } from '../types';
+import { Activity, AddActivityRequest } from '../types';
 
 export interface ActivitySlots {
   used: number;
@@ -18,7 +18,7 @@ export interface ActivitiesContextType {
   mySlotsRemaining: number;
   maxSlots: number;
   refreshActivities: () => Promise<void>;
-  addActivity: (payload: AddActivityPayload) => Promise<{ success: boolean; activity?: Activity; error?: string }>;
+  addActivity: (payload: AddActivityRequest) => Promise<{ success: boolean; activity?: Activity; error?: string }>;
   togglePlusOne: (id: number) => Promise<void>;
   deleteActivity: (id: number) => Promise<void>;
   adoptIdea: (activity: Activity) => Promise<{ success: boolean; error?: string }>;

@@ -16,7 +16,7 @@ import {
   createOrUpdateVenueMarker,
 } from '../../../utils/maps';
 import { placesApi } from '../../../services';
-import { Label, AutocompleteSearch } from '../../ui';
+import { Label, Autocomplete } from '../../ui';
 import { VenueCuratedChips } from './VenueCuratedChips';
 import { VenueMapCanvas } from './VenueMapCanvas';
 
@@ -306,7 +306,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
       </div>
 
       {/* Free Search Autocomplete Input */}
-      <AutocompleteSearch<CombinedVenueOption>
+      <Autocomplete<CombinedVenueOption>
         id="activity-venue-input"
         options={combinedVenueOptions}
         value={query}

@@ -28,6 +28,3 @@ export const FieldError: React.FC<FieldErrorProps> = ({
     </div>
   );
 };
-
-export type FormFieldErrorProps = FieldErrorProps;
-export const FormFieldError = FieldError;
