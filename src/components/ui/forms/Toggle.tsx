@@ -2,7 +2,7 @@ import React from 'react';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
 import { Label } from './Label';
 
-export interface ToggleSwitchProps {
+export interface ToggleProps {
   id?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -13,7 +13,7 @@ export interface ToggleSwitchProps {
   className?: string;
 }
 
-export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
+export const Toggle: React.FC<ToggleProps> = ({
   id,
   checked,
   onChange,
@@ -65,3 +65,6 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
     </div>
   );
 };
+
+export type ToggleSwitchProps = ToggleProps;
+export const ToggleSwitch = Toggle;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { SelectableItemVariant } from '../../types';
+import { SelectableItemVariant } from '../../../types';
 
 export interface SelectableItemProps {
   id?: string;

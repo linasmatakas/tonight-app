@@ -4,7 +4,7 @@ import { Label } from './Label';
 
 export type AutocompleteOption = Record<string, unknown>;
 
-export interface AutocompleteSearchProps<T> {
+export interface AutocompleteProps<T> {
   options: T[];
   value: string;
   onInputChange: (val: string) => void;
@@ -25,7 +25,7 @@ export interface AutocompleteSearchProps<T> {
   onOpenChange?: (open: boolean) => void;
 }
 
-export function AutocompleteSearch<T>({
+export function Autocomplete<T>({
   options,
   value,
   onInputChange,
@@ -44,7 +44,7 @@ export function AutocompleteSearch<T>({
   id,
   isOpen: externalIsOpen,
   onOpenChange,
-}: AutocompleteSearchProps<T>) {
+}: AutocompleteProps<T>) {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -242,3 +242,6 @@ export function AutocompleteSearch<T>({
     </div>
   );
 }
+
+export type AutocompleteSearchProps<T> = AutocompleteProps<T>;
+export const AutocompleteSearch = Autocomplete;

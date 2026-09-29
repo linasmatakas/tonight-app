@@ -1,14 +1,14 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
 
-interface FormFieldErrorProps {
+export interface FieldErrorProps {
   id?: string;
   error?: string;
   touched?: boolean;
   className?: string;
 }
 
-export const FormFieldError: React.FC<FormFieldErrorProps> = ({
+export const FieldError: React.FC<FieldErrorProps> = ({
   id,
   error,
   touched = true,
@@ -28,3 +28,6 @@ export const FormFieldError: React.FC<FormFieldErrorProps> = ({
     </div>
   );
 };
+
+export type FormFieldErrorProps = FieldErrorProps;
+export const FormFieldError = FieldError;

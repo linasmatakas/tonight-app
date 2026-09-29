@@ -1,7 +1,7 @@
 import React from 'react';
-import { FormFieldError } from './FormFieldError';
+import { FieldError } from './FieldError';
 import { Label, LabelProps } from './Label';
-import { LabelVariant } from '../../types';
+import { LabelVariant } from '../../../types';
 
 export interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -87,7 +87,7 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
           )}
         </div>
 
-        <FormFieldError id={errorId || (id ? `${id}-error` : undefined)} error={error} touched={touched} />
+        <FieldError id={errorId || (id ? `${id}-error` : undefined)} error={error} touched={touched} />
 
         {hint && !hasError && (
           <p className="text-[11px] text-zinc-400 leading-relaxed">{hint}</p>
