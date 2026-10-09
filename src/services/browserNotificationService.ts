@@ -1,7 +1,7 @@
 import {
   NotificationPermissionState,
   BrowserNotificationResult,
-} from '../types';
+} from '#shared/types';
 import { getReadyServiceWorker } from './browserPushService';
 
 /**

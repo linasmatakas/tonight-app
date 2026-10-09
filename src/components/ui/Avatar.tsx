@@ -1,6 +1,6 @@
 import React from 'react';
 import { User, Shield } from 'lucide-react';
-import { AvatarSize } from '../../types';
+import { AvatarSize } from '#shared/types';
 
 export interface AvatarProps {
   name?: string;

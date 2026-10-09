@@ -1,10 +1,10 @@
 import React, { Suspense, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useModal } from '../../hooks';
-import { ActiveModal, ModalType, ModalPayloadMap } from '../../types';
-import { ModalBackdropContext } from '../../context/modalContextDef';
+import { useModal } from '#shared/hooks';
+import { ActiveModal, ModalType, ModalPayloadMap } from '#shared/types';
+import { ModalBackdropContext } from '#context/modalContextDef';
 import { MODAL_REGISTRY } from './modalRegistry';
-import { ModalSkeleton } from '../ui';
+import { ModalSkeleton } from '#shared/ui';
 
 const renderModalInstance = <T extends ModalType>(
   type: T,

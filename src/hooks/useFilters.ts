@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { FilterContext } from '../context/filterContextDef';
+import { FilterContext } from '#context/filterContextDef';
 
 export const useFilters = () => {
   const context = useContext(FilterContext);

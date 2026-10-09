@@ -1,4 +1,4 @@
-import { SupportedCity, CityMetadata } from '../types';
+import { SupportedCity, CityMetadata } from '#shared/types';
 
 export const SUPPORTED_CITIES_REGISTRY: Record<SupportedCity, CityMetadata> = {
   [SupportedCity.NEW_YORK]: {

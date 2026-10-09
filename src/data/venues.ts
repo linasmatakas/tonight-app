@@ -1,4 +1,4 @@
-import { VenueSuggestion, ALL_FILTER, ActivityVibe, CityCategory, CityCoordinates } from '../types';
+import { VenueSuggestion, ALL_FILTER, ActivityVibe, CityCategory, CityCoordinates } from '#shared/types';
 
 export const CITY_COORDINATES: Record<string, CityCoordinates> = {
   'New York': { lat: 40.7128, lng: -74.006, zoom: 12 },

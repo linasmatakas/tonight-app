@@ -1,6 +1,6 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { ButtonVariant, ButtonSize, ButtonAsTag } from '../../types';
+import { ButtonVariant, ButtonSize, ButtonAsTag } from '#shared/types';
 
 export interface BaseButtonProps {
   ref?: React.Ref<HTMLButtonElement | HTMLAnchorElement>;

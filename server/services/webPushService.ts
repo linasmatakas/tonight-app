@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import webpush from 'web-push';
 import { DATA_DIR } from '../db';
-import { WebPushSubscription } from '../../src/types';
+import { WebPushSubscription } from '#shared/types';
 
 interface VapidKeys {
   publicKey: string;

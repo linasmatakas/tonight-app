@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ButtonVariant, ButtonSize } from '../../types';
+import { ButtonVariant, ButtonSize } from '#shared/types';
 import { Button } from './Button';
 
 export interface EmptyStateProps {

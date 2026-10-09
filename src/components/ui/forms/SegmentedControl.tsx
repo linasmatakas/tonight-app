@@ -1,5 +1,5 @@
 import React from 'react';
-import { SegmentedControlSize, SegmentedControlRole, LabelAsTag } from '../../../types';
+import { SegmentedControlSize, SegmentedControlRole, LabelAsTag } from '#shared/types';
 import { BaseFormFieldProps, useFormFieldProps } from './types';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { useRovingOptionSelect } from './useRovingOptionSelect';

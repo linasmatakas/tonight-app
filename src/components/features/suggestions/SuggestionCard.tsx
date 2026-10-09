@@ -7,10 +7,10 @@ import {
   ButtonSize,
   BadgeVariant,
   BadgeSize,
-} from '../../../types';
-import { getHomeSpaceDisplay } from '../../../utils/activity';
-import { getCategoryMeta } from '../../../data/categories';
-import { Badge, Button, IconButton } from '../../ui';
+} from '#shared/types';
+import { getHomeSpaceDisplay } from '#shared/utils/activity';
+import { getCategoryMeta } from '#shared/data/categories';
+import { Badge, Button, IconButton } from '#shared/ui';
 
 export interface SuggestionCardProps {
   key?: React.Key;

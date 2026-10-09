@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { ActivitiesContext } from '../context/activitiesContextDef';
+import { ActivitiesContext } from '#context/activitiesContextDef';
 
 export const useActivities = () => {
   const context = useContext(ActivitiesContext);

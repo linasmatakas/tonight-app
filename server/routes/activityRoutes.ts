@@ -10,15 +10,15 @@ import {
   PlanScope,
   TimeSlot,
   ActivityVibe,
-} from '../../src/types';
-import { createActivitySchema, toActivityCategory } from '../../src/schemas/validation';
-import { getTimeSlotSortOrder } from '../../src/utils/timeSlot';
+} from '#shared/types';
+import { createActivitySchema, toActivityCategory } from '#shared/schemas/validation';
+import { getTimeSlotSortOrder } from '#shared/utils/timeSlot';
 import {
   getUserTonightDate,
   isActivityExpired,
   getTimeUntilLocalCutoff,
-} from '../../src/utils/tonightCycle';
-import { stringToDate } from '../../src/utils/date';
+} from '#shared/utils/tonightCycle';
+import { stringToDate } from '#shared/utils/date';
 
 export const activityRouter = Router();
 

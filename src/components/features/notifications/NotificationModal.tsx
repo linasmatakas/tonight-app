@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, CheckCircle2, AlertCircle, Send, Smartphone, Lock, Clock } from 'lucide-react';
-import { useModal, useToast, useFilters, useAuth } from '../../../hooks';
+import { useModal, useToast, useFilters, useAuth } from '#shared/hooks';
 import {
   NotificationFrequency,
   NotificationPermissionState,
@@ -15,21 +15,21 @@ import {
   ModalMaxWidth,
   ButtonVariant,
   ButtonSize,
-} from '../../../types';
-import { notificationsApi } from '../../../services/api';
+} from '#shared/types';
+import { notificationsApi } from '#shared/services/api';
 import {
   requestBrowserNotificationPermission,
   showBrowserNotification,
   getNotificationPermission,
   supportsNotification,
-} from '../../../services/browserNotificationService';
-import { subscribeToWebPush, unsubscribeFromWebPush } from '../../../services/browserPushService';
-import { Modal, Button, SelectableGroup, InputField } from '../../ui';
+} from '#shared/services/browserNotificationService';
+import { subscribeToWebPush, unsubscribeFromWebPush } from '#shared/services/browserPushService';
+import { Modal, Button, SelectableGroup, InputField } from '#shared/ui';
 import {
   buildEveningReminderBody,
   formatReminderTime,
   NOTIFICATION_TITLE_EVENING,
-} from '../../../utils/notificationMessage';
+} from '#shared/utils/notificationMessage';
 
 export type NotificationModalProps = BaseModalProps<NotificationModalPayload>;
 

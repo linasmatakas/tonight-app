@@ -41,7 +41,7 @@ import {
   ReverseGeocodeResponse,
   Coordinates,
   LogoutResponse,
-} from '../types';
+} from '#shared/types';
 
 /**
  * Type guard: safely validates whether an unknown or string value is an ActivityCategory

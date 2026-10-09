@@ -7,11 +7,11 @@ import {
   VerificationPurpose,
   AuthFormField,
   StorageKey,
-} from '../types';
-import { authApi } from '../services/api';
-import { api } from '../services/apiClient';
-import { resolveAuthError } from '../utils/authErrors';
-import { getStorageItem, setStorageItem, removeStorageItem } from '../services/storageService';
+} from '#shared/types';
+import { authApi } from '#shared/services/api';
+import { api } from '#shared/services/apiClient';
+import { resolveAuthError } from '#shared/utils/authErrors';
+import { getStorageItem, setStorageItem, removeStorageItem } from '#shared/services/storageService';
 import { AuthContext, AuthActionResult } from './authContextDef';
 
 const AUTH_ME_CANCEL_GROUP = 'auth:me';

@@ -1,5 +1,5 @@
 import { Request } from 'express';
-import { User } from '../../src/types';
+import { User } from '#shared/types';
 
 export interface AuthenticatedRequest extends Request {
   user?: User;

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { useActivities, useFilters, useModal, useAuth } from '../../../hooks';
+import { useActivities, useFilters, useModal, useAuth } from '#shared/hooks';
 import { TonightSlotsBar } from './TonightSlotsBar';
 import { ScopeFilterBar } from './ScopeFilterBar';
 import { ActivityCard } from './ActivityCard';
-import { TonightDashboardMap } from '../places';
+import { TonightDashboardMap } from '#features/places';
 import {
   Button,
   SegmentedControl,
@@ -11,7 +11,7 @@ import {
   Badge,
   EmptyState,
   SelectableItem,
-} from '../../ui';
+} from '#shared/ui';
 import {
   FeedViewMode,
   AuthPromptReason,
@@ -25,8 +25,8 @@ import {
   BadgeSize,
   SelectableItemRole,
   SegmentedControlSize,
-} from '../../../types';
-import { stringToDate } from '../../../utils/date';
+} from '#shared/types';
+import { stringToDate } from '#shared/utils/date';
 import { Moon, Plus, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
 
 interface MainFeedProps {

@@ -19,7 +19,7 @@
  * local clock.
  */
 
-import { TonightCutoffRemaining } from '../types';
+import { TonightCutoffRemaining } from '#shared/types';
 import { dateToString } from './date';
 
 /**

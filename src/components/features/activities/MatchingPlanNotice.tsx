@@ -1,7 +1,7 @@
 import React from 'react';
 import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
-import { Activity, ButtonVariant, ButtonSize } from '../../../types';
-import { Button } from '../../ui';
+import { Activity, ButtonVariant, ButtonSize } from '#shared/types';
+import { Button } from '#shared/ui';
 
 export interface MatchingPlanNoticeProps {
   matchingPlan: Activity;

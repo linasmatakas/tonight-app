@@ -3,7 +3,7 @@ import {
   LabelVariant,
   LabelSize,
   LabelAsTag,
-} from '../../../types';
+} from '#shared/types';
 
 export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   id?: string;

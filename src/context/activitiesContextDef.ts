@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { Activity, AddActivityRequest } from '../types';
+import { Activity, AddActivityRequest } from '#shared/types';
 
 export interface ActivitySlots {
   used: number;

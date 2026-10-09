@@ -7,7 +7,7 @@ import {
   Globe,
   RefreshCw,
 } from 'lucide-react';
-import { useModal, useToast, useFilters, useActivities, useAuth } from '../../../hooks';
+import { useModal, useToast, useFilters, useActivities, useAuth } from '#shared/hooks';
 import {
   ModalType,
   AuthPromptReason,
@@ -25,16 +25,16 @@ import {
   BaseModalProps,
   ToastVariant,
   SegmentedControlSize,
-} from '../../../types';
-import { getSuggestionsForScope } from '../../../data/categories';
-import { suggestionsApi } from '../../../services/api';
+} from '#shared/types';
+import { getSuggestionsForScope } from '#shared/data/categories';
+import { suggestionsApi } from '#shared/services/api';
 import {
   Modal,
   Button,
   IconButton,
   SegmentedControl,
   SelectableGroup,
-} from '../../ui';
+} from '#shared/ui';
 import { SuggestionCard } from './SuggestionCard';
 
 enum DecisiveMood {

@@ -1,4 +1,4 @@
-import { User } from '../../src/types';
+import { User } from '#shared/types';
 
 // Fun nocturnal anonymous aliases for random generator
 export const ADJECTIVES = [

@@ -9,13 +9,13 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useModal, useToast, useActivities, useFilters, useMapWheelZoom } from '../../../hooks';
-import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, ToastVariant, ModalMaxWidth, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, ButtonAsTag } from '../../../types';
-import { toActivityCategory } from '../../../schemas/validation';
-import { createNocturnalMap, createOrUpdateVenueMarker } from '../../../utils/maps';
-import { placesApi } from '../../../services';
-import { Modal, Button, Badge } from '../../ui';
+import { useModal, useToast, useActivities, useFilters, useMapWheelZoom } from '#shared/hooks';
+import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
+import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, ToastVariant, ModalMaxWidth, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, ButtonAsTag } from '#shared/types';
+import { toActivityCategory } from '#shared/schemas/validation';
+import { createNocturnalMap, createOrUpdateVenueMarker } from '#shared/utils/maps';
+import { placesApi } from '#shared/services';
+import { Modal, Button, Badge } from '#shared/ui';
 
 export interface VenueMapModalProps extends BaseModalProps<VenueMapPayload> {
   venue?: string;

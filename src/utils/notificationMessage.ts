@@ -3,7 +3,7 @@
  * Standardizes reminder copy, timing display, and push payload structure.
  */
 
-import { NotificationMessageParams, GeneratedNotificationPayload, NotificationTime } from '../types';
+import { NotificationMessageParams, GeneratedNotificationPayload, NotificationTime } from '#shared/types';
 
 export const NOTIFICATION_TITLE_EVENING = "What's the move tonight? 🌙";
 export const DEFAULT_OPEN_SLOTS_COUNT = 3;

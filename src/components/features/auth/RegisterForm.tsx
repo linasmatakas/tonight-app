@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff, ShieldAlert } from 'lucide-react';
-import { useAuth, useToast, useActivities } from '../../../hooks';
+import { useAuth, useToast, useActivities } from '#shared/hooks';
 import {
   AuthFormField,
   VerificationPurpose,
@@ -9,9 +9,9 @@ import {
   ButtonVariant,
   ButtonSize,
   LabelVariant,
-} from '../../../types';
-import { evaluatePassword } from '../../../utils/passwordPolicy';
-import { InputField, Button, Toggle } from '../../ui';
+} from '#shared/types';
+import { evaluatePassword } from '#shared/utils/passwordPolicy';
+import { InputField, Button, Toggle } from '#shared/ui';
 import { PasswordStrengthChecklist } from './PasswordStrengthChecklist';
 
 export interface RegisterFormProps {

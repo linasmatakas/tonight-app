@@ -13,7 +13,7 @@ import {
   RegenerateAliasResponse,
   LogoutResponse,
   AuthErrorPayload,
-} from '../../types';
+} from '#shared/types';
 import {
   authUserResponseSchema,
   loginResponseSchema,
@@ -23,7 +23,7 @@ import {
   updateNotificationsResponseSchema,
   regenerateAliasResponseSchema,
   logoutResponseSchema,
-} from '../../schemas/validation';
+} from '#shared/schemas/validation';
 
 export const authApi = {
   getCurrentUser: (cancelGroup?: string) =>

@@ -3,7 +3,7 @@ import { Loader2, X } from 'lucide-react';
 import { Label } from './Label';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { BaseFormFieldProps, useFormFieldProps } from './types';
-import { LabelVariant, LabelSize, LabelAsTag } from '../../../types';
+import { LabelVariant, LabelSize, LabelAsTag } from '#shared/types';
 
 export type AutocompleteOption = Record<string, unknown>;
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { LabelVariant, LabelSize, LabelAsTag } from '../../../types';
+import { LabelVariant, LabelSize, LabelAsTag } from '#shared/types';
 
 /**
  * Canonical base properties for the visual wrapper & labeling presentation of a form control.

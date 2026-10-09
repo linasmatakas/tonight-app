@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { ToastItem, ToastOptions, ToastVariant } from '../types/toast';
-import { calculateToastDuration } from '../utils/toastTiming';
+import { ToastItem, ToastOptions, ToastVariant } from '#shared/types';
+import { calculateToastDuration } from '#shared/utils/toastTiming';
 import { ToastContext } from './toastContextDef';
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {

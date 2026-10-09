@@ -11,7 +11,7 @@ import {
   ALL_FILTER,
   AllFilter,
   CategoryMeta,
-} from '../types';
+} from '#shared/types';
 
 // ----------------------------------------------------
 // 1. MATCHING CATEGORIES FOR CITY & WORLDWIDE

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Home } from 'lucide-react';
-import { SelectableItemVariant, LabelVariant } from '../../../types';
-import { Label, SelectableGroup, InputField } from '../../ui';
+import { SelectableItemVariant, LabelVariant } from '#shared/types';
+import { Label, SelectableGroup, InputField } from '#shared/ui';
 
 export interface HomeNookPickerProps {
   venueOrPlace: string;

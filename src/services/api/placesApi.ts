@@ -6,12 +6,12 @@ import {
   ReverseGeocodeResponse,
   CityAutocompleteResponse,
   Coordinates,
-} from '../../types';
+} from '#shared/types';
 import {
   cityAutocompleteResponseSchema,
   placeSearchResponseSchema,
   reverseGeocodeResponseSchema,
-} from '../../schemas/validation';
+} from '#shared/schemas/validation';
 
 export const placesApi = {
   autocompleteCities: async (

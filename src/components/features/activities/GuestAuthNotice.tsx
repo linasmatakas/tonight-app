@@ -1,6 +1,6 @@
 import React from 'react';
-import { Button } from '../../ui';
-import { ButtonVariant, ButtonSize } from '../../../types';
+import { Button } from '#shared/ui';
+import { ButtonVariant, ButtonSize } from '#shared/types';
 
 export interface GuestAuthNoticeProps {
   onRegisterClick: () => void;

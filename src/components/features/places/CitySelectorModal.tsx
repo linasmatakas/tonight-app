@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
-import { useToast, useFilters } from '../../../hooks';
-import { POPULAR_CITIES } from '../../../data/categories';
-import { getCityMetadata } from '../../../data/cities';
-import { CityOption, CitySelectorPayload, BaseModalProps, SelectableItemVariant, ToastVariant, LabelVariant, LabelSize, LabelAsTag, ModalMaxWidth } from '../../../types';
-import { placesApi } from '../../../services';
-import { Modal, InputField, Label, SelectableItem } from '../../ui';
+import { useToast, useFilters } from '#shared/hooks';
+import { POPULAR_CITIES } from '#shared/data/categories';
+import { getCityMetadata } from '#shared/data/cities';
+import { CityOption, CitySelectorPayload, BaseModalProps, SelectableItemVariant, ToastVariant, LabelVariant, LabelSize, LabelAsTag, ModalMaxWidth } from '#shared/types';
+import { placesApi } from '#shared/services';
+import { Modal, InputField, Label, SelectableItem } from '#shared/ui';
 
 export type CitySelectorModalProps = BaseModalProps<CitySelectorPayload>;
 

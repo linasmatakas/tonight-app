@@ -7,8 +7,8 @@ import {
   ACTIVITY_VIBES,
   SelectableItemVariant,
   LabelVariant,
-} from '../../../types';
-import { Label, SelectableGroup } from '../../ui';
+} from '#shared/types';
+import { Label, SelectableGroup } from '#shared/ui';
 
 export interface TimeSlotVibePickerProps {
   timeSlot?: TimeSlot;

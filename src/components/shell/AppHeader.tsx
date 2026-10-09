@@ -1,9 +1,9 @@
 import React from 'react';
 import { Moon, Bell } from 'lucide-react';
-import { useModal, useAuth } from '../../hooks';
-import { LocationSearchBar } from '../features/places/LocationSearchBar';
-import { Button, Avatar, Tooltip } from '../ui';
-import { AuthPromptReason, ModalType, ButtonVariant, ButtonSize, TooltipPlacement, AvatarSize } from '../../types';
+import { useModal, useAuth } from '#shared/hooks';
+import { LocationSearchBar } from '#features/places/LocationSearchBar';
+import { Button, Avatar, Tooltip } from '#shared/ui';
+import { AuthPromptReason, ModalType, ButtonVariant, ButtonSize, TooltipPlacement, AvatarSize } from '#shared/types';
 
 export function AppHeader() {
   const { openModal } = useModal();

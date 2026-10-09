@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { ScopeFilter, FeedSortOrder, CityOption, CategoryFilter } from '../types';
+import { ScopeFilter, FeedSortOrder, CityOption, CategoryFilter } from '#shared/types';
 
 export interface FilterContextType {
   selectedCity: CityOption;

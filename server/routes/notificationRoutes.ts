@@ -7,8 +7,8 @@ import {
   getVapidPublicKey,
   sendWebPushNotification,
 } from '../services/webPushService';
-import { WebPushSubscription } from '../../src/types';
-import { buildEveningReminderNotification } from '../../src/utils/notificationMessage';
+import { WebPushSubscription } from '#shared/types';
+import { buildEveningReminderNotification } from '#shared/utils/notificationMessage';
 
 export const notificationRouter = Router();
 

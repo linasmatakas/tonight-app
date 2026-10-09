@@ -7,14 +7,14 @@ import {
   AddActivityResponse,
   TogglePlusOneResponse,
   DeleteActivityResponse,
-} from '../../types';
+} from '#shared/types';
 import {
   getActivitiesResponseSchema,
   getMyTonightActivitiesResponseSchema,
   addActivityResponseSchema,
   togglePlusOneResponseSchema,
   deleteActivityResponseSchema,
-} from '../../schemas/validation';
+} from '#shared/schemas/validation';
 
 export const activitiesApi = {
   getActivities: (params: FetchActivitiesParams, cancelGroup?: string) =>

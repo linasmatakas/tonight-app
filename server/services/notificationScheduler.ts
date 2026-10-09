@@ -1,7 +1,7 @@
 import { db, saveDb } from '../db';
-import { NotificationFrequency } from '../../src/types';
+import { NotificationFrequency } from '#shared/types';
 import { sendWebPushNotification } from './webPushService';
-import { buildEveningReminderNotification } from '../../src/utils/notificationMessage';
+import { buildEveningReminderNotification } from '#shared/utils/notificationMessage';
 
 export interface DispatchRecord {
   userId: number;

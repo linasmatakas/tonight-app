@@ -2,7 +2,7 @@ import React from 'react';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { BaseFormFieldProps, useFormFieldProps } from './types';
-import { LabelAsTag, FormFieldLayout } from '../../../types';
+import { LabelAsTag, FormFieldLayout } from '#shared/types';
 
 export interface ToggleProps extends BaseFormFieldProps {
   ref?: React.Ref<HTMLButtonElement>;

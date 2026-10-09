@@ -1,4 +1,4 @@
-import { TimeSlot } from '../types';
+import { TimeSlot } from '#shared/types';
 
 /**
  * Numerical sort score for chronological ordering of evening time slots (earliest to latest).

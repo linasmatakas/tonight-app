@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Globe, Building2, TrendingUp, Sparkles, Home, Search, X, ChevronDown, ChevronUp, Clock } from 'lucide-react';
-import { useModal, useFilters } from '../../../hooks';
-import { getCategoriesForScope } from '../../../data/categories';
+import { useModal, useFilters } from '#shared/hooks';
+import { getCategoriesForScope } from '#shared/data/categories';
 import {
   ScopeFilter,
   FeedSortOrder,
@@ -11,14 +11,14 @@ import {
   ButtonSize,
   SelectableItemVariant,
   SegmentedControlSize,
-} from '../../../types';
+} from '#shared/types';
 import {
   InputField,
   SegmentedControl,
   SelectableGroup,
   IconButton,
   Button,
-} from '../../ui';
+} from '#shared/ui';
 
 export function ScopeFilterBar() {
   const { openModal } = useModal();

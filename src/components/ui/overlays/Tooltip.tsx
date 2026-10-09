@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { TooltipPlacement } from '../../../types';
+import { TooltipPlacement } from '#shared/types';
 
 export interface TooltipProps {
   content: React.ReactNode;

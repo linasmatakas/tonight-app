@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Sparkles } from 'lucide-react';
-import { useModal, useToast, useFilters, useActivities, useAuth } from '../../../hooks';
+import { useModal, useToast, useFilters, useActivities, useAuth } from '#shared/hooks';
 import {
   Activity,
   ActivityCategory,
@@ -19,10 +19,10 @@ import {
   ModalMaxWidth,
   ButtonVariant,
   ButtonSize,
-} from '../../../types';
-import { getCategoriesForScope } from '../../../data/categories';
-import { VenuePickerWithMap } from '../places/VenuePickerWithMap';
-import { Modal, InputField, Button } from '../../ui';
+} from '#shared/types';
+import { getCategoriesForScope } from '#shared/data/categories';
+import { VenuePickerWithMap } from '#features/places/VenuePickerWithMap';
+import { Modal, InputField, Button } from '#shared/ui';
 import { GuestAuthNotice } from './GuestAuthNotice';
 import { PlanScopeCategorySelector } from './PlanScopeCategorySelector';
 import { MatchingPlanNotice } from './MatchingPlanNotice';

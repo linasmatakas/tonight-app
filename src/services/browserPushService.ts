@@ -1,4 +1,4 @@
-import { SubscribeWebPushResult } from '../types';
+import { SubscribeWebPushResult } from '#shared/types';
 import { notificationsApi } from './api';
 import { supportsServiceWorker } from './browserNotificationService';
 

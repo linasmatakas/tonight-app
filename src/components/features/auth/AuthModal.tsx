@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Save } from 'lucide-react';
-import { useAuth } from '../../../hooks';
+import { useAuth } from '#shared/hooks';
 import {
   AuthModalMode,
   AuthPromptReason,
@@ -9,8 +9,8 @@ import {
   ButtonVariant,
   ButtonSize,
   SegmentedControlSize,
-} from '../../../types';
-import { Modal, Button, SegmentedControl } from '../../ui';
+} from '#shared/types';
+import { Modal, Button, SegmentedControl } from '#shared/ui';
 import { AuthSpamWarningBanner } from './AuthSpamWarningBanner';
 import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';

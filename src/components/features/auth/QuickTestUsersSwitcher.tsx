@@ -1,6 +1,6 @@
 import React from 'react';
-import { Button, Label } from '../../ui';
-import { LabelAsTag, LabelVariant, LabelSize, ButtonVariant, ButtonSize } from '../../../types';
+import { Button, Label } from '#shared/ui';
+import { LabelAsTag, LabelVariant, LabelSize, ButtonVariant, ButtonSize } from '#shared/types';
 
 export interface QuickTestUsersSwitcherProps {
   onSelectUser: (userNum: number, email: string) => void;

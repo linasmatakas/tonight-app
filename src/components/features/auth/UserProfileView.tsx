@@ -7,7 +7,7 @@ import {
   User as UserIcon,
   RefreshCw,
 } from 'lucide-react';
-import { useAuth, useToast, useActivities } from '../../../hooks';
+import { useAuth, useToast, useActivities } from '#shared/hooks';
 import {
   AuthFormField,
   VerificationPurpose,
@@ -20,8 +20,8 @@ import {
   LabelAsTag,
   BadgeVariant,
   BadgeSize,
-} from '../../../types';
-import { Button, InputField, Label, Toggle, Badge } from '../../ui';
+} from '#shared/types';
+import { Button, InputField, Label, Toggle, Badge } from '#shared/ui';
 
 export interface UserProfileViewProps {
   onLoggedOut: () => void;

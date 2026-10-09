@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff, ShieldAlert } from 'lucide-react';
-import { useAuth, useToast, useActivities } from '../../../hooks';
-import { AuthFormField, ToastVariant, LabelVariant } from '../../../types';
-import { InputField } from '../../ui';
+import { useAuth, useToast, useActivities } from '#shared/hooks';
+import { AuthFormField, ToastVariant, LabelVariant } from '#shared/types';
+import { InputField } from '#shared/ui';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
 export interface LoginFormProps {

@@ -2,7 +2,7 @@ import React from 'react';
 import { BaseFormFieldWrapperProps, FormFieldA11y } from './types';
 import { Label } from './Label';
 import { FieldError } from './FieldError';
-import { LabelAsTag, FormFieldLayout } from '../../../types';
+import { LabelAsTag, FormFieldLayout } from '#shared/types';
 
 export interface FormFieldWrapperProps extends BaseFormFieldWrapperProps {
   children: React.ReactNode;

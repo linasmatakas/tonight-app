@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import DOMPurify from 'dompurify';
-import { VenueMarkerOptions } from '../types';
+import { VenueMarkerOptions } from '#shared/types';
 
 export const getGoogleMapsUrl = (venue: string, city?: string): string => {
   const query = venue && city ? `${venue}, ${city}` : venue || city || '';

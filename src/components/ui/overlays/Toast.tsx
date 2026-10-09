@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Sparkles, X, ChevronRight } from 'lucide-react';
-import { useToastProgress } from '../../../hooks';
-import { ToastItem, ToastVariant, ToastRole } from '../../../types';
+import { useToastProgress } from '#shared/hooks';
+import { ToastItem, ToastVariant, ToastRole } from '#shared/types';
 
 export interface ToastProps {
   toast: ToastItem;

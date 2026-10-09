@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import { Type, ThinkingLevel } from '@google/genai';
 import { getGeminiClient } from '../services/gemini';
 import { db } from '../db';
-import { generateSuggestionsSchema } from '../../src/schemas/validation';
+import { generateSuggestionsSchema } from '#shared/schemas/validation';
 import { RawSuggestionItem } from '../types';
 
 export const suggestionRouter = Router();

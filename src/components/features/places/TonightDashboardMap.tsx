@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
-import { useFilters, useActivities, useModal, useMapWheelZoom } from '../../../hooks';
-import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '../../../types';
-import { getHomeSpaceDisplay } from '../../../utils/activity';
-import { CATEGORIES } from '../../../data/categories';
-import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { createNocturnalMap } from '../../../utils/maps';
-import { Badge, Button, SelectableGroup, IconButton } from '../../ui';
+import { useFilters, useActivities, useModal, useMapWheelZoom } from '#shared/hooks';
+import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '#shared/types';
+import { getHomeSpaceDisplay } from '#shared/utils/activity';
+import { CATEGORIES } from '#shared/data/categories';
+import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
+import { createNocturnalMap } from '#shared/utils/maps';
+import { Badge, Button, SelectableGroup, IconButton } from '#shared/ui';
 import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
 
 interface TonightDashboardMapProps {

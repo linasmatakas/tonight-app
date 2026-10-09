@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { ModalType, ModalPayloadMap, ActiveModal } from '../types';
+import { ModalType, ModalPayloadMap, ActiveModal } from '#shared/types';
 
 export interface ModalContextType {
   isDialogOpen: boolean;

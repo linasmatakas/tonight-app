@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { ToastItem, ToastOptions, ToastVariant } from '../types/toast';
+import { ToastItem, ToastOptions, ToastVariant } from '#shared/types';
 
 export interface ToastContextType {
   toasts: ToastItem[];

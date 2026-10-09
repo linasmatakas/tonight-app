@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Check } from 'lucide-react';
-import { useFilters, useModal, useToast } from '../../../hooks';
-import { POPULAR_CITIES } from '../../../data/categories';
-import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant } from '../../../types';
-import { placesApi } from '../../../services';
-import { Autocomplete, Button } from '../../ui';
+import { useFilters, useModal, useToast } from '#shared/hooks';
+import { POPULAR_CITIES } from '#shared/data/categories';
+import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant } from '#shared/types';
+import { placesApi } from '#shared/services';
+import { Autocomplete, Button } from '#shared/ui';
 
 export function LocationSearchBar() {
   const { selectedCity, setSelectedCity } = useFilters();

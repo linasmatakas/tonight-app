@@ -10,9 +10,9 @@ import {
 } from '../auth';
 import { generateUniqueAnonymousAlias, checkNameConflict } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
-import { User, NotificationPreferences, NotificationPermissionState, NotificationTime, NotificationFrequency } from '../../src/types';
-import { updateNotificationsSchema } from '../../src/schemas/validation';
-import { evaluatePassword } from '../../src/utils/passwordPolicy';
+import { User, NotificationPreferences, NotificationPermissionState, NotificationTime, NotificationFrequency } from '#shared/types';
+import { updateNotificationsSchema } from '#shared/schemas/validation';
+import { evaluatePassword } from '#shared/utils/passwordPolicy';
 
 export const authRouter = Router();
 

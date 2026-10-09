@@ -11,7 +11,7 @@ import {
   AuthDomainError,
   AuthErrorPayload,
   ApiErrorShape,
-} from '../types';
+} from '#shared/types';
 
 export const resolveAuthError = (
   error: ApiErrorShape<AuthErrorPayload> | Error | string,

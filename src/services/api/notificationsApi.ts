@@ -1,9 +1,9 @@
 import { api } from '../apiClient';
-import { TestNotificationPayload, TestNotificationResponse, VapidPublicKeyResponse } from '../../types';
+import { TestNotificationPayload, TestNotificationResponse, VapidPublicKeyResponse } from '#shared/types';
 import {
   testNotificationResponseSchema,
   vapidPublicKeyResponseSchema,
-} from '../../schemas/validation';
+} from '#shared/schemas/validation';
 
 export const notificationsApi = {
   sendTestNotification: (payload: TestNotificationPayload) =>

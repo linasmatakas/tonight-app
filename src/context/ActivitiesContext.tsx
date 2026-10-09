@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Activity, AddActivityRequest, AuthPromptReason, ModalType, ToastVariant } from '../types';
-import { getUserTonightDate, getTimeUntilLocalCutoff } from '../utils/tonightCycle';
-import { activitiesApi } from '../services/api';
-import { api, extractErrorMessage } from '../services/apiClient';
-import { useAuth, useFilters, useModal, useToast } from '../hooks';
+import { Activity, AddActivityRequest, AuthPromptReason, ModalType, ToastVariant } from '#shared/types';
+import { getUserTonightDate, getTimeUntilLocalCutoff } from '#shared/utils/tonightCycle';
+import { activitiesApi } from '#shared/services/api';
+import { api, extractErrorMessage } from '#shared/services/apiClient';
+import { useAuth, useFilters, useModal, useToast } from '#shared/hooks';
 import { ActivitiesContext, ActivitySlots } from './activitiesContextDef';
 
 const ACTIVITIES_FEED_CANCEL_GROUP = 'activities:feed';

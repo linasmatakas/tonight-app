@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, CardVariant } from '../../../types';
-import { getHomeSpaceDisplay } from '../../../utils/activity';
-import { getCategoryMeta } from '../../../data/categories';
-import { useActivities, useModal, useToast, useAuth } from '../../../hooks';
-import { formatTimeAgo } from '../../../utils/time';
-import { Card, Button, Badge, Avatar } from '../../ui';
+import { Activity, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, CardVariant } from '#shared/types';
+import { getHomeSpaceDisplay } from '#shared/utils/activity';
+import { getCategoryMeta } from '#shared/data/categories';
+import { useActivities, useModal, useToast, useAuth } from '#shared/hooks';
+import { formatTimeAgo } from '#shared/utils/time';
+import { Card, Button, Badge, Avatar } from '#shared/ui';
 
 export interface ActivityCardProps {
   activity: Activity;

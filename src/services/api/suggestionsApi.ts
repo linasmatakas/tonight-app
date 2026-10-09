@@ -1,6 +1,6 @@
 import { api } from '../apiClient';
-import { GenerateAiSuggestionsPayload, GenerateAiSuggestionsResponse } from '../../types';
-import { generateAiSuggestionsResponseSchema } from '../../schemas/validation';
+import { GenerateAiSuggestionsPayload, GenerateAiSuggestionsResponse } from '#shared/types';
+import { generateAiSuggestionsResponseSchema } from '#shared/schemas/validation';
 
 export const suggestionsApi = {
   generateAiSuggestions: (

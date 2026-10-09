@@ -3,7 +3,7 @@ import {
   ModalType,
   ModalPayloadMap,
   ActiveModal,
-} from '../types';
+} from '#shared/types';
 import { ModalContext } from './modalContextDef';
 
 export function ModalProvider({ children }: { children: React.ReactNode }) {

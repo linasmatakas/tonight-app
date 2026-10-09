@@ -7,15 +7,15 @@ import {
   Loader2,
   Star,
 } from 'lucide-react';
-import { ActivityCategory, VenueSuggestion, PlaceSearchResult, PlaceSource, Coordinates, LabelVariant } from '../../../types';
-import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { useFilters, useMapWheelZoom } from '../../../hooks';
+import { ActivityCategory, VenueSuggestion, PlaceSearchResult, PlaceSource, Coordinates, LabelVariant } from '#shared/types';
+import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
+import { useFilters, useMapWheelZoom } from '#shared/hooks';
 import {
   createNocturnalMap,
   createOrUpdateVenueMarker,
-} from '../../../utils/maps';
-import { placesApi } from '../../../services';
-import { Autocomplete } from '../../ui';
+} from '#shared/utils/maps';
+import { placesApi } from '#shared/services';
+import { Autocomplete } from '#shared/ui';
 import { VenueCuratedChips } from './VenueCuratedChips';
 import { VenueMapCanvas } from './VenueMapCanvas';
 

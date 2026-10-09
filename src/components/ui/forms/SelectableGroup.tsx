@@ -1,5 +1,5 @@
 import React from 'react';
-import { SelectableItemVariant, SelectableItemRole, LabelAsTag } from '../../../types';
+import { SelectableItemVariant, SelectableItemRole, LabelAsTag } from '#shared/types';
 import { BaseFormFieldProps, useFormFieldProps } from './types';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { SelectableItem } from './SelectableItem';

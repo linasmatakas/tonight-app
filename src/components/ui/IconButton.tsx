@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from './Button';
-import { ButtonVariant, ButtonSize } from '../../types';
+import { ButtonVariant, ButtonSize } from '#shared/types';
 
 export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   id?: string;

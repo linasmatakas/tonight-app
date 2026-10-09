@@ -1,8 +1,8 @@
 import React from 'react';
 import { Home, Building2 } from 'lucide-react';
-import { PlanScope, ActivityCategory, SelectableItemVariant, LabelVariant, ButtonVariant, ButtonSize } from '../../../types';
-import { getCategoriesForScope } from '../../../data/categories';
-import { Label, Button, SelectableGroup } from '../../ui';
+import { PlanScope, ActivityCategory, SelectableItemVariant, LabelVariant, ButtonVariant, ButtonSize } from '#shared/types';
+import { getCategoriesForScope } from '#shared/data/categories';
+import { Label, Button, SelectableGroup } from '#shared/ui';
 
 export interface PlanScopeCategorySelectorProps {
   planScope: PlanScope;

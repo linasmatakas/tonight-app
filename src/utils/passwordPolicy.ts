@@ -15,7 +15,7 @@ import {
   PasswordStrengthLabel,
   PasswordRuleCheck,
   PasswordValidationResult,
-} from '../types';
+} from '#shared/types';
 
 export const evaluatePassword = (password: string): PasswordValidationResult => {
   const trimmed = password || '';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { AuthPromptReason } from '../../../types';
+import { AuthPromptReason } from '#shared/types';
 
 export interface AuthSpamWarningBannerProps {
   reason?: AuthPromptReason;

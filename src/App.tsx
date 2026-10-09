@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { AuthProvider } from './context/AuthContext';
-import { ToastProvider } from './context/ToastContext';
-import { FilterProvider } from './context/FilterContext';
-import { ActivitiesProvider } from './context/ActivitiesContext';
-import { ModalProvider } from './context/ModalContext';
-import { AppIntroScreen } from './components/features/intro';
-import { MainFeed } from './components/features/activities';
-import { AppShell } from './components/shell';
+import { AuthProvider } from '#context/AuthContext';
+import { ToastProvider } from '#context/ToastContext';
+import { FilterProvider } from '#context/FilterContext';
+import { ActivitiesProvider } from '#context/ActivitiesContext';
+import { ModalProvider } from '#context/ModalContext';
+import { AppIntroScreen } from '#features/intro';
+import { MainFeed } from '#features/activities';
+import { AppShell } from '#shell';
 
 function AppContent() {
   const [showIntro, setShowIntro] = useState<boolean>(true);

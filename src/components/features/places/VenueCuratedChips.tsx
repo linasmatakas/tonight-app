@@ -1,7 +1,7 @@
 import React from 'react';
 import { Sparkles, MapPin } from 'lucide-react';
-import { VenueSuggestion, SelectableItemVariant } from '../../../types';
-import { SelectableGroup } from '../../ui';
+import { VenueSuggestion, SelectableItemVariant } from '#shared/types';
+import { SelectableGroup } from '#shared/ui';
 
 export interface VenueCuratedChipsProps {
   city: string;

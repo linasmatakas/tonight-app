@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { db } from './db';
-import { User } from '../src/types';
+import { User } from '#shared/types';
 import { AuthenticatedRequest } from './types';
 
 const BCRYPT_SALT_ROUNDS = 10;

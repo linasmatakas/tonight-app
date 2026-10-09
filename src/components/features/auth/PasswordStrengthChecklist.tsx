@@ -1,6 +1,6 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
-import { evaluatePassword } from '../../../utils/passwordPolicy';
+import { evaluatePassword } from '#shared/utils/passwordPolicy';
 
 export interface PasswordStrengthChecklistProps {
   password: string;

@@ -1,4 +1,4 @@
-import { ToastVariant } from '../types/toast';
+import { ToastVariant } from '#shared/types';
 
 /**
  * Calculates default duration in milliseconds for a toast based on its variant

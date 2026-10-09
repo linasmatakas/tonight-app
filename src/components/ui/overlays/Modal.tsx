@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState, useCallback, useId, useContext } fr
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from '../IconButton';
-import { ModalMaxWidth, ButtonVariant, ButtonSize } from '../../../types';
-import { ModalBackdropContext } from '../../../context/modalContextDef';
+import { ModalMaxWidth, ButtonVariant, ButtonSize } from '#shared/types';
+import { ModalBackdropContext } from '#context/modalContextDef';
 
 export interface ModalProps {
   isOpen: boolean;

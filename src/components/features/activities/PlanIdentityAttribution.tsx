@@ -1,6 +1,6 @@
 import React from 'react';
-import { User, AvatarSize, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '../../../types';
-import { Avatar, Badge, Button } from '../../ui';
+import { User, AvatarSize, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '#shared/types';
+import { Avatar, Badge, Button } from '#shared/ui';
 
 export interface PlanIdentityAttributionProps {
   user?: User;

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import { User } from '../src/types';
-import { dateToString } from '../src/utils/date';
+import { User } from '#shared/types';
+import { dateToString } from '#shared/utils/date';
 import { DbSchema, StoredActivity } from './types';
 
 export const DATA_DIR = path.join(process.cwd(), 'data');

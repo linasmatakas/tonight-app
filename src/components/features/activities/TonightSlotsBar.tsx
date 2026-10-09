@@ -1,10 +1,10 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
-import { useActivities, useModal, useAuth } from '../../../hooks';
-import { getCategoryMeta } from '../../../data/categories';
-import { AuthPromptReason, ModalType, PlanScope, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize } from '../../../types';
-import { getHomeSpaceDisplay } from '../../../utils/activity';
-import { Badge, Tooltip, Button } from '../../ui';
+import { useActivities, useModal, useAuth } from '#shared/hooks';
+import { getCategoryMeta } from '#shared/data/categories';
+import { AuthPromptReason, ModalType, PlanScope, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize } from '#shared/types';
+import { getHomeSpaceDisplay } from '#shared/utils/activity';
+import { Badge, Tooltip, Button } from '#shared/ui';
 
 export function TonightSlotsBar() {
   const {

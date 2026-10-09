@@ -1,5 +1,5 @@
 import React from 'react';
-import { SkeletonVariant } from '../../types';
+import { SkeletonVariant } from '#shared/types';
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;

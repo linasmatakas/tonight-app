@@ -1,5 +1,5 @@
 import React from 'react';
-import { CardVariant } from '../../types';
+import { CardVariant } from '#shared/types';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;

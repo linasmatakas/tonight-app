@@ -1,4 +1,4 @@
-import { ActivityCategory, ActivityVibe, PlanScope, TimeSlot, AnonymousAuthor, User } from '../../src/types';
+import { ActivityCategory, ActivityVibe, PlanScope, TimeSlot, AnonymousAuthor, User } from '#shared/types';
 
 export interface StoredActivity {
   id: number;

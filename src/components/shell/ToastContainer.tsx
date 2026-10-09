@@ -1,7 +1,7 @@
 import React from 'react';
 import { AnimatePresence } from 'motion/react';
-import { useToast } from '../../hooks';
-import { Toast } from '../ui';
+import { useToast } from '#shared/hooks';
+import { Toast } from '#shared/ui';
 
 export function ToastContainer() {
   const { toasts, dismissToast } = useToast();

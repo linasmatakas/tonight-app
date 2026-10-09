@@ -1,4 +1,4 @@
-import { StorageKey, StorageValueMap } from '../types';
+import { StorageKey, StorageValueMap } from '#shared/types';
 
 export type StorageOperation = 'get' | 'set' | 'remove' | 'clear';
 

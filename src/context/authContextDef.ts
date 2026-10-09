@@ -6,7 +6,7 @@ import {
   WebPushSubscription,
   VerificationPurpose,
   AuthFormField,
-} from '../types';
+} from '#shared/types';
 
 export interface AuthActionResult {
   success: boolean;

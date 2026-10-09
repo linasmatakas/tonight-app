@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { ModalContext, ModalContextType } from '../context/modalContextDef';
+import { ModalContext, ModalContextType } from '#context/modalContextDef';
 
 export const useModal = (): ModalContextType => {
   const context = useContext(ModalContext);

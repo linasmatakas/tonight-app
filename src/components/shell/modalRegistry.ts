@@ -1,11 +1,11 @@
 import React from 'react';
-import { ModalType, ModalPayloadMap, BaseModalProps } from '../../types';
-import { AuthModal } from '../features/auth/AuthModal';
-import { AddActivityModal } from '../features/activities/AddActivityModal';
-import { SuggestionsModal } from '../features/suggestions/SuggestionsModal';
-import { CitySelectorModal } from '../features/places/CitySelectorModal';
-import { VenueMapModal } from '../features/places/VenueMapModal';
-import { NotificationModal } from '../features/notifications/NotificationModal';
+import { ModalType, ModalPayloadMap, BaseModalProps } from '#shared/types';
+import { AuthModal } from '#features/auth/AuthModal';
+import { AddActivityModal } from '#features/activities/AddActivityModal';
+import { SuggestionsModal } from '#features/suggestions/SuggestionsModal';
+import { CitySelectorModal } from '#features/places/CitySelectorModal';
+import { VenueMapModal } from '#features/places/VenueMapModal';
+import { NotificationModal } from '#features/notifications/NotificationModal';
 
 export type ModalComponentMap = {
   [K in ModalType]: React.ComponentType<BaseModalProps<ModalPayloadMap[K]>>;

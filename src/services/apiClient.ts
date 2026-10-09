@@ -10,7 +10,7 @@
  */
 
 import { getStorageItem } from './storageService';
-import { StorageKey, HttpResult, ApiErrorShape, QueryParams } from '../types';
+import { StorageKey, HttpResult, ApiErrorShape, QueryParams } from '#shared/types';
 
 export const DEFAULT_REQUEST_TIMEOUT_MS = 20000;
 
