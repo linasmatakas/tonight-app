@@ -12,6 +12,7 @@ import {
   PlaceSource,
   NotificationFrequency,
   NotificationPermissionState,
+  AvatarColor,
   AnonymousAuthor,
   Activity,
   GetActivitiesResponse,
@@ -191,7 +192,7 @@ export type RegisterUserInput = z.infer<typeof registerUserSchema>;
 
 export const anonymousAuthorSchema: z.ZodType<AnonymousAuthor> = z.object({
   alias: z.string(),
-  avatarColor: z.string(),
+  avatarColor: z.nativeEnum(AvatarColor),
   badgeIcon: z.string(),
 });
 
@@ -272,7 +273,7 @@ export const userSchema: z.ZodType<User> = z.object({
   useAlias: z.boolean(),
   isGuest: z.boolean(),
   isEmailVerified: z.boolean().optional(),
-  avatarColor: z.string(),
+  avatarColor: z.nativeEnum(AvatarColor),
   city: z.string().optional(),
   createdAt: z.coerce.date(),
   notificationsEnabled: z.boolean(),

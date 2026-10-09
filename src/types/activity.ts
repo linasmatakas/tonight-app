@@ -1,4 +1,5 @@
 import { ActivityCategory, ActivityVibe, PlanScope, ScopeFilter, CategoryFilter } from './category';
+import { AvatarColor } from './ui';
 import { QueryParams } from './api';
 import { Coordinates } from './places';
 
@@ -41,7 +42,7 @@ export enum FeedViewMode {
 
 export interface AnonymousAuthor {
   alias: string; // e.g., "Neon Wanderer", "Midnight Reader", "Velvet Stargazer"
-  avatarColor: string; // Tailwind color class or hex
+  avatarColor: AvatarColor;
   badgeIcon: string; // Lucide icon name or emoji
 }
 

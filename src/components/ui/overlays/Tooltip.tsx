@@ -161,10 +161,27 @@ export function Tooltip({
     };
   }, [isVisible, updatePosition]);
 
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
   const actionMouseEnter = () => {
     if (disabled || !content) {return;}
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
     timeoutRef.current = setTimeout(() => {
-      setIsVisible(true);
+      if (isMountedRef.current) {
+        setIsVisible(true);
+      }
     }, delayMs);
   };
 
@@ -183,14 +200,6 @@ export function Tooltip({
   const actionBlur = () => {
     actionMouseLeave();
   };
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, []);
 
   if (disabled || !content) {
     return children;

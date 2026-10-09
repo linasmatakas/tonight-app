@@ -77,13 +77,26 @@ export enum TooltipPlacement {
   AUTO = 'auto',
 }
 
-// Avatar Sizes
+// Avatar Sizes & Colors
 export enum AvatarSize {
   XS = 'xs',
   SM = 'sm',
   MD = 'md',
   LG = 'lg',
   XL = 'xl',
+}
+
+export enum AvatarColor {
+  VIOLET = 'violet',
+  INDIGO = 'indigo',
+  AMBER = 'amber',
+  EMERALD = 'emerald',
+  ROSE = 'rose',
+  ZINC = 'zinc',
+  CYAN = 'cyan',
+  FUCHSIA = 'fuchsia',
+  BLUE = 'blue',
+  ORANGE = 'orange',
 }
 
 // Skeleton Variants

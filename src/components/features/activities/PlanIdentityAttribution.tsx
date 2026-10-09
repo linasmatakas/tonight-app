@@ -1,5 +1,5 @@
 import React from 'react';
-import { User, AvatarSize, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '#shared/types';
+import { User, AvatarSize, AvatarColor, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '#shared/types';
 import { Avatar, Badge, Button } from '#shared/ui';
 
 export interface PlanIdentityAttributionProps {
@@ -24,7 +24,7 @@ export function PlanIdentityAttribution({
         <div className="flex items-center gap-2.5 min-w-0">
           <Avatar
             name={authorName}
-            color={user?.avatarColor || 'bg-violet-600'}
+            color={user?.avatarColor || AvatarColor.VIOLET}
             size={AvatarSize.SM}
             isAnonymous={postWithAlias}
           />

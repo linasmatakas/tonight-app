@@ -1,3 +1,5 @@
+import { AvatarColor } from './ui';
+
 export enum NotificationFrequency {
   DAILY = 'daily',
   WEEKENDS = 'weekends',
@@ -99,7 +101,7 @@ export interface User {
   useAlias: boolean; // Toggle whether alias is active (true) or display name is used (false)
   isGuest: boolean;
   isEmailVerified?: boolean;
-  avatarColor: string;
+  avatarColor: AvatarColor;
   city?: string;
   createdAt: Date;
   notificationsEnabled: boolean;

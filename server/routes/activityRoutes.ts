@@ -10,6 +10,7 @@ import {
   PlanScope,
   TimeSlot,
   ActivityVibe,
+  AvatarColor,
 } from '#shared/types';
 import { createActivitySchema, toActivityCategory } from '#shared/schemas/validation';
 import { getTimeSlotSortOrder } from '#shared/utils/timeSlot';
@@ -62,7 +63,7 @@ function formatActivityResponse(
     usedAlias: wasAliasUsed,
     anonymousAuthor: {
       alias: authorDisplay,
-      avatarColor: (authorUser && authorUser.avatarColor) || act.anonymousAuthor?.avatarColor || 'bg-violet-500',
+      avatarColor: (authorUser && authorUser.avatarColor) || act.anonymousAuthor?.avatarColor || AvatarColor.VIOLET,
       badgeIcon: act.anonymousAuthor?.badgeIcon || 'Sparkles',
     },
     createdAt: act.createdAt,
@@ -349,7 +350,7 @@ activityRouter.post('/', (req: Request, res: Response) => {
     usedAlias: useAliasForPost,
     anonymousAuthor: {
       alias: useAliasForPost ? postAlias : authorDisplayName,
-      avatarColor: user.avatarColor || 'bg-violet-500',
+      avatarColor: user.avatarColor || AvatarColor.VIOLET,
       badgeIcon: category === HomeCategory.MOVIES ? 'Film' : category === CityCategory.DINING ? 'Utensils' : 'Sparkles',
     },
     createdAt: new Date(),
@@ -450,7 +451,7 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
             : (nextAuthorUser.displayName || nextAuthorUser.email.split('@')[0]);
           activity.anonymousAuthor = {
             alias: authorDisplay,
-            avatarColor: nextAuthorUser.avatarColor || 'bg-violet-500',
+            avatarColor: nextAuthorUser.avatarColor || AvatarColor.VIOLET,
             badgeIcon: activity.anonymousAuthor?.badgeIcon || 'Sparkles',
           };
         }
@@ -539,7 +540,7 @@ activityRouter.delete('/:id', (req: Request, res: Response) => {
           : (nextAuthorUser.displayName || nextAuthorUser.email.split('@')[0]);
         activity.anonymousAuthor = {
           alias: authorDisplay,
-          avatarColor: nextAuthorUser.avatarColor || 'bg-violet-500',
+          avatarColor: nextAuthorUser.avatarColor || AvatarColor.VIOLET,
           badgeIcon: activity.anonymousAuthor?.badgeIcon || 'Sparkles',
         };
       }

@@ -20,8 +20,10 @@ import {
   LabelAsTag,
   BadgeVariant,
   BadgeSize,
+  AvatarSize,
+  AvatarColor,
 } from '#shared/types';
-import { Button, InputField, Label, Toggle, Badge } from '#shared/ui';
+import { Button, InputField, Label, Toggle, Badge, Avatar } from '#shared/ui';
 
 export interface UserProfileViewProps {
   onLoggedOut: () => void;
@@ -248,13 +250,12 @@ export function UserProfileView({
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div
-              className={`flex h-11 w-11 items-center justify-center rounded-xl text-white font-bold text-sm shadow-md ring-2 ring-zinc-700/50 ${
-                user?.avatarColor || 'bg-violet-600'
-              }`}
-            >
-              {currentPostingName?.charAt(0) || 'U'}
-            </div>
+            <Avatar
+              name={currentPostingName || 'Member'}
+              color={user?.avatarColor || AvatarColor.VIOLET}
+              size={AvatarSize.LG}
+              isAnonymous={useAliasToggle}
+            />
             <div>
               <div className="flex items-center gap-2">
                 <Label as={LabelAsTag.SPAN} variant={LabelVariant.MUTED} size={LabelSize.XS}>Posting As:</Label>

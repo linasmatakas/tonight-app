@@ -1,11 +1,11 @@
 import React from 'react';
 import { User, Shield } from 'lucide-react';
-import { AvatarSize } from '#shared/types';
+import { AvatarSize, AvatarColor } from '#shared/types';
 
 export interface AvatarProps {
   name?: string;
   src?: string;
-  color?: string;
+  color?: AvatarColor;
   size?: AvatarSize;
   isAnonymous?: boolean;
   isOnline?: boolean;
@@ -67,7 +67,21 @@ export function Avatar({
     return str.slice(0, 2).toUpperCase();
   };
 
-  const resolvedColor = color || (isAnonymous ? 'bg-indigo-600' : 'bg-violet-600');
+  const avatarColorClasses: Record<AvatarColor, string> = {
+    [AvatarColor.VIOLET]: 'bg-violet-600',
+    [AvatarColor.INDIGO]: 'bg-indigo-600',
+    [AvatarColor.AMBER]: 'bg-amber-600',
+    [AvatarColor.EMERALD]: 'bg-emerald-600',
+    [AvatarColor.ROSE]: 'bg-rose-600',
+    [AvatarColor.ZINC]: 'bg-zinc-700',
+    [AvatarColor.CYAN]: 'bg-cyan-600',
+    [AvatarColor.FUCHSIA]: 'bg-fuchsia-600',
+    [AvatarColor.BLUE]: 'bg-blue-600',
+    [AvatarColor.ORANGE]: 'bg-orange-600',
+  };
+
+  const activeColorKey = color || (isAnonymous ? AvatarColor.INDIGO : AvatarColor.VIOLET);
+  const resolvedColor = avatarColorClasses[activeColorKey] || 'bg-violet-600';
 
   return (
     <div

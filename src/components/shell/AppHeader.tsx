@@ -3,7 +3,7 @@ import { Moon, Bell } from 'lucide-react';
 import { useModal, useAuth } from '#shared/hooks';
 import { LocationSearchBar } from '#features/places/LocationSearchBar';
 import { Button, Avatar, Tooltip } from '#shared/ui';
-import { AuthPromptReason, ModalType, ButtonVariant, ButtonSize, TooltipPlacement, AvatarSize } from '#shared/types';
+import { AuthPromptReason, ModalType, ButtonVariant, ButtonSize, TooltipPlacement, AvatarSize, AvatarColor } from '#shared/types';
 
 export function AppHeader() {
   const { openModal } = useModal();
@@ -75,7 +75,7 @@ export function AppHeader() {
             >
               <Avatar
                 name={user?.useAlias !== false ? (user?.anonymousAlias || 'Guest') : user?.displayName || 'Member'}
-                color={user?.avatarColor || 'bg-zinc-700'}
+                color={user?.avatarColor || AvatarColor.ZINC}
                 size={AvatarSize.XS}
                 isAnonymous={user?.useAlias !== false}
                 className="mr-1.5"

@@ -57,7 +57,10 @@ export const useRovingOptionSelect = <T extends string = string>({
         return;
       }
 
-      const currentIdxInEnabled = enabledList.findIndex((item) => item.opt.value === value);
+      const focusedRefIndex = itemRefs.current.findIndex((el) => el === document.activeElement);
+      const currentIdxInEnabled = enabledList.findIndex((item) =>
+        item.index === (focusedRefIndex !== -1 ? focusedRefIndex : activeFocusIndex)
+      );
 
       let targetInEnabled = -1;
 
@@ -94,7 +97,7 @@ export const useRovingOptionSelect = <T extends string = string>({
         itemRefs.current[target.index]?.focus();
       }
     },
-    [disabled, enabledList, value, onChange]
+    [disabled, enabledList, activeFocusIndex, onChange]
   );
 
   return {

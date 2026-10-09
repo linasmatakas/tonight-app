@@ -66,7 +66,7 @@ export function Modal({
   closeOnEsc = true,
   hideBackdrop = false,
   id,
-}: ModalProps): React.ReactElement | null {
+}: ModalProps): React.ReactElement {
   const hasSharedBackdrop = useContext(ModalBackdropContext);
   const shouldRenderBackdrop = !hasSharedBackdrop && !hideBackdrop;
   const reactId = useId();

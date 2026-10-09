@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, CardVariant } from '#shared/types';
+import { Activity, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, AvatarColor, CardVariant } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { getCategoryMeta } from '#shared/data/categories';
 import { useActivities, useModal, useToast, useAuth } from '#shared/hooks';
@@ -189,7 +189,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
         <div className="flex items-center gap-2 min-w-0">
           <Avatar
             name={activity.anonymousAuthor?.alias || 'Anonymous Owl'}
-            color={activity.anonymousAuthor?.avatarColor || 'bg-violet-600'}
+            color={activity.anonymousAuthor?.avatarColor || AvatarColor.VIOLET}
             size={AvatarSize.SM}
             isAnonymous={true}
           />

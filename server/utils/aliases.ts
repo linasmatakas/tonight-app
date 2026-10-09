@@ -1,4 +1,4 @@
-import { User } from '#shared/types';
+import { User, AvatarColor } from '#shared/types';
 
 // Fun nocturnal anonymous aliases for random generator
 export const ADJECTIVES = [
@@ -11,9 +11,15 @@ export const NOUNS = [
   'Drifter', 'Voyager', 'Owl', 'Dreamer', 'Mixologist', 'Explorer'
 ];
 
-export const AVATAR_COLORS = [
-  'bg-rose-500', 'bg-violet-500', 'bg-amber-500', 'bg-cyan-500',
-  'bg-emerald-500', 'bg-fuchsia-500', 'bg-blue-500', 'bg-orange-500'
+export const AVATAR_COLORS: AvatarColor[] = [
+  AvatarColor.ROSE,
+  AvatarColor.VIOLET,
+  AvatarColor.AMBER,
+  AvatarColor.CYAN,
+  AvatarColor.EMERALD,
+  AvatarColor.FUCHSIA,
+  AvatarColor.BLUE,
+  AvatarColor.ORANGE,
 ];
 
 // Check whether a name (alias or displayName) is already in use by another user
@@ -55,7 +61,7 @@ export function checkNameConflict(
 export function generateUniqueAnonymousAlias(
   users: User[],
   excludeUserId?: number
-): { alias: string; avatarColor: string } {
+): { alias: string; avatarColor: AvatarColor } {
   const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
   const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
   const color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];

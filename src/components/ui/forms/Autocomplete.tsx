@@ -109,7 +109,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     if (isOpen && itemRefs.current[safeHighlightedIndex]) {
       itemRefs.current[safeHighlightedIndex]?.scrollIntoView({
         block: 'nearest',
-        behavior: 'smooth',
+        behavior: 'auto',
       });
     }
   }, [safeHighlightedIndex, isOpen]);
@@ -188,7 +188,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     <FormFieldWrapper {...wrapperProps} fieldA11y={fieldA11y}>
       <div ref={containerRef} className={`relative w-full ${className}`}>
         <div
-          className={`flex items-center gap-1.5 rounded-full border bg-zinc-900/90 px-3 py-1.5 text-xs transition shadow-sm w-full min-w-0 ${
+          className={`flex items-center gap-1.5 rounded-xl border bg-zinc-900/90 px-3.5 py-2.5 text-xs transition shadow-sm w-full min-w-0 ${
             fieldA11y.hasError
               ? 'border-rose-500/80 bg-rose-950/20'
               : isOpen
