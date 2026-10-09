@@ -1,14 +1,10 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { User } from '../src/types';
 import { dateToString } from '../src/utils/date';
 import { DbSchema, StoredActivity } from './types';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-export const DATA_DIR = path.join(__dirname, '..', 'data');
+export const DATA_DIR = path.join(process.cwd(), 'data');
 export const DB_FILE = path.join(DATA_DIR, 'tonight_db.json');
 
 // Ensure data directory exists

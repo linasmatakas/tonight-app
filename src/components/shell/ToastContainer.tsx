@@ -3,7 +3,7 @@ import { AnimatePresence } from 'motion/react';
 import { useToast } from '../../hooks';
 import { Toast } from '../ui';
 
-export const ToastContainer: React.FC = () => {
+export function ToastContainer() {
   const { toasts, dismissToast } = useToast();
   const actionDismissToast = dismissToast;
 

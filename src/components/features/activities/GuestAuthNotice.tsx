@@ -1,11 +1,12 @@
 import React from 'react';
 import { Button } from '../../ui';
+import { ButtonVariant, ButtonSize } from '../../../types';
 
 export interface GuestAuthNoticeProps {
   onRegisterClick: () => void;
 }
 
-export const GuestAuthNotice: React.FC<GuestAuthNoticeProps> = ({ onRegisterClick }) => {
+export function GuestAuthNotice({ onRegisterClick }: GuestAuthNoticeProps) {
   return (
     <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
       <div className="flex items-center justify-between gap-3">
@@ -17,8 +18,8 @@ export const GuestAuthNotice: React.FC<GuestAuthNoticeProps> = ({ onRegisterClic
         </div>
         <Button
           type="button"
-          variant="primary"
-          size="xs"
+          variant={ButtonVariant.PRIMARY}
+          size={ButtonSize.XS}
           onClick={onRegisterClick}
           className="shrink-0 font-bold !bg-amber-500 hover:!bg-amber-400 !text-zinc-950"
         >
@@ -27,4 +28,4 @@ export const GuestAuthNotice: React.FC<GuestAuthNoticeProps> = ({ onRegisterClic
       </div>
     </div>
   );
-};
+}

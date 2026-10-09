@@ -1,7 +1,7 @@
 import React from 'react';
 import { Shield, Sparkles } from 'lucide-react';
 
-export const AppFooter: React.FC = () => {
+export function AppFooter() {
   return (
     <footer className="relative mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 border-t border-zinc-900 text-center text-xs text-zinc-500 space-y-2">
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-zinc-400">

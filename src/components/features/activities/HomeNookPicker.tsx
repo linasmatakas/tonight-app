@@ -1,6 +1,7 @@
 import React from 'react';
 import { Home } from 'lucide-react';
-import { Label, SelectableItem, InputField } from '../../ui';
+import { SelectableItemVariant, LabelVariant } from '../../../types';
+import { Label, SelectableGroup, InputField } from '../../ui';
 
 export interface HomeNookPickerProps {
   venueOrPlace: string;
@@ -15,22 +16,30 @@ const COZY_NOOKS = [
   'Balcony / Porch',
 ];
 
-export const HomeNookPicker: React.FC<HomeNookPickerProps> = ({
+export function HomeNookPicker({
   venueOrPlace,
   onChangeVenueOrPlace,
-}) => {
-  const actionToggleNook = (room: string) => () => {
-    onChangeVenueOrPlace(venueOrPlace === room ? '' : room);
-  };
+}: HomeNookPickerProps) {
+  const nookInputId = React.useId();
 
   const actionChangeInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChangeVenueOrPlace(e.target.value.slice(0, 24));
   };
 
+  const actionSelectNook = (val?: string) => {
+    onChangeVenueOrPlace(val ?? '');
+  };
+
+  const nookOptions = COZY_NOOKS.map((room) => ({
+    value: room,
+    label: room,
+    accentColor: 'border-amber-500/50 bg-amber-500/15 text-amber-300 font-semibold',
+  }));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <Label htmlFor="activity-home-nook-input" variant="uppercase-muted">
+        <Label htmlFor={nookInputId} variant={LabelVariant.UPPERCASE_MUTED}>
           Cozy Space / Nook
         </Label>
         {venueOrPlace.length >= 20 ? (
@@ -46,27 +55,24 @@ export const HomeNookPicker: React.FC<HomeNookPickerProps> = ({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-1.5 mb-2">
-        {COZY_NOOKS.map((room) => (
-          <SelectableItem
-            key={room}
-            variant="chip"
-            isSelected={venueOrPlace === room}
-            onClick={actionToggleNook(room)}
-            label={room}
-            accentColor="border-amber-500/50 bg-amber-500/15 text-amber-300 font-semibold"
-          />
-        ))}
-      </div>
+      <SelectableGroup
+        aria-label="Suggested cozy spaces"
+        variant={SelectableItemVariant.CHIP}
+        options={nookOptions}
+        value={venueOrPlace}
+        onChange={actionSelectNook}
+        allowDeselect
+        gridClassName="flex flex-wrap gap-1.5 mb-2"
+      />
 
       <InputField
-        id="activity-home-nook-input"
+        id={nookInputId}
         type="text"
         value={venueOrPlace}
         onChange={actionChangeInput}
         maxLength={24}
         placeholder="e.g. Living Room, Blanket Fort, Balcony"
-        icon={<Home className="h-3.5 w-3.5 text-zinc-500" />}
+        leftElement={<Home className="h-3.5 w-3.5 text-zinc-500" />}
       />
     </div>
   );

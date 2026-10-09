@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const RiverwalkManFrame: React.FC = () => {
+export function RiverwalkManFrame() {
   return (
     <div className="relative w-full h-full md:aspect-video overflow-hidden rounded-none md:rounded-2xl border-b md:border border-teal-500/20 md:border-teal-500/25 bg-gradient-to-br from-zinc-950 via-teal-950/25 to-zinc-900 shadow-xl group">
       <img

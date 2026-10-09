@@ -6,6 +6,9 @@ import {
   VerificationPurpose,
   ToastVariant,
   TOAST_TIMING,
+  ButtonVariant,
+  ButtonSize,
+  LabelVariant,
 } from '../../../types';
 import { evaluatePassword } from '../../../utils/passwordPolicy';
 import { InputField, Button, Toggle } from '../../ui';
@@ -17,11 +20,11 @@ export interface RegisterFormProps {
   onSubmittingChange?: (submitting: boolean) => void;
 }
 
-export const RegisterForm: React.FC<RegisterFormProps> = ({
+export function RegisterForm({
   onSuccess,
   formId = 'auth-account-form',
   onSubmittingChange,
-}) => {
+}: RegisterFormProps) {
   const { registerWithEmail, sendVerificationCode } = useAuth();
   const { triggerToast } = useToast();
   const { refreshActivities } = useActivities();
@@ -243,12 +246,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
       {/* Email Field with Verification Trigger */}
       <div>
         <InputField
-          id="auth-email-input"
           type="email"
           label="Email"
-          labelVariant="uppercase-muted"
+          labelVariant={LabelVariant.UPPERCASE_MUTED}
           labelExtra={<span className="text-[10px] text-violet-400 font-medium">Must be verified</span>}
-          icon={<Mail className="h-4 w-4 text-zinc-500" />}
+          leftElement={<Mail className="h-4 w-4 text-zinc-500" />}
           value={email}
           onBlur={actionBlurEmail}
           onChange={actionChangeEmail}
@@ -263,8 +265,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
           </span>
           <Button
             type="button"
-            variant="secondary"
-            size="xs"
+            variant={ButtonVariant.SECONDARY}
+            size={ButtonSize.XS}
             onClick={actionSendCode}
             disabled={sendingCode || resendCooldown > 0 || !email.trim() || !email.includes('@')}
             className="!border-violet-500/40 !bg-violet-600/20 text-violet-300 hover:!bg-violet-600/30"
@@ -283,11 +285,10 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
       {/* Verification Code Field */}
       <div>
         <InputField
-          id="auth-verification-code-input"
           type="text"
           label="Verification Code (6 Digits)"
-          labelVariant="uppercase-muted"
-          icon={<ShieldCheck className="h-4 w-4 text-zinc-500" />}
+          labelVariant={LabelVariant.UPPERCASE_MUTED}
+          leftElement={<ShieldCheck className="h-4 w-4 text-zinc-500" />}
           maxLength={6}
           value={verificationCode}
           onBlur={actionBlurCode}
@@ -309,11 +310,10 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
       {/* Password Field with Strength Indicator */}
       <div>
         <InputField
-          id="auth-password-input"
           type={showPassword ? 'text' : 'password'}
           label="Password"
-          labelVariant="uppercase-muted"
-          icon={<Lock className="h-4 w-4 text-zinc-500" />}
+          labelVariant={LabelVariant.UPPERCASE_MUTED}
+          leftElement={<Lock className="h-4 w-4 text-zinc-500" />}
           rightElement={
             <button
               type="button"
@@ -338,12 +338,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
       {/* Registration Persona Fields */}
       <InputField
-        id="reg-displayname-input"
         type="text"
         label="Display Name (Unique)"
-        labelVariant="uppercase-muted"
+        labelVariant={LabelVariant.UPPERCASE_MUTED}
         labelOptional="Optional"
-        icon={<UserIcon className="h-4 w-4 text-zinc-500" />}
+        leftElement={<UserIcon className="h-4 w-4 text-zinc-500" />}
         value={regDisplayName}
         onBlur={actionBlurDisplayName}
         onChange={actionChangeDisplayName}
@@ -355,12 +354,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
       />
 
       <InputField
-        id="reg-alias-input"
         type="text"
         label="Anonymous Alias (Unique)"
-        labelVariant="uppercase-muted"
+        labelVariant={LabelVariant.UPPERCASE_MUTED}
         labelOptional="Optional"
-        icon={<Sparkles className="h-4 w-4 text-zinc-500" />}
+        leftElement={<Sparkles className="h-4 w-4 text-zinc-500" />}
         value={regAlias}
         onBlur={actionBlurAlias}
         onChange={actionChangeAlias}
@@ -375,7 +373,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
         checked={regUseAlias}
         onChange={actionToggleUseAlias}
         label="Start with Alias Active"
-        description={regUseAlias ? 'Posts will be anonymous' : 'Posts will use your display name'}
+        hint={regUseAlias ? 'Posts will be anonymous' : 'Posts will use your display name'}
         activeText="Alias ON"
         inactiveText="Alias OFF"
         disabled={submitting}

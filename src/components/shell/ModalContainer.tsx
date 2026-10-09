@@ -15,7 +15,7 @@ const renderModalInstance = <T extends ModalType>(
   return <Component {...props} payload={payload} />;
 };
 
-export const ModalContainer: React.FC = () => {
+export function ModalContainer() {
   const { activeModal, closeModal, notifyExitComplete } = useModal();
 
   // Keep track of the currently rendering modal so that when activeModal becomes undefined,

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const CyberpunkBarFrame: React.FC = () => {
+export function CyberpunkBarFrame() {
   return (
     <div className="relative w-full h-full md:aspect-video overflow-hidden rounded-none md:rounded-2xl border-none md:border border-fuchsia-500/20 md:border-fuchsia-500/25 bg-gradient-to-br from-zinc-950 via-fuchsia-950/25 to-zinc-900 shadow-xl group">
       <img

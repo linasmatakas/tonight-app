@@ -5,12 +5,15 @@ import {
   ScopeFilter,
   ButtonVariant,
   ButtonSize,
+  BadgeVariant,
+  BadgeSize,
 } from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
 import { Badge, Button, IconButton } from '../../ui';
 
 export interface SuggestionCardProps {
+  key?: React.Key;
   suggestion: SuggestionItem;
   scope: ScopeFilter;
   isHighlighted?: boolean;
@@ -22,7 +25,7 @@ export interface SuggestionCardProps {
   id?: string;
 }
 
-export const SuggestionCard: React.FC<SuggestionCardProps> = ({
+export function SuggestionCard({
   suggestion,
   scope,
   isHighlighted = false,
@@ -32,7 +35,7 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
   onLockIn,
   onCustomize,
   id,
-}) => {
+}: SuggestionCardProps) {
   const catMeta = getCategoryMeta(suggestion.category, scope);
 
   const actionCustomize = () => {
@@ -67,7 +70,7 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
               </span>
             )}
             {suggestion.badge && !isHighlighted && (
-              <Badge variant="violet" size="xs">
+              <Badge variant={BadgeVariant.VIOLET} size={BadgeSize.XS}>
                 {suggestion.badge}
               </Badge>
             )}

@@ -9,7 +9,7 @@ import { ActivitiesContext, ActivitySlots } from './activitiesContextDef';
 const ACTIVITIES_FEED_CANCEL_GROUP = 'activities:feed';
 const ACTIVITIES_MY_TONIGHT_CANCEL_GROUP = 'activities:my-tonight';
 
-export const ActivitiesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export function ActivitiesProvider({ children }: { children: React.ReactNode }) {
   const { user, token, loading: authLoading } = useAuth();
   const { scope, selectedCity, selectedCategory, sortOrder, searchQuery, includePast } = useFilters();
   const { openModal } = useModal();

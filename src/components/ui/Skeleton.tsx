@@ -1,25 +1,27 @@
 import React from 'react';
+import { SkeletonVariant } from '../../types';
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
-  variant?: 'text' | 'circular' | 'rectangular' | 'rounded';
+  variant?: SkeletonVariant;
   width?: string | number;
   height?: string | number;
+  style?: React.CSSProperties;
 }
 
-export const Skeleton: React.FC<SkeletonProps> = ({
+export function Skeleton({
   className = '',
-  variant = 'rounded',
+  variant = SkeletonVariant.ROUNDED,
   width,
   height,
   style,
   ...rest
-}) => {
-  const variantStyles = {
-    text: 'h-4 rounded',
-    circular: 'rounded-full aspect-square',
-    rectangular: 'rounded-none',
-    rounded: 'rounded-xl',
+}: SkeletonProps): React.ReactElement {
+  const variantStyles: Record<SkeletonVariant, string> = {
+    [SkeletonVariant.TEXT]: 'h-4 rounded',
+    [SkeletonVariant.CIRCULAR]: 'rounded-full aspect-square',
+    [SkeletonVariant.RECTANGULAR]: 'rounded-none',
+    [SkeletonVariant.ROUNDED]: 'rounded-xl',
   };
 
   return (
@@ -34,15 +36,15 @@ export const Skeleton: React.FC<SkeletonProps> = ({
       {...rest}
     />
   );
-};
+}
 
-export const ActivityCardSkeleton: React.FC = () => {
+export function ActivityCardSkeleton(): React.ReactElement {
   return (
     <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4 sm:p-5 flex flex-col justify-between gap-4">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Skeleton variant="circular" width={28} height={28} />
+            <Skeleton variant={SkeletonVariant.CIRCULAR} width={28} height={28} />
             <Skeleton width={90} height={14} />
           </div>
           <Skeleton width={60} height={20} className="rounded-full" />
@@ -59,4 +61,4 @@ export const ActivityCardSkeleton: React.FC = () => {
       </div>
     </div>
   );
-};
+}

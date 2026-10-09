@@ -11,6 +11,8 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   rightIcon?: React.ReactNode;
   onRemove?: () => void;
   removeLabel?: string;
+  onClick?: (e: React.MouseEvent<HTMLSpanElement>) => void;
+  title?: string;
   className?: string;
   children?: React.ReactNode;
 }
@@ -32,7 +34,7 @@ const sizeStyles: Record<BadgeSize, string> = {
   [BadgeSize.MD]: 'px-2.5 py-1 text-xs gap-1.5 font-semibold',
 };
 
-export const Badge: React.FC<BadgeProps> = ({
+export function Badge({
   variant = BadgeVariant.DEFAULT,
   size = BadgeSize.SM,
   dot = false,
@@ -44,7 +46,7 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
   children,
   ...rest
-}) => {
+}: BadgeProps): React.ReactElement {
   const actionRemove = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     onRemove?.();
@@ -86,4 +88,4 @@ export const Badge: React.FC<BadgeProps> = ({
       )}
     </span>
   );
-};
+}

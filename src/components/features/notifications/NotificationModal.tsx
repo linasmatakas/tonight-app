@@ -11,6 +11,10 @@ import {
   BaseModalProps,
   ToastVariant,
   TOAST_TIMING,
+  SelectableItemVariant,
+  ModalMaxWidth,
+  ButtonVariant,
+  ButtonSize,
 } from '../../../types';
 import { notificationsApi } from '../../../services/api';
 import {
@@ -20,7 +24,7 @@ import {
   supportsNotification,
 } from '../../../services/browserNotificationService';
 import { subscribeToWebPush, unsubscribeFromWebPush } from '../../../services/browserPushService';
-import { Modal, Button, Label, SelectableItem } from '../../ui';
+import { Modal, Button, SelectableGroup, InputField } from '../../ui';
 import {
   buildEveningReminderBody,
   formatReminderTime,
@@ -29,11 +33,11 @@ import {
 
 export type NotificationModalProps = BaseModalProps<NotificationModalPayload>;
 
-export const NotificationModal: React.FC<NotificationModalProps> = ({
+export function NotificationModal({
   isOpen,
   onClose,
   onExitComplete,
-}) => {
+}: NotificationModalProps) {
   const { openModal } = useModal();
   const { triggerToast } = useToast();
   const { selectedCity } = useFilters();
@@ -55,6 +59,13 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
   // Format the time for display (e.g. "6:00 PM" or "8:30 PM") using shared formatter
   const formattedReminderTime = formatReminderTime(reminderTime);
+
+  const selectedNotificationTime: NotificationTime | undefined =
+    reminderTime === NotificationTime.KICKOFF_1800 ||
+    reminderTime === NotificationTime.PRIME_2000 ||
+    reminderTime === NotificationTime.LATE_2200
+      ? reminderTime
+      : undefined;
 
   // Only re-synchronize local modal state when the modal transitions from closed to open
   const wasOpenRef = useRef(false);
@@ -222,7 +233,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
   };
 
-  const actionSelectReminderTime = (time: string) => () => {
+  const actionSelectReminderTime = (time: NotificationTime) => {
     setReminderTime(time);
   };
 
@@ -230,7 +241,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     setReminderTime(e.target.value);
   };
 
-  const actionSelectFrequency = (freq: NotificationFrequency) => () => {
+  const actionSelectFrequency = (freq: NotificationFrequency) => {
     setFrequency(freq);
   };
 
@@ -239,15 +250,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       onExitComplete={onExitComplete}
-      maxWidth="md"
+      maxWidth={ModalMaxWidth.MD}
       icon={<Bell className="h-4 w-4" />}
       title="Evening Push Reminders"
       subtitle={`Never miss an evening move. Get a gentle reminder to add your plans or see what's trending in ${selectedCity.displayName}.`}
       footer={
         <div className="flex items-center justify-between w-full">
           <Button
-            variant="ghost"
-            size="xs"
+            variant={ButtonVariant.GHOST}
+            size={ButtonSize.XS}
             disabled={testing || saving || isGuest || !isEnabled}
             isLoading={testing}
             onClick={actionSendTestPush}
@@ -259,16 +270,16 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
           {isGuest ? (
             <Button
-              variant="primary"
-              size="sm"
+              variant={ButtonVariant.PRIMARY}
+              size={ButtonSize.SM}
               onClick={actionSignInToEnable}
             >
               Sign In to Enable
             </Button>
           ) : (
             <Button
-              variant="primary"
-              size="sm"
+              variant={ButtonVariant.PRIMARY}
+              size={ButtonSize.SM}
               disabled={saving}
               isLoading={saving}
               onClick={actionSaveSettings}
@@ -293,8 +304,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               </div>
             </div>
             <Button
-              variant="primary"
-              size="xs"
+              variant={ButtonVariant.PRIMARY}
+              size={ButtonSize.XS}
               onClick={actionSignInToEnable}
               className="shrink-0 whitespace-nowrap px-3.5 py-1.5"
             >
@@ -331,8 +342,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               </div>
             </div>
             <Button
-              variant={isEnabled ? 'secondary' : 'primary'}
-              size="xs"
+              variant={isEnabled ? ButtonVariant.SECONDARY : ButtonVariant.PRIMARY}
+              size={ButtonSize.XS}
               onClick={actionToggleNotifications}
               className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 ${
                 isEnabled ? 'text-rose-400 hover:text-rose-300 hover:bg-rose-950/20' : ''
@@ -347,37 +358,23 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         <div className={`space-y-4 transition-opacity duration-200 ${isGuest || !isEnabled ? 'opacity-40 pointer-events-none select-none' : ''}`}>
           {/* Preferred Reminder Time */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label variant="uppercase-muted">Preferred Evening Check-in Time</Label>
-              <span className="text-xs text-violet-400 font-mono font-medium">{formattedReminderTime}</span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <SelectableItem
-                variant="card"
-                isSelected={reminderTime === NotificationTime.KICKOFF_1800}
-                onClick={actionSelectReminderTime(NotificationTime.KICKOFF_1800)}
-                icon="🌆"
-                label="6:00 PM"
-                sublabel="Kickoff"
-              />
-              <SelectableItem
-                variant="card"
-                isSelected={reminderTime === NotificationTime.PRIME_2000}
-                onClick={actionSelectReminderTime(NotificationTime.PRIME_2000)}
-                icon="🌙"
-                label="8:00 PM"
-                sublabel="Prime Vibe"
-              />
-              <SelectableItem
-                variant="card"
-                isSelected={reminderTime === NotificationTime.LATE_2200}
-                onClick={actionSelectReminderTime(NotificationTime.LATE_2200)}
-                icon="🚀"
-                label="10:00 PM"
-                sublabel="Late Night"
-              />
-            </div>
+            <SelectableGroup<NotificationTime>
+              label="Preferred Evening Check-in Time"
+              labelExtra={
+                <span className="text-xs text-violet-400 font-mono font-medium">
+                  {formattedReminderTime}
+                </span>
+              }
+              variant={SelectableItemVariant.CARD}
+              gridClassName="grid grid-cols-3 gap-2 text-xs"
+              options={[
+                { value: NotificationTime.KICKOFF_1800, icon: '🌆', label: '6:00 PM', sublabel: 'Kickoff' },
+                { value: NotificationTime.PRIME_2000, icon: '🌙', label: '8:00 PM', sublabel: 'Prime Vibe' },
+                { value: NotificationTime.LATE_2200, icon: '🚀', label: '10:00 PM', sublabel: 'Late Night' },
+              ]}
+              value={selectedNotificationTime}
+              onChange={actionSelectReminderTime}
+            />
 
             {/* Custom Time Selector */}
             <div className="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-900/50 px-3 py-2 text-xs">
@@ -385,36 +382,29 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <Clock className="h-3.5 w-3.5 text-zinc-500" />
                 <span>Or specify custom time:</span>
               </div>
-              <input
+              <InputField
                 type="time"
-                id="notification-reminder-custom-time"
                 value={reminderTime}
                 onChange={actionChangeCustomTime}
-                className="rounded-md border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs font-mono text-zinc-200 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                aria-label="Custom reminder time"
+                className="!py-1 font-mono text-zinc-200 w-28 text-center"
+                wrapperClassName="shrink-0"
               />
             </div>
           </div>
 
           {/* Frequency */}
-          <div className="space-y-2">
-            <Label variant="uppercase-muted">Frequency</Label>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <SelectableItem
-                variant="tile"
-                isSelected={frequency === NotificationFrequency.DAILY}
-                onClick={actionSelectFrequency(NotificationFrequency.DAILY)}
-                label="Every Evening"
-                sublabel="7 days a week"
-              />
-              <SelectableItem
-                variant="tile"
-                isSelected={frequency === NotificationFrequency.WEEKENDS}
-                onClick={actionSelectFrequency(NotificationFrequency.WEEKENDS)}
-                label="Fri & Sat Nights Only"
-                sublabel="Weekend moves only"
-              />
-            </div>
-          </div>
+          <SelectableGroup<NotificationFrequency>
+            label="Frequency"
+            variant={SelectableItemVariant.TILE}
+            gridClassName="grid grid-cols-2 gap-2 text-xs"
+            options={[
+              { value: NotificationFrequency.DAILY, label: 'Every Evening', sublabel: '7 days a week' },
+              { value: NotificationFrequency.WEEKENDS, label: 'Fri & Sat Nights Only', sublabel: 'Weekend moves only' },
+            ]}
+            value={frequency}
+            onChange={actionSelectFrequency}
+          />
 
           {/* Realistic Native Notification Preview */}
           <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 p-3.5 space-y-2">

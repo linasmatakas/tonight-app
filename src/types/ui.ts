@@ -129,8 +129,34 @@ export enum SegmentedControlSize {
   LG = 'lg',
 }
 
+// Segmented Control Roles
+export enum SegmentedControlRole {
+  RADIOGROUP = 'radiogroup',
+  TABLIST = 'tablist',
+}
+
 // Toast Role
 export enum ToastRole {
   ALERT = 'alert',
   STATUS = 'status',
+}
+
+// Button As Tag
+export enum ButtonAsTag {
+  BUTTON = 'button',
+  A = 'a',
+}
+
+// Selectable Item Role
+export enum SelectableItemRole {
+  CHECKBOX = 'checkbox',
+  RADIO = 'radio',
+  TAB = 'tab',
+  BUTTON = 'button',
+}
+
+// Form Field Layout
+export enum FormFieldLayout {
+  VERTICAL = 'vertical',
+  HORIZONTAL = 'horizontal',
 }

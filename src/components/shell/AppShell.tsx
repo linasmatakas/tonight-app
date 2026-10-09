@@ -8,7 +8,7 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-export const AppShell: React.FC<AppShellProps> = ({ children }) => {
+export function AppShell({ children }: AppShellProps) {
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-black text-zinc-100 selection:bg-violet-500 selection:text-white relative flex flex-col">
       {/* Ambient Nocturnal Atmosphere Glow */}

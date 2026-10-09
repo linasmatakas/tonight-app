@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Sparkles, X, ChevronRight } from 'lucide-react';
 import { useToastProgress } from '../../../hooks';
-import { ToastItem, ToastVariant } from '../../../types';
+import { ToastItem, ToastVariant, ToastRole } from '../../../types';
 
 export interface ToastProps {
   toast: ToastItem;
@@ -16,7 +16,7 @@ interface ToastVariantVisualConfig {
   glowClass: string;
   iconBgClass: string;
   progressGradient: string;
-  role: 'alert' | 'status';
+  role: ToastRole;
 }
 
 const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
@@ -27,7 +27,7 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
     glowClass: 'shadow-emerald-950/20 ring-emerald-500/20',
     iconBgClass: 'bg-emerald-500/20 text-emerald-300 ring-emerald-500/30',
     progressGradient: 'from-emerald-500 via-teal-400 to-cyan-400',
-    role: 'status',
+    role: ToastRole.STATUS,
   },
   [ToastVariant.ERROR]: {
     icon: <AlertCircle className="h-4 w-4" />,
@@ -36,7 +36,7 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
     glowClass: 'shadow-rose-950/30 ring-rose-500/25',
     iconBgClass: 'bg-rose-500/20 text-rose-300 ring-rose-500/30',
     progressGradient: 'from-rose-500 via-red-500 to-amber-500',
-    role: 'alert',
+    role: ToastRole.ALERT,
   },
   [ToastVariant.WARNING]: {
     icon: <AlertTriangle className="h-4 w-4" />,
@@ -45,7 +45,7 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
     glowClass: 'shadow-amber-950/20 ring-amber-500/20',
     iconBgClass: 'bg-amber-500/20 text-amber-300 ring-amber-500/30',
     progressGradient: 'from-amber-500 via-orange-400 to-yellow-400',
-    role: 'alert',
+    role: ToastRole.ALERT,
   },
   [ToastVariant.INFO]: {
     icon: <Sparkles className="h-4 w-4" />,
@@ -54,11 +54,14 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
     glowClass: 'shadow-violet-950/20 ring-violet-500/20',
     iconBgClass: 'bg-violet-500/20 text-violet-300 ring-violet-500/30',
     progressGradient: 'from-violet-500 via-fuchsia-500 to-amber-400',
-    role: 'status',
+    role: ToastRole.STATUS,
   },
 };
 
-export const Toast: React.FC<ToastProps> = React.memo(({ toast, onDismiss }) => {
+export const Toast = React.memo(function Toast({
+  toast,
+  onDismiss,
+}: ToastProps): React.ReactElement {
   const config = variantConfig[toast.variant];
   const listenExpire = useCallback(() => {
     onDismiss(toast.id);
@@ -164,5 +167,3 @@ export const Toast: React.FC<ToastProps> = React.memo(({ toast, onDismiss }) => 
     </motion.div>
   );
 });
-
-Toast.displayName = 'Toast';

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback, useId, useContext } fr
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from '../IconButton';
-import { ModalMaxWidth } from '../../../types';
+import { ModalMaxWidth, ButtonVariant, ButtonSize } from '../../../types';
 import { ModalBackdropContext } from '../../../context/modalContextDef';
 
 export interface ModalProps {
@@ -42,7 +42,7 @@ const sizeClasses: Record<ModalMaxWidth, string> = {
   [ModalMaxWidth.FIVE_XL]: 'max-w-5xl',
 };
 
-export const Modal: React.FC<ModalProps> = ({
+export function Modal({
   isOpen,
   onClose,
   onExitComplete,
@@ -66,7 +66,7 @@ export const Modal: React.FC<ModalProps> = ({
   closeOnEsc = true,
   hideBackdrop = false,
   id,
-}) => {
+}: ModalProps): React.ReactElement | null {
   const hasSharedBackdrop = useContext(ModalBackdropContext);
   const shouldRenderBackdrop = !hasSharedBackdrop && !hideBackdrop;
   const reactId = useId();
@@ -74,8 +74,8 @@ export const Modal: React.FC<ModalProps> = ({
   const titleId = `${dialogId}-title`;
   const subtitleId = `${dialogId}-subtitle`;
 
-  const modalRef = useRef<HTMLDivElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(undefined);
+  const scrollContainerRef = useRef<HTMLDivElement>(undefined);
 
   const onCloseRef = useRef(onClose);
   const closeOnEscRef = useRef(closeOnEsc);
@@ -263,8 +263,8 @@ export const Modal: React.FC<ModalProps> = ({
                   <IconButton
                     id={id ? `${id}-close-btn` : undefined}
                     onClick={onClose}
-                    variant="ghost"
-                    size="sm"
+                    variant={ButtonVariant.GHOST}
+                    size={ButtonSize.SM}
                     icon={<X className="h-5 w-5" />}
                     aria-label="Close dialog"
                     title="Close dialog (Esc)"
@@ -330,4 +330,4 @@ export const Modal: React.FC<ModalProps> = ({
       )}
     </AnimatePresence>
   );
-};
+}

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Home, Building2 } from 'lucide-react';
-import { PlanScope, ActivityCategory } from '../../../types';
+import { PlanScope, ActivityCategory, SelectableItemVariant, LabelVariant, ButtonVariant, ButtonSize } from '../../../types';
 import { getCategoriesForScope } from '../../../data/categories';
-import { Label, Button, SelectableItem } from '../../ui';
+import { Label, Button, SelectableGroup } from '../../ui';
 
 export interface PlanScopeCategorySelectorProps {
   planScope: PlanScope;
@@ -13,14 +13,14 @@ export interface PlanScopeCategorySelectorProps {
   onChangeCityClick: () => void;
 }
 
-export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps> = ({
+export function PlanScopeCategorySelector({
   planScope,
   category,
   cityName,
   onScopeChange,
   onCategoryChange,
   onChangeCityClick,
-}) => {
+}: PlanScopeCategorySelectorProps) {
   const activeCategories = getCategoriesForScope(planScope);
 
   const actionSelectHomeScope = () => {
@@ -31,10 +31,6 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
     onScopeChange(PlanScope.CITY);
   };
 
-  const actionSelectCategory = (catId: ActivityCategory) => () => {
-    onCategoryChange(catId);
-  };
-
   const actionChangeCity = onChangeCityClick;
 
   return (
@@ -42,13 +38,13 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
       {/* Scope Selector: At Home vs Selected City */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <Label variant="uppercase-muted">
+          <Label variant={LabelVariant.UPPERCASE_MUTED}>
             Where is this happening?
           </Label>
           <Button
             type="button"
-            variant="ghost"
-            size="xs"
+            variant={ButtonVariant.GHOST}
+            size={ButtonSize.XS}
             onClick={actionChangeCity}
             className="!text-[11px] !p-0 !h-auto text-zinc-400 hover:!text-amber-300 font-medium"
             title="Change location in header"
@@ -59,8 +55,8 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
         <div className="grid grid-cols-2 gap-2">
           <Button
             type="button"
-            variant={planScope === PlanScope.HOME ? 'outline' : 'secondary'}
-            size="sm"
+            variant={planScope === PlanScope.HOME ? ButtonVariant.OUTLINE : ButtonVariant.SECONDARY}
+            size={ButtonSize.SM}
             onClick={actionSelectHomeScope}
             className={`!rounded-xl !py-2.5 !px-3 font-medium border ${
               planScope === PlanScope.HOME
@@ -73,8 +69,8 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
           </Button>
           <Button
             type="button"
-            variant={planScope === PlanScope.CITY ? 'outline' : 'secondary'}
-            size="sm"
+            variant={planScope === PlanScope.CITY ? ButtonVariant.OUTLINE : ButtonVariant.SECONDARY}
+            size={ButtonSize.SM}
             onClick={actionSelectCityScope}
             className={`!rounded-xl !py-2.5 !px-3 font-medium border ${
               planScope === PlanScope.CITY
@@ -88,32 +84,22 @@ export const PlanScopeCategorySelector: React.FC<PlanScopeCategorySelectorProps>
         </div>
       </div>
 
-      {/* Category Select Grid */}
-      <div>
-        <Label variant="uppercase-muted" className="mb-2">
-          {planScope === PlanScope.HOME ? 'At Home Activity Type' : 'Category'}
-        </Label>
-        <div
-          className={`grid gap-1.5 ${
-            planScope === PlanScope.HOME ? 'grid-cols-3 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-4'
-          }`}
-        >
-          {activeCategories.map((cat) => {
-            const isSelected = category === cat.id;
-            return (
-              <SelectableItem
-                key={cat.id}
-                variant="card"
-                isSelected={isSelected}
-                onClick={actionSelectCategory(cat.id)}
-                icon={cat.emoji}
-                label={cat.name}
-                accentColor={cat.accentColor}
-              />
-            );
-          })}
-        </div>
-      </div>
+      {/* Category Select Grid via SelectableGroup */}
+      <SelectableGroup<ActivityCategory>
+        label={planScope === PlanScope.HOME ? 'At Home Activity Type' : 'Category'}
+        variant={SelectableItemVariant.CARD}
+        gridClassName={`grid gap-1.5 ${
+          planScope === PlanScope.HOME ? 'grid-cols-3 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-4'
+        }`}
+        options={activeCategories.map((cat) => ({
+          value: cat.id,
+          icon: cat.emoji,
+          label: cat.name,
+          accentColor: cat.accentColor,
+        }))}
+        value={category}
+        onChange={onCategoryChange}
+      />
     </div>
   );
 };

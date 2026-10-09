@@ -11,10 +11,10 @@ interface AppIntroScreenProps {
   isAppReady?: boolean;
 }
 
-export const AppIntroScreen: React.FC<AppIntroScreenProps> = ({
+export function AppIntroScreen({
   onComplete,
   isAppReady = true,
-}) => {
+}: AppIntroScreenProps) {
   const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       return window.innerWidth < 768;

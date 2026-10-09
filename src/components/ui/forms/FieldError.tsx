@@ -8,12 +8,12 @@ export interface FieldErrorProps {
   className?: string;
 }
 
-export const FieldError: React.FC<FieldErrorProps> = ({
+export function FieldError({
   id,
   error,
   touched = true,
   className = '',
-}) => {
+}: FieldErrorProps): React.ReactElement {
   if (!touched || !error) {return <></>;}
 
   return (
@@ -27,4 +27,5 @@ export const FieldError: React.FC<FieldErrorProps> = ({
       <span>{error}</span>
     </div>
   );
-};
+}
+

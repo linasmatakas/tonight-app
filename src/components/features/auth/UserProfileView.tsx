@@ -13,6 +13,13 @@ import {
   VerificationPurpose,
   ToastVariant,
   TOAST_TIMING,
+  ButtonVariant,
+  ButtonSize,
+  LabelVariant,
+  LabelSize,
+  LabelAsTag,
+  BadgeVariant,
+  BadgeSize,
 } from '../../../types';
 import { Button, InputField, Label, Toggle, Badge } from '../../ui';
 
@@ -22,11 +29,11 @@ export interface UserProfileViewProps {
   onSavingChange?: (saving: boolean) => void;
 }
 
-export const UserProfileView: React.FC<UserProfileViewProps> = ({
+export function UserProfileView({
   onLoggedOut,
   formId = 'profile-settings-form',
   onSavingChange,
-}) => {
+}: UserProfileViewProps) {
   const {
     user,
     sendVerificationCode,
@@ -250,10 +257,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <Label as="span" variant="muted" size="xs">Posting As:</Label>
+                <Label as={LabelAsTag.SPAN} variant={LabelVariant.MUTED} size={LabelSize.XS}>Posting As:</Label>
                 <Badge
-                  variant={useAliasToggle ? 'indigo' : 'emerald'}
-                  size="xs"
+                  variant={useAliasToggle ? BadgeVariant.INDIGO : BadgeVariant.EMERALD}
+                  size={BadgeSize.XS}
                 >
                   {useAliasToggle ? 'Anonymous Alias Active' : 'Display Name Active'}
                 </Badge>
@@ -266,8 +273,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
           <Button
             type="button"
-            variant="secondary"
-            size="xs"
+            variant={ButtonVariant.SECONDARY}
+            size={ButtonSize.XS}
             onClick={actionLogout}
             leftIcon={<LogOut className="h-3.5 w-3.5" />}
             className="!border-zinc-800 !bg-zinc-900 !text-rose-400 hover:!bg-rose-500/10 hover:!text-rose-300 transition"
@@ -285,13 +292,13 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <Label as="span" variant="secondary" size="xs">Account Email</Label>
+                <Label as={LabelAsTag.SPAN} variant={LabelVariant.SECONDARY} size={LabelSize.XS}>Account Email</Label>
                 {user?.isEmailVerified ? (
-                  <Badge variant="emerald" size="xs" leftIcon={<CheckCircle2 className="h-3 w-3" />}>
+                  <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.XS} leftIcon={<CheckCircle2 className="h-3 w-3" />}>
                     Verified
                   </Badge>
                 ) : (
-                  <Badge variant="amber" size="xs" leftIcon={<AlertTriangle className="h-3 w-3" />}>
+                  <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS} leftIcon={<AlertTriangle className="h-3 w-3" />}>
                     Unverified
                   </Badge>
                 )}
@@ -301,8 +308,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             {!user?.isEmailVerified && (
               <Button
                 type="button"
-                variant="amber"
-                size="xs"
+                variant={ButtonVariant.SECONDARY}
+                size={ButtonSize.XS}
                 onClick={actionSendVerification}
                 disabled={sendingCode || resendCooldown > 0}
               >
@@ -318,13 +325,12 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           {/* Inline verification code input for unverified accounts */}
           {!user?.isEmailVerified && codeSent && (
             <div className="mt-3 pt-3 border-t border-zinc-800/80">
-              <Label as="span" variant="default" size="xs" className="block mb-1.5 font-medium">
+              <Label as={LabelAsTag.SPAN} variant={LabelVariant.DEFAULT} size={LabelSize.XS} className="block mb-1.5 font-medium">
                 Enter the 6-digit code sent to your email:
               </Label>
               <div className="flex items-center gap-2">
                 <div className="flex-1">
                   <InputField
-                    id="verify-account-code-input"
                     type="text"
                     maxLength={6}
                     value={verificationCode}
@@ -335,8 +341,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </div>
                 <Button
                   type="button"
-                  variant="emerald"
-                  size="sm"
+                  variant={ButtonVariant.PRIMARY}
+                  size={ButtonSize.SM}
                   onClick={actionVerifyExistingEmail}
                   disabled={isVerifyingCode || verificationCode.trim().length !== 6}
                   isLoading={isVerifyingCode}
@@ -355,12 +361,11 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
         {/* Turn Off / On Alias Toggle */}
         <Toggle
-          id="toggle-alias-active-btn"
           checked={useAliasToggle}
           onChange={actionToggleUseAlias}
           disabled={isSavingProfile}
           label="Use Anonymous Alias"
-          description={
+          hint={
             useAliasToggle
               ? 'Active: New posts will display your unique nocturnal alias.'
               : 'Turned Off: New posts will display your unique display name.'
@@ -371,12 +376,11 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
         {/* Display Name Field */}
         <InputField
-          id="profile-displayname-input"
           type="text"
           label="Display Name (Unique)"
-          labelVariant="uppercase"
+          labelVariant={LabelVariant.UPPERCASE}
           labelExtra={<span className="text-[10px] text-zinc-500">1 per user • Changeable</span>}
-          icon={<UserIcon className="h-4 w-4 text-zinc-500" />}
+          leftElement={<UserIcon className="h-4 w-4 text-zinc-500" />}
           value={displayNameInput}
           disabled={isSavingProfile}
           onBlur={actionBlurDisplayName}
@@ -393,12 +397,11 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           <div className="flex gap-2 items-start">
             <div className="flex-1">
               <InputField
-                id="profile-alias-input"
                 type="text"
                 label="Anonymous Alias (Unique)"
-                labelVariant="uppercase"
+                labelVariant={LabelVariant.UPPERCASE}
                 labelExtra={<span className="text-[10px] text-zinc-500">Unique to you • Changeable</span>}
-                icon={<Sparkles className="h-4 w-4 text-zinc-500" />}
+                leftElement={<Sparkles className="h-4 w-4 text-zinc-500" />}
                 value={aliasInput}
                 disabled={isSavingProfile}
                 onBlur={actionBlurAlias}
@@ -411,10 +414,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             </div>
             <div className="pt-6">
               <Button
-                id="profile-reroll-alias-btn"
                 type="button"
-                variant="secondary"
-                size="sm"
+                variant={ButtonVariant.SECONDARY}
+                size={ButtonSize.SM}
                 disabled={isSavingProfile}
                 onClick={actionRerollAlias}
                 title="Generate a guaranteed conflict-free random nocturnal alias"

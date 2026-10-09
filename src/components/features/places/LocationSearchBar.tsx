@@ -6,7 +6,7 @@ import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant } from '
 import { placesApi } from '../../../services';
 import { Autocomplete, Button } from '../../ui';
 
-export const LocationSearchBar: React.FC = () => {
+export function LocationSearchBar() {
   const { selectedCity, setSelectedCity } = useFilters();
   const { openModal } = useModal();
   const { triggerToast } = useToast();
@@ -75,8 +75,8 @@ export const LocationSearchBar: React.FC = () => {
       headerLabel={inputValue.trim() ? 'Verified Cities' : 'Popular Cities'}
       emptyStateMessage="No matching cities found. Try typing city name (e.g. Austin, Paris, Tokyo)."
       placeholder="Search city or destination..."
-      leftIcon={<MapPin className="h-3.5 w-3.5 text-violet-400 shrink-0" />}
-      actionButton={
+      leftElement={<MapPin className="h-3.5 w-3.5 text-violet-400 shrink-0" />}
+      rightElement={
         <Button
           variant={ButtonVariant.GHOST}
           size={ButtonSize.XS}

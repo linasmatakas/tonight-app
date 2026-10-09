@@ -6,7 +6,7 @@ export interface ModalSkeletonProps {
   onClose?: () => void;
 }
 
-export const ModalSkeleton: React.FC<ModalSkeletonProps> = ({ onClose }) => {
+export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactElement {
   return (
     <div
       role="dialog"
@@ -95,4 +95,4 @@ export const ModalSkeleton: React.FC<ModalSkeletonProps> = ({ onClose }) => {
       </motion.div>
     </div>
   );
-};
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Sparkles, MapPin } from 'lucide-react';
-import { VenueSuggestion } from '../../../types';
-import { SelectableItem } from '../../ui';
+import { VenueSuggestion, SelectableItemVariant } from '../../../types';
+import { SelectableGroup } from '../../ui';
 
 export interface VenueCuratedChipsProps {
   city: string;
@@ -10,19 +10,34 @@ export interface VenueCuratedChipsProps {
   onSelectCurated: (item: VenueSuggestion) => void;
 }
 
-export const VenueCuratedChips: React.FC<VenueCuratedChipsProps> = ({
+export function VenueCuratedChips({
   city,
   curatedSuggestions,
   selectedName,
   onSelectCurated,
-}) => {
-  const actionSelectCurated = (item: VenueSuggestion) => () => {
-    onSelectCurated(item);
-  };
-
+}: VenueCuratedChipsProps) {
   if (curatedSuggestions.length === 0) {
     return <></>;
   }
+
+  const options = curatedSuggestions.map((item) => ({
+    value: item.name,
+    icon: <MapPin className="h-3 w-3 text-rose-400" />,
+    label: (
+      <span className="flex items-center gap-1">
+        <span>{item.name}</span>
+        <span className="text-zinc-500 text-[10px]">({item.neighborhood})</span>
+      </span>
+    ),
+    accentColor: 'bg-violet-600/30 text-violet-200 border border-violet-500 font-medium',
+  }));
+
+  const actionChange = (name: string) => {
+    const found = curatedSuggestions.find((s) => s.name === name);
+    if (found) {
+      onSelectCurated(found);
+    }
+  };
 
   return (
     <div className="space-y-1">
@@ -32,25 +47,13 @@ export const VenueCuratedChips: React.FC<VenueCuratedChipsProps> = ({
           <span>Popular spots in {city}:</span>
         </span>
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {curatedSuggestions.map((item) => (
-          <SelectableItem
-            key={item.id}
-            variant="chip"
-            isSelected={selectedName === item.name}
-            onClick={actionSelectCurated(item)}
-            icon={<MapPin className="h-3 w-3 text-rose-400" />}
-            label={
-              <span className="flex items-center gap-1">
-                <span>{item.name}</span>
-                <span className="text-zinc-500 text-[10px]">({item.neighborhood})</span>
-              </span>
-            }
-            accentColor="bg-violet-600/30 text-violet-200 border border-violet-500 font-medium"
-            className="text-[11px]"
-          />
-        ))}
-      </div>
+      <SelectableGroup
+        variant={SelectableItemVariant.CHIP}
+        options={options}
+        value={selectedName}
+        onChange={actionChange}
+        gridClassName="flex flex-wrap gap-1.5"
+      />
     </div>
   );
 };

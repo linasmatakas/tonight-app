@@ -3,9 +3,9 @@ import { Moon, Bell } from 'lucide-react';
 import { useModal, useAuth } from '../../hooks';
 import { LocationSearchBar } from '../features/places/LocationSearchBar';
 import { Button, Avatar, Tooltip } from '../ui';
-import { AuthPromptReason, ModalType } from '../../types';
+import { AuthPromptReason, ModalType, ButtonVariant, ButtonSize, TooltipPlacement, AvatarSize } from '../../types';
 
-export const AppHeader: React.FC = () => {
+export function AppHeader() {
   const { openModal } = useModal();
   const { user } = useAuth();
   const canSetupNotifications = !user?.notificationsEnabled;
@@ -51,10 +51,10 @@ export const AppHeader: React.FC = () => {
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 order-2 sm:order-3">
           {/* Notification Button */}
-          <Tooltip placement="bottom" content={canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders'}>
+          <Tooltip placement={TooltipPlacement.BOTTOM} content={canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders'}>
             <Button
-              variant="secondary"
-              size="icon"
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.ICON}
               onClick={actionOpenNotifications}
               className="relative !rounded-full !h-8 !w-8 sm:!h-9 sm:!w-9 text-zinc-300 hover:text-white"
             >
@@ -66,17 +66,17 @@ export const AppHeader: React.FC = () => {
           </Tooltip>
 
           {/* User Profile / Auth Pill */}
-          <Tooltip placement="bottom" content={!user || user.isGuest ? 'Sign in or register' : 'Registered Member'}>
+          <Tooltip placement={TooltipPlacement.BOTTOM} content={!user || user.isGuest ? 'Sign in or register' : 'Registered Member'}>
             <Button
-              variant="secondary"
-              size="sm"
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.SM}
               onClick={actionOpenAuth}
               className="!rounded-full !py-1 !pr-2.5 !pl-1 sm:!pr-3 sm:!pl-1.5 text-xs text-zinc-300 hover:text-white"
             >
               <Avatar
                 name={user?.useAlias !== false ? (user?.anonymousAlias || 'Guest') : user?.displayName || 'Member'}
                 color={user?.avatarColor || 'bg-zinc-700'}
-                size="xs"
+                size={AvatarSize.XS}
                 isAnonymous={user?.useAlias !== false}
                 className="mr-1.5"
               />

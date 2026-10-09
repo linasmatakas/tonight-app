@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const CityGirlFrame: React.FC = () => {
+export function CityGirlFrame() {
   return (
     <div className="relative w-full h-full md:aspect-video overflow-hidden rounded-none md:rounded-2xl border-b md:border border-amber-500/20 md:border-amber-500/25 bg-gradient-to-br from-zinc-950 via-amber-950/20 to-zinc-900 shadow-xl group">
       <img

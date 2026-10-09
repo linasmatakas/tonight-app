@@ -8,13 +8,13 @@ export interface VenueMapCanvasProps {
   showScrollZoomHint: boolean;
 }
 
-export const VenueMapCanvas: React.FC<VenueMapCanvasProps> = ({
+export function VenueMapCanvas({
   containerRef,
   city,
   query,
   isReverseGeocoding,
   showScrollZoomHint,
-}) => {
+}: VenueMapCanvasProps) {
   return (
     <div className="relative rounded-xl border border-zinc-800 overflow-hidden bg-zinc-950">
       <div ref={containerRef} className="w-full h-44 sm:h-48 z-0" />

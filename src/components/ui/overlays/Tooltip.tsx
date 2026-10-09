@@ -12,6 +12,12 @@ export interface TooltipProps {
   children: React.ReactElement;
 }
 
+type ResolvedTooltipPlacement =
+  | TooltipPlacement.TOP
+  | TooltipPlacement.BOTTOM
+  | TooltipPlacement.LEFT
+  | TooltipPlacement.RIGHT;
+
 const computePlacement = (
   placement: TooltipPlacement | undefined,
   triggerRect: DOMRect,
@@ -20,49 +26,46 @@ const computePlacement = (
   viewportHeight: number,
   padding: number,
   gap: number
-): 'top' | 'bottom' | 'left' | 'right' => {
+): ResolvedTooltipPlacement => {
   if (!placement || placement === TooltipPlacement.AUTO) {
     const spaceAbove = triggerRect.top;
     const spaceBelow = viewportHeight - triggerRect.bottom;
 
     if (spaceAbove >= tooltipRect.height + gap + padding) {
-      return 'top';
+      return TooltipPlacement.TOP;
     }
     if (spaceBelow >= tooltipRect.height + gap + padding) {
-      return 'bottom';
+      return TooltipPlacement.BOTTOM;
     }
-    return spaceBelow >= spaceAbove ? 'bottom' : 'top';
+    return spaceBelow >= spaceAbove ? TooltipPlacement.BOTTOM : TooltipPlacement.TOP;
   }
 
-  let explicitPlacement: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
-  if (placement === TooltipPlacement.TOP) {
-    explicitPlacement = 'top';
-  } else if (placement === TooltipPlacement.BOTTOM) {
-    explicitPlacement = 'bottom';
-  } else if (placement === TooltipPlacement.LEFT) {
-    explicitPlacement = 'left';
-  } else if (placement === TooltipPlacement.RIGHT) {
-    explicitPlacement = 'right';
-  }
+  const explicitPlacement: ResolvedTooltipPlacement =
+    placement === TooltipPlacement.TOP ||
+    placement === TooltipPlacement.BOTTOM ||
+    placement === TooltipPlacement.LEFT ||
+    placement === TooltipPlacement.RIGHT
+      ? placement
+      : TooltipPlacement.BOTTOM;
 
   // Flip placement if requested placement would clip outside viewport
-  if (explicitPlacement === 'top' && triggerRect.top - tooltipRect.height - gap < padding) {
-    return 'bottom';
+  if (explicitPlacement === TooltipPlacement.TOP && triggerRect.top - tooltipRect.height - gap < padding) {
+    return TooltipPlacement.BOTTOM;
   }
-  if (explicitPlacement === 'bottom' && triggerRect.bottom + tooltipRect.height + gap > viewportHeight - padding) {
-    return 'top';
+  if (explicitPlacement === TooltipPlacement.BOTTOM && triggerRect.bottom + tooltipRect.height + gap > viewportHeight - padding) {
+    return TooltipPlacement.TOP;
   }
-  if (explicitPlacement === 'left' && triggerRect.left - tooltipRect.width - gap < padding) {
-    return 'right';
+  if (explicitPlacement === TooltipPlacement.LEFT && triggerRect.left - tooltipRect.width - gap < padding) {
+    return TooltipPlacement.RIGHT;
   }
-  if (explicitPlacement === 'right' && triggerRect.right + tooltipRect.width + gap > viewportWidth - padding) {
-    return 'left';
+  if (explicitPlacement === TooltipPlacement.RIGHT && triggerRect.right + tooltipRect.width + gap > viewportWidth - padding) {
+    return TooltipPlacement.LEFT;
   }
 
   return explicitPlacement;
 };
 
-export const Tooltip: React.FC<TooltipProps> = ({
+export function Tooltip({
   content,
   placement = TooltipPlacement.AUTO,
   delayMs = 150,
@@ -70,13 +73,13 @@ export const Tooltip: React.FC<TooltipProps> = ({
   className = '',
   usePortal = false,
   children,
-}) => {
+}: TooltipProps): React.ReactElement {
   const [isVisible, setIsVisible] = useState(false);
-  const [effectivePlacement, setEffectivePlacement] = useState<'top' | 'bottom' | 'left' | 'right'>('bottom');
+  const [effectivePlacement, setEffectivePlacement] = useState<ResolvedTooltipPlacement>(TooltipPlacement.BOTTOM);
   const [coords, setCoords] = useState<{ top: number; left: number }>();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(undefined);
+  const tooltipRef = useRef<HTMLDivElement>(undefined);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   const updatePosition = useCallback(() => {
@@ -105,16 +108,16 @@ export const Tooltip: React.FC<TooltipProps> = ({
     let top = 0;
     let left = 0;
 
-    if (targetPlacement === 'top') {
+    if (targetPlacement === TooltipPlacement.TOP) {
       top = triggerRect.top - tooltipRect.height - gap;
       left = triggerRect.left + (triggerRect.width - tooltipRect.width) / 2;
-    } else if (targetPlacement === 'bottom') {
+    } else if (targetPlacement === TooltipPlacement.BOTTOM) {
       top = triggerRect.bottom + gap;
       left = triggerRect.left + (triggerRect.width - tooltipRect.width) / 2;
-    } else if (targetPlacement === 'left') {
+    } else if (targetPlacement === TooltipPlacement.LEFT) {
       top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2;
       left = triggerRect.left - tooltipRect.width - gap;
-    } else if (targetPlacement === 'right') {
+    } else if (targetPlacement === TooltipPlacement.RIGHT) {
       top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2;
       left = triggerRect.right + gap;
     }
@@ -194,10 +197,10 @@ export const Tooltip: React.FC<TooltipProps> = ({
   }
 
   const arrowClasses = {
-    top: 'top-full left-1/2 -translate-x-1/2 border-t-zinc-800 border-x-transparent border-b-transparent',
-    bottom: 'bottom-full left-1/2 -translate-x-1/2 border-b-zinc-800 border-x-transparent border-t-transparent',
-    left: 'left-full top-1/2 -translate-y-1/2 border-l-zinc-800 border-y-transparent border-r-transparent',
-    right: 'right-full top-1/2 -translate-y-1/2 border-r-zinc-800 border-y-transparent border-l-transparent',
+    [TooltipPlacement.TOP]: 'top-full left-1/2 -translate-x-1/2 border-t-zinc-800 border-x-transparent border-b-transparent',
+    [TooltipPlacement.BOTTOM]: 'bottom-full left-1/2 -translate-x-1/2 border-b-zinc-800 border-x-transparent border-t-transparent',
+    [TooltipPlacement.LEFT]: 'left-full top-1/2 -translate-y-1/2 border-l-zinc-800 border-y-transparent border-r-transparent',
+    [TooltipPlacement.RIGHT]: 'right-full top-1/2 -translate-y-1/2 border-r-zinc-800 border-y-transparent border-r-transparent',
   }[effectivePlacement];
 
   const tooltipElement = isVisible ? (
@@ -242,5 +245,5 @@ export const Tooltip: React.FC<TooltipProps> = ({
       {tooltipElement && (usePortal || typeof document !== 'undefined' ? createPortal(tooltipElement, document.body) : tooltipElement)}
     </div>
   );
-};
+}
 

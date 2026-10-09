@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Button, ButtonProps } from './Button';
+import { ButtonVariant, ButtonSize } from '../../types';
+import { Button } from './Button';
 
 export interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -10,7 +11,7 @@ export interface EmptyStateProps {
     label: string;
     onClick: () => void;
     icon?: React.ReactNode;
-    variant?: ButtonProps['variant'];
+    variant?: ButtonVariant;
   };
   secondaryAction?: {
     label: string;
@@ -21,7 +22,7 @@ export interface EmptyStateProps {
   compact?: boolean;
 }
 
-export const EmptyState: React.FC<EmptyStateProps> = ({
+export function EmptyState({
   icon,
   title,
   description,
@@ -29,7 +30,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   secondaryAction,
   className = '',
   compact = false,
-}) => {
+}: EmptyStateProps): React.ReactElement {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -59,8 +60,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           {action && (
             <Button
-              variant={action.variant || 'primary'}
-              size="sm"
+              variant={action.variant || ButtonVariant.PRIMARY}
+              size={ButtonSize.SM}
               onClick={action.onClick}
               leftIcon={action.icon}
             >
@@ -70,8 +71,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
           {secondaryAction && (
             <Button
-              variant="secondary"
-              size="sm"
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.SM}
               onClick={secondaryAction.onClick}
               leftIcon={secondaryAction.icon}
             >
@@ -82,4 +83,4 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       )}
     </motion.div>
   );
-};
+}

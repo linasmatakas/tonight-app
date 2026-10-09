@@ -46,7 +46,7 @@ const sizeClasses: Record<AvatarSize, { container: string; text: string; icon: s
   },
 };
 
-export const Avatar: React.FC<AvatarProps> = ({
+export function Avatar({
   name = 'Anonymous',
   src,
   color,
@@ -55,8 +55,8 @@ export const Avatar: React.FC<AvatarProps> = ({
   isOnline,
   className = '',
   title,
-}) => {
-  const { container, text, icon, indicator } = sizeClasses[size as AvatarSize] || sizeClasses[AvatarSize.MD];
+}: AvatarProps): React.ReactElement {
+  const { container, text, icon, indicator } = sizeClasses[size];
 
   // Helper to extract clean initials (up to 2 characters)
   const getInitials = (str: string) => {
@@ -102,7 +102,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       )}
     </div>
   );
-};
+}
 
 export interface AvatarGroupProps {
   children: React.ReactNode;
@@ -112,18 +112,18 @@ export interface AvatarGroupProps {
   totalCount?: number;
 }
 
-export const AvatarGroup: React.FC<AvatarGroupProps> = ({
+export function AvatarGroup({
   children,
   max = 4,
   size = AvatarSize.SM,
   className = '',
   totalCount,
-}) => {
+}: AvatarGroupProps): React.ReactElement {
   const childArray = React.Children.toArray(children);
   const visibleAvatars = childArray.slice(0, max);
   const remainingCount = totalCount !== undefined ? Math.max(0, totalCount - max) : Math.max(0, childArray.length - max);
 
-  const { container, text } = sizeClasses[size as AvatarSize] || sizeClasses[AvatarSize.SM];
+  const { container, text } = sizeClasses[size];
 
   return (
     <div className={`flex items-center -space-x-1.5 sm:-space-x-2 overflow-hidden py-0.5 ${className}`}>
@@ -142,4 +142,4 @@ export const AvatarGroup: React.FC<AvatarGroupProps> = ({
       )}
     </div>
   );
-};
+}

@@ -3,7 +3,7 @@ import { ToastItem, ToastOptions, ToastVariant } from '../types/toast';
 import { calculateToastDuration } from '../utils/toastTiming';
 import { ToastContext } from './toastContextDef';
 
-export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismissToast = useCallback((id: string) => {

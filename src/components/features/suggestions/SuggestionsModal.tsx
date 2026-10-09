@@ -24,6 +24,7 @@ import {
   SuggestionsModalPayload,
   BaseModalProps,
   ToastVariant,
+  SegmentedControlSize,
 } from '../../../types';
 import { getSuggestionsForScope } from '../../../data/categories';
 import { suggestionsApi } from '../../../services/api';
@@ -32,7 +33,7 @@ import {
   Button,
   IconButton,
   SegmentedControl,
-  SelectableItem,
+  SelectableGroup,
 } from '../../ui';
 import { SuggestionCard } from './SuggestionCard';
 
@@ -46,12 +47,12 @@ enum DecisiveMood {
 
 export type SuggestionsModalProps = BaseModalProps<SuggestionsModalPayload>;
 
-export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
+export function SuggestionsModal({
   isOpen,
   onClose,
   payload,
   onExitComplete,
-}) => {
+}: SuggestionsModalProps) {
   const { openModal } = useModal();
   const { triggerToast } = useToast();
   const { scope: globalScope, selectedCity } = useFilters();
@@ -237,7 +238,7 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
     setHighlightedId(undefined);
   };
 
-  const actionSelectMood = (moodId: DecisiveMood) => () => {
+  const actionSelectMood = (moodId: DecisiveMood) => {
     setSelectedMood(moodId);
     setHighlightedId(undefined);
   };
@@ -297,9 +298,10 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
         </div>
 
         <SegmentedControl<ScopeFilter>
-          size="sm"
+          size={SegmentedControlSize.SM}
           value={modalScope}
           onChange={actionChangeScope}
+          aria-label="Location scope"
           options={[
             {
               value: ScopeFilter.HOME,
@@ -322,25 +324,20 @@ export const SuggestionsModal: React.FC<SuggestionsModalProps> = ({
 
       {/* Mood Filter & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-zinc-855">
-        {/* Mood Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
-          {[
-            { id: DecisiveMood.ALL, label: 'All Moves' },
-            { id: DecisiveMood.COZY, label: '🛋️ Chill & Cozy' },
-            { id: DecisiveMood.FOOD_DRINK, label: '🍷 Food & Drink' },
-            { id: DecisiveMood.CINEMA_SHOWS, label: '🎬 Cinema & Shows' },
-            { id: DecisiveMood.NIGHTLIFE, label: '⚡ Social & Out' },
-          ].map((mood) => (
-            <SelectableItem
-              key={mood.id}
-              variant={SelectableItemVariant.CHIP}
-              isSelected={selectedMood === mood.id}
-              onClick={actionSelectMood(mood.id)}
-              label={mood.label}
-              accentColor="bg-white text-black font-semibold shadow-sm"
-            />
-          ))}
-        </div>
+        {/* Mood Tabs via SelectableGroup */}
+        <SelectableGroup<DecisiveMood>
+          variant={SelectableItemVariant.CHIP}
+          options={[
+            { value: DecisiveMood.ALL, label: 'All Moves', accentColor: 'bg-white text-black font-semibold shadow-sm' },
+            { value: DecisiveMood.COZY, label: '🛋️ Chill & Cozy', accentColor: 'bg-white text-black font-semibold shadow-sm' },
+            { value: DecisiveMood.FOOD_DRINK, label: '🍷 Food & Drink', accentColor: 'bg-white text-black font-semibold shadow-sm' },
+            { value: DecisiveMood.CINEMA_SHOWS, label: '🎬 Cinema & Shows', accentColor: 'bg-white text-black font-semibold shadow-sm' },
+            { value: DecisiveMood.NIGHTLIFE, label: '⚡ Social & Out', accentColor: 'bg-white text-black font-semibold shadow-sm' },
+          ]}
+          value={selectedMood}
+          onChange={actionSelectMood}
+          gridClassName="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1"
+        />
 
         {/* Decisive Tools: Pick For Me & AI Planner */}
         <div className="flex items-center gap-2 shrink-0">

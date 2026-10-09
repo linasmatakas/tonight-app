@@ -1,4 +1,6 @@
 // Forms & Inputs
+export * from './forms/types';
+export * from './forms/FormFieldWrapper';
 export * from './forms/InputField';
 export * from './forms/Label';
 export * from './forms/FieldError';
@@ -6,6 +8,8 @@ export * from './forms/Toggle';
 export * from './forms/SegmentedControl';
 export * from './forms/Autocomplete';
 export * from './forms/SelectableItem';
+export * from './forms/SelectableGroup';
+export * from './forms/useRovingOptionSelect';
 
 // Overlays & Feedback
 export * from './overlays/Modal';

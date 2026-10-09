@@ -2,11 +2,11 @@ import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
 import { useActivities, useModal, useAuth } from '../../../hooks';
 import { getCategoryMeta } from '../../../data/categories';
-import { AuthPromptReason, ModalType, PlanScope, ButtonVariant, ButtonSize } from '../../../types';
+import { AuthPromptReason, ModalType, PlanScope, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize } from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { Badge, Tooltip, Button } from '../../ui';
 
-export const TonightSlotsBar: React.FC = () => {
+export function TonightSlotsBar() {
   const {
     myTonightActivities,
     mySlotsUsed,
@@ -82,8 +82,8 @@ export const TonightSlotsBar: React.FC = () => {
 
           <Tooltip content={mySlotsUsed >= maxSlots ? 'All 3 slots filled for tonight' : `${maxSlots - mySlotsUsed} slots remaining`}>
             <Badge
-              variant={mySlotsUsed >= maxSlots ? 'emerald' : 'default'}
-              size="sm"
+              variant={mySlotsUsed >= maxSlots ? BadgeVariant.EMERALD : BadgeVariant.DEFAULT}
+              size={BadgeSize.SM}
               dot={mySlotsUsed >= maxSlots}
               leftIcon={mySlotsUsed >= maxSlots ? <CheckCircle className="h-3 w-3 text-emerald-400" /> : undefined}
             >

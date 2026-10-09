@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import L from 'leaflet';
 import {
-  MapPin,
   Search,
   Check,
   ChevronDown,
   Loader2,
   Star,
 } from 'lucide-react';
-import { ActivityCategory, VenueSuggestion, PlaceSearchResult, PlaceSource, Coordinates } from '../../../types';
+import { ActivityCategory, VenueSuggestion, PlaceSearchResult, PlaceSource, Coordinates, LabelVariant } from '../../../types';
 import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { useFilters, useMapWheelZoom } from '../../../hooks';
 import {
@@ -16,7 +15,7 @@ import {
   createOrUpdateVenueMarker,
 } from '../../../utils/maps';
 import { placesApi } from '../../../services';
-import { Label, Autocomplete } from '../../ui';
+import { Autocomplete } from '../../ui';
 import { VenueCuratedChips } from './VenueCuratedChips';
 import { VenueMapCanvas } from './VenueMapCanvas';
 
@@ -30,7 +29,7 @@ interface VenuePickerWithMapProps {
   onSelectVenue: (venue: string, address?: string, coords?: Coordinates) => void;
 }
 
-export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
+export function VenuePickerWithMap({
   venue,
   address,
   lat,
@@ -38,7 +37,7 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
   city,
   category,
   onSelectVenue,
-}) => {
+}: VenuePickerWithMapProps) {
   const { selectedCity } = useFilters();
   const [query, setQuery] = useState(venue || '');
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
@@ -294,20 +293,11 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
 
   return (
     <div className="space-y-2.5">
-      {/* Label and optional indicator */}
-      <div className="flex items-center justify-between">
-        <Label htmlFor="activity-venue-input" variant="uppercase-muted">
-          <span className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-rose-400" />
-            <span>Place / Venue & Live Map</span>
-          </span>
-        </Label>
-        <span className="text-[10px] text-zinc-500 font-normal">Optional</span>
-      </div>
-
       {/* Free Search Autocomplete Input */}
       <Autocomplete<CombinedVenueOption>
-        id="activity-venue-input"
+        label="Place / Venue & Live Map"
+        labelVariant={LabelVariant.UPPERCASE_MUTED}
+        labelOptional="Optional"
         options={combinedVenueOptions}
         value={query}
         onInputChange={actionInputChange}
@@ -342,14 +332,14 @@ export const VenuePickerWithMap: React.FC<VenuePickerWithMapProps> = ({
           )
         }
         placeholder={`Search any venue, restaurant, bar, address, or landmark in ${city}...`}
-        leftIcon={
+        leftElement={
           isSearchingLive ? (
             <Loader2 className="h-3.5 w-3.5 text-amber-400 animate-spin shrink-0" />
           ) : (
             <Search className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
           )
         }
-        actionButton={
+        rightElement={
           <button
             type="button"
             onClick={actionToggleDropdown}

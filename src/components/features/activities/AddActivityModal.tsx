@@ -16,6 +16,9 @@ import {
   AddModalInitialData,
   BaseModalProps,
   Coordinates,
+  ModalMaxWidth,
+  ButtonVariant,
+  ButtonSize,
 } from '../../../types';
 import { getCategoriesForScope } from '../../../data/categories';
 import { VenuePickerWithMap } from '../places/VenuePickerWithMap';
@@ -29,12 +32,12 @@ import { PlanIdentityAttribution } from './PlanIdentityAttribution';
 
 export type AddActivityModalProps = BaseModalProps<AddModalInitialData>;
 
-export const AddActivityModal: React.FC<AddActivityModalProps> = ({
+export function AddActivityModal({
   isOpen,
   onClose,
   payload,
   onExitComplete,
-}) => {
+}: AddActivityModalProps) {
   const { openModal } = useModal();
   const { triggerToast } = useToast();
   const { selectedCity, scope, setScope } = useFilters();
@@ -276,7 +279,7 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
       venueOrPlace: venueOrPlace.trim(),
       venueAddress: venueAddress.trim() || undefined,
       coords,
-      timeSlot: timeSlot && timeSlot !== TimeSlot.ANYTIME && !timeSlot.startsWith(TimeSlot.ANYTIME) ? (timeSlot.trim() as TimeSlot) : undefined,
+      timeSlot: timeSlot && timeSlot !== TimeSlot.ANYTIME ? timeSlot : undefined,
       vibe,
       useAlias: postWithAlias,
       city: selectedCity.city,
@@ -370,7 +373,7 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
       isOpen={isOpen}
       onClose={actionCloseModal}
       onExitComplete={onExitComplete}
-      maxWidth="lg"
+      maxWidth={ModalMaxWidth.LG}
       icon={<Sparkles className="h-5 w-5" />}
       title="What are you doing tonight?"
       subtitle={
@@ -382,8 +385,8 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
         <div className="flex items-center justify-end gap-2 w-full">
           <Button
             type="button"
-            variant="ghost"
-            size="sm"
+            variant={ButtonVariant.GHOST}
+            size={ButtonSize.SM}
             onClick={actionCloseModal}
             className="!rounded-xl text-zinc-400 hover:text-white"
           >
@@ -392,8 +395,8 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
           <Button
             type="submit"
             form="add-activity-form"
-            variant="primary"
-            size="sm"
+            variant={ButtonVariant.PRIMARY}
+            size={ButtonSize.SM}
             disabled={submitting || mySlotsUsed >= maxSlots}
             isLoading={submitting}
             leftIcon={<Sparkles className="h-3.5 w-3.5" />}
@@ -429,7 +432,6 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
         {/* Activity Title Input with UI InputField */}
         <div>
           <InputField
-            id="activity-title-input"
             label="What's the plan?"
             labelExtra={
               title.length >= 80 ? (

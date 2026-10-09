@@ -5,8 +5,10 @@ import {
   TIME_SLOT_PRESETS,
   ActivityVibe,
   ACTIVITY_VIBES,
+  SelectableItemVariant,
+  LabelVariant,
 } from '../../../types';
-import { Label, SelectableItem } from '../../ui';
+import { Label, SelectableGroup } from '../../ui';
 
 export interface TimeSlotVibePickerProps {
   timeSlot?: TimeSlot;
@@ -15,27 +17,30 @@ export interface TimeSlotVibePickerProps {
   onChangeVibe: (vibe: ActivityVibe) => void;
 }
 
-export const TimeSlotVibePicker: React.FC<TimeSlotVibePickerProps> = ({
+export function TimeSlotVibePicker({
   timeSlot,
   onChangeTimeSlot,
   vibe,
   onChangeVibe,
-}) => {
+}: TimeSlotVibePickerProps) {
+  const timeSelectId = React.useId();
+
   const actionChangeTimeSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value as TimeSlot;
     onChangeTimeSlot(val === TimeSlot.ANYTIME ? undefined : val);
   };
 
-  const actionSelectVibe = (selectedVibe: ActivityVibe) => () => {
-    onChangeVibe(selectedVibe);
-  };
+  const vibeOptions = ACTIVITY_VIBES.map((v) => ({
+    value: v,
+    label: <span className="capitalize">{v}</span>,
+  }));
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {/* Time Slot Selector */}
       <div>
         <div className="flex items-center justify-between mb-1">
-          <Label htmlFor="activity-time-select" variant="uppercase-muted">
+          <Label htmlFor={timeSelectId} variant={LabelVariant.UPPERCASE_MUTED}>
             <span className="flex items-center gap-1">
               <Clock className="h-3 w-3 text-zinc-400" />
               Time Slot
@@ -44,7 +49,7 @@ export const TimeSlotVibePicker: React.FC<TimeSlotVibePickerProps> = ({
           <span className="text-[10px] text-zinc-500 font-normal">Optional</span>
         </div>
         <select
-          id="activity-time-select"
+          id={timeSelectId}
           value={timeSlot || TimeSlot.ANYTIME}
           onChange={actionChangeTimeSelect}
           className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-xs text-zinc-100 cursor-pointer focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
@@ -60,24 +65,15 @@ export const TimeSlotVibePicker: React.FC<TimeSlotVibePickerProps> = ({
         </select>
       </div>
 
-      {/* Vibe Chips Selector */}
-      <div>
-        <Label variant="uppercase-muted" className="mb-1">
-          Vibe
-        </Label>
-        <div className="flex flex-wrap gap-1.5">
-          {ACTIVITY_VIBES.map((v) => (
-            <SelectableItem
-              key={v}
-              variant="chip"
-              isSelected={vibe === v}
-              onClick={actionSelectVibe(v)}
-              label={v}
-              className="capitalize"
-            />
-          ))}
-        </div>
-      </div>
+      {/* Vibe Chips Selector via SelectableGroup */}
+      <SelectableGroup<ActivityVibe>
+        label="Vibe"
+        labelVariant={LabelVariant.UPPERCASE_MUTED}
+        variant={SelectableItemVariant.CHIP}
+        options={vibeOptions}
+        value={vibe}
+        onChange={onChangeVibe}
+      />
     </div>
   );
 };

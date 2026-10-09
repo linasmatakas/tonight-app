@@ -8,7 +8,7 @@ import { AppIntroScreen } from './components/features/intro';
 import { MainFeed } from './components/features/activities';
 import { AppShell } from './components/shell';
 
-const AppContent: React.FC = () => {
+function AppContent() {
   const [showIntro, setShowIntro] = useState<boolean>(true);
 
   const actionCompleteIntro = () => {

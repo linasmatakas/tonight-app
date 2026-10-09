@@ -16,7 +16,7 @@ import { AuthContext, AuthActionResult } from './authContextDef';
 
 const AUTH_ME_CANCEL_GROUP = 'auth:me';
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User>();
   const [token, setToken] = useState<string>(() => getStorageItem(StorageKey.AUTH_TOKEN) || '');
   const [loading, setLoading] = useState<boolean>(true);

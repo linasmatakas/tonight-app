@@ -3,18 +3,18 @@ import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
 import { useToast, useFilters } from '../../../hooks';
 import { POPULAR_CITIES } from '../../../data/categories';
 import { getCityMetadata } from '../../../data/cities';
-import { CityOption, CitySelectorPayload, BaseModalProps, SelectableItemVariant, ToastVariant } from '../../../types';
+import { CityOption, CitySelectorPayload, BaseModalProps, SelectableItemVariant, ToastVariant, LabelVariant, LabelSize, LabelAsTag, ModalMaxWidth } from '../../../types';
 import { placesApi } from '../../../services';
 import { Modal, InputField, Label, SelectableItem } from '../../ui';
 
 export type CitySelectorModalProps = BaseModalProps<CitySelectorPayload>;
 
-export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
+export function CitySelectorModal({
   isOpen,
   onClose,
   payload,
   onExitComplete,
-}) => {
+}: CitySelectorModalProps) {
   const { triggerToast } = useToast();
   const { selectedCity, setSelectedCity } = useFilters();
 
@@ -71,7 +71,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
       isOpen={isOpen}
       onClose={actionClose}
       onExitComplete={onExitComplete}
-      maxWidth="md"
+      maxWidth={ModalMaxWidth.MD}
       icon={<MapPin className="h-4 w-4" />}
       title="Switch City & Location"
       subtitle="Search and select any verified city worldwide to see tonight's local feed."
@@ -85,10 +85,11 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
         {/* Autocomplete Search Input */}
         <div className="relative">
           <InputField
+            aria-label="Search destination city"
             value={searchQuery}
             onChange={actionChangeSearch}
             placeholder="Type city name (e.g. Austin, Paris, Tokyo)..."
-            icon={<Search className="h-4 w-4 text-zinc-500" />}
+            leftElement={<Search className="h-4 w-4 text-zinc-500" />}
             rightElement={
               isLoading ? (
                 <Loader2 className="h-4 w-4 text-violet-400 animate-spin" />
@@ -98,12 +99,21 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
         </div>
 
         {/* Section Header */}
-        <Label as="div" variant="uppercase-muted" size="2xs" className="px-1 py-0.5 flex items-center justify-between">
+        <Label
+          as={LabelAsTag.DIV}
+          variant={LabelVariant.UPPERCASE_MUTED}
+          size={LabelSize.TWO_XS}
+          className="px-1 py-0.5 flex items-center justify-between"
+        >
           <span>{searchQuery.trim() ? 'Autocompleted Results' : 'Popular Cities'}</span>
         </Label>
 
         {/* Autocompleted Places List */}
-        <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
+        <div
+          role="radiogroup"
+          aria-label={searchQuery.trim() ? 'Autocompleted city results' : 'Popular cities'}
+          className="space-y-1 max-h-64 overflow-y-auto pr-1"
+        >
           {autocompleteResults.length === 0 && !isLoading ? (
             <div className="p-4 text-center text-xs text-zinc-400">
               No autocompleted cities match "{searchQuery}". Please search a recognized city or town.

@@ -4,7 +4,7 @@ import { POPULAR_CITIES } from '../data/categories';
 import { getStorageItem, setStorageItem } from '../services/storageService';
 import { FilterContext } from './filterContextDef';
 
-export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export function FilterProvider({ children }: { children: React.ReactNode }) {
   const [selectedCity, setSelectedCityState] = useState<CityOption>(() => {
     const saved = getStorageItem(StorageKey.SELECTED_CITY);
     if (saved) {

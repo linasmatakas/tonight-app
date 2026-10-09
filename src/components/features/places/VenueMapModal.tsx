@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useModal, useToast, useActivities, useFilters, useMapWheelZoom } from '../../../hooks';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
-import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, ToastVariant } from '../../../types';
+import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, ToastVariant, ModalMaxWidth, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, ButtonAsTag } from '../../../types';
 import { toActivityCategory } from '../../../schemas/validation';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '../../../utils/maps';
 import { placesApi } from '../../../services';
@@ -27,7 +27,7 @@ export interface VenueMapModalProps extends BaseModalProps<VenueMapPayload> {
   address?: string;
 }
 
-export const VenueMapModal: React.FC<VenueMapModalProps> = ({
+export function VenueMapModal({
   isOpen,
   onClose,
   payload,
@@ -39,7 +39,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
   lat: propLat,
   lng: propLng,
   address: propAddress,
-}) => {
+}: VenueMapModalProps) {
   const { openModal } = useModal();
   const { triggerToast } = useToast();
 
@@ -217,7 +217,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       onExitComplete={onExitComplete}
-      maxWidth="2xl"
+      maxWidth={ModalMaxWidth.TWO_XL}
       noPadding={true}
       scrollable={false}
       icon={<MapPin className="w-5 h-5 text-amber-400" />}
@@ -229,8 +229,8 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
       badge={
         activeRating ? (
           <Badge
-            variant="amber"
-            size="xs"
+            variant={BadgeVariant.AMBER}
+            size={BadgeSize.XS}
             leftIcon={<Star className="h-3 w-3 fill-amber-400" />}
           >
             {activeRating}
@@ -253,12 +253,12 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
           <div className="flex items-center gap-2 w-full sm:w-auto">
             {/* Open in Google Maps */}
             <Button
-              as="a"
+              as={ButtonAsTag.A}
               href={mapsSearchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              variant="primary"
-              size="sm"
+              variant={ButtonVariant.PRIMARY}
+              size={ButtonSize.SM}
               rightIcon={<ExternalLink className="w-3.5 h-3.5" />}
               className="flex-1 sm:flex-none !bg-blue-600 hover:!bg-blue-500 text-white shadow-md"
               title="Open location on Google Maps in a new tab"
@@ -268,12 +268,12 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
 
             {/* Get Directions */}
             <Button
-              as="a"
+              as={ButtonAsTag.A}
               href={mapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              variant="secondary"
-              size="sm"
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.SM}
               leftIcon={<Navigation className="w-3.5 h-3.5 text-emerald-400" />}
               title="Get turn-by-turn directions on Google Maps"
             >
@@ -282,8 +282,8 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
 
             {/* Copy Address */}
             <Button
-              variant="secondary"
-              size="icon"
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.ICON}
               onClick={actionCopyAddress}
               className="!h-9 !w-9"
               title="Copy place name and city"
@@ -295,8 +295,8 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
           {/* Plan this venue option */}
           {mySlotsRemaining > 0 && (
             <Button
-              variant="outline"
-              size="sm"
+              variant={ButtonVariant.OUTLINE}
+              size={ButtonSize.SM}
               onClick={actionPlanHere}
               leftIcon={<Sparkles className="w-3.5 h-3.5 text-amber-400" />}
               className="w-full sm:w-auto !border-amber-500/30 !bg-gradient-to-r !from-violet-600/30 !to-amber-500/30 hover:!from-violet-600/40 hover:!to-amber-500/40 text-amber-300 font-semibold"
@@ -313,7 +313,7 @@ export const VenueMapModal: React.FC<VenueMapModalProps> = ({
 
         {/* Quick overlay helper badge */}
         <div className="absolute top-3 left-3 z-10">
-          <Badge variant="emerald" size="sm" dot={true} className="!bg-zinc-900/90 !backdrop-blur-md shadow-lg">
+          <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.SM} dot={true} className="!bg-zinc-900/90 !backdrop-blur-md shadow-lg">
             Interactive Venue Map: {activeVenue}
           </Badge>
         </div>

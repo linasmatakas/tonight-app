@@ -6,7 +6,7 @@ import {
 } from '../types';
 import { ModalContext } from './modalContextDef';
 
-export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export function ModalProvider({ children }: { children: React.ReactNode }) {
   const [activeModal, setActiveModal] = useState<ActiveModal>();
   const [isExiting, setIsExiting] = useState(false);
   const exitSafetyTimerRef = useRef<NodeJS.Timeout>();

@@ -6,7 +6,7 @@ export interface PasswordStrengthChecklistProps {
   password: string;
 }
 
-export const PasswordStrengthChecklist: React.FC<PasswordStrengthChecklistProps> = ({ password }) => {
+export function PasswordStrengthChecklist({ password }: PasswordStrengthChecklistProps) {
   if (!password) {
     return <></>;
   }

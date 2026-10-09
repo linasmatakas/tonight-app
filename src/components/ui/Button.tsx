@@ -1,8 +1,9 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { ButtonVariant, ButtonSize } from '../../types';
+import { ButtonVariant, ButtonSize, ButtonAsTag } from '../../types';
 
 export interface BaseButtonProps {
+  ref?: React.Ref<HTMLButtonElement | HTMLAnchorElement>;
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;
@@ -16,13 +17,13 @@ export interface BaseButtonProps {
 
 export type ButtonAsButtonProps = BaseButtonProps &
   Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, keyof BaseButtonProps> & {
-    as?: 'button';
+    as?: ButtonAsTag.BUTTON;
     href?: undefined;
   };
 
 export type ButtonAsAnchorProps = BaseButtonProps &
   Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof BaseButtonProps> & {
-    as?: 'a';
+    as?: ButtonAsTag.A;
     href: string;
     disabled?: boolean;
   };
@@ -52,23 +53,23 @@ const sizeStyles: Record<ButtonSize, string> = {
   [ButtonSize.ICON]: 'p-2 sm:p-2.5 text-xs rounded-xl aspect-square items-center justify-center',
 };
 
-export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
-  (props, ref) => {
-    const {
-      as,
-      href,
-      variant = ButtonVariant.PRIMARY,
-      size = ButtonSize.MD,
-      isLoading = false,
-      leftIcon,
-      rightIcon,
-      fullWidth = false,
-      truncate = false,
-      className = '',
-      children,
-      disabled,
-      ...rest
-    } = props;
+export function Button(props: ButtonProps): React.ReactElement {
+  const {
+    ref,
+    as,
+    href,
+    variant = ButtonVariant.PRIMARY,
+    size = ButtonSize.MD,
+    isLoading = false,
+    leftIcon,
+    rightIcon,
+    fullWidth = false,
+    truncate = false,
+    className = '',
+    children,
+    disabled,
+    ...rest
+  } = props;
 
     const baseClasses = `inline-flex items-center justify-center font-medium transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${
       variantStyles[variant]
@@ -92,8 +93,8 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
       </>
     );
 
-    // Render semantic anchor tag when href or as="a" is provided
-    if (as === 'a' || href !== undefined) {
+    // Render semantic anchor tag when href or as={ButtonAsTag.A} is provided
+    if (as === ButtonAsTag.A || href !== undefined) {
       const anchorProps = rest as React.AnchorHTMLAttributes<HTMLAnchorElement>;
       const actionAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
         if (disabled || isLoading) {
@@ -132,7 +133,4 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
         {content}
       </button>
     );
-  }
-);
-
-Button.displayName = 'Button';
+}

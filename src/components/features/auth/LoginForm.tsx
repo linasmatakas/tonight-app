@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 import { useAuth, useToast, useActivities } from '../../../hooks';
-import { AuthFormField, ToastVariant } from '../../../types';
+import { AuthFormField, ToastVariant, LabelVariant } from '../../../types';
 import { InputField } from '../../ui';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
@@ -11,11 +11,11 @@ export interface LoginFormProps {
   onSubmittingChange?: (submitting: boolean) => void;
 }
 
-export const LoginForm: React.FC<LoginFormProps> = ({
+export function LoginForm({
   onSuccess,
   formId = 'auth-account-form',
   onSubmittingChange,
-}) => {
+}: LoginFormProps) {
   const { loginWithEmail } = useAuth();
   const { triggerToast } = useToast();
   const { refreshActivities } = useActivities();
@@ -142,11 +142,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       {/* Email Field */}
       <div>
         <InputField
-          id="auth-email-input"
           type="email"
           label="Email"
-          labelVariant="uppercase-muted"
-          icon={<Mail className="h-4 w-4 text-zinc-500" />}
+          labelVariant={LabelVariant.UPPERCASE_MUTED}
+          leftElement={<Mail className="h-4 w-4 text-zinc-500" />}
           value={email}
           onBlur={actionBlurEmail}
           onChange={actionChangeEmail}
@@ -160,11 +159,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       {/* Password Field */}
       <div>
         <InputField
-          id="auth-password-input"
           type={showPassword ? 'text' : 'password'}
           label="Password"
-          labelVariant="uppercase-muted"
-          icon={<Lock className="h-4 w-4 text-zinc-500" />}
+          labelVariant={LabelVariant.UPPERCASE_MUTED}
+          leftElement={<Lock className="h-4 w-4 text-zinc-500" />}
           rightElement={
             <button
               type="button"

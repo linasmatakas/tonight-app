@@ -6,7 +6,7 @@ export interface AuthSpamWarningBannerProps {
   reason?: AuthPromptReason;
 }
 
-export const AuthSpamWarningBanner: React.FC<AuthSpamWarningBannerProps> = ({ reason }) => {
+export function AuthSpamWarningBanner({ reason }: AuthSpamWarningBannerProps) {
   if (!reason) {
     return <></>;
   }

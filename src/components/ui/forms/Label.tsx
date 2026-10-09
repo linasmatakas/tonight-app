@@ -6,30 +6,31 @@ import {
 } from '../../../types';
 
 export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
+  id?: string;
+  htmlFor?: string;
+  className?: string;
   children?: React.ReactNode;
   variant?: LabelVariant;
   size?: LabelSize;
-  required?: boolean;
   optional?: boolean | string;
   icon?: React.ReactNode;
-  extra?: React.ReactNode;
+  labelExtra?: React.ReactNode;
   as?: LabelAsTag;
 }
 
-export const Label: React.FC<LabelProps> = ({
+export function Label({
   children,
   variant = LabelVariant.UPPERCASE,
   size = LabelSize.XS,
-  required = false,
   optional = false,
   icon,
-  extra,
+  labelExtra,
   as: Component = LabelAsTag.LABEL,
   className = '',
   id,
   htmlFor,
   ...props
-}) => {
+}: LabelProps): React.ReactElement {
   const sizeClasses: Record<LabelSize, string> = {
     [LabelSize.TWO_XS]: 'text-[9px] sm:text-[10px]',
     [LabelSize.XS]: 'text-xs',
@@ -52,20 +53,15 @@ export const Label: React.FC<LabelProps> = ({
   const isBlock = className.includes('block') || className.includes('w-full');
   const baseDisplay = isBlock ? 'block' : 'inline-flex items-center gap-1.5';
 
-  const combinedClassName = `${baseDisplay} ${sizeClasses[size as LabelSize] || sizeClasses[LabelSize.XS]} ${variantClasses[variant as LabelVariant] || variantClasses[LabelVariant.UPPERCASE]} ${className}`.trim();
+  const combinedClassName = `${baseDisplay} ${sizeClasses[size] || sizeClasses[LabelSize.XS]} ${variantClasses[variant] || variantClasses[LabelVariant.UPPERCASE]} ${className}`.trim();
 
   // If rendered as non-label, strip htmlFor to satisfy HTML semantics
-  const elementProps = Component === 'label' ? { htmlFor, id, ...props } : { id, ...props };
+  const elementProps = Component === LabelAsTag.LABEL ? { htmlFor, id, ...props } : { id, ...props };
 
   const labelContent = (
     <Component className={combinedClassName} {...elementProps}>
       {icon && <span className="inline-flex shrink-0 text-zinc-400">{icon}</span>}
       <span>{children}</span>
-      {required && (
-        <span className="text-rose-400 font-bold ml-0.5" title="Required">
-          *
-        </span>
-      )}
       {optional && (
         <span className="text-[10px] font-normal lowercase tracking-normal text-zinc-500 ml-1">
           ({typeof optional === 'string' ? optional : 'optional'})
@@ -74,18 +70,18 @@ export const Label: React.FC<LabelProps> = ({
     </Component>
   );
 
-  if (extra) {
+  if (labelExtra) {
     return (
       <div className="flex items-center justify-between gap-2">
         {labelContent}
-        {typeof extra === 'string' ? (
-          <span className="text-[10px] text-zinc-500">{extra}</span>
+        {typeof labelExtra === 'string' ? (
+          <span className="text-[10px] text-zinc-500">{labelExtra}</span>
         ) : (
-          extra
+          labelExtra
         )}
       </div>
     );
   }
 
   return labelContent;
-};
+}

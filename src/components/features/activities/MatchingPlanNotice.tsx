@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
-import { Activity } from '../../../types';
+import { Activity, ButtonVariant, ButtonSize } from '../../../types';
 import { Button } from '../../ui';
 
 export interface MatchingPlanNoticeProps {
@@ -12,14 +12,14 @@ export interface MatchingPlanNoticeProps {
   isAdopting?: boolean;
 }
 
-export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
+export function MatchingPlanNotice({
   matchingPlan,
   isDismissed,
   onDismiss,
   onRestore,
   onAdoptPlan,
   isAdopting = false,
-}) => {
+}: MatchingPlanNoticeProps) {
   const actionRestore = onRestore;
   const actionDismiss = onDismiss;
 
@@ -35,8 +35,8 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
         </span>
         <Button
           type="button"
-          variant="ghost"
-          size="xs"
+          variant={ButtonVariant.GHOST}
+          size={ButtonSize.XS}
           onClick={actionRestore}
           className="!text-amber-400 hover:!text-amber-300 font-medium underline shrink-0 !p-0 !h-auto"
         >
@@ -55,8 +55,8 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
         </div>
         <Button
           type="button"
-          variant="ghost"
-          size="xs"
+          variant={ButtonVariant.GHOST}
+          size={ButtonSize.XS}
           onClick={actionDismiss}
           className="!text-[11px] text-zinc-400 hover:text-zinc-200 underline decoration-zinc-600 !p-0 !h-auto"
           title="Dismiss suggestion for now"
@@ -95,8 +95,8 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         <Button
           type="button"
-          variant="primary"
-          size="xs"
+          variant={ButtonVariant.PRIMARY}
+          size={ButtonSize.XS}
           disabled={isAdopting}
           isLoading={isAdopting}
           onClick={actionAdoptPlan}
@@ -108,8 +108,8 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
 
         <Button
           type="button"
-          variant="secondary"
-          size="xs"
+          variant={ButtonVariant.SECONDARY}
+          size={ButtonSize.XS}
           disabled={isAdopting}
           onClick={actionDismiss}
           className="!border-zinc-700/80 !bg-zinc-800/80 hover:!bg-zinc-700 text-zinc-200 font-medium"
@@ -119,4 +119,4 @@ export const MatchingPlanNotice: React.FC<MatchingPlanNoticeProps> = ({
       </div>
     </div>
   );
-};
+}

@@ -9,16 +9,18 @@ import {
   ALL_FILTER,
   ButtonVariant,
   ButtonSize,
+  SelectableItemVariant,
+  SegmentedControlSize,
 } from '../../../types';
 import {
   InputField,
   SegmentedControl,
-  SelectableItem,
+  SelectableGroup,
   IconButton,
   Button,
 } from '../../ui';
 
-export const ScopeFilterBar: React.FC = () => {
+export function ScopeFilterBar() {
   const { openModal } = useModal();
   const {
     scope,
@@ -74,12 +76,8 @@ export const ScopeFilterBar: React.FC = () => {
     setSortOrder(val);
   };
 
-  const actionSelectAllCategory = () => {
-    setSelectedCategory(ALL_FILTER);
-  };
-
-  const actionSelectCategory = (catId: string) => () => {
-    setSelectedCategory(catId);
+  const actionSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
   };
 
   const actionToggleShowAllCategories = () => {
@@ -113,6 +111,7 @@ export const ScopeFilterBar: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         {/* Scope Selector: At Home | City | Worldwide via SegmentedControl */}
         <SegmentedControl
+          aria-label="Activity scope filter"
           options={scopes.map((s) => ({
             value: s.id,
             label: s.label,
@@ -120,7 +119,7 @@ export const ScopeFilterBar: React.FC = () => {
           }))}
           value={scope}
           onChange={actionScopeChange}
-          size="sm"
+          size={SegmentedControlSize.SM}
           className="overflow-x-auto scrollbar-none"
         />
 
@@ -140,8 +139,8 @@ export const ScopeFilterBar: React.FC = () => {
                   <IconButton
                     icon={<X className="h-3.5 w-3.5" />}
                     aria-label="Clear search"
-                    size="xs"
-                    variant="ghost"
+                    size={ButtonSize.XS}
+                    variant={ButtonVariant.GHOST}
                     onClick={actionClearSearch}
                     className="text-zinc-500 hover:text-zinc-300"
                   />
@@ -163,6 +162,7 @@ export const ScopeFilterBar: React.FC = () => {
 
           {/* Sort Controls via SegmentedControl */}
           <SegmentedControl
+            aria-label="Sort activities"
             options={[
               {
                 value: FeedSortOrder.TRENDING,
@@ -182,7 +182,7 @@ export const ScopeFilterBar: React.FC = () => {
             ]}
             value={sortOrder}
             onChange={actionSortChange}
-            size="xs"
+            size={SegmentedControlSize.XS}
           />
         </div>
       </div>
@@ -193,31 +193,26 @@ export const ScopeFilterBar: React.FC = () => {
           showAllCategories ? 'flex-wrap' : 'overflow-x-auto scrollbar-none'
         }`}
       >
-        <SelectableItem
-          variant="chip"
-          isSelected={selectedCategory === ALL_FILTER}
-          onClick={actionSelectAllCategory}
-          icon="✨"
-          label="All Ideas"
-          accentColor="border border-violet-500/30 bg-violet-500/15 text-violet-300 font-semibold"
-          className="shrink-0 !rounded-full px-3.5 py-1.5"
+        <SelectableGroup
+          variant={SelectableItemVariant.CHIP}
+          options={[
+            {
+              value: ALL_FILTER,
+              icon: '✨',
+              label: 'All Ideas',
+              accentColor: 'border border-violet-500/30 bg-violet-500/15 text-violet-300 font-semibold',
+            },
+            ...visibleCategories.map((cat) => ({
+              value: cat.id,
+              icon: cat.emoji,
+              label: cat.name,
+              accentColor: `border ${cat.accentColor}`,
+            })),
+          ]}
+          value={selectedCategory}
+          onChange={actionSelectCategory}
+          gridClassName="contents"
         />
-
-        {visibleCategories.map((cat) => {
-          const isActive = selectedCategory === cat.id;
-          return (
-            <SelectableItem
-              key={cat.id}
-              variant="chip"
-              isSelected={isActive}
-              onClick={actionSelectCategory(cat.id)}
-              icon={cat.emoji}
-              label={cat.name}
-              accentColor={`border ${cat.accentColor}`}
-              className="shrink-0 !rounded-full px-3.5 py-1.5"
-            />
-          );
-        })}
 
         {hasMoreCategories && (
           <Button

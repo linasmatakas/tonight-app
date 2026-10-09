@@ -1,5 +1,5 @@
 import React from 'react';
-import { User } from '../../../types';
+import { User, AvatarSize, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '../../../types';
 import { Avatar, Badge, Button } from '../../ui';
 
 export interface PlanIdentityAttributionProps {
@@ -8,11 +8,11 @@ export interface PlanIdentityAttributionProps {
   onToggleAlias: () => void;
 }
 
-export const PlanIdentityAttribution: React.FC<PlanIdentityAttributionProps> = ({
+export function PlanIdentityAttribution({
   user,
   postWithAlias,
   onToggleAlias,
-}) => {
+}: PlanIdentityAttributionProps) {
   const authorName =
     (postWithAlias
       ? user?.anonymousAlias
@@ -25,7 +25,7 @@ export const PlanIdentityAttribution: React.FC<PlanIdentityAttributionProps> = (
           <Avatar
             name={authorName}
             color={user?.avatarColor || 'bg-violet-600'}
-            size="sm"
+            size={AvatarSize.SM}
             isAnonymous={postWithAlias}
           />
           <div className="flex flex-col min-w-0">
@@ -35,7 +35,7 @@ export const PlanIdentityAttribution: React.FC<PlanIdentityAttributionProps> = (
                   ? (user?.anonymousAlias || 'Anonymous Owl')
                   : (user?.displayName || user?.email?.split('@')[0] || 'Member')}
               </span>
-              <Badge variant={postWithAlias ? 'violet' : 'emerald'} size="xs">
+              <Badge variant={postWithAlias ? BadgeVariant.VIOLET : BadgeVariant.EMERALD} size={BadgeSize.XS}>
                 {postWithAlias ? 'Alias Active' : 'Display Name'}
               </Badge>
             </div>
@@ -50,8 +50,8 @@ export const PlanIdentityAttribution: React.FC<PlanIdentityAttributionProps> = (
         {/* Toggle Alias On / Off */}
         <Button
           type="button"
-          variant="outline"
-          size="xs"
+          variant={ButtonVariant.OUTLINE}
+          size={ButtonSize.XS}
           onClick={onToggleAlias}
           className={`relative shrink-0 !rounded-lg !px-2.5 !py-1.5 font-medium border ${
             postWithAlias

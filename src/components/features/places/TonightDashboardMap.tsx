@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import { useFilters, useActivities, useModal, useMapWheelZoom } from '../../../hooks';
-import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter } from '../../../types';
+import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { CATEGORIES } from '../../../data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '../../../data/venues';
 import { createNocturnalMap } from '../../../utils/maps';
-import { Badge, Button, SelectableItem, IconButton } from '../../ui';
+import { Badge, Button, SelectableGroup, IconButton } from '../../ui';
 import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
 
 interface TonightDashboardMapProps {
@@ -14,7 +14,7 @@ interface TonightDashboardMapProps {
   onSwitchToCards?: () => void;
 }
 
-export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activities }) => {
+export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const { scope, selectedCity } = useFilters();
   const { togglePlusOne, mySlotsUsed, maxSlots } = useActivities();
   const { openModal } = useModal();
@@ -32,16 +32,12 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
     mapRef: mapInstanceRef,
   });
 
+  const actionChangeCategoryFilter = (cat: CategoryFilter) => {
+    setActiveCategoryFilter(cat);
+  };
+
   const actionToggleHomeTray = () => {
     setShowHomeTray((prev) => !prev);
-  };
-
-  const actionSelectAllCategory = () => {
-    setActiveCategoryFilter(ALL_FILTER);
-  };
-
-  const actionSelectCategory = (catId: CategoryFilter) => () => {
-    setActiveCategoryFilter(catId);
   };
 
   const actionClosePreview = () => {
@@ -208,15 +204,15 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
           <h3 className="text-xs sm:text-sm font-bold text-zinc-100">
             Tonight Map • <span className="text-violet-300">{selectedCity.displayName}</span>
           </h3>
-          <Badge variant="default" size="xs">
+          <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
             {mappableActivities.length} venue pins
           </Badge>
 
           {/* At Home pill indicator (never on map) */}
           {atHomeActivities.length > 0 && (
             <Badge
-              variant={showHomeTray ? 'amber' : 'default'}
-              size="xs"
+              variant={showHomeTray ? BadgeVariant.AMBER : BadgeVariant.DEFAULT}
+              size={BadgeSize.XS}
               leftIcon={<HomeIcon className="h-3 w-3 text-amber-400" />}
               onClick={actionToggleHomeTray}
               className="cursor-pointer hover:border-amber-400/50"
@@ -227,28 +223,25 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
           )}
         </div>
 
-        {/* Quick Category Filter Bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
-          <SelectableItem
-            variant="chip"
-            isSelected={activeCategoryFilter === ALL_FILTER}
-            onClick={actionSelectAllCategory}
-            label="All Categories"
-            className="!rounded-xl text-[11px] whitespace-nowrap"
-          />
-          {Object.values(CATEGORIES).map((c) => (
-            <SelectableItem
-              key={c.id}
-              variant="chip"
-              isSelected={activeCategoryFilter === c.id}
-              onClick={actionSelectCategory(c.id)}
-              icon={<span>{c.emoji}</span>}
-              label={c.name.split(' ')[0]}
-              accentColor={`${c.accentColor} font-semibold ring-1 ring-white/20`}
-              className="!rounded-xl text-[11px] whitespace-nowrap"
-            />
-          ))}
-        </div>
+        {/* Quick Category Filter Bar via SelectableGroup */}
+        <SelectableGroup<CategoryFilter>
+          variant={SelectableItemVariant.CHIP}
+          options={[
+            {
+              value: ALL_FILTER,
+              label: 'All Categories',
+            },
+            ...Object.values(CATEGORIES).map((c) => ({
+              value: c.id,
+              icon: <span>{c.emoji}</span>,
+              label: c.name.split(' ')[0],
+              accentColor: `${c.accentColor} font-semibold ring-1 ring-white/20`,
+            })),
+          ]}
+          value={activeCategoryFilter}
+          onChange={actionChangeCategoryFilter}
+          gridClassName="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0"
+        />
       </div>
 
       {/* Main Leaflet Map Stage */}
@@ -286,8 +279,8 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
               <IconButton
                 icon={<X className="h-4 w-4" />}
                 aria-label="Close activity preview"
-                size="xs"
-                variant="ghost"
+                size={ButtonSize.XS}
+                variant={ButtonVariant.GHOST}
                 onClick={actionClosePreview}
                 className="text-zinc-400 hover:text-white"
               />
@@ -310,8 +303,8 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
                 </div>
               ) : (
                 <Button
-                  variant={selectedActivity.hasPlusOned ? 'secondary' : 'gradient'}
-                  size="sm"
+                  variant={selectedActivity.hasPlusOned ? ButtonVariant.SECONDARY : ButtonVariant.GRADIENT}
+                  size={ButtonSize.SM}
                   onClick={actionTogglePlusOne(selectedActivity.id)}
                   disabled={!selectedActivity.hasPlusOned && mySlotsUsed >= maxSlots}
                   className="flex-1 !rounded-xl"
@@ -338,8 +331,8 @@ export const TonightDashboardMap: React.FC<TonightDashboardMapProps> = ({ activi
 
               {selectedActivity.scope !== PlanScope.HOME && (
                 <Button
-                  variant="secondary"
-                  size="icon"
+                  variant={ButtonVariant.SECONDARY}
+                  size={ButtonSize.ICON}
                   onClick={actionOpenVenueModal(selectedActivity)}
                   className="!h-9 !w-9 !rounded-xl text-amber-400 hover:text-amber-300"
                   title="View venue details & map"

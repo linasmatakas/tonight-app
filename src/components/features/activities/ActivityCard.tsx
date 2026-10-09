@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, ModalType, PlanScope, ToastVariant } from '../../../types';
+import { Activity, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, CardVariant } from '../../../types';
 import { getHomeSpaceDisplay } from '../../../utils/activity';
 import { getCategoryMeta } from '../../../data/categories';
 import { useActivities, useModal, useToast, useAuth } from '../../../hooks';
 import { formatTimeAgo } from '../../../utils/time';
 import { Card, Button, Badge, Avatar } from '../../ui';
 
-interface ActivityCardProps {
+export interface ActivityCardProps {
   activity: Activity;
+  key?: React.Key;
 }
 
-export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
+export function ActivityCard({ activity }: ActivityCardProps) {
   const {
     togglePlusOne,
     deleteActivity,
@@ -88,7 +89,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
 
   return (
     <Card
-      variant={isDoingThis ? 'elevated' : 'default'}
+      variant={isDoingThis ? CardVariant.ELEVATED : CardVariant.DEFAULT}
       className={`relative flex flex-col justify-between p-4.5 sm:p-5 backdrop-blur-sm transition-all duration-200 ${
         isDoingThis
           ? '!border-violet-500/50 !bg-violet-950/20 shadow-md shadow-violet-900/20'
@@ -107,7 +108,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
               <span>{catMeta.name}</span>
             </span>
             {isMine && (
-              <Badge variant="violet" size="xs" dot>
+              <Badge variant={BadgeVariant.VIOLET} size={BadgeSize.XS} dot>
                 Your Plan
               </Badge>
             )}
@@ -116,7 +117,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
           {/* Time Ago & Vibe */}
           <div className="flex items-center gap-2 text-[11px] text-zinc-500">
             {activity.vibe && (
-              <Badge variant="default" size="xs">
+              <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
                 {activity.vibe}
               </Badge>
             )}
@@ -142,8 +143,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
             <>
               {activity.venueOrPlace && (
                 <Button
-                  variant="ghost"
-                  size="xs"
+                  variant={ButtonVariant.GHOST}
+                  size={ButtonSize.XS}
                   onClick={actionOpenVenueMap}
                   className="!inline-flex font-medium !text-amber-300 hover:!text-amber-200 !bg-amber-500/10 hover:!bg-amber-500/20 !border !border-amber-500/20 !px-2 !py-0.5 !rounded-md group/map"
                   title="View venue location & map"
@@ -189,7 +190,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
           <Avatar
             name={activity.anonymousAuthor?.alias || 'Anonymous Owl'}
             color={activity.anonymousAuthor?.avatarColor || 'bg-violet-600'}
-            size="sm"
+            size={AvatarSize.SM}
             isAnonymous={true}
           />
           <div className="flex flex-col min-w-0">
@@ -209,8 +210,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
           {/* Delete button for author */}
           {isMine && (
             <Button
-              variant="secondary"
-              size="icon"
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.ICON}
               onClick={actionDeleteActivity}
               title={
                 activity.plusOnesCount > 1
@@ -225,8 +226,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
 
           {/* Share button */}
           <Button
-            variant="secondary"
-            size="icon"
+            variant={ButtonVariant.SECONDARY}
+            size={ButtonSize.ICON}
             onClick={actionShareClick}
             title="Share idea"
             className="!h-8 !w-8 !rounded-lg text-zinc-400 hover:text-white"
@@ -245,8 +246,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
             </div>
           ) : (
             <Button
-              variant={isDoingThis ? 'gradient' : 'outline'}
-              size="sm"
+              variant={isDoingThis ? ButtonVariant.GRADIENT : ButtonVariant.OUTLINE}
+              size={ButtonSize.SM}
               onClick={actionPlusOneClick}
               title={
                 !user || user.isGuest

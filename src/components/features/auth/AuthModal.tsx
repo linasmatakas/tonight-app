@@ -5,6 +5,10 @@ import {
   AuthModalMode,
   AuthPromptReason,
   BaseModalProps,
+  ModalMaxWidth,
+  ButtonVariant,
+  ButtonSize,
+  SegmentedControlSize,
 } from '../../../types';
 import { Modal, Button, SegmentedControl } from '../../ui';
 import { AuthSpamWarningBanner } from './AuthSpamWarningBanner';
@@ -14,12 +18,12 @@ import { UserProfileView } from './UserProfileView';
 
 export type AuthModalProps = BaseModalProps<AuthPromptReason>;
 
-export const AuthModal: React.FC<AuthModalProps> = ({
+export function AuthModal({
   isOpen,
   onClose,
   payload,
   onExitComplete,
-}) => {
+}: AuthModalProps) {
   const { user } = useAuth();
 
   // Track sub-component busy states to disable modal close / show loading
@@ -77,7 +81,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       isOpen={isOpen}
       onClose={actionClose}
       onExitComplete={onExitComplete}
-      maxWidth="lg"
+      maxWidth={ModalMaxWidth.LG}
       icon={<ShieldCheck className="h-5 w-5" />}
       title={
         isGuestOrUnauth
@@ -97,8 +101,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         isProfileMode ? (
           <div className="flex items-center justify-between gap-2 w-full">
             <Button
-              variant="ghost"
-              size="sm"
+              variant={ButtonVariant.GHOST}
+              size={ButtonSize.SM}
               type="button"
               onClick={actionClose}
               disabled={isBusy}
@@ -109,8 +113,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <Button
               type="submit"
               form="profile-settings-form"
-              variant="primary"
-              size="sm"
+              variant={ButtonVariant.PRIMARY}
+              size={ButtonSize.SM}
               disabled={isBusy}
               isLoading={isBusy}
               leftIcon={<Save className="h-3.5 w-3.5" />}
@@ -123,8 +127,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div className="flex items-center justify-between gap-2 w-full">
             {user && !user.isGuest ? (
               <Button
-                variant="ghost"
-                size="sm"
+                variant={ButtonVariant.GHOST}
+                size={ButtonSize.SM}
                 type="button"
                 onClick={actionBackToProfile}
                 disabled={isBusy}
@@ -134,8 +138,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </Button>
             ) : (
               <Button
-                variant="ghost"
-                size="sm"
+                variant={ButtonVariant.GHOST}
+                size={ButtonSize.SM}
                 type="button"
                 onClick={actionClose}
                 disabled={isBusy}
@@ -148,8 +152,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <Button
               type="submit"
               form="auth-account-form"
-              variant="primary"
-              size="sm"
+              variant={ButtonVariant.PRIMARY}
+              size={ButtonSize.SM}
               disabled={isBusy}
               isLoading={isBusy}
               className="ml-auto shadow-md shadow-violet-600/30"
@@ -185,7 +189,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               value={mode}
               onChange={actionChangeMode}
               fullWidth
-              size="sm"
+              size={SegmentedControlSize.SM}
+              aria-label="Account authorization mode"
               options={[
                 { value: AuthModalMode.REGISTER, label: 'Create Account' },
                 { value: AuthModalMode.LOGIN, label: 'Sign In' },

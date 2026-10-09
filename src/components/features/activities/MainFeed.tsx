@@ -20,6 +20,11 @@ import {
   SelectableItemVariant,
   ButtonVariant,
   ButtonSize,
+  SegmentedControlRole,
+  BadgeVariant,
+  BadgeSize,
+  SelectableItemRole,
+  SegmentedControlSize,
 } from '../../../types';
 import { stringToDate } from '../../../utils/date';
 import { Moon, Plus, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
@@ -28,7 +33,7 @@ interface MainFeedProps {
   onReplayIntro?: () => void;
 }
 
-export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
+export function MainFeed({ onReplayIntro }: MainFeedProps) {
   const {
     activities,
     loading,
@@ -84,8 +89,8 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge
-                variant="violet"
-                size="sm"
+                variant={BadgeVariant.VIOLET}
+                size={BadgeSize.SM}
                 leftIcon={<Moon className="h-3.5 w-3.5 text-amber-400" />}
               >
                 Tonight • {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
@@ -93,8 +98,8 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
 
               {onReplayIntro && (
                 <Button
-                  variant="outline"
-                  size="xs"
+                  variant={ButtonVariant.OUTLINE}
+                  size={ButtonSize.XS}
                   onClick={actionReplayIntro}
                   className="!rounded-full text-zinc-300 hover:border-violet-500/50 hover:text-white"
                   title="View Intro Art Frames Again"
@@ -169,7 +174,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
                 ? `Happening in ${selectedCity.city}`
                 : 'Worldwide Tonight Feed'}
             </h2>
-            <Badge variant="default" size="xs">
+            <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
               {activities.length} ideas
             </Badge>
 
@@ -184,6 +189,7 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
               </span>
 
               <SelectableItem
+                role={SelectableItemRole.BUTTON}
                 variant={SelectableItemVariant.CHIP}
                 isSelected={includePast}
                 onClick={actionToggleIncludePast}
@@ -198,9 +204,11 @@ export const MainFeed: React.FC<MainFeedProps> = ({ onReplayIntro }) => {
 
           {/* View Switcher: Cards vs Tonight Map */}
           <SegmentedControl<FeedViewMode>
-            size="xs"
+            size={SegmentedControlSize.XS}
             value={feedViewMode}
             onChange={actionChangeFeedViewMode}
+            role={SegmentedControlRole.TABLIST}
+            aria-label="Feed display view"
             options={[
               {
                 value: FeedViewMode.GRID,
