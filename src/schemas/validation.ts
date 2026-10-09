@@ -190,9 +190,20 @@ export type RegisterUserInput = z.infer<typeof registerUserSchema>;
 // Response Schemas for Type-Safe Date Revival & Domain Contracts
 // ==========================================
 
+export const avatarColorSchema: z.ZodType<AvatarColor> = z.preprocess((val) => {
+  if (typeof val === 'string') {
+    const cleaned = val.replace(/^bg-/, '').replace(/-\d+$/, '').trim().toLowerCase();
+    const validColors = Object.values(AvatarColor) as string[];
+    if (validColors.includes(cleaned)) {
+      return cleaned;
+    }
+  }
+  return val || AvatarColor.VIOLET;
+}, z.nativeEnum(AvatarColor)) as z.ZodType<AvatarColor>;
+
 export const anonymousAuthorSchema: z.ZodType<AnonymousAuthor> = z.object({
   alias: z.string(),
-  avatarColor: z.nativeEnum(AvatarColor),
+  avatarColor: avatarColorSchema,
   badgeIcon: z.string(),
 });
 
@@ -273,7 +284,7 @@ export const userSchema: z.ZodType<User> = z.object({
   useAlias: z.boolean(),
   isGuest: z.boolean(),
   isEmailVerified: z.boolean().optional(),
-  avatarColor: z.nativeEnum(AvatarColor),
+  avatarColor: avatarColorSchema,
   city: z.string().optional(),
   createdAt: z.coerce.date(),
   notificationsEnabled: z.boolean(),

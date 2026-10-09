@@ -44,7 +44,7 @@ export function AppHeader() {
         </div>
 
         {/* Location Search */}
-        <div className="w-full sm:w-auto sm:flex-1 flex justify-center max-w-none sm:max-w-md px-0 sm:px-2 min-w-0 order-3 sm:order-2 mt-1.5 sm:mt-0">
+        <div className="w-full sm:w-auto flex justify-center shrink-0 order-3 sm:order-2 mt-1.5 sm:mt-0">
           <LocationSearchBar />
         </div>
 

@@ -16,7 +16,7 @@
       "usedAlias": true,
       "anonymousAuthor": {
         "alias": "Neon Flâneur #18",
-        "avatarColor": "bg-rose-500",
+        "avatarColor": "rose",
         "badgeIcon": "Utensils"
       },
       "createdAt": "2026-09-20T14:45:07.786Z",
@@ -35,7 +35,7 @@
       "usedAlias": true,
       "anonymousAuthor": {
         "alias": "Neon Flâneur #18",
-        "avatarColor": "bg-rose-500",
+        "avatarColor": "rose",
         "badgeIcon": "Sparkles"
       },
       "createdAt": "2026-09-20T14:44:06.032Z",
@@ -61,7 +61,7 @@
       "usedAlias": true,
       "anonymousAuthor": {
         "alias": "Neon Flâneur #18",
-        "avatarColor": "bg-rose-500",
+        "avatarColor": "rose",
         "badgeIcon": "Utensils"
       },
       "createdAt": "2026-09-10T14:41:13.443Z",
@@ -87,7 +87,7 @@
       "usedAlias": true,
       "anonymousAuthor": {
         "alias": "Midnight Nomad #42",
-        "avatarColor": "bg-amber-500",
+        "avatarColor": "amber",
         "badgeIcon": "Compass"
       },
       "createdAt": "2026-09-10T14:41:13.443Z",
@@ -113,7 +113,7 @@
       "usedAlias": false,
       "anonymousAuthor": {
         "alias": "Jordan Taylor",
-        "avatarColor": "bg-violet-500",
+        "avatarColor": "violet",
         "badgeIcon": "Film"
       },
       "createdAt": "2026-09-10T14:41:13.443Z",
@@ -139,7 +139,7 @@
       "usedAlias": true,
       "anonymousAuthor": {
         "alias": "Starlit Voyager #63",
-        "avatarColor": "bg-cyan-500",
+        "avatarColor": "cyan",
         "badgeIcon": "Music"
       },
       "createdAt": "2026-09-10T14:41:13.443Z",
@@ -165,7 +165,7 @@
       "usedAlias": false,
       "anonymousAuthor": {
         "alias": "Casey Bennett",
-        "avatarColor": "bg-emerald-500",
+        "avatarColor": "emerald",
         "badgeIcon": "Sparkles"
       },
       "createdAt": "2026-09-10T14:41:13.443Z",
@@ -181,7 +181,7 @@
       "useAlias": true,
       "isGuest": false,
       "isEmailVerified": true,
-      "avatarColor": "bg-rose-500",
+      "avatarColor": "rose",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
       "notificationsEnabled": false
@@ -194,7 +194,7 @@
       "useAlias": true,
       "isGuest": false,
       "isEmailVerified": true,
-      "avatarColor": "bg-amber-500",
+      "avatarColor": "amber",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
       "notificationsEnabled": false
@@ -207,7 +207,7 @@
       "useAlias": false,
       "isGuest": false,
       "isEmailVerified": true,
-      "avatarColor": "bg-violet-500",
+      "avatarColor": "violet",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
       "notificationsEnabled": false
@@ -220,7 +220,7 @@
       "useAlias": true,
       "isGuest": false,
       "isEmailVerified": true,
-      "avatarColor": "bg-cyan-500",
+      "avatarColor": "cyan",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
       "notificationsEnabled": false
@@ -233,7 +233,7 @@
       "useAlias": false,
       "isGuest": false,
       "isEmailVerified": true,
-      "avatarColor": "bg-emerald-500",
+      "avatarColor": "emerald",
       "city": "New York",
       "createdAt": "2026-09-10T14:41:13.443Z",
       "notificationsEnabled": false

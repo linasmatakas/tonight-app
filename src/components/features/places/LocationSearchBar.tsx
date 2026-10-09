@@ -61,7 +61,9 @@ export function LocationSearchBar() {
 
   return (
     <Autocomplete<CityOption>
-      className="max-w-none sm:max-w-md min-w-0"
+      className="w-full sm:w-[320px] md:w-[360px] lg:w-[380px] max-w-full shrink-0"
+      innerClassName="!py-2 sm:!py-2.5 !px-3.5 sm:!px-4 bg-zinc-900/95 hover:bg-zinc-850/90 border-zinc-800 shadow-md shadow-black/20"
+      inputClassName="text-xs sm:text-sm font-medium text-zinc-100 placeholder-zinc-400"
       options={suggestions}
       value={isOpen ? inputValue : selectedCity.displayName}
       onInputChange={actionInputChange}
@@ -75,13 +77,13 @@ export function LocationSearchBar() {
       headerLabel={inputValue.trim() ? 'Verified Cities' : 'Popular Cities'}
       emptyStateMessage="No matching cities found. Try typing city name (e.g. Austin, Paris, Tokyo)."
       placeholder="Search city or destination..."
-      leftElement={<MapPin className="h-3.5 w-3.5 text-violet-400 shrink-0" />}
+      leftElement={<MapPin className="h-4 w-4 text-violet-400 shrink-0" />}
       rightElement={
         <Button
           variant={ButtonVariant.GHOST}
           size={ButtonSize.XS}
           onClick={actionOpenCitySelector}
-          className="!text-[11px] !font-semibold !text-violet-400 hover:!text-violet-300 shrink-0 !px-1.5 !py-0.5 !rounded hover:!bg-violet-500/10"
+          className="!text-xs !font-semibold !text-violet-400 hover:!text-violet-300 shrink-0 !px-2 !py-0.5 !rounded-lg hover:!bg-violet-500/15"
           title="Open Switch City dialog"
         >
           Switch

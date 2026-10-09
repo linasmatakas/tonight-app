@@ -1,11 +1,22 @@
 import fs from 'fs';
 import path from 'path';
-import { User } from '#shared/types';
+import { User, AvatarColor } from '#shared/types';
 import { dateToString } from '#shared/utils/date';
 import { DbSchema, StoredActivity } from './types';
 
 export const DATA_DIR = path.join(process.cwd(), 'data');
 export const DB_FILE = path.join(DATA_DIR, 'tonight_db.json');
+
+export function normalizeAvatarColor(val: unknown): AvatarColor {
+  if (typeof val === 'string') {
+    const cleaned = val.replace(/^bg-/, '').replace(/-\d+$/, '').trim().toLowerCase();
+    const validColors = Object.values(AvatarColor) as string[];
+    if (validColors.includes(cleaned)) {
+      return cleaned as AvatarColor;
+    }
+  }
+  return AvatarColor.VIOLET;
+}
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -29,12 +40,22 @@ export function loadDb(): void {
       db.activities = Array.isArray(parsed.activities)
         ? parsed.activities.map((a: StoredActivity) => ({
             ...a,
+            anonymousAuthor: a.anonymousAuthor
+              ? {
+                  ...a.anonymousAuthor,
+                  avatarColor: normalizeAvatarColor(a.anonymousAuthor.avatarColor),
+                }
+              : undefined,
             createdAt: new Date(a.createdAt),
             date: a.date || dateToString(new Date(a.createdAt)),
           }))
         : [];
       db.users = Array.isArray(parsed.users)
-        ? parsed.users.map((u: User) => ({ ...u, createdAt: new Date(u.createdAt) }))
+        ? parsed.users.map((u: User) => ({
+            ...u,
+            avatarColor: normalizeAvatarColor(u.avatarColor),
+            createdAt: new Date(u.createdAt),
+          }))
         : [];
       db.plusOnes = parsed.plusOnes || {};
       db.tokens = parsed.tokens || {};

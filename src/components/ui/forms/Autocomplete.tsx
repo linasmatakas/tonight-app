@@ -28,6 +28,8 @@ export interface AutocompleteProps<T> extends BaseFormFieldProps {
   rightElement?: React.ReactNode;
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  inputClassName?: string;
+  innerClassName?: string;
 }
 
 export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement {
@@ -50,6 +52,8 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     rightElement,
     isOpen: externalIsOpen,
     onOpenChange,
+    inputClassName,
+    innerClassName,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
   } = restProps;
@@ -194,7 +198,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
               : isOpen
               ? 'border-violet-500 ring-2 ring-violet-500/20 bg-zinc-900'
               : 'border-zinc-800 hover:border-zinc-700 hover:bg-zinc-850'
-          } ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
+          } ${disabled ? 'opacity-50 pointer-events-none' : ''} ${innerClassName || ''}`}
         >
           {leftElement}
 
@@ -218,7 +222,9 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             onChange={actionChangeInput}
             onKeyDown={listenKeyDown}
             placeholder={placeholder}
-            className="w-full min-w-0 flex-1 bg-transparent text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none truncate"
+            className={`w-full min-w-0 flex-1 bg-transparent text-zinc-100 placeholder-zinc-500 focus:outline-none truncate ${
+              inputClassName || 'text-xs'
+            }`}
           />
 
           {isLoading ? (
