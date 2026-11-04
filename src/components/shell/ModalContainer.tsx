@@ -4,7 +4,7 @@ import { useModal } from '#shared/hooks';
 import { ActiveModal, ModalType, ModalPayloadMap } from '#shared/types';
 import { ModalBackdropContext } from '#context/modalContextDef';
 import { MODAL_REGISTRY } from './modalRegistry';
-import { ModalSkeleton } from '../ui/overlays/ModalSkeleton';
+import { ModalSkeleton } from './ModalSkeleton';
 import { ANIMATION_DURATION } from '#shared/utils/animations';
 
 const renderModalInstance = <T extends ModalType>(
@@ -17,7 +17,7 @@ const renderModalInstance = <T extends ModalType>(
 };
 
 export function ModalContainer() {
-  const { activeModal, closeModal: actionClose, notifyExitComplete } = useModal();
+  const { isDialogOpen, activeModal, closeModal: actionClose, notifyExitComplete } = useModal();
 
   // Keep track of the currently rendering modal so that when activeModal becomes undefined,
   // the modal component stays mounted while playing its exit animation.
@@ -26,10 +26,12 @@ export function ModalContainer() {
   useEffect(() => {
     if (activeModal) {
       setRenderedModal(activeModal);
+    } else if (!isDialogOpen) {
+      setRenderedModal(undefined);
     }
-  }, [activeModal]);
+  }, [activeModal, isDialogOpen]);
 
-  const currentModal = activeModal ?? renderedModal;
+  const currentModal = activeModal ?? (isDialogOpen ? renderedModal : undefined);
 
   if (!currentModal) {
     return undefined;
@@ -60,7 +62,7 @@ export function ModalContainer() {
       </AnimatePresence>
 
       {/* 2. Dialog Card: Swaps from tall skeleton to resolved modal on top of the shared backdrop */}
-      <Suspense fallback={<ModalSkeleton onClose={actionClose} />}>
+      <Suspense fallback={isOpen ? <ModalSkeleton onClose={actionClose} /> : undefined}>
         {renderModalInstance(currentModal.type, currentModal.payload, {
           isOpen,
           onClose: actionClose,
