@@ -6,7 +6,7 @@ import {
   Coordinates,
   PlanScope,
   TimeSlot,
-} from '../types';
+} from '#shared/types';
 
 export interface ActivityFormValues {
   title: string;

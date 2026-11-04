@@ -51,16 +51,8 @@ export interface PlaceSearchResult {
   source?: PlaceSource;
 }
 
-export interface TrendingMetric {
-  cityCount: number;
-  regionCount: number;
-  worldwideCount: number;
-  topCategory: ActivityCategory;
-  hotVenue: string;
-}
-
 export interface GenerateAiSuggestionsPayload {
-  category?: ActivityCategory | string;
+  category?: ActivityCategory;
   city?: string;
   scope?: ScopeFilter;
   vibe?: ActivityVibe;

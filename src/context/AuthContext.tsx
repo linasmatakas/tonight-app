@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   User,
-  NotificationFrequency,
-  NotificationPermissionState,
-  WebPushSubscription,
   VerificationPurpose,
   AuthFormField,
   StorageKey,
+  UpdateProfilePayload,
+  UpdateNotificationsPayload,
 } from '#shared/types';
 import { authApi } from '#shared/services/api';
 import { api } from '#shared/services/apiClient';
@@ -143,13 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { success: true, user: data.user };
   }, []);
 
-  const updateProfile = useCallback(async (data: {
-    displayName?: string;
-    anonymousAlias?: string;
-    useAlias?: boolean;
-    avatarColor?: string;
-    city?: string;
-  }): Promise<AuthActionResult> => {
+  const updateProfile = useCallback(async (data: UpdateProfilePayload): Promise<AuthActionResult> => {
     if (!token || !user) {
       return { success: false, error: 'Not authenticated', field: AuthFormField.GENERAL };
     }
@@ -175,14 +168,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [token]);
 
   const updateNotifications = useCallback(
-    async (prefs: {
-      enabled?: boolean;
-      time?: string;
-      frequency?: NotificationFrequency;
-      browserPermission?: NotificationPermissionState;
-      timezone?: string;
-      pushSubscription?: WebPushSubscription;
-    }): Promise<{ success: boolean; error?: string }> => {
+    async (prefs: UpdateNotificationsPayload): Promise<{ success: boolean; error?: string }> => {
       if (!token || !user) {
         return { success: false, error: 'Authentication required' };
       }

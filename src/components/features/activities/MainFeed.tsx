@@ -3,11 +3,11 @@ import { useActivities, useFilters, useModal, useAuth, useToast } from '#shared/
 import { TonightSlotsBar } from './TonightSlotsBar';
 import { ScopeFilterBar } from './ScopeFilterBar';
 import { ActivityCard } from './ActivityCard';
+import { ActivityCardSkeleton } from './ActivityCardSkeleton';
 import { TonightDashboardMap } from '#features/places';
 import {
   Button,
   SegmentedControl,
-  ActivityCardSkeleton,
   Badge,
   EmptyState,
   SelectableItem,

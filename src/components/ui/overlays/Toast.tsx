@@ -67,7 +67,11 @@ export const Toast = React.memo(function Toast({
     onDismiss(toast.id);
   }, [onDismiss, toast.id]);
 
-  const { progressBarRef, pause, resume } = useToastProgress({
+  const {
+    progressBarRef,
+    pause: actionPauseProgress,
+    resume: actionResumeProgress,
+  } = useToastProgress({
     duration: toast.duration,
     onExpire: listenExpire,
   });
@@ -83,9 +87,6 @@ export const Toast = React.memo(function Toast({
     onDismiss(toast.id);
   };
 
-  const actionPauseProgress = pause;
-  const actionResumeProgress = resume;
-
   return (
     <motion.div
       layout="position"
@@ -94,7 +95,7 @@ export const Toast = React.memo(function Toast({
       exit={{ opacity: 0, x: 24, scale: 0.94 }}
       transition={{ type: 'spring', damping: 28, stiffness: 380 }}
       role={config.role}
-      aria-live={config.role === 'alert' ? 'assertive' : 'polite'}
+      aria-live={config.role === ToastRole.ALERT ? 'assertive' : 'polite'}
       onMouseEnter={actionPauseProgress}
       onMouseLeave={actionResumeProgress}
       onFocus={actionPauseProgress}

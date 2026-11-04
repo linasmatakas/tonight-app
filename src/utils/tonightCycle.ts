@@ -73,13 +73,3 @@ export const getTimeUntilLocalCutoff = (now: Date = new Date()): TonightCutoffRe
     cutoffDate: cutoff,
   };
 };
-
-/**
- * Backwards compatible alias for getTimeUntilLocalCutoff.
- */
-export const getTimeUntilNextCutoff = (
-  _timezone?: string,
-  now: Date = new Date()
-): TonightCutoffRemaining => {
-  return getTimeUntilLocalCutoff(now);
-};

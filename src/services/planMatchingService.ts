@@ -1,4 +1,4 @@
-import { Activity, PlanScope } from '../types';
+import { Activity, PlanScope } from '#shared/types';
 
 export interface PlanMatchQuery {
   title: string;

@@ -1,11 +1,10 @@
 import { createContext } from 'react';
 import {
   User,
-  NotificationFrequency,
-  NotificationPermissionState,
-  WebPushSubscription,
   VerificationPurpose,
   AuthFormField,
+  UpdateProfilePayload,
+  UpdateNotificationsPayload,
 } from '#shared/types';
 
 export interface AuthActionResult {
@@ -33,16 +32,9 @@ export interface AuthContextType {
   }>;
   verifyEmailCode: (email: string, code: string) => Promise<{ success: boolean; error?: string; field?: AuthFormField }>;
   registerWithEmail: (email: string, password: string, verificationCode: string, displayName?: string, alias?: string, useAlias?: boolean) => Promise<AuthActionResult>;
-  updateProfile: (data: { displayName?: string; anonymousAlias?: string; useAlias?: boolean; avatarColor?: string; city?: string }) => Promise<AuthActionResult>;
+  updateProfile: (data: UpdateProfilePayload) => Promise<AuthActionResult>;
   logout: () => void;
-  updateNotifications: (data: {
-    enabled?: boolean;
-    time?: string;
-    frequency?: NotificationFrequency;
-    browserPermission?: NotificationPermissionState;
-    timezone?: string;
-    pushSubscription?: WebPushSubscription;
-  }) => Promise<{ success: boolean; error?: string }>;
+  updateNotifications: (data: UpdateNotificationsPayload) => Promise<{ success: boolean; error?: string }>;
   regenerateAlias: () => Promise<string | undefined>;
 }
 

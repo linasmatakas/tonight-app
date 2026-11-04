@@ -17,7 +17,7 @@ const renderModalInstance = <T extends ModalType>(
 };
 
 export function ModalContainer() {
-  const { activeModal, closeModal, notifyExitComplete } = useModal();
+  const { activeModal, closeModal: actionClose, notifyExitComplete } = useModal();
 
   // Keep track of the currently rendering modal so that when activeModal becomes undefined,
   // the modal component stays mounted while playing its exit animation.
@@ -39,8 +39,6 @@ export function ModalContainer() {
     setRenderedModal((current) => (activeModal ? current : undefined));
     notifyExitComplete();
   };
-
-  const actionClose = closeModal;
 
   return (
     <ModalBackdropContext.Provider value={true}>

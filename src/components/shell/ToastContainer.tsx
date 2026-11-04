@@ -4,8 +4,7 @@ import { useToast } from '#shared/hooks';
 import { Toast } from '#shared/ui';
 
 export function ToastContainer() {
-  const { toasts, dismissToast } = useToast();
-  const actionDismissToast = dismissToast;
+  const { toasts, dismissToast: actionDismissToast } = useToast();
 
   if (toasts.length === 0) {
     return undefined;

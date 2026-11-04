@@ -144,7 +144,7 @@ export interface UpdateProfilePayload {
   displayName?: string;
   anonymousAlias?: string;
   useAlias?: boolean;
-  avatarColor?: string;
+  avatarColor?: AvatarColor;
   city?: string;
 }
 

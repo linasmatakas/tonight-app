@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { TooltipPlacement } from '#shared/types';
 
@@ -8,8 +8,7 @@ export interface TooltipProps {
   delayMs?: number;
   disabled?: boolean;
   className?: string;
-  usePortal?: boolean;
-  children: React.ReactElement;
+  children: React.ReactElement<{ 'aria-describedby'?: string }>;
 }
 
 type ResolvedTooltipPlacement =
@@ -71,16 +70,16 @@ export function Tooltip({
   delayMs = 150,
   disabled = false,
   className = '',
-  usePortal = false,
   children,
 }: TooltipProps): React.ReactElement {
+  const tooltipId = useId();
   const [isVisible, setIsVisible] = useState(false);
   const [effectivePlacement, setEffectivePlacement] = useState<ResolvedTooltipPlacement>(TooltipPlacement.BOTTOM);
   const [coords, setCoords] = useState<{ top: number; left: number }>();
 
   const containerRef = useRef<HTMLDivElement>(undefined);
   const tooltipRef = useRef<HTMLDivElement>(undefined);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const updatePosition = useCallback(() => {
     if (!containerRef.current || !tooltipRef.current) {return;}
@@ -152,12 +151,21 @@ export function Tooltip({
       updatePosition();
     };
 
+    const listenKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsVisible(false);
+        setCoords(undefined);
+      }
+    };
+
     window.addEventListener('resize', listenScrollOrResize);
     window.addEventListener('scroll', listenScrollOrResize, true);
+    window.addEventListener('keydown', listenKeyDown);
 
     return () => {
       window.removeEventListener('resize', listenScrollOrResize);
       window.removeEventListener('scroll', listenScrollOrResize, true);
+      window.removeEventListener('keydown', listenKeyDown);
     };
   }, [isVisible, updatePosition]);
 
@@ -193,14 +201,6 @@ export function Tooltip({
     setCoords(undefined);
   };
 
-  const actionFocus = () => {
-    actionMouseEnter();
-  };
-
-  const actionBlur = () => {
-    actionMouseLeave();
-  };
-
   if (disabled || !content) {
     return children;
   }
@@ -221,6 +221,7 @@ export function Tooltip({
 
   const tooltipElement = isVisible ? (
     <div
+      id={tooltipId}
       ref={tooltipRef}
       role="tooltip"
       style={
@@ -248,17 +249,25 @@ export function Tooltip({
     </div>
   ) : undefined;
 
+  const triggerElement = isVisible
+    ? React.cloneElement(children, {
+        'aria-describedby': children.props['aria-describedby']
+          ? `${children.props['aria-describedby']} ${tooltipId}`
+          : tooltipId,
+      })
+    : children;
+
   return (
     <div
       ref={containerRef}
       className="relative inline-flex items-center"
       onMouseEnter={actionMouseEnter}
       onMouseLeave={actionMouseLeave}
-      onFocus={actionFocus}
-      onBlur={actionBlur}
+      onFocus={actionMouseEnter}
+      onBlur={actionMouseLeave}
     >
-      {children}
-      {tooltipElement && (usePortal || typeof document !== 'undefined' ? createPortal(tooltipElement, document.body) : tooltipElement)}
+      {triggerElement}
+      {tooltipElement && (typeof document !== 'undefined' ? createPortal(tooltipElement, document.body) : tooltipElement)}
     </div>
   );
 }

@@ -55,22 +55,6 @@ export const cancelInFlight = (groupKey: string): void => {
 };
 
 /**
- * Safely executes any arbitrary promise without throwing, returning a typed ApiResult.
- */
-export const safeCall = async <T, EData = unknown>(promise: Promise<T>): Promise<ApiResult<T, EData>> => {
-  try {
-    const data = await promise;
-    return { data, ok: true };
-  } catch (err: unknown) {
-    const apiError =
-      err instanceof ApiError
-        ? (err as ApiError<EData>)
-        : new ApiError<EData>(err instanceof Error ? err.message : 'Operation failed', 0);
-    return { error: apiError, ok: false };
-  }
-};
-
-/**
  * Extracts a concise human-readable error message from any error object.
  */
 export const extractErrorMessage = (error: unknown, fallbackMessage = 'An unexpected error occurred'): string => {

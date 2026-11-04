@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { Activity, PlanScope } from '../types';
+import { Activity, PlanScope } from '#shared/types';
 import {
   planMatchingService,
   PlanMatchOptions,
   PlanMatchResult,
-} from '../services/planMatchingService';
+} from '#shared/services/planMatchingService';
 
 export interface UsePlanMatchingProps {
   title: string;
