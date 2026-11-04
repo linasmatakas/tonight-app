@@ -20,5 +20,4 @@ All modifications, refactors, and implementations must satisfy these non-negotia
 - **Instruction Trigger**: Read [docs/INSTRUCTION_AUTHORING.md](./docs/INSTRUCTION_AUTHORING.md) strictly when adding or modifying agent rules, keeping root instructions minimal and offloading specialized workflows to targeted task files.
 - **Utils Trigger**: Read [docs/UTILS.md](./docs/UTILS.md) whenever creating, modifying, or refactoring utility functions.
 - **Services Trigger**: Read [docs/SERVICES.md](./docs/SERVICES.md) whenever creating, modifying, or refactoring service modules or subsystem boundaries.
-
-
+- **Forms Trigger**: Read [docs/FORMS.md](./docs/FORMS.md) whenever creating, modifying, or refactoring forms, validation schemas, or form UI controls.
