@@ -49,7 +49,7 @@ export function SuggestionCard({
   return (
     <div
       id={id}
-      className={`relative flex flex-col justify-between rounded-xl p-4 transition-all duration-200 ${
+      className={`relative flex flex-col justify-between rounded-xl p-4 transition-all duration-micro ease-decelerate ${
         isHighlighted
           ? 'bg-zinc-900/90 border-2 border-amber-400/90 shadow-lg shadow-amber-500/10 ring-1 ring-amber-400/50'
           : 'bg-zinc-950/80 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50'
@@ -125,6 +125,7 @@ export function SuggestionCard({
                   title="Customize notes or time before adding"
                   variant={ButtonVariant.GHOST}
                   size={ButtonSize.XS}
+                  disabled={isLocking || isDisabled}
                   onClick={actionCustomize}
                   className="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
                 />

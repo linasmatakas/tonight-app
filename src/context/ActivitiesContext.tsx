@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Activity, AddActivityRequest, AuthPromptReason, ModalType, ToastVariant } from '#shared/types';
+import { Activity, AddActivityRequest, AuthPromptReason, ModalType, PlanScope, ScopeFilter, ToastVariant } from '#shared/types';
 import { getUserTonightDate, getTimeUntilLocalCutoff } from '#shared/utils/tonightCycle';
 import { activitiesApi } from '#shared/services/api';
 import { api, extractErrorMessage } from '#shared/services/apiClient';
@@ -11,9 +11,20 @@ const ACTIVITIES_MY_TONIGHT_CANCEL_GROUP = 'activities:my-tonight';
 
 export function ActivitiesProvider({ children }: { children: React.ReactNode }) {
   const { user, token, loading: authLoading } = useAuth();
-  const { scope, selectedCity, selectedCategory, sortOrder, searchQuery, includePast } = useFilters();
+  const { scope, setScope, selectedCity, selectedCategory, sortOrder, searchQuery, includePast } = useFilters();
   const { openModal } = useModal();
   const { triggerToast } = useToast();
+
+  const syncScopeWithPlan = useCallback(
+    (targetScope: PlanScope | undefined) => {
+      if (targetScope === PlanScope.HOME && scope !== ScopeFilter.HOME) {
+        setScope(ScopeFilter.HOME);
+      } else if (targetScope === PlanScope.CITY && scope === ScopeFilter.HOME) {
+        setScope(ScopeFilter.CITY);
+      }
+    },
+    [scope, setScope]
+  );
 
   const [activities, setActivities] = useState<Activity[]>([]);
   const [myTonightActivities, setMyTonightActivities] = useState<Activity[]>([]);
@@ -91,7 +102,7 @@ export function ActivitiesProvider({ children }: { children: React.ReactNode }) 
 
   // Add activity (enforces 3 per day limit)
   const addActivity = useCallback(async (payload: AddActivityRequest): Promise<{ success: boolean; activity?: Activity; error?: string }> => {
-    if (!token || !user || user.isGuest) {
+    if (!token || !user) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
       triggerToast(
         'Registration Required 🛡️',
@@ -127,16 +138,17 @@ export function ActivitiesProvider({ children }: { children: React.ReactNode }) 
       return { success: false, error: message };
     }
 
-    // Add to current feed and user's tonight list
+    // Add to current feed and user's tonight list, and align feed scope with the new plan
+    syncScopeWithPlan(addRes.data.activity.scope ?? payload.scope);
     setActivities((prev) => [addRes.data.activity, ...prev.filter((a) => a.id !== addRes.data.activity.id)]);
     setMyTonightActivities((prev) => [addRes.data.activity, ...prev.filter((a) => a.id !== addRes.data.activity.id)]);
     triggerToast('Plan locked in for tonight! 🌙', `${3 - (myTonightActivities.length + 1)} slots remaining today.`, ToastVariant.SUCCESS);
     return { success: true, activity: addRes.data.activity };
-  }, [token, user, myTonightActivities.length, selectedCity.city, selectedCity.region, openModal, triggerToast]);
+  }, [token, user, myTonightActivities.length, selectedCity.city, selectedCity.region, openModal, triggerToast, syncScopeWithPlan]);
 
   // Toggle +1 (Means "I'm doing this too!" -> joins personal tonight itinerary)
   const togglePlusOne = useCallback(async (id: number) => {
-    if (!token || !user || user.isGuest) {
+    if (!token || !user) {
       openModal(ModalType.AUTH, AuthPromptReason.PLUS_ONE);
       triggerToast(
         'Registration Required 🛡️',
@@ -224,7 +236,7 @@ export function ActivitiesProvider({ children }: { children: React.ReactNode }) 
 
   // Delete activity or free slot
   const deleteActivity = useCallback(async (id: number) => {
-    if (!token || !user || user.isGuest) {
+    if (!token || !user) {
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
       triggerToast(
         'Registration Required 🛡️',
@@ -253,7 +265,7 @@ export function ActivitiesProvider({ children }: { children: React.ReactNode }) 
 
   // Adopt idea (+1 and add to my 3 activities)
   const adoptIdea = useCallback(async (activity: Activity): Promise<{ success: boolean; error?: string }> => {
-    if (!token || !user || user.isGuest) {
+    if (!token || !user) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
       triggerToast(
         'Registration Required 🛡️',
@@ -283,6 +295,9 @@ export function ActivitiesProvider({ children }: { children: React.ReactNode }) 
       category: activity.category,
       scope: activity.scope,
       venueOrPlace: activity.venueOrPlace,
+      venueAddress: activity.venueAddress,
+      lat: activity.lat,
+      lng: activity.lng,
       timeSlot: activity.timeSlot,
       vibe: activity.vibe,
       city: activity.city,

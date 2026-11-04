@@ -1,6 +1,11 @@
 import React from 'react';
-import { SelectableItemVariant, SelectableItemRole, LabelAsTag } from '#shared/types';
-import { BaseFormFieldProps, useFormFieldProps } from './types';
+import {
+  SelectableItemVariant,
+  SelectableItemRole,
+  LabelAsTag,
+  type FormFieldControlProps,
+} from '#shared/types';
+import { useFormFieldProps } from '#shared/hooks';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { SelectableItem } from './SelectableItem';
 import { useRovingOptionSelect } from './useRovingOptionSelect';
@@ -16,17 +21,27 @@ export interface SelectableOption<T extends string = string> {
   title?: string;
 }
 
-export interface BaseSelectableGroupProps<T extends string = string> extends BaseFormFieldProps {
+export type SelectableGroupColumns = 2 | 3 | 4;
+
+const COLUMNS_GRID_CLASSES: Record<SelectableGroupColumns, string> = {
+  2: 'grid grid-cols-2 gap-2',
+  3: 'grid grid-cols-3 sm:grid-cols-3 gap-1.5',
+  4: 'grid grid-cols-4 sm:grid-cols-4 gap-1.5',
+};
+
+export interface BaseSelectableGroupProps<T extends string = string>
+  extends FormFieldControlProps<T, T | undefined> {
   ref?: React.Ref<HTMLDivElement>;
-  'aria-label'?: string;
-  'aria-labelledby'?: string;
   options: SelectableOption<T>[];
-  value?: T;
   variant?: SelectableItemVariant;
+  columns?: SelectableGroupColumns;
   gridClassName?: string;
 }
 
-export type SelectableGroupProps<T extends string = string> = BaseSelectableGroupProps<T> &
+export type SelectableGroupProps<T extends string = string> = Omit<
+  BaseSelectableGroupProps<T>,
+  'onChange'
+> &
   (
     | {
         allowDeselect: true;
@@ -45,30 +60,26 @@ export type SelectableGroupProps<T extends string = string> = BaseSelectableGrou
 export function SelectableGroup<T extends string = string>(
   props: SelectableGroupProps<T>
 ): React.ReactElement {
-  const { wrapperProps, controlProps, fieldA11y, restProps } = useFormFieldProps({
+  const { wrapperProps, controlProps, restProps } = useFormFieldProps({
     ...props,
     labelAs: props.labelAs || LabelAsTag.SPAN,
+    labelOptional: props.labelOptional ?? (props.allowDeselect ? undefined : false),
   });
   const {
     ref,
     options,
     value,
+    disabled,
     onChange,
     variant = SelectableItemVariant.CARD,
+    columns,
     allowDeselect = false,
     gridClassName = '',
-    'aria-label': ariaLabel,
-    'aria-labelledby': explicitAriaLabelledBy,
+    className = '',
   } = restProps as BaseSelectableGroupProps<T> & {
     allowDeselect?: boolean;
     onChange: (value?: T) => void;
   };
-
-  const {
-    id,
-    disabled,
-    className,
-  } = controlProps;
 
   const { itemRefs, getTabIndex, listenKeyDown } = useRovingOptionSelect({
     options,
@@ -77,12 +88,13 @@ export function SelectableGroup<T extends string = string>(
     disabled,
   });
 
-  const defaultGridClass =
-    variant === SelectableItemVariant.CHIP
-      ? 'flex flex-wrap gap-1.5'
-      : variant === SelectableItemVariant.TILE
-      ? 'grid gap-2'
-      : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+  const defaultGridClass = columns
+    ? COLUMNS_GRID_CLASSES[columns]
+    : variant === SelectableItemVariant.CHIP
+    ? 'flex flex-wrap gap-1.5'
+    : variant === SelectableItemVariant.TILE
+    ? 'grid gap-2'
+    : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
 
   const actionSelect = (optionValue: T) => () => {
     if (disabled) {
@@ -96,14 +108,11 @@ export function SelectableGroup<T extends string = string>(
   };
 
   return (
-    <FormFieldWrapper {...wrapperProps} fieldA11y={fieldA11y}>
+    <FormFieldWrapper {...wrapperProps}>
       <div
         ref={ref}
-        id={id}
+        {...controlProps}
         role="radiogroup"
-        aria-labelledby={explicitAriaLabelledBy || (wrapperProps.label ? fieldA11y.labelId : undefined)}
-        aria-label={ariaLabel}
-        aria-describedby={fieldA11y.ariaDescribedBy}
         aria-disabled={disabled}
         className={`${gridClassName || defaultGridClass} ${
           disabled ? 'opacity-50 pointer-events-none' : ''
@@ -111,7 +120,7 @@ export function SelectableGroup<T extends string = string>(
       >
         {options.map((option, index) => {
           const isSelected = option.value === value;
-          const isOptionDisabled = disabled || Boolean(option.disabled);
+          const isOptionDisabled = Boolean(disabled || option.disabled);
 
           return (
             <SelectableItem

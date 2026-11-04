@@ -4,6 +4,7 @@ import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from '../IconButton';
 import { ModalMaxWidth, ButtonVariant, ButtonSize } from '#shared/types';
 import { ModalBackdropContext } from '#context/modalContextDef';
+import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -208,7 +209,7 @@ export function Modal({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: ANIMATION_DURATION.OVERLAY }}
               className="fixed inset-0 bg-black/80 backdrop-blur-md pointer-events-auto"
               onClick={actionBackdropClick}
               aria-hidden="true"
@@ -225,11 +226,11 @@ export function Modal({
             aria-label={!title ? 'Modal dialog' : undefined}
             aria-describedby={subtitle ? subtitleId : undefined}
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            initial={{ opacity: 0, scale: ANIMATION_SCALE.SURFACE, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 360 }}
-            className={`pointer-events-auto relative z-10 w-full ${sizeClasses[maxWidth]} max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-2xl sm:rounded-3xl border border-zinc-800/90 bg-zinc-950 shadow-2xl shadow-violet-950/30 text-zinc-100 overflow-hidden outline-none focus:outline-none ${
+            exit={{ opacity: 0, scale: ANIMATION_SCALE.SURFACE, y: 16 }}
+            transition={{ duration: ANIMATION_DURATION.OVERLAY, ease: ANIMATION_EASING.DECELERATE }}
+            className={`pointer-events-auto relative z-10 w-full ${sizeClasses[maxWidth]} max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-2xl border border-zinc-800/80 bg-zinc-950/95 backdrop-blur-xl shadow-2xl text-zinc-100 overflow-hidden outline-none focus:outline-none ${
               noPadding ? '' : 'p-4 sm:p-6'
             } ${className}`}
           >
@@ -279,7 +280,7 @@ export function Modal({
               {/* Top scroll fade */}
               {showScrollFade && scrollable && (
                 <div
-                  className={`pointer-events-none absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-zinc-950 via-zinc-950/80 to-transparent z-10 transition-opacity duration-200 ${
+                  className={`pointer-events-none absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-zinc-950 via-zinc-950/80 to-transparent z-10 transition-opacity duration-panel ease-decelerate ${
                     canScrollUp ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
@@ -301,7 +302,7 @@ export function Modal({
               {/* Bottom scroll fade & optional hint */}
               {showScrollFade && scrollable && (
                 <div
-                  className={`pointer-events-none absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-zinc-950 via-zinc-950/90 to-transparent z-10 transition-opacity duration-200 flex items-end justify-center pb-0.5 ${
+                  className={`pointer-events-none absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-zinc-950 via-zinc-950/90 to-transparent z-10 transition-opacity duration-panel ease-decelerate flex items-end justify-center pb-0.5 ${
                     canScrollDown ? 'opacity-100' : 'opacity-0'
                   }`}
                 >

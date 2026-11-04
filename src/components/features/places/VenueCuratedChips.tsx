@@ -8,6 +8,7 @@ export interface VenueCuratedChipsProps {
   curatedSuggestions: VenueSuggestion[];
   selectedName: string;
   onSelectCurated: (item: VenueSuggestion) => void;
+  disabled?: boolean;
 }
 
 export function VenueCuratedChips({
@@ -15,6 +16,7 @@ export function VenueCuratedChips({
   curatedSuggestions,
   selectedName,
   onSelectCurated,
+  disabled = false,
 }: VenueCuratedChipsProps) {
   if (curatedSuggestions.length === 0) {
     return <></>;
@@ -52,6 +54,7 @@ export function VenueCuratedChips({
         options={options}
         value={selectedName}
         onChange={actionChange}
+        disabled={disabled}
         gridClassName="flex flex-wrap gap-1.5"
       />
     </div>

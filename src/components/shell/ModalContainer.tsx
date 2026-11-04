@@ -5,6 +5,7 @@ import { ActiveModal, ModalType, ModalPayloadMap } from '#shared/types';
 import { ModalBackdropContext } from '#context/modalContextDef';
 import { MODAL_REGISTRY } from './modalRegistry';
 import { ModalSkeleton } from '#shared/ui';
+import { ANIMATION_DURATION } from '#shared/utils/animations';
 
 const renderModalInstance = <T extends ModalType>(
   type: T,
@@ -51,9 +52,8 @@ export function ModalContainer() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: ANIMATION_DURATION.OVERLAY }}
             className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 pointer-events-auto"
-            onClick={actionClose}
             aria-hidden="true"
           />
         )}

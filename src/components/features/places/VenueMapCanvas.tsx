@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface VenueMapCanvasProps {
-  containerRef: React.RefObject<HTMLDivElement | null>;
+  containerRef: React.RefObject<HTMLDivElement | undefined>;
   city: string;
   query: string;
   isReverseGeocoding: boolean;
@@ -37,7 +37,7 @@ export function VenueMapCanvas({
 
       {/* Zoom hint overlay when scrolling without Shift */}
       <div
-        className={`absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-black/50 backdrop-blur-[1px] transition-opacity duration-200 ${
+        className={`absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-black/50 backdrop-blur-[1px] transition-opacity duration-panel ease-decelerate ${
           showScrollZoomHint ? 'opacity-100' : 'opacity-0'
         }`}
       >

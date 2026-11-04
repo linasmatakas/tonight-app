@@ -1,12 +1,16 @@
 import React from 'react';
-import { BaseFormFieldWrapperProps, FormFieldA11y } from './types';
 import { Label } from './Label';
 import { FieldError } from './FieldError';
-import { LabelAsTag, FormFieldLayout } from '#shared/types';
+import { CharacterCount } from './CharacterCount';
+import {
+  LabelAsTag,
+  FormFieldLayout,
+  JsDomAttr,
+  type BaseFormFieldWrapperProps,
+} from '#shared/types';
 
 export interface FormFieldWrapperProps extends BaseFormFieldWrapperProps {
   children: React.ReactNode;
-  fieldA11y: FormFieldA11y;
   layout?: FormFieldLayout;
 }
 
@@ -16,6 +20,7 @@ export interface FormFieldWrapperProps extends BaseFormFieldWrapperProps {
  */
 export function FormFieldWrapper({
   id,
+  name,
   label,
   labelVariant,
   labelSize,
@@ -24,37 +29,57 @@ export function FormFieldWrapper({
   labelAs = LabelAsTag.LABEL,
   labelId,
   hint,
+  hintId,
   error,
-  touched,
-  wrapperClassName = '',
+  errorId,
+  hasError,
+  maxLength,
+  currentLength,
+  wrapperClassName = 'space-y-1',
   layout = FormFieldLayout.VERTICAL,
-  fieldA11y,
   children,
 }: FormFieldWrapperProps): React.ReactElement {
   const isLabelElement = labelAs === LabelAsTag.LABEL;
-  const resolvedLabelId = labelId || (!isLabelElement ? fieldA11y.labelId : undefined);
+  const isHorizontal = layout === FormFieldLayout.HORIZONTAL;
 
-  const renderLabel = () =>
-    label ? (
-      <Label
-        id={resolvedLabelId}
-        htmlFor={isLabelElement ? id : undefined}
-        as={labelAs}
-        variant={labelVariant}
-        size={labelSize}
-        optional={labelOptional}
-        className={layout === FormFieldLayout.HORIZONTAL ? 'block' : undefined}
-      >
-        {label}
-      </Label>
+  const charCountNode =
+    label && maxLength !== undefined && currentLength !== undefined ? (
+      <CharacterCount current={currentLength} max={maxLength} />
     ) : undefined;
 
-  const renderHint = () =>
-    hint && !fieldA11y.hasError ? (
+  const labelNode = label ? (
+    <Label
+      id={labelId}
+      htmlFor={isLabelElement ? id : undefined}
+      as={labelAs}
+      variant={labelVariant}
+      size={labelSize}
+      optional={labelOptional}
+      className={isHorizontal ? 'block' : undefined}
+    >
+      {label}
+    </Label>
+  ) : undefined;
+
+  const headerNode =
+    labelNode || labelExtra || charCountNode ? (
+      <div className="flex items-center justify-between gap-2">
+        {labelNode}
+        {(labelExtra || charCountNode) && (
+          <div className="flex items-center gap-2">
+            {labelExtra}
+            {charCountNode}
+          </div>
+        )}
+      </div>
+    ) : undefined;
+
+  const hintNode =
+    hint && !hasError ? (
       <p
-        id={fieldA11y.hintId}
+        id={hintId}
         className={`text-[11px] text-zinc-400 leading-relaxed ${
-          layout === FormFieldLayout.HORIZONTAL ? 'mt-0.5' : ''
+          isHorizontal ? 'mt-0.5' : ''
         }`}
       >
         {hint}
@@ -62,32 +87,34 @@ export function FormFieldWrapper({
     ) : undefined;
 
   return (
-    <div className={`space-y-1 ${wrapperClassName}`}>
-      {layout === FormFieldLayout.HORIZONTAL ? (
+    <div
+      {...{ [JsDomAttr.FIELD]: name }}
+      className={`scroll-my-3 ${wrapperClassName}`}
+    >
+      {isHorizontal ? (
         <div className="flex items-center justify-between gap-3">
-          {(label || labelExtra || hint) && (
+          {(headerNode || hintNode) && (
             <div className="min-w-0 flex-1">
-              {renderLabel()}
-              {labelExtra}
-              {renderHint()}
+              {headerNode}
+              {hintNode}
             </div>
           )}
           {children}
         </div>
       ) : (
         <>
-          {(label || labelExtra) && (
-            <div className="flex items-center justify-between">
-              {renderLabel()}
-              {labelExtra}
-            </div>
-          )}
+          {headerNode}
           {children}
-          {renderHint()}
+          {hintNode}
         </>
       )}
 
-      <FieldError id={fieldA11y.errorId} error={error} touched={touched} />
+      {hasError && (
+        <FieldError
+          id={errorId}
+          error={error}
+        />
+      )}
     </div>
   );
 }

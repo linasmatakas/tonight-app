@@ -205,13 +205,6 @@ activityRouter.post('/', (req: Request, res: Response) => {
     return res.status(401).json({ error: 'Please log in to add what you are doing tonight.' });
   }
 
-  if (user.isGuest) {
-    return res.status(403).json({
-      error: 'Registration required: To prevent spamming and commercial advertising, only registered accounts can create tonight plans.',
-      code: 'REGISTRATION_REQUIRED',
-    });
-  }
-
   if (user.isEmailVerified === false) {
     return res.status(403).json({
       error: 'Email verification required: Please verify your email address to post tonight plans.',
@@ -385,13 +378,6 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
     return res.status(401).json({ error: 'Please sign in or create an account to +1 ideas.' });
   }
 
-  if (user.isGuest) {
-    return res.status(403).json({
-      error: 'Registration required: To prevent vote manipulation, spam, and commercial advertising, only registered accounts can +1 tonight plans.',
-      code: 'REGISTRATION_REQUIRED',
-    });
-  }
-
   if (user.isEmailVerified === false) {
     return res.status(403).json({
       error: 'Email verification required: Please verify your email address to +1 activities.',
@@ -497,7 +483,7 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
 // Delete or Free Slot
 activityRouter.delete('/:id', (req: Request, res: Response) => {
   const user = getAuthenticatedUser(req);
-  if (!user || user.isGuest) {
+  if (!user) {
     return res.status(403).json({ error: 'Registration required: Only registered members can manage plans.' });
   }
 

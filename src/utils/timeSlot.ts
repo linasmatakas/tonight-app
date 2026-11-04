@@ -53,23 +53,3 @@ export const getTimeSlotSortOrder = (slot?: TimeSlot): number => {
   return TIME_SLOT_SCORES[TimeSlot.ANYTIME];
 };
 
-/**
- * Cleanly formats a time slot for display in badges or labels.
- */
-export const formatTimeSlotLabel = (slot?: TimeSlot): string => {
-  if (!slot || typeof slot !== 'string' || slot.trim().toLowerCase() === TimeSlot.ANYTIME.toLowerCase()) {
-    return 'Anytime Tonight';
-  }
-  return slot.trim();
-};
-
-/**
- * Determines whether a time slot has a specific pinned time (vs Anytime).
- */
-export const isSpecificTimeSlot = (slot?: TimeSlot): boolean => {
-  if (!slot || typeof slot !== 'string') {
-    return false;
-  }
-  const clean = slot.trim();
-  return clean !== '' && clean !== TimeSlot.ANYTIME && clean.toLowerCase() !== 'anytime';
-};

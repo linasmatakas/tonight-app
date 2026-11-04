@@ -9,7 +9,7 @@ export interface UseToastProgressOptions {
 }
 
 export interface UseToastProgressResult {
-  progressBarRef: RefObject<HTMLDivElement | null>;
+  progressBarRef: RefObject<HTMLDivElement | undefined>;
   isPaused: boolean;
   pause: () => void;
   resume: () => void;
@@ -24,7 +24,7 @@ export const useToastProgress = ({
   onExpire,
 }: UseToastProgressOptions): UseToastProgressResult => {
   const [isPaused, setIsPaused] = useState(false);
-  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | undefined>(undefined);
 
   // Keep a stable ref to onExpire so callback identity changes in parent never trigger restarts
   const onExpireRef = useRef(onExpire);

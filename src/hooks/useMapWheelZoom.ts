@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, RefObject } from 'react';
 import L from 'leaflet';
 
 interface UseMapWheelZoomOptions {
-  containerRef: RefObject<HTMLElement | null | undefined>;
-  mapRef: RefObject<L.Map | null | undefined>;
+  containerRef: RefObject<HTMLElement | undefined>;
+  mapRef: RefObject<L.Map | undefined>;
   enabled?: boolean;
 }
 

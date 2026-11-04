@@ -87,7 +87,8 @@ export interface AddActivityRequest {
   scope?: PlanScope;
   venueOrPlace?: string;
   venueAddress?: string;
-  coords?: Coordinates;
+  lat?: number;
+  lng?: number;
   timeSlot?: TimeSlot;
   vibe?: ActivityVibe;
   city?: string;

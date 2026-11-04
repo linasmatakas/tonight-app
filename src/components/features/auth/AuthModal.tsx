@@ -16,6 +16,11 @@ import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
 import { UserProfileView } from './UserProfileView';
 
+enum AuthFormId {
+  ACCOUNT = 'auth-account-form',
+  PROFILE_SETTINGS = 'profile-settings-form',
+}
+
 export type AuthModalProps = BaseModalProps<AuthPromptReason>;
 
 export function AuthModal({
@@ -26,30 +31,30 @@ export function AuthModal({
 }: AuthModalProps) {
   const { user } = useAuth();
 
-  // Track sub-component busy states to disable modal close / show loading
+  // Track sub-component busy and dirty states to disable modal close / save button
   const [isBusy, setIsBusy] = useState(false);
+  const [isProfileDirty, setIsProfileDirty] = useState(false);
 
   // 'register' | 'login' | 'info'
-  const [mode, setMode] = useState<AuthModalMode>(() =>
-    user && !user.isGuest ? AuthModalMode.INFO : AuthModalMode.REGISTER
-  );
-
-  const isGuestOrUnauth = !user || user.isGuest;
-
-  // Whenever modal opens or user auth status changes, pick the logical default mode
-  useEffect(() => {
-    if (!isOpen) {
-      return;
+  const [mode, setMode] = useState<AuthModalMode>(() => {
+    if (user) {
+      return AuthModalMode.INFO;
     }
-    if (user && !user.isGuest) {
+    if (payload) {
+      return AuthModalMode.REGISTER;
+    }
+    return AuthModalMode.LOGIN;
+  });
+
+  const isGuest = !user;
+
+  // Transition to profile view if user successfully signs in while modal is open
+  useEffect(() => {
+    if (user) {
       setMode(AuthModalMode.INFO);
-    } else if (payload) {
-      setMode(AuthModalMode.REGISTER);
-    } else {
-      setMode(AuthModalMode.LOGIN);
     }
     setIsBusy(false);
-  }, [isOpen, user, payload]);
+  }, [user]);
 
   const actionClose = () => {
     if (isBusy) {
@@ -74,7 +79,11 @@ export function AuthModal({
     setIsBusy(busy);
   };
 
-  const isProfileMode = Boolean(user && !user.isGuest && mode === AuthModalMode.INFO);
+  const listenProfileDirtyChange = (dirty: boolean) => {
+    setIsProfileDirty(dirty);
+  };
+
+  const isProfileMode = Boolean(user && mode === AuthModalMode.INFO);
 
   return (
     <Modal
@@ -84,7 +93,7 @@ export function AuthModal({
       maxWidth={ModalMaxWidth.LG}
       icon={<ShieldCheck className="h-5 w-5" />}
       title={
-        isGuestOrUnauth
+        isGuest
           ? mode === AuthModalMode.REGISTER
             ? 'Create Account'
             : mode === AuthModalMode.LOGIN
@@ -93,29 +102,19 @@ export function AuthModal({
           : 'Account & Identity Settings'
       }
       subtitle={
-        isGuestOrUnauth
+        isGuest
           ? 'Register free to post evening plans, +1 activities, and customize your persona.'
           : 'Manage your unique display name, unique alias, and privacy preferences.'
       }
       footer={
         isProfileMode ? (
-          <div className="flex items-center justify-between gap-2 w-full">
-            <Button
-              variant={ButtonVariant.GHOST}
-              size={ButtonSize.SM}
-              type="button"
-              onClick={actionClose}
-              disabled={isBusy}
-              className="text-zinc-400 hover:text-white"
-            >
-              Done
-            </Button>
+          <div className="flex items-center justify-end gap-2 w-full">
             <Button
               type="submit"
-              form="profile-settings-form"
+              form={AuthFormId.PROFILE_SETTINGS}
               variant={ButtonVariant.PRIMARY}
               size={ButtonSize.SM}
-              disabled={isBusy}
+              disabled={isBusy || !isProfileDirty}
               isLoading={isBusy}
               leftIcon={<Save className="h-3.5 w-3.5" />}
               className="shadow-md shadow-violet-600/30"
@@ -125,7 +124,7 @@ export function AuthModal({
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2 w-full">
-            {user && !user.isGuest ? (
+            {user && (
               <Button
                 variant={ButtonVariant.GHOST}
                 size={ButtonSize.SM}
@@ -136,22 +135,11 @@ export function AuthModal({
               >
                 Back to Profile
               </Button>
-            ) : (
-              <Button
-                variant={ButtonVariant.GHOST}
-                size={ButtonSize.SM}
-                type="button"
-                onClick={actionClose}
-                disabled={isBusy}
-                className="text-zinc-400 hover:text-white"
-              >
-                Cancel
-              </Button>
             )}
 
             <Button
               type="submit"
-              form="auth-account-form"
+              form={AuthFormId.ACCOUNT}
               variant={ButtonVariant.PRIMARY}
               size={ButtonSize.SM}
               disabled={isBusy}
@@ -171,20 +159,21 @@ export function AuthModal({
       {/* Authenticated User Profile View */}
       {isProfileMode ? (
         <UserProfileView
-          formId="profile-settings-form"
+          formId={AuthFormId.PROFILE_SETTINGS}
           onSavingChange={listenBusyChange}
+          onDirtyChange={listenProfileDirtyChange}
           onLoggedOut={actionLoggedOut}
         />
       ) : (
         /* Guest / Unauthenticated Flow */
         <div className="space-y-3.5">
           {/* Action-Specific Anti-Spam Warning Banner */}
-          {isGuestOrUnauth && payload && (
+          {isGuest && payload && (
             <AuthSpamWarningBanner reason={payload} />
           )}
 
           {/* Mode Segmented Control */}
-          {isGuestOrUnauth && (
+          {isGuest && (
             <SegmentedControl<AuthModalMode>
               value={mode}
               onChange={actionChangeMode}
@@ -201,13 +190,13 @@ export function AuthModal({
           {/* Login or Register Form */}
           {mode === AuthModalMode.LOGIN ? (
             <LoginForm
-              formId="auth-account-form"
+              formId={AuthFormId.ACCOUNT}
               onSuccess={actionClose}
               onSubmittingChange={listenBusyChange}
             />
           ) : (
             <RegisterForm
-              formId="auth-account-form"
+              formId={AuthFormId.ACCOUNT}
               onSuccess={actionClose}
               onSubmittingChange={listenBusyChange}
             />

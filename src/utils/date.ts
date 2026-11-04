@@ -12,8 +12,8 @@
  * - stringToDate(dateStr, false): Returns Date | undefined if missing or invalid format.
  */
 export function stringToDate(dateStr: string, trusted: true): Date;
-export function stringToDate(dateStr?: string | null, trusted?: boolean): Date | undefined;
-export function stringToDate(dateStr?: string | null, _trusted = false): Date | undefined {
+export function stringToDate(dateStr?: string, trusted?: boolean): Date | undefined;
+export function stringToDate(dateStr?: string, _trusted = false): Date | undefined {
   if (!dateStr || typeof dateStr !== 'string') {
     return undefined;
   }

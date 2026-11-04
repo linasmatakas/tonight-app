@@ -22,17 +22,6 @@ export function CitySelectorModal({
   const [autocompleteResults, setAutocompleteResults] = useState<CityOption[]>(POPULAR_CITIES);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    if (isOpen && payload?.initialQuery) {
-      setSearchQuery(payload.initialQuery);
-    }
-  }, [isOpen, payload?.initialQuery]);
-
-  const actionClose = React.useCallback(() => {
-    onClose();
-    setSearchQuery('');
-  }, [onClose]);
-
   // Fetch autocompleted places when search query changes
   useEffect(() => {
     if (!isOpen) {return;}
@@ -58,7 +47,7 @@ export function CitySelectorModal({
 
   const actionSelectCity = (city: CityOption) => () => {
     setSelectedCity(city);
-    actionClose();
+    onClose();
     triggerToast(`Location updated to ${city.displayName} 📍`, undefined, ToastVariant.SUCCESS);
   };
 
@@ -69,7 +58,7 @@ export function CitySelectorModal({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={actionClose}
+      onClose={onClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.MD}
       icon={<MapPin className="h-4 w-4" />}

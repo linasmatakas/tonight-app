@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useActivities, useFilters, useModal, useAuth } from '#shared/hooks';
+import { useActivities, useFilters, useModal, useAuth, useToast } from '#shared/hooks';
 import { TonightSlotsBar } from './TonightSlotsBar';
 import { ScopeFilterBar } from './ScopeFilterBar';
 import { ActivityCard } from './ActivityCard';
@@ -17,6 +17,8 @@ import {
   AuthPromptReason,
   ModalType,
   ScopeFilter,
+  PlanScope,
+  ToastVariant,
   SelectableItemVariant,
   ButtonVariant,
   ButtonSize,
@@ -44,10 +46,10 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
   const { scope, selectedCity, includePast, setIncludePast } = useFilters();
   const { openModal } = useModal();
   const { user } = useAuth();
+  const { triggerToast } = useToast();
+  const isGuest = !user;
 
   const [feedViewMode, setFeedViewMode] = useState<FeedViewMode>(FeedViewMode.GRID);
-
-  const actionReplayIntro = onReplayIntro;
 
   const actionOpenSuggestions = () => {
     openModal(ModalType.SUGGESTIONS);
@@ -58,7 +60,13 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
   };
 
   const actionOpenAddActivity = () => {
-    openModal(ModalType.ADD_ACTIVITY);
+    if (mySlotsUsed >= maxSlots) {
+      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+      return;
+    }
+    openModal(ModalType.ADD_ACTIVITY, {
+      scope: scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
+    });
   };
 
   const actionToggleIncludePast = () => {
@@ -70,10 +78,14 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
   };
 
   const actionEmptyStateAdd = () => {
-    if (user?.isGuest) {
+    if (isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+    } else if (mySlotsUsed >= maxSlots) {
+      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
     } else {
-      openModal(ModalType.ADD_ACTIVITY);
+      openModal(ModalType.ADD_ACTIVITY, {
+        scope: scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
+      });
     }
   };
 
@@ -84,7 +96,7 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
   return (
     <div className="space-y-6">
       {/* Evening Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-zinc-800/90 bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-black p-5 sm:p-7 backdrop-blur-md shadow-2xl">
+      <section className="relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-gradient-to-b from-zinc-900/70 to-zinc-950/90 p-5 sm:p-7 backdrop-blur-sm shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -100,8 +112,8 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
                 <Button
                   variant={ButtonVariant.OUTLINE}
                   size={ButtonSize.XS}
-                  onClick={actionReplayIntro}
-                  className="!rounded-full text-zinc-300 hover:border-violet-500/50 hover:text-white"
+                  onClick={onReplayIntro}
+                  className="text-zinc-300 hover:text-white"
                   title="View Intro Art Frames Again"
                   leftIcon={<Play className="h-3 w-3 text-violet-400 fill-violet-400" />}
                 >
@@ -109,7 +121,7 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
                 </Button>
               )}
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl text-white">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl text-white">
               What are you doing tonight?
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
@@ -125,19 +137,19 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
               leftIcon={<Sparkles className="h-4 w-4 text-amber-400 shrink-0" />}
               onClick={actionOpenSuggestions}
               title="Browse curated & AI ideas for tonite"
-              className="!rounded-lg font-semibold"
+              className="border-amber-500/30 bg-amber-500/10 !text-amber-300 hover:bg-amber-500/20"
             >
               Need Ideas?
             </Button>
 
-            {user?.isGuest ? (
+            {isGuest ? (
               <Button
                 variant={ButtonVariant.SECONDARY}
                 size={ButtonSize.MD}
                 disabled={mySlotsUsed >= maxSlots}
                 leftIcon={<UserPlus className="h-4 w-4 text-black shrink-0" />}
                 onClick={actionOpenAuthCreate}
-                className="!bg-white !text-black hover:!bg-zinc-200 border-none font-bold !rounded-lg"
+                className="!bg-white !text-black hover:!bg-zinc-200"
               >
                 Register to Add Plan
               </Button>
@@ -148,7 +160,6 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
                 disabled={mySlotsUsed >= maxSlots}
                 leftIcon={<Plus className="h-4 w-4 shrink-0" />}
                 onClick={actionOpenAddActivity}
-                className="!rounded-lg font-bold"
               >
                 {mySlotsUsed >= maxSlots ? '3/3 Plans Locked In' : 'Add What You’re Doing'}
               </Button>
@@ -252,7 +263,7 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
                 : `Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight in ${selectedCity.displayName}!`
             }
             action={{
-              label: user?.isGuest ? 'Register to Post Plan' : 'Post Tonight’s Plan',
+              label: isGuest ? 'Register to Post Plan' : 'Post Tonight’s Plan',
               icon: <Plus className="h-3.5 w-3.5" />,
               onClick: actionEmptyStateAdd,
             }}

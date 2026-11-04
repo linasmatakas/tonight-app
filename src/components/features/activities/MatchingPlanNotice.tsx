@@ -1,30 +1,81 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
-import { Activity, ButtonVariant, ButtonSize } from '#shared/types';
+import { useFilters, useActivities, usePlanMatching, useFormFieldValue } from '#shared/hooks';
+import { PlanScope, ButtonVariant, ButtonSize, type FormFieldStore } from '#shared/types';
 import { Button } from '#shared/ui';
 
 export interface MatchingPlanNoticeProps {
-  matchingPlan: Activity;
-  isDismissed: boolean;
-  onDismiss: () => void;
-  onRestore: () => void;
-  onAdoptPlan: (plan: Activity) => Promise<void>;
-  isAdopting?: boolean;
+  titleStore: FormFieldStore<string>;
+  venueStore: FormFieldStore<string | undefined>;
+  scope: PlanScope;
+  disabled?: boolean;
+  onAdoptingChange?: (adopting: boolean) => void;
+  onAdoptSuccess: () => void;
+  onError: (message?: string) => void;
 }
 
 export function MatchingPlanNotice({
-  matchingPlan,
-  isDismissed,
-  onDismiss,
-  onRestore,
-  onAdoptPlan,
-  isAdopting = false,
-}: MatchingPlanNoticeProps) {
-  const actionRestore = onRestore;
-  const actionDismiss = onDismiss;
+  titleStore,
+  venueStore,
+  scope,
+  disabled = false,
+  onAdoptingChange,
+  onAdoptSuccess,
+  onError,
+}: MatchingPlanNoticeProps): React.ReactElement | undefined {
+  const title = useFormFieldValue(titleStore);
+  const venueOrPlace = useFormFieldValue(venueStore);
+  const { selectedCity } = useFilters();
+  const { adoptIdea, activities, myTonightActivities } = useActivities();
 
-  const actionAdoptPlan = () => {
-    onAdoptPlan(matchingPlan);
+  const [isAdopting, setIsAdopting] = useState(false);
+  const [dismissedMatchId, setDismissedMatchId] = useState<number | undefined>(undefined);
+
+  const excludedTonightIds = useMemo(
+    () => myTonightActivities.map((m) => m.id),
+    [myTonightActivities]
+  );
+
+  const { matchingPlan } = usePlanMatching({
+    title,
+    venueOrPlace,
+    scope,
+    city: selectedCity.city,
+    activities,
+    excludeActivityIds: excludedTonightIds,
+  });
+
+  if (!matchingPlan) {
+    return undefined;
+  }
+
+  const isDismissed = dismissedMatchId === matchingPlan.id;
+  const isActionDisabled = disabled || isAdopting;
+
+  const actionDismiss = () => {
+    setDismissedMatchId(matchingPlan.id);
+  };
+
+  const actionRestore = () => {
+    setDismissedMatchId(undefined);
+  };
+
+  const actionAdoptPlan = async () => {
+    if (isActionDisabled) {
+      return;
+    }
+    onError(undefined);
+    setIsAdopting(true);
+    onAdoptingChange?.(true);
+    const res = await adoptIdea(matchingPlan);
+    setIsAdopting(false);
+    onAdoptingChange?.(false);
+
+    if (res.success) {
+      onAdoptSuccess();
+    } else {
+      onError(res.error || 'Failed to join plan');
+    }
   };
 
   if (isDismissed) {
@@ -37,6 +88,7 @@ export function MatchingPlanNotice({
           type="button"
           variant={ButtonVariant.GHOST}
           size={ButtonSize.XS}
+          disabled={isActionDisabled}
           onClick={actionRestore}
           className="!text-amber-400 hover:!text-amber-300 font-medium underline shrink-0 !p-0 !h-auto"
         >
@@ -47,7 +99,7 @@ export function MatchingPlanNotice({
   }
 
   return (
-    <div className="rounded-xl border border-amber-500/50 bg-gradient-to-br from-amber-950/40 via-zinc-900 to-zinc-950 p-3.5 text-xs shadow-xl ring-1 ring-amber-500/30 space-y-2.5">
+    <div className="rounded-xl border border-amber-500/50 bg-gradient-to-br from-amber-950/40 via-zinc-900 to-zinc-950 p-3.5 text-xs shadow-xl ring-1 ring-amber-500/30 space-y-2.5 mt-2">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5 text-amber-300 font-semibold text-xs sm:text-sm">
           <Sparkles className="h-4 w-4 text-amber-400 shrink-0 animate-pulse" />
@@ -57,6 +109,7 @@ export function MatchingPlanNotice({
           type="button"
           variant={ButtonVariant.GHOST}
           size={ButtonSize.XS}
+          disabled={isActionDisabled}
           onClick={actionDismiss}
           className="!text-[11px] text-zinc-400 hover:text-zinc-200 underline decoration-zinc-600 !p-0 !h-auto"
           title="Dismiss suggestion for now"
@@ -89,7 +142,14 @@ export function MatchingPlanNotice({
       </div>
 
       <p className="text-[11px] text-zinc-300 leading-relaxed">
-        Someone in <strong className="text-zinc-200">{matchingPlan.city}</strong> already proposed this idea! You can <strong className="text-amber-300">+1 join their plan</strong> or continue creating your own separate one:
+        {matchingPlan.scope === PlanScope.HOME || !matchingPlan.city ? (
+          <>Someone staying in tonight already proposed this idea! </>
+        ) : (
+          <>
+            Someone in <strong className="text-zinc-200">{matchingPlan.city}</strong> already proposed this idea!{' '}
+          </>
+        )}
+        You can <strong className="text-amber-300">+1 join their plan</strong> or continue creating your own separate one:
       </p>
 
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -97,7 +157,7 @@ export function MatchingPlanNotice({
           type="button"
           variant={ButtonVariant.PRIMARY}
           size={ButtonSize.XS}
-          disabled={isAdopting}
+          disabled={isActionDisabled}
           isLoading={isAdopting}
           onClick={actionAdoptPlan}
           className="!bg-amber-400 hover:!bg-amber-300 !text-zinc-950 font-bold shadow-md shadow-amber-950/40"
@@ -110,7 +170,7 @@ export function MatchingPlanNotice({
           type="button"
           variant={ButtonVariant.SECONDARY}
           size={ButtonSize.XS}
-          disabled={isAdopting}
+          disabled={isActionDisabled}
           onClick={actionDismiss}
           className="!border-zinc-700/80 !bg-zinc-800/80 hover:!bg-zinc-700 text-zinc-200 font-medium"
         >

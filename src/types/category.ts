@@ -58,6 +58,13 @@ export interface CategoryMeta {
   borderActive: string;
 }
 
+export interface CategoryOption {
+  value: ActivityCategory;
+  icon: string;
+  label: string;
+  accentColor: string;
+}
+
 export type CategoryFilter = ActivityCategory | AllFilter;
 
 export enum ActivityVibe {

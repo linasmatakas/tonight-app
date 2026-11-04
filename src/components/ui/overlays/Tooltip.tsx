@@ -212,6 +212,13 @@ export function Tooltip({
     [TooltipPlacement.RIGHT]: 'right-full top-1/2 -translate-y-1/2 border-r-zinc-800 border-y-transparent border-r-transparent',
   }[effectivePlacement];
 
+  const originClasses = {
+    [TooltipPlacement.TOP]: 'origin-bottom',
+    [TooltipPlacement.BOTTOM]: 'origin-top',
+    [TooltipPlacement.LEFT]: 'origin-right',
+    [TooltipPlacement.RIGHT]: 'origin-left',
+  }[effectivePlacement];
+
   const tooltipElement = isVisible ? (
     <div
       ref={tooltipRef}
@@ -226,14 +233,14 @@ export function Tooltip({
             }
           : {
               position: 'fixed',
-              top: '-9999px',
-              left: '-9999px',
+              top: containerRef.current ? `${containerRef.current.getBoundingClientRect().top}px` : '0px',
+              left: containerRef.current ? `${containerRef.current.getBoundingClientRect().left}px` : '0px',
               zIndex: 9999,
               visibility: 'hidden',
             }
       }
-      className={`pointer-events-none whitespace-nowrap rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 shadow-xl shadow-black/60 transition-opacity duration-100 ${
-        coords ? 'opacity-100' : 'opacity-0'
+      className={`pointer-events-none whitespace-nowrap rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 shadow-xl shadow-black/60 transition-[opacity,transform] duration-micro ease-decelerate ${originClasses} ${
+        coords ? 'opacity-100 scale-100' : 'opacity-0 scale-80'
       } ${className}`}
     >
       {content}

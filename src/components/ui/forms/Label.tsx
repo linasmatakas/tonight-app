@@ -14,7 +14,6 @@ export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> 
   size?: LabelSize;
   optional?: boolean | string;
   icon?: React.ReactNode;
-  labelExtra?: React.ReactNode;
   as?: LabelAsTag;
 }
 
@@ -24,7 +23,6 @@ export function Label({
   size = LabelSize.XS,
   optional = false,
   icon,
-  labelExtra,
   as: Component = LabelAsTag.LABEL,
   className = '',
   id,
@@ -58,7 +56,7 @@ export function Label({
   // If rendered as non-label, strip htmlFor to satisfy HTML semantics
   const elementProps = Component === LabelAsTag.LABEL ? { htmlFor, id, ...props } : { id, ...props };
 
-  const labelContent = (
+  return (
     <Component className={combinedClassName} {...elementProps}>
       {icon && <span className="inline-flex shrink-0 text-zinc-400">{icon}</span>}
       <span>{children}</span>
@@ -69,19 +67,4 @@ export function Label({
       )}
     </Component>
   );
-
-  if (labelExtra) {
-    return (
-      <div className="flex items-center justify-between gap-2">
-        {labelContent}
-        {typeof labelExtra === 'string' ? (
-          <span className="text-[10px] text-zinc-500">{labelExtra}</span>
-        ) : (
-          labelExtra
-        )}
-      </div>
-    );
-  }
-
-  return labelContent;
 }

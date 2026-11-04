@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { ButtonVariant, ButtonSize } from '#shared/types';
 import { Button } from './Button';
+import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
 
 export interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -33,9 +34,9 @@ export function EmptyState({
 }: EmptyStateProps): React.ReactElement {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      initial={{ opacity: 0, y: 12, scale: ANIMATION_SCALE.SURFACE }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: ANIMATION_DURATION.PANEL, ease: ANIMATION_EASING.DECELERATE }}
       className={`flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 text-center ${
         compact ? 'py-8 px-4' : 'py-12 sm:py-16 px-6'
       } ${className}`}

@@ -173,3 +173,10 @@ export enum FormFieldLayout {
   VERTICAL = 'vertical',
   HORIZONTAL = 'horizontal',
 }
+
+// JS DOM Hook Attributes
+export enum JsDomAttr {
+  FIELD = 'data-js-field',
+}
+
+

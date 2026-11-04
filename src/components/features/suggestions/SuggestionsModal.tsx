@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   Sparkles,
   Shuffle,
@@ -58,6 +58,7 @@ export function SuggestionsModal({
   const { scope: globalScope, selectedCity } = useFilters();
   const { addActivity, mySlotsUsed, maxSlots, myTonightActivities } = useActivities();
   const { user } = useAuth();
+  const isGuest = !user;
 
   // Modal state is fully isolated and does not alter globalScope
   const [modalScope, setModalScope] = useState<ScopeFilter>(
@@ -69,14 +70,6 @@ export function SuggestionsModal({
   const [hasAiRun, setHasAiRun] = useState<boolean>(false);
   const [highlightedId, setHighlightedId] = useState<string>();
   const [isLockingId, setIsLockingId] = useState<string>();
-
-  // Sync initial scope from current filter when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setModalScope(payload?.initialScope || globalScope || ScopeFilter.CITY);
-      setHighlightedId(undefined);
-    }
-  }, [isOpen, payload?.initialScope, globalScope]);
 
   // Retrieve curated pool for modalScope
   const curatedPool = useMemo(() => {
@@ -184,7 +177,7 @@ export function SuggestionsModal({
 
   // 1-Click decisive lock into itinerary
   const actionLockIn = async (item: SuggestionItem) => {
-    if (user?.isGuest) {
+    if (isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
       return;
     }
@@ -201,7 +194,6 @@ export function SuggestionsModal({
       category: item.category,
       scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
       venueOrPlace: item.venueOrPlace,
-      timeSlot: 'Tonight',
       vibe: item.vibe,
       city: selectedCity.city,
       region: selectedCity.region,
@@ -219,8 +211,13 @@ export function SuggestionsModal({
 
   // Customize & Add
   const actionCustomize = (item: SuggestionItem) => {
-    if (user?.isGuest) {
+    if (isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+      return;
+    }
+
+    if (mySlotsUsed >= maxSlots) {
+      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
       return;
     }
 
@@ -228,7 +225,7 @@ export function SuggestionsModal({
       title: item.title,
       category: item.category,
       venueOrPlace: item.venueOrPlace,
-      scope: modalScope,
+      scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
     });
   };
 

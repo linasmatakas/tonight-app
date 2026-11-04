@@ -69,10 +69,10 @@ export function SelectableItem({
           onClick={onClick}
           onKeyDown={onKeyDown}
           title={title}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${disabledClasses} ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${disabledClasses} ${
             isSelected
-              ? accentColor || 'bg-violet-600 text-white shadow-sm shadow-violet-600/30 font-semibold'
-              : 'border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+              ? accentColor || 'border-transparent bg-violet-600 text-white shadow-sm shadow-violet-600/30 font-semibold'
+              : 'border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
           } ${className}`}
         >
           {icon && <span className="shrink-0">{icon}</span>}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { Bell, CheckCircle2, AlertCircle, Send, Smartphone, Lock, Clock } from 'lucide-react';
 import { useModal, useToast, useFilters, useAuth } from '#shared/hooks';
 import {
@@ -42,7 +42,7 @@ export function NotificationModal({
   const { triggerToast } = useToast();
   const { selectedCity } = useFilters();
   const { user, updateNotifications } = useAuth();
-  const isGuest = user?.isGuest ?? true;
+  const isGuest = !user;
 
   const isEnabledOnAccount = !isGuest && (user?.notificationsEnabled ?? false);
   const [isEnabled, setIsEnabled] = useState<boolean>(isEnabledOnAccount);
@@ -66,18 +66,6 @@ export function NotificationModal({
     reminderTime === NotificationTime.LATE_2200
       ? reminderTime
       : undefined;
-
-  // Only re-synchronize local modal state when the modal transitions from closed to open
-  const wasOpenRef = useRef(false);
-  useEffect(() => {
-    if (isOpen && !wasOpenRef.current) {
-      setIsEnabled(!isGuest && (user?.notificationsEnabled ?? false));
-      setReminderTime(user?.notificationSettings?.time || NotificationTime.KICKOFF_1800);
-      setFrequency(user?.notificationSettings?.frequency || NotificationFrequency.DAILY);
-      setPermissionState(getNotificationPermission());
-    }
-    wasOpenRef.current = isOpen;
-  }, [isOpen, isGuest, user?.notificationsEnabled, user?.notificationSettings]);
 
   const actionToggleNotifications = async () => {
     if (isGuest) {
@@ -355,7 +343,7 @@ export function NotificationModal({
         )}
 
         {/* Configuration fields - disabled and inactive when notifications are turned off or guest */}
-        <div className={`space-y-4 transition-opacity duration-200 ${isGuest || !isEnabled ? 'opacity-40 pointer-events-none select-none' : ''}`}>
+        <div className={`space-y-4 transition-opacity duration-panel ease-decelerate ${isGuest || !isEnabled ? 'opacity-40 pointer-events-none select-none' : ''}`}>
           {/* Preferred Reminder Time */}
           <div className="space-y-2">
             <SelectableGroup<NotificationTime>

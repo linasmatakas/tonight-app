@@ -36,9 +36,6 @@ export function checkScheduledNotifications(referenceDate: Date = new Date()): D
   const dispatched: DispatchRecord[] = [];
 
   for (const user of db.users) {
-    if (user.isGuest) {
-      continue;
-    }
     if (!user.notificationsEnabled || !user.notificationSettings) {
       continue;
     }
@@ -160,7 +157,7 @@ export function checkScheduledNotifications(referenceDate: Date = new Date()): D
  */
 export function getSchedulerStatus(): SchedulerStatus {
   const activeSubscribersCount = db.users.filter(
-    (u) => !u.isGuest && u.notificationsEnabled && Boolean(u.notificationSettings)
+    (u) => u.notificationsEnabled && Boolean(u.notificationSettings)
   ).length;
 
   return {

@@ -90,7 +90,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
   return (
     <Card
       variant={isDoingThis ? CardVariant.ELEVATED : CardVariant.DEFAULT}
-      className={`relative flex flex-col justify-between p-4.5 sm:p-5 backdrop-blur-sm transition-all duration-200 ${
+      className={`relative flex flex-col justify-between p-4.5 sm:p-5 backdrop-blur-sm transition-all duration-micro ease-decelerate ${
         isDoingThis
           ? '!border-violet-500/50 !bg-violet-950/20 shadow-md shadow-violet-900/20'
           : '!border-zinc-800/90 !bg-zinc-900/70'
@@ -250,7 +250,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
               size={ButtonSize.SM}
               onClick={actionPlusOneClick}
               title={
-                !user || user.isGuest
+                !user
                   ? 'Sign in or register to join activities'
                   : isDoingThis
                   ? "You're in! Click to leave and free up your tonight slot."

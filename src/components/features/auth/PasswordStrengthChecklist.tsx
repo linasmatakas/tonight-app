@@ -1,12 +1,15 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
+import { type FormFieldStore } from '#shared/types';
+import { useFormFieldValue } from '#shared/hooks';
 import { evaluatePassword } from '#shared/utils/passwordPolicy';
 
 export interface PasswordStrengthChecklistProps {
-  password: string;
+  passwordStore: FormFieldStore<string>;
 }
 
-export function PasswordStrengthChecklist({ password }: PasswordStrengthChecklistProps) {
+export function PasswordStrengthChecklist({ passwordStore }: PasswordStrengthChecklistProps) {
+  const password = useFormFieldValue(passwordStore);
   if (!password) {
     return <></>;
   }
@@ -45,7 +48,7 @@ export function PasswordStrengthChecklist({ password }: PasswordStrengthChecklis
           return (
             <div
               key={step}
-              className={`h-full rounded-full transition-all duration-300 ${colorClass}`}
+              className={`h-full rounded-full transition-all duration-overlay ease-decelerate ${colorClass}`}
             />
           );
         })}

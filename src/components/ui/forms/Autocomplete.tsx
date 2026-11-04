@@ -1,16 +1,14 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import { Loader2, X } from 'lucide-react';
-import { Label } from './Label';
+import { type FormFieldControlProps } from '#shared/types';
+import { useFormFieldProps } from '#shared/hooks';
 import { FormFieldWrapper } from './FormFieldWrapper';
-import { BaseFormFieldProps, useFormFieldProps } from './types';
-import { LabelVariant, LabelSize, LabelAsTag } from '#shared/types';
+import { useDropdownListbox, DropdownListbox, DropdownOptionItem } from './dropdown';
 
 export type AutocompleteOption = Record<string, unknown>;
 
-export interface AutocompleteProps<T> extends BaseFormFieldProps {
+export interface AutocompleteProps<T> extends FormFieldControlProps<string, unknown> {
   ref?: React.Ref<HTMLInputElement>;
-  'aria-label'?: string;
-  'aria-labelledby'?: string;
   options: T[];
   value: string;
   onInputChange: (val: string) => void;
@@ -33,16 +31,20 @@ export interface AutocompleteProps<T> extends BaseFormFieldProps {
 }
 
 export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement {
-  const { wrapperProps, controlProps, fieldA11y, restProps } = useFormFieldProps(props);
+  const { wrapperProps, controlProps, restProps } = useFormFieldProps(props);
   const {
     ref,
+    name,
     options,
     value,
+    disabled,
     onInputChange,
     onSelect,
     getKey,
     getDisplayValue: _getDisplayValue,
     renderOption,
+    required,
+    maxLength,
     placeholder = 'Search...',
     isLoading = false,
     headerLabel,
@@ -54,108 +56,45 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     onOpenChange,
     inputClassName,
     innerClassName,
-    'aria-label': ariaLabel,
-    'aria-labelledby': ariaLabelledBy,
+    className = '',
   } = restProps;
 
   const {
     id,
-    disabled,
-    required,
-    className,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
   } = controlProps;
 
-  const [internalIsOpen, setInternalIsOpen] = useState(false);
-  const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
-
-  const listboxId = `${id}-listbox`;
-
-  const setIsOpen = useCallback(
-    (open: boolean) => {
-      if (onOpenChange) {
-        onOpenChange(open);
-      } else {
-        setInternalIsOpen(open);
+  const handleSelectIndex = useCallback(
+    (index: number) => {
+      if (options[index]) {
+        onSelect(options[index]);
       }
     },
-    [onOpenChange]
+    [options, onSelect]
   );
 
-  const [highlightedIndex, setHighlightedIndex] = useState(0);
-  const containerRef = useRef<HTMLDivElement | undefined>(undefined);
-  const itemRefs = useRef<(HTMLButtonElement | undefined)[]>([]);
+  const {
+    isOpen,
+    setIsOpen,
+    highlightedIndex,
+    safeHighlightedIndex,
+    containerRef,
+    panelRef,
+    itemRefs,
+    listenKeyDown,
+    actionHoverIndex,
+  } = useDropdownListbox({
+    optionsCount: options.length,
+    isOpen: externalIsOpen,
+    onOpenChange,
+    onSelectIndex: handleSelectIndex,
+    disabled,
+    closeOnSelect: true,
+    selectOnSpace: false,
+  });
 
-  // Reset highlighted index when options change
-  useEffect(() => {
-    setHighlightedIndex(0);
-  }, [options]);
-
-  const safeHighlightedIndex =
-    options.length > 0
-      ? Math.min(Math.max(0, highlightedIndex), options.length - 1)
-      : 0;
-
-  // Handle click outside container
-  useEffect(() => {
-    const listenClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', listenClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', listenClickOutside);
-    };
-  }, [setIsOpen]);
-
-  // Automatically scroll highlighted option into view
-  useEffect(() => {
-    if (isOpen && itemRefs.current[safeHighlightedIndex]) {
-      itemRefs.current[safeHighlightedIndex]?.scrollIntoView({
-        block: 'nearest',
-        behavior: 'auto',
-      });
-    }
-  }, [safeHighlightedIndex, isOpen]);
-
-  const listenKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (disabled) {
-      return;
-    }
-
-    if (!isOpen) {
-      if (e.key === 'ArrowDown' || e.key === 'Enter') {
-        setIsOpen(true);
-      }
-      return;
-    }
-
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        setHighlightedIndex((prev) => (options.length > 0 ? (prev < options.length - 1 ? prev + 1 : 0) : 0));
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        setHighlightedIndex((prev) => (options.length > 0 ? (prev > 0 ? prev - 1 : options.length - 1) : 0));
-        break;
-      case 'Enter':
-        e.preventDefault();
-        if (options[safeHighlightedIndex]) {
-          onSelect(options[safeHighlightedIndex]);
-          setIsOpen(false);
-        }
-        break;
-      case 'Escape':
-        e.preventDefault();
-        setIsOpen(false);
-        e.currentTarget.blur();
-        break;
-      case 'Tab':
-        setIsOpen(false);
-        break;
-    }
-  };
+  const listboxId = `${id}-listbox`;
 
   const actionFocusInput = () => {
     if (!disabled) {
@@ -179,21 +118,17 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     setIsOpen(false);
   };
 
-  const actionHoverOption = (idx: number) => () => {
-    setHighlightedIndex(idx);
-  };
-
   const activeDescendantId =
     isOpen && options.length > 0
       ? `${id}-option-${safeHighlightedIndex}`
       : undefined;
 
   return (
-    <FormFieldWrapper {...wrapperProps} fieldA11y={fieldA11y}>
+    <FormFieldWrapper {...wrapperProps}>
       <div ref={containerRef} className={`relative w-full ${className}`}>
         <div
           className={`flex items-center gap-1.5 rounded-xl border bg-zinc-900/90 px-3.5 py-2.5 text-xs transition shadow-sm w-full min-w-0 ${
-            fieldA11y.hasError
+            wrapperProps.hasError
               ? 'border-rose-500/80 bg-rose-950/20'
               : isOpen
               ? 'border-violet-500 ring-2 ring-violet-500/20 bg-zinc-900'
@@ -203,20 +138,18 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
           {leftElement}
 
           <input
-            id={id}
             ref={ref}
+            {...controlProps}
+            name={name}
+            disabled={disabled}
+            required={required}
+            maxLength={maxLength}
             type="text"
             role="combobox"
             aria-expanded={isOpen}
             aria-controls={isOpen ? listboxId : undefined}
             aria-activedescendant={activeDescendantId}
             aria-autocomplete="list"
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
-            aria-invalid={fieldA11y.hasError ? true : undefined}
-            aria-describedby={fieldA11y.ariaDescribedBy}
-            disabled={disabled}
-            required={required}
             value={value}
             onFocus={actionFocusInput}
             onChange={actionChangeInput}
@@ -243,61 +176,40 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
           )}
         </div>
 
-        {isOpen && (
-          <div
-            id={listboxId}
-            role="listbox"
-            aria-label={ariaLabel || (wrapperProps.label ? `${wrapperProps.label} suggestions` : 'Suggestions')}
-            aria-labelledby={ariaLabelledBy || (!ariaLabel && wrapperProps.label ? fieldA11y.labelId : undefined)}
-            className="absolute top-full left-0 right-0 mt-1.5 max-h-72 overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-950/95 p-1.5 shadow-2xl backdrop-blur-md z-50 animate-in fade-in slide-in-from-top-2 duration-150 w-full"
-          >
-            {headerLabel && (
-              <Label
-                as={LabelAsTag.DIV}
-                variant={LabelVariant.UPPERCASE_SUBTLE}
-                size={LabelSize.TWO_XS}
-                className="px-2.5 py-1.5 border-b border-zinc-800/80 mb-1"
+        <DropdownListbox
+          id={id}
+          listboxId={listboxId}
+          isOpen={isOpen}
+          panelRef={panelRef}
+          anchorRef={containerRef}
+          usePortal={true}
+          ariaLabel={ariaLabel || (wrapperProps.label ? `${wrapperProps.label} suggestions` : 'Suggestions')}
+          ariaLabelledBy={ariaLabelledBy || (!ariaLabel && wrapperProps.label ? wrapperProps.labelId : undefined)}
+          headerLabel={headerLabel}
+          emptyStateMessage={!isLoading ? emptyStateMessage : undefined}
+        >
+          {options.map((option, idx) => {
+            const itemKey = getKey(option, idx);
+            const isSelected = selectedOptionKey !== undefined && selectedOptionKey === itemKey;
+            const isHighlighted = idx === highlightedIndex;
+
+            return (
+              <DropdownOptionItem
+                key={itemKey}
+                id={`${id}-option-${idx}`}
+                itemRef={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
+                isSelected={isSelected}
+                isHighlighted={isHighlighted}
+                onClick={actionSelectOption(option)}
+                onMouseEnter={actionHoverIndex(idx)}
               >
-                <span>{headerLabel}</span>
-              </Label>
-            )}
-
-            {options.length === 0 && !isLoading ? (
-              <div className="p-3 text-center text-xs text-zinc-400">{emptyStateMessage}</div>
-            ) : (
-              options.map((option, idx) => {
-                const itemKey = getKey(option, idx);
-                const isSelected = selectedOptionKey !== undefined && selectedOptionKey === itemKey;
-                const isHighlighted = idx === highlightedIndex;
-
-                return (
-                  <button
-                    key={itemKey}
-                    id={`${id}-option-${idx}`}
-                    ref={(el) => {
-                      itemRefs.current[idx] = el || undefined;
-                    }}
-                    type="button"
-                    role="option"
-                    tabIndex={-1}
-                    aria-selected={isSelected}
-                    onClick={actionSelectOption(option)}
-                    onMouseEnter={actionHoverOption(idx)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left cursor-pointer transition ${
-                      isHighlighted
-                        ? 'bg-violet-600/20 text-white border border-violet-500/30'
-                        : isSelected
-                        ? 'bg-zinc-900 text-violet-300'
-                        : 'text-zinc-300 hover:bg-zinc-900/60'
-                    }`}
-                  >
-                    {renderOption(option, isHighlighted, isSelected)}
-                  </button>
-                );
-              })
-            )}
-          </div>
-        )}
+                {renderOption(option, isHighlighted, isSelected)}
+              </DropdownOptionItem>
+            );
+          })}
+        </DropdownListbox>
       </div>
     </FormFieldWrapper>
   );

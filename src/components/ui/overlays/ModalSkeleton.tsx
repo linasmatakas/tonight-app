@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Loader2, X } from 'lucide-react';
+import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
 
 export interface ModalSkeletonProps {
   onClose?: () => void;
@@ -19,10 +20,10 @@ export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactEleme
           Taller profile (min-h-[500px]) with consistent border colors matching real modals.
           No backdrop here — the persistent backdrop is shared in ModalContainer. */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        initial={{ opacity: 0, scale: ANIMATION_SCALE.SURFACE, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        transition={{ type: 'spring', damping: 26, stiffness: 360 }}
+        exit={{ opacity: 0, scale: ANIMATION_SCALE.SURFACE, y: 16 }}
+        transition={{ duration: ANIMATION_DURATION.OVERLAY, ease: ANIMATION_EASING.DECELERATE }}
         className="pointer-events-auto relative z-10 w-full max-w-lg min-h-[500px] sm:min-h-[530px] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-zinc-800/90 bg-zinc-950 shadow-2xl shadow-violet-950/30 p-5 sm:p-6 overflow-hidden"
       >
         {/* Ambient Top Accent Shimmer */}

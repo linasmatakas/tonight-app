@@ -14,10 +14,10 @@ export function Card({
   ...props
 }: CardProps): React.ReactElement {
   const variantStyles: Record<CardVariant, string> = {
-    [CardVariant.DEFAULT]: 'border border-zinc-800/90 bg-zinc-900/60 shadow-lg',
-    [CardVariant.ELEVATED]: 'border border-zinc-800 bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 shadow-xl shadow-black/40',
-    [CardVariant.GLASS]: 'border border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md shadow-2xl',
-    [CardVariant.INTERACTIVE]: 'border border-zinc-800/90 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900/80 transition-all duration-200 cursor-pointer',
+    [CardVariant.DEFAULT]: 'border border-zinc-800/80 bg-zinc-900/60 shadow-lg backdrop-blur-sm',
+    [CardVariant.ELEVATED]: 'border border-violet-500/20 bg-zinc-900/80 shadow-xl shadow-black/40 backdrop-blur-sm',
+    [CardVariant.GLASS]: 'border border-zinc-800/60 bg-zinc-950/70 shadow-lg backdrop-blur-md',
+    [CardVariant.INTERACTIVE]: 'border border-zinc-800/80 bg-zinc-900/60 shadow-md backdrop-blur-sm hover:border-violet-500/50 hover:bg-zinc-900/90 hover:shadow-xl transition-all duration-micro ease-decelerate cursor-pointer',
   };
 
   return (

@@ -1,6 +1,11 @@
 import React from 'react';
-import { SegmentedControlSize, SegmentedControlRole, LabelAsTag } from '#shared/types';
-import { BaseFormFieldProps, useFormFieldProps } from './types';
+import {
+  SegmentedControlSize,
+  SegmentedControlRole,
+  LabelAsTag,
+  type FormFieldControlProps,
+} from '#shared/types';
+import { useFormFieldProps } from '#shared/hooks';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { useRovingOptionSelect } from './useRovingOptionSelect';
 
@@ -13,12 +18,10 @@ export interface SegmentedControlOption<T extends string = string> {
   ariaControls?: string;
 }
 
-export interface SegmentedControlProps<T extends string = string> extends BaseFormFieldProps {
+export interface SegmentedControlProps<T extends string = string>
+  extends FormFieldControlProps<T> {
   ref?: React.Ref<HTMLDivElement>;
-  'aria-label'?: string;
-  'aria-labelledby'?: string;
   options: SegmentedControlOption<T>[];
-  value: T;
   onChange: (value: T) => void;
   size?: SegmentedControlSize;
   fullWidth?: boolean;
@@ -58,7 +61,7 @@ const sizeStyles: Record<
 export function SegmentedControl<T extends string = string>(
   props: SegmentedControlProps<T>
 ): React.ReactElement {
-  const { wrapperProps, controlProps, fieldA11y, restProps } = useFormFieldProps({
+  const { wrapperProps, controlProps, restProps } = useFormFieldProps({
     ...props,
     labelAs: props.labelAs || LabelAsTag.SPAN,
   });
@@ -66,19 +69,13 @@ export function SegmentedControl<T extends string = string>(
     ref,
     options,
     value,
+    disabled,
     onChange,
     size = SegmentedControlSize.SM,
     fullWidth = false,
-    role = SegmentedControlRole.RADIOGROUP,
-    'aria-label': ariaLabel,
-    'aria-labelledby': explicitAriaLabelledBy,
+    role = SegmentedControlRole.TABLIST,
+    className = '',
   } = restProps;
-
-  const {
-    id,
-    disabled,
-    className,
-  } = controlProps;
 
   const { itemRefs, getTabIndex, listenKeyDown } = useRovingOptionSelect({
     options,
@@ -100,25 +97,24 @@ export function SegmentedControl<T extends string = string>(
   };
 
   return (
-    <FormFieldWrapper {...wrapperProps} fieldA11y={fieldA11y}>
+    <FormFieldWrapper {...wrapperProps}>
       <div
         ref={ref}
-        id={id}
+        {...controlProps}
         role={containerRole}
-        aria-labelledby={explicitAriaLabelledBy || (wrapperProps.label ? fieldA11y.labelId : undefined)}
-        aria-label={ariaLabel}
-        aria-describedby={fieldA11y.ariaDescribedBy}
         aria-disabled={disabled}
         aria-orientation="horizontal"
         className={`${
           fullWidth ? 'w-full grid grid-flow-col auto-cols-fr' : 'inline-flex items-center'
-        } bg-zinc-900/90 border border-zinc-800 backdrop-blur-sm select-none ${
-          styles.container
-        } ${disabled ? 'opacity-50 pointer-events-none' : ''} ${className}`}
+        } bg-zinc-900/90 border backdrop-blur-sm select-none ${
+          wrapperProps.hasError
+            ? 'border-rose-500/80 ring-1 ring-rose-500/30'
+            : 'border-zinc-800'
+        } ${styles.container} ${disabled ? 'opacity-50 pointer-events-none' : ''} ${className}`}
       >
         {options.map((option, index) => {
           const isSelected = option.value === value;
-          const isOptionDisabled = disabled || Boolean(option.disabled);
+          const isOptionDisabled = Boolean(disabled || option.disabled);
 
           return (
             <button

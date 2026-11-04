@@ -1,44 +1,37 @@
 import React from 'react';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
+import { LabelAsTag, FormFieldLayout, type FormFieldControlProps } from '#shared/types';
+import { useFormFieldProps } from '#shared/hooks';
 import { FormFieldWrapper } from './FormFieldWrapper';
-import { BaseFormFieldProps, useFormFieldProps } from './types';
-import { LabelAsTag, FormFieldLayout } from '#shared/types';
 
-export interface ToggleProps extends BaseFormFieldProps {
+export interface ToggleProps extends FormFieldControlProps<boolean> {
   ref?: React.Ref<HTMLButtonElement>;
-  'aria-label'?: string;
-  'aria-labelledby'?: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
   activeText?: string;
   inactiveText?: string;
 }
 
 export function Toggle(props: ToggleProps): React.ReactElement {
-  const { wrapperProps, controlProps, fieldA11y, restProps } = useFormFieldProps({
+  const { wrapperProps, controlProps, restProps } = useFormFieldProps({
     ...props,
     labelAs: props.labelAs || LabelAsTag.SPAN,
+    labelOptional: props.labelOptional ?? false,
   });
   const {
     ref,
-    checked,
+    name,
+    value = false,
+    disabled,
     onChange,
     activeText = 'ON',
     inactiveText = 'OFF',
-    'aria-label': ariaLabel,
-    'aria-labelledby': explicitAriaLabelledBy,
+    className = '',
   } = restProps;
 
-  const {
-    id,
-    name,
-    disabled,
-    className,
-  } = controlProps;
+  const isChecked = Boolean(value);
 
   const actionToggle = () => {
     if (!disabled) {
-      onChange(!checked);
+      onChange?.(!isChecked);
     }
   };
 
@@ -46,32 +39,27 @@ export function Toggle(props: ToggleProps): React.ReactElement {
     <FormFieldWrapper
       {...wrapperProps}
       layout={FormFieldLayout.HORIZONTAL}
-      fieldA11y={fieldA11y}
       wrapperClassName={`rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-3.5 ${
         disabled ? 'opacity-50 cursor-not-allowed' : ''
       } ${wrapperProps.wrapperClassName || ''}`}
     >
       <button
         ref={ref}
-        id={id}
+        {...controlProps}
         name={name}
         type="button"
         role="switch"
-        aria-checked={checked}
-        aria-labelledby={explicitAriaLabelledBy || (wrapperProps.label ? fieldA11y.labelId : undefined)}
-        aria-label={ariaLabel}
+        aria-checked={isChecked}
         aria-disabled={disabled}
-        aria-invalid={fieldA11y.hasError ? true : undefined}
-        aria-describedby={fieldA11y.ariaDescribedBy}
         disabled={disabled}
         onClick={actionToggle}
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition shrink-0 ${
-          checked
+          isChecked
             ? 'border-indigo-500/50 bg-indigo-600/20 text-indigo-300'
             : 'border-zinc-700 bg-zinc-800 text-zinc-400'
         } ${disabled ? 'cursor-not-allowed' : ''} ${className}`}
       >
-        {checked ? (
+        {isChecked ? (
           <>
             <span>{activeText}</span>
             <ToggleRight className="h-4 w-4 text-indigo-400" />

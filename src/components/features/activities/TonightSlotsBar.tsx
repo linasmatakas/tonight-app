@@ -1,8 +1,8 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
-import { useActivities, useModal, useAuth } from '#shared/hooks';
+import { useActivities, useFilters, useModal, useAuth } from '#shared/hooks';
 import { getCategoryMeta } from '#shared/data/categories';
-import { AuthPromptReason, ModalType, PlanScope, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize } from '#shared/types';
+import { AuthPromptReason, ModalType, PlanScope, ScopeFilter, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { Badge, Tooltip, Button } from '#shared/ui';
 
@@ -13,8 +13,10 @@ export function TonightSlotsBar() {
     maxSlots,
     deleteActivity,
   } = useActivities();
+  const { scope } = useFilters();
   const { openModal } = useModal();
   const { user } = useAuth();
+  const isGuest = !user;
 
   const slots = [0, 1, 2];
 
@@ -35,27 +37,29 @@ export function TonightSlotsBar() {
     });
   };
 
-  const actionDeleteSlotActivity = (activityId: string) => () => {
-    deleteActivity(activityId);
+  const actionDeleteSlotActivity = (activityId: number) => () => {
+    void deleteActivity(activityId);
   };
 
   const actionClickEmptySlot = () => {
-    if (!user || user.isGuest) {
+    if (isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-    } else {
-      openModal(ModalType.ADD_ACTIVITY);
+    } else if (mySlotsUsed < maxSlots) {
+      openModal(ModalType.ADD_ACTIVITY, {
+        scope: scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
+      });
     }
   };
 
   return (
-    <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4 shadow-sm backdrop-blur-sm sm:p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-500/20 text-violet-400">
-            <Sparkles className="h-3.5 w-3.5" />
+    <div className="rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-4 backdrop-blur-sm sm:p-5">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-950/50 text-violet-300">
+            <Sparkles className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-zinc-100 sm:text-base">Your Tonight Itinerary</h2>
+            <h2 className="text-base font-bold text-zinc-100 sm:text-lg">Your Tonight Itinerary</h2>
             <p className="text-[11px] text-zinc-400">
               {mySlotsUsed === 0
                 ? 'Choose or add up to 3 activities for tonight. Only 3 per day allowed!'
@@ -74,7 +78,7 @@ export function TonightSlotsBar() {
               leftIcon={<Sparkles className="h-3 w-3 text-amber-400" />}
               onClick={actionOpenSuggestions}
               title="Get ideas to fill your itinerary"
-              className="!text-amber-300 !bg-amber-500/10 !border-amber-500/20 hover:!bg-amber-500/20 !rounded-lg"
+              className="!text-amber-300 !bg-amber-500/10 !border !border-amber-500/30 hover:!bg-amber-500/20"
             >
               Ideas
             </Button>
@@ -105,7 +109,7 @@ export function TonightSlotsBar() {
             return (
               <div
                 key={activity.id}
-                className="group relative flex min-h-[125px] flex-col justify-between rounded-xl border border-violet-500/30 bg-zinc-950/80 p-3.5 transition-all duration-200 hover:border-violet-500/50 shadow-sm"
+                className="group relative flex min-h-[125px] flex-col justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-3.5 transition-all duration-micro ease-decelerate hover:border-violet-500/50 hover:bg-zinc-900/90 shadow-sm"
               >
                 <div>
                   <div className="mb-2 flex items-center justify-between">
@@ -182,16 +186,16 @@ export function TonightSlotsBar() {
               type="button"
               key={`empty-${index}`}
               onClick={actionClickEmptySlot}
-              className="flex min-h-[125px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-950/40 p-4 text-center transition-all duration-200 hover:border-violet-500/50 hover:bg-zinc-900/40 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50"
+              className="flex min-h-[125px] w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-800/80 bg-zinc-950/40 p-4 text-center transition-all duration-micro ease-decelerate hover:border-violet-500/50 hover:bg-zinc-900/40 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-zinc-400 group-hover:bg-violet-600/20 group-hover:text-violet-400 transition-colors">
-                {!user || user.isGuest ? <Lock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                {isGuest ? <Lock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
               </div>
               <span className="mt-2 text-xs font-semibold text-zinc-200 group-hover:text-white transition-colors block text-center">
                 Plan Slot #{index + 1}
               </span>
               <span className="mt-1 text-[11px] text-zinc-500 group-hover:text-zinc-400 transition-colors block text-center">
-                {!user || user.isGuest ? 'Sign in to add plans' : 'Tap to add what you’re doing'}
+                {isGuest ? 'Sign in to add plans' : 'Tap to add what you’re doing'}
               </span>
             </button>
           );

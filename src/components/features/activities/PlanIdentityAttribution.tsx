@@ -1,22 +1,32 @@
 import React from 'react';
-import { User, AvatarSize, AvatarColor, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '#shared/types';
-import { Avatar, Badge, Button } from '#shared/ui';
+import {
+  User,
+  AvatarSize,
+  AvatarColor,
+  BadgeVariant,
+  BadgeSize,
+  type FormFieldBindingProps,
+} from '#shared/types';
+import { useFormFieldProps } from '#shared/hooks';
+import { Avatar, Badge } from '#shared/ui';
 
-export interface PlanIdentityAttributionProps {
+export interface PlanIdentityAttributionProps extends FormFieldBindingProps<boolean> {
   user?: User;
-  postWithAlias: boolean;
-  onToggleAlias: () => void;
 }
 
-export function PlanIdentityAttribution({
-  user,
-  postWithAlias,
-  onToggleAlias,
-}: PlanIdentityAttributionProps) {
+export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): React.ReactElement {
+  const { controlProps, restProps } = useFormFieldProps(props);
+  const { user, name, value: postWithAlias = true, disabled, onChange } = restProps;
   const authorName =
     (postWithAlias
       ? user?.anonymousAlias
       : (user?.displayName || user?.email?.split('@')[0])) || 'A';
+
+  const actionToggleAlias = () => {
+    if (!disabled) {
+      onChange?.(!postWithAlias);
+    }
+  };
 
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3.5">
@@ -35,7 +45,10 @@ export function PlanIdentityAttribution({
                   ? (user?.anonymousAlias || 'Anonymous Owl')
                   : (user?.displayName || user?.email?.split('@')[0] || 'Member')}
               </span>
-              <Badge variant={postWithAlias ? BadgeVariant.VIOLET : BadgeVariant.EMERALD} size={BadgeSize.XS}>
+              <Badge
+                variant={postWithAlias ? BadgeVariant.VIOLET : BadgeVariant.EMERALD}
+                size={BadgeSize.XS}
+              >
                 {postWithAlias ? 'Alias Active' : 'Display Name'}
               </Badge>
             </div>
@@ -48,15 +61,21 @@ export function PlanIdentityAttribution({
         </div>
 
         {/* Toggle Alias On / Off */}
-        <Button
+        <button
+          {...controlProps}
+          name={name}
           type="button"
-          variant={ButtonVariant.OUTLINE}
-          size={ButtonSize.XS}
-          onClick={onToggleAlias}
-          className={`relative shrink-0 !rounded-lg !px-2.5 !py-1.5 font-medium border ${
+          role="switch"
+          aria-checked={postWithAlias}
+          aria-label="Use anonymous alias for this plan"
+          disabled={disabled}
+          onClick={actionToggleAlias}
+          className={`relative shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${
+            disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
+          } ${
             postWithAlias
-              ? '!border-indigo-500/40 !bg-indigo-950/30 !text-indigo-300 hover:!bg-indigo-950/50'
-              : '!border-emerald-500/40 !bg-emerald-950/30 !text-emerald-300 hover:!bg-emerald-950/50'
+              ? 'border-indigo-500/40 bg-indigo-950/30 text-indigo-300 hover:bg-indigo-950/50'
+              : 'border-emerald-500/40 bg-emerald-950/30 text-emerald-300 hover:bg-emerald-950/50'
           }`}
           title={
             postWithAlias
@@ -65,8 +84,8 @@ export function PlanIdentityAttribution({
           }
         >
           {postWithAlias ? 'Turn Off Alias' : 'Use Alias'}
-        </Button>
+        </button>
       </div>
     </div>
   );
-};
+}

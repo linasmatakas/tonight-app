@@ -11,6 +11,7 @@ import {
   ALL_FILTER,
   AllFilter,
   CategoryMeta,
+  CategoryOption,
 } from '#shared/types';
 
 // ----------------------------------------------------
@@ -201,6 +202,55 @@ export function getCategoriesForScope(scope?: ScopeFilter | PlanScope): Category
     CITY_AND_WORLDWIDE_CATEGORIES.culture,
     CITY_AND_WORLDWIDE_CATEGORIES.gaming,
   ];
+}
+
+/**
+ * Maps a CategoryMeta entry into a reusable selectable option contract.
+ */
+export function toCategoryOption(cat: CategoryMeta): CategoryOption {
+  return {
+    value: cat.id,
+    icon: cat.emoji,
+    label: cat.name,
+    accentColor: cat.accentColor,
+  };
+}
+
+/**
+ * Returns selectable category options for the selected scope.
+ */
+export function getCategoryOptionsForScope(scope?: ScopeFilter | PlanScope): CategoryOption[] {
+  return getCategoriesForScope(scope).map(toCategoryOption);
+}
+
+/**
+ * Checks whether a given category is valid for the specified plan/filter scope.
+ */
+export function isCategoryValidForScope(
+  category: unknown,
+  scope: ScopeFilter | PlanScope
+): category is ActivityCategory {
+  if (typeof category !== 'string') {
+    return false;
+  }
+  return getCategoriesForScope(scope).some(
+    (cat) => cat.id === category || (scope === PlanScope.HOME && category === HomeCategory.COZY)
+  );
+}
+
+/**
+ * Resolves a guaranteed valid ActivityCategory for the specified scope,
+ * falling back to the scope's primary default category if invalid or omitted.
+ */
+export function resolveCategoryForScope(
+  category: unknown,
+  scope: ScopeFilter | PlanScope
+): ActivityCategory {
+  const categories = getCategoriesForScope(scope);
+  if (typeof category === 'string' && categories.some((cat) => cat.id === category)) {
+    return category as ActivityCategory;
+  }
+  return categories[0].id;
 }
 
 /**

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Globe, Building2, TrendingUp, Sparkles, Home, Search, X, ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { useModal, useFilters } from '#shared/hooks';
-import { getCategoriesForScope } from '#shared/data/categories';
+import { getCategoriesForScope, toCategoryOption } from '#shared/data/categories';
 import {
   ScopeFilter,
   FeedSortOrder,
@@ -200,17 +200,13 @@ export function ScopeFilterBar() {
               value: ALL_FILTER,
               icon: '✨',
               label: 'All Ideas',
-              accentColor: 'border border-violet-500/30 bg-violet-500/15 text-violet-300 font-semibold',
+              accentColor: 'border-violet-500/30 bg-violet-500/15 text-violet-300 font-semibold',
             },
-            ...visibleCategories.map((cat) => ({
-              value: cat.id,
-              icon: cat.emoji,
-              label: cat.name,
-              accentColor: `border ${cat.accentColor}`,
-            })),
+            ...visibleCategories.map(toCategoryOption),
           ]}
           value={selectedCategory}
           onChange={actionSelectCategory}
+          wrapperClassName="contents"
           gridClassName="contents"
         />
 
@@ -240,6 +236,9 @@ export function ScopeFilterBar() {
           </Button>
         )}
       </div>
+
+      {/* Clean Divider */}
+      <div className="border-b border-zinc-800/80 pt-1" />
     </div>
   );
 };

@@ -434,10 +434,6 @@ authRouter.put('/notifications', (req: Request, res: Response) => {
     return res.status(401).json({ error: 'Not authenticated' });
   }
 
-  if (user.isGuest) {
-    return res.status(403).json({ error: 'Guests cannot enable push notifications. Please sign in or register to save notification preferences.' });
-  }
-
   const payload = (req.body && typeof req.body.notificationSettings === 'object' && req.body.notificationSettings !== null)
     ? req.body.notificationSettings
     : req.body;

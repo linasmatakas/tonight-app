@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, ShieldAlert } from 'lucide-react';
-import { useAuth, useToast, useActivities } from '#shared/hooks';
+import React, { useState, useEffect } from 'react';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { useAuth, useToast, useActivities, useAppForm } from '#shared/hooks';
 import { AuthFormField, ToastVariant, LabelVariant } from '#shared/types';
-import { InputField } from '#shared/ui';
+import { loginUserSchema } from '#shared/schemas/validation';
+import { Form, InputField, FormErrorBanner } from '#shared/ui';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
 export interface LoginFormProps {
@@ -13,150 +14,102 @@ export interface LoginFormProps {
 
 export function LoginForm({
   onSuccess,
-  formId = 'auth-account-form',
+  formId,
   onSubmittingChange,
 }: LoginFormProps) {
   const { loginWithEmail } = useAuth();
   const { triggerToast } = useToast();
   const { refreshActivities } = useActivities();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [isQuickSigningIn, setIsQuickSigningIn] = useState(false);
+  const [generalError, setGeneralError] = useState<string | undefined>(undefined);
 
-  const [touchedEmail, setTouchedEmail] = useState(false);
-  const [touchedPassword, setTouchedPassword] = useState(false);
-  const [serverFieldError, setServerFieldError] = useState<{
-    field: AuthFormField;
-    message: string;
-  }>();
+  const form = useAppForm({
+    schema: loginUserSchema,
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+    disabled: isQuickSigningIn,
+  });
 
-  const getEmailError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormField.EMAIL) {return serverFieldError.message;}
-    const trimmed = email.trim();
-    if (!trimmed) {return 'Please enter your email address.';}
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      return 'Please enter a valid email address (e.g. name@example.com).';
+  const { isSubmitting, isDisabled } = form;
+
+  useEffect(() => {
+    onSubmittingChange?.(isSubmitting || isQuickSigningIn);
+  }, [isSubmitting, isQuickSigningIn, onSubmittingChange]);
+
+  const handleAuthError = (res: { field?: AuthFormField; error?: string }) => {
+    const targetField: AuthFormField = res.field || AuthFormField.GENERAL;
+    if (targetField === AuthFormField.EMAIL) {
+      form.setError('email', { message: res.error || 'Invalid email address' });
+    } else if (targetField === AuthFormField.PASSWORD) {
+      form.setError('password', { message: res.error || 'Incorrect password' });
+    } else {
+      setGeneralError(res.error || 'Authentication failed');
     }
-    return undefined;
-  };
-
-  const getPasswordError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormField.PASSWORD) {return serverFieldError.message;}
-    if (!password) {return 'Please enter your password.';}
-    return undefined;
+    triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariant.ERROR);
   };
 
   const actionSelectTestUser = async (num: number, testEmail: string) => {
-    setEmail(testEmail);
-    setPassword('password1');
-    setServerFieldError(undefined);
-    setTouchedEmail(false);
-    setTouchedPassword(false);
-
-    setSubmitting(true);
-    onSubmittingChange?.(true);
+    form.setValue('email', testEmail);
+    form.setValue('password', 'password1');
+    form.clearErrors();
+    setGeneralError(undefined);
+    setIsQuickSigningIn(true);
 
     const res = await loginWithEmail(testEmail, 'password1');
+    setIsQuickSigningIn(false);
     if (!res.success) {
-      const targetField: AuthFormField = res.field || AuthFormField.GENERAL;
-      setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
-      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariant.ERROR);
-      setSubmitting(false);
-      onSubmittingChange?.(false);
+      handleAuthError(res);
       return;
     }
 
     triggerToast(`Signed in as User ${num}! 🌙`, 'Welcome to Tonight.', ToastVariant.SUCCESS);
-    setSubmitting(false);
-    onSubmittingChange?.(false);
     onSuccess();
     await refreshActivities();
   };
 
-  const actionSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setServerFieldError(undefined);
-    setTouchedEmail(true);
-    setTouchedPassword(true);
+  const actionSubmit = form.handleSubmit(async (data) => {
+    setGeneralError(undefined);
 
-    const emailErr = getEmailError();
-    const passErr = getPasswordError();
-    if (emailErr || passErr) {
-      return;
-    }
-
-    setSubmitting(true);
-    onSubmittingChange?.(true);
-
-    const res = await loginWithEmail(email.trim(), password.trim());
+    const res = await loginWithEmail(data.email.trim(), data.password.trim());
     if (!res.success) {
-      const targetField: AuthFormField = res.field || AuthFormField.GENERAL;
-      setServerFieldError({ field: targetField, message: res.error || 'Authentication failed' });
-      triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariant.ERROR);
-      if (targetField === AuthFormField.EMAIL) {setTouchedEmail(true);}
-      else if (targetField === AuthFormField.PASSWORD) {setTouchedPassword(true);}
-      setSubmitting(false);
-      onSubmittingChange?.(false);
+      handleAuthError(res);
       return;
     }
 
     triggerToast('Signed in successfully! 🌙', 'Welcome back to Tonight.', ToastVariant.SUCCESS);
-    setSubmitting(false);
-    onSubmittingChange?.(false);
     onSuccess();
     await refreshActivities();
-  };
-
-  const actionBlurEmail = () => {
-    setTouchedEmail(true);
-  };
-
-  const actionChangeEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEmail(e.target.value);
-    setServerFieldError(undefined);
-  };
+  });
 
   const actionToggleShowPassword = () => {
     setShowPassword((prev) => !prev);
   };
 
-  const actionBlurPassword = () => {
-    setTouchedPassword(true);
-  };
-
-  const actionChangePassword = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPassword(e.target.value);
-    setServerFieldError(undefined);
-  };
-
   return (
-    <form id={formId} onSubmit={actionSubmit} noValidate className="space-y-3.5">
+    <Form id={formId} onSubmit={actionSubmit}>
       {/* Quick Test Users Autofill Pills */}
       <QuickTestUsersSwitcher
         onSelectUser={actionSelectTestUser}
-        disabled={submitting}
+        disabled={isDisabled}
       />
 
-      {/* Email Field */}
+      {/* Email Field with direct spread */}
       <div>
         <InputField
           type="email"
           label="Email"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           leftElement={<Mail className="h-4 w-4 text-zinc-500" />}
-          value={email}
-          onBlur={actionBlurEmail}
-          onChange={actionChangeEmail}
           placeholder="e.g. your@email.com"
-          error={getEmailError()}
-          touched={touchedEmail}
-          disabled={submitting}
+          {...form.getField('email')}
         />
       </div>
 
-      {/* Password Field */}
+      {/* Password Field with direct spread */}
       <div>
         <InputField
           type={showPassword ? 'text' : 'password'}
@@ -174,23 +127,13 @@ export function LoginForm({
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           }
-          value={password}
-          onBlur={actionBlurPassword}
-          onChange={actionChangePassword}
           placeholder=""
-          error={getPasswordError()}
-          touched={touchedPassword}
-          disabled={submitting}
+          {...form.getField('password')}
         />
       </div>
 
       {/* General Form Error Alert */}
-      {serverFieldError?.field === AuthFormField.GENERAL && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-300 flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
-          <span>{serverFieldError.message}</span>
-        </div>
-      )}
-    </form>
+      <FormErrorBanner message={generalError} />
+    </Form>
   );
-};
+}

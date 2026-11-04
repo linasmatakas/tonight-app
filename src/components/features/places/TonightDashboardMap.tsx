@@ -19,7 +19,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const { togglePlusOne, mySlotsUsed, maxSlots } = useActivities();
   const { openModal } = useModal();
 
-  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>();
   const markersLayerRef = useRef<L.LayerGroup>();
 
@@ -250,7 +250,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
 
         {/* Selected Activity Floating Overlay Sheet / Card */}
         {selectedActivity && (
-          <div className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-sm z-20 bg-zinc-900/95 backdrop-blur-md border border-zinc-700/80 rounded-2xl p-4 shadow-2xl text-zinc-100 animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <div className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-sm z-20 bg-zinc-900/95 backdrop-blur-md border border-zinc-700/80 rounded-2xl p-4 shadow-2xl text-zinc-100 animate-in fade-in slide-in-from-bottom-3 duration-panel ease-decelerate">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
@@ -352,7 +352,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
 
         {/* Zoom hint overlay when scrolling without Shift */}
         <div
-          className={`absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-black/50 backdrop-blur-[1px] transition-opacity duration-200 ${
+          className={`absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-black/50 backdrop-blur-[1px] transition-opacity duration-panel ease-decelerate ${
             showScrollZoomHint ? 'opacity-100' : 'opacity-0'
           }`}
         >

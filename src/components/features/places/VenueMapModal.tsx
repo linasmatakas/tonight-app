@@ -9,9 +9,9 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useModal, useToast, useActivities, useFilters, useMapWheelZoom } from '#shared/hooks';
+import { useModal, useToast, useActivities, useFilters, useMapWheelZoom, useAuth } from '#shared/hooks';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
-import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, ToastVariant, ModalMaxWidth, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, ButtonAsTag } from '#shared/types';
+import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, Coordinates, ToastVariant, ModalMaxWidth, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, ButtonAsTag, AuthPromptReason } from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/validation';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '#shared/utils/maps';
 import { placesApi } from '#shared/services';
@@ -42,6 +42,7 @@ export function VenueMapModal({
 }: VenueMapModalProps) {
   const { openModal } = useModal();
   const { triggerToast } = useToast();
+  const { user } = useAuth();
 
   const venue = propVenue || payload?.venue || '';
   const city = propCity || payload?.city || '';
@@ -57,7 +58,7 @@ export function VenueMapModal({
   const [activeAddress, setActiveAddress] = useState<string>(address || '');
   const [activeRating, setActiveRating] = useState<number>();
 
-  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>();
   const markerRef = useRef<L.Marker>();
 
@@ -78,7 +79,7 @@ export function VenueMapModal({
   const initialLat = (lat !== undefined && !isNaN(lat)) ? lat : (initialMatched?.lat || cityCenter.lat);
   const initialLng = (lng !== undefined && !isNaN(lng)) ? lng : (initialMatched?.lng || cityCenter.lng);
 
-  const [mapCoords, setMapCoords] = useState<{ lat: number; lng: number }>({
+  const [mapCoords, setMapCoords] = useState<Coordinates>({
     lat: initialLat,
     lng: initialLng,
   });
@@ -175,13 +176,15 @@ export function VenueMapModal({
     return () => clearTimeout(timer);
   }, [isOpen, mapCoords.lat, mapCoords.lng, activeVenue, activeAddress, city]);
 
-  // Cleanup on close
+  // Cleanup Leaflet map cleanly when modal finishes exiting and unmounts
   useEffect(() => {
-    if (!isOpen && mapInstanceRef.current) {
-      mapInstanceRef.current.remove();
-      mapInstanceRef.current = undefined;
-    }
-  }, [isOpen]);
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = undefined;
+      }
+    };
+  }, []);
 
 
   const actionCopyAddress = () => {
@@ -201,6 +204,15 @@ export function VenueMapModal({
   };
 
   const actionPlanHere = () => {
+    if (!user) {
+      onClose();
+      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+      return;
+    }
+    if (mySlotsRemaining <= 0) {
+      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+      return;
+    }
     onClose();
     openModal(ModalType.ADD_ACTIVITY, {
       venueOrPlace: venue,
@@ -320,7 +332,7 @@ export function VenueMapModal({
 
         {/* Zoom hint overlay when scrolling without Shift */}
         <div
-          className={`absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-black/50 backdrop-blur-[1px] transition-opacity duration-200 ${
+          className={`absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-black/50 backdrop-blur-[1px] transition-opacity duration-panel ease-decelerate ${
             showScrollZoomHint ? 'opacity-100' : 'opacity-0'
           }`}
         >

@@ -7,7 +7,7 @@ import {
   User as UserIcon,
   RefreshCw,
 } from 'lucide-react';
-import { useAuth, useToast, useActivities } from '#shared/hooks';
+import { useAuth, useToast, useActivities, useAppForm, useFormFieldValue } from '#shared/hooks';
 import {
   AuthFormField,
   VerificationPurpose,
@@ -22,19 +22,107 @@ import {
   BadgeSize,
   AvatarSize,
   AvatarColor,
+  type FormFieldStore,
 } from '#shared/types';
-import { Button, InputField, Label, Toggle, Badge, Avatar } from '#shared/ui';
+import { updateProfileSchema } from '#shared/schemas/validation';
+import {
+  Form,
+  Button,
+  InputField,
+  Label,
+  Toggle,
+  Badge,
+  Avatar,
+  FormErrorBanner,
+} from '#shared/ui';
 
 export interface UserProfileViewProps {
   onLoggedOut: () => void;
   formId?: string;
   onSavingChange?: (saving: boolean) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+}
+
+interface ProfileIdentityCardProps {
+  displayNameStore: FormFieldStore<string | undefined>;
+  aliasStore: FormFieldStore<string>;
+  useAliasStore: FormFieldStore<boolean | undefined>;
+  fallbackDisplayName?: string;
+  fallbackAlias?: string;
+  fallbackEmailPrefix?: string;
+  avatarColor?: AvatarColor;
+  disabled?: boolean;
+  onLogout: () => void;
+}
+
+function ProfileIdentityCard({
+  displayNameStore,
+  aliasStore,
+  useAliasStore,
+  fallbackDisplayName,
+  fallbackAlias,
+  fallbackEmailPrefix,
+  avatarColor,
+  disabled,
+  onLogout,
+}: ProfileIdentityCardProps) {
+  const displayName = useFormFieldValue(displayNameStore);
+  const anonymousAlias = useFormFieldValue(aliasStore);
+  const useAlias = useFormFieldValue(useAliasStore);
+
+  const isAliasActive = useAlias !== false;
+  const currentPostingName = isAliasActive
+    ? anonymousAlias || fallbackAlias
+    : displayName || fallbackDisplayName || fallbackEmailPrefix;
+
+  return (
+    <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Avatar
+            name={currentPostingName || 'Member'}
+            color={avatarColor || AvatarColor.VIOLET}
+            size={AvatarSize.LG}
+            isAnonymous={isAliasActive}
+          />
+          <div>
+            <div className="flex items-center gap-2">
+              <Label as={LabelAsTag.SPAN} variant={LabelVariant.MUTED} size={LabelSize.XS}>Posting As:</Label>
+              <Badge
+                variant={isAliasActive ? BadgeVariant.INDIGO : BadgeVariant.EMERALD}
+                size={BadgeSize.XS}
+              >
+                {isAliasActive ? 'Anonymous Alias Active' : 'Display Name Active'}
+              </Badge>
+            </div>
+            <h3 className="text-base font-bold text-white mt-0.5">
+              {currentPostingName}
+            </h3>
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          variant={ButtonVariant.SECONDARY}
+          size={ButtonSize.XS}
+          onClick={onLogout}
+          disabled={disabled}
+          leftIcon={<LogOut className="h-3.5 w-3.5" />}
+          className="!border-zinc-800 !bg-zinc-900 !text-rose-400 hover:!bg-rose-500/10 hover:!text-rose-300 transition"
+          title="Switch to guest or another account"
+        >
+          <span className="hidden sm:inline">Log Out</span>
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 export function UserProfileView({
   onLoggedOut,
-  formId = 'profile-settings-form',
+  formId,
   onSavingChange,
+  onDirtyChange,
 }: UserProfileViewProps) {
   const {
     user,
@@ -47,28 +135,31 @@ export function UserProfileView({
   const { triggerToast } = useToast();
   const { refreshActivities } = useActivities();
 
-  // Profile edit fields
-  const [displayNameInput, setDisplayNameInput] = useState('');
-  const [aliasInput, setAliasInput] = useState('');
-  const [useAliasToggle, setUseAliasToggle] = useState(true);
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [profileSuccessMsg, setProfileSuccessMsg] = useState<string>();
+  // Success message and general server errors
+  const [profileSuccessMsg, setProfileSuccessMsg] = useState<string | undefined>(undefined);
+  const [generalError, setGeneralError] = useState<string | undefined>(undefined);
 
   // Verification state for unverified accounts
   const [verificationCode, setVerificationCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
   const [resendCooldown, setResendCooldown] = useState<number>(0);
-  const [deliveryNotice, setDeliveryNotice] = useState<string>();
+  const [deliveryNotice, setDeliveryNotice] = useState<string | undefined>(undefined);
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
 
-  // Field validation states
-  const [touchedDisplayName, setTouchedDisplayName] = useState(false);
-  const [touchedAlias, setTouchedAlias] = useState(false);
-  const [serverFieldError, setServerFieldError] = useState<{
-    field: AuthFormField;
-    message: string;
-  }>();
+  const form = useAppForm({
+    schema: updateProfileSchema,
+    defaultValues: {
+      displayName: user?.displayName || '',
+      anonymousAlias: user?.anonymousAlias || '',
+      useAlias: user?.useAlias !== false,
+    },
+    disabled: sendingCode || isVerifyingCode,
+  });
+
+  const { isSubmitting, isDisabled } = form;
+  const isDirty = form.useDirty();
+  const useAlias = form.useFieldValue('useAlias');
 
   // 60-second cooldown countdown
   useEffect(() => {
@@ -79,36 +170,18 @@ export function UserProfileView({
     return () => clearInterval(interval);
   }, [resendCooldown]);
 
-  const userDisplayName = user?.displayName;
-  const userAlias = user?.anonymousAlias;
-  const userUseAlias = user?.useAlias;
-
-  // Synchronize profile fields with current user
   useEffect(() => {
-    if (userDisplayName !== undefined || userAlias !== undefined) {
-      setDisplayNameInput(userDisplayName || '');
-      setAliasInput(userAlias || '');
-      setUseAliasToggle(userUseAlias !== false);
-      setProfileSuccessMsg(undefined);
-    }
-  }, [userDisplayName, userAlias, userUseAlias]);
+    onSavingChange?.(isSubmitting);
+  }, [isSubmitting, onSavingChange]);
 
-  const getDisplayNameError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormField.DISPLAY_NAME) {return serverFieldError.message;}
-    if (displayNameInput.trim().length > 30) {return 'Display name must be 30 characters or less.';}
-    return undefined;
-  };
-
-  const getAliasError = (): string | undefined => {
-    if (serverFieldError?.field === AuthFormField.ALIAS) {return serverFieldError.message;}
-    if (aliasInput.trim().length > 30) {return 'Alias must be 30 characters or less.';}
-    return undefined;
-  };
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   const actionSendVerification = async () => {
     if (!user?.email) {return;}
     setSendingCode(true);
-    setServerFieldError(undefined);
+    setGeneralError(undefined);
     setDeliveryNotice(undefined);
 
     const res = await sendVerificationCode(user.email, VerificationPurpose.VERIFY);
@@ -135,15 +208,15 @@ export function UserProfileView({
 
   const actionVerifyExistingEmail = async () => {
     if (!user?.email || !verificationCode.trim()) {
-      setServerFieldError({ field: AuthFormField.CODE, message: 'Please enter your 6-digit verification code.' });
+      setGeneralError('Please enter your 6-digit verification code.');
       return;
     }
     setIsVerifyingCode(true);
-    setServerFieldError(undefined);
+    setGeneralError(undefined);
 
     const res = await verifyEmailCode(user.email, verificationCode.trim());
     if (!res.success) {
-      setServerFieldError({ field: AuthFormField.CODE, message: res.error || 'Verification code failed' });
+      setGeneralError(res.error || 'Verification code failed');
       triggerToast('Verification failed', res.error || 'Invalid or expired code', ToastVariant.ERROR);
     } else {
       triggerToast('Email verified! ✅', 'Your account is now verified.', ToastVariant.SUCCESS);
@@ -154,46 +227,39 @@ export function UserProfileView({
     setIsVerifyingCode(false);
   };
 
-  const actionSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setServerFieldError(undefined);
+  const actionSaveProfile = form.handleSubmit(async (data) => {
+    setGeneralError(undefined);
     setProfileSuccessMsg(undefined);
-    setTouchedDisplayName(true);
-    setTouchedAlias(true);
-
-    const nameErr = getDisplayNameError();
-    const aliasErr = getAliasError();
-    if (nameErr || aliasErr) {
-      return;
-    }
-
-    setIsSavingProfile(true);
-    onSavingChange?.(true);
 
     const res = await updateProfile({
-      displayName: displayNameInput.trim() || undefined,
-      anonymousAlias: aliasInput.trim() || undefined,
-      useAlias: useAliasToggle,
+      displayName: data.displayName?.trim() || undefined,
+      anonymousAlias: data.anonymousAlias.trim(),
+      useAlias: data.useAlias !== false,
     });
 
     if (!res.success) {
       const targetField: AuthFormField = res.field || AuthFormField.GENERAL;
-      setServerFieldError({ field: targetField, message: res.error || 'Failed to update profile.' });
+      if (targetField === AuthFormField.DISPLAY_NAME) {
+        form.setError('displayName', { message: res.error || 'Display name conflict' });
+      } else if (targetField === AuthFormField.ALIAS) {
+        form.setError('anonymousAlias', { message: res.error || 'Alias conflict' });
+      } else {
+        setGeneralError(res.error || 'Failed to update profile.');
+      }
       triggerToast('Could not save profile', res.error || 'Failed to update profile.', ToastVariant.ERROR);
     } else {
+      form.reset(data);
       setProfileSuccessMsg('Profile updated! Names and historic posts synchronized.');
       triggerToast('Profile saved! ✨', 'Updated identity and refreshed activities.', ToastVariant.SUCCESS);
       await refreshActivities();
     }
-    setIsSavingProfile(false);
-    onSavingChange?.(false);
-  };
+  });
 
   const actionRerollAlias = async () => {
-    setServerFieldError(undefined);
+    form.clearErrors('anonymousAlias');
     const newAlias = await regenerateAlias();
     if (newAlias) {
-      setAliasInput(newAlias);
+      form.setValue('anonymousAlias', newAlias);
       triggerToast('Generated new unique alias! ✨', newAlias, ToastVariant.SUCCESS);
       await refreshActivities();
     } else {
@@ -211,34 +277,8 @@ export function UserProfileView({
     setVerificationCode(e.target.value.replace(/\D/g, ''));
   };
 
-  const actionToggleUseAlias = (checked: boolean) => {
-    setUseAliasToggle(checked);
-  };
-
-  const actionBlurDisplayName = () => {
-    setTouchedDisplayName(true);
-  };
-
-  const actionChangeDisplayName = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDisplayNameInput(e.target.value);
-    setServerFieldError(undefined);
-  };
-
-  const actionBlurAlias = () => {
-    setTouchedAlias(true);
-  };
-
-  const actionChangeAlias = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setAliasInput(e.target.value);
-    setServerFieldError(undefined);
-  };
-
-  const currentPostingName = useAliasToggle
-    ? user?.anonymousAlias
-    : (user?.displayName || user?.email?.split('@')[0]);
-
   return (
-    <form id={formId} onSubmit={actionSaveProfile} noValidate className="space-y-4">
+    <Form id={formId} onSubmit={actionSaveProfile}>
       {profileSuccessMsg && (
         <div className="shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300 flex items-start gap-2">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
@@ -246,45 +286,20 @@ export function UserProfileView({
         </div>
       )}
 
-      {/* Identity Status Card */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Avatar
-              name={currentPostingName || 'Member'}
-              color={user?.avatarColor || AvatarColor.VIOLET}
-              size={AvatarSize.LG}
-              isAnonymous={useAliasToggle}
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <Label as={LabelAsTag.SPAN} variant={LabelVariant.MUTED} size={LabelSize.XS}>Posting As:</Label>
-                <Badge
-                  variant={useAliasToggle ? BadgeVariant.INDIGO : BadgeVariant.EMERALD}
-                  size={BadgeSize.XS}
-                >
-                  {useAliasToggle ? 'Anonymous Alias Active' : 'Display Name Active'}
-                </Badge>
-              </div>
-              <h3 className="text-base font-bold text-white mt-0.5">
-                {currentPostingName}
-              </h3>
-            </div>
-          </div>
+      <FormErrorBanner message={generalError} />
 
-          <Button
-            type="button"
-            variant={ButtonVariant.SECONDARY}
-            size={ButtonSize.XS}
-            onClick={actionLogout}
-            leftIcon={<LogOut className="h-3.5 w-3.5" />}
-            className="!border-zinc-800 !bg-zinc-900 !text-rose-400 hover:!bg-rose-500/10 hover:!text-rose-300 transition"
-            title="Switch to guest or another account"
-          >
-            <span className="hidden sm:inline">Log Out</span>
-          </Button>
-        </div>
-      </div>
+      {/* Identity Status Card */}
+      <ProfileIdentityCard
+        displayNameStore={form.getFieldStore('displayName')}
+        aliasStore={form.getFieldStore('anonymousAlias')}
+        useAliasStore={form.getFieldStore('useAlias')}
+        fallbackDisplayName={user?.displayName}
+        fallbackAlias={user?.anonymousAlias}
+        fallbackEmailPrefix={user?.email?.split('@')[0]}
+        avatarColor={user?.avatarColor}
+        disabled={isDisabled}
+        onLogout={actionLogout}
+      />
 
       {/* Profile Editing Form Fields */}
       <div className="space-y-3.5">
@@ -312,7 +327,7 @@ export function UserProfileView({
                 variant={ButtonVariant.SECONDARY}
                 size={ButtonSize.XS}
                 onClick={actionSendVerification}
-                disabled={sendingCode || resendCooldown > 0}
+                disabled={isDisabled || resendCooldown > 0}
               >
                 {sendingCode
                   ? 'Sending...'
@@ -338,6 +353,7 @@ export function UserProfileView({
                     onChange={actionChangeVerificationCode}
                     placeholder="6-digit code"
                     className="font-mono tracking-widest text-center"
+                    disabled={isDisabled}
                   />
                 </div>
                 <Button
@@ -345,7 +361,7 @@ export function UserProfileView({
                   variant={ButtonVariant.PRIMARY}
                   size={ButtonSize.SM}
                   onClick={actionVerifyExistingEmail}
-                  disabled={isVerifyingCode || verificationCode.trim().length !== 6}
+                  disabled={isDisabled || verificationCode.trim().length !== 6}
                   isLoading={isVerifyingCode}
                 >
                   Confirm
@@ -362,17 +378,15 @@ export function UserProfileView({
 
         {/* Turn Off / On Alias Toggle */}
         <Toggle
-          checked={useAliasToggle}
-          onChange={actionToggleUseAlias}
-          disabled={isSavingProfile}
           label="Use Anonymous Alias"
           hint={
-            useAliasToggle
+            useAlias !== false
               ? 'Active: New posts will display your unique nocturnal alias.'
               : 'Turned Off: New posts will display your unique display name.'
           }
           activeText="Alias ON"
           inactiveText="Alias OFF"
+          {...form.getField('useAlias')}
         />
 
         {/* Display Name Field */}
@@ -382,15 +396,9 @@ export function UserProfileView({
           labelVariant={LabelVariant.UPPERCASE}
           labelExtra={<span className="text-[10px] text-zinc-500">1 per user • Changeable</span>}
           leftElement={<UserIcon className="h-4 w-4 text-zinc-500" />}
-          value={displayNameInput}
-          disabled={isSavingProfile}
-          onBlur={actionBlurDisplayName}
-          onChange={actionChangeDisplayName}
           placeholder="e.g. Alex Rivera"
-          maxLength={30}
-          error={getDisplayNameError()}
-          touched={touchedDisplayName}
           hint="Must be unique across all users and not clash with anyone's alias. If you change this, your past and current posts made without an alias update automatically!"
+          {...form.getField('displayName')}
         />
 
         {/* Anonymous Alias Field */}
@@ -403,14 +411,8 @@ export function UserProfileView({
                 labelVariant={LabelVariant.UPPERCASE}
                 labelExtra={<span className="text-[10px] text-zinc-500">Unique to you • Changeable</span>}
                 leftElement={<Sparkles className="h-4 w-4 text-zinc-500" />}
-                value={aliasInput}
-                disabled={isSavingProfile}
-                onBlur={actionBlurAlias}
-                onChange={actionChangeAlias}
                 placeholder="e.g. Neon Flâneur #18"
-                maxLength={30}
-                error={getAliasError()}
-                touched={touchedAlias}
+                {...form.getField('anonymousAlias')}
               />
             </div>
             <div className="pt-6">
@@ -418,7 +420,7 @@ export function UserProfileView({
                 type="button"
                 variant={ButtonVariant.SECONDARY}
                 size={ButtonSize.SM}
-                disabled={isSavingProfile}
+                disabled={isDisabled}
                 onClick={actionRerollAlias}
                 title="Generate a guaranteed conflict-free random nocturnal alias"
                 leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
@@ -433,6 +435,6 @@ export function UserProfileView({
           </p>
         </div>
       </div>
-    </form>
+    </Form>
   );
-};
+}

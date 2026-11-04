@@ -36,12 +36,6 @@ export const getUserTonightDate = (date: Date = new Date()): string => {
   return dateToString(d);
 };
 
-/**
- * Backwards compatible alias for getUserTonightDate.
- */
-export const getActiveTonightDate = (date: Date = new Date()): string => {
-  return getUserTonightDate(date);
-};
 
 /**
  * Checks whether an activity has passed its 6:00 AM cutoff according to the user's time.
