@@ -4,7 +4,7 @@ import { useModal } from '#shared/hooks';
 import { ActiveModal, ModalType, ModalPayloadMap } from '#shared/types';
 import { ModalBackdropContext } from '#context/modalContextDef';
 import { MODAL_REGISTRY } from './modalRegistry';
-import { ModalSkeleton } from '#shared/ui';
+import { ModalSkeleton } from '../ui/overlays/ModalSkeleton';
 import { ANIMATION_DURATION } from '#shared/utils/animations';
 
 const renderModalInstance = <T extends ModalType>(
@@ -29,11 +29,13 @@ export function ModalContainer() {
     }
   }, [activeModal]);
 
-  if (!renderedModal) {
+  const currentModal = activeModal ?? renderedModal;
+
+  if (!currentModal) {
     return undefined;
   }
 
-  const isOpen = Boolean(activeModal && activeModal.type === renderedModal.type);
+  const isOpen = Boolean(activeModal && activeModal.type === currentModal.type);
 
   const actionExitComplete = () => {
     setRenderedModal((current) => (activeModal ? current : undefined));
@@ -59,7 +61,7 @@ export function ModalContainer() {
 
       {/* 2. Dialog Card: Swaps from tall skeleton to resolved modal on top of the shared backdrop */}
       <Suspense fallback={<ModalSkeleton onClose={actionClose} />}>
-        {renderModalInstance(renderedModal.type, renderedModal.payload, {
+        {renderModalInstance(currentModal.type, currentModal.payload, {
           isOpen,
           onClose: actionClose,
           onExitComplete: actionExitComplete,

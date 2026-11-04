@@ -62,6 +62,10 @@ export const createVenuePopupHtml = (title: string, subtitle?: string): string =
     </div>
   `.trim();
 
+  if (typeof window === 'undefined') {
+    return '';
+  }
+
   return DOMPurify.sanitize(rawHtml, {
     ALLOWED_TAGS: ['div', 'strong', 'span', 'p', 'b', 'i', 'em'],
     ALLOWED_ATTR: ['class'],

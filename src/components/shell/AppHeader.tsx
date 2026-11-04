@@ -2,13 +2,22 @@ import React from 'react';
 import { Moon, Bell } from 'lucide-react';
 import { useModal, useAuth } from '#shared/hooks';
 import { LocationSearchBar } from '#features/places/LocationSearchBar';
-import { Button, Avatar, Tooltip } from '#shared/ui';
+import { Button, IconButton, Avatar, Tooltip } from '#shared/ui';
 import { AuthPromptReason, ModalType, ButtonVariant, ButtonSize, TooltipPlacement, AvatarSize, AvatarColor } from '#shared/types';
 
 export function AppHeader() {
   const { openModal } = useModal();
   const { user } = useAuth();
   const canSetupNotifications = !user?.notificationsEnabled;
+  const notificationLabel = canSetupNotifications
+    ? 'Set up evening reminders'
+    : 'Evening push reminders';
+  const isAnonymous = user?.useAlias !== false;
+  const userDisplayName = !user
+    ? 'Guest'
+    : isAnonymous
+      ? user.anonymousAlias || 'Member'
+      : user.displayName || user.email?.split('@')[0] || 'Member';
 
   const actionOpenNotifications = () => {
     openModal(ModalType.NOTIFICATION);
@@ -50,18 +59,22 @@ export function AppHeader() {
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 order-2 sm:order-3">
           {/* Notification Button */}
-          <Tooltip placement={TooltipPlacement.BOTTOM} content={canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders'}>
-            <Button
+          <Tooltip placement={TooltipPlacement.BOTTOM} content={notificationLabel}>
+            <IconButton
               variant={ButtonVariant.SECONDARY}
-              size={ButtonSize.ICON}
+              size={ButtonSize.SM}
+              aria-label={notificationLabel}
               onClick={actionOpenNotifications}
-              className="relative !h-8 !w-8 sm:!h-9 sm:!w-9 text-zinc-300 hover:text-white"
-            >
-              <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              {canSetupNotifications && (
-                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 h-2 w-2 rounded-full bg-amber-400" />
-              )}
-            </Button>
+              className="relative h-8 w-8 sm:h-9 sm:w-9 text-zinc-300 hover:text-white"
+              icon={
+                <>
+                  <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  {canSetupNotifications && (
+                    <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 h-2 w-2 rounded-full bg-amber-400" />
+                  )}
+                </>
+              }
+            />
           </Tooltip>
 
           {/* User Profile / Auth Pill */}
@@ -73,19 +86,17 @@ export function AppHeader() {
               className="!py-1 !pr-2.5 !pl-1 sm:!pr-3 sm:!pl-1.5 text-xs text-zinc-300 hover:text-white"
             >
               <Avatar
-                name={user?.useAlias !== false ? (user?.anonymousAlias || 'Guest') : user?.displayName || 'Member'}
+                name={userDisplayName}
                 color={user?.avatarColor || AvatarColor.ZINC}
                 size={AvatarSize.XS}
-                isAnonymous={user?.useAlias !== false}
+                isAnonymous={isAnonymous}
                 className="mr-1.5"
               />
               {!user ? (
                 <span className="text-xs text-zinc-300 font-medium">SIGN IN</span>
               ) : (
                 <span className="max-w-[70px] truncate sm:max-w-[130px] text-xs">
-                  {user.useAlias !== false
-                    ? user.anonymousAlias || 'Member'
-                    : user.displayName || user.email?.split('@')[0] || 'Member'}
+                  {userDisplayName}
                 </span>
               )}
             </Button>

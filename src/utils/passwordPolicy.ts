@@ -17,6 +17,14 @@ import {
   PasswordValidationResult,
 } from '#shared/types';
 
+const STRENGTH_LABELS_BY_SCORE: Record<number, PasswordStrengthLabel> = {
+  0: PasswordStrengthLabel.TOO_WEAK,
+  1: PasswordStrengthLabel.WEAK,
+  2: PasswordStrengthLabel.FAIR,
+  3: PasswordStrengthLabel.GOOD,
+  4: PasswordStrengthLabel.STRONG,
+};
+
 export const evaluatePassword = (password: string): PasswordValidationResult => {
   const trimmed = password || '';
 
@@ -51,22 +59,14 @@ export const evaluatePassword = (password: string): PasswordValidationResult => 
   ];
 
   const metCount = rules.filter((r) => r.met).length;
-
-  let score = 0;
-  if (trimmed.length > 0) {
-    if (metCount === 1) {score = 1;}
-    else if (metCount === 2) {score = 2;}
-    else if (metCount === 3) {score = 3;}
-    else if (metCount === 4) {
-      score = trimmed.length >= 12 ? 4 : 3;
-    }
-  }
-
-  let strengthLabel: PasswordStrengthLabel = PasswordStrengthLabel.TOO_WEAK;
-  if (score === 1) {strengthLabel = PasswordStrengthLabel.WEAK;}
-  else if (score === 2) {strengthLabel = PasswordStrengthLabel.FAIR;}
-  else if (score === 3) {strengthLabel = PasswordStrengthLabel.GOOD;}
-  else if (score === 4) {strengthLabel = PasswordStrengthLabel.STRONG;}
+  const score =
+    trimmed.length === 0
+      ? 0
+      : metCount === 4 && trimmed.length >= 12
+        ? 4
+        : Math.min(metCount, 3);
+  const strengthLabel =
+    STRENGTH_LABELS_BY_SCORE[score] ?? PasswordStrengthLabel.TOO_WEAK;
 
   let errorMessage: string | undefined;
   if (!trimmed) {

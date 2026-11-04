@@ -12,7 +12,6 @@ export * from './forms/SelectableGroup';
 
 // Overlays & Feedback
 export * from './overlays/Modal';
-export * from './overlays/ModalSkeleton';
 export * from './overlays/Toast';
 export * from './overlays/Tooltip';
 
