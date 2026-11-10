@@ -16,20 +16,42 @@ export interface SelectOption<T extends string = string> {
 export interface SelectProps<T extends string = string>
   extends FormFieldControlProps<T, T | undefined> {
   ref?: React.Ref<HTMLButtonElement>;
+  /** Selectable option items rendered inside the portaled listbox menu. */
   options: SelectOption<T>[];
+  /**
+   * Muted text shown when no option is currently selected.
+   * @default 'Select an option...'
+   */
   placeholder?: string;
+  /** Optional uppercase section heading inside the top of the dropdown menu. */
   headerLabel?: string;
+  /**
+   * Message displayed inside the dropdown when `options` is empty.
+   * @default 'No options available.'
+   */
   emptyStateMessage?: React.ReactNode;
+  /** Default leading icon shown in the trigger button when the selected option has no custom `icon`. */
   leftIcon?: React.ReactNode;
+  /**
+   * Renders an inline clear (`X`) button when a value is selected, invoking `onChange(undefined)`.
+   * @default false
+   */
   allowClear?: boolean;
+  /**
+   * Additional Tailwind utility classes applied to the combobox trigger button.
+   * @default ''
+   */
   buttonClassName?: string;
+  /**
+   * Additional Tailwind utility classes applied to the portaled dropdown listbox.
+   * @default ''
+   */
   dropdownClassName?: string;
 }
 
 /**
- * Custom accessible Select primitive matching the Autocomplete design pattern.
- * Replaces native <select> with a tactile button trigger, floating popover,
- * roving keyboard navigation, and seamless useAppForm getField binding.
+ * Custom WAI-ARIA combobox/listbox dropdown supporting option sublabels, icons,
+ * disabled items, clear button (`allowClear`), and keyboard navigation.
  */
 export function Select<T extends string = string>(props: SelectProps<T>): React.ReactElement {
   const { wrapperProps, controlProps, restProps } = useFormFieldProps({
@@ -128,8 +150,8 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
     <FormFieldWrapper {...wrapperProps}>
       <div ref={containerRef} className={`relative w-full ${className}`}>
         <button
-          ref={ref}
           {...controlProps}
+          ref={ref}
           type="button"
           role="combobox"
           aria-expanded={isOpen}

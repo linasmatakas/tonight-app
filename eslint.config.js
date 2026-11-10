@@ -9,7 +9,13 @@ import { strictInteractionsPlugin } from './eslint-rules/strict-interactions.js'
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'public/**'],
+    ignores: [
+      'dist/**',
+      'storybook-static/**',
+      'node_modules/**',
+      'public/**',
+      '**/vitest-results.json',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -66,6 +72,12 @@ export default tseslint.config(
 
       // Strict Public Action Methods & Event Handling Standards
       'strict-interactions/enforce-action-methods': 'error',
+    },
+  },
+  {
+    files: ['src/stories/**/*.{ts,tsx}', '.storybook/**/*.{ts,tsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   }
 );

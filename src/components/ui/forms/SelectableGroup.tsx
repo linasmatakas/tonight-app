@@ -32,36 +32,66 @@ const COLUMNS_GRID_CLASSES: Record<SelectableGroupColumns, string> = {
 export interface BaseSelectableGroupProps<T extends string = string>
   extends FormFieldControlProps<T, T | undefined> {
   ref?: React.Ref<HTMLDivElement>;
+  /** Option items rendered inside the `role="radiogroup"` container. */
   options: SelectableOption<T>[];
+  /**
+   * Visual geometry applied to each item (`CARD`, `CHIP`, or `TILE`).
+   * @default SelectableItemVariant.CARD
+   */
   variant?: SelectableItemVariant;
+  /**
+   * Explicit grid column count (`2`, `3`, or `4`) for `CARD` and `TILE` layouts.
+   * @default 4
+   */
   columns?: SelectableGroupColumns;
+  /**
+   * Allows clicking the currently active option a second time to clear selection (`undefined`).
+   * @default false
+   */
+  allowDeselect?: boolean;
+  /**
+   * Custom Tailwind grid or flex layout classes overriding the default column preset.
+   * @default ''
+   */
   gridClassName?: string;
 }
 
 export type SelectableGroupProps<T extends string = string> = Omit<
   BaseSelectableGroupProps<T>,
-  'onChange'
+  'onChange' | 'allowDeselect'
 > &
   (
     | {
+        /** Allows clicking the currently active option a second time to clear selection (`undefined`). */
         allowDeselect: true;
-        onChange: (value: T | undefined) => void;
+        /** Value update dispatcher wired to `fieldStore` with optional `onCustomChange` cascading resets. */
+        onChange?: (value: NoInfer<T> | undefined) => void;
       }
     | {
+        /**
+         * Allows clicking the currently active option a second time to clear selection (`undefined`).
+         * @default false
+         */
         allowDeselect?: false;
-        onChange: (value: T) => void;
+        /** Value update dispatcher wired to `fieldStore` with optional `onCustomChange` cascading resets. */
+        onChange?: (value: NoInfer<T>) => void;
       }
   );
 
 /**
- * Standard single-select option group (chips, cards, tiles) with FormFieldWrapper,
- * WAI-ARIA radiogroup semantics, roving tabindex, and arrow-key keyboard navigation.
+ * Single-select option group (`role="radiogroup"`) supporting chip, card, and tile layouts,
+ * roving tabIndex keyboard navigation, and optional deselect behavior.
  */
 export function SelectableGroup<T extends string = string>(
   props: SelectableGroupProps<T>
 ): React.ReactElement {
-  const { wrapperProps, controlProps, restProps } = useFormFieldProps({
+  const { wrapperProps, controlProps, restProps } = useFormFieldProps<
+    BaseSelectableGroupProps<T> & {
+      onChange?: (value: T | undefined) => void;
+    }
+  >({
     ...props,
+    onChange: props.onChange as ((value: T | undefined) => void) | undefined,
     labelAs: props.labelAs || LabelAsTag.SPAN,
     labelOptional: props.labelOptional ?? (props.allowDeselect ? undefined : false),
   });
@@ -76,15 +106,12 @@ export function SelectableGroup<T extends string = string>(
     allowDeselect = false,
     gridClassName = '',
     className = '',
-  } = restProps as BaseSelectableGroupProps<T> & {
-    allowDeselect?: boolean;
-    onChange: (value?: T) => void;
-  };
+  } = restProps;
 
   const { itemRefs, getTabIndex, listenKeyDown } = useRovingOptionSelect({
     options,
     value,
-    onChange: (val) => onChange(val),
+    onChange: (val) => onChange?.(val),
     disabled,
   });
 
@@ -101,17 +128,17 @@ export function SelectableGroup<T extends string = string>(
       return;
     }
     if (allowDeselect && value === optionValue) {
-      (onChange as (val?: T) => void)(undefined);
+      onChange?.(undefined);
     } else {
-      onChange(optionValue);
+      onChange?.(optionValue);
     }
   };
 
   return (
     <FormFieldWrapper {...wrapperProps}>
       <div
-        ref={ref}
         {...controlProps}
+        ref={ref}
         role="radiogroup"
         aria-disabled={disabled}
         className={`${gridClassName || defaultGridClass} ${

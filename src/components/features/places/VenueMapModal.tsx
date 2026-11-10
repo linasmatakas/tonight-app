@@ -59,8 +59,8 @@ export function VenueMapModal({
   const [activeRating, setActiveRating] = useState<number>();
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
-  const mapInstanceRef = useRef<L.Map>();
-  const markerRef = useRef<L.Marker>();
+  const mapInstanceRef = useRef<L.Map>(undefined);
+  const markerRef = useRef<L.Marker>(undefined);
 
   const { showScrollZoomHint } = useMapWheelZoom({
     containerRef: mapContainerRef,

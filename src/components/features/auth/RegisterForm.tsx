@@ -194,13 +194,13 @@ export function RegisterForm({
       {/* Email Field with Verification Trigger */}
       <div>
         <InputField
+          {...form.getField('email')}
           type="email"
           label="Email"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           labelExtra={<span className="text-[10px] text-violet-400 font-medium">Must be verified</span>}
           leftElement={<Mail className="h-4 w-4 text-zinc-500" />}
           placeholder="e.g. your@email.com"
-          {...form.getField('email')}
         />
         <SendVerificationCodeRow
           emailStore={form.getFieldStore('email')}
@@ -215,13 +215,13 @@ export function RegisterForm({
       {/* Verification Code Field with Auto-Derived maxLength={6} */}
       <div>
         <InputField
+          {...form.getField('verificationCode')}
           type="text"
           label="Verification Code (6 Digits)"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           leftElement={<ShieldCheck className="h-4 w-4 text-zinc-500" />}
           placeholder="Enter 6-digit code"
           className="font-mono tracking-widest text-center"
-          {...form.getField('verificationCode')}
         />
         {deliveryNotice && (
           <div className="mt-2 rounded-lg bg-amber-500/10 border border-amber-500/30 p-2.5 text-[11px] text-amber-200/90 leading-relaxed">
@@ -234,6 +234,7 @@ export function RegisterForm({
       {/* Password Field with Strength Indicator */}
       <div>
         <InputField
+          {...form.getField('password')}
           type={showPassword ? 'text' : 'password'}
           label="Password"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
@@ -250,37 +251,36 @@ export function RegisterForm({
             </button>
           }
           placeholder=""
-          {...form.getField('password')}
         />
         <PasswordStrengthChecklist passwordStore={form.getFieldStore('password')} />
       </div>
 
       {/* Registration Persona Fields with Auto-Derived maxLength={30} */}
       <InputField
+        {...form.getField('displayName')}
         type="text"
         label="Display Name (Unique)"
         labelVariant={LabelVariant.UPPERCASE_MUTED}
         leftElement={<UserIcon className="h-4 w-4 text-zinc-500" />}
         placeholder="e.g. Alex Rivera (must be unique)"
-        {...form.getField('displayName')}
       />
 
       <InputField
+        {...form.getField('alias')}
         type="text"
         label="Anonymous Alias (Unique)"
         labelVariant={LabelVariant.UPPERCASE_MUTED}
         leftElement={<Sparkles className="h-4 w-4 text-zinc-500" />}
         placeholder="Leave empty for unique random persona"
-        {...form.getField('alias')}
       />
 
       {/* Universal Toggle Field Binding */}
       <Toggle
+        {...form.getField('useAlias')}
         label="Start with Alias Active"
         hint={useAlias ? 'Posts will be anonymous' : 'Posts will use your display name'}
         activeText="Alias ON"
         inactiveText="Alias OFF"
-        {...form.getField('useAlias')}
       />
 
       {/* General Form Error Alert */}

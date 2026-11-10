@@ -6,10 +6,22 @@ import { FormFieldWrapper } from './FormFieldWrapper';
 
 export interface ToggleProps extends FormFieldControlProps<boolean> {
   ref?: React.Ref<HTMLButtonElement>;
+  /**
+   * Status badge text displayed inside the switch button when checked (`true`).
+   * @default 'ON'
+   */
   activeText?: string;
+  /**
+   * Status badge text displayed inside the switch button when unchecked (`false`).
+   * @default 'OFF'
+   */
   inactiveText?: string;
 }
 
+/**
+ * Binary switch control (`role="switch"`, `aria-checked`) with horizontal
+ * label alignment, customizable ON/OFF badges, and `useAppForm` binding.
+ */
 export function Toggle(props: ToggleProps): React.ReactElement {
   const { wrapperProps, controlProps, restProps } = useFormFieldProps({
     ...props,
@@ -44,8 +56,8 @@ export function Toggle(props: ToggleProps): React.ReactElement {
       } ${wrapperProps.wrapperClassName || ''}`}
     >
       <button
-        ref={ref}
         {...controlProps}
+        ref={ref}
         name={name}
         type="button"
         role="switch"

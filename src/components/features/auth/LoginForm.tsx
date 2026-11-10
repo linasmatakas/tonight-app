@@ -100,18 +100,19 @@ export function LoginForm({
       {/* Email Field with direct spread */}
       <div>
         <InputField
+          {...form.getField('email')}
           type="email"
           label="Email"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           leftElement={<Mail className="h-4 w-4 text-zinc-500" />}
           placeholder="e.g. your@email.com"
-          {...form.getField('email')}
         />
       </div>
 
       {/* Password Field with direct spread */}
       <div>
         <InputField
+          {...form.getField('password')}
           type={showPassword ? 'text' : 'password'}
           label="Password"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
@@ -128,7 +129,6 @@ export function LoginForm({
             </button>
           }
           placeholder=""
-          {...form.getField('password')}
         />
       </div>
 

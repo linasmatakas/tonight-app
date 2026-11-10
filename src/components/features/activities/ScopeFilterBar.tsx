@@ -7,6 +7,7 @@ import {
   FeedSortOrder,
   ModalType,
   ALL_FILTER,
+  CategoryFilter,
   ButtonVariant,
   ButtonSize,
   SelectableItemVariant,
@@ -76,7 +77,7 @@ export function ScopeFilterBar() {
     setSortOrder(val);
   };
 
-  const actionSelectCategory = (cat: string) => {
+  const actionSelectCategory = (cat: CategoryFilter) => {
     setSelectedCategory(cat);
   };
 
@@ -133,7 +134,7 @@ export function ScopeFilterBar() {
               onChange={actionSearchChange}
               placeholder="Search plans, venues, vibes..."
               className="!py-1.5"
-              icon={<Search className="h-3.5 w-3.5 text-zinc-500" />}
+              leftElement={<Search className="h-3.5 w-3.5 text-zinc-500" />}
               rightElement={
                 searchQuery ? (
                   <IconButton

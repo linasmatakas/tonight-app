@@ -3,13 +3,21 @@ import { User, Shield } from 'lucide-react';
 import { AvatarSize, AvatarColor } from '#shared/types';
 
 export interface AvatarProps {
+  /** User display name used for 2-character initials extraction and `alt` text. */
   name?: string;
+  /** Optional profile image URL. Falls back to initials or shield icon when omitted. */
   src?: string;
+  /** Background color palette for fallback initials or icon. */
   color?: AvatarColor;
+  /** Circular dimension and typography scale. */
   size?: AvatarSize;
+  /** Replaces user identity with an anonymous shield emblem. */
   isAnonymous?: boolean;
+  /** Renders an online (emerald) or offline (zinc) presence dot when defined. */
   isOnline?: boolean;
+  /** Additional Tailwind utility classes. */
   className?: string;
+  /** Optional hover tooltip text (defaults to `name`). */
   title?: string;
 }
 
@@ -46,6 +54,10 @@ const sizeClasses: Record<AvatarSize, { container: string; text: string; icon: s
   },
 };
 
+/**
+ * User profile identity element supporting image fallbacks,
+ * 2-character initials extraction, anonymous badges, and live presence dots.
+ */
 export function Avatar({
   name = 'Anonymous',
   src,

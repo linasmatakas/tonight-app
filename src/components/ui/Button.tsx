@@ -4,28 +4,43 @@ import { ButtonVariant, ButtonSize, ButtonAsTag } from '#shared/types';
 
 export interface BaseButtonProps {
   ref?: React.Ref<HTMLButtonElement | HTMLAnchorElement>;
+  /** Visual color and emphasis style. */
   variant?: ButtonVariant;
+  /** Height, padding, and typography scale. */
   size?: ButtonSize;
+  /** Replaces leading icon with an animated spinner and sets `aria-busy="true"`. */
   isLoading?: boolean;
+  /** Disables interaction and applies muted styling. */
+  disabled?: boolean;
+  /** Optional leading icon element rendered before button children. */
   leftIcon?: React.ReactNode;
+  /** Optional trailing icon element rendered after button children (hidden while loading). */
   rightIcon?: React.ReactNode;
+  /** Stretches button to 100% of its parent container width. */
   fullWidth?: boolean;
+  /** Truncates label text with an ellipsis when constrained. */
   truncate?: boolean;
+  /** Click handler invoked when the button or link is activated. */
+  onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
+  /** Additional Tailwind utility classes. */
   className?: string;
+  /** Button label or inner content. */
   children?: React.ReactNode;
 }
 
 export type ButtonAsButtonProps = BaseButtonProps &
   Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, keyof BaseButtonProps> & {
+    /** Polymorphic element tag to render. */
     as?: ButtonAsTag.BUTTON;
     href?: undefined;
   };
 
 export type ButtonAsAnchorProps = BaseButtonProps &
   Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof BaseButtonProps> & {
+    /** Polymorphic element tag to render. */
     as?: ButtonAsTag.A;
+    /** Destination URL when rendering as an anchor element. */
     href: string;
-    disabled?: boolean;
   };
 
 export type ButtonProps = ButtonAsButtonProps | ButtonAsAnchorProps;
@@ -53,23 +68,26 @@ const sizeStyles: Record<ButtonSize, string> = {
   [ButtonSize.ICON]: 'p-2 sm:p-2.5 text-xs rounded-xl aspect-square items-center justify-center',
 };
 
-export function Button(props: ButtonProps): React.ReactElement {
-  const {
-    ref,
-    as,
-    href,
-    variant = ButtonVariant.PRIMARY,
-    size = ButtonSize.MD,
-    isLoading = false,
-    leftIcon,
-    rightIcon,
-    fullWidth = false,
-    truncate = false,
-    className = '',
-    children,
-    disabled,
-    ...rest
-  } = props;
+/**
+ * Action trigger supporting semantic variants, leading/trailing icons,
+ * loading spinners, and polymorphic `<button>` or `<a>` rendering.
+ */
+export function Button({
+  ref,
+  as = ButtonAsTag.BUTTON,
+  href,
+  variant = ButtonVariant.PRIMARY,
+  size = ButtonSize.MD,
+  isLoading = false,
+  leftIcon,
+  rightIcon,
+  fullWidth = false,
+  truncate = false,
+  className = '',
+  children,
+  disabled = false,
+  ...rest
+}: ButtonProps): React.ReactElement {
 
     const baseClasses = `inline-flex items-center justify-center font-medium transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${
       variantStyles[variant]
@@ -106,13 +124,13 @@ export function Button(props: ButtonProps): React.ReactElement {
 
       return (
         <a
+          {...anchorProps}
           ref={ref as React.Ref<HTMLAnchorElement>}
           href={disabled || isLoading ? undefined : href}
           aria-disabled={disabled || isLoading ? 'true' : undefined}
           tabIndex={disabled || isLoading ? -1 : anchorProps.tabIndex}
           onClick={actionAnchorClick}
           className={baseClasses}
-          {...anchorProps}
         >
           {content}
         </a>
@@ -123,12 +141,12 @@ export function Button(props: ButtonProps): React.ReactElement {
     const buttonProps = rest as React.ButtonHTMLAttributes<HTMLButtonElement>;
     return (
       <button
+        {...buttonProps}
         ref={ref as React.Ref<HTMLButtonElement>}
         type={buttonProps.type || 'button'}
         disabled={disabled || isLoading}
         aria-busy={isLoading ? 'true' : undefined}
         className={baseClasses}
-        {...buttonProps}
       >
         {content}
       </button>

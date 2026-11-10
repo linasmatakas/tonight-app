@@ -3,11 +3,17 @@ import { createPortal } from 'react-dom';
 import { TooltipPlacement } from '#shared/types';
 
 export interface TooltipProps {
+  /** Text or ReactNode content rendered inside the floating tooltip bubble. */
   content: React.ReactNode;
+  /** Preferred anchor direction relative to the trigger (auto-flips on viewport collision). */
   placement?: TooltipPlacement;
+  /** Hover/focus delay in milliseconds before revealing the tooltip. */
   delayMs?: number;
+  /** Suppresses tooltip display when true. */
   disabled?: boolean;
+  /** Additional Tailwind utility classes applied to the tooltip bubble. */
   className?: string;
+  /** Single interactive trigger element that receives `aria-describedby`. */
   children: React.ReactElement<{ 'aria-describedby'?: string }>;
 }
 
@@ -64,6 +70,10 @@ const computePlacement = (
   return explicitPlacement;
 };
 
+/**
+ * Portaled floating tooltip (`role="tooltip"`) with automatic viewport collision flipping,
+ * configurable hover delay, `Escape` dismissal, and `aria-describedby` trigger binding.
+ */
 export function Tooltip({
   content,
   placement = TooltipPlacement.AUTO,

@@ -4,25 +4,40 @@ import { ButtonVariant, ButtonSize } from '#shared/types';
 import { Button } from './Button';
 import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
 
-export interface EmptyStateProps {
+export interface EmptyStateAction {
+  label: string;
+  onClick: () => void;
   icon?: React.ReactNode;
+  variant?: ButtonVariant;
+}
+
+export interface EmptyStateSecondaryAction {
+  label: string;
+  onClick: () => void;
+  icon?: React.ReactNode;
+}
+
+export interface EmptyStateProps {
+  /** Optional leading icon rendered inside the gradient emblem badge. */
+  icon?: React.ReactNode;
+  /** Primary empty-state headline. */
   title: string;
+  /** Supporting explanation or next-step guidance. */
   description?: string;
-  action?: {
-    label: string;
-    onClick: () => void;
-    icon?: React.ReactNode;
-    variant?: ButtonVariant;
-  };
-  secondaryAction?: {
-    label: string;
-    onClick: () => void;
-    icon?: React.ReactNode;
-  };
+  /** Primary call-to-action button configuration. */
+  action?: EmptyStateAction;
+  /** Secondary action button configuration (e.g. Reset Filters). */
+  secondaryAction?: EmptyStateSecondaryAction;
+  /** Additional Tailwind utility classes. */
   className?: string;
+  /** Condenses vertical padding for inline cards and sidebars. */
   compact?: boolean;
 }
 
+/**
+ * Zero-results placeholder displaying an optional icon emblem, headline,
+ * supporting copy, action buttons, or a condensed `compact` layout.
+ */
 export function EmptyState({
   icon,
   title,

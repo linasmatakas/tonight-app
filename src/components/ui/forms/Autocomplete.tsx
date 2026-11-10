@@ -9,39 +9,67 @@ export type AutocompleteOption = Record<string, unknown>;
 
 export interface AutocompleteProps<T> extends FormFieldControlProps<string, unknown> {
   ref?: React.Ref<HTMLInputElement>;
+  /** Filtered suggestion items rendered inside the portaled listbox menu. */
   options: T[];
-  value: string;
+  /** Callback fired whenever the user types or clears the search query. */
   onInputChange: (val: string) => void;
+  /** Callback fired when the user selects a suggestion item via click or `Enter`. */
   onSelect: (option: T) => void;
+  /** Extracts a unique React key for each suggestion item. */
   getKey: (option: T, index: number) => string;
+  /** Extracts the plain-text label for a suggestion item. */
   getDisplayValue: (option: T) => string;
-  renderOption: (option: T, isHighlighted: boolean, isSelected: boolean) => React.ReactNode;
+  /** Optional custom row renderer for suggestion items in the dropdown listbox. Defaults to plain text `getDisplayValue(option)`. */
+  renderOption?: (option: T, isHighlighted: boolean, isSelected: boolean) => React.ReactNode;
+  /**
+   * Placeholder text shown when the search input is empty.
+   * @default 'Search...'
+   */
   placeholder?: string;
+  /**
+   * Shows a trailing loading spinner while remote suggestions are being fetched.
+   * @default false
+   */
   isLoading?: boolean;
-  /** Section header inside the dropdown menu */
+  /** Optional uppercase section heading inside the top of the dropdown menu. */
   headerLabel?: string;
+  /**
+   * Message displayed when `options` is empty and `isLoading` is false.
+   * @default 'No results found.'
+   */
   emptyStateMessage?: React.ReactNode;
+  /** Key of the currently selected option for highlighting in the listbox. */
   selectedOptionKey?: string;
+  /** Optional leading icon or element inside the input frame. */
   leftElement?: React.ReactNode;
+  /** Optional trailing icon or element shown when not loading or clearing. */
   rightElement?: React.ReactNode;
+  /** Optional controlled open state for the suggestion listbox. */
   isOpen?: boolean;
+  /** Callback fired when the suggestion listbox opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /** Additional Tailwind utility classes applied to the inner `<input>` element. */
   inputClassName?: string;
+  /** Additional Tailwind utility classes applied to the input border container. */
   innerClassName?: string;
 }
 
+/**
+ * Asynchronous typeahead combobox with portaled suggestion listbox,
+ * keyboard navigation, loading spinner, and clearable search query.
+ */
 export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement {
   const { wrapperProps, controlProps, restProps } = useFormFieldProps(props);
   const {
     ref,
     name,
     options,
-    value,
+    value = '',
     disabled,
     onInputChange,
     onSelect,
     getKey,
-    getDisplayValue: _getDisplayValue,
+    getDisplayValue,
     renderOption,
     required,
     maxLength,
@@ -138,8 +166,8 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
           {leftElement}
 
           <input
-            ref={ref}
             {...controlProps}
+            ref={ref}
             name={name}
             disabled={disabled}
             required={required}
@@ -193,6 +221,12 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             const isSelected = selectedOptionKey !== undefined && selectedOptionKey === itemKey;
             const isHighlighted = idx === highlightedIndex;
 
+            const optionContent = renderOption ? (
+              renderOption(option, isHighlighted, isSelected)
+            ) : (
+              <span className="truncate">{getDisplayValue(option)}</span>
+            );
+
             return (
               <DropdownOptionItem
                 key={itemKey}
@@ -205,7 +239,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
                 onClick={actionSelectOption(option)}
                 onMouseEnter={actionHoverIndex(idx)}
               >
-                {renderOption(option, isHighlighted, isSelected)}
+                {optionContent}
               </DropdownOptionItem>
             );
           })}

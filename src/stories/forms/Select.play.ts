@@ -1,0 +1,15 @@
+import { expect, userEvent, within } from '@storybook/test';
+import type { StoryPlayContext } from '../storybookDocs';
+
+export async function playSelect({ canvasElement, step }: StoryPlayContext): Promise<void> {
+  const canvas = within(canvasElement);
+  await step('Renders combobox trigger with selected city and toggles listbox', async () => {
+    const combobox = canvas.getByRole('combobox', { name: /active city/i });
+    await expect(combobox).toHaveAttribute('aria-expanded', 'false');
+    await expect(canvas.getByText('Tokyo')).toBeVisible();
+    await userEvent.click(combobox);
+    await expect(combobox).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
+    await expect(combobox).toHaveAttribute('aria-expanded', 'false');
+  });
+}

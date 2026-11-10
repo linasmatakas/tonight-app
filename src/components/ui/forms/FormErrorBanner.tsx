@@ -2,10 +2,16 @@ import React from 'react';
 import { ShieldAlert } from 'lucide-react';
 
 export interface FormErrorBannerProps {
+  /** Top-level error message string. When empty or undefined, nothing is rendered. */
   message?: string;
+  /** Additional Tailwind utility classes. */
   className?: string;
 }
 
+/**
+ * Top-level form alert banner (`role="alert"`, `aria-live="polite"`)
+ * for surfacing server-side, authentication, or rate-limit errors.
+ */
 export function FormErrorBanner({
   message,
   className = '',

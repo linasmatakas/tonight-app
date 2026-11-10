@@ -5,18 +5,31 @@ import {
   LabelAsTag,
 } from '#shared/types';
 
-export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
+export interface LabelProps extends React.HTMLAttributes<HTMLElement> {
+  /** Optional DOM element ID. */
   id?: string;
+  /** ID of the target form control (`<label for="...">`). Automatically stripped when `as` is not `LabelAsTag.LABEL`. */
   htmlFor?: string;
+  /** Additional Tailwind utility classes. */
   className?: string;
+  /** Label text or inline content. */
   children?: React.ReactNode;
+  /** Typography and color preset. */
   variant?: LabelVariant;
+  /** Font size scale. */
   size?: LabelSize;
+  /** Appends a muted `(optional)` suffix (or custom string when a string is passed). */
   optional?: boolean | string;
+  /** Optional leading icon rendered beside the label text. */
   icon?: React.ReactNode;
+  /** Semantic HTML tag used to render the label element. */
   as?: LabelAsTag;
 }
 
+/**
+ * Form and section label primitive supporting uppercase tracking presets,
+ * leading icons, `(optional)` indicator, and polymorphic `<label>`, `<span>`, or `<div>` rendering.
+ */
 export function Label({
   children,
   variant = LabelVariant.UPPERCASE,
@@ -54,10 +67,10 @@ export function Label({
   const combinedClassName = `${baseDisplay} ${sizeClasses[size] || sizeClasses[LabelSize.XS]} ${variantClasses[variant] || variantClasses[LabelVariant.UPPERCASE]} ${className}`.trim();
 
   // If rendered as non-label, strip htmlFor to satisfy HTML semantics
-  const elementProps = Component === LabelAsTag.LABEL ? { htmlFor, id, ...props } : { id, ...props };
+  const elementProps = Component === LabelAsTag.LABEL ? { ...props, htmlFor, id } : { ...props, id };
 
   return (
-    <Component className={combinedClassName} {...elementProps}>
+    <Component {...elementProps} className={combinedClassName}>
       {icon && <span className="inline-flex shrink-0 text-zinc-400">{icon}</span>}
       <span>{children}</span>
       {optional && (

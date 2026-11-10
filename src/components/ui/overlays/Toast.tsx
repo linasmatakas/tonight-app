@@ -58,6 +58,10 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
   },
 };
 
+/**
+ * Transient status notification card with countdown progress bar,
+ * action trigger button, semantic icon badges, and keyboard dismiss.
+ */
 export const Toast = React.memo(function Toast({
   toast,
   onDismiss,

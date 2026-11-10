@@ -1,6 +1,15 @@
 import React from 'react';
 
-export type FormProps = React.FormHTMLAttributes<HTMLFormElement>;
+export interface FormProps extends React.FormHTMLAttributes<HTMLFormElement> {
+  /** Optional DOM ID for external submit buttons (`<button form="...">`). */
+  id?: string;
+  /** Submit handler produced by `form.handleSubmit(onValid, onInvalid)`. */
+  onSubmit?: React.FormEventHandler<HTMLFormElement>;
+  /** Additional Tailwind utility classes applied to the `<form>` element. */
+  className?: string;
+  /** Form fields, error banners, and action buttons. */
+  children?: React.ReactNode;
+}
 
 /**
  * Canonical form container for `useAppForm`-backed forms.
@@ -16,9 +25,9 @@ export function Form({
 }: FormProps): React.ReactElement {
   return (
     <form
+      {...restProps}
       noValidate
       className={`space-y-4 ${className}`.trim()}
-      {...restProps}
     >
       {children}
     </form>

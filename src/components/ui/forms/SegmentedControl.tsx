@@ -21,10 +21,22 @@ export interface SegmentedControlOption<T extends string = string> {
 export interface SegmentedControlProps<T extends string = string>
   extends FormFieldControlProps<T> {
   ref?: React.Ref<HTMLDivElement>;
+  /** Mutually exclusive segment options to render. */
   options: SegmentedControlOption<T>[];
-  onChange: (value: T) => void;
+  /**
+   * Height, padding, and typography scale of the segmented track.
+   * @default SegmentedControlSize.SM
+   */
   size?: SegmentedControlSize;
+  /**
+   * Expands the track to 100% width with equal-width segment columns.
+   * @default false
+   */
   fullWidth?: boolean;
+  /**
+   * WAI-ARIA container semantics (`RADIOGROUP` for form fields, `TABLIST` for view switchers).
+   * @default SegmentedControlRole.TABLIST
+   */
   role?: SegmentedControlRole;
 }
 
@@ -54,9 +66,8 @@ const sizeStyles: Record<
 };
 
 /**
- * SegmentedControl - mutually exclusive option selector supporting both
- * WAI-ARIA radiogroup (default for form/filter value selection) and tablist (for view/tab switching).
- * Roving tabindex and arrow-key navigation provided by useRovingOptionSelect.
+ * Mutually exclusive segmented option selector supporting radiogroup or tablist semantics,
+ * roving tabIndex keyboard navigation, and customizable size scales.
  */
 export function SegmentedControl<T extends string = string>(
   props: SegmentedControlProps<T>
@@ -80,7 +91,7 @@ export function SegmentedControl<T extends string = string>(
   const { itemRefs, getTabIndex, listenKeyDown } = useRovingOptionSelect({
     options,
     value,
-    onChange,
+    onChange: (val) => onChange?.(val),
     disabled,
   });
 
@@ -92,15 +103,15 @@ export function SegmentedControl<T extends string = string>(
 
   const actionSelectOption = (optionValue: T) => () => {
     if (!disabled) {
-      onChange(optionValue);
+      onChange?.(optionValue);
     }
   };
 
   return (
     <FormFieldWrapper {...wrapperProps}>
       <div
-        ref={ref}
         {...controlProps}
+        ref={ref}
         role={containerRole}
         aria-disabled={disabled}
         aria-orientation="horizontal"

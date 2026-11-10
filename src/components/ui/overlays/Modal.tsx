@@ -7,28 +7,51 @@ import { ModalBackdropContext } from '#context/modalContextDef';
 import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
 
 export interface ModalProps {
+  /** Controls whether the modal dialog is mounted and visible. */
   isOpen: boolean;
+  /** Callback invoked when the user dismisses the modal via close button, `Escape`, or backdrop click. */
   onClose: () => void;
+  /** Optional callback fired after the exit animation finishes. */
   onExitComplete?: () => void;
+  /** Primary dialog heading linked via `aria-labelledby`. */
   title?: React.ReactNode;
+  /** Supporting subtitle linked via `aria-describedby`. */
   subtitle?: React.ReactNode;
+  /** Optional leading icon badge rendered in the modal header. */
   icon?: React.ReactNode;
+  /** Optional status badge rendered beside the dialog title. */
   badge?: React.ReactNode;
+  /** Main dialog body content. */
   children: React.ReactNode;
+  /** Optional sticky footer region for action buttons. */
   footer?: React.ReactNode;
+  /** Maximum width preset of the dialog card. */
   maxWidth?: ModalMaxWidth;
+  /** Renders the top-right dismiss `IconButton` in the header. */
   showCloseButton?: boolean;
+  /** Additional Tailwind utility classes applied to the dialog card. */
   className?: string;
+  /** Additional Tailwind utility classes applied to the header container. */
   headerClassName?: string;
+  /** Additional Tailwind utility classes applied to the scrollable body container. */
   bodyClassName?: string;
+  /** Additional Tailwind utility classes applied to the footer container. */
   footerClassName?: string;
+  /** Removes default outer padding from the dialog card. */
   noPadding?: boolean;
+  /** Enables internal vertical scrolling within the dialog body. */
   scrollable?: boolean;
+  /** Displays top/bottom gradient fade masks when content overflows vertically. */
   showScrollFade?: boolean;
+  /** Displays a floating "Scroll for more" pill when additional content is below the fold. */
   showScrollHint?: boolean;
+  /** Dismisses the modal when clicking the backdrop overlay outside the dialog card. */
   closeOnOverlayClick?: boolean;
+  /** Dismisses the modal when pressing the `Escape` key. */
   closeOnEsc?: boolean;
+  /** Suppresses the standalone backdrop overlay when managed by a parent container. */
   hideBackdrop?: boolean;
+  /** Optional DOM ID prefix for the dialog, title, and close button. */
   id?: string;
 }
 
@@ -43,6 +66,10 @@ const sizeClasses: Record<ModalMaxWidth, string> = {
   [ModalMaxWidth.FIVE_XL]: 'max-w-5xl',
 };
 
+/**
+ * Focus-trapped WAI-ARIA dialog (`role="dialog"`, `aria-modal="true"`) with `Escape`
+ * and backdrop dismissal, scroll-fade indicators, and configurable max-width presets.
+ */
 export function Modal({
   isOpen,
   onClose,

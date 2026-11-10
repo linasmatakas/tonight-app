@@ -34,8 +34,8 @@ export const useToastProgress = ({
 
   const remainingTimeRef = useRef<number>(duration);
   const startTimeRef = useRef<number>(Date.now());
-  const timerIdRef = useRef<NodeJS.Timeout>();
-  const animFrameIdRef = useRef<number>();
+  const timerIdRef = useRef<NodeJS.Timeout>(undefined);
+  const animFrameIdRef = useRef<number>(undefined);
   const isPausedRef = useRef(false);
   const isRewindingRef = useRef(false);
 

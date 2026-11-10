@@ -124,7 +124,7 @@ export function useFormFieldProps<T extends UseFormFieldPropsInput<T['value']>>(
   const controlProps: FormControlCoreProps = {
     id,
     onBlur,
-    'aria-label': explicitAriaLabel,
+    'aria-label': explicitAriaLabel || undefined,
     'aria-labelledby':
       explicitAriaLabelledBy || (isNonNativeLabel && label ? labelId : undefined),
     'aria-required': explicitAriaRequired ?? (resolvedRequired ? true : undefined),

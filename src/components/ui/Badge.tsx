@@ -3,17 +3,29 @@ import { X } from 'lucide-react';
 import { BadgeVariant, BadgeSize } from '#shared/types';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** Semantic color palette. */
   variant?: BadgeVariant;
+  /** Compact typography and padding scale. */
   size?: BadgeSize;
+  /** Renders a leading status indicator dot. */
   dot?: boolean;
+  /** Optional Tailwind background class overriding the default status dot color. */
   dotColor?: string;
+  /** Optional leading icon rendered before the label. */
   leftIcon?: React.ReactNode;
+  /** Optional trailing icon rendered after the label. */
   rightIcon?: React.ReactNode;
+  /** When provided, renders an accessible dismiss button at the trailing edge. */
   onRemove?: () => void;
+  /** Accessible `aria-label` applied to the dismiss button when `onRemove` is provided. */
   removeLabel?: string;
+  /** Optional click handler for interactive badge tags. */
   onClick?: (e: React.MouseEvent<HTMLSpanElement>) => void;
+  /** Optional hover tooltip text. */
   title?: string;
+  /** Additional Tailwind utility classes. */
   className?: string;
+  /** Badge text or inline content. */
   children?: React.ReactNode;
 }
 
@@ -34,6 +46,10 @@ const sizeStyles: Record<BadgeSize, string> = {
   [BadgeSize.MD]: 'px-2.5 py-1 text-xs gap-1.5 font-semibold',
 };
 
+/**
+ * Status pill and filter tag primitive supporting semantic color palettes,
+ * status dots, icons, and dismissible `onRemove` actions.
+ */
 export function Badge({
   variant = BadgeVariant.DEFAULT,
   size = BadgeSize.SM,
@@ -54,8 +70,8 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border shrink-0 transition-colors select-none ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       {...rest}
+      className={`inline-flex items-center rounded-full border shrink-0 transition-colors select-none ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
     >
       {dot && (
         <span

@@ -9,7 +9,7 @@ import { ModalContext } from './modalContextDef';
 export function ModalProvider({ children }: { children: React.ReactNode }) {
   const [activeModal, setActiveModal] = useState<ActiveModal>();
   const [isExiting, setIsExiting] = useState(false);
-  const exitSafetyTimerRef = useRef<NodeJS.Timeout>();
+  const exitSafetyTimerRef = useRef<NodeJS.Timeout>(undefined);
 
   const openModal = useCallback(<T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => {
     if (exitSafetyTimerRef.current) {
@@ -17,7 +17,7 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
       exitSafetyTimerRef.current = undefined;
     }
     setIsExiting(false);
-    setActiveModal({ type, payload } as ActiveModal);
+    setActiveModal({ type, payload });
   }, []);
 
   const closeModal = useCallback(() => {

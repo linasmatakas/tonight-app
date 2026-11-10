@@ -3,9 +3,8 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
-  return {
-    plugins: [react(), tailwindcss()],
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
     resolve: {
       alias: [
         { find: /^#shared\/ui$/, replacement: path.resolve(__dirname, 'src/components/ui/index.ts') },
@@ -35,5 +34,4 @@ export default defineConfig(() => {
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
-  };
 });

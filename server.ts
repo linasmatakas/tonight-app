@@ -8,6 +8,7 @@ import { activityRouter } from './server/routes/activityRoutes';
 import { placesRouter } from './server/routes/placesRoutes';
 import { suggestionRouter } from './server/routes/suggestionRoutes';
 import { notificationRouter } from './server/routes/notificationRoutes';
+import { storybookRouter } from './server/routes/storybookRoutes';
 import { startNotificationScheduler } from './server/services/notificationScheduler';
 
 dotenv.config();
@@ -30,6 +31,9 @@ async function startServer() {
   app.use('/api/places', placesRouter);
   app.use('/api/suggestions', suggestionRouter);
   app.use('/api/notifications', notificationRouter);
+
+  // Serve static Storybook build at /storybook/ on Port 3000
+  app.use('/storybook', storybookRouter);
 
   // Vite Middleware (development) vs Static Assets (production)
   if (process.env.NODE_ENV !== 'production') {

@@ -378,6 +378,7 @@ export function UserProfileView({
 
         {/* Turn Off / On Alias Toggle */}
         <Toggle
+          {...form.getField('useAlias')}
           label="Use Anonymous Alias"
           hint={
             useAlias !== false
@@ -386,11 +387,11 @@ export function UserProfileView({
           }
           activeText="Alias ON"
           inactiveText="Alias OFF"
-          {...form.getField('useAlias')}
         />
 
         {/* Display Name Field */}
         <InputField
+          {...form.getField('displayName')}
           type="text"
           label="Display Name (Unique)"
           labelVariant={LabelVariant.UPPERCASE}
@@ -398,7 +399,6 @@ export function UserProfileView({
           leftElement={<UserIcon className="h-4 w-4 text-zinc-500" />}
           placeholder="e.g. Alex Rivera"
           hint="Must be unique across all users and not clash with anyone's alias. If you change this, your past and current posts made without an alias update automatically!"
-          {...form.getField('displayName')}
         />
 
         {/* Anonymous Alias Field */}
@@ -406,13 +406,13 @@ export function UserProfileView({
           <div className="flex gap-2 items-start">
             <div className="flex-1">
               <InputField
+                {...form.getField('anonymousAlias')}
                 type="text"
                 label="Anonymous Alias (Unique)"
                 labelVariant={LabelVariant.UPPERCASE}
                 labelExtra={<span className="text-[10px] text-zinc-500">Unique to you • Changeable</span>}
                 leftElement={<Sparkles className="h-4 w-4 text-zinc-500" />}
                 placeholder="e.g. Neon Flâneur #18"
-                {...form.getField('anonymousAlias')}
               />
             </div>
             <div className="pt-6">

@@ -70,7 +70,7 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
   };
 
   const actionToggleIncludePast = () => {
-    setIncludePast((prev) => !prev);
+    setIncludePast(!includePast);
   };
 
   const actionChangeFeedViewMode = (val: FeedViewMode) => {

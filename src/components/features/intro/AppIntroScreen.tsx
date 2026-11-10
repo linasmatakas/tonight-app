@@ -114,23 +114,23 @@ export function AppIntroScreen({
 
   // Frame 1: Top Left (Row 1 on Mobile)
   const frame1Exit = isMobile
-    ? { x: '-115vw', opacity: 0, transition: { duration: 0.75, ease: [0.32, 0, 0.67, 0] } }
-    : { x: '55%', y: '55%', scale: 0.1, opacity: 0, transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] } };
+    ? { x: '-115vw', opacity: 0, transition: { duration: 0.75, ease: [0.32, 0, 0.67, 0] as const } }
+    : { x: '55%', y: '55%', scale: 0.1, opacity: 0, transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] as const } };
 
   // Frame 2: Top Right (Row 2 on Mobile)
   const frame2Exit = isMobile
-    ? { x: '115vw', opacity: 0, transition: { duration: 0.75, ease: [0.32, 0, 0.67, 0] } }
-    : { x: '-55%', y: '55%', scale: 0.1, opacity: 0, transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] } };
+    ? { x: '115vw', opacity: 0, transition: { duration: 0.75, ease: [0.32, 0, 0.67, 0] as const } }
+    : { x: '-55%', y: '55%', scale: 0.1, opacity: 0, transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] as const } };
 
   // Frame 3: Bottom Left (Row 3 on Mobile)
   const frame3Exit = isMobile
-    ? { x: '-115vw', opacity: 0, transition: { duration: 0.75, ease: [0.32, 0, 0.67, 0] } }
-    : { x: '55%', y: '-55%', scale: 0.1, opacity: 0, transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] } };
+    ? { x: '-115vw', opacity: 0, transition: { duration: 0.75, ease: [0.32, 0, 0.67, 0] as const } }
+    : { x: '55%', y: '-55%', scale: 0.1, opacity: 0, transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] as const } };
 
   // Frame 4: Bottom Right (Row 4 on Mobile)
   const frame4Exit = isMobile
-    ? { x: '115vw', opacity: 0, transition: { duration: 0.75, ease: [0.32, 0, 0.67, 0] } }
-    : { x: '-55%', y: '-55%', scale: 0.1, opacity: 0, transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] } };
+    ? { x: '115vw', opacity: 0, transition: { duration: 0.75, ease: [0.32, 0, 0.67, 0] as const } }
+    : { x: '-55%', y: '-55%', scale: 0.1, opacity: 0, transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] as const } };
 
   return (
     <AnimatePresence>

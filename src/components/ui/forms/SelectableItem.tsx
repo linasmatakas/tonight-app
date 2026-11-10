@@ -4,25 +4,46 @@ import { SelectableItemVariant, SelectableItemRole } from '#shared/types';
 export interface SelectableItemProps {
   key?: React.Key;
   ref?: React.Ref<HTMLButtonElement>;
+  /** Optional DOM element ID. */
   id?: string;
+  /** Whether the item is currently in the active/selected state. */
   isSelected: boolean;
+  /** Click handler invoked when the user activates the item. */
   onClick: () => void;
+  /** Layout geometry (`CARD` vertical stack, `TILE` horizontal row, `CHIP` compact pill). */
   variant?: SelectableItemVariant;
+  /** Disables interaction and reduces opacity. */
   disabled?: boolean;
+  /** Optional leading or top icon node. */
   icon?: React.ReactNode;
+  /** Primary item label. */
   label: React.ReactNode;
+  /** Optional secondary description rendered in `CARD` and `TILE` variants. */
   sublabel?: React.ReactNode;
+  /** Optional trailing status badge. */
   badge?: React.ReactNode;
+  /** Optional custom Tailwind classes overriding the selected border/background accent. */
   accentColor?: string;
+  /** Additional Tailwind utility classes. */
   className?: string;
+  /** Optional extra child content appended inside the button. */
   children?: React.ReactNode;
+  /** Optional hover tooltip text. */
   title?: string;
+  /** Roving `tabIndex` value (`0` for active focus stop, `-1` for arrow-key stops). */
   tabIndex?: number;
+  /** WAI-ARIA role (`RADIO`, `CHECKBOX`, `TAB`, or `BUTTON`) controlling `aria-checked`/`aria-selected`/`aria-pressed`. */
   role?: SelectableItemRole;
+  /** Explicit accessible label when `label` is non-textual. */
   'aria-label'?: string;
+  /** Optional keyboard handler for roving arrow-key navigation. */
   onKeyDown?: React.KeyboardEventHandler<HTMLButtonElement>;
 }
 
+/**
+ * Interactive selection primitive supporting `CARD`, `TILE`, and `CHIP` geometries
+ * across `radio`, `checkbox`, `tab`, or `button` ARIA roles.
+ */
 export function SelectableItem({
   ref,
   id,
@@ -58,11 +79,11 @@ export function SelectableItem({
     if (variant === SelectableItemVariant.CHIP) {
       return (
         <button
+          {...ariaStateProps}
           ref={ref}
           id={id}
           type="button"
           role={itemRole}
-          {...ariaStateProps}
           aria-label={ariaLabel}
           tabIndex={tabIndex}
           disabled={disabled}
@@ -87,11 +108,11 @@ export function SelectableItem({
     if (variant === SelectableItemVariant.TILE) {
       return (
         <button
+          {...ariaStateProps}
           ref={ref}
           id={id}
           type="button"
           role={itemRole}
-          {...ariaStateProps}
           aria-label={ariaLabel}
           tabIndex={tabIndex}
           disabled={disabled}
@@ -120,11 +141,11 @@ export function SelectableItem({
     // 3. Card variant (default): vertical stacked block with icon on top (categories, check-in times)
     return (
       <button
+        {...ariaStateProps}
         ref={ref}
         id={id}
         type="button"
         role={itemRole}
-        {...ariaStateProps}
         aria-label={ariaLabel}
         tabIndex={tabIndex}
         disabled={disabled}

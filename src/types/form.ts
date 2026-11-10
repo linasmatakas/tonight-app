@@ -2,6 +2,7 @@ import type React from 'react';
 import type {
   UseFormProps,
   FieldValues,
+  DefaultValues,
   Path,
   PathValue,
   FieldErrors,
@@ -83,21 +84,46 @@ export interface FormFieldStore<TValue = unknown> {
  * `VenuePickerWithMap`, `PlanIdentityAttribution`) and extended by `FormFieldControlProps`.
  */
 export interface FormFieldBindingProps<TValue = unknown, TChange = NonNullable<TValue>> {
+  /** Field key passed automatically when spreading `{...form.getField(name)}`. */
   name?: string;
+  /** Reactive per-field store subscription managed by `useAppForm` and `useFormFieldProps`. */
   fieldStore?: FormFieldStore<TValue>;
+  /** Current live field value subscribed from `fieldStore` via `useSyncExternalStore`. */
   value?: TValue;
+  /** Value update dispatcher wired to `fieldStore` with optional `onCustomChange` cascading resets. */
   onChange?: (value: TChange) => void;
+  /** Blur handler tracking field touched status and triggering validation. */
   onBlur?: (e?: React.FocusEvent<unknown>) => void;
+  /**
+   * Auto-wired from form-level disabled status and `form.isSubmitting`; can also be forced manually.
+   * @default false
+   */
   disabled?: boolean;
+  /**
+   * Validation constraint inferred directly from the Zod schema (`!schema.isOptional()`).
+   * @default false
+   */
   required?: boolean;
+  /** String length constraint inferred directly from `z.string().max(N)`. */
   maxLength?: number;
+  /** Active validation error message string resolved from `fieldStore` validation state. */
   error?: string;
+  /**
+   * Auto-derived boolean error flag from form state; can be overridden manually for standalone testing.
+   * @default false
+   */
   hasError?: boolean;
+  /** Explicit accessible label when no visible `label` prop is provided. */
   'aria-label'?: string;
+  /** Auto-computed or explicit label element ID for custom non-native controls. */
   'aria-labelledby'?: string;
+  /** Auto-computed ARIA attribute matching the resolved `required` status. */
   'aria-required'?: boolean;
+  /** Auto-computed ARIA attribute set to `true` when `hasError` is active. */
   'aria-invalid'?: boolean;
+  /** Auto-computed space-separated string referencing `hintId` and `errorId`. */
   'aria-describedby'?: string;
+  /** Auto-computed ID pointing directly to the error message container. */
   'aria-errormessage'?: string;
 }
 
@@ -123,18 +149,46 @@ export interface FormFieldBinding<TValue = unknown> {
  * Static presentation & layout configuration for labeled form controls.
  */
 export interface FormFieldPresentationProps {
+  /** Unique DOM ID wired to the control, label, hint, and error elements. */
   id?: string;
+  /** Visible field heading rendered above (or beside in horizontal layout) the control. */
   label?: string;
+  /**
+   * Typography preset applied to the field label.
+   * @default LabelVariant.UPPERCASE
+   */
   labelVariant?: LabelVariant;
+  /**
+   * Font size scale applied to the field label.
+   * @default LabelSize.XS
+   */
   labelSize?: LabelSize;
+  /** Optional trailing ReactNode rendered on the right side of the label header row. */
   labelExtra?: React.ReactNode;
+  /** Appends `(optional)` (or a custom string) to the field label. Auto-derived from Zod schema when using `form.getField()`. */
   labelOptional?: boolean | string;
+  /**
+   * Semantic HTML tag used for the field label (`LABEL` for native inputs, `SPAN` for custom ARIA groups).
+   * @default LabelAsTag.LABEL
+   */
   labelAs?: LabelAsTag;
+  /** Auto-generated DOM ID for the label element. */
   labelId?: string;
+  /** Supporting helper text displayed beneath the control and linked via `aria-describedby`. */
   hint?: string;
+  /** Auto-generated DOM ID for the hint paragraph. */
   hintId?: string;
+  /** Auto-generated DOM ID for the validation error alert. */
   errorId?: string;
+  /**
+   * Additional Tailwind utility classes applied to the outer `FormFieldWrapper` container.
+   * @default ''
+   */
   wrapperClassName?: string;
+  /**
+   * Additional Tailwind utility classes applied to the control element.
+   * @default ''
+   */
   className?: string;
 }
 
@@ -237,10 +291,10 @@ export interface GetFieldOptions<TValue> {
  * Configuration options for `useAppForm`.
  */
 export interface UseAppFormOptions<
-  TSchema extends z.ZodType<FieldValues>
-> extends Omit<UseFormProps<z.output<TSchema>>, 'resolver' | 'defaultValues' | 'values'> {
-  schema: TSchema;
-  defaultValues: Partial<z.input<TSchema>>;
+  TValues extends FieldValues
+> extends Omit<UseFormProps<TValues>, 'resolver' | 'defaultValues' | 'values'> {
+  schema: z.ZodType<TValues, FieldValues>;
+  defaultValues: DefaultValues<NoInfer<TValues>>;
   disabled?: boolean;
 }
 

@@ -12,11 +12,10 @@ import {
   Path,
   PathValue,
   FieldErrors,
-  DefaultValues,
   UseFormReturn,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import type { z } from 'zod';
 import {
   JsDomAttr,
   type FormFieldBinding,
@@ -77,11 +76,10 @@ function scrollToFirstInvalidField(
  * via `form.useFieldValue` / `form.useDirty`, and non-reactive reads via `getValue` / `getIsDirty`.
  */
 export function useAppForm<
-  TSchema extends z.ZodType<FieldValues>
+  TValues extends FieldValues
 >(
-  options: UseAppFormOptions<TSchema>
-): UseAppFormReturn<z.output<TSchema>> {
-  type TValues = z.output<TSchema>;
+  options: UseAppFormOptions<TValues>
+): UseAppFormReturn<TValues> {
   const {
     schema,
     defaultValues,
@@ -91,7 +89,11 @@ export function useAppForm<
     ...formConfig
   } = options;
 
-  const resolver = useMemo(() => zodResolver(schema), [schema]);
+  // Align schema Input with Output (TValues) so schemas with .default() satisfy useForm<TValues>'s invariant Resolver<TValues>
+  const resolver = useMemo(
+    () => zodResolver(schema as z.ZodType<TValues, TValues>),
+    [schema]
+  );
   const schemaMeta = useMemo(() => extractSchemaMetadata(schema), [schema]);
   const touchedFieldsRef = useRef<Set<Path<TValues>>>(new Set());
   const fieldStoresRef = useRef<Map<Path<TValues>, FormFieldStore<unknown>>>(new Map());
@@ -106,7 +108,7 @@ export function useAppForm<
 
   const form = useForm<TValues>({
     resolver,
-    defaultValues: defaultValues as DefaultValues<TValues>,
+    defaultValues,
     mode,
     reValidateMode,
     ...formConfig,
@@ -182,7 +184,7 @@ export function useAppForm<
       const keys = Object.keys(fields) as Path<TValues>[];
       for (const key of keys) {
         touchedFieldsRef.current.delete(key);
-        rhfSetValue(key, fields[key] as never, {
+        rhfSetValue(key, fields[key] as PathValue<TValues, Path<TValues>>, {
           shouldDirty: true,
           shouldValidate: false,
         });
@@ -297,7 +299,7 @@ export function useAppForm<
 
         if (fieldOptions?.onCustomChange) {
           const shouldValidate = shouldValidateField(name);
-          rhfSetValue(name, nextValue as never, {
+          rhfSetValue(name, nextValue, {
             shouldValidate: false,
             shouldDirty: true,
           });
@@ -306,7 +308,7 @@ export function useAppForm<
             void trigger(name);
           }
         } else {
-          setValue(name, nextValue as never);
+          setValue(name, nextValue);
         }
       };
 

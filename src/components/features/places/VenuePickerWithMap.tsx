@@ -94,8 +94,8 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
   const [isReverseGeocoding, setIsReverseGeocoding] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
-  const mapInstanceRef = useRef<L.Map>();
-  const markerRef = useRef<L.Marker>();
+  const mapInstanceRef = useRef<L.Map>(undefined);
+  const markerRef = useRef<L.Marker>(undefined);
 
   const { showScrollZoomHint } = useMapWheelZoom({
     containerRef: mapContainerRef,
@@ -143,7 +143,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
 
       if (res.ok) {
         setLiveResults(res.data.results);
-        setLiveSource(res.data.source || 'google');
+        setLiveSource(res.data.source || PlaceSource.GOOGLE);
       } else {
         setLiveResults([]);
         setLiveSource(undefined);

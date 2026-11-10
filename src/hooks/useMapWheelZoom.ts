@@ -18,7 +18,7 @@ export function useMapWheelZoom({
   enabled = true,
 }: UseMapWheelZoomOptions) {
   const [showScrollZoomHint, setShowScrollZoomHint] = useState(false);
-  const hintTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const hintTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     if (!enabled) {return;}

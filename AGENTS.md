@@ -8,6 +8,7 @@ All modifications, refactors, and implementations must satisfy these non-negotia
   - Pinned versions: Exact versions only in `package.json` (never `^`, `~`, or `*`).
   - No loose literals: Use strongly-typed TypeScript `enum`s or string unions in designated modules.
   - No `null`: Strictly use `undefined` and optional fields (`?`) for absence.
+  - Leading spreads: Place JSX and object spreads (`{...rest}`, `{...controlProps}`, `{...form.getField('name')}`) first so explicit props below safely override spread defaults.
 - **Signal-over-Noise**: Maintain one clear, primary path per task; eliminate redundant status banners, duplicated triggers, and unnecessary UI noise.
   - Targeted Element IDs: Apply HTML `id` attributes strictly when actively targeted or referenced by scripting, styling, or accessibility controls.
   - Execution Singularity: Never implement client polling, interval timers, or simulation loops for tasks handled by a backend service.

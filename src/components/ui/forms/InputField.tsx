@@ -4,16 +4,39 @@ import { useFormFieldProps } from '#shared/hooks';
 import { FormFieldWrapper } from './FormFieldWrapper';
 
 export interface InputFieldProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'onBlur' | 'value' | 'onChange'>,
+  extends Omit<
+      React.InputHTMLAttributes<HTMLInputElement>,
+      keyof FormFieldControlProps | 'size'
+    >,
     FormFieldControlProps<string | number | readonly string[], React.ChangeEvent<HTMLInputElement>> {
   ref?: React.Ref<HTMLInputElement>;
+  /** Muted placeholder text displayed when the input value is empty. */
+  placeholder?: string;
+  /**
+   * Native HTML input type attribute (e.g. `'text'`, `'email'`, `'password'`, `'search'`).
+   * @default 'text'
+   */
+  type?: React.HTMLInputTypeAttribute;
+  /** Optional decorative icon or element positioned inside the leading edge of the input. */
   leftElement?: React.ReactNode;
+  /** Optional action button, badge, or icon positioned inside the trailing edge of the input. */
   rightElement?: React.ReactNode;
 }
 
+/**
+ * Single-line text input with integrated label, optional badge, helper hint,
+ * live character counter (shown at ≥80% of `maxLength`), and `role="alert"` error messaging.
+ */
 export function InputField(props: InputFieldProps): React.ReactElement {
   const { wrapperProps, controlProps, restProps } = useFormFieldProps(props);
-  const { ref, leftElement, rightElement, className = '', ...inputProps } = restProps;
+  const {
+    ref,
+    leftElement,
+    rightElement,
+    className = '',
+    type = 'text',
+    ...inputProps
+  } = restProps;
   const hasCustomTextSize = /\btext-(xs|sm|base|lg|xl|2xl|\[[^\]]+\])\b/.test(className);
 
   return (
@@ -26,9 +49,10 @@ export function InputField(props: InputFieldProps): React.ReactElement {
         )}
 
         <input
-          ref={ref}
           {...controlProps}
           {...inputProps}
+          ref={ref}
+          type={type}
           className={`w-full rounded-xl border ${
             hasCustomTextSize ? '' : 'text-xs'
           } text-zinc-100 placeholder-zinc-500 transition-colors focus:outline-none focus-visible:outline-none ${

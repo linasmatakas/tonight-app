@@ -20,8 +20,8 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const { openModal } = useModal();
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
-  const mapInstanceRef = useRef<L.Map>();
-  const markersLayerRef = useRef<L.LayerGroup>();
+  const mapInstanceRef = useRef<L.Map>(undefined);
+  const markersLayerRef = useRef<L.LayerGroup>(undefined);
 
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<CategoryFilter>(ALL_FILTER);
   const [selectedActivity, setSelectedActivity] = useState<Activity>();
@@ -44,7 +44,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
     setSelectedActivity(undefined);
   };
 
-  const actionTogglePlusOne = (actId: string) => () => {
+  const actionTogglePlusOne = (actId: number) => () => {
     togglePlusOne(actId);
   };
 

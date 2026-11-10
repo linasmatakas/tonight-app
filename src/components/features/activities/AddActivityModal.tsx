@@ -176,6 +176,9 @@ export function AddActivityModal({
 
         {/* Scope Selector: At Home vs Selected City */}
         <SelectableGroup<PlanScope>
+          {...form.getField('scope', {
+            onCustomChange: actionPlanScopeChange,
+          })}
           label="Where is this happening?"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           labelExtra={
@@ -186,29 +189,26 @@ export function AddActivityModal({
           variant={SelectableItemVariant.TILE}
           columns={2}
           options={SCOPE_OPTIONS}
-          {...form.getField('scope', {
-            onCustomChange: actionPlanScopeChange,
-          })}
         />
 
         {/* Category Select Grid */}
         <SelectableGroup<ActivityCategory>
+          {...form.getField('category')}
           label="Category"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           variant={SelectableItemVariant.CARD}
           columns={scope === PlanScope.HOME ? 3 : 4}
           options={CATEGORY_OPTIONS_BY_SCOPE[scope]}
-          {...form.getField('category')}
         />
 
         {/* Activity Title Input with UI InputField */}
         <div>
           <InputField
+            {...form.getField('title')}
             label="What's the plan?"
             type="text"
             placeholder="e.g. Late-night ramen run or movie marathon"
             className="text-sm"
-            {...form.getField('title')}
           />
 
           {/* Similar Plan Detected Notice (Unified Collapsed/Expanded) */}
@@ -241,27 +241,27 @@ export function AddActivityModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Time Slot Selector via Select primitive */}
           <Select<TimeSlot>
+            {...form.getField('timeSlot')}
             label="Time Slot"
             labelVariant={LabelVariant.UPPERCASE_MUTED}
             leftIcon={<Clock className="h-3.5 w-3.5 text-zinc-400" />}
             options={TIME_SLOT_OPTIONS}
-            {...form.getField('timeSlot')}
           />
 
           {/* Vibe Selector via SelectableGroup */}
           <SelectableGroup<ActivityVibe>
+            {...form.getField('vibe')}
             label="Vibe"
             labelVariant={LabelVariant.UPPERCASE_MUTED}
             variant={SelectableItemVariant.CHIP}
             options={VIBE_OPTIONS}
-            {...form.getField('vibe')}
           />
         </div>
 
         {/* Posting Identity & Alias Toggle */}
         <PlanIdentityAttribution
-          user={user}
           {...form.getField('useAlias')}
+          user={user}
         />
       </Form>
     </Modal>

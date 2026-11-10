@@ -1,7 +1,12 @@
 import React, { Suspense, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useModal } from '#shared/hooks';
-import { ActiveModal, ModalType, ModalPayloadMap } from '#shared/types';
+import {
+  ActiveModal,
+  BaseModalProps,
+  ModalType,
+  ModalPayloadMap,
+} from '#shared/types';
 import { ModalBackdropContext } from '#context/modalContextDef';
 import { MODAL_REGISTRY } from './modalRegistry';
 import { ModalSkeleton } from './ModalSkeleton';
@@ -10,9 +15,12 @@ import { ANIMATION_DURATION } from '#shared/utils/animations';
 const renderModalInstance = <T extends ModalType>(
   type: T,
   payload: ModalPayloadMap[T],
-  props: { isOpen: boolean; onClose: () => void; onExitComplete?: () => void }
+  props: Omit<BaseModalProps<ModalPayloadMap[T]>, 'payload'>
 ) => {
-  const Component = MODAL_REGISTRY[type];
+  // Narrow correlated union lookup (TS #30581) so JSX does not intersect contravariant payload props across all modals
+  const Component = MODAL_REGISTRY[type] as React.ComponentType<
+    BaseModalProps<ModalPayloadMap[T]>
+  >;
   return <Component {...props} payload={payload} />;
 };
 
