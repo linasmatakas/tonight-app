@@ -99,10 +99,7 @@ function UIHealthDashboard(): React.ReactElement {
   });
 
   return (
-    <div
-      data-story-a11y-root="true"
-      className="mx-auto max-w-5xl space-y-6 p-6 text-zinc-100"
-    >
+    <div className="mx-auto max-w-5xl space-y-6 p-6 text-zinc-100">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
@@ -250,6 +247,13 @@ const meta: Meta<typeof UIHealthDashboard> = {
   component: UIHealthDashboard,
   parameters: {
     controls: { disable: true },
+    actions: { disable: true },
+    interactions: { disable: true },
+    a11y: { disable: true },
+    options: {
+      bottomPanelHeight: 0,
+      rightPanelWidth: 0,
+    },
     layout: 'fullscreen',
   },
 };
@@ -257,4 +261,6 @@ const meta: Meta<typeof UIHealthDashboard> = {
 export default meta;
 type Story = StoryObj<typeof UIHealthDashboard>;
 
-export const Status: Story = {};
+export const UIHealth: Story = {
+  name: 'UI Health',
+};

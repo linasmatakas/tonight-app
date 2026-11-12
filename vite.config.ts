@@ -24,6 +24,7 @@ export default defineConfig({
         { find: /^#shell\/(.*)$/, replacement: path.resolve(__dirname, 'src/components/shell/$1') },
         { find: /^#context$/, replacement: path.resolve(__dirname, 'src/context/index.ts') },
         { find: /^#context\/(.*)$/, replacement: path.resolve(__dirname, 'src/context/$1') },
+        { find: /^#storybook\/(.*)$/, replacement: path.resolve(__dirname, 'src/stories/$1') },
         { find: '@', replacement: path.resolve(__dirname, '.') },
       ],
     },

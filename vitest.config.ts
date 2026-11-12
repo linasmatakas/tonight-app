@@ -1,9 +1,11 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import viteConfig from './vite.config';
+import { dependencyGraphPlugin } from './.storybook/dependencyGraphPlugin';
 
 export default mergeConfig(
   viteConfig,
   defineConfig({
+    plugins: [dependencyGraphPlugin()],
     esbuild: {
       jsx: 'automatic',
     },

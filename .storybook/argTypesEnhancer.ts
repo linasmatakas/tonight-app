@@ -1,5 +1,5 @@
 import type { ArgTypesEnhancer } from 'storybook/internal/types';
-import * as Enums from '../src/types';
+import * as Enums from '#shared/types';
 
 const enumRegistry = Enums as unknown as Record<string, Record<string, string>>;
 

@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite';
+import { dependencyGraphPlugin } from './dependencyGraphPlugin';
 
 const config: StorybookConfig = {
   stories: ['../src/stories/**/*.stories.@(ts|tsx)'],
@@ -30,6 +31,7 @@ const config: StorybookConfig = {
     autodocs: 'tag',
   },
   viteFinal: async (viteConfig, { configType }) => {
+    viteConfig.plugins = [...(viteConfig.plugins ?? []), dependencyGraphPlugin()];
     viteConfig.server = {
       ...viteConfig.server,
       allowedHosts: true,

@@ -10,14 +10,14 @@ import { addons } from 'storybook/internal/preview-api';
 import { SNIPPET_RENDERED } from 'storybook/internal/docs-tools';
 import { ThemeProvider, themes, typography } from '@storybook/theming';
 import { Code2 } from 'lucide-react';
-import { ToastProvider } from '../src/context/ToastContext';
-import { ToastContainer } from '../src/components/shell/ToastContainer';
+import { ToastProvider } from '#context';
+import { ToastContainer } from '#shell';
 import {
   applyEnumLabels,
   extractVariantCode,
   type DocVariantItem,
   type StoryArgTypes,
-} from '../src/stories/storybookDocs';
+} from '#storybook/storybookDocs';
 
 const darkThemeWithTypography = {
   ...themes.dark,

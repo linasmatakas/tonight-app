@@ -1,0 +1,271 @@
+import {
+  ConnectorRelation,
+  DependencyTier,
+  SrcLayerCategory,
+  type SelectedFileEntry,
+  type SrcGraphEdge,
+  type SrcGraphNode,
+  type SvgCurveLine,
+} from '#storybook/helpers/dependencyGraphTypes';
+import {
+  CATEGORY_META,
+  type CategoryHeaderMeta,
+} from './dependencyMapConfig';
+
+export interface CategoryGroup {
+  category: SrcLayerCategory;
+  meta: CategoryHeaderMeta;
+  items: SrcGraphNode[];
+}
+
+export function groupByCategory(items: SrcGraphNode[]): CategoryGroup[] {
+  const map = new Map<SrcLayerCategory, SrcGraphNode[]>();
+  for (const item of items) {
+    const list = map.get(item.category) ?? [];
+    list.push(item);
+    map.set(item.category, list);
+  }
+  return Array.from(map.entries()).map(([category, groupItems]) => ({
+    category,
+    meta: CATEGORY_META[category],
+    items: groupItems,
+  }));
+}
+
+/**
+ * Computes a clean folder prefix badge and short file names with LOC counts
+ * for the 1st column of the Selected Node Inspector.
+ */
+export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
+  folderPrefix: string;
+  fileEntries: SelectedFileEntry[];
+} {
+  const files = node.memberFiles;
+  if (files.length === 0) {
+    return { folderPrefix: '', fileEntries: [] };
+  }
+
+  if (node.category === SrcLayerCategory.SERVER) {
+    return {
+      folderPrefix: 'server.ts + server/',
+      fileEntries: files.map((f) => ({
+        fullPath: f,
+        shortName: f.startsWith('server/') ? f.slice('server/'.length) : f,
+        loc: node.fileLoc[f] ?? 0,
+        isDynamic: Boolean(node.dynamicFiles?.includes(f)),
+      })),
+    };
+  }
+
+  if (node.category === SrcLayerCategory.SHELL) {
+    return {
+      folderPrefix: 'src/App.tsx + src/components/shell/',
+      fileEntries: files.map((f) => ({
+        fullPath: f,
+        shortName: f.startsWith('src/components/shell/')
+          ? f.slice('src/components/shell/'.length)
+          : f.startsWith('src/')
+            ? f.slice('src/'.length)
+            : f,
+        loc: node.fileLoc[f] ?? 0,
+        isDynamic: Boolean(node.dynamicFiles?.includes(f)),
+      })),
+    };
+  }
+
+  if (files.length === 1) {
+    const single = files[0]!;
+    const lastSlash = single.lastIndexOf('/');
+    if (lastSlash === -1) {
+      return {
+        folderPrefix: './',
+        fileEntries: [
+          {
+            fullPath: single,
+            shortName: single,
+            loc: node.fileLoc[single] ?? 0,
+            isDynamic: Boolean(node.dynamicFiles?.includes(single)),
+          },
+        ],
+      };
+    }
+    return {
+      folderPrefix: single.slice(0, lastSlash + 1),
+      fileEntries: [
+        {
+          fullPath: single,
+          shortName: single.slice(lastSlash + 1),
+          loc: node.fileLoc[single] ?? 0,
+          isDynamic: Boolean(node.dynamicFiles?.includes(single)),
+        },
+      ],
+    };
+  }
+
+  const splitPaths = files.map((f) => f.split('/'));
+  const firstDirParts = splitPaths[0]!.slice(0, -1);
+  let commonLen = firstDirParts.length;
+
+  for (const parts of splitPaths.slice(1)) {
+    const dirParts = parts.slice(0, -1);
+    let i = 0;
+    while (
+      i < commonLen &&
+      i < dirParts.length &&
+      dirParts[i] === firstDirParts[i]
+    ) {
+      i += 1;
+    }
+    commonLen = i;
+  }
+
+  const prefix =
+    commonLen > 0 ? `${firstDirParts.slice(0, commonLen).join('/')}/` : '';
+  return {
+    folderPrefix: prefix || './',
+    fileEntries: files.map((f) => ({
+      fullPath: f,
+      shortName: prefix && f.startsWith(prefix) ? f.slice(prefix.length) : f,
+      loc: node.fileLoc[f] ?? 0,
+      isDynamic: Boolean(node.dynamicFiles?.includes(f)),
+    })),
+  };
+}
+
+export function computeInspectorFlexWeights(params: {
+  fileAndViolationWeight: number;
+  usedByCount: number;
+  dependsOnCount: number;
+}): {
+  col1FlexWeight: string;
+  col2FlexWeight: string;
+  col3FlexWeight: string;
+} {
+  const { fileAndViolationWeight, usedByCount, dependsOnCount } = params;
+
+  let col1FlexWeight = 'lg:flex-[1.1]';
+  if (fileAndViolationWeight > 8) {
+    col1FlexWeight = 'lg:flex-[1.6]';
+  } else if (fileAndViolationWeight > 3) {
+    col1FlexWeight = 'lg:flex-[1.3]';
+  }
+
+  let col2FlexWeight = 'lg:flex-[0.9]';
+  if (usedByCount > 8) {
+    col2FlexWeight = 'lg:flex-[1.8]';
+  } else if (usedByCount > 3) {
+    col2FlexWeight = 'lg:flex-[1.3]';
+  }
+
+  let col3FlexWeight = 'lg:flex-[1]';
+  if (dependsOnCount > 10) {
+    col3FlexWeight = 'lg:flex-[2.2]';
+  } else if (dependsOnCount > 4) {
+    col3FlexWeight = 'lg:flex-[1.5]';
+  }
+
+  return { col1FlexWeight, col2FlexWeight, col3FlexWeight };
+}
+
+export function computeConnectorBezierLines(params: {
+  container: HTMLDivElement;
+  edges: SrcGraphEdge[];
+  nodeById: Map<string, SrcGraphNode>;
+  nodeElementRefs: Map<string, HTMLButtonElement>;
+  selectedNode: SrcGraphNode | undefined;
+  showTypesAndData: boolean;
+}): SvgCurveLine[] {
+  const {
+    container,
+    edges,
+    nodeById,
+    nodeElementRefs,
+    selectedNode,
+    showTypesAndData,
+  } = params;
+
+  const containerRect = container.getBoundingClientRect();
+  const nextLines: SvgCurveLine[] = [];
+
+  for (const edge of edges) {
+    const fromNode = nodeById.get(edge.fromId);
+    const toNode = nodeById.get(edge.toId);
+    if (!fromNode || !toNode) {
+      continue;
+    }
+    if (
+      !showTypesAndData &&
+      (fromNode.tier === DependencyTier.CONTRACTS_AND_DATA ||
+        toNode.tier === DependencyTier.CONTRACTS_AND_DATA)
+    ) {
+      continue;
+    }
+
+    const isOutgoingFromSelected =
+      selectedNode !== undefined && edge.fromId === selectedNode.id;
+    const isIncomingToSelected =
+      selectedNode !== undefined && edge.toId === selectedNode.id;
+    const isConnectedToSelected =
+      isOutgoingFromSelected || isIncomingToSelected;
+
+    if (selectedNode && !isConnectedToSelected) {
+      continue;
+    }
+
+    const fromEl = nodeElementRefs.get(edge.fromId);
+    const toEl = nodeElementRefs.get(edge.toId);
+    if (!fromEl || !toEl) {
+      continue;
+    }
+
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+
+    const isSameColumn = Math.abs(fromRect.left - toRect.left) < 28;
+    let d = '';
+
+    if (isSameColumn) {
+      const startX = fromRect.right - containerRect.left;
+      const startY = fromRect.top + fromRect.height / 2 - containerRect.top;
+      const endX = toRect.right - containerRect.left;
+      const endY = toRect.top + toRect.height / 2 - containerRect.top;
+      const arcOffset = Math.min(
+        42,
+        Math.max(20, Math.abs(endY - startY) * 0.22)
+      );
+      d = `M ${startX} ${startY} C ${startX + arcOffset} ${startY}, ${endX + arcOffset} ${endY}, ${endX} ${endY}`;
+    } else {
+      const fromRight = fromRect.left < toRect.left;
+      const startX =
+        (fromRight ? fromRect.right : fromRect.left) - containerRect.left;
+      const startY = fromRect.top + fromRect.height / 2 - containerRect.top;
+      const endX =
+        (fromRight ? toRect.left : toRect.right) - containerRect.left;
+      const endY = toRect.top + toRect.height / 2 - containerRect.top;
+
+      const deltaX = Math.max(40, Math.abs(endX - startX) * 0.42);
+      const ctrl1X = fromRight ? startX + deltaX : startX - deltaX;
+      const ctrl2X = fromRight ? endX - deltaX : endX + deltaX;
+
+      d = `M ${startX} ${startY} C ${ctrl1X} ${startY}, ${ctrl2X} ${endY}, ${endX} ${endY}`;
+    }
+
+    const relation: ConnectorRelation = edge.isViolation
+      ? isConnectedToSelected
+        ? ConnectorRelation.VIOLATION_ACTIVE
+        : ConnectorRelation.VIOLATION_AMBIENT
+      : isIncomingToSelected
+        ? ConnectorRelation.USED_BY
+        : isOutgoingFromSelected
+          ? ConnectorRelation.DEPENDS_ON
+          : ConnectorRelation.AMBIENT;
+
+    nextLines.push({
+      id: edge.id,
+      d,
+      relation,
+    });
+  }
+
+  return nextLines;
+}

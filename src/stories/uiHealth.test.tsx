@@ -14,7 +14,13 @@ import {
   extractVariantCode,
   type DocVariantItem,
   type StoryPlayContext,
-} from './storybookDocs';
+} from '#storybook/storybookDocs';
+import srcGraph from 'virtual:dependency-graph';
+import {
+  BoundaryRuleName,
+  DependencyTier,
+  SrcLayerCategory,
+} from '#storybook/helpers/dependencyGraphTypes';
 
 MotionGlobalConfig.skipAnimations = true;
 
@@ -316,6 +322,59 @@ describe('Design System Health & Architecture Guardian', () => {
           `Exported token/enum "${enumName}" in #shared/types must contain at least one member`
         ).toBeGreaterThan(0);
       }
+    });
+  });
+
+  describe('Source Code (src/) Dependency & Scoping Guardian (dependency-cruiser)', () => {
+    it('extracts 4-tier src/ architecture, attributes feature reachability via TS symbols, and detects active boundary violations', () => {
+      expect(srcGraph.summary.totalSrcFiles).toBeGreaterThan(45);
+      expect(srcGraph.summary.totalNodes).toBeGreaterThan(30);
+      expect(srcGraph.summary.totalEdges).toBeGreaterThan(40);
+      expect(srcGraph.summary.violationCount).toBeGreaterThan(0);
+      expect(
+        srcGraph.violations.some(
+          (v) => v.ruleName === BoundaryRuleName.FEATURE_SLICE_ISOLATION
+        )
+      ).toBe(true);
+      expect(
+        srcGraph.violations.some(
+          (v) => v.ruleName === BoundaryRuleName.UI_LAYER_PURITY
+        )
+      ).toBe(true);
+
+      const featureNodes = srcGraph.nodes.filter(
+        (n) => n.category === SrcLayerCategory.FEATURES
+      );
+      expect(featureNodes.length).toBeGreaterThanOrEqual(5);
+      for (const feature of featureNodes) {
+        expect(
+          feature.dependsOnIds.length + feature.usedByIds.length
+        ).toBeGreaterThan(0);
+      }
+      const featuresWithDownstreamDeps = featureNodes.filter(
+        (f) => f.dependsOnIds.length > 0
+      );
+      expect(featuresWithDownstreamDeps.length).toBeGreaterThanOrEqual(4);
+
+      const tier4Nodes = srcGraph.nodes.filter(
+        (n) => n.tier === DependencyTier.CONTRACTS_AND_DATA
+      );
+      expect(
+        tier4Nodes.some((n) => n.category === SrcLayerCategory.TYPES)
+      ).toBe(true);
+      expect(
+        tier4Nodes.some((n) => n.category === SrcLayerCategory.DATA)
+      ).toBe(true);
+
+      const serverSingleton = srcGraph.nodes.find(
+        (n) => n.id === 'server:backend'
+      );
+      expect(serverSingleton).toBeDefined();
+      expect(serverSingleton?.tier).toBe(DependencyTier.CONSUMERS);
+      expect(serverSingleton?.dependsOnIds.length).toBeGreaterThan(0);
+
+      expect(srcGraph.sourceAudit.barrelFiles.length).toBeGreaterThan(5);
+      expect(srcGraph.sourceAudit.unclassifiedSrcFiles.length).toBe(0);
     });
   });
 });

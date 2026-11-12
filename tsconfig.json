@@ -75,6 +75,10 @@
         "./src/context/*",
         "./src/context/*/index.ts"
       ],
+      "#storybook/*": [
+        "./src/stories/*",
+        "./src/stories/*/index.ts"
+      ],
       "@/*": [
         "./*"
       ]

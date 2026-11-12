@@ -5,8 +5,8 @@ import {
   CustomDocsPage,
   PlaygroundCodeWrapper,
 } from './docsPage';
-import { ToastProvider } from '../src/context/ToastContext';
-import { ToastContainer } from '../src/components/shell/ToastContainer';
+import { ToastProvider } from '#context';
+import { ToastContainer } from '#shell';
 import { enhanceUiArgTypes } from './argTypesEnhancer';
 import '../src/index.css';
 
@@ -69,6 +69,10 @@ const preview: Preview = {
       },
     },
     options: {
+      bottomPanelHeight: 280,
+      rightPanelWidth: 400,
+      panelPosition: 'bottom',
+      selectedPanel: 'storybook/controls/panel',
       storySort: {
         order: ['Overview', 'Presentation', 'Forms', 'Overlays'],
       },
