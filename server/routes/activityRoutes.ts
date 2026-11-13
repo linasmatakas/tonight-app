@@ -199,7 +199,7 @@ bindContractRoute(
 bindContractRoute(
   activityRouter,
   activitiesContracts.addActivity,
-  (req, res, { body: parsedBody, user }) => {
+  (_req, res, { body: parsedBody, user }) => {
 
     if (user.isEmailVerified === false) {
       return res.status(403).json({
@@ -208,8 +208,7 @@ bindContractRoute(
       });
     }
 
-    const userDateQuery = typeof req.query.userDate === 'string' ? req.query.userDate : undefined;
-    const userTonightDate = parsedBody.date || userDateQuery || getUserTonightDate();
+    const userTonightDate = parsedBody.date || getUserTonightDate();
     const today = userTonightDate;
     const referenceDate = stringToDate(userTonightDate, true);
     const userActivities = getUserTodayActivities(user.id, userTonightDate);
@@ -365,7 +364,7 @@ bindContractRoute(
 bindContractRoute(
   activityRouter,
   activitiesContracts.togglePlusOne,
-  (req, res, { params: { id }, body: parsedBody, user }) => {
+  (_req, res, { params: { id }, body: parsedBody, user }) => {
 
     if (user.isEmailVerified === false) {
     return res.status(403).json({
@@ -390,8 +389,7 @@ bindContractRoute(
     db.plusOnes[actIdStr].unshift(activity.userId);
   }
 
-  const userDateQuery = typeof req.query.userDate === 'string' ? req.query.userDate : undefined;
-  const userTonightDate = parsedBody.userDate || userDateQuery || getUserTonightDate();
+  const userTonightDate = parsedBody.userDate || getUserTonightDate();
   const referenceDate = stringToDate(userTonightDate, true);
 
   const isExpired = isActivityExpired(stringToDate(activity.date, true), referenceDate);

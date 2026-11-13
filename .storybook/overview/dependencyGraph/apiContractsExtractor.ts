@@ -27,6 +27,11 @@ interface DiscoveredClientCall {
   info: ClientApiCallInfo;
 }
 
+interface SourceLocation {
+  filePath: string;
+  line: number;
+}
+
 function collectTsFiles(
   absDir: string,
   relDir: string,
@@ -83,20 +88,18 @@ function resolveContractRefExpression(
 
 function indexContractRefsInDir(
   rootDir: string,
-  config: ApiContractsExtractorConfig,
+  relDir: string,
+  calleeName: string,
   contractGroups: ReadonlySet<string>
-): Map<string, { filePath: string; line: number }> {
-  const locations = new Map<string, { filePath: string; line: number }>();
+): Map<string, SourceLocation> {
+  const map = new Map<string, SourceLocation>();
   if (contractGroups.size === 0) {
-    return locations;
+    return map;
   }
 
-  const [binderRoot, binderMethod] = config.serverRouteBinder.split('.');
+  const [calleeRoot, calleeMethod] = calleeName.split('.');
 
-  for (const { absPath, relPath } of collectTsFiles(
-    path.join(rootDir, config.serverRoutesDir),
-    config.serverRoutesDir
-  )) {
+  for (const { absPath, relPath } of collectTsFiles(path.join(rootDir, relDir), relDir)) {
     const sf = ts.createSourceFile(
       path.basename(absPath),
       fs.readFileSync(absPath, 'utf-8'),
@@ -107,21 +110,22 @@ function indexContractRefsInDir(
     const visit = (node: ts.Node): void => {
       if (ts.isCallExpression(node)) {
         const callee = unwrapExpression(node.expression);
-        const isBinderCall = binderMethod
+        const matchesCallee = calleeMethod
           ? callee !== undefined &&
             ts.isPropertyAccessExpression(callee) &&
-            callee.expression.getText(sf) === binderRoot &&
-            callee.name.text === binderMethod
+            callee.expression.getText(sf) === calleeRoot &&
+            callee.name.text === calleeMethod
           : callee !== undefined &&
             ts.isIdentifier(callee) &&
-            callee.text === binderRoot;
+            callee.text === calleeRoot;
 
-        if (isBinderCall) {
-          const contractArg = node.arguments[1];
-          const key = resolveContractRefExpression(contractArg, contractGroups);
-          if (key && !locations.has(key) && contractArg) {
-            const line = sf.getLineAndCharacterOfPosition(contractArg.getStart(sf)).line + 1;
-            locations.set(key, { filePath: relPath, line });
+        if (matchesCallee) {
+          for (const arg of node.arguments) {
+            const key = resolveContractRefExpression(arg, contractGroups);
+            if (key && !map.has(key)) {
+              const line = sf.getLineAndCharacterOfPosition(arg.getStart(sf)).line + 1;
+              map.set(key, { filePath: relPath, line });
+            }
           }
         }
       }
@@ -131,7 +135,7 @@ function indexContractRefsInDir(
     sf.forEachChild(visit);
   }
 
-  return locations;
+  return map;
 }
 
 function collectClientApiFnCalls(
@@ -287,7 +291,12 @@ export async function buildApiContractsPayload(
 ): Promise<ApiContractsPayload> {
   const namingIndex = buildZodSchemaNamingIndex(config.schemas);
   const contractGroups = new Set(Object.keys(config.contracts));
-  const serverLocations = indexContractRefsInDir(rootDir, config, contractGroups);
+  const serverLocations = indexContractRefsInDir(
+    rootDir,
+    config.serverRoutesDir,
+    config.serverRouteBinder,
+    contractGroups
+  );
   const endpointById = new Map<string, ApiEndpointContractItem>();
   const endpointByKey = new Map<string, ApiEndpointContractItem>();
 
