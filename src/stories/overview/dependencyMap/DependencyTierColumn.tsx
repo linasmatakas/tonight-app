@@ -8,39 +8,28 @@ import { TIER_THEMES } from './dependencyMapConfig';
 import type { CategoryGroup } from './dependencyMapUtils';
 import { DependencyNodeCard } from './DependencyNodeCard';
 import { getCategoryIcon } from './nodeIcons';
+import type {
+  DependencyMapActions,
+  DependencyMapSelection,
+  DependencyMapViewState,
+} from './useDependencyMapState';
 
 export interface DependencyTierColumnProps {
   tier: DependencyTier;
   groups: CategoryGroup[];
-  selectedNode: SrcGraphNode | undefined;
-  usedBySet: Set<string>;
-  dependsOnSet: Set<string>;
-  callerImpactMap?: Map<string, number>;
-  dependsImpactMap?: Map<string, number>;
-  violationRuleByNeighborId: Map<string, string>;
   nodeById: Map<string, SrcGraphNode>;
-  showTypesAndData: boolean;
-  showLoc: boolean;
-  registerNodeRef: (
-    nodeId: string
-  ) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
-  actionSelectNode: (nodeId: string) => () => void;
+  view: DependencyMapViewState;
+  selection: DependencyMapSelection;
+  actions: DependencyMapActions;
 }
 
 export const DependencyTierColumn: React.FC<DependencyTierColumnProps> = ({
   tier,
   groups,
-  selectedNode,
-  usedBySet,
-  dependsOnSet,
-  callerImpactMap,
-  dependsImpactMap,
-  violationRuleByNeighborId,
   nodeById,
-  showTypesAndData,
-  showLoc,
-  registerNodeRef,
-  actionSelectNode,
+  view,
+  selection,
+  actions,
 }) => {
   const theme = TIER_THEMES[tier];
   const HeaderIcon =
@@ -81,17 +70,10 @@ export const DependencyTierColumn: React.FC<DependencyTierColumnProps> = ({
               <DependencyNodeCard
                 key={node.id}
                 node={node}
-                selectedNode={selectedNode}
-                usedBySet={usedBySet}
-                dependsOnSet={dependsOnSet}
-                callerImpactMap={callerImpactMap}
-                dependsImpactMap={dependsImpactMap}
-                violationRuleByNeighborId={violationRuleByNeighborId}
                 nodeById={nodeById}
-                showTypesAndData={showTypesAndData}
-                showLoc={showLoc}
-                registerNodeRef={registerNodeRef}
-                actionSelectNode={actionSelectNode}
+                view={view}
+                selection={selection}
+                actions={actions}
               />
             ))}
           </div>

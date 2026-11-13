@@ -4,9 +4,9 @@ import {
   SrcLayerCategory,
 } from '#storybook/overview/dependencyGraphTypes';
 import {
-  DEPENDENCY_GRAPH_SCAN_CONFIG,
-  LAYER_CLASSIFICATION_RULES,
-} from '../dependencyCruiserConfig';
+  ClassificationRuleKind,
+  type DependencyGraphConfig,
+} from './types';
 
 export interface ClassifiedSourceMeta {
   nodeId: string;
@@ -19,122 +19,127 @@ export interface ClassifiedSourceMeta {
   isUnclassifiedFallback?: boolean;
 }
 
-export function isBarrelFile(filePath: string): boolean {
-  return DEPENDENCY_GRAPH_SCAN_CONFIG.barrelFileRegex.test(filePath);
+export function isBarrelFile(
+  filePath: string,
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+): boolean {
+  return config.barrelFileRegex.test(filePath);
 }
 
-export function isServerFile(filePath: string): boolean {
+export function isTrackedGraphSource(
+  filePath: string,
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+): boolean {
+  if (config.excludedPrefixes.some((prefix) => filePath.startsWith(prefix))) {
+    return false;
+  }
   return (
-    DEPENDENCY_GRAPH_SCAN_CONFIG.serverExactFiles.includes(filePath) ||
-    DEPENDENCY_GRAPH_SCAN_CONFIG.serverFolderPrefixes.some((prefix) =>
-      filePath.startsWith(prefix)
-    )
+    config.trackedExactFiles.includes(filePath) ||
+    config.trackedPrefixes.some((prefix) => filePath.startsWith(prefix))
   );
 }
 
-export function isTrackedGraphSource(filePath: string): boolean {
-  return filePath.startsWith('src/') || isServerFile(filePath);
+export function isBootstrapOrStyleFile(
+  filePath: string,
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+): boolean {
+  return (
+    config.bootstrapExactFiles.includes(filePath) ||
+    config.bootstrapFolderPrefixes.some((prefix) => filePath.startsWith(prefix))
+  );
 }
 
-export function isBootstrapOrStyleFile(filePath: string): boolean {
-  return (
-    DEPENDENCY_GRAPH_SCAN_CONFIG.bootstrapExactFiles.includes(filePath) ||
-    DEPENDENCY_GRAPH_SCAN_CONFIG.bootstrapFolderPrefixes.some((prefix) =>
-      filePath.startsWith(prefix)
-    )
-  );
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 /**
- * Classifies a tracked `src/` or `server/` file into its architectural node
- * using the declarative rules in `.storybook/overview/dependencyCruiserConfig.ts`.
+ * Classifies a tracked file using declarative rules from `DependencyGraphConfig`.
  */
-export function classifySourceFile(filePath: string): ClassifiedSourceMeta {
+export function classifySourceFile(
+  filePath: string,
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+): ClassifiedSourceMeta {
   const baseName = path.basename(filePath).replace(/\.(tsx|ts)$/, '');
 
-  if (isServerFile(filePath)) {
-    return {
-      nodeId: 'server:backend',
-      label: 'Server: Backend',
-      shortName: 'Backend Server',
-      sublabel: 'server.ts + server/*',
-      category: SrcLayerCategory.SERVER,
-      tier: DependencyTier.CONSUMERS,
-      featureSlice: 'Server',
-    };
-  }
+  for (const rule of config.classificationRules) {
+    if (rule.kind === ClassificationRuleKind.SINGLETON) {
+      const matched =
+        rule.exactFiles?.includes(filePath) ||
+        rule.folderPrefixes?.some((prefix) => filePath.startsWith(prefix));
+      if (matched) {
+        return {
+          nodeId: rule.nodeId,
+          label: rule.label,
+          shortName: rule.shortName,
+          sublabel: rule.sublabel,
+          category: rule.category,
+          tier: rule.tier,
+          featureSlice: rule.featureSlice,
+        };
+      }
+      continue;
+    }
 
-  if (
-    DEPENDENCY_GRAPH_SCAN_CONFIG.shellExactFiles.includes(filePath) ||
-    DEPENDENCY_GRAPH_SCAN_CONFIG.shellFolderPrefixes.some((prefix) =>
-      filePath.startsWith(prefix)
-    )
-  ) {
-    return {
-      nodeId: 'shell:app',
-      label: 'Shell: App Shell',
-      shortName: 'App Shell',
-      sublabel: 'src/App.tsx + src/components/shell/*',
-      category: SrcLayerCategory.SHELL,
-      tier: DependencyTier.CONSUMERS,
-      featureSlice: 'App Shell',
-    };
-  }
+    if (
+      rule.kind === ClassificationRuleKind.SLICE_FOLDER &&
+      filePath.startsWith(rule.folderPrefix)
+    ) {
+      const sliceFolder =
+        filePath.slice(rule.folderPrefix.length).split('/')[0] ?? 'feature';
+      const prettySlice = capitalize(sliceFolder);
+      return {
+        nodeId: `${rule.idPrefix}:${sliceFolder}`,
+        label: `${rule.labelPrefix}: ${prettySlice}`,
+        shortName: prettySlice,
+        sublabel: `${rule.folderPrefix}${sliceFolder}/*`,
+        category: rule.category,
+        tier: rule.tier,
+        featureSlice: prettySlice,
+      };
+    }
 
-  if (filePath.startsWith(DEPENDENCY_GRAPH_SCAN_CONFIG.featureSlicesRoot)) {
-    const rel = filePath.slice(
-      DEPENDENCY_GRAPH_SCAN_CONFIG.featureSlicesRoot.length
-    );
-    const segments = rel.split('/');
-    const sliceFolder = segments[0] ?? 'feature';
-    const prettySlice =
-      sliceFolder.charAt(0).toUpperCase() + sliceFolder.slice(1);
-    return {
-      nodeId: `feature:${sliceFolder}`,
-      label: `Feature: ${prettySlice}`,
-      shortName: prettySlice,
-      sublabel: `${DEPENDENCY_GRAPH_SCAN_CONFIG.featureSlicesRoot}${sliceFolder}/*`,
-      category: SrcLayerCategory.FEATURES,
-      tier: DependencyTier.CONSUMERS,
-      featureSlice: prettySlice,
-    };
-  }
+    if (
+      rule.kind === ClassificationRuleKind.CONTEXT_PAIR &&
+      filePath.startsWith(rule.folderPrefix)
+    ) {
+      let stripped = baseName;
+      for (const suffix of rule.stripSuffixes) {
+        stripped = stripped.replace(new RegExp(`${suffix}$`, 'i'), '');
+      }
+      const normalizedKey = stripped.toLowerCase();
+      const prettyContextName = `${capitalize(normalizedKey)}${rule.nameSuffix}`;
+      return {
+        nodeId: `${rule.idPrefix}:${normalizedKey}`,
+        label: `${rule.labelPrefix}: ${prettyContextName}`,
+        shortName: prettyContextName,
+        sublabel: `${rule.folderPrefix}${prettyContextName}*`,
+        category: rule.category,
+        tier: rule.tier,
+      };
+    }
 
-  if (filePath.startsWith(DEPENDENCY_GRAPH_SCAN_CONFIG.contextRoot)) {
-    const normalizedKey = baseName
-      .replace(/ContextDef$/i, '')
-      .replace(/Context$/i, '')
-      .toLowerCase();
-    const prettyContextName =
-      normalizedKey.charAt(0).toUpperCase() +
-      normalizedKey.slice(1) +
-      'Context';
-    return {
-      nodeId: `context:${normalizedKey}`,
-      label: `Context: ${prettyContextName}`,
-      shortName: prettyContextName,
-      sublabel: `${DEPENDENCY_GRAPH_SCAN_CONFIG.contextRoot}${prettyContextName}*`,
-      category: SrcLayerCategory.CONTEXT,
-      tier: DependencyTier.ORCHESTRATION,
-    };
-  }
+    if (
+      rule.kind === ClassificationRuleKind.SUBFOLDER_FILE &&
+      filePath.startsWith(rule.folderPrefix)
+    ) {
+      const segments = filePath.slice(rule.folderPrefix.length).split('/');
+      const subfolder =
+        segments.length > 1 ? (segments[0] ?? rule.defaultSubfolder) : rule.defaultSubfolder;
+      return {
+        nodeId: `${rule.idPrefix}:${baseName}`,
+        label: `${rule.labelPrefix}: ${baseName}`,
+        shortName: baseName,
+        sublabel: `${rule.sublabelPrefix}/${subfolder}/${baseName}`,
+        category: rule.category,
+        tier: rule.tier,
+      };
+    }
 
-  if (filePath.startsWith(DEPENDENCY_GRAPH_SCAN_CONFIG.uiRoot)) {
-    const rel = filePath.slice(DEPENDENCY_GRAPH_SCAN_CONFIG.uiRoot.length);
-    const segments = rel.split('/');
-    const uiSubfolder = segments.length > 1 ? segments[0] ?? 'ui' : 'ui';
-    return {
-      nodeId: `ui:${baseName}`,
-      label: `UI: ${baseName}`,
-      shortName: baseName,
-      sublabel: `ui/${uiSubfolder}/${baseName}`,
-      category: SrcLayerCategory.UI,
-      tier: DependencyTier.BUILDING_BLOCKS,
-    };
-  }
-
-  for (const rule of LAYER_CLASSIFICATION_RULES) {
-    if (filePath.startsWith(rule.pathPrefix)) {
+    if (
+      rule.kind === ClassificationRuleKind.FILE &&
+      filePath.startsWith(rule.pathPrefix)
+    ) {
       return {
         nodeId: `${rule.idPrefix}:${baseName}`,
         label: `${rule.labelPrefix}: ${baseName}`,

@@ -103,6 +103,17 @@ export interface ApiEndpointContractItem {
   nestedModels: ExpandedTypeModel[];
 }
 
+export interface ErrorStatusMetaItem {
+  label: string;
+  description: string;
+  payloadType: string;
+}
+
+export interface ApiContractsMeta {
+  domainLabels: Partial<Record<ContractDomain, string>>;
+  errorStatusMeta: Record<number, ErrorStatusMetaItem>;
+}
+
 export interface ApiContractsSummary {
   totalEndpoints: number;
   matchedCount: number;
@@ -115,4 +126,5 @@ export interface ApiContractsSummary {
 export interface ApiContractsPayload {
   endpoints: ApiEndpointContractItem[];
   summary: ApiContractsSummary;
+  meta?: ApiContractsMeta;
 }

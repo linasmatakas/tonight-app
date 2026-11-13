@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import type { z } from 'zod';
-import { inferContractErrorCodes } from '#shared/schemas/contractDsl';
 import {
+  ApiEndpointDomain,
   ContractAlignmentStatus,
   EndpointAuthPolicy,
   HttpMethod,
@@ -16,11 +16,15 @@ import {
   type RequestSchemaRef,
   type TsPropertyField,
 } from '#storybook/overview/apiContractsTypes';
-import {
-  API_CONTRACTS_CONFIG,
-  type ApiContractsExtractorConfig,
-} from '../apiContractsConfig';
 import { buildZodSchemaNamingIndex, extractZodFields } from './jsonSchemaFieldExtractor';
+import type { ApiContractsExtractorConfig } from './types';
+
+type ProjectApiContractsConfig = ApiContractsExtractorConfig<
+  ApiEndpointDomain,
+  HttpMethod,
+  ContractAlignmentStatus,
+  EndpointAuthPolicy
+>;
 
 interface DiscoveredClientCall {
   contractRefKey?: string;
@@ -67,7 +71,8 @@ function unwrapExpression(expr: ts.Expression | undefined): ts.Expression | unde
 
 function resolveContractRefExpression(
   expr: ts.Expression | undefined,
-  contractGroups: ReadonlySet<string>
+  contractGroups: ReadonlySet<string>,
+  groupSuffix: string
 ): string | undefined {
   const target = unwrapExpression(expr);
   if (!target || !ts.isPropertyAccessExpression(target)) {
@@ -76,8 +81,8 @@ function resolveContractRefExpression(
 
   const endpointName = target.name.text;
   const owner = unwrapExpression(target.expression);
-  if (owner && ts.isIdentifier(owner) && owner.text.endsWith('Contracts')) {
-    const groupName = owner.text.slice(0, -'Contracts'.length);
+  if (owner && ts.isIdentifier(owner) && owner.text.endsWith(groupSuffix)) {
+    const groupName = owner.text.slice(0, -groupSuffix.length);
     if (contractGroups.has(groupName)) {
       return `${groupName}.${endpointName}`;
     }
@@ -90,7 +95,8 @@ function indexContractRefsInDir(
   rootDir: string,
   relDir: string,
   calleeName: string,
-  contractGroups: ReadonlySet<string>
+  contractGroups: ReadonlySet<string>,
+  groupSuffix: string
 ): Map<string, SourceLocation> {
   const map = new Map<string, SourceLocation>();
   if (contractGroups.size === 0) {
@@ -121,7 +127,7 @@ function indexContractRefsInDir(
 
         if (matchesCallee) {
           for (const arg of node.arguments) {
-            const key = resolveContractRefExpression(arg, contractGroups);
+            const key = resolveContractRefExpression(arg, contractGroups, groupSuffix);
             if (key && !map.has(key)) {
               const line = sf.getLineAndCharacterOfPosition(arg.getStart(sf)).line + 1;
               map.set(key, { filePath: relPath, line });
@@ -145,7 +151,7 @@ function collectClientApiFnCalls(
   sf: ts.SourceFile,
   serviceBase: string,
   relPath: string,
-  config: ApiContractsExtractorConfig,
+  config: ProjectApiContractsConfig,
   contractGroups: ReadonlySet<string>,
   results: DiscoveredClientCall[]
 ): void {
@@ -161,7 +167,11 @@ function collectClientApiFnCalls(
         callee.expression.getText(sf) === callerRoot &&
         callee.name.text === callerMethod
       ) {
-        const contractRefKey = resolveContractRefExpression(child.arguments[0], contractGroups);
+        const contractRefKey = resolveContractRefExpression(
+          child.arguments[0],
+          contractGroups,
+          config.contractGroupSuffix
+        );
         if (contractRefKey) {
           results.push({
             contractRefKey,
@@ -178,7 +188,6 @@ function collectClientApiFnCalls(
         }
       }
 
-      // Safety net: flag raw uncontracted fetch('/api/...') calls in client API modules
       if (ts.isIdentifier(callee) && callee.text === 'fetch') {
         const firstArg = child.arguments[0];
         if (
@@ -208,7 +217,7 @@ function collectClientApiFnCalls(
 
 function scanClientApiCalls(
   rootDir: string,
-  config: ApiContractsExtractorConfig,
+  config: ProjectApiContractsConfig,
   contractGroups: ReadonlySet<string>
 ): DiscoveredClientCall[] {
   const results: DiscoveredClientCall[] = [];
@@ -230,7 +239,7 @@ function scanClientApiCalls(
     const formatParams = (params: ts.NodeArray<ts.ParameterDeclaration>): string =>
       params
         .map((p) => p.getText(sf))
-        .filter((p) => !p.startsWith('cancelGroup'))
+        .filter((p) => !config.ignoredClientParams.some((ignored) => p.startsWith(ignored)))
         .join(', ');
 
     const visitFile = (node: ts.Node): void => {
@@ -287,7 +296,7 @@ function scanClientApiCalls(
  */
 export async function buildApiContractsPayload(
   rootDir: string,
-  config: ApiContractsExtractorConfig = API_CONTRACTS_CONFIG
+  config: ProjectApiContractsConfig
 ): Promise<ApiContractsPayload> {
   const namingIndex = buildZodSchemaNamingIndex(config.schemas);
   const contractGroups = new Set(Object.keys(config.contracts));
@@ -295,7 +304,8 @@ export async function buildApiContractsPayload(
     rootDir,
     config.serverRoutesDir,
     config.serverRouteBinder,
-    contractGroups
+    contractGroups,
+    config.contractGroupSuffix
   );
   const endpointById = new Map<string, ApiEndpointContractItem>();
   const endpointByKey = new Map<string, ApiEndpointContractItem>();
@@ -365,7 +375,7 @@ export async function buildApiContractsPayload(
           responses: contract.response
             ? successCodes.map((statusCode) => ({ statusCode, fields: responseFields }))
             : [],
-          errorStatusCodes: inferContractErrorCodes(contract),
+          errorStatusCodes: config.inferErrorCodes(contract),
         },
         clientCalls: [],
         nestedModels: Array.from(nestedModels.values()).sort((a, b) => a.tier - b.tier),
@@ -443,6 +453,10 @@ export async function buildApiContractsPayload(
       authProtectedCount: endpoints.filter(
         (e) => e.server?.authPolicy === EndpointAuthPolicy.REQUIRED
       ).length,
+    },
+    meta: {
+      domainLabels: config.domainLabels,
+      errorStatusMeta: config.errorStatusMeta,
     },
   };
 }

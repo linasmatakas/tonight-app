@@ -6,6 +6,7 @@ import {
   type SrcGraphEdge,
   type SrcGraphNode,
   type SvgCurveLine,
+  type TransitiveCallerImpact,
 } from '#storybook/overview/dependencyGraphTypes';
 import {
   CATEGORY_META,
@@ -33,6 +34,84 @@ export function groupByCategory(items: SrcGraphNode[]): CategoryGroup[] {
 }
 
 /**
+ * Computes shortest hop distances from direct neighbor IDs via BFS.
+ */
+export function computeHopDistances(
+  startIds: string[],
+  nodeById: Map<string, SrcGraphNode>,
+  getNextIds: (node: SrcGraphNode) => string[],
+  excludeId: string
+): Map<string, number> {
+  const hopMap = new Map<string, number>();
+  const queue: { id: string; hop: number }[] = [];
+
+  for (const directId of startIds) {
+    hopMap.set(directId, 1);
+    queue.push({ id: directId, hop: 1 });
+  }
+
+  while (queue.length > 0) {
+    const { id, hop } = queue.shift()!;
+    const node = nodeById.get(id);
+    if (!node) {
+      continue;
+    }
+    for (const nextId of getNextIds(node)) {
+      if (!hopMap.has(nextId) && nextId !== excludeId) {
+        hopMap.set(nextId, hop + 1);
+        queue.push({ id: nextId, hop: hop + 1 });
+      }
+    }
+  }
+
+  return hopMap;
+}
+
+/**
+ * Splits visible direct and transitive neighbors from a BFS hop map.
+ */
+export function partitionVisibleNeighbors(params: {
+  directIds: string[];
+  hopMap: Map<string, number>;
+  nodeById: Map<string, SrcGraphNode>;
+  showTypesAndData: boolean;
+  showTransitive: boolean;
+}): {
+  direct: string[];
+  transitive: TransitiveCallerImpact[];
+  activeIds: string[];
+} {
+  const { directIds, hopMap, nodeById, showTypesAndData, showTransitive } = params;
+  const isIncluded = (id: string): boolean => {
+    const node = nodeById.get(id);
+    return (
+      node !== undefined &&
+      (showTypesAndData || node.tier !== DependencyTier.CONTRACTS_AND_DATA)
+    );
+  };
+
+  const direct = directIds.filter(isIncluded);
+  const transitive: TransitiveCallerImpact[] = [];
+
+  if (showTransitive) {
+    for (const [nodeId, hopDistance] of hopMap.entries()) {
+      if (hopDistance > 1 && isIncluded(nodeId)) {
+        transitive.push({ nodeId, hopDistance });
+      }
+    }
+    transitive.sort((a, b) => a.hopDistance - b.hopDistance);
+  }
+
+  return {
+    direct,
+    transitive,
+    activeIds: showTransitive
+      ? [...direct, ...transitive.map((entry) => entry.nodeId)]
+      : direct,
+  };
+}
+
+/**
  * Computes a clean folder prefix badge and short file names with LOC counts
  * for the 1st column of the Selected Node Inspector.
  */
@@ -45,31 +124,35 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
     return { folderPrefix: '', fileEntries: [] };
   }
 
+  const toEntry = (fullPath: string, shortName: string): SelectedFileEntry => ({
+    fullPath,
+    shortName,
+    loc: node.fileLoc[fullPath] ?? 0,
+    isDynamic: Boolean(node.dynamicFiles?.includes(fullPath)),
+  });
+
   if (node.category === SrcLayerCategory.SERVER) {
     return {
       folderPrefix: 'server.ts + server/',
-      fileEntries: files.map((f) => ({
-        fullPath: f,
-        shortName: f.startsWith('server/') ? f.slice('server/'.length) : f,
-        loc: node.fileLoc[f] ?? 0,
-        isDynamic: Boolean(node.dynamicFiles?.includes(f)),
-      })),
+      fileEntries: files.map((f) =>
+        toEntry(f, f.startsWith('server/') ? f.slice('server/'.length) : f)
+      ),
     };
   }
 
   if (node.category === SrcLayerCategory.SHELL) {
     return {
       folderPrefix: 'src/App.tsx + src/components/shell/',
-      fileEntries: files.map((f) => ({
-        fullPath: f,
-        shortName: f.startsWith('src/components/shell/')
-          ? f.slice('src/components/shell/'.length)
-          : f.startsWith('src/')
-            ? f.slice('src/'.length)
-            : f,
-        loc: node.fileLoc[f] ?? 0,
-        isDynamic: Boolean(node.dynamicFiles?.includes(f)),
-      })),
+      fileEntries: files.map((f) =>
+        toEntry(
+          f,
+          f.startsWith('src/components/shell/')
+            ? f.slice('src/components/shell/'.length)
+            : f.startsWith('src/')
+              ? f.slice('src/'.length)
+              : f
+        )
+      ),
     };
   }
 
@@ -77,28 +160,11 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
     const single = files[0]!;
     const lastSlash = single.lastIndexOf('/');
     if (lastSlash === -1) {
-      return {
-        folderPrefix: './',
-        fileEntries: [
-          {
-            fullPath: single,
-            shortName: single,
-            loc: node.fileLoc[single] ?? 0,
-            isDynamic: Boolean(node.dynamicFiles?.includes(single)),
-          },
-        ],
-      };
+      return { folderPrefix: './', fileEntries: [toEntry(single, single)] };
     }
     return {
       folderPrefix: single.slice(0, lastSlash + 1),
-      fileEntries: [
-        {
-          fullPath: single,
-          shortName: single.slice(lastSlash + 1),
-          loc: node.fileLoc[single] ?? 0,
-          isDynamic: Boolean(node.dynamicFiles?.includes(single)),
-        },
-      ],
+      fileEntries: [toEntry(single, single.slice(lastSlash + 1))],
     };
   }
 
@@ -123,12 +189,9 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
     commonLen > 0 ? `${firstDirParts.slice(0, commonLen).join('/')}/` : '';
   return {
     folderPrefix: prefix || './',
-    fileEntries: files.map((f) => ({
-      fullPath: f,
-      shortName: prefix && f.startsWith(prefix) ? f.slice(prefix.length) : f,
-      loc: node.fileLoc[f] ?? 0,
-      isDynamic: Boolean(node.dynamicFiles?.includes(f)),
-    })),
+    fileEntries: files.map((f) =>
+      toEntry(f, prefix && f.startsWith(prefix) ? f.slice(prefix.length) : f)
+    ),
   };
 }
 
@@ -143,26 +206,26 @@ export function computeInspectorFlexWeights(params: {
 } {
   const { fileAndViolationWeight, usedByCount, dependsOnCount } = params;
 
-  let col1FlexWeight = 'lg:flex-[1.1]';
-  if (fileAndViolationWeight > 8) {
-    col1FlexWeight = 'lg:flex-[1.6]';
-  } else if (fileAndViolationWeight > 3) {
-    col1FlexWeight = 'lg:flex-[1.3]';
-  }
+  const col1FlexWeight =
+    fileAndViolationWeight > 8
+      ? 'lg:flex-[1.6]'
+      : fileAndViolationWeight > 3
+        ? 'lg:flex-[1.3]'
+        : 'lg:flex-[1.1]';
 
-  let col2FlexWeight = 'lg:flex-[0.9]';
-  if (usedByCount > 8) {
-    col2FlexWeight = 'lg:flex-[1.8]';
-  } else if (usedByCount > 3) {
-    col2FlexWeight = 'lg:flex-[1.3]';
-  }
+  const col2FlexWeight =
+    usedByCount > 8
+      ? 'lg:flex-[1.8]'
+      : usedByCount > 3
+        ? 'lg:flex-[1.3]'
+        : 'lg:flex-[0.9]';
 
-  let col3FlexWeight = 'lg:flex-[1]';
-  if (dependsOnCount > 10) {
-    col3FlexWeight = 'lg:flex-[2.2]';
-  } else if (dependsOnCount > 4) {
-    col3FlexWeight = 'lg:flex-[1.5]';
-  }
+  const col3FlexWeight =
+    dependsOnCount > 10
+      ? 'lg:flex-[2.2]'
+      : dependsOnCount > 4
+        ? 'lg:flex-[1.5]'
+        : 'lg:flex-[1]';
 
   return { col1FlexWeight, col2FlexWeight, col3FlexWeight };
 }

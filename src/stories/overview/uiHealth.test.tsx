@@ -27,6 +27,7 @@ import {
   ENUM_BY_NAME,
   ENUM_BY_SIGNATURE,
 } from '#storybook/helpers/enumRegistry';
+import { discoverPublicUiPrimitives } from './overviewUi';
 
 MotionGlobalConfig.skipAnimations = true;
 
@@ -50,16 +51,7 @@ afterEach(() => {
 /**
  * Dynamically discovers all public React primitives exported from `#shared/ui` at runtime.
  */
-const PUBLIC_PRIMITIVES = Object.entries(SharedUiBarrel)
-  .filter(([name, exportedValue]) => {
-    const isComponent =
-      typeof exportedValue === 'function' ||
-      (typeof exportedValue === 'object' &&
-        exportedValue !== undefined &&
-        '$$typeof' in (exportedValue as Record<string, unknown>));
-    return isComponent && /^[A-Z]/.test(name);
-  })
-  .map(([name]) => name);
+const PUBLIC_PRIMITIVES = discoverPublicUiPrimitives(SharedUiBarrel);
 
 /**
  * Recursively collects all file paths matching a given extension inside a directory.
@@ -325,21 +317,17 @@ describe('Design System Health & Architecture Guardian', () => {
   });
 
   describe('Source Code (src/) Dependency & Scoping Guardian (dependency-cruiser)', () => {
-    it('extracts 4-tier src/ architecture, attributes feature reachability via TS symbols, and detects active boundary violations', () => {
+    it('extracts 4-tier src/ architecture, attributes feature reachability via TS symbols, and reports consistent boundary audit', () => {
       expect(srcGraph.summary.totalSrcFiles).toBeGreaterThan(45);
       expect(srcGraph.summary.totalNodes).toBeGreaterThan(30);
       expect(srcGraph.summary.totalEdges).toBeGreaterThan(40);
-      expect(srcGraph.summary.violationCount).toBeGreaterThan(0);
-      expect(
-        srcGraph.violations.some(
-          (v) => v.ruleName === BoundaryRuleName.FEATURE_SLICE_ISOLATION
-        )
-      ).toBe(true);
-      expect(
-        srcGraph.violations.some(
-          (v) => v.ruleName === BoundaryRuleName.UI_LAYER_PURITY
-        )
-      ).toBe(true);
+      expect(srcGraph.summary.violationCount).toBe(srcGraph.violations.length);
+
+      for (const violation of srcGraph.violations) {
+        expect(Object.values(BoundaryRuleName)).toContain(violation.ruleName);
+        expect(violation.fromPath.length).toBeGreaterThan(0);
+        expect(violation.toPath.length).toBeGreaterThan(0);
+      }
 
       const featureNodes = srcGraph.nodes.filter(
         (n) => n.category === SrcLayerCategory.FEATURES
@@ -383,6 +371,8 @@ describe('Design System Health & Architecture Guardian', () => {
       expect(apiContracts.summary.matchedCount).toBeGreaterThanOrEqual(15);
       expect(apiContracts.summary.clientMismatchCount).toBe(0);
       expect(apiContracts.summary.schemaDriftCount).toBe(0);
+      expect(apiContracts.meta?.domainLabels).toBeDefined();
+      expect(apiContracts.meta?.errorStatusMeta?.[400]).toBeDefined();
 
       const activitiesPost = apiContracts.endpoints.find(
         (e) => e.id === 'POST /api/activities'

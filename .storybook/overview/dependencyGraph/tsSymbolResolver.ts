@@ -1,19 +1,30 @@
 import path from 'node:path';
 import ts from 'typescript';
+import type {
+  DependencyTier,
+  SrcLayerCategory,
+} from '#storybook/overview/dependencyGraphTypes';
 import {
   isBarrelFile,
   isBootstrapOrStyleFile,
   isTrackedGraphSource,
 } from './sourceClassifier';
+import type { DependencyGraphConfig } from './types';
+
+export interface TsGraphContext {
+  resolvedTargetsBySource: Map<string, Set<string>>;
+  sourceLinesByFile: Map<string, number>;
+}
 
 /**
- * Uses the native TypeScript Compiler API (`checker.getAliasedSymbol`) to unwrap
- * `#shared/*` path aliases and `index.ts` barrel re-exports directly to the
- * concrete `src/` or `server/` file that declares each imported symbol.
+ * Creates one shared TypeScript `ts.Program` to both unwrap `#shared/*` aliases
+ * and `index.ts` barrel re-exports to concrete declaration files and collect
+ * accurate line counts without extra disk reads.
  */
-export function resolveTsSymbolDependenciesBySourceFile(
-  rootDir: string
-): Map<string, Set<string>> {
+export function buildTsGraphContext(
+  rootDir: string,
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+): TsGraphContext {
   const configPath = path.join(rootDir, 'tsconfig.json');
   const readResult = ts.readConfigFile(configPath, ts.sys.readFile);
   const parsedConfig = ts.parseJsonConfigFileContent(
@@ -22,12 +33,22 @@ export function resolveTsSymbolDependenciesBySourceFile(
     rootDir
   );
 
+  const trackedRootNames = parsedConfig.fileNames.filter((absPath) => {
+    const relPath = path.relative(rootDir, absPath).replace(/\\/g, '/');
+    return isTrackedGraphSource(relPath, config);
+  });
+
   const program = ts.createProgram({
-    rootNames: parsedConfig.fileNames,
-    options: parsedConfig.options,
+    rootNames: trackedRootNames,
+    options: {
+      ...parsedConfig.options,
+      noLib: true,
+      types: [],
+    },
   });
   const checker = program.getTypeChecker();
   const resolvedTargetsBySource = new Map<string, Set<string>>();
+  const sourceLinesByFile = new Map<string, number>();
 
   const recordSymbolTarget = (
     targets: Set<string>,
@@ -50,9 +71,9 @@ export function resolveTsSymbolDependenciesBySourceFile(
         .relative(rootDir, decl.getSourceFile().fileName)
         .replace(/\\/g, '/');
       if (
-        isTrackedGraphSource(declFile) &&
-        !isBarrelFile(declFile) &&
-        !isBootstrapOrStyleFile(declFile)
+        isTrackedGraphSource(declFile, config) &&
+        !isBarrelFile(declFile, config) &&
+        !isBootstrapOrStyleFile(declFile, config)
       ) {
         targets.add(declFile);
       }
@@ -67,13 +88,18 @@ export function resolveTsSymbolDependenciesBySourceFile(
       .relative(rootDir, sourceFile.fileName)
       .replace(/\\/g, '/');
     if (
-      !isTrackedGraphSource(relSource) ||
-      relSource.startsWith('src/stories/') ||
-      isBarrelFile(relSource) ||
-      isBootstrapOrStyleFile(relSource)
+      !isTrackedGraphSource(relSource, config) ||
+      isBarrelFile(relSource, config) ||
+      isBootstrapOrStyleFile(relSource, config)
     ) {
       continue;
     }
+
+    const trimmed = sourceFile.text.trimEnd();
+    sourceLinesByFile.set(
+      relSource,
+      trimmed ? trimmed.split(/\r?\n/).length : 0
+    );
 
     const targets = new Set<string>();
 
@@ -100,5 +126,5 @@ export function resolveTsSymbolDependenciesBySourceFile(
     resolvedTargetsBySource.set(relSource, targets);
   }
 
-  return resolvedTargetsBySource;
+  return { resolvedTargetsBySource, sourceLinesByFile };
 }

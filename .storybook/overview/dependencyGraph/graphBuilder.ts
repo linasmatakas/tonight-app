@@ -1,17 +1,8 @@
 /**
  * Dependency Graph Builder (`graphBuilder.ts`)
  *
- * Combines `dependency-cruiser` module & boundary rule analysis with TypeScript AST
- * symbol resolution (`tsSymbolResolver.ts`) to construct the 4-tier architectural
- * dependency graph rendered in Storybook (`virtual:dependency-graph`).
- *
- * - Input (`rootDir: string`): Absolute workspace root path containing `tsconfig.json`, `src/`, and `server/`.
- * - Output (`Promise<SrcDependencyGraphPayload>`):
- *   - `nodes`: Architectural nodes grouped into 4 tiers with member files, LOC, dynamic chunk metrics, and caller scope health.
- *   - `edges`: Directed module-to-module edges (`fromId -> toId`), flagging dynamic imports and boundary violations.
- *   - `violations`: Architectural boundary rule violations mapped to their source and target graph nodes.
- *   - `sourceAudit`: Non-graphed source inventory (barrel `index.ts` files, bootstrap/style files, and any unclassified files).
- *   - `summary`: Aggregate project counts (files, LOC, nodes, edges, single-caller items, unused items, and violations).
+ * Config-driven engine combining `dependency-cruiser` module & boundary checks
+ * with TypeScript AST symbol resolution (`tsSymbolResolver.ts`).
  */
 import path from 'node:path';
 import ts from 'typescript';
@@ -32,24 +23,21 @@ import {
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
 import {
-  CATEGORY_SORT_ORDER,
-  DEPENDENCY_GRAPH_SCAN_CONFIG,
-  SRC_CRUISE_OPTIONS,
-} from '../dependencyCruiserConfig';
-import {
   classifySourceFile,
   isBarrelFile,
   isBootstrapOrStyleFile,
   isTrackedGraphSource,
 } from './sourceClassifier';
-import { resolveTsSymbolDependenciesBySourceFile } from './tsSymbolResolver';
+import { buildTsGraphContext } from './tsSymbolResolver';
+import type { DependencyGraphConfig } from './types';
 
 const dynamicImport = new Function('specifier', 'return import(specifier)') as <T>(
   specifier: string
 ) => Promise<T>;
 
 function computeNodeScopeHealth(
-  nodeMap: Map<string, SrcGraphNode>
+  nodeMap: Map<string, SrcGraphNode>,
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
 ): {
   singleFeatureScopedCount: number;
   unusedCount: number;
@@ -58,6 +46,7 @@ function computeNodeScopeHealth(
   let singleFeatureScopedCount = 0;
   let unusedCount = 0;
   const unusedNodeIds: string[] = [];
+  const { scopeLabels } = config;
 
   for (const node of nodeMap.values()) {
     node.dependsOnIds.sort();
@@ -101,24 +90,22 @@ function computeNodeScopeHealth(
       const allUi = directCallers.every(
         (c) => c.category === SrcLayerCategory.UI
       );
-      const allHooksOrContext = directCallers.every(
-        (c) =>
-          c.category === SrcLayerCategory.HOOKS ||
-          c.category === SrcLayerCategory.CONTEXT
+      const allOrchestration = directCallers.every((c) =>
+        scopeLabels.orchestrationCategories.includes(c.category)
       );
 
       if (allFeatures) {
-        node.scopeBadgeLabel = `Used by ${directCallers.length} features`;
+        node.scopeBadgeLabel = scopeLabels.allFeatures(directCallers.length);
       } else if (allUi) {
-        node.scopeBadgeLabel = `Used by ${directCallers.length} UI items`;
-      } else if (allHooksOrContext) {
-        node.scopeBadgeLabel = `Used by ${directCallers.length} hooks/contexts`;
+        node.scopeBadgeLabel = scopeLabels.allUi(directCallers.length);
+      } else if (allOrchestration) {
+        node.scopeBadgeLabel = scopeLabels.allOrchestration(directCallers.length);
       } else if (directFeatureCallers.length > 0) {
         const otherCount = directCallers.length - directFeatureCallers.length;
         node.scopeBadgeLabel =
           otherCount > 0
             ? `Used by ${directFeatureCallers.length} feat + ${otherCount} more`
-            : `Used by ${directFeatureCallers.length} features`;
+            : scopeLabels.allFeatures(directFeatureCallers.length);
       } else {
         node.scopeBadgeLabel = `Used by ${directCallers.length} modules`;
       }
@@ -133,20 +120,18 @@ function computeNodeScopeHealth(
 }
 
 /**
- * Scans `src/` and `server/` to build the complete dependency & scoping payload.
- *
- * @param rootDir - Absolute path to the repository root containing `tsconfig.json`.
- * @returns Complete `SrcDependencyGraphPayload` with classified nodes, edges, boundary violations, source audit, and summary metrics.
+ * Scans configured source roots using `DependencyGraphConfig` to build the dependency & scoping payload.
  */
 export async function buildSrcDependencyGraph(
-  rootDir: string
+  rootDir: string,
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
 ): Promise<SrcDependencyGraphPayload> {
   const { cruise } = await dynamicImport<{ cruise: typeof CruiseFn }>(
     'dependency-cruiser'
   );
 
-  const cruiseResponse = await cruise(DEPENDENCY_GRAPH_SCAN_CONFIG.entryRoots, {
-    ...SRC_CRUISE_OPTIONS,
+  const cruiseResponse = await cruise(config.entryRoots, {
+    ...config.cruiseOptions,
     tsConfig: {
       fileName: path.join(rootDir, 'tsconfig.json'),
     },
@@ -159,23 +144,24 @@ export async function buildSrcDependencyGraph(
 
   const modulesBySource = new Map(
     cruiseOutput.modules
-      .filter((m) => isTrackedGraphSource(m.source))
+      .filter((m) => isTrackedGraphSource(m.source, config))
       .map((m) => [m.source, m])
   );
 
-  const tsResolvedTargetsBySource =
-    resolveTsSymbolDependenciesBySourceFile(rootDir);
+  const { resolvedTargetsBySource, sourceLinesByFile } = buildTsGraphContext(
+    rootDir,
+    config
+  );
 
   const nodeMap = new Map<string, SrcGraphNode>();
   const fileToNodeId = new Map<string, string>();
-
   const barrelFiles: NonGraphedSourceItem[] = [];
   const bootstrapAndStyleFiles: NonGraphedSourceItem[] = [];
   const unclassifiedSrcFiles: NonGraphedSourceItem[] = [];
   let totalProjectLoc = 0;
 
   for (const filePath of Array.from(modulesBySource.keys()).sort()) {
-    if (isBarrelFile(filePath)) {
+    if (isBarrelFile(filePath, config)) {
       barrelFiles.push({
         filePath,
         kind: NonGraphedSourceKind.BARREL,
@@ -184,7 +170,7 @@ export async function buildSrcDependencyGraph(
       continue;
     }
 
-    if (isBootstrapOrStyleFile(filePath)) {
+    if (isBootstrapOrStyleFile(filePath, config)) {
       bootstrapAndStyleFiles.push({
         filePath,
         kind: NonGraphedSourceKind.BOOTSTRAP_STYLE,
@@ -193,18 +179,20 @@ export async function buildSrcDependencyGraph(
       continue;
     }
 
-    const meta = classifySourceFile(filePath);
+    const meta = classifySourceFile(filePath, config);
     if (meta.isUnclassifiedFallback) {
       unclassifiedSrcFiles.push({
         filePath,
         kind: NonGraphedSourceKind.UNCLASSIFIED_SRC,
-        reason:
-          'Located in a folder outside configured layer rules in .storybook/overview/dependencyCruiserConfig.ts.',
+        reason: `Located in a folder outside configured layer rules in ${config.unclassifiedHintPath}.`,
       });
     }
 
-    const rawText = ts.sys.readFile(path.join(rootDir, filePath)) ?? '';
-    const lineCount = rawText ? rawText.trimEnd().split(/\r?\n/).length : 0;
+    let lineCount = sourceLinesByFile.get(filePath);
+    if (lineCount === undefined) {
+      const rawText = ts.sys.readFile(path.join(rootDir, filePath)) ?? '';
+      lineCount = rawText ? rawText.trimEnd().split(/\r?\n/).length : 0;
+    }
     totalProjectLoc += lineCount;
 
     fileToNodeId.set(filePath, meta.nodeId);
@@ -280,7 +268,10 @@ export async function buildSrcDependencyGraph(
   };
 
   for (const [sourcePath, mod] of modulesBySource.entries()) {
-    if (isBarrelFile(sourcePath) || isBootstrapOrStyleFile(sourcePath)) {
+    if (
+      isBarrelFile(sourcePath, config) ||
+      isBootstrapOrStyleFile(sourcePath, config)
+    ) {
       continue;
     }
     const fromNodeId = fileToNodeId.get(sourcePath);
@@ -288,7 +279,7 @@ export async function buildSrcDependencyGraph(
       continue;
     }
 
-    const tsTargets = tsResolvedTargetsBySource.get(sourcePath);
+    const tsTargets = resolvedTargetsBySource.get(sourcePath);
     if (tsTargets) {
       for (const targetFile of tsTargets) {
         const toNodeId = fileToNodeId.get(targetFile);
@@ -301,8 +292,8 @@ export async function buildSrcDependencyGraph(
     for (const dep of mod.dependencies) {
       const targetPath = dep.resolved;
       if (
-        !isTrackedGraphSource(targetPath) ||
-        isBootstrapOrStyleFile(targetPath)
+        !isTrackedGraphSource(targetPath, config) ||
+        isBootstrapOrStyleFile(targetPath, config)
       ) {
         continue;
       }
@@ -327,7 +318,7 @@ export async function buildSrcDependencyGraph(
         }
       }
 
-      if (!isBarrelFile(targetPath)) {
+      if (!isBarrelFile(targetPath, config)) {
         const toNodeId = fileToNodeId.get(targetPath);
         if (toNodeId) {
           registerNodeEdge(fromNodeId, toNodeId, isViolation, ruleName, isDynamic);
@@ -366,7 +357,6 @@ export async function buildSrcDependencyGraph(
     }
   }
 
-  // Calculate dynamic import lines of code (LOC)
   for (const node of nodeMap.values()) {
     if (node.dynamicFiles && node.dynamicFiles.length > 0) {
       node.dynamicLoc = node.dynamicFiles.reduce(
@@ -377,7 +367,7 @@ export async function buildSrcDependencyGraph(
   }
 
   const { singleFeatureScopedCount, unusedCount, unusedNodeIds } =
-    computeNodeScopeHealth(nodeMap);
+    computeNodeScopeHealth(nodeMap, config);
 
   const resolveViolationNodeId = (
     rawPath: string,
@@ -387,8 +377,8 @@ export async function buildSrcDependencyGraph(
     if (direct) {
       return direct;
     }
-    if (isBarrelFile(rawPath) && companionFromPath) {
-      const tsTargets = tsResolvedTargetsBySource.get(companionFromPath);
+    if (isBarrelFile(rawPath, config) && companionFromPath) {
+      const tsTargets = resolvedTargetsBySource.get(companionFromPath);
       const barrelMod = modulesBySource.get(rawPath);
       for (const dep of barrelMod?.dependencies ?? []) {
         if (tsTargets?.has(dep.resolved)) {
@@ -405,7 +395,7 @@ export async function buildSrcDependencyGraph(
   const violations: BoundaryViolationItem[] = (
     cruiseOutput.summary.violations ?? []
   )
-    .filter((v) => isTrackedGraphSource(v.from))
+    .filter((v) => isTrackedGraphSource(v.from, config))
     .map((v) => ({
       ruleName: v.rule.name,
       severity:
@@ -423,8 +413,14 @@ export async function buildSrcDependencyGraph(
     if (a.tier !== b.tier) {
       return a.tier - b.tier;
     }
-    if (CATEGORY_SORT_ORDER[a.category] !== CATEGORY_SORT_ORDER[b.category]) {
-      return CATEGORY_SORT_ORDER[a.category] - CATEGORY_SORT_ORDER[b.category];
+    if (
+      config.categorySortOrder[a.category] !==
+      config.categorySortOrder[b.category]
+    ) {
+      return (
+        config.categorySortOrder[a.category] -
+        config.categorySortOrder[b.category]
+      );
     }
     return a.label.localeCompare(b.label);
   });

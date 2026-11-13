@@ -2,10 +2,21 @@ import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { Plugin, ViteDevServer } from 'vite';
-import type { ApiContractsPayload } from '#storybook/overview/apiContractsTypes';
-import type { SrcDependencyGraphPayload } from '#storybook/overview/dependencyGraphTypes';
+import type {
+  ApiContractsPayload,
+  ApiEndpointDomain,
+  ContractAlignmentStatus,
+  EndpointAuthPolicy,
+  HttpMethod,
+} from '#storybook/overview/apiContractsTypes';
+import type {
+  DependencyTier,
+  SrcDependencyGraphPayload,
+  SrcLayerCategory,
+} from '#storybook/overview/dependencyGraphTypes';
 import { buildApiContractsPayload } from './dependencyGraph/apiContractsExtractor';
 import { buildSrcDependencyGraph } from './dependencyGraph/graphBuilder';
+import type { OverviewGraphPluginOptions } from './dependencyGraph/types';
 
 const execFileAsync = promisify(execFile);
 
@@ -15,8 +26,11 @@ const RESOLVED_VIRTUAL_GRAPH_ID = '\0' + VIRTUAL_GRAPH_ID;
 const VIRTUAL_CONTRACTS_ID = 'virtual:api-contracts';
 const RESOLVED_VIRTUAL_CONTRACTS_ID = '\0' + VIRTUAL_CONTRACTS_ID;
 
-async function extractFreshContractsSubprocess(rootDir: string): Promise<ApiContractsPayload> {
-  const cliPath = path.join(rootDir, '.storybook/overview/dependencyGraph/extractContractsCli.ts');
+async function extractFreshContractsSubprocess(
+  rootDir: string,
+  contractsCliPath: string
+): Promise<ApiContractsPayload> {
+  const cliPath = path.join(rootDir, contractsCliPath);
   const tsxBin = path.join(rootDir, 'node_modules/.bin/tsx');
   const { stdout } = await execFileAsync(tsxBin, [cliPath], {
     cwd: rootDir,
@@ -32,7 +46,16 @@ function invalidateVirtualModule(server: ViteDevServer, resolvedId: string): voi
   }
 }
 
-export function dependencyGraphPlugin(): Plugin {
+export function dependencyGraphPlugin(
+  options: OverviewGraphPluginOptions<
+    SrcLayerCategory,
+    DependencyTier,
+    ApiEndpointDomain,
+    HttpMethod,
+    ContractAlignmentStatus,
+    EndpointAuthPolicy
+  >
+): Plugin {
   let cachedGraphPayload: SrcDependencyGraphPayload | undefined;
   let cachedContractsPayload: ApiContractsPayload | undefined;
   let needsFreshContractsReload = false;
@@ -51,17 +74,26 @@ export function dependencyGraphPlugin(): Plugin {
     async load(id) {
       if (id === RESOLVED_VIRTUAL_GRAPH_ID) {
         if (!cachedGraphPayload) {
-          cachedGraphPayload = await buildSrcDependencyGraph(process.cwd());
+          cachedGraphPayload = await buildSrcDependencyGraph(
+            process.cwd(),
+            options.dependencyGraph
+          );
         }
         return `export default ${JSON.stringify(cachedGraphPayload)};`;
       }
       if (id === RESOLVED_VIRTUAL_CONTRACTS_ID) {
         if (!cachedContractsPayload) {
           if (needsFreshContractsReload) {
-            cachedContractsPayload = await extractFreshContractsSubprocess(process.cwd());
+            cachedContractsPayload = await extractFreshContractsSubprocess(
+              process.cwd(),
+              options.contractsCliPath
+            );
             needsFreshContractsReload = false;
           } else {
-            cachedContractsPayload = await buildApiContractsPayload(process.cwd());
+            cachedContractsPayload = await buildApiContractsPayload(
+              process.cwd(),
+              options.apiContracts
+            );
           }
         }
         return `export default ${JSON.stringify(cachedContractsPayload)};`;
@@ -71,11 +103,14 @@ export function dependencyGraphPlugin(): Plugin {
     handleHotUpdate({ file, server }) {
       const normalized = file.split(path.sep).join('/');
       const needsContractsSubprocessReload =
-        normalized.includes('/src/schemas/') || normalized.includes('/src/types/');
+        options.watchPaths.contractsReloadSubstrings.some((segment) =>
+          normalized.includes(segment)
+        );
       const isRelevantSource =
         needsContractsSubprocessReload ||
-        normalized.includes('/server/') ||
-        normalized.includes('/src/');
+        options.watchPaths.sourceSubstrings.some((segment) =>
+          normalized.includes(segment)
+        );
 
       if (isRelevantSource) {
         cachedGraphPayload = undefined;

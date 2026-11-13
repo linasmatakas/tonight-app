@@ -1,5 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite';
-import { dependencyGraphPlugin } from './overview/dependencyGraphPlugin';
+import { projectOverviewPlugin } from './overview/projectOverviewPlugin';
 
 const config: StorybookConfig = {
   stories: ['../src/stories/**/*.stories.@(ts|tsx)'],
@@ -16,7 +16,7 @@ const config: StorybookConfig = {
   typescript: {
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
-      include: ['src/components/**/*.tsx', 'src/types/**/*.ts'],
+      include: ['src/components/ui/**/*.tsx'],
       shouldExtractLiteralValuesFromEnum: false,
       shouldRemoveUndefinedFromOptional: true,
       shouldIncludePropTagMap: true,
@@ -31,7 +31,7 @@ const config: StorybookConfig = {
     autodocs: 'tag',
   },
   viteFinal: async (viteConfig, { configType }) => {
-    viteConfig.plugins = [...(viteConfig.plugins ?? []), dependencyGraphPlugin()];
+    viteConfig.plugins = [...(viteConfig.plugins ?? []), projectOverviewPlugin()];
     viteConfig.server = {
       ...viteConfig.server,
       allowedHosts: true,

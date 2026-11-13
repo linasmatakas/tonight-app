@@ -11,17 +11,72 @@ import {
   BoundaryRuleName,
   DependencyTier,
   ScopeHealthStatus,
+  type BoundaryViolationItem,
+  type SelectedFileEntry,
   type SrcDependencyGraphPayload,
   type SrcGraphNode,
   type SvgCurveLine,
+  type TransitiveCallerImpact,
 } from '#storybook/overview/dependencyGraphTypes';
 import { DEPENDENCY_MAP_DEFAULTS } from './dependencyMapConfig';
 import {
   computeConnectorBezierLines,
+  computeHopDistances,
   computeInspectorFlexWeights,
   extractFolderPrefixAndFiles,
   groupByCategory,
+  partitionVisibleNeighbors,
 } from './dependencyMapUtils';
+
+export interface DependencyMapViewState {
+  showTypesAndData: boolean;
+  showLoc: boolean;
+  hideUnconnected: boolean;
+  showTransitive: boolean;
+  showRulesModal: boolean;
+  inspectorHeight: number;
+}
+
+export interface DependencyMapSelection {
+  selectedNode: SrcGraphNode | undefined;
+  selectedFileInfo: {
+    folderPrefix: string;
+    fileEntries: SelectedFileEntry[];
+  };
+  selectedNodeViolations: BoundaryViolationItem[];
+  activeUsedByIds: string[];
+  directCallerIds: string[];
+  transitiveCallerEntries: TransitiveCallerImpact[];
+  callerImpactMap: Map<string, number>;
+  activeDependsOnIds: string[];
+  directDependsOnIds: string[];
+  transitiveDependsOnEntries: TransitiveCallerImpact[];
+  dependsImpactMap: Map<string, number>;
+  usedBySet: Set<string>;
+  dependsOnSet: Set<string>;
+  violationRuleByNeighborId: Map<string, string>;
+  inspectorFlexWeights: {
+    col1FlexWeight: string;
+    col2FlexWeight: string;
+    col3FlexWeight: string;
+  };
+  navigationTrail: string[];
+}
+
+export interface DependencyMapActions {
+  actionSelectNode: (nodeId: string) => () => void;
+  actionClearSelection: () => void;
+  actionClearTrail: () => void;
+  actionSetInspectorHeight: (height: number) => void;
+  actionToggleShowTypesAndData: () => void;
+  actionToggleShowLoc: () => void;
+  actionToggleHideUnconnected: () => void;
+  actionToggleShowTransitive: () => void;
+  actionToggleRulesModal: () => void;
+  registerNodeRef: (
+    nodeId: string
+  ) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
+}
 
 export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
   const { nodes, edges, violations, sourceAudit, summary } = graphPayload;
@@ -63,173 +118,81 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
     [nodes]
   );
 
-  const activeTierNodes = useMemo(
-    () =>
-      showTypesAndData
-        ? nodes
-        : nodes.filter((n) => n.tier !== DependencyTier.CONTRACTS_AND_DATA),
-    [nodes, showTypesAndData]
-  );
-
   const activeSingleFeatureCount = useMemo(
     () =>
-      activeTierNodes.filter(
-        (n) => n.scopeStatus === ScopeHealthStatus.SINGLE_CALLER
+      nodes.filter(
+        (n) =>
+          (showTypesAndData || n.tier !== DependencyTier.CONTRACTS_AND_DATA) &&
+          n.scopeStatus === ScopeHealthStatus.SINGLE_CALLER
       ).length,
-    [activeTierNodes]
+    [nodes, showTypesAndData]
   );
 
   const selectedNode = selectedNodeId
     ? nodeById.get(selectedNodeId)
     : undefined;
 
-  // Compute upstream caller impact with shortest hop distance (1 = direct caller, 2+ = transitive cascade)
-  const callerImpactMap = useMemo(() => {
-    if (!selectedNode) {
-      return new Map<string, number>();
-    }
-    const hopMap = new Map<string, number>();
-    const queue: { id: string; hop: number }[] = [];
+  const callerImpactMap = useMemo(
+    () =>
+      selectedNode
+        ? computeHopDistances(
+            selectedNode.usedByIds,
+            nodeById,
+            (n) => n.usedByIds,
+            selectedNode.id
+          )
+        : new Map<string, number>(),
+    [selectedNode, nodeById]
+  );
 
-    for (const directId of selectedNode.usedByIds) {
-      hopMap.set(directId, 1);
-      queue.push({ id: directId, hop: 1 });
-    }
+  const dependsImpactMap = useMemo(
+    () =>
+      selectedNode
+        ? computeHopDistances(
+            selectedNode.dependsOnIds,
+            nodeById,
+            (n) => n.dependsOnIds,
+            selectedNode.id
+          )
+        : new Map<string, number>(),
+    [selectedNode, nodeById]
+  );
 
-    while (queue.length > 0) {
-      const { id, hop } = queue.shift()!;
-      const node = nodeById.get(id);
-      if (node) {
-        for (const callerId of node.usedByIds) {
-          if (!hopMap.has(callerId) && callerId !== selectedNode.id) {
-            hopMap.set(callerId, hop + 1);
-            queue.push({ id: callerId, hop: hop + 1 });
-          }
-        }
-      }
-    }
-    return hopMap;
-  }, [selectedNode, nodeById]);
+  const callerNeighbors = useMemo(
+    () =>
+      selectedNode
+        ? partitionVisibleNeighbors({
+            directIds: selectedNode.usedByIds,
+            hopMap: callerImpactMap,
+            nodeById,
+            showTypesAndData,
+            showTransitive,
+          })
+        : { direct: [], transitive: [], activeIds: [] },
+    [selectedNode, callerImpactMap, nodeById, showTypesAndData, showTransitive]
+  );
 
-  // Compute downstream dependency impact with shortest hop distance (1 = direct import, 2+ = transitive import)
-  const dependsImpactMap = useMemo(() => {
-    if (!selectedNode) {
-      return new Map<string, number>();
-    }
-    const hopMap = new Map<string, number>();
-    const queue: { id: string; hop: number }[] = [];
+  const dependsNeighbors = useMemo(
+    () =>
+      selectedNode
+        ? partitionVisibleNeighbors({
+            directIds: selectedNode.dependsOnIds,
+            hopMap: dependsImpactMap,
+            nodeById,
+            showTypesAndData,
+            showTransitive,
+          })
+        : { direct: [], transitive: [], activeIds: [] },
+    [selectedNode, dependsImpactMap, nodeById, showTypesAndData, showTransitive]
+  );
 
-    for (const directId of selectedNode.dependsOnIds) {
-      hopMap.set(directId, 1);
-      queue.push({ id: directId, hop: 1 });
-    }
-
-    while (queue.length > 0) {
-      const { id, hop } = queue.shift()!;
-      const node = nodeById.get(id);
-      if (node) {
-        for (const depId of node.dependsOnIds) {
-          if (!hopMap.has(depId) && depId !== selectedNode.id) {
-            hopMap.set(depId, hop + 1);
-            queue.push({ id: depId, hop: hop + 1 });
-          }
-        }
-      }
-    }
-    return hopMap;
-  }, [selectedNode, nodeById]);
-
-  const directCallerIds = useMemo(() => {
-    if (!selectedNode) {
-      return [];
-    }
-    return selectedNode.usedByIds.filter((id) => {
-      const n = nodeById.get(id);
-      return (
-        n !== undefined &&
-        (showTypesAndData || n.tier !== DependencyTier.CONTRACTS_AND_DATA)
-      );
-    });
-  }, [selectedNode, nodeById, showTypesAndData]);
-
-  const transitiveCallerEntries = useMemo(() => {
-    if (!selectedNode || !showTransitive) {
-      return [];
-    }
-    const entries: { nodeId: string; hopDistance: number }[] = [];
-    for (const [id, hopDistance] of callerImpactMap.entries()) {
-      if (hopDistance > 1) {
-        const n = nodeById.get(id);
-        if (
-          n !== undefined &&
-          (showTypesAndData || n.tier !== DependencyTier.CONTRACTS_AND_DATA)
-        ) {
-          entries.push({ nodeId: id, hopDistance });
-        }
-      }
-    }
-    return entries.sort((a, b) => a.hopDistance - b.hopDistance);
-  }, [selectedNode, showTransitive, callerImpactMap, nodeById, showTypesAndData]);
-
-  const directDependsOnIds = useMemo(() => {
-    if (!selectedNode) {
-      return [];
-    }
-    return selectedNode.dependsOnIds.filter((id) => {
-      const n = nodeById.get(id);
-      return (
-        n !== undefined &&
-        (showTypesAndData || n.tier !== DependencyTier.CONTRACTS_AND_DATA)
-      );
-    });
-  }, [selectedNode, nodeById, showTypesAndData]);
-
-  const transitiveDependsOnEntries = useMemo(() => {
-    if (!selectedNode || !showTransitive) {
-      return [];
-    }
-    const entries: { nodeId: string; hopDistance: number }[] = [];
-    for (const [id, hopDistance] of dependsImpactMap.entries()) {
-      if (hopDistance > 1) {
-        const n = nodeById.get(id);
-        if (
-          n !== undefined &&
-          (showTypesAndData || n.tier !== DependencyTier.CONTRACTS_AND_DATA)
-        ) {
-          entries.push({ nodeId: id, hopDistance });
-        }
-      }
-    }
-    return entries.sort((a, b) => a.hopDistance - b.hopDistance);
-  }, [selectedNode, showTransitive, dependsImpactMap, nodeById, showTypesAndData]);
-
-  const activeUsedByIds = useMemo(() => {
-    if (!selectedNode) {
-      return [];
-    }
-    if (!showTransitive) {
-      return directCallerIds;
-    }
-    return [...directCallerIds, ...transitiveCallerEntries.map((e) => e.nodeId)];
-  }, [selectedNode, showTransitive, directCallerIds, transitiveCallerEntries]);
-
-  const activeDependsOnIds = useMemo(() => {
-    if (!selectedNode) {
-      return [];
-    }
-    if (!showTransitive) {
-      return directDependsOnIds;
-    }
-    return [
-      ...directDependsOnIds,
-      ...transitiveDependsOnEntries.map((e) => e.nodeId),
-    ];
-  }, [selectedNode, showTransitive, directDependsOnIds, transitiveDependsOnEntries]);
-
-  const usedBySet = useMemo(() => new Set(activeUsedByIds), [activeUsedByIds]);
+  const usedBySet = useMemo(
+    () => new Set(callerNeighbors.activeIds),
+    [callerNeighbors.activeIds]
+  );
   const dependsOnSet = useMemo(
-    () => new Set(activeDependsOnIds),
-    [activeDependsOnIds]
+    () => new Set(dependsNeighbors.activeIds),
+    [dependsNeighbors.activeIds]
   );
 
   const violationRuleByNeighborId = useMemo(() => {
@@ -266,8 +229,8 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
     );
   }, [selectedNode, violations]);
 
-  const isNodeVisible = useCallback(
-    (node: SrcGraphNode): boolean => {
+  const groupsByTier = useMemo(() => {
+    const isVisible = (node: SrcGraphNode): boolean => {
       if (
         !showTypesAndData &&
         node.tier === DependencyTier.CONTRACTS_AND_DATA
@@ -282,85 +245,50 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
         );
       }
       return true;
-    },
-    [showTypesAndData, hideUnconnected, selectedNode, usedBySet, dependsOnSet]
-  );
+    };
 
-  const tier1Groups = useMemo(
-    () =>
-      groupByCategory(
-        nodes.filter(
-          (n) => n.tier === DependencyTier.CONSUMERS && isNodeVisible(n)
-        )
-      ),
-    [nodes, isNodeVisible]
-  );
-  const tier2Groups = useMemo(
-    () =>
-      groupByCategory(
-        nodes.filter(
-          (n) => n.tier === DependencyTier.ORCHESTRATION && isNodeVisible(n)
-        )
-      ),
-    [nodes, isNodeVisible]
-  );
-  const tier3Groups = useMemo(
-    () =>
-      groupByCategory(
-        nodes.filter(
-          (n) => n.tier === DependencyTier.BUILDING_BLOCKS && isNodeVisible(n)
-        )
-      ),
-    [nodes, isNodeVisible]
-  );
-  const tier4Groups = useMemo(
-    () =>
-      groupByCategory(
-        nodes.filter(
-          (n) =>
-            n.tier === DependencyTier.CONTRACTS_AND_DATA && isNodeVisible(n)
-        )
-      ),
-    [nodes, isNodeVisible]
-  );
+    const byTier = (tier: DependencyTier) =>
+      groupByCategory(nodes.filter((n) => n.tier === tier && isVisible(n)));
+
+    return {
+      tier1: byTier(DependencyTier.CONSUMERS),
+      tier2: byTier(DependencyTier.ORCHESTRATION),
+      tier3: byTier(DependencyTier.BUILDING_BLOCKS),
+      tier4: byTier(DependencyTier.CONTRACTS_AND_DATA),
+    };
+  }, [nodes, showTypesAndData, hideUnconnected, selectedNode, usedBySet, dependsOnSet]);
 
   const recomputeConnectorLines = useCallback(() => {
     const container = boardRef.current;
     if (!container) {
       return;
     }
-    const nextLines = computeConnectorBezierLines({
-      container,
-      edges,
-      nodeById,
-      nodeElementRefs: nodeElementRefs.current,
-      selectedNode,
-      showTypesAndData,
-    });
-    setSvgLines(nextLines);
+    setSvgLines(
+      computeConnectorBezierLines({
+        container,
+        edges,
+        nodeById,
+        nodeElementRefs: nodeElementRefs.current,
+        selectedNode,
+        showTypesAndData,
+      })
+    );
   }, [edges, nodeById, selectedNode, showTypesAndData]);
 
   useLayoutEffect(() => {
     recomputeConnectorLines();
   }, [
     recomputeConnectorLines,
-    tier1Groups,
-    tier2Groups,
-    tier3Groups,
-    tier4Groups,
-    showTypesAndData,
+    groupsByTier,
     showLoc,
     showRulesModal,
     inspectorHeight,
   ]);
 
   useEffect(() => {
-    const listenResize = () => {
-      recomputeConnectorLines();
-    };
-    window.addEventListener('resize', listenResize);
+    window.addEventListener('resize', recomputeConnectorLines);
     return () => {
-      window.removeEventListener('resize', listenResize);
+      window.removeEventListener('resize', recomputeConnectorLines);
     };
   }, [recomputeConnectorLines]);
 
@@ -388,7 +316,6 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
               return [...currTrail, nodeId];
             }
           }
-          // Non-related node kills the exploration trail
           return [nodeId];
         });
         return nodeId;
@@ -472,53 +399,46 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
         fileAndViolationWeight:
           selectedFileInfo.fileEntries.length +
           selectedNodeViolations.length * 2,
-        usedByCount: activeUsedByIds.length,
-        dependsOnCount: activeDependsOnIds.length,
+        usedByCount: callerNeighbors.activeIds.length,
+        dependsOnCount: dependsNeighbors.activeIds.length,
       }),
     [
       selectedFileInfo.fileEntries.length,
       selectedNodeViolations.length,
-      activeUsedByIds.length,
-      activeDependsOnIds.length,
+      callerNeighbors.activeIds.length,
+      dependsNeighbors.activeIds.length,
     ]
   );
 
-  return {
-    nodeById,
-    violations,
-    sourceAudit,
-    summary,
-    selectedNode,
+  const view: DependencyMapViewState = {
     showTypesAndData,
     showLoc,
     hideUnconnected,
     showTransitive,
     showRulesModal,
-    svgLines,
-    scrollViewportRef,
-    boardRef,
-    tier4TotalCount,
-    activeSingleFeatureCount,
-    activeUsedByIds,
-    directCallerIds,
-    transitiveCallerEntries,
+    inspectorHeight,
+  };
+
+  const selection: DependencyMapSelection = {
+    selectedNode,
+    selectedFileInfo,
+    selectedNodeViolations,
+    activeUsedByIds: callerNeighbors.activeIds,
+    directCallerIds: callerNeighbors.direct,
+    transitiveCallerEntries: callerNeighbors.transitive,
     callerImpactMap,
-    activeDependsOnIds,
-    directDependsOnIds,
-    transitiveDependsOnEntries,
+    activeDependsOnIds: dependsNeighbors.activeIds,
+    directDependsOnIds: dependsNeighbors.direct,
+    transitiveDependsOnEntries: dependsNeighbors.transitive,
     dependsImpactMap,
     usedBySet,
     dependsOnSet,
     violationRuleByNeighborId,
-    selectedNodeViolations,
-    selectedFileInfo,
     inspectorFlexWeights,
-    tier1Groups,
-    tier2Groups,
-    tier3Groups,
-    tier4Groups,
-    inspectorHeight,
     navigationTrail,
+  };
+
+  const actions: DependencyMapActions = {
     actionSelectNode,
     actionClearSelection,
     actionClearTrail,
@@ -529,5 +449,26 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
     actionToggleShowTransitive,
     actionToggleRulesModal,
     registerNodeRef,
+  };
+
+  return {
+    graph: {
+      nodeById,
+      violations,
+      sourceAudit,
+      summary,
+      tier4TotalCount,
+      activeSingleFeatureCount,
+      tier1Groups: groupsByTier.tier1,
+      tier2Groups: groupsByTier.tier2,
+      tier3Groups: groupsByTier.tier3,
+      tier4Groups: groupsByTier.tier4,
+      svgLines,
+    },
+    view,
+    selection,
+    actions,
+    scrollViewportRef,
+    boardRef,
   };
 }

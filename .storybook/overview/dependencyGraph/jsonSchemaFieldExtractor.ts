@@ -7,6 +7,8 @@ import {
   type TsPropertyField,
 } from '#storybook/overview/apiContractsTypes';
 
+import type { SharedEnumResolver } from './types';
+
 interface JsonSchemaNode {
   title?: string;
   type?: string | string[];
@@ -18,16 +20,6 @@ interface JsonSchemaNode {
   required?: string[];
   additionalProperties?: boolean | JsonSchemaNode;
 }
-
-export interface SharedEnumDescriptor {
-  name: string;
-  entries: ReadonlyArray<readonly [string, string | number]>;
-}
-
-export type SharedEnumResolver = (
-  enumValues: readonly unknown[],
-  propertyHint?: string
-) => SharedEnumDescriptor | undefined;
 
 export interface ZodSchemaNamingIndex {
   getSchemaName: (schema: unknown) => string | undefined;

@@ -5,45 +5,44 @@ import {
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
 import { getNodeIcon } from './nodeIcons';
+import type {
+  DependencyMapActions,
+  DependencyMapSelection,
+  DependencyMapViewState,
+} from './useDependencyMapState';
 
 export interface DependencyNodeCardProps {
   node: SrcGraphNode;
-  selectedNode: SrcGraphNode | undefined;
-  usedBySet: Set<string>;
-  dependsOnSet: Set<string>;
-  callerImpactMap?: Map<string, number>;
-  dependsImpactMap?: Map<string, number>;
-  violationRuleByNeighborId: Map<string, string>;
   nodeById: Map<string, SrcGraphNode>;
-  showTypesAndData: boolean;
-  showLoc: boolean;
-  registerNodeRef: (
-    nodeId: string
-  ) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
-  actionSelectNode: (nodeId: string) => () => void;
+  view: DependencyMapViewState;
+  selection: DependencyMapSelection;
+  actions: DependencyMapActions;
 }
 
 export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
   node,
-  selectedNode,
-  usedBySet,
-  dependsOnSet,
-  callerImpactMap,
-  dependsImpactMap,
-  violationRuleByNeighborId,
   nodeById,
-  showTypesAndData,
-  showLoc,
-  registerNodeRef,
-  actionSelectNode,
+  view,
+  selection,
+  actions,
 }) => {
+  const { showTypesAndData, showLoc } = view;
+  const {
+    selectedNode,
+    usedBySet,
+    dependsOnSet,
+    callerImpactMap,
+    dependsImpactMap,
+    violationRuleByNeighborId,
+  } = selection;
+
   const isSelected = selectedNode?.id === node.id;
   const isUsedBy = usedBySet.has(node.id);
   const isDependsOn = dependsOnSet.has(node.id);
   const violationRule = violationRuleByNeighborId.get(node.id);
-  const callerHop = callerImpactMap?.get(node.id);
+  const callerHop = callerImpactMap.get(node.id);
   const isTransitiveCaller = callerHop !== undefined && callerHop > 1;
-  const depHop = dependsImpactMap?.get(node.id);
+  const depHop = dependsImpactMap.get(node.id);
   const isTransitiveDep = depHop !== undefined && depHop > 1;
 
   const isDimmed =
@@ -87,9 +86,9 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
   return (
     <button
       key={node.id}
-      ref={registerNodeRef(node.id)}
+      ref={actions.registerNodeRef(node.id)}
       type="button"
-      onClick={actionSelectNode(node.id)}
+      onClick={actions.actionSelectNode(node.id)}
       className={`group relative w-full rounded-lg border px-2.5 py-2 text-left transition-none cursor-pointer ${cardStyle} ${
         isDimmed ? 'opacity-25 hover:opacity-75' : 'opacity-100'
       }`}

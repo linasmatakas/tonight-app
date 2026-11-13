@@ -5,6 +5,7 @@ import { CheckCircle2, AlertCircle, ShieldCheck, Activity, Clock, Layers } from 
 import * as SharedUiBarrel from '#shared/ui';
 import { Card, Badge } from '#shared/ui';
 import { CardVariant, BadgeVariant, BadgeSize } from '#shared/types';
+import { discoverPublicUiPrimitives } from './overviewUi';
 
 interface VitestAssertionResult {
   ancestorTitles: string[];
@@ -52,16 +53,7 @@ const report: VitestReportData =
 /**
  * Dynamically discovers all public React primitives exported from `#shared/ui`.
  */
-const discoveredPrimitives = Object.entries(SharedUiBarrel)
-  .filter(([name, exportedValue]) => {
-    const isComponent =
-      typeof exportedValue === 'function' ||
-      (typeof exportedValue === 'object' &&
-        exportedValue !== undefined &&
-        '$$typeof' in (exportedValue as Record<string, unknown>));
-    return isComponent && /^[A-Z]/.test(name);
-  })
-  .map(([name]) => name);
+const discoveredPrimitives = discoverPublicUiPrimitives(SharedUiBarrel);
 
 /**
  * Dynamically counts verified Play suites from the unified test runner report.
