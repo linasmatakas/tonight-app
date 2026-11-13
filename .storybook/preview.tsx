@@ -69,10 +69,6 @@ const preview: Preview = {
       },
     },
     options: {
-      bottomPanelHeight: 280,
-      rightPanelWidth: 400,
-      panelPosition: 'bottom',
-      selectedPanel: 'storybook/controls/panel',
       storySort: {
         order: [
           'Overview',

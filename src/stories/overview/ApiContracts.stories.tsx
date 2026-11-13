@@ -967,10 +967,6 @@ const meta: Meta<typeof ApiContractsDashboard> = {
     actions: { disable: true },
     interactions: { disable: true },
     a11y: { disable: true },
-    options: {
-      bottomPanelHeight: 0,
-      rightPanelWidth: 0,
-    },
     layout: 'fullscreen',
   },
 };
