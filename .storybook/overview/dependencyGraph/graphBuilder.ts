@@ -30,7 +30,7 @@ import {
   type SrcDependencyGraphPayload,
   type SrcGraphEdge,
   type SrcGraphNode,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 import {
   CATEGORY_SORT_ORDER,
   DEPENDENCY_GRAPH_SCAN_CONFIG,
@@ -199,7 +199,7 @@ export async function buildSrcDependencyGraph(
         filePath,
         kind: NonGraphedSourceKind.UNCLASSIFIED_SRC,
         reason:
-          'Located in a folder outside configured layer rules in .storybook/dependencyCruiserConfig.ts.',
+          'Located in a folder outside configured layer rules in .storybook/overview/dependencyCruiserConfig.ts.',
       });
     }
 

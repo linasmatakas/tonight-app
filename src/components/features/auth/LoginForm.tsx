@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth, useToast, useActivities, useAppForm } from '#shared/hooks';
 import { AuthFormField, ToastVariant, LabelVariant } from '#shared/types';
-import { loginUserSchema } from '#shared/schemas/validation';
+import { loginUserSchema } from '#shared/schemas/auth';
 import { Form, InputField, FormErrorBanner } from '#shared/ui';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 

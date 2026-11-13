@@ -3,7 +3,7 @@ import {
   ConnectorRelation,
   DependencyTier,
   SrcLayerCategory,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 
 export interface CategoryHeaderMeta {
   title: string;

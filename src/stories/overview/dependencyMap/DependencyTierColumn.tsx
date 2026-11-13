@@ -3,7 +3,7 @@ import { Database, Layers } from 'lucide-react';
 import {
   DependencyTier,
   type SrcGraphNode,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 import { TIER_THEMES } from './dependencyMapConfig';
 import type { CategoryGroup } from './dependencyMapUtils';
 import { DependencyNodeCard } from './DependencyNodeCard';

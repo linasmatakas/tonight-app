@@ -11,7 +11,13 @@ export interface ValidationIssue {
   message: string;
 }
 
-export interface ApiErrorShape<TData = unknown> {
+export interface ApiErrorPayload {
+  error?: string;
+  code?: string;
+  message?: string;
+}
+
+export interface ApiErrorShape<TData = ApiErrorPayload> {
   message: string;
   status: number;
   data?: TData;

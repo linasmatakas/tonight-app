@@ -2,7 +2,7 @@ import path from 'node:path';
 import {
   DependencyTier,
   SrcLayerCategory,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 import {
   DEPENDENCY_GRAPH_SCAN_CONFIG,
   LAYER_CLASSIFICATION_RULES,
@@ -47,7 +47,7 @@ export function isBootstrapOrStyleFile(filePath: string): boolean {
 
 /**
  * Classifies a tracked `src/` or `server/` file into its architectural node
- * using the declarative rules in `.storybook/dependencyCruiserConfig.ts`.
+ * using the declarative rules in `.storybook/overview/dependencyCruiserConfig.ts`.
  */
 export function classifySourceFile(filePath: string): ClassifiedSourceMeta {
   const baseName = path.basename(filePath).replace(/\.(tsx|ts)$/, '');

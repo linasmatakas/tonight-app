@@ -24,7 +24,7 @@ import {
   AvatarColor,
   type FormFieldStore,
 } from '#shared/types';
-import { updateProfileSchema } from '#shared/schemas/validation';
+import { updateProfileSchema } from '#shared/schemas/auth';
 import {
   Form,
   Button,

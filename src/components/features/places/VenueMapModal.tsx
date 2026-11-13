@@ -12,7 +12,7 @@ import {
 import { useModal, useToast, useActivities, useFilters, useMapWheelZoom, useAuth } from '#shared/hooks';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, Coordinates, ToastVariant, ModalMaxWidth, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, ButtonAsTag, AuthPromptReason } from '#shared/types';
-import { toActivityCategory } from '#shared/schemas/validation';
+import { toActivityCategory } from '#shared/schemas/common';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '#shared/utils/maps';
 import { placesApi } from '#shared/services';
 import { Modal, Button, Badge } from '#shared/ui';

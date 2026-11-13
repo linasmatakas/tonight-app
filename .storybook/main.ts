@@ -1,5 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite';
-import { dependencyGraphPlugin } from './dependencyGraphPlugin';
+import { dependencyGraphPlugin } from './overview/dependencyGraphPlugin';
 
 const config: StorybookConfig = {
   stories: ['../src/stories/**/*.stories.@(ts|tsx)'],

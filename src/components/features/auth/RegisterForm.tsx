@@ -11,7 +11,7 @@ import {
   LabelVariant,
   type FormFieldStore,
 } from '#shared/types';
-import { registerUserSchema } from '#shared/schemas/validation';
+import { registerUserSchema } from '#shared/schemas/auth';
 import {
   Form,
   InputField,

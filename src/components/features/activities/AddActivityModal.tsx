@@ -18,7 +18,7 @@ import {
   LabelVariant,
 } from '#shared/types';
 import { getCategoryOptionsForScope, resolveCategoryForScope } from '#shared/data/categories';
-import { createActivityFormSchema } from '#shared/schemas/validation';
+import { createActivityFormSchema } from '#shared/schemas/activities';
 import { buildAddActivityRequest } from '#shared/utils/activity';
 import { VenuePickerWithMap } from '#features/places/VenuePickerWithMap';
 import {

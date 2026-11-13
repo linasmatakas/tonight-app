@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
 import { randomInt } from 'crypto';
 import { db, saveDb, getNextUserId } from '../db';
 import {
@@ -6,26 +6,21 @@ import {
   verifyPassword,
   createSession,
   invalidateSession,
-  getAuthenticatedUser,
 } from '../auth';
 import { generateUniqueAnonymousAlias, checkNameConflict } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
 import { User, NotificationPreferences, NotificationPermissionState, NotificationTime, NotificationFrequency } from '#shared/types';
-import { updateNotificationsSchema } from '#shared/schemas/validation';
-import { evaluatePassword } from '#shared/utils/passwordPolicy';
+import { authContracts } from '#shared/schemas/auth';
+import { bindContractRoute } from '../middleware/contractMiddleware';
 
 export const authRouter = Router();
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 // Send 6-digit Email Verification Code
-authRouter.post('/send-verification', async (req: Request, res: Response) => {
-  const { email, purpose } = req.body;
-  const cleanEmail = (email || '').trim().toLowerCase();
-
-  if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
-    return res.status(400).json({ error: 'Please enter a valid email address (e.g. user@example.com)' });
-  }
+bindContractRoute(
+  authRouter,
+  authContracts.sendVerificationCode,
+  async (_req, res, { body: { email, purpose } }) => {
+    const cleanEmail = (email || '').trim().toLowerCase();
 
   if (purpose === 'register') {
     const existing = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
@@ -42,7 +37,7 @@ authRouter.post('/send-verification', async (req: Request, res: Response) => {
     const waitSeconds = Math.ceil((30 * 1000 - (now - existingCode.lastSentAt)) / 1000);
     return res.status(429).json({
       error: `Please wait ${waitSeconds} seconds before requesting another verification code.`,
-      retryAfterSeconds: waitSeconds,
+      retryAfter: waitSeconds,
     });
   }
 
@@ -102,14 +97,12 @@ authRouter.post('/send-verification', async (req: Request, res: Response) => {
 });
 
 // Verify Email Code Directly
-authRouter.post('/verify-email', (req: Request, res: Response) => {
-  const { email, code } = req.body;
-  const cleanEmail = (email || '').trim().toLowerCase();
-  const inputCode = String(code || '').trim();
-
-  if (!cleanEmail || !inputCode) {
-    return res.status(400).json({ error: 'Email and verification code are required' });
-  }
+bindContractRoute(
+  authRouter,
+  authContracts.verifyEmailCode,
+  (_req, res, { body: { email, code } }) => {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const inputCode = String(code || '').trim();
 
   const record = db.verificationCodes ? db.verificationCodes[cleanEmail] : undefined;
   if (!record) {
@@ -154,24 +147,11 @@ authRouter.post('/verify-email', (req: Request, res: Response) => {
 });
 
 // Register with Email (Requires Email Verification, Secured with Bcrypt & Cryptographic Sessions)
-authRouter.post('/register', async (req: Request, res: Response) => {
-  const { email, password, verificationCode, displayName, alias, useAlias } = req.body;
-  const cleanEmail = (email || '').trim().toLowerCase();
-
-  if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
-    return res.status(400).json({ error: 'Please enter a valid email address' });
-  }
-
-  if (!password || !password.trim()) {
-    return res.status(400).json({ error: 'Password is required' });
-  }
-
-  const passwordEval = evaluatePassword(password);
-  if (!passwordEval.isValid) {
-    return res.status(400).json({
-      error: passwordEval.errorMessage || 'Password does not meet modern security requirements',
-    });
-  }
+bindContractRoute(
+  authRouter,
+  authContracts.registerWithEmail,
+  async (_req, res, { body: { email, password, verificationCode, displayName, alias, useAlias } }) => {
+    const cleanEmail = (email || '').trim().toLowerCase();
 
   const existing = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
   if (existing) {
@@ -272,20 +252,13 @@ authRouter.post('/register', async (req: Request, res: Response) => {
 });
 
 // Login with Email strictly (Requires Password Verification, Secured with Bcrypt & Cryptographic Sessions)
-authRouter.post('/login', async (req: Request, res: Response) => {
-  const { email, password } = req.body;
-  const input = (email || '').trim().toLowerCase();
-  if (!input) {
-    return res.status(400).json({ error: 'Email is required' });
-  }
+bindContractRoute(
+  authRouter,
+  authContracts.loginWithEmail,
+  async (_req, res, { body: { email, password } }) => {
+    const input = (email || '').trim().toLowerCase();
 
-  if (!EMAIL_REGEX.test(input)) {
-    return res.status(400).json({
-      error: 'Please enter a valid email address.',
-    });
-  }
-
-  const user = db.users.find((u) => u.email.toLowerCase() === input);
+    const user = db.users.find((u) => u.email.toLowerCase() === input);
   if (!user) {
     return res.status(404).json({
       error: 'No account found for this email address. Please create an account.',
@@ -308,55 +281,60 @@ authRouter.post('/login', async (req: Request, res: Response) => {
 });
 
 // Logout & invalidate session token
-authRouter.post('/logout', (req: Request, res: Response) => {
-  const authHeader = req.headers.authorization;
-  if (authHeader) {
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    if (token) {
-      invalidateSession(token);
+bindContractRoute(
+  authRouter,
+  authContracts.logout,
+  (req, res) => {
+    const authHeader = req.headers.authorization;
+    if (authHeader) {
+      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+      if (token) {
+        invalidateSession(token);
+      }
     }
+    res.json({});
   }
-  res.json({});
-});
+);
 
 // List Test Accounts (For developer testing and quick-switching)
-authRouter.get('/test-users', (_req: Request, res: Response) => {
-  const testUsers = db.users.filter((u) => u.email.startsWith('test-user-'));
-  const testUsersList = testUsers.map((u) => {
-    const plans = db.activities.filter((a) => a.userId === u.id);
-    return {
-      id: u.id,
-      email: u.email,
-      password: 'password1',
-      displayName: u.displayName,
-      alias: u.anonymousAlias,
-      useAlias: u.useAlias,
-      avatarColor: u.avatarColor,
-      city: u.city || 'New York',
-      plansCount: plans.length,
-      plans: plans.map((p) => ({ id: p.id, title: p.title, timeSlot: p.timeSlot, usedAlias: p.usedAlias })),
-    };
-  });
-  res.json({ testUsers: testUsersList });
-});
+bindContractRoute(
+  authRouter,
+  authContracts.getTestUsers,
+  (_req, res) => {
+    const testUsers = db.users.filter((u) => u.email.startsWith('test-user-'));
+    const testUsersList = testUsers.map((u) => {
+      const plans = db.activities.filter((a) => a.userId === u.id);
+      return {
+        id: u.id,
+        email: u.email,
+        password: 'password1',
+        displayName: u.displayName,
+        alias: u.anonymousAlias,
+        useAlias: u.useAlias,
+        avatarColor: u.avatarColor,
+        city: u.city || 'New York',
+        plansCount: plans.length,
+        plans: plans.map((p) => ({ id: p.id, title: p.title, timeSlot: p.timeSlot, usedAlias: p.usedAlias })),
+      };
+    });
+    res.json({ testUsers: testUsersList });
+  }
+);
 
 // Get Current Authenticated User
-authRouter.get('/me', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Not authenticated' });
+bindContractRoute(
+  authRouter,
+  authContracts.getCurrentUser,
+  (_req, res, { user }) => {
+    res.json({ user });
   }
-  res.json({ user });
-});
+);
 
 // Update User Profile
-authRouter.put('/profile', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Not authenticated' });
-  }
-
-  const { displayName, anonymousAlias, useAlias, avatarColor, city } = req.body;
+bindContractRoute(
+  authRouter,
+  authContracts.updateProfile,
+  (_req, res, { user, body: { displayName, anonymousAlias, useAlias, avatarColor, city } }) => {
 
   if (displayName !== undefined) {
     const cleanDisplay = String(displayName).trim();
@@ -413,38 +391,26 @@ authRouter.put('/profile', (req: Request, res: Response) => {
 });
 
 // Regenerate Anonymous Persona
-authRouter.post('/regenerate-alias', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Not authenticated' });
+bindContractRoute(
+  authRouter,
+  authContracts.regenerateAlias,
+  (_req, res, { user }) => {
+    const { alias, avatarColor } = generateUniqueAnonymousAlias(db.users, user.id);
+    user.anonymousAlias = alias;
+    if (!user.avatarColor) {
+      user.avatarColor = avatarColor;
+    }
+    saveDb();
+
+    res.json({ user, alias });
   }
-
-  const { alias, avatarColor } = generateUniqueAnonymousAlias(db.users, user.id);
-  user.anonymousAlias = alias;
-  if (!user.avatarColor) {user.avatarColor = avatarColor;}
-  saveDb();
-
-  res.json({ user, alias });
-});
+);
 
 // Update Notification Preferences
-authRouter.put('/notifications', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Not authenticated' });
-  }
-
-  const payload = (req.body && typeof req.body.notificationSettings === 'object' && req.body.notificationSettings !== null)
-    ? req.body.notificationSettings
-    : req.body;
-
-  const validation = updateNotificationsSchema.safeParse(payload);
-  if (!validation.success) {
-    const firstError = validation.error.issues[0]?.message || 'Invalid notification settings';
-    return res.status(400).json({ error: firstError, details: validation.error.issues });
-  }
-
-  const { enabled, time, frequency, browserPermission, timezone, pushSubscription } = validation.data;
+bindContractRoute(
+  authRouter,
+  authContracts.updateNotifications,
+  (_req, res, { user, body: { enabled, time, frequency, browserPermission, timezone, pushSubscription } }) => {
 
   if (enabled === false) {
     user.notificationsEnabled = false;

@@ -1,4 +1,6 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
+import { placesContracts } from '#shared/schemas/places';
+import { bindContractRoute } from '../middleware/contractMiddleware';
 import {
   RankedCityItem,
   GoogleSearchTextPayload,
@@ -177,13 +179,24 @@ function computeCitySearchScore(item: RankedCityItem, rawQuery: string): number 
 }
 
 // Places Search: Google Places API (New) with resilient OpenStreetMap Photon fallback
-placesRouter.get('/search', async (req: Request, res: Response) => {
-  const query = ((req.query.query as string) || '').trim();
-  const city = ((req.query.city as string) || '').trim();
-  const latStr = req.query.lat as string;
-  const lngStr = req.query.lng as string;
-  const lat = latStr ? parseFloat(latStr) : undefined;
-  const lng = lngStr ? parseFloat(lngStr) : undefined;
+bindContractRoute(
+  placesRouter,
+  placesContracts.searchPlaces,
+  async (_req, res, { query: parsedQuery }) => {
+  const query = (parsedQuery.query || '').trim();
+  const city = (parsedQuery.city || '').trim();
+  const lat =
+    typeof parsedQuery.lat === 'number'
+      ? parsedQuery.lat
+      : parsedQuery.lat
+        ? parseFloat(parsedQuery.lat)
+        : undefined;
+  const lng =
+    typeof parsedQuery.lng === 'number'
+      ? parsedQuery.lng
+      : parsedQuery.lng
+        ? parseFloat(parsedQuery.lng)
+        : undefined;
 
   if (!query) {
     return res.json({ results: [] });
@@ -300,19 +313,14 @@ placesRouter.get('/search', async (req: Request, res: Response) => {
     // Photon fallback unavailable; returns empty results cleanly
   }
 
-  res.json({ results: [], source: 'none' });
+  res.json({ results: [] });
 });
 
 // Reverse geocoding for dropped map pins & location detection
-placesRouter.get('/reverse-geocode', async (req: Request, res: Response) => {
-  const latStr = req.query.lat as string;
-  const lngStr = req.query.lng as string;
-  const lat = parseFloat(latStr);
-  const lng = parseFloat(lngStr);
-
-  if (isNaN(lat) || isNaN(lng)) {
-    return res.status(400).json({ error: 'Invalid coordinates' });
-  }
+bindContractRoute(
+  placesRouter,
+  placesContracts.reverseGeocode,
+  async (_req, res, { query: { lat, lng } }) => {
 
   try {
     const osmRes = await fetch(
@@ -371,8 +379,11 @@ placesRouter.get('/reverse-geocode', async (req: Request, res: Response) => {
 });
 
 // Dedicated Cities & Locations Autocomplete endpoint - English only, city-first ranking
-placesRouter.get('/cities-autocomplete', async (req: Request, res: Response) => {
-  const q = ((req.query.q as string) || '').trim();
+bindContractRoute(
+  placesRouter,
+  placesContracts.autocompleteCities,
+  async (_req, res, { query: parsedQuery }) => {
+  const q = (parsedQuery.q || '').trim();
 
   if (!q || q.length < 2) {
     return res.json({ results: CURATED_CITIES_AUTOCOMPLETE });

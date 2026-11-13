@@ -74,7 +74,13 @@ const preview: Preview = {
       panelPosition: 'bottom',
       selectedPanel: 'storybook/controls/panel',
       storySort: {
-        order: ['Overview', 'Presentation', 'Forms', 'Overlays'],
+        order: [
+          'Overview',
+          ['Dependency Map', 'API Contracts', 'UI Health'],
+          'Presentation',
+          'Forms',
+          'Overlays',
+        ],
       },
     },
   },

@@ -1,17 +1,11 @@
 import { api } from '../apiClient';
-import { TestNotificationPayload, TestNotificationResponse, VapidPublicKeyResponse } from '#shared/types';
-import {
-  testNotificationResponseSchema,
-  vapidPublicKeyResponseSchema,
-} from '#shared/schemas/validation';
+import { notificationsContracts } from '#shared/schemas/notifications';
+import { TestNotificationPayload } from '#shared/types';
 
 export const notificationsApi = {
   sendTestNotification: (payload: TestNotificationPayload) =>
-    api.post<TestNotificationResponse>('/api/notifications/test', payload, {
-      schema: testNotificationResponseSchema,
-    }),
+    api.call(notificationsContracts.sendTestNotification, { body: payload }),
+
   getVapidPublicKey: () =>
-    api.get<VapidPublicKeyResponse>('/api/notifications/vapid-public-key', {
-      schema: vapidPublicKeyResponseSchema,
-    }),
+    api.call(notificationsContracts.getVapidPublicKey),
 };

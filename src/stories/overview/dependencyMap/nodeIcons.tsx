@@ -17,7 +17,7 @@ import {
 import {
   SrcLayerCategory,
   type SrcGraphNode,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 
 export function getCategoryIcon(
   category: SrcLayerCategory,
@@ -29,7 +29,7 @@ export function getCategoryIcon(
     case SrcLayerCategory.SHELL:
       return <AppWindow className={`${className} text-blue-400`} />;
     case SrcLayerCategory.SERVER:
-      return <Server className={`${className} text-purple-400`} />;
+      return <Server className={`${className} text-lime-400`} />;
     case SrcLayerCategory.HOOKS:
       return <Anchor className={`${className} text-orange-400`} />;
     case SrcLayerCategory.CONTEXT:

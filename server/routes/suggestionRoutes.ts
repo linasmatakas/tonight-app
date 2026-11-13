@@ -1,21 +1,19 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
 import { Type, ThinkingLevel } from '@google/genai';
 import { getGeminiClient } from '../services/gemini';
 import { db } from '../db';
-import { generateSuggestionsSchema } from '#shared/schemas/validation';
+import { suggestionsContracts } from '#shared/schemas/suggestions';
+import { bindContractRoute } from '../middleware/contractMiddleware';
 import { RawSuggestionItem } from '../types';
 
 export const suggestionRouter = Router();
 
 // AI evening activity suggestions generator via Gemini Flash
-suggestionRouter.post('/generate', async (req: Request, res: Response) => {
-  const validation = generateSuggestionsSchema.safeParse(req.body);
-  if (!validation.success) {
-    const firstError = validation.error.issues[0]?.message || 'Invalid input query';
-    return res.status(400).json({ error: firstError, details: validation.error.issues });
-  }
-
-  const { category, city, vibe, scope } = validation.data;
+bindContractRoute(
+  suggestionRouter,
+  suggestionsContracts.generateAiSuggestions,
+  async (_req, res, { body }) => {
+    const { category, city, vibe, scope } = body;
 
   const targetScope = scope || 'city';
   const targetCategory = category || 'movies';
@@ -101,9 +99,12 @@ Keep descriptions concise, engaging, and under 120 characters.`;
 });
 
 // Trending stats
-suggestionRouter.get('/stats', (req: Request, res: Response) => {
-  const city = typeof req.query.city === 'string' ? req.query.city.trim() : undefined;
-  const region = typeof req.query.region === 'string' ? req.query.region.trim() : undefined;
+bindContractRoute(
+  suggestionRouter,
+  suggestionsContracts.getSuggestionStats,
+  (_req, res, { query }) => {
+    const city = query.city?.trim() || undefined;
+    const region = query.region?.trim() || undefined;
 
   const cityCount = city
     ? db.activities.filter((a) => a.city && a.city.toLowerCase() === city.toLowerCase()).length
@@ -117,10 +118,11 @@ suggestionRouter.get('/stats', (req: Request, res: Response) => {
     : cityCount;
   const worldwideCount = db.activities.length;
 
-  res.json({
-    cityCount,
-    regionCount,
-    worldwideCount,
-    trendingMood: 'Chill & Social',
-  });
-});
+    res.json({
+      cityCount,
+      regionCount,
+      worldwideCount,
+      trendingMood: 'Chill & Social',
+    });
+  }
+);

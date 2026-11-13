@@ -14,7 +14,7 @@ import {
 } from '#shared/types';
 
 export const resolveAuthError = (
-  error: ApiErrorShape<AuthErrorPayload> | Error | string,
+  error: ApiErrorShape<AuthErrorPayload> | ApiErrorShape | Error | string,
   fallbackMessage = 'Authentication failed'
 ): AuthDomainError => {
   if (typeof error === 'string') {
@@ -22,9 +22,8 @@ export const resolveAuthError = (
   }
 
   const status = 'status' in error ? error.status : 0;
-  const payload = 'data' in error && typeof error.data === 'object' && error.data !== null
-    ? (error.data as AuthErrorPayload)
-    : undefined;
+  const rawPayload = 'data' in error && error.data && typeof error.data === 'object' ? error.data : undefined;
+  const payload: AuthErrorPayload | undefined = rawPayload;
   const message = payload?.error || error.message || fallbackMessage;
 
   // 1. Direct field assignment from structured backend response

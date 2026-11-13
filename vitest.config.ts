@@ -1,6 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import viteConfig from './vite.config';
-import { dependencyGraphPlugin } from './.storybook/dependencyGraphPlugin';
+import { dependencyGraphPlugin } from './.storybook/overview/dependencyGraphPlugin';
 
 export default mergeConfig(
   viteConfig,
@@ -15,7 +15,7 @@ export default mergeConfig(
       restoreMocks: true,
       reporters: ['default', 'json'],
       outputFile: {
-        json: 'src/stories/vitest-results.json',
+        json: 'src/stories/overview/vitest-results.json',
       },
     },
   })

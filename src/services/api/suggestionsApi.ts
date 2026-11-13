@@ -1,14 +1,14 @@
 import { api } from '../apiClient';
-import { GenerateAiSuggestionsPayload, GenerateAiSuggestionsResponse } from '#shared/types';
-import { generateAiSuggestionsResponseSchema } from '#shared/schemas/validation';
+import { suggestionsContracts } from '#shared/schemas/suggestions';
+import { GenerateAiSuggestionsPayload } from '#shared/types';
 
 export const suggestionsApi = {
   generateAiSuggestions: (
     payload: GenerateAiSuggestionsPayload,
     cancelGroup?: string
   ) =>
-    api.post<GenerateAiSuggestionsResponse>('/api/suggestions/generate', payload, {
+    api.call(suggestionsContracts.generateAiSuggestions, {
+      body: payload,
       cancelGroup,
-      schema: generateAiSuggestionsResponseSchema,
     }),
 };

@@ -1,74 +1,65 @@
 import { api } from '../apiClient';
+import { authContracts } from '#shared/schemas/auth';
 import {
   VerificationPurpose,
-  AuthUserResponse,
-  LoginResponse,
   RegisterRequestPayload,
-  SendVerificationCodeResponse,
-  VerifyEmailCodeResponse,
   UpdateProfilePayload,
-  UpdateProfileResponse,
   UpdateNotificationsPayload,
-  UpdateNotificationsResponse,
-  RegenerateAliasResponse,
-  LogoutResponse,
   AuthErrorPayload,
 } from '#shared/types';
-import {
-  authUserResponseSchema,
-  loginResponseSchema,
-  sendVerificationCodeResponseSchema,
-  verifyEmailCodeResponseSchema,
-  updateProfileResponseSchema,
-  updateNotificationsResponseSchema,
-  regenerateAliasResponseSchema,
-  logoutResponseSchema,
-} from '#shared/schemas/validation';
 
 export const authApi = {
   getCurrentUser: (cancelGroup?: string) =>
-    api.get<AuthUserResponse, AuthErrorPayload>('/api/auth/me', {
-      cancelGroup,
-      schema: authUserResponseSchema,
-    }),
+    api.call<typeof authContracts.getCurrentUser, AuthErrorPayload>(
+      authContracts.getCurrentUser,
+      { cancelGroup }
+    ),
 
   loginWithEmail: (email: string, password?: string) =>
-    api.post<LoginResponse, AuthErrorPayload>('/api/auth/login', { email, password }, {
-      schema: loginResponseSchema,
-    }),
+    api.call<typeof authContracts.loginWithEmail, AuthErrorPayload>(
+      authContracts.loginWithEmail,
+      {
+        body: { email, password: password ?? '' },
+      }
+    ),
 
   registerWithEmail: (data: RegisterRequestPayload) =>
-    api.post<LoginResponse, AuthErrorPayload>('/api/auth/register', data, {
-      schema: loginResponseSchema,
-    }),
+    api.call<typeof authContracts.registerWithEmail, AuthErrorPayload>(
+      authContracts.registerWithEmail,
+      { body: data }
+    ),
 
   sendVerificationCode: (email: string, purpose?: VerificationPurpose) =>
-    api.post<SendVerificationCodeResponse, AuthErrorPayload>('/api/auth/send-verification', { email, purpose }, {
-      schema: sendVerificationCodeResponseSchema,
-    }),
+    api.call<typeof authContracts.sendVerificationCode, AuthErrorPayload>(
+      authContracts.sendVerificationCode,
+      {
+        body: { email, purpose },
+      }
+    ),
 
   verifyEmailCode: (email: string, code: string) =>
-    api.post<VerifyEmailCodeResponse, AuthErrorPayload>('/api/auth/verify-code', { email, code }, {
-      schema: verifyEmailCodeResponseSchema,
-    }),
+    api.call<typeof authContracts.verifyEmailCode, AuthErrorPayload>(
+      authContracts.verifyEmailCode,
+      {
+        body: { email, code },
+      }
+    ),
 
   updateProfile: (data: UpdateProfilePayload) =>
-    api.put<UpdateProfileResponse, AuthErrorPayload>('/api/auth/profile', data, {
-      schema: updateProfileResponseSchema,
-    }),
+    api.call<typeof authContracts.updateProfile, AuthErrorPayload>(
+      authContracts.updateProfile,
+      { body: data }
+    ),
 
   updateNotifications: (data: UpdateNotificationsPayload) =>
-    api.put<UpdateNotificationsResponse, AuthErrorPayload>('/api/auth/notifications', data, {
-      schema: updateNotificationsResponseSchema,
-    }),
+    api.call<typeof authContracts.updateNotifications, AuthErrorPayload>(
+      authContracts.updateNotifications,
+      { body: data }
+    ),
 
   regenerateAlias: () =>
-    api.post<RegenerateAliasResponse, AuthErrorPayload>('/api/auth/regenerate-alias', undefined, {
-      schema: regenerateAliasResponseSchema,
-    }),
+    api.call(authContracts.regenerateAlias),
 
   logout: () =>
-    api.post<LogoutResponse, AuthErrorPayload>('/api/auth/logout', undefined, {
-      schema: logoutResponseSchema,
-    }),
+    api.call(authContracts.logout),
 };

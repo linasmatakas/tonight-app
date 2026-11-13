@@ -1,6 +1,6 @@
 import type React from 'react';
 import { ChevronRight, History, X } from 'lucide-react';
-import type { SrcGraphNode } from '#storybook/helpers/dependencyGraphTypes';
+import type { SrcGraphNode } from '#storybook/overview/dependencyGraphTypes';
 import { getNodeIcon } from './nodeIcons';
 
 export interface DependencyBreadcrumbTrailProps {

@@ -6,7 +6,7 @@ import {
   type SrcGraphEdge,
   type SrcGraphNode,
   type SvgCurveLine,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 import {
   CATEGORY_META,
   type CategoryHeaderMeta,

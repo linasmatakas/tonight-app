@@ -7,7 +7,7 @@ import { DependencyBreadcrumbTrail } from './dependencyMap/DependencyBreadcrumbT
 import { DependencyMapHeader } from './dependencyMap/DependencyMapHeader';
 import { DependencyTierColumn } from './dependencyMap/DependencyTierColumn';
 import { useDependencyMapState } from './dependencyMap/useDependencyMapState';
-import { DependencyTier } from '#storybook/helpers/dependencyGraphTypes';
+import { DependencyTier } from '#storybook/overview/dependencyGraphTypes';
 
 function SrcDependencyMapDashboard(): React.ReactElement {
   const {

@@ -3,11 +3,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 
-import { authRouter } from './server/routes/authRoutes';
-import { activityRouter } from './server/routes/activityRoutes';
-import { placesRouter } from './server/routes/placesRoutes';
-import { suggestionRouter } from './server/routes/suggestionRoutes';
-import { notificationRouter } from './server/routes/notificationRoutes';
+import { registerApiRoutes } from './server/registerApiRoutes';
 import { storybookRouter } from './server/routes/storybookRoutes';
 import { startNotificationScheduler } from './server/services/notificationScheduler';
 
@@ -20,17 +16,8 @@ async function startServer() {
   // JSON request body parser
   app.use(express.json());
 
-  // Health check
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString() });
-  });
-
   // Modular API Route Handlers
-  app.use('/api/auth', authRouter);
-  app.use('/api/activities', activityRouter);
-  app.use('/api/places', placesRouter);
-  app.use('/api/suggestions', suggestionRouter);
-  app.use('/api/notifications', notificationRouter);
+  registerApiRoutes(app);
 
   // Serve static Storybook build at /storybook/ on Port 3000
   app.use('/storybook', storybookRouter);

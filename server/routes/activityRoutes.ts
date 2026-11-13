@@ -1,6 +1,5 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
 import { db, saveDb, getNextActivityId } from '../db';
-import { getAuthenticatedUser } from '../auth';
 import { StoredActivity } from '../types';
 import {
   CityCategory,
@@ -12,7 +11,8 @@ import {
   ActivityVibe,
   AvatarColor,
 } from '#shared/types';
-import { createActivitySchema, toActivityCategory } from '#shared/schemas/validation';
+import { toActivityCategory } from '#shared/schemas/common';
+import { activitiesContracts } from '#shared/schemas/activities';
 import { getTimeSlotSortOrder } from '#shared/utils/timeSlot';
 import {
   getUserTonightDate,
@@ -20,6 +20,7 @@ import {
   getTimeUntilLocalCutoff,
 } from '#shared/utils/tonightCycle';
 import { stringToDate } from '#shared/utils/date';
+import { bindContractRoute } from '../middleware/contractMiddleware';
 
 export const activityRouter = Router();
 
@@ -83,19 +84,20 @@ export function getUserTodayActivities(userId: number, userDate?: string): Store
 }
 
 // Get Activities with scope (city | region | worldwide | home) & category & sort filters
-activityRouter.get('/', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  const currentUserId = user ? user.id : undefined;
+bindContractRoute(
+  activityRouter,
+  activitiesContracts.getActivities,
+  (_req, res, { query: queryParams, user }) => {
+    const currentUserId = user?.id;
 
-  const scope = (req.query.scope as string) || 'worldwide';
-  const city = (req.query.city as string) || '';
-  const region = (req.query.region as string) || '';
-  const category = (req.query.category as string) || 'all';
-  const sort = (req.query.sort as string) || 'trending';
-  const q = ((req.query.q as string) || '').trim().toLowerCase();
-  const includePast = req.query.includePast === 'true';
-  const userTonightDate = (req.query.userDate as string) || (req.query.userTonightDate as string) || getUserTonightDate();
-  const referenceDate = stringToDate(userTonightDate, true);
+    const scope = queryParams.scope || ScopeFilter.WORLDWIDE;
+    const city = queryParams.city || '';
+    const category = queryParams.category || 'all';
+    const sort = queryParams.sort || FeedSortOrder.TRENDING;
+    const q = (queryParams.q || '').trim().toLowerCase();
+    const includePast = queryParams.includePast === true || queryParams.includePast === 'true';
+    const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
+    const referenceDate = stringToDate(userTonightDate, true);
 
   let filtered = [...db.activities];
 
@@ -113,14 +115,9 @@ activityRouter.get('/', (req: Request, res: Response) => {
     // City, Region, Worldwide: Strict separation - do NOT show private at-home activities
     filtered = filtered.filter((act) => act.scope === PlanScope.CITY);
 
-    if (scope === 'city' && city) {
+    if (scope === ScopeFilter.CITY && city) {
       const targetCity = city.trim().toLowerCase();
       filtered = filtered.filter((act) => act.city?.toLowerCase() === targetCity);
-    } else if (scope === 'region' && region) {
-      const targetRegion = region.trim().toLowerCase();
-      filtered = filtered.filter(
-        (act) => (act.region?.toLowerCase() === targetRegion) || (city && act.city?.toLowerCase() === city.toLowerCase())
-      );
     }
   }
 
@@ -145,14 +142,14 @@ activityRouter.get('/', (req: Request, res: Response) => {
   }
 
   // Sort
-  if (sort === FeedSortOrder.TIME_SLOT || sort === 'time_slot') {
+  if (sort === FeedSortOrder.TIME_SLOT) {
     filtered.sort((a, b) => {
       const orderA = getTimeSlotSortOrder(a.timeSlot);
       const orderB = getTimeSlotSortOrder(b.timeSlot);
       if (orderA !== orderB) {return orderA - orderB;}
       return b.plusOnesCount - a.plusOnesCount;
     });
-  } else if (sort === 'trending') {
+  } else if (sort === FeedSortOrder.TRENDING) {
     filtered.sort((a, b) => b.plusOnesCount - a.plusOnesCount);
   } else {
     filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -174,71 +171,64 @@ activityRouter.get('/', (req: Request, res: Response) => {
 });
 
 // Get user's personal 3 activities for tonight
-activityRouter.get('/my-tonight', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Not authenticated' });
-  }
+bindContractRoute(
+  activityRouter,
+  activitiesContracts.getMyTonightActivities,
+  (_req, res, { query: queryParams, user }) => {
 
-  const userTonightDate = (req.query.userDate as string) || (req.query.userTonightDate as string) || getUserTonightDate();
-  const referenceDate = stringToDate(userTonightDate, true);
-  const myActivities = getUserTodayActivities(user.id, userTonightDate).map((act) => {
-    const formatted = formatActivityResponse(act, user.id, referenceDate);
-    return {
-      ...formatted,
-      hasPlusOned: true,
-    };
-  });
+    const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
+    const referenceDate = stringToDate(userTonightDate, true);
+    const myActivities = getUserTodayActivities(user.id, userTonightDate).map((act) => {
+      const formatted = formatActivityResponse(act, user.id, referenceDate);
+      return {
+        ...formatted,
+        hasPlusOned: true,
+      };
+    });
 
-  res.json({
-    activities: myActivities,
-    count: myActivities.length,
-    remaining: Math.max(0, 3 - myActivities.length),
-    maxDaily: 3,
-  });
-});
-
-// Create an activity (ENFORCES 3 ACTIVITIES PER DAY PER USER & LINKS TRENDING IDEAS)
-activityRouter.post('/', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Please log in to add what you are doing tonight.' });
-  }
-
-  if (user.isEmailVerified === false) {
-    return res.status(403).json({
-      error: 'Email verification required: Please verify your email address to post tonight plans.',
-      code: 'EMAIL_VERIFICATION_REQUIRED',
+    res.json({
+      activities: myActivities,
+      count: myActivities.length,
+      remaining: Math.max(0, 3 - myActivities.length),
+      maxDaily: 3,
     });
   }
+);
 
-  const userTonightDate = (req.body.date as string) || (req.query.userDate as string) || getUserTonightDate();
-  const today = userTonightDate;
-  const referenceDate = stringToDate(userTonightDate, true);
-  const userActivities = getUserTodayActivities(user.id, userTonightDate);
+// Create an activity (ENFORCES 3 ACTIVITIES PER DAY PER USER & LINKS TRENDING IDEAS)
+bindContractRoute(
+  activityRouter,
+  activitiesContracts.addActivity,
+  (req, res, { body: parsedBody, user }) => {
 
-  const validation = createActivitySchema.safeParse(req.body);
-  if (!validation.success) {
-    const firstError = validation.error.issues[0]?.message || 'Invalid input data';
-    return res.status(400).json({ error: firstError, details: validation.error.issues });
-  }
+    if (user.isEmailVerified === false) {
+      return res.status(403).json({
+        error: 'Email verification required: Please verify your email address to post tonight plans.',
+        code: 'EMAIL_VERIFICATION_REQUIRED',
+      });
+    }
 
-  const {
-    title,
-    description,
-    category,
-    scope: activityScope = PlanScope.CITY,
-    venueOrPlace,
-    venueAddress,
-    lat,
-    lng,
-    city,
-    region,
-    country,
-    timeSlot,
-    vibe,
-    useAlias,
-  } = validation.data;
+    const userDateQuery = typeof req.query.userDate === 'string' ? req.query.userDate : undefined;
+    const userTonightDate = parsedBody.date || userDateQuery || getUserTonightDate();
+    const today = userTonightDate;
+    const referenceDate = stringToDate(userTonightDate, true);
+    const userActivities = getUserTodayActivities(user.id, userTonightDate);
+    const {
+      title,
+      description,
+      category,
+      scope: activityScope = PlanScope.CITY,
+      venueOrPlace,
+      venueAddress,
+      lat,
+      lng,
+      city,
+      region,
+      country,
+      timeSlot,
+      vibe,
+      useAlias,
+    } = parsedBody;
 
   const cleanTitle = title.trim();
   const normalizedTitle = cleanTitle.toLowerCase();
@@ -372,20 +362,18 @@ activityRouter.post('/', (req: Request, res: Response) => {
 });
 
 // +1 an Idea
-activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Please sign in or create an account to +1 ideas.' });
-  }
+bindContractRoute(
+  activityRouter,
+  activitiesContracts.togglePlusOne,
+  (req, res, { params: { id }, body: parsedBody, user }) => {
 
-  if (user.isEmailVerified === false) {
+    if (user.isEmailVerified === false) {
     return res.status(403).json({
       error: 'Email verification required: Please verify your email address to +1 activities.',
       code: 'EMAIL_VERIFICATION_REQUIRED',
     });
   }
 
-  const { id } = req.params;
   const numericId = parseInt(id, 10);
   const activity = db.activities.find((a) => a.id === numericId || String(a.id) === String(id));
   if (!activity) {
@@ -402,7 +390,8 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
     db.plusOnes[actIdStr].unshift(activity.userId);
   }
 
-  const userTonightDate = (req.body.userDate as string) || (req.query.userDate as string) || getUserTonightDate();
+  const userDateQuery = typeof req.query.userDate === 'string' ? req.query.userDate : undefined;
+  const userTonightDate = parsedBody.userDate || userDateQuery || getUserTonightDate();
   const referenceDate = stringToDate(userTonightDate, true);
 
   const isExpired = isActivityExpired(stringToDate(activity.date, true), referenceDate);
@@ -481,13 +470,11 @@ activityRouter.post('/:id/plus-one', (req: Request, res: Response) => {
 });
 
 // Delete or Free Slot
-activityRouter.delete('/:id', (req: Request, res: Response) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(403).json({ error: 'Registration required: Only registered members can manage plans.' });
-  }
+bindContractRoute(
+  activityRouter,
+  activitiesContracts.deleteActivity,
+  (_req, res, { params: { id }, user }) => {
 
-  const { id } = req.params;
   const numericId = parseInt(id, 10);
   const index = db.activities.findIndex((a) => a.id === numericId || String(a.id) === String(id));
   if (index < 0) {

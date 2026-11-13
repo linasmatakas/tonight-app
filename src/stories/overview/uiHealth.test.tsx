@@ -6,7 +6,6 @@ import { render, cleanup } from '@testing-library/react';
 import { composeStories } from '@storybook/react';
 import { MotionGlobalConfig } from 'motion/react';
 import * as SharedUiBarrel from '#shared/ui';
-import * as DesignSystemTypes from '#shared/types';
 import { ToastProvider } from '#context';
 import { ToastContainer } from '#shell';
 import {
@@ -16,11 +15,18 @@ import {
   type StoryPlayContext,
 } from '#storybook/storybookDocs';
 import srcGraph from 'virtual:dependency-graph';
+import apiContracts from 'virtual:api-contracts';
 import {
   BoundaryRuleName,
   DependencyTier,
   SrcLayerCategory,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
+import { ContractAlignmentStatus } from '#storybook/overview/apiContractsTypes';
+import {
+  ALL_SHARED_ENUMS,
+  ENUM_BY_NAME,
+  ENUM_BY_SIGNATURE,
+} from '#storybook/helpers/enumRegistry';
 
 MotionGlobalConfig.skipAnimations = true;
 
@@ -75,7 +81,7 @@ function collectFilesByExtension(dirPath: string, extension: string): string[] {
  * Dynamically loads all component *.stories.tsx modules across presentation, forms, and overlays.
  */
 const COMPONENT_STORY_MODULES = import.meta.glob<Record<string, unknown>>(
-  './{presentation,forms,overlays}/*.stories.tsx',
+  '../{presentation,forms,overlays}/*.stories.tsx',
   { eager: true }
 );
 
@@ -304,22 +310,15 @@ describe('Design System Health & Architecture Guardian', () => {
   });
 
   describe('Design Token & Enum Registry Alignment', () => {
-    it('dynamically verifies all exported design token enums and constant maps have valid members', () => {
-      const runtimeTypeExports = Object.entries(DesignSystemTypes).filter(
-        ([name, value]) =>
-          /^[A-Z]/.test(name) &&
-          typeof value === 'object' &&
-          value !== undefined &&
-          !Array.isArray(value)
-      );
+    it('dynamically verifies all exported design token enums have valid members and unique value signatures', () => {
+      expect(ALL_SHARED_ENUMS.length).toBeGreaterThan(20);
+      expect(ENUM_BY_NAME.size).toBe(ALL_SHARED_ENUMS.length);
+      expect(ENUM_BY_SIGNATURE.size).toBe(ALL_SHARED_ENUMS.length);
 
-      expect(runtimeTypeExports.length).toBeGreaterThan(0);
-
-      for (const [enumName, enumObj] of runtimeTypeExports) {
-        const keys = Object.keys(enumObj as Record<string, unknown>);
+      for (const enumInfo of ALL_SHARED_ENUMS) {
         expect(
-          keys.length,
-          `Exported token/enum "${enumName}" in #shared/types must contain at least one member`
+          enumInfo.entries.length,
+          `Exported token/enum "${enumInfo.name}" in #shared/types must contain at least one member`
         ).toBeGreaterThan(0);
       }
     });
@@ -375,6 +374,66 @@ describe('Design System Health & Architecture Guardian', () => {
 
       expect(srcGraph.sourceAudit.barrelFiles.length).toBeGreaterThan(5);
       expect(srcGraph.sourceAudit.unclassifiedSrcFiles.length).toBe(0);
+    });
+  });
+
+  describe('Server & Client API Contracts Guardian', () => {
+    it('derives server-centric request and response contracts directly from live Express routes and Zod schemas', () => {
+      expect(apiContracts.summary.totalEndpoints).toBeGreaterThanOrEqual(20);
+      expect(apiContracts.summary.matchedCount).toBeGreaterThanOrEqual(15);
+      expect(apiContracts.summary.clientMismatchCount).toBe(0);
+      expect(apiContracts.summary.schemaDriftCount).toBe(0);
+
+      const activitiesPost = apiContracts.endpoints.find(
+        (e) => e.id === 'POST /api/activities'
+      );
+      expect(activitiesPost).toBeDefined();
+      expect(activitiesPost?.status).toBe(ContractAlignmentStatus.MATCHED);
+      expect(
+        activitiesPost?.server?.requestSchemas.map((s) => s.schemaName)
+      ).toEqual(['addActivityRequestSchema']);
+      expect(activitiesPost?.server?.responseZodSchemaName).toBe(
+        'addActivityResponseSchema'
+      );
+      expect(activitiesPost?.server?.line).toBeGreaterThan(0);
+      expect(
+        activitiesPost?.server?.responses.some((r) => r.statusCode === 201)
+      ).toBe(true);
+      expect(activitiesPost?.server?.requestFields.length).toBeGreaterThan(5);
+      expect(
+        activitiesPost?.server?.responses[0]?.fields.some(
+          (f) => f.name === 'activity'
+        )
+      ).toBe(true);
+      expect(activitiesPost?.nestedModels.length).toBeGreaterThan(0);
+
+      const activityModel = activitiesPost?.nestedModels.find(
+        (m) => m.name === 'Activity'
+      );
+      expect(activityModel).toBeDefined();
+      expect(
+        activityModel?.fields.find((f) => f.name === 'createdAt')?.tsType
+      ).toBe('Date');
+      expect(
+        activityModel?.fields.some((f) => f.tsType === 'unknown')
+      ).toBe(false);
+
+      const activitiesGet = apiContracts.endpoints.find(
+        (e) => e.id === 'GET /api/activities'
+      );
+      expect(
+        activitiesGet?.nestedModels.some((m) => m.name === 'Activity')
+      ).toBe(true);
+
+      const plusOnePost = apiContracts.endpoints.find(
+        (e) => e.id === 'POST /api/activities/:id/plus-one'
+      );
+      expect(
+        plusOnePost?.server?.requestSchemas.map((s) => s.schemaName)
+      ).toEqual(['togglePlusOneParamsSchema', 'togglePlusOneRequestSchema']);
+
+      const tiers = activitiesPost?.nestedModels.map((m) => m.tier) ?? [];
+      expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
     });
   });
 });

@@ -31,7 +31,7 @@
     "test": "vitest run",
     "start": "node dist/server.cjs",
     "preview": "vite preview",
-    "clean": "rm -rf dist storybook-static server.js src/stories/vitest-results.json",
+    "clean": "rm -rf dist storybook-static server.js src/stories/overview/vitest-results.json",
     "lint": "eslint . && tsc --noEmit",
     "lint:fix": "eslint . --fix"
   },

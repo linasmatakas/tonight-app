@@ -3,7 +3,7 @@ import {
   DependencyTier,
   ScopeHealthStatus,
   type SrcGraphNode,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 import { getNodeIcon } from './nodeIcons';
 
 export interface DependencyNodeCardProps {

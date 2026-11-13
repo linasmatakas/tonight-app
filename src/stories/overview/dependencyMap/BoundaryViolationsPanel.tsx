@@ -4,7 +4,7 @@ import type {
   BoundaryViolationItem,
   SrcDependencyGraphPayload,
   SrcGraphNode,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 import { BOUNDARY_RULES_DOC } from './dependencyMapConfig';
 
 export interface BoundaryViolationsPanelProps {

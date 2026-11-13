@@ -3,7 +3,7 @@ build/
 dist/
 storybook-static/
 coverage/
-src/stories/vitest-results.json
+src/stories/overview/vitest-results.json
 vitest-results.json
 .DS_Store
 *.log

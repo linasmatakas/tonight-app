@@ -9,12 +9,14 @@
  * - Native AbortSignal support for request cancellation
  */
 
+import type { z } from 'zod';
+import type { AnyApiEndpointContract } from '#shared/schemas/contractDsl';
 import { getStorageItem } from './storageService';
-import { StorageKey, HttpResult, ApiErrorShape, QueryParams } from '#shared/types';
+import { StorageKey, HttpResult, ApiErrorShape, ApiErrorPayload, QueryParams } from '#shared/types';
 
 export const DEFAULT_REQUEST_TIMEOUT_MS = 20000;
 
-export class ApiError<TData = unknown> extends Error implements ApiErrorShape<TData> {
+export class ApiError<TData = ApiErrorPayload> extends Error implements ApiErrorShape<TData> {
   public status: number;
   public data?: TData;
   public isAborted?: boolean;
@@ -39,7 +41,7 @@ export class ApiError<TData = unknown> extends Error implements ApiErrorShape<TD
   }
 }
 
-export type ApiResult<T, EData = unknown> = HttpResult<T, ApiError<EData>>;
+export type ApiResult<T, EData = ApiErrorPayload> = HttpResult<T, ApiError<EData>>;
 
 const activeControllersByGroup = new Map<string, AbortController>();
 
@@ -67,7 +69,7 @@ export const extractErrorMessage = (error: unknown, fallbackMessage = 'An unexpe
   return fallbackMessage;
 };
 
-export type SchemaValidator<T> = {
+type SchemaValidator<T> = {
   safeParse: (data: unknown) =>
     | { success: true; data: T; error?: never }
     | {
@@ -77,7 +79,7 @@ export type SchemaValidator<T> = {
       };
 };
 
-export interface RequestOptions<T, _EData = unknown> extends Omit<RequestInit, 'body' | 'signal'> {
+interface RequestOptions<T = unknown, _EData = unknown> extends Omit<RequestInit, 'body' | 'signal'> {
   schema: SchemaValidator<T>;
   params?: QueryParams;
   token?: string;
@@ -97,7 +99,7 @@ export const getStoredToken = (): string | undefined => {
 /**
  * Core HTTP Request Handler - inherently safe, never throws, returns ApiResult<T, EData>
  */
-export const apiRequest = async <T, EData = unknown>(
+const apiRequest = async <T, EData = unknown>(
   endpoint: string,
   options: RequestOptions<T, EData>
 ): Promise<ApiResult<T, EData>> => {
@@ -287,27 +289,148 @@ export const apiRequest = async <T, EData = unknown>(
   }
 };
 
+type InferOrFallback<TSchema, TFallback> =
+  [Exclude<TSchema, undefined>] extends [never]
+    ? TFallback
+    : TSchema extends z.ZodType
+      ? TSchema
+      : never;
+
+type ContractResponse<TContract extends AnyApiEndpointContract> =
+  InferOrFallback<TContract['response'], never> extends infer S
+    ? [S] extends [never]
+      ? unknown
+      : S extends z.ZodType
+        ? z.infer<S>
+        : unknown
+    : unknown;
+
+type ContractPathParams<TContract extends AnyApiEndpointContract> =
+  InferOrFallback<TContract['params'], never> extends infer S
+    ? [S] extends [never]
+      ? undefined
+      : S extends z.ZodType
+        ? { [K in keyof z.input<S>]: string | number }
+        : undefined
+    : undefined;
+
+type ContractQuery<TContract extends AnyApiEndpointContract> =
+  InferOrFallback<TContract['query'], never> extends infer S
+    ? [S] extends [never]
+      ? QueryParams
+      : S extends z.ZodType
+        ? z.input<S>
+        : QueryParams
+    : QueryParams;
+
+type ContractBody<TContract extends AnyApiEndpointContract> =
+  InferOrFallback<TContract['body'], never> extends infer S
+    ? [S] extends [never]
+      ? undefined
+      : S extends z.ZodType
+        ? z.input<S>
+        : undefined
+    : undefined;
+
+type HasContractSchema<TSchema> = [Exclude<TSchema, undefined>] extends [never]
+  ? false
+  : TSchema extends z.ZodType
+    ? unknown extends z.infer<TSchema>
+      ? false
+      : true
+    : false;
+
+export type ContractCallOptions<TContract extends AnyApiEndpointContract> = {
+  query?: ContractQuery<TContract>;
+  cancelGroup?: string;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  token?: string;
+  headers?: HeadersInit;
+} & (HasContractSchema<TContract['params']> extends true
+  ? { params: ContractPathParams<TContract> }
+  : { params?: ContractPathParams<TContract> }) &
+  (HasContractSchema<TContract['body']> extends true
+    ? { body: ContractBody<TContract> }
+    : { body?: ContractBody<TContract> });
+
+type RequiresCallOptions<TContract extends AnyApiEndpointContract> =
+  HasContractSchema<TContract['params']> extends true
+    ? true
+    : HasContractSchema<TContract['body']> extends true
+      ? true
+      : false;
+
+function resolveContractUrl(
+  templatePath: string,
+  pathParams?: Record<string, string | number>
+): { url: string; missingParam?: string } {
+  let missingParam: string | undefined;
+  const url = templatePath.replace(/:([A-Za-z0-9_]+)/g, (_full, key: string) => {
+    const val = pathParams?.[key];
+    if (val === undefined || String(val).trim() === '') {
+      missingParam ??= key;
+      return `:${key}`;
+    }
+    return encodeURIComponent(String(val));
+  });
+  return missingParam !== undefined ? { url, missingParam } : { url };
+}
+
+const FALLBACK_PASSTHROUGH_SCHEMA: SchemaValidator<unknown> = {
+  safeParse: (data: unknown) => ({ success: true as const, data }),
+};
+
 /**
- * Convenient typed HTTP method wrappers
+ * Contract-driven HTTP API client with automatic request cancellation and Zod response validation.
  */
 export const api = {
-  get: <T, EData = unknown>(endpoint: string, options: Omit<RequestOptions<T, EData>, 'body' | 'method'>) =>
-    apiRequest<T, EData>(endpoint, { ...options, method: 'GET' }),
+  call: <TContract extends AnyApiEndpointContract, EData = ApiErrorPayload>(
+    contract: TContract,
+    ...args: RequiresCallOptions<TContract> extends true
+      ? [options: ContractCallOptions<TContract>]
+      : [options?: ContractCallOptions<TContract>]
+  ): Promise<ApiResult<ContractResponse<TContract>, EData>> => {
+    const options = args[0] as
+      | {
+          params?: Record<string, string | number>;
+          query?: QueryParams;
+          body?: unknown;
+          cancelGroup?: string;
+          signal?: AbortSignal;
+          timeoutMs?: number;
+          token?: string;
+          headers?: HeadersInit;
+        }
+      | undefined;
 
-  post: <T, EData = unknown>(
-    endpoint: string,
-    body: unknown,
-    options: Omit<RequestOptions<T, EData>, 'body' | 'method'>
-  ) => apiRequest<T, EData>(endpoint, { ...options, body, method: 'POST' }),
+    const resolvedUrl = resolveContractUrl(contract.path, options?.params);
+    if (resolvedUrl.missingParam !== undefined) {
+      return Promise.resolve({
+        data: undefined,
+        error: new ApiError<EData>(
+          `Missing required route parameter: ${resolvedUrl.missingParam}`,
+          400
+        ),
+        ok: false,
+      });
+    }
 
-  put: <T, EData = unknown>(
-    endpoint: string,
-    body: unknown,
-    options: Omit<RequestOptions<T, EData>, 'body' | 'method'>
-  ) => apiRequest<T, EData>(endpoint, { ...options, body, method: 'PUT' }),
-
-  delete: <T, EData = unknown>(endpoint: string, options: Omit<RequestOptions<T, EData>, 'body' | 'method'>) =>
-    apiRequest<T, EData>(endpoint, { ...options, method: 'DELETE' }),
+    const schema = (contract.response ?? FALLBACK_PASSTHROUGH_SCHEMA) as SchemaValidator<
+      ContractResponse<TContract>
+    >;
+    return apiRequest<ContractResponse<TContract>, EData>(resolvedUrl.url, {
+      method: contract.method,
+      params: options?.query,
+      body: options?.body,
+      cancelGroup: options?.cancelGroup,
+      signal: options?.signal,
+      timeoutMs: options?.timeoutMs,
+      token: options?.token,
+      headers: options?.headers,
+      schema,
+    });
+  },
 
   cancel: cancelInFlight,
 };

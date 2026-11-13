@@ -1,48 +1,33 @@
 import { api } from '../apiClient';
-import {
-  FetchActivitiesParams,
-  GetActivitiesResponse,
-  GetMyTonightActivitiesResponse,
-  AddActivityRequest,
-  AddActivityResponse,
-  TogglePlusOneResponse,
-  DeleteActivityResponse,
-} from '#shared/types';
-import {
-  getActivitiesResponseSchema,
-  getMyTonightActivitiesResponseSchema,
-  addActivityResponseSchema,
-  togglePlusOneResponseSchema,
-  deleteActivityResponseSchema,
-} from '#shared/schemas/validation';
+import { activitiesContracts } from '#shared/schemas/activities';
+import { FetchActivitiesParams, AddActivityRequest } from '#shared/types';
 
 export const activitiesApi = {
   getActivities: (params: FetchActivitiesParams, cancelGroup?: string) =>
-    api.get<GetActivitiesResponse>('/api/activities', {
-      params,
+    api.call(activitiesContracts.getActivities, {
+      query: params,
       cancelGroup,
-      schema: getActivitiesResponseSchema,
     }),
 
   getMyTonightActivities: (userDate: string, cancelGroup?: string) =>
-    api.get<GetMyTonightActivitiesResponse>('/api/activities/my-tonight', {
-      params: { userDate },
+    api.call(activitiesContracts.getMyTonightActivities, {
+      query: { userDate },
       cancelGroup,
-      schema: getMyTonightActivitiesResponseSchema,
     }),
 
   addActivity: (payload: AddActivityRequest) =>
-    api.post<AddActivityResponse>('/api/activities', payload, {
-      schema: addActivityResponseSchema,
+    api.call(activitiesContracts.addActivity, {
+      body: payload,
     }),
 
   togglePlusOne: (id: number, userDate: string) =>
-    api.post<TogglePlusOneResponse>(`/api/activities/${id}/plus-one`, { userDate }, {
-      schema: togglePlusOneResponseSchema,
+    api.call(activitiesContracts.togglePlusOne, {
+      params: { id },
+      body: { userDate },
     }),
 
   deleteActivity: (id: number) =>
-    api.delete<DeleteActivityResponse>(`/api/activities/${id}`, {
-      schema: deleteActivityResponseSchema,
+    api.call(activitiesContracts.deleteActivity, {
+      params: { id },
     }),
 };

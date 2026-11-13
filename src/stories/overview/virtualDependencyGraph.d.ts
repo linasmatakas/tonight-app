@@ -30,3 +30,10 @@ declare module 'virtual:dependency-graph' {
   const payload: SrcDependencyGraphPayload;
   export default payload;
 }
+
+declare module 'virtual:api-contracts' {
+  import type { ApiContractsPayload } from './apiContractsTypes';
+
+  const payload: ApiContractsPayload;
+  export default payload;
+}

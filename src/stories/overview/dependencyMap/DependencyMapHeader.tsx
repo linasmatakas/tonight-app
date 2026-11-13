@@ -21,9 +21,10 @@ import {
   type SelectedFileEntry,
   type SrcDependencyGraphPayload,
   type SrcGraphNode,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 import { CATEGORY_META, TIER_THEMES } from './dependencyMapConfig';
 import { getNodeIcon } from './nodeIcons';
+import { OverviewHeader } from '#storybook/overview/OverviewHeader';
 
 export interface DependencyMapHeaderProps {
   summary: SrcDependencyGraphPayload['summary'];
@@ -128,70 +129,51 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
   }, [actionSetInspectorHeight]);
 
   return (
-    <div className="z-30 shrink-0 border-b border-zinc-800 bg-zinc-900/90 px-5 py-2 backdrop-blur-md">
-      {/* Compact Single-Strip Header + Controls + Legend (40% Left · 20% Smack Center Legend · 40% Right with wrap flexibility) */}
-      <div className="flex min-h-[2.25rem] flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-2 xl:grid xl:grid-cols-[40%_20%_40%] xl:gap-0">
-        {/* Left 40%: Title + Metrics (Flexibly wraps without cutting off content) */}
-        <div className="flex flex-wrap items-center justify-start gap-x-3 gap-y-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <Network className="h-4 w-4 text-blue-400 shrink-0" />
-            <h1 className="m-0 text-sm font-bold tracking-tight text-white whitespace-nowrap">
-              Source Code Dependency &amp; Scoping Map
-            </h1>
-          </div>
-
-          <span aria-hidden="true" className="text-zinc-700 shrink-0">
-            |
-          </span>
-
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs tabular-nums">
-            <span className="text-zinc-300 whitespace-nowrap">
-              {summary.totalSrcFiles} files
-              {showLoc ? ` (${summary.totalLoc.toLocaleString()} LOC)` : ''}
-            </span>
-            <span aria-hidden="true" className="text-zinc-700 shrink-0">
-              ·
-            </span>
-            <span className="font-semibold text-yellow-300 whitespace-nowrap">
-              {activeSingleFeatureCount} single-caller items
-            </span>
-            <span aria-hidden="true" className="text-zinc-700 shrink-0">
-              ·
-            </span>
-            <span
-              className={`whitespace-nowrap ${
-                summary.unusedCount === 0
-                  ? 'text-zinc-400'
-                  : 'font-semibold text-rose-400'
-              }`}
-            >
-              {summary.unusedCount} unused
-            </span>
-            <span aria-hidden="true" className="text-zinc-700 shrink-0">
-              ·
-            </span>
-            <button
-              type="button"
-              onClick={actionToggleRulesModal}
-              title="Click to inspect detected Boundary Violations and architectural rules"
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-sans text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
-                summary.violationCount === 0
-                  ? 'border-zinc-800 bg-zinc-950/80 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800'
-                  : 'border-rose-500/60 bg-rose-950/50 text-rose-300 hover:border-rose-400'
-              }`}
-            >
-              {summary.violationCount === 0 ? (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              ) : (
-                <AlertTriangle className="h-3.5 w-3.5 text-rose-400" />
-              )}
-              <span>{summary.violationCount} Boundary Violations</span>
-              <HelpCircle className="h-3 w-3 text-zinc-400" />
-            </button>
-          </div>
-        </div>
-
-        {/* Center 20%: Connection Type Legend with Lines (Dead Center) */}
+    <OverviewHeader
+      icon={<Network className="h-4 w-4 text-blue-400 shrink-0" />}
+      title="Source Code Dependency & Scoping Map"
+      metrics={[
+        <span key="files" className="text-zinc-300 whitespace-nowrap">
+          {summary.totalSrcFiles} files
+          {showLoc ? ` (${summary.totalLoc.toLocaleString()} LOC)` : ''}
+        </span>,
+        <span
+          key="single-caller"
+          className="font-semibold text-yellow-300 whitespace-nowrap"
+        >
+          {activeSingleFeatureCount} single-caller items
+        </span>,
+        <span
+          key="unused"
+          className={`whitespace-nowrap ${
+            summary.unusedCount === 0
+              ? 'text-zinc-400'
+              : 'font-semibold text-rose-400'
+          }`}
+        >
+          {summary.unusedCount} unused
+        </span>,
+        <button
+          key="violations"
+          type="button"
+          onClick={actionToggleRulesModal}
+          title="Click to inspect detected Boundary Violations and architectural rules"
+          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-sans text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+            summary.violationCount === 0
+              ? 'border-zinc-800 bg-zinc-950/80 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800'
+              : 'border-rose-500/60 bg-rose-950/50 text-rose-300 hover:border-rose-400'
+          }`}
+        >
+          {summary.violationCount === 0 ? (
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+          ) : (
+            <AlertTriangle className="h-3.5 w-3.5 text-rose-400" />
+          )}
+          <span>{summary.violationCount} Boundary Violations</span>
+          <HelpCircle className="h-3 w-3 text-zinc-400" />
+        </button>,
+      ]}
+      centerContent={
         <div className="hidden xl:flex items-center justify-center gap-4 text-xs font-medium whitespace-nowrap min-w-0">
           <span className="inline-flex items-center gap-1.5 text-emerald-400">
             <span
@@ -215,8 +197,8 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
             <span>Violation</span>
           </span>
         </div>
-
-        {/* Right 40%: Toggles + Permanent Selection Controls (Flexible wrap without clipping) */}
+      }
+      rightContent={
         <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
           <button
             type="button"
@@ -305,12 +287,12 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
             </button>
           </div>
         </div>
-      </div>
-
+      }
+    >
       {/* Adjustable-Height Selected Node Inspector (1st Col: Node, Files & Violations, 2nd Col: Used By, 3rd Col: Depends On) */}
       <div
         style={{ height: `${inspectorHeight}px` }}
-        className="flex flex-col gap-3 pt-2 lg:flex-row overflow-hidden"
+        className="flex flex-col gap-3 lg:flex-row overflow-hidden"
       >
         {selectedNode ? (
           <>
@@ -676,6 +658,6 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
       >
         <GripHorizontal className="h-3 w-4 text-zinc-600 transition-colors group-hover:text-zinc-300" />
       </button>
-    </div>
+    </OverviewHeader>
   );
 };

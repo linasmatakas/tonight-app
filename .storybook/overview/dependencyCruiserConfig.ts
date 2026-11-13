@@ -4,7 +4,7 @@ import {
   DependencyTier,
   SrcLayerCategory,
   ViolationSeverity,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 
 export interface DependencyGraphScanConfig {
   entryRoots: string[];

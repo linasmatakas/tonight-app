@@ -82,9 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (error) {
       const resolved = resolveAuthError(error, 'Network error sending verification code');
-      const retryAfter = typeof error.data === 'object' && error.data !== null && 'retryAfter' in error.data
-        ? (error.data as { retryAfter?: number }).retryAfter
-        : undefined;
+      const retryAfter = error.data?.retryAfter;
       return {
         success: false,
         error: resolved.message,

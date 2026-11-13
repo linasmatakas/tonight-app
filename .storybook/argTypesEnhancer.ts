@@ -1,7 +1,5 @@
 import type { ArgTypesEnhancer } from 'storybook/internal/types';
-import * as Enums from '#shared/types';
-
-const enumRegistry = Enums as unknown as Record<string, Record<string, string>>;
+import { ENUM_BY_NAME } from '#storybook/helpers/enumRegistry';
 
 const AUTO_WIRED_FORM_PROPS = new Set([
   'name',
@@ -80,10 +78,10 @@ export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
     }
 
     const cleanTypeSummary = (existingType.summary || '').replace(/\s*\|\s*undefined$/, '').trim();
-    const matchedEnum = enumRegistry[cleanTypeSummary];
+    const matchedEnum = ENUM_BY_NAME.get(cleanTypeSummary);
 
-    if (matchedEnum && typeof matchedEnum === 'object') {
-      const entries = Object.entries(matchedEnum);
+    if (matchedEnum) {
+      const { entries } = matchedEnum;
       const memberSummary = entries.map(([key]) => `${cleanTypeSummary}.${key}`).join(' | ');
 
       let resolvedDefaultSummary = existingDefault.summary;

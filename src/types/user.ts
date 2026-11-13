@@ -55,7 +55,7 @@ export interface AuthErrorPayload {
   error?: string;
   code?: AuthErrorCode | string;
   field?: AuthFormField | string;
-  retryAfterSeconds?: number;
+  retryAfter?: number;
 }
 
 export interface PasswordRuleCheck {

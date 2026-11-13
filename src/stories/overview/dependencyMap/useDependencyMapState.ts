@@ -14,7 +14,7 @@ import {
   type SrcDependencyGraphPayload,
   type SrcGraphNode,
   type SvgCurveLine,
-} from '#storybook/helpers/dependencyGraphTypes';
+} from '#storybook/overview/dependencyGraphTypes';
 import { DEPENDENCY_MAP_DEFAULTS } from './dependencyMapConfig';
 import {
   computeConnectorBezierLines,
