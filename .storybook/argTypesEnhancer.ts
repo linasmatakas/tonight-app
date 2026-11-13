@@ -1,4 +1,8 @@
-import type { ArgTypesEnhancer } from 'storybook/internal/types';
+import type {
+  ArgTypesEnhancer,
+  StrictArgTypes,
+  StrictInputType,
+} from 'storybook/internal/types';
 import { ENUM_BY_NAME } from '#storybook/helpers/enumRegistry';
 
 const AUTO_WIRED_FORM_PROPS = new Set([
@@ -51,16 +55,14 @@ const NON_INTERACTIVE_FORM_PROPS = new Set([
  * - Automatically categorizes `FormFieldControlProps` under `'Auto-wired via ...form.getField()'` for form primitives.
  */
 export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
-  const enhanced: Record<string, Record<string, unknown>> = {};
+  const enhanced: StrictArgTypes = {};
   const isFormControl = 'fieldStore' in context.argTypes;
 
   for (const [propName, rawArgType] of Object.entries(context.argTypes)) {
-    const argType = { ...(rawArgType as Record<string, unknown>) };
-    const existingTable = (argType.table as Record<string, unknown> | undefined) ?? {};
-    const existingType =
-      (existingTable.type as { summary?: string; detail?: string } | undefined) ?? {};
-    const existingDefault =
-      (existingTable.defaultValue as { summary?: string; detail?: string } | undefined) ?? {};
+    const argType: StrictInputType = { ...rawArgType };
+    const existingTable = argType.table ?? {};
+    const existingType = existingTable.type ?? {};
+    const existingDefault = existingTable.defaultValue ?? {};
 
     if (propName === 'ref' || propName === 'key' || (isFormControl && propName === 'name')) {
       argType.table = { ...existingTable, disable: true };

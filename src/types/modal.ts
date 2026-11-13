@@ -66,9 +66,11 @@ export interface ModalPayloadMap {
   [ModalType.SUGGESTIONS]: SuggestionsModalPayload | undefined;
 }
 
-export type ActiveModal =
-  | {
-      type: ModalType;
-      payload?: ModalPayloadMap[ModalType];
-    }
-  | undefined;
+export interface ActiveModalState {
+  readonly type: ModalType;
+  readonly renderWith: <R>(
+    renderModal: <K extends ModalType>(type: K, payload?: ModalPayloadMap[K]) => R
+  ) => R;
+}
+
+export type ActiveModal = ActiveModalState | undefined;

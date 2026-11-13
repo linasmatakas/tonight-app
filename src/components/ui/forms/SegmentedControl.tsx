@@ -91,7 +91,7 @@ export function SegmentedControl<T extends string = string>(
   const { itemRefs, getTabIndex, listenKeyDown } = useRovingOptionSelect({
     options,
     value,
-    onChange: (val) => onChange?.(val),
+    onChange,
     disabled,
   });
 

@@ -17,7 +17,10 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
       exitSafetyTimerRef.current = undefined;
     }
     setIsExiting(false);
-    setActiveModal({ type, payload });
+    setActiveModal({
+      type,
+      renderWith: (renderModal) => renderModal(type, payload),
+    });
   }, []);
 
   const closeModal = useCallback(() => {

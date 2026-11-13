@@ -49,10 +49,7 @@ export interface BaseSelectableGroupProps<T extends string = string>
    * @default false
    */
   allowDeselect?: boolean;
-  /**
-   * Custom Tailwind grid or flex layout classes overriding the default column preset.
-   * @default ''
-   */
+  /** Custom Tailwind grid or flex layout classes overriding the default column preset. */
   gridClassName?: string;
 }
 
@@ -111,7 +108,7 @@ export function SelectableGroup<T extends string = string>(
   const { itemRefs, getTabIndex, listenKeyDown } = useRovingOptionSelect({
     options,
     value,
-    onChange: (val) => onChange?.(val),
+    onChange,
     disabled,
   });
 

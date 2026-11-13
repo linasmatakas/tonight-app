@@ -3,26 +3,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useModal } from '#shared/hooks';
 import {
   ActiveModal,
-  BaseModalProps,
-  ModalType,
-  ModalPayloadMap,
 } from '#shared/types';
 import { ModalBackdropContext } from '#context/modalContextDef';
 import { MODAL_REGISTRY } from './modalRegistry';
 import { ModalSkeleton } from './ModalSkeleton';
 import { ANIMATION_DURATION } from '#shared/utils/animations';
-
-const renderModalInstance = <T extends ModalType>(
-  type: T,
-  payload: ModalPayloadMap[T],
-  props: Omit<BaseModalProps<ModalPayloadMap[T]>, 'payload'>
-) => {
-  // Narrow correlated union lookup (TS #30581) so JSX does not intersect contravariant payload props across all modals
-  const Component = MODAL_REGISTRY[type] as React.ComponentType<
-    BaseModalProps<ModalPayloadMap[T]>
-  >;
-  return <Component {...props} payload={payload} />;
-};
 
 export function ModalContainer() {
   const { isDialogOpen, activeModal, closeModal: actionClose, notifyExitComplete } = useModal();
@@ -71,11 +56,14 @@ export function ModalContainer() {
 
       {/* 2. Dialog Card: Swaps from tall skeleton to resolved modal on top of the shared backdrop */}
       <Suspense fallback={isOpen ? <ModalSkeleton onClose={actionClose} /> : undefined}>
-        {renderModalInstance(currentModal.type, currentModal.payload, {
-          isOpen,
-          onClose: actionClose,
-          onExitComplete: actionExitComplete,
-        })}
+        {currentModal.renderWith((type, payload) =>
+          MODAL_REGISTRY[type]({
+            isOpen,
+            onClose: actionClose,
+            onExitComplete: actionExitComplete,
+            payload,
+          })
+        )}
       </Suspense>
     </ModalBackdropContext.Provider>
   );

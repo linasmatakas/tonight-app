@@ -37,15 +37,9 @@ export interface SelectProps<T extends string = string>
    * @default false
    */
   allowClear?: boolean;
-  /**
-   * Additional Tailwind utility classes applied to the combobox trigger button.
-   * @default ''
-   */
+  /** Additional Tailwind utility classes applied to the combobox trigger button. */
   buttonClassName?: string;
-  /**
-   * Additional Tailwind utility classes applied to the portaled dropdown listbox.
-   * @default ''
-   */
+  /** Additional Tailwind utility classes applied to the portaled dropdown listbox. */
   dropdownClassName?: string;
 }
 

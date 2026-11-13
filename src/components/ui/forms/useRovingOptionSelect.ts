@@ -8,7 +8,7 @@ export interface RovingOptionItem<T extends string = string> {
 export interface UseRovingOptionSelectProps<T extends string = string> {
   options: RovingOptionItem<T>[];
   value?: T;
-  onChange: (value: T) => void;
+  onChange?: (value: T) => void;
   disabled?: boolean;
 }
 
@@ -93,7 +93,7 @@ export const useRovingOptionSelect = <T extends string = string>({
 
       if (targetInEnabled !== -1) {
         const target = enabledList[targetInEnabled];
-        onChange(target.opt.value);
+        onChange?.(target.opt.value);
         itemRefs.current[target.index]?.focus();
       }
     },
