@@ -2,9 +2,9 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { ScopeFilter, FeedSortOrder, CityOption, ALL_FILTER, CategoryFilter, StorageKey } from '#shared/types';
 import { POPULAR_CITIES } from '#shared/data/categories';
 import { getStorageItem, setStorageItem } from '#shared/services/storageService';
-import { FilterContext } from './filterContextDef';
+import { FiltersContext } from './filtersContextDef';
 
-export function FilterProvider({ children }: { children: React.ReactNode }) {
+export function FiltersProvider({ children }: { children: React.ReactNode }) {
   const [selectedCity, setSelectedCityState] = useState<CityOption>(() => {
     const saved = getStorageItem(StorageKey.SELECTED_CITY);
     if (saved) {
@@ -74,9 +74,9 @@ export function FilterProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <FilterContext.Provider value={value}>
+    <FiltersContext.Provider value={value}>
       {children}
-    </FilterContext.Provider>
+    </FiltersContext.Provider>
   );
 };
 

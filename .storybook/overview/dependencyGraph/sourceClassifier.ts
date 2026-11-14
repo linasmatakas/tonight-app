@@ -124,22 +124,19 @@ export function classifySourceFile(
         filePath.startsWith(rule.hookPathPrefix)
       ) {
         const rawHookKey = baseName.replace(/^use/i, '').toLowerCase();
-        const mappedKey = rule.hookKeyAliases?.[rawHookKey] ?? rawHookKey;
-        if (!rule.contextKeys || rule.contextKeys.includes(mappedKey)) {
-          normalizedKey = mappedKey;
+        if (!rule.contextKeys || rule.contextKeys.includes(rawHookKey)) {
+          normalizedKey = rawHookKey;
         }
       }
 
       if (normalizedKey) {
         const prettyKey = capitalize(normalizedKey);
         const prettyContextName = `${prettyKey}${rule.nameSuffix}`;
-        const hookName =
-          normalizedKey === 'filter' ? 'useFilters.ts' : `use${prettyKey}.ts`;
         return {
           nodeId: `${rule.idPrefix}:${normalizedKey}`,
           label: `${rule.labelPrefix}: ${prettyContextName}`,
           shortName: prettyContextName,
-          sublabel: `context/${prettyKey}* + hooks/${hookName}`,
+          sublabel: `context/${prettyKey}* + hooks/use${prettyKey}.ts`,
           category: rule.category,
           tier: rule.tier,
         };

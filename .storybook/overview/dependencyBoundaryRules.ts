@@ -10,24 +10,37 @@ const srcPaths = (...folders: string[]): string[] =>
 const SERVER_PATHS = ['^server\\.ts$', '^server/'];
 const BARREL_FILE_PATTERN = '(^|/)index\\.tsx?$';
 
-const CONTEXT_PATHS = [
-  '^src/context/',
-  '^src/hooks/use(?:Activities|Auth|Filters|Modal|Toast)\\.ts$',
-];
-
-const ORCHESTRATION_HOOK_PATHS = [
-  '^src/hooks/(?!ui/|use(?:Activities|Auth|Filters|Modal|Toast)\\.ts$)',
-];
+const escapeRegex = (value: string): string =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Architectural dependency-cruiser ruleSet enforcing 2D flow (Left → Right
  * across Columns 1–4, Top → Bottom within each column), Feature/Widget slice
  * isolation, cycle prevention, and Node.js ↔ Browser runtime separation.
  */
-export const DEPENDENCY_BOUNDARY_RULE_SET: NonNullable<
-  ICruiseOptions['ruleSet']
-> = {
-  forbidden: [
+export function buildDependencyBoundaryRuleSet(
+  contextKeys: readonly string[]
+): NonNullable<ICruiseOptions['ruleSet']> {
+  const contextHookFilenames = contextKeys.map(
+    (key) => `use${key.charAt(0).toUpperCase()}${key.slice(1)}.ts`
+  );
+  const contextHookRegexUnion = contextHookFilenames.map(escapeRegex).join('|');
+
+  const CONTEXT_PATHS = [
+    '^src/context/',
+    ...contextHookFilenames.map(
+      (fileName) => `^src/hooks/${escapeRegex(fileName)}$`
+    ),
+  ];
+
+  const ORCHESTRATION_HOOK_PATHS = [
+    contextHookRegexUnion
+      ? `^src/hooks/(?!ui/|(?:${contextHookRegexUnion})$)`
+      : '^src/hooks/(?!ui/)',
+  ];
+
+  return {
+    forbidden: [
     {
       name: BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
       comment:
@@ -242,5 +255,6 @@ export const DEPENDENCY_BOUNDARY_RULE_SET: NonNullable<
       from: { path: '^src/' },
       to: { path: SERVER_PATHS },
     },
-  ],
-};
+    ],
+  };
+}

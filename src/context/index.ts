@@ -6,9 +6,9 @@ export { AuthProvider } from './AuthContext';
 export { AuthContext } from './authContextDef';
 export type { AuthContextType, AuthActionResult } from './authContextDef';
 
-export { FilterProvider } from './FilterContext';
-export { FilterContext } from './filterContextDef';
-export type { FilterContextType } from './filterContextDef';
+export { FiltersProvider } from './FiltersContext';
+export { FiltersContext } from './filtersContextDef';
+export type { FiltersContextType } from './filtersContextDef';
 
 export { ModalProvider } from './ModalContext';
 export { ModalContext } from './modalContextDef';

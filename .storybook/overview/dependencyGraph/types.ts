@@ -39,7 +39,6 @@ export type ClassificationRule<
       folderPrefix: string;
       hookPathPrefix?: string;
       contextKeys?: readonly string[];
-      hookKeyAliases?: Readonly<Record<string, string>>;
       idPrefix: string;
       labelPrefix: string;
       stripSuffixes: readonly string[];

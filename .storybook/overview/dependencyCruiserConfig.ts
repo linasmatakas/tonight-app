@@ -2,11 +2,16 @@ import {
   DependencyTier,
   SrcLayerCategory,
 } from '#storybook/overview/dependencyGraphTypes';
-import { DEPENDENCY_BOUNDARY_RULE_SET } from './dependencyBoundaryRules';
+import { buildDependencyBoundaryRuleSet } from './dependencyBoundaryRules';
 import {
   ClassificationRuleKind,
   type DependencyGraphConfig,
 } from './dependencyGraph/types';
+
+/**
+ * Context keys following strict 1:1 naming (`<Key>Context.tsx` / `<key>ContextDef.ts` / `use<Key>.ts`).
+ */
+const CONTEXT_KEYS = ['activities', 'auth', 'filters', 'modal', 'toast'] as const;
 
 /**
  * Project-specific scan, classification, and architectural boundary rules
@@ -70,8 +75,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       kind: ClassificationRuleKind.CONTEXT_PAIR,
       folderPrefix: 'src/context/',
       hookPathPrefix: 'src/hooks/use',
-      contextKeys: ['activities', 'auth', 'filter', 'modal', 'toast'],
-      hookKeyAliases: { filters: 'filter' },
+      contextKeys: CONTEXT_KEYS,
       idPrefix: 'context',
       labelPrefix: 'Context',
       stripSuffixes: ['ContextDef', 'Context'],
@@ -189,6 +193,6 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     doNotFollow: {
       path: 'node_modules',
     },
-    ruleSet: DEPENDENCY_BOUNDARY_RULE_SET,
+    ruleSet: buildDependencyBoundaryRuleSet(CONTEXT_KEYS),
   },
 };

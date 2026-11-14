@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AuthProvider } from '#context/AuthContext';
 import { ToastProvider } from '#context/ToastContext';
-import { FilterProvider } from '#context/FilterContext';
+import { FiltersProvider } from '#context/FiltersContext';
 import { ActivitiesProvider } from '#context/ActivitiesContext';
 import { ModalProvider } from '#context/ModalContext';
 import { AppIntroScreen } from '#features/intro';
@@ -47,11 +47,11 @@ export default function App() {
     <AuthProvider>
       <ToastProvider>
         <ModalProvider>
-          <FilterProvider>
+          <FiltersProvider>
             <ActivitiesProvider>
               <AppContent />
             </ActivitiesProvider>
-          </FilterProvider>
+          </FiltersProvider>
         </ModalProvider>
       </ToastProvider>
     </AuthProvider>

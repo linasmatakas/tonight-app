@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 import { ScopeFilter, FeedSortOrder, CityOption, CategoryFilter } from '#shared/types';
 
-export interface FilterContextType {
+export interface FiltersContextType {
   selectedCity: CityOption;
   setSelectedCity: (city: CityOption) => void;
   scope: ScopeFilter;
@@ -16,4 +16,4 @@ export interface FilterContextType {
   setIncludePast: (include: boolean) => void;
 }
 
-export const FilterContext = createContext<FilterContextType | undefined>(undefined);
+export const FiltersContext = createContext<FiltersContextType | undefined>(undefined);
