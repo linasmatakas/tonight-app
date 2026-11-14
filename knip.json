@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "server.ts",
+    "src/main.tsx",
+    ".storybook/overview/dependencyGraph/extractContractsCli.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "server/**/*.ts",
+    ".storybook/**/*.{ts,tsx}",
+    "eslint-rules/**/*.js"
+  ],
+  "ignore": [
+    "public/sw.js",
+    "src/stories/overview/vitest-results.json"
+  ],
+  "ignoreDependencies": [
+    "tsx"
+  ]
+}

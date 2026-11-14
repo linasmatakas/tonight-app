@@ -37,3 +37,10 @@ declare module 'virtual:api-contracts' {
   const payload: ApiContractsPayload;
   export default payload;
 }
+
+declare module 'virtual:knip-report' {
+  import type { KnipAuditPayload } from './knipTypes';
+
+  const payload: KnipAuditPayload;
+  export default payload;
+}

@@ -14,8 +14,10 @@ import type {
   SrcDependencyGraphPayload,
   SrcLayerCategory,
 } from '#storybook/overview/dependencyGraphTypes';
+import type { KnipAuditPayload } from '#storybook/overview/knipTypes';
 import { buildApiContractsPayload } from './dependencyGraph/apiContractsExtractor';
 import { buildSrcDependencyGraph } from './dependencyGraph/graphBuilder';
+import { buildKnipAuditPayload } from './dependencyGraph/knipExtractor';
 import type { OverviewGraphPluginOptions } from './dependencyGraph/types';
 
 const execFileAsync = promisify(execFile);
@@ -25,6 +27,9 @@ const RESOLVED_VIRTUAL_GRAPH_ID = '\0' + VIRTUAL_GRAPH_ID;
 
 const VIRTUAL_CONTRACTS_ID = 'virtual:api-contracts';
 const RESOLVED_VIRTUAL_CONTRACTS_ID = '\0' + VIRTUAL_CONTRACTS_ID;
+
+const VIRTUAL_KNIP_ID = 'virtual:knip-report';
+const RESOLVED_VIRTUAL_KNIP_ID = '\0' + VIRTUAL_KNIP_ID;
 
 async function extractFreshContractsSubprocess(
   rootDir: string,
@@ -58,6 +63,7 @@ export function dependencyGraphPlugin(
 ): Plugin {
   let cachedGraphPayload: SrcDependencyGraphPayload | undefined;
   let cachedContractsPayload: ApiContractsPayload | undefined;
+  let cachedKnipPayload: KnipAuditPayload | undefined;
   let needsFreshContractsReload = false;
 
   return {
@@ -68,6 +74,9 @@ export function dependencyGraphPlugin(
       }
       if (id === VIRTUAL_CONTRACTS_ID) {
         return RESOLVED_VIRTUAL_CONTRACTS_ID;
+      }
+      if (id === VIRTUAL_KNIP_ID) {
+        return RESOLVED_VIRTUAL_KNIP_ID;
       }
       return undefined;
     },
@@ -98,6 +107,15 @@ export function dependencyGraphPlugin(
         }
         return `export default ${JSON.stringify(cachedContractsPayload)};`;
       }
+      if (id === RESOLVED_VIRTUAL_KNIP_ID) {
+        if (!cachedKnipPayload) {
+          cachedKnipPayload = await buildKnipAuditPayload(
+            process.cwd(),
+            options.dependencyGraph
+          );
+        }
+        return `export default ${JSON.stringify(cachedKnipPayload)};`;
+      }
       return undefined;
     },
     handleHotUpdate({ file, server }) {
@@ -106,11 +124,19 @@ export function dependencyGraphPlugin(
         options.watchPaths.contractsReloadSubstrings.some((segment) =>
           normalized.includes(segment)
         );
+      const isKnipConfigChange =
+        normalized.endsWith('/package.json') ||
+        normalized.endsWith('/knip.json');
       const isRelevantSource =
         needsContractsSubprocessReload ||
         options.watchPaths.sourceSubstrings.some((segment) =>
           normalized.includes(segment)
         );
+
+      if (isRelevantSource || isKnipConfigChange) {
+        cachedKnipPayload = undefined;
+        invalidateVirtualModule(server, RESOLVED_VIRTUAL_KNIP_ID);
+      }
 
       if (isRelevantSource) {
         cachedGraphPayload = undefined;
@@ -120,6 +146,9 @@ export function dependencyGraphPlugin(
         }
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_GRAPH_ID);
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_CONTRACTS_ID);
+      }
+
+      if (isRelevantSource || isKnipConfigChange) {
         server.ws.send({ type: 'full-reload' });
       }
     },

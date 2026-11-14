@@ -16,6 +16,7 @@ import {
 } from '#storybook/storybookDocs';
 import srcGraph from 'virtual:dependency-graph';
 import apiContracts from 'virtual:api-contracts';
+import knipReport from 'virtual:knip-report';
 import {
   BoundaryRuleName,
   DependencyTier,
@@ -431,6 +432,20 @@ describe('Design System Health & Architecture Guardian', () => {
 
       const tiers = activitiesPost?.nestedModels.map((m) => m.tier) ?? [];
       expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
+    });
+  });
+
+  describe('Dead Code & Unused Exports Guardian (Knip)', () => {
+    it('executes Knip cleanly and maps file findings with consistent category totals', () => {
+      expect(knipReport.errorMessage).toBeUndefined();
+      expect(knipReport.generatedAt.length).toBeGreaterThan(0);
+      expect(knipReport.summary.affectedFileCount).toBe(knipReport.files.length);
+
+      const summedFindings = knipReport.files.reduce(
+        (acc, fileGroup) => acc + fileGroup.findings.length,
+        0
+      );
+      expect(knipReport.summary.totalFindings).toBe(summedFindings);
     });
   });
 });
