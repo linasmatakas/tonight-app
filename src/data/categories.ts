@@ -989,9 +989,6 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   },
 ];
 
-// Backwards-compatible default
-export const STATIC_SUGGESTIONS: SuggestionItem[] = LOCATION_SUGGESTIONS;
-
 /**
  * Returns the relevant suggestions pool according to the active scope:
  * - 'home' -> HOME_SUGGESTIONS (strictly home, relax, cooking, movies, gaming, music, creative)

@@ -5,7 +5,10 @@ import { createServer as createViteServer } from 'vite';
 
 import { registerApiRoutes } from './server/registerApiRoutes';
 import { storybookRouter } from './server/routes/storybookRoutes';
-import { startNotificationScheduler } from './server/services/notificationScheduler';
+import {
+  startNotificationScheduler,
+  stopNotificationScheduler,
+} from './server/services/notificationScheduler';
 
 dotenv.config();
 
@@ -37,10 +40,20 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const httpServer = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Tonight server running cleanly on http://localhost:${PORT}`);
     startNotificationScheduler();
   });
+
+  const shutdown = () => {
+    stopNotificationScheduler();
+    httpServer.close(() => {
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
 startServer().catch((err) => {

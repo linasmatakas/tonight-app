@@ -1,19 +1,14 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request } from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { db } from './db';
 import { User } from '#shared/types';
-import { AuthenticatedRequest } from './types';
 
 const BCRYPT_SALT_ROUNDS = 10;
 export const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 
 export async function hashPassword(password: string): Promise<string> {
   return await bcrypt.hash(password.trim(), BCRYPT_SALT_ROUNDS);
-}
-
-export function hashPasswordSync(password: string): string {
-  return bcrypt.hashSync(password.trim(), BCRYPT_SALT_ROUNDS);
 }
 
 export async function verifyPassword(plainPassword: string, storedHash?: string): Promise<boolean> {
@@ -69,14 +64,4 @@ export function getAuthenticatedUser(req: Request): User | undefined {
   sessionEntry.expiresAt = now + SESSION_TTL_MS;
 
   return db.users.find((u) => u.id === sessionEntry.userId);
-}
-
-// Express middleware to ensure authenticated non-guest user
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Not authenticated' });
-  }
-  (req as AuthenticatedRequest).user = user;
-  next();
 }

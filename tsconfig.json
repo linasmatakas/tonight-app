@@ -26,10 +26,6 @@
       "#shared/types": [
         "./src/types/index.ts"
       ],
-      "#shared/types/*": [
-        "./src/types/*",
-        "./src/types/*/index.ts"
-      ],
       "#shared/utils/*": [
         "./src/utils/*",
         "./src/utils/*/index.ts"
@@ -54,19 +50,12 @@
       "#shared/schemas/*": [
         "./src/schemas/*"
       ],
-      "#shared/styles/*": [
-        "./src/styles/*"
-      ],
       "#features/*": [
         "./src/components/features/*",
         "./src/components/features/*/index.ts"
       ],
       "#shell": [
         "./src/components/shell/index.ts"
-      ],
-      "#shell/*": [
-        "./src/components/shell/*",
-        "./src/components/shell/*/index.ts"
       ],
       "#context": [
         "./src/context/index.ts"
