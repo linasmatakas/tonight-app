@@ -1,11 +1,62 @@
 import React from 'react';
 import { ShieldAlert, X } from 'lucide-react';
-import type {
-  BoundaryViolationItem,
-  SrcDependencyGraphPayload,
-  SrcGraphNode,
+import {
+  BoundaryRuleName,
+  type BoundaryViolationItem,
+  type SrcDependencyGraphPayload,
+  type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
 import { BOUNDARY_RULES_DOC } from './dependencyMapConfig';
+
+function getViolationRemediationHint(v: BoundaryViolationItem): React.ReactNode {
+  if (
+    v.ruleName === BoundaryRuleName.NO_CIRCULAR_DEPENDENCY ||
+    v.ruleName.includes('circular')
+  ) {
+    return (
+      <>
+        <span className="font-semibold">Suggested Breakpoint:</span> Extract shared interfaces from{' '}
+        <code className="text-amber-200">{v.toPath.split('/').pop()}</code> into{' '}
+        <code className="text-violet-300">src/types/</code> to break the cycle.
+      </>
+    );
+  }
+
+  const fromWidget = v.fromPath.includes('/widgets/');
+  const toWidget = v.toPath.includes('/widgets/');
+
+  if (v.ruleName === BoundaryRuleName.FEATURE_SLICE_ISOLATION) {
+    if (fromWidget && toWidget) {
+      return (
+        <>
+          <span className="font-semibold">Widget Isolation Fix:</span> Feature Widgets cannot import another slice&apos;s widgets. Promote shared UI to{' '}
+          <code className="text-fuchsia-300">src/components/ui/</code> (Col 3) or pure helpers/types to{' '}
+          <code className="text-violet-300">src/utils/</code> / <code className="text-violet-300">src/types/</code> (Col 4).
+        </>
+      );
+    }
+    return (
+      <>
+        <span className="font-semibold">Cross-Feature Sharing Fix:</span> Features may only share across slices via a public{' '}
+        <code className="text-blue-300">widgets/</code> folder. Move the shared module into the target feature&apos;s{' '}
+        <code className="text-blue-300">widgets/</code> subfolder (or <code className="text-fuchsia-300">src/components/ui/</code> if generic).
+      </>
+    );
+  }
+
+  if (
+    v.ruleName === BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM &&
+    fromWidget
+  ) {
+    return (
+      <>
+        <span className="font-semibold">Widget Direction Fix:</span> Feature Widgets sit below Features and App Shell. Pass feature data or callbacks into this widget via props instead of importing private Feature views.
+      </>
+    );
+  }
+
+  return undefined;
+}
 
 export interface BoundaryViolationsPanelProps {
   showRulesModal: boolean;
@@ -55,7 +106,10 @@ export const BoundaryViolationsPanel: React.FC<
               </div>
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {violations.map((v, idx) => {
-                  const isCircular = v.ruleName === 'no-circular-dependency' || v.ruleName.includes('circular');
+                  const isCircular =
+                    v.ruleName === BoundaryRuleName.NO_CIRCULAR_DEPENDENCY ||
+                    v.ruleName.includes('circular');
+                  const remediationHint = getViolationRemediationHint(v);
                   return (
                     <div
                       key={`${v.ruleName}-${idx}`}
@@ -76,11 +130,15 @@ export const BoundaryViolationsPanel: React.FC<
                         {v.fromPath} <span className="text-rose-400">→</span> {v.toPath}
                       </div>
 
-                      {isCircular ? (
-                        <div className="rounded border border-amber-500/30 bg-amber-950/30 px-2 py-1 text-[10px] text-amber-300">
-                          <span className="font-semibold">Suggested Breakpoint:</span> Extract shared interfaces from{' '}
-                          <code className="text-amber-200">{v.toPath.split('/').pop()}</code> into{' '}
-                          <code className="text-violet-300">src/types/</code> to break the cycle.
+                      {v.comment && v.comment !== v.ruleName ? (
+                        <p className="m-0 font-sans text-[11px] leading-snug text-rose-200/85">
+                          {v.comment}
+                        </p>
+                      ) : undefined}
+
+                      {remediationHint ? (
+                        <div className="rounded border border-amber-500/30 bg-amber-950/30 px-2 py-1 font-sans text-[10px] leading-snug text-amber-300">
+                          {remediationHint}
                         </div>
                       ) : undefined}
                     </div>

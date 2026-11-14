@@ -342,12 +342,19 @@ export const DependencyInspectorDrawer: React.FC<
                         key={`${v.ruleName}-${idx}`}
                         className="px-2 py-1 font-mono text-[11px]"
                       >
-                        <span className="font-bold text-rose-300">
-                          [{v.ruleName}]
-                        </span>{' '}
-                        <span className="text-rose-200/90">
-                          {v.fromPath} → {v.toPath}
-                        </span>
+                        <div>
+                          <span className="font-bold text-rose-300">
+                            [{v.ruleName}]
+                          </span>{' '}
+                          <span className="text-rose-200/90">
+                            {v.fromPath} → {v.toPath}
+                          </span>
+                        </div>
+                        {v.comment && v.comment !== v.ruleName ? (
+                          <div className="mt-0.5 font-sans text-[10px] text-rose-200/80">
+                            {v.comment}
+                          </div>
+                        ) : undefined}
                       </OverviewAlertBanner>
                     ))}
                   </div>

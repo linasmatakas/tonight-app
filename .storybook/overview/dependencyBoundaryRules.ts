@@ -1,0 +1,246 @@
+import type { ICruiseOptions } from 'dependency-cruiser';
+import {
+  BoundaryRuleName,
+  ViolationSeverity,
+} from '#storybook/overview/dependencyGraphTypes';
+
+const srcPaths = (...folders: string[]): string[] =>
+  folders.map((folder) => `^src/${folder}/`);
+
+const SERVER_PATHS = ['^server\\.ts$', '^server/'];
+const BARREL_FILE_PATTERN = '(^|/)index\\.tsx?$';
+
+const CONTEXT_PATHS = [
+  '^src/context/',
+  '^src/hooks/use(?:Activities|Auth|Filters|Modal|Toast)\\.ts$',
+];
+
+const ORCHESTRATION_HOOK_PATHS = [
+  '^src/hooks/(?!ui/|use(?:Activities|Auth|Filters|Modal|Toast)\\.ts$)',
+];
+
+/**
+ * Architectural dependency-cruiser ruleSet enforcing 2D flow (Left → Right
+ * across Columns 1–4, Top → Bottom within each column), Feature/Widget slice
+ * isolation, cycle prevention, and Node.js ↔ Browser runtime separation.
+ */
+export const DEPENDENCY_BOUNDARY_RULE_SET: NonNullable<
+  ICruiseOptions['ruleSet']
+> = {
+  forbidden: [
+    {
+      name: BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
+      comment:
+        'Circular dependencies inside src/ or server/ create tight coupling and initialization hazards.',
+      severity: ViolationSeverity.ERROR,
+      from: { path: ['^src/', '^server/'] },
+      to: { circular: true },
+    },
+
+    // 1. Cross-Column Law: Strictly Left → Right (Col 1 → Col 2 → Col 3 → Col 4)
+    {
+      name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+      comment:
+        'Column 2 (Client State & Services) must flow Left → Right and never import from Column 1 (Entry Points & Feature Slices).',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: [...srcPaths('context', 'services'), '^src/hooks/(?!ui/)'],
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: {
+        path: [
+          '^src/App\\.tsx$',
+          ...srcPaths('components/shell', 'components/features'),
+        ],
+      },
+    },
+    {
+      name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+      comment:
+        'Column 3 (UI Design System) must flow Left → Right and never import from Column 1 or Column 2.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: srcPaths('components/ui', 'hooks/ui'),
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: {
+        path: [
+          '^src/App\\.tsx$',
+          ...srcPaths(
+            'components/shell',
+            'components/features',
+            'context',
+            'services'
+          ),
+          '^src/hooks/(?!ui/)',
+        ],
+      },
+    },
+    {
+      name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+      comment:
+        'Column 4 (Shared Foundations & Contracts) must flow Left → Right and never import from Columns 1, 2, or 3.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: srcPaths('schemas', 'utils', 'data', 'types'),
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: {
+        path: [
+          '^src/App\\.tsx$',
+          ...srcPaths('components', 'context', 'hooks', 'services'),
+        ],
+      },
+    },
+
+    // 2. Intra-Column Law: Strictly Top → Bottom within the same column
+    {
+      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+      comment:
+        'Column 1 sections must flow Top → Bottom (App Shell → Features → Feature Widgets): Features must not import App Shell.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: '^src/components/features/[^/]+/(?!widgets/)',
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: {
+        path: ['^src/App\\.tsx$', ...srcPaths('components/shell')],
+      },
+    },
+    {
+      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+      comment:
+        'Column 1 sections must flow Top → Bottom (App Shell → Features → Feature Widgets): a Feature Widget (src/components/features/*/widgets/*) is a reusable cross-feature block and must not import private Feature views or App Shell above it.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: '^src/components/features/[^/]+/widgets/',
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: {
+        path: [
+          '^src/App\\.tsx$',
+          ...srcPaths('components/shell'),
+          '^src/components/features/[^/]+/(?!widgets/)',
+        ],
+      },
+    },
+    {
+      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+      comment:
+        'Column 2 sections must flow Top → Bottom (Context → Orchestration Hooks → Services): Orchestration Hooks must not import Context above them.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: ORCHESTRATION_HOOK_PATHS,
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: { path: CONTEXT_PATHS },
+    },
+    {
+      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+      comment:
+        'Column 2 sections must flow Top → Bottom (Context → Orchestration Hooks → Services): Services (Client & API) must not import Orchestration Hooks or Context above them.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: srcPaths('services'),
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: {
+        path: [...CONTEXT_PATHS, ...ORCHESTRATION_HOOK_PATHS],
+      },
+    },
+    {
+      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+      comment:
+        'Column 3 sections must flow Top → Bottom (Shared UI → UI Hooks): UI Hooks must not import Shared UI components above them.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: srcPaths('hooks/ui'),
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: { path: srcPaths('components/ui') },
+    },
+    {
+      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+      comment:
+        'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): Shared Utilities must not import Validation Schemas above them.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: srcPaths('utils'),
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: { path: srcPaths('schemas') },
+    },
+    {
+      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+      comment:
+        'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): Static Datasets must not import Validation Schemas or Shared Utilities above them.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: srcPaths('data'),
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: { path: srcPaths('schemas', 'utils') },
+    },
+    {
+      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+      comment:
+        'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): TypeScript Contracts must not import Schemas, Utils, or Static Datasets above them.',
+      severity: ViolationSeverity.ERROR,
+      from: {
+        path: srcPaths('types'),
+        pathNot: BARREL_FILE_PATTERN,
+      },
+      to: { path: srcPaths('schemas', 'utils', 'data') },
+    },
+
+    // 3. Same-Section Exception: Feature & Widget Slice Isolation
+    {
+      name: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+      comment:
+        'Cross-feature isolation: a Feature slice must not import internal files from another Feature slice. Only imports into a feature’s public widgets/ subfolder (src/components/features/<slice>/widgets/*) are allowed across features.',
+      severity: ViolationSeverity.ERROR,
+      from: { path: '^src/components/features/([^/]+)/' },
+      to: {
+        path: '^src/components/features/([^/]+)/',
+        pathNot: [
+          '^src/components/features/$1/',
+          '^src/components/features/[^/]+/widgets/',
+        ],
+      },
+    },
+    {
+      name: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+      comment:
+        'Feature Widget isolation: a Feature Widget (src/components/features/<slice>/widgets/*) must not import another Feature’s widgets/. Promote shared widget code to Column 3 (src/components/ui/) or Column 4 (src/utils/, src/types/).',
+      severity: ViolationSeverity.ERROR,
+      from: { path: '^src/components/features/([^/]+)/widgets/' },
+      to: {
+        path: '^src/components/features/([^/]+)/widgets/',
+        pathNot: '^src/components/features/$1/widgets/',
+      },
+    },
+
+    // 4. Node.js ↔ Browser Runtime Isolation
+    {
+      name: BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS,
+      comment:
+        'Backend server modules may only import shared contracts, schemas, data, and pure utilities from src/ — never React components, hooks, context, or client services.',
+      severity: ViolationSeverity.ERROR,
+      from: { path: SERVER_PATHS },
+      to: {
+        path: [
+          '^src/App\\.tsx$',
+          ...srcPaths('components', 'context', 'hooks', 'services'),
+        ],
+      },
+    },
+    {
+      name: BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS,
+      comment:
+        'Client src/ modules must never directly import backend server modules.',
+      severity: ViolationSeverity.ERROR,
+      from: { path: '^src/' },
+      to: { path: SERVER_PATHS },
+    },
+  ],
+};

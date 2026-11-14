@@ -198,13 +198,13 @@ export const BOUNDARY_RULES_DOC: BoundaryRuleDocItem[] = [
     rule: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
     scope: 'Top → Bottom per column',
     description:
-      'Intra-column imports must flow Top → Bottom across sections: Col 1 (Shell → Features → Widgets) · Col 2 (Context → Hooks → Services [Client & API are peer sub-groups in one section]) · Col 3 (UI Components → UI Hooks) · Col 4 (Schemas → Utils → Data → Types).',
+      'Intra-column imports must flow Top → Bottom: Col 1 (Shell → Features → Feature Widgets; widgets are public cross-feature blocks and cannot import Feature views above them) · Col 2 (Context → Hooks → Services [Client & API are peers]) · Col 3 (UI Components → UI Hooks) · Col 4 (Schemas → Utils → Data → Types).',
   },
   {
     rule: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
-    scope: 'src/components/features/<slice>/*',
+    scope: 'features/<slice>/* & widgets/*',
     description:
-      'Same-section peer imports are allowed (including between Client & API sub-groups inside Services) except across Feature slices and Feature Widget slices.',
+      'Same-section peer imports are allowed (including Client ↔ API inside Services), except across Feature slices. A Feature may share across slices only via another slice’s Feature Widgets (features/<slice>/widgets/*), which sit below Features. Feature Widgets must stay independent from other Feature Widgets—promote shared code to Col 3 (Shared UI) or Col 4.',
   },
   {
     rule: BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
