@@ -11,7 +11,7 @@ export * from './forms/SelectableItem';
 export * from './forms/SelectableGroup';
 
 // Overlays & Feedback
-export * from './overlays/Modal';
+export { Modal, type ModalProps } from './overlays/Modal';
 export * from './overlays/Toast';
 export * from './overlays/Tooltip';
 

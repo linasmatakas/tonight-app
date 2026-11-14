@@ -1,9 +1,9 @@
 import React, { useMemo, useCallback } from 'react';
 import { ChevronDown, Check, X } from 'lucide-react';
 import { type FormFieldControlProps } from '#shared/types';
-import { useFormFieldProps } from '#shared/hooks';
+import { useFormFieldProps, useDropdownListbox } from '#shared/hooks/ui';
 import { FormFieldWrapper } from './FormFieldWrapper';
-import { useDropdownListbox, DropdownListbox, DropdownOptionItem } from './dropdown';
+import { DropdownListbox, DropdownOptionItem } from './DropdownListbox';
 
 export interface SelectOption<T extends string = string> {
   value: T;

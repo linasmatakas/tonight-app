@@ -1,6 +1,5 @@
 import {
   ConnectorRelation,
-  DependencyTier,
   SrcLayerCategory,
   type SelectedFileEntry,
   type SrcGraphEdge,
@@ -13,11 +12,29 @@ import {
   type CategoryHeaderMeta,
 } from './dependencyMapConfig';
 
-export interface CategoryGroup {
+export function isTypesOrDataCategory(category: SrcLayerCategory): boolean {
+  return (
+    category === SrcLayerCategory.TYPES || category === SrcLayerCategory.DATA
+  );
+}
+
+export interface CategorySubgroup {
   category: SrcLayerCategory;
   meta: CategoryHeaderMeta;
   items: SrcGraphNode[];
 }
+
+export interface CategoryGroup {
+  category: SrcLayerCategory;
+  meta: CategoryHeaderMeta;
+  items: SrcGraphNode[];
+  subgroups?: CategorySubgroup[];
+}
+
+const SERVICES_CATEGORIES = new Set<SrcLayerCategory>([
+  SrcLayerCategory.SERVICES,
+  SrcLayerCategory.API,
+]);
 
 export function groupByCategory(items: SrcGraphNode[]): CategoryGroup[] {
   const map = new Map<SrcLayerCategory, SrcGraphNode[]>();
@@ -26,11 +43,55 @@ export function groupByCategory(items: SrcGraphNode[]): CategoryGroup[] {
     list.push(item);
     map.set(item.category, list);
   }
-  return Array.from(map.entries()).map(([category, groupItems]) => ({
-    category,
-    meta: CATEGORY_META[category],
-    items: groupItems,
-  }));
+
+  const groups: CategoryGroup[] = [];
+  let servicesCombinedAdded = false;
+
+  for (const [category, groupItems] of map.entries()) {
+    if (SERVICES_CATEGORIES.has(category)) {
+      if (servicesCombinedAdded) {
+        continue;
+      }
+      servicesCombinedAdded = true;
+      const clientServiceItems = map.get(SrcLayerCategory.SERVICES) ?? [];
+      const apiServiceItems = map.get(SrcLayerCategory.API) ?? [];
+      const subgroups: CategorySubgroup[] = [];
+
+      if (clientServiceItems.length > 0) {
+        subgroups.push({
+          category: SrcLayerCategory.SERVICES,
+          meta: CATEGORY_META[SrcLayerCategory.SERVICES],
+          items: clientServiceItems,
+        });
+      }
+      if (apiServiceItems.length > 0) {
+        subgroups.push({
+          category: SrcLayerCategory.API,
+          meta: CATEGORY_META[SrcLayerCategory.API],
+          items: apiServiceItems,
+        });
+      }
+
+      groups.push({
+        category: SrcLayerCategory.SERVICES,
+        meta: {
+          title: 'Services',
+          folderHint: 'src/services/*',
+        },
+        items: [...clientServiceItems, ...apiServiceItems],
+        subgroups: subgroups.length > 1 ? subgroups : undefined,
+      });
+      continue;
+    }
+
+    groups.push({
+      category,
+      meta: CATEGORY_META[category],
+      items: groupItems,
+    });
+  }
+
+  return groups;
 }
 
 /**
@@ -86,7 +147,7 @@ export function partitionVisibleNeighbors(params: {
     const node = nodeById.get(id);
     return (
       node !== undefined &&
-      (showTypesAndData || node.tier !== DependencyTier.CONTRACTS_AND_DATA)
+      (showTypesAndData || !isTypesOrDataCategory(node.category))
     );
   };
 
@@ -152,6 +213,15 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
               ? f.slice('src/'.length)
               : f
         )
+      ),
+    };
+  }
+
+  if (node.category === SrcLayerCategory.CONTEXT) {
+    return {
+      folderPrefix: 'src/context/ + src/hooks/ (Provider + Def + Hook)',
+      fileEntries: files.map((f) =>
+        toEntry(f, f.startsWith('src/') ? f.slice('src/'.length) : f)
       ),
     };
   }
@@ -258,8 +328,8 @@ export function computeConnectorBezierLines(params: {
     }
     if (
       !showTypesAndData &&
-      (fromNode.tier === DependencyTier.CONTRACTS_AND_DATA ||
-        toNode.tier === DependencyTier.CONTRACTS_AND_DATA)
+      (isTypesOrDataCategory(fromNode.category) ||
+        isTypesOrDataCategory(toNode.category))
     ) {
       continue;
     }

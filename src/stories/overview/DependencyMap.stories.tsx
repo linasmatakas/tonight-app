@@ -21,9 +21,7 @@ function SrcDependencyMapDashboard(): React.ReactElement {
     { tier: DependencyTier.CONSUMERS, groups: graph.tier1Groups },
     { tier: DependencyTier.ORCHESTRATION, groups: graph.tier2Groups },
     { tier: DependencyTier.BUILDING_BLOCKS, groups: graph.tier3Groups },
-    ...(view.showTypesAndData
-      ? [{ tier: DependencyTier.CONTRACTS_AND_DATA, groups: graph.tier4Groups }]
-      : []),
+    { tier: DependencyTier.CONTRACTS_AND_DATA, groups: graph.tier4Groups },
   ];
 
   return (
@@ -59,9 +57,7 @@ function SrcDependencyMapDashboard(): React.ReactElement {
 
         <div
           ref={boardRef}
-          className={`relative grid grid-cols-1 gap-4 ${
-            view.showTypesAndData ? 'xl:grid-cols-4' : 'xl:grid-cols-3'
-          }`}
+          className="relative grid grid-cols-1 gap-4 xl:grid-cols-4"
         >
           <svg
             aria-hidden="true"

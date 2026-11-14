@@ -9,11 +9,13 @@ export enum SrcLayerCategory {
   FEATURES = 'features',
   SHELL = 'shell',
   SERVER = 'server',
+  WIDGETS = 'widgets',
   HOOKS = 'hooks',
   CONTEXT = 'context',
   API = 'api',
   SERVICES = 'services',
   UI = 'ui',
+  UI_HOOKS = 'ui-hooks',
   SCHEMAS = 'schemas',
   UTILS = 'utils',
   DATA = 'data',
@@ -40,13 +42,11 @@ export enum ViolationSeverity {
 
 export enum BoundaryRuleName {
   NO_CIRCULAR_DEPENDENCY = 'no-circular-dependency',
+  TIER_FLOW_LEFT_TO_RIGHT = 'tier-flow-left-to-right',
+  SECTION_FLOW_TOP_TO_BOTTOM = 'section-flow-top-to-bottom',
+  FEATURE_SLICE_ISOLATION = 'feature-slice-isolation',
   SERVER_NO_CLIENT_UI_OR_HOOKS = 'server-no-client-ui-or-hooks',
   CLIENT_NO_SERVER_IMPORTS = 'client-no-server-imports',
-  UI_LAYER_PURITY = 'ui-layer-purity',
-  UTILS_SCHEMAS_PURITY = 'utils-schemas-purity',
-  HOOKS_SERVICES_NO_FEATURE_IMPORTS = 'hooks-services-no-feature-imports',
-  TYPES_LAYER_FOUNDATION = 'types-layer-foundation',
-  FEATURE_SLICE_ISOLATION = 'feature-slice-isolation',
 }
 
 export enum ConnectorRelation {

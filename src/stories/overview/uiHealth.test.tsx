@@ -321,6 +321,7 @@ describe('Design System Health & Architecture Guardian', () => {
       expect(srcGraph.summary.totalSrcFiles).toBeGreaterThan(45);
       expect(srcGraph.summary.totalNodes).toBeGreaterThan(30);
       expect(srcGraph.summary.totalEdges).toBeGreaterThan(40);
+      expect(srcGraph.summary.violationCount).toBe(0);
       expect(srcGraph.summary.violationCount).toBe(srcGraph.violations.length);
 
       for (const violation of srcGraph.violations) {
@@ -347,10 +348,16 @@ describe('Design System Health & Architecture Guardian', () => {
         (n) => n.tier === DependencyTier.CONTRACTS_AND_DATA
       );
       expect(
-        tier4Nodes.some((n) => n.category === SrcLayerCategory.TYPES)
+        tier4Nodes.some((n) => n.category === SrcLayerCategory.SCHEMAS)
+      ).toBe(true);
+      expect(
+        tier4Nodes.some((n) => n.category === SrcLayerCategory.UTILS)
       ).toBe(true);
       expect(
         tier4Nodes.some((n) => n.category === SrcLayerCategory.DATA)
+      ).toBe(true);
+      expect(
+        tier4Nodes.some((n) => n.category === SrcLayerCategory.TYPES)
       ).toBe(true);
 
       const serverSingleton = srcGraph.nodes.find(

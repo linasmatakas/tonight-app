@@ -64,7 +64,10 @@ function computeNodeScopeHealth(
       .map((c) => c.shortName)
       .sort();
 
-    if (node.tier === DependencyTier.CONSUMERS) {
+    if (
+      node.tier === DependencyTier.CONSUMERS &&
+      node.category !== SrcLayerCategory.WIDGETS
+    ) {
       node.scopeStatus = ScopeHealthStatus.CONSUMER;
       node.scopeBadgeLabel = 'Consumer';
       continue;

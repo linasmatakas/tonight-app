@@ -1,9 +1,9 @@
 import React from 'react';
 import {
-  DependencyTier,
   ScopeHealthStatus,
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
+import { isTypesOrDataCategory } from './dependencyMapUtils';
 import { getNodeIcon } from './nodeIcons';
 import type {
   DependencyMapActions,
@@ -76,10 +76,10 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
 
   const visibleDepsCount = showTypesAndData
     ? node.dependsOnIds.length
-    : node.dependsOnIds.filter(
-        (id) =>
-          nodeById.get(id)?.tier !== DependencyTier.CONTRACTS_AND_DATA
-      ).length;
+    : node.dependsOnIds.filter((id) => {
+        const depNode = nodeById.get(id);
+        return depNode !== undefined && !isTypesOrDataCategory(depNode.category);
+      }).length;
 
   const dynamicCount = node.dynamicFiles?.length ?? 1;
 
@@ -155,7 +155,7 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
             </span>
           ) : undefined}
 
-          {node.tier === DependencyTier.CONSUMERS ? (
+          {node.scopeStatus === ScopeHealthStatus.CONSUMER ? (
             <span className="text-cyan-300/90">
               {visibleDepsCount} deps · {node.memberFiles.length} files
             </span>

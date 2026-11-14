@@ -1,10 +1,36 @@
-import React, { useEffect, useRef, useState, useCallback, useId, useContext } from 'react';
+import React, {
+  createContext,
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  useId,
+  useContext,
+} from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from '../IconButton';
 import { ModalMaxWidth, ButtonVariant, ButtonSize } from '#shared/types';
-import { ModalBackdropContext } from '#context/modalContextDef';
 import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
+
+const ModalBackdropContext = createContext<boolean>(false);
+
+/**
+ * Marks a parent modal host container as rendering a shared persistent backdrop
+ * across lazy `<Suspense>` transitions so nested `<Modal>` instances suppress
+ * their own standalone backdrop.
+ */
+export function ModalBackdropProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <ModalBackdropContext.Provider value={true}>
+      {children}
+    </ModalBackdropContext.Provider>
+  );
+}
 
 export interface ModalProps {
   /** Controls whether the modal dialog is mounted and visible. */

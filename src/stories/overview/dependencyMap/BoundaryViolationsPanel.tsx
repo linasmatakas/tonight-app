@@ -90,38 +90,25 @@ export const BoundaryViolationsPanel: React.FC<
             </div>
           ) : undefined}
 
-          <div className="space-y-2">
-            <p className="m-0 text-xs text-zinc-400">
-              Dependencies must flow strictly left-to-right across the columns (
-              <span className="text-blue-300">1. Features/Server</span> →{' '}
-              <span className="text-orange-300">
-                2. Hooks/Context/API/Services
-              </span>{' '}
-              → <span className="text-fuchsia-300">3. UI/Schemas/Utils</span> →{' '}
-              <span className="text-violet-300">4. Types/Data</span>). Any
-              import that goes backward (right-to-left), cycles, or crosses
-              isolated features is flagged:
-            </p>
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
-              {BOUNDARY_RULES_DOC.map((item) => (
-                <div
-                  key={item.rule}
-                  className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <code className="font-mono text-[11px] font-semibold text-white">
-                      {item.rule}
-                    </code>
-                    <span className="font-mono text-[11px] text-zinc-400">
-                      {item.scope}
-                    </span>
-                  </div>
-                  <p className="m-0 mt-1 text-[11px] text-zinc-400">
-                    {item.description}
-                  </p>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+            {BOUNDARY_RULES_DOC.map((item) => (
+              <div
+                key={item.rule}
+                className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <code className="font-mono text-[11px] font-semibold text-white">
+                    {item.rule}
+                  </code>
+                  <span className="font-mono text-[11px] text-zinc-400">
+                    {item.scope}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <p className="m-0 mt-1 text-[11px] text-zinc-400">
+                  {item.description}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       ) : undefined}

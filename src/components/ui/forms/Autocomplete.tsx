@@ -1,9 +1,9 @@
 import React, { useCallback } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { type FormFieldControlProps } from '#shared/types';
-import { useFormFieldProps } from '#shared/hooks';
+import { useFormFieldProps, useDropdownListbox } from '#shared/hooks/ui';
 import { FormFieldWrapper } from './FormFieldWrapper';
-import { useDropdownListbox, DropdownListbox, DropdownOptionItem } from './dropdown';
+import { DropdownListbox, DropdownOptionItem } from './DropdownListbox';
 
 export type AutocompleteOption = Record<string, unknown>;
 

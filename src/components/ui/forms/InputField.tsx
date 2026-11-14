@@ -1,6 +1,6 @@
 import React from 'react';
 import { type FormFieldControlProps } from '#shared/types';
-import { useFormFieldProps } from '#shared/hooks';
+import { useFormFieldProps } from '#shared/hooks/ui';
 import { FormFieldWrapper } from './FormFieldWrapper';
 
 export interface InputFieldProps

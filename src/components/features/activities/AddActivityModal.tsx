@@ -20,7 +20,7 @@ import {
 import { getCategoryOptionsForScope, resolveCategoryForScope } from '#shared/data/categories';
 import { createActivityFormSchema } from '#shared/schemas/activities';
 import { buildAddActivityRequest } from '#shared/utils/activity';
-import { VenuePickerWithMap } from '#features/places/VenuePickerWithMap';
+import { VenuePickerWithMap } from '#features/places/widgets';
 import {
   Modal,
   InputField,

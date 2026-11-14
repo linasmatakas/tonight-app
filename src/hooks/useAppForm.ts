@@ -29,7 +29,7 @@ import {
   extractEventValue,
   extractSchemaMetadata,
 } from '#shared/utils/form';
-import { useFormFieldValue } from './useFormField';
+import { useFormFieldValue } from './ui/useFormField';
 
 export type {
   GetFieldOptions,

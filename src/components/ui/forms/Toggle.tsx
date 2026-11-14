@@ -1,7 +1,7 @@
 import React from 'react';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
 import { LabelAsTag, FormFieldLayout, type FormFieldControlProps } from '#shared/types';
-import { useFormFieldProps } from '#shared/hooks';
+import { useFormFieldProps } from '#shared/hooks/ui';
 import { FormFieldWrapper } from './FormFieldWrapper';
 
 export interface ToggleProps extends FormFieldControlProps<boolean> {

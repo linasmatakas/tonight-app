@@ -53,13 +53,17 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
     title: 'Backend Server Singleton',
     folderHint: 'server.ts, server/*',
   },
+  [SrcLayerCategory.WIDGETS]: {
+    title: 'Feature Widgets',
+    folderHint: 'src/components/features/*/widgets/*',
+  },
   [SrcLayerCategory.HOOKS]: {
-    title: 'Shared Hooks',
+    title: 'Orchestration Hooks',
     folderHint: 'src/hooks/*',
   },
   [SrcLayerCategory.CONTEXT]: {
-    title: 'Context Providers',
-    folderHint: 'src/context/*',
+    title: 'Context Providers & Hooks',
+    folderHint: 'src/context/*, src/hooks/use*.ts',
   },
   [SrcLayerCategory.API]: {
     title: 'API Services',
@@ -72,6 +76,10 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
   [SrcLayerCategory.UI]: {
     title: 'Shared UI Components',
     folderHint: 'src/components/ui/*',
+  },
+  [SrcLayerCategory.UI_HOOKS]: {
+    title: 'UI & Control Hooks',
+    folderHint: 'src/hooks/ui/*',
   },
   [SrcLayerCategory.SCHEMAS]: {
     title: 'Validation Schemas',
@@ -93,14 +101,14 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
 
 /**
  * Developer-editable 100% Non-Overlapping Color Palette for the 4 architectural tiers:
- * - Tier 1 (Consumers): Blue
- * - Tier 2 (Orchestration): Orange
- * - Tier 3 (Building Blocks): Fuchsia
- * - Tier 4 (Contracts & Static Data): Violet
+ * - Tier 1 (Entry Points & Feature Slices): Blue
+ * - Tier 2 (Client State & Services): Orange
+ * - Tier 3 (UI Design System): Fuchsia
+ * - Tier 4 (Shared Foundations & Contracts): Violet
  */
 export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
   [DependencyTier.CONSUMERS]: {
-    columnTitle: '1. Features, Shell & Server',
+    columnTitle: '1. Entry Points & Feature Slices',
     tierBadge: 'border-blue-500/40 bg-blue-950/50 text-blue-300',
     columnSurface: 'rounded-xl border border-blue-500/15 bg-blue-950/10 p-3.5',
     columnDivider: 'border-blue-500/20',
@@ -111,7 +119,7 @@ export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
     twoSubColumnsOn2xl: false,
   },
   [DependencyTier.ORCHESTRATION]: {
-    columnTitle: '2. Hooks, Context & Services',
+    columnTitle: '2. Client State & Services',
     tierBadge: 'border-orange-500/40 bg-orange-950/50 text-orange-300',
     columnSurface:
       'rounded-xl border border-orange-500/15 bg-orange-950/10 p-3.5',
@@ -123,7 +131,7 @@ export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
     twoSubColumnsOn2xl: true,
   },
   [DependencyTier.BUILDING_BLOCKS]: {
-    columnTitle: '3. UI Components, Schemas & Utils',
+    columnTitle: '3. UI Design System',
     tierBadge: 'border-fuchsia-500/40 bg-fuchsia-950/50 text-fuchsia-300',
     columnSurface:
       'rounded-xl border border-fuchsia-500/15 bg-fuchsia-950/10 p-3.5',
@@ -135,7 +143,7 @@ export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
     twoSubColumnsOn2xl: true,
   },
   [DependencyTier.CONTRACTS_AND_DATA]: {
-    columnTitle: '4. Contracts & Static Data',
+    columnTitle: '4. Shared Foundations & Contracts',
     tierBadge: 'border-violet-500/40 bg-violet-950/50 text-violet-300',
     columnSurface:
       'rounded-xl border border-violet-500/15 bg-violet-950/10 p-3.5',
@@ -181,10 +189,28 @@ export const CONNECTOR_STROKE_STYLES: Record<
 
 export const BOUNDARY_RULES_DOC: BoundaryRuleDocItem[] = [
   {
+    rule: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+    scope: 'Col 1 → Col 2 → Col 3 → Col 4',
+    description:
+      'Cross-column imports must flow strictly Left → Right across the 4 columns: Col 1 (Entry Points & Feature Slices: Shell, Features, Widgets, Server) → Col 2 (Client State & Services: Context, Hooks, Services) → Col 3 (UI Design System: UI Components, UI Hooks) → Col 4 (Shared Foundations & Contracts: Schemas, Utils, Data, Types).',
+  },
+  {
+    rule: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+    scope: 'Top → Bottom per column',
+    description:
+      'Intra-column imports must flow Top → Bottom across sections: Col 1 (Shell → Features → Widgets) · Col 2 (Context → Hooks → Services [Client & API are peer sub-groups in one section]) · Col 3 (UI Components → UI Hooks) · Col 4 (Schemas → Utils → Data → Types).',
+  },
+  {
+    rule: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+    scope: 'src/components/features/<slice>/*',
+    description:
+      'Same-section peer imports are allowed (including between Client & API sub-groups inside Services) except across Feature slices and Feature Widget slices.',
+  },
+  {
     rule: BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
     scope: 'All src/ & server/',
     description:
-      'Forbids circular import cycles (e.g. Module A → Module B → Module A).',
+      'Forbids circular import cycles (Module A → Module B → Module A), including within the same section.',
   },
   {
     rule: BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS,
@@ -197,35 +223,5 @@ export const BOUNDARY_RULES_DOC: BoundaryRuleDocItem[] = [
     scope: 'src/*',
     description:
       'Client src/ modules must never directly import backend server modules.',
-  },
-  {
-    rule: BoundaryRuleName.UI_LAYER_PURITY,
-    scope: 'src/components/ui/*',
-    description:
-      'Shared UI primitives must remain presentation-pure and never import upward from features, shell, context, hooks, or services.',
-  },
-  {
-    rule: BoundaryRuleName.UTILS_SCHEMAS_PURITY,
-    scope: 'src/utils/*, src/schemas/*, src/data/*',
-    description:
-      'Pure utilities, validation schemas, and static datasets must never import upward from features, shell, context, hooks, services, or UI.',
-  },
-  {
-    rule: BoundaryRuleName.HOOKS_SERVICES_NO_FEATURE_IMPORTS,
-    scope: 'src/hooks/*, src/services/*, src/context/*',
-    description:
-      'Orchestration layers (hooks, services, context) must never import upward from feature slices or the app shell.',
-  },
-  {
-    rule: BoundaryRuleName.TYPES_LAYER_FOUNDATION,
-    scope: 'src/types/*',
-    description:
-      'TypeScript contract files must remain zero-runtime foundations and never import runtime modules.',
-  },
-  {
-    rule: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
-    scope: 'src/components/features/<slice>/*',
-    description:
-      'Each feature slice is isolated and must not directly import internal files from a sibling feature slice.',
   },
 ];

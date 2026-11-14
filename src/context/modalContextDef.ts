@@ -10,4 +10,4 @@ export interface ModalContextType {
 }
 
 export const ModalContext = createContext<ModalContextType | undefined>(undefined);
-export const ModalBackdropContext = createContext<boolean>(false);
+

@@ -14,6 +14,15 @@ const srcPaths = (...folders: string[]): string[] =>
 
 const SERVER_PATHS = ['^server\\.ts$', '^server/'];
 
+const BARREL_FILE_PATTERN = '(^|/)index\\.tsx?$';
+const CONTEXT_PATHS = [
+  '^src/context/',
+  '^src/hooks/use(?:Activities|Auth|Filters|Modal|Toast)\\.ts$',
+];
+const ORCHESTRATION_HOOK_PATHS = [
+  '^src/hooks/(?!ui/|use(?:Activities|Auth|Filters|Modal|Toast)\\.ts$)',
+];
+
 /**
  * Project-specific scan, classification, and architectural boundary rules
  * consumed by the generic dependency graph plugin.
@@ -50,10 +59,19 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       nodeId: 'shell:app',
       label: 'Shell: App Shell',
       shortName: 'App Shell',
-      sublabel: 'src/App.tsx + src/components/shell/*',
+      sublabel: 'App.tsx + components/shell/*',
       category: SrcLayerCategory.SHELL,
       tier: DependencyTier.CONSUMERS,
       featureSlice: 'App Shell',
+    },
+    {
+      kind: ClassificationRuleKind.SLICE_FOLDER,
+      folderPrefix: 'src/components/features/',
+      requiredSubfolder: 'widgets',
+      idPrefix: 'widget',
+      labelPrefix: 'Widget',
+      category: SrcLayerCategory.WIDGETS,
+      tier: DependencyTier.CONSUMERS,
     },
     {
       kind: ClassificationRuleKind.SLICE_FOLDER,
@@ -66,10 +84,14 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     {
       kind: ClassificationRuleKind.CONTEXT_PAIR,
       folderPrefix: 'src/context/',
+      hookPathPrefix: 'src/hooks/use',
+      contextKeys: ['activities', 'auth', 'filter', 'modal', 'toast'],
+      hookKeyAliases: { filters: 'filter' },
       idPrefix: 'context',
       labelPrefix: 'Context',
       stripSuffixes: ['ContextDef', 'Context'],
       nameSuffix: 'Context',
+      sublabelSuffix: 'Provider + Def + Hook (3 files)',
       category: SrcLayerCategory.CONTEXT,
       tier: DependencyTier.ORCHESTRATION,
     },
@@ -81,6 +103,14 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       sublabelPrefix: 'ui',
       defaultSubfolder: 'ui',
       category: SrcLayerCategory.UI,
+      tier: DependencyTier.BUILDING_BLOCKS,
+    },
+    {
+      kind: ClassificationRuleKind.FILE,
+      pathPrefix: 'src/hooks/ui/',
+      idPrefix: 'ui-hook',
+      labelPrefix: 'UI Hook',
+      category: SrcLayerCategory.UI_HOOKS,
       tier: DependencyTier.BUILDING_BLOCKS,
     },
     {
@@ -113,7 +143,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       idPrefix: 'schema',
       labelPrefix: 'Schema',
       category: SrcLayerCategory.SCHEMAS,
-      tier: DependencyTier.BUILDING_BLOCKS,
+      tier: DependencyTier.CONTRACTS_AND_DATA,
     },
     {
       kind: ClassificationRuleKind.FILE,
@@ -121,7 +151,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       idPrefix: 'util',
       labelPrefix: 'Util',
       category: SrcLayerCategory.UTILS,
-      tier: DependencyTier.BUILDING_BLOCKS,
+      tier: DependencyTier.CONTRACTS_AND_DATA,
     },
     {
       kind: ClassificationRuleKind.FILE,
@@ -141,18 +171,20 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     },
   ],
   categorySortOrder: {
-    [SrcLayerCategory.FEATURES]: 1,
-    [SrcLayerCategory.SHELL]: 2,
-    [SrcLayerCategory.SERVER]: 3,
-    [SrcLayerCategory.HOOKS]: 4,
+    [SrcLayerCategory.SHELL]: 1,
+    [SrcLayerCategory.FEATURES]: 2,
+    [SrcLayerCategory.WIDGETS]: 3,
+    [SrcLayerCategory.SERVER]: 4,
     [SrcLayerCategory.CONTEXT]: 5,
-    [SrcLayerCategory.API]: 6,
+    [SrcLayerCategory.HOOKS]: 6,
     [SrcLayerCategory.SERVICES]: 7,
-    [SrcLayerCategory.UI]: 8,
-    [SrcLayerCategory.SCHEMAS]: 9,
-    [SrcLayerCategory.UTILS]: 10,
-    [SrcLayerCategory.DATA]: 11,
-    [SrcLayerCategory.TYPES]: 12,
+    [SrcLayerCategory.API]: 8,
+    [SrcLayerCategory.UI]: 9,
+    [SrcLayerCategory.UI_HOOKS]: 10,
+    [SrcLayerCategory.SCHEMAS]: 11,
+    [SrcLayerCategory.UTILS]: 12,
+    [SrcLayerCategory.DATA]: 13,
+    [SrcLayerCategory.TYPES]: 14,
   },
   scopeLabels: {
     allFeatures: (count) => `Used by ${count} features`,
@@ -182,13 +214,199 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
           from: { path: ['^src/', '^server/'] },
           to: { circular: true },
         },
+        // 1. Cross-Column Law: Strictly Left → Right (Col 1 → Col 2 → Col 3 → Col 4)
+        {
+          name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+          comment:
+            'Column 2 (Client State & Services) must flow Left → Right and never import from Column 1 (Entry Points & Feature Slices).',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: [...srcPaths('context', 'services'), '^src/hooks/(?!ui/)'],
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: {
+            path: [
+              '^src/App\\.tsx$',
+              ...srcPaths('components/shell', 'components/features'),
+            ],
+          },
+        },
+        {
+          name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+          comment:
+            'Column 3 (UI Design System) must flow Left → Right and never import from Column 1 or Column 2.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: srcPaths('components/ui', 'hooks/ui'),
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: {
+            path: [
+              '^src/App\\.tsx$',
+              ...srcPaths(
+                'components/shell',
+                'components/features',
+                'context',
+                'services'
+              ),
+              '^src/hooks/(?!ui/)',
+            ],
+          },
+        },
+        {
+          name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+          comment:
+            'Column 4 (Shared Foundations & Contracts) must flow Left → Right and never import from Columns 1, 2, or 3.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: srcPaths('schemas', 'utils', 'data', 'types'),
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: {
+            path: [
+              '^src/App\\.tsx$',
+              ...srcPaths('components', 'context', 'hooks', 'services'),
+            ],
+          },
+        },
+        // 2. Intra-Column Law: Strictly Top → Bottom within the same column
+        {
+          name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+          comment:
+            'Column 1 sections must flow Top → Bottom (App Shell → Features → Feature Widgets): Features must not import App Shell.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: '^src/components/features/[^/]+/(?!widgets/)',
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: {
+            path: ['^src/App\\.tsx$', ...srcPaths('components/shell')],
+          },
+        },
+        {
+          name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+          comment:
+            'Column 1 sections must flow Top → Bottom (App Shell → Features → Feature Widgets): Feature Widgets must not import private Feature views or App Shell above them.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: '^src/components/features/[^/]+/widgets/',
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: {
+            path: [
+              '^src/App\\.tsx$',
+              ...srcPaths('components/shell'),
+              '^src/components/features/[^/]+/(?!widgets/)',
+            ],
+          },
+        },
+        {
+          name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+          comment:
+            'Column 2 sections must flow Top → Bottom (Context → Orchestration Hooks → Services): Orchestration Hooks must not import Context above them.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: ORCHESTRATION_HOOK_PATHS,
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: { path: CONTEXT_PATHS },
+        },
+        {
+          name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+          comment:
+            'Column 2 sections must flow Top → Bottom (Context → Orchestration Hooks → Services): Services (Client & API) must not import Orchestration Hooks or Context above them.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: srcPaths('services'),
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: {
+            path: [...CONTEXT_PATHS, ...ORCHESTRATION_HOOK_PATHS],
+          },
+        },
+        {
+          name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+          comment:
+            'Column 3 sections must flow Top → Bottom (Shared UI → UI Hooks): UI Hooks must not import Shared UI components above them.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: srcPaths('hooks/ui'),
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: { path: srcPaths('components/ui') },
+        },
+        {
+          name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+          comment:
+            'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): Shared Utilities must not import Validation Schemas above them.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: srcPaths('utils'),
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: { path: srcPaths('schemas') },
+        },
+        {
+          name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+          comment:
+            'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): Static Datasets must not import Validation Schemas or Shared Utilities above them.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: srcPaths('data'),
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: { path: srcPaths('schemas', 'utils') },
+        },
+        {
+          name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+          comment:
+            'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): TypeScript Contracts must not import Schemas, Utils, or Static Datasets above them.',
+          severity: ViolationSeverity.ERROR,
+          from: {
+            path: srcPaths('types'),
+            pathNot: BARREL_FILE_PATTERN,
+          },
+          to: { path: srcPaths('schemas', 'utils', 'data') },
+        },
+        // 3. Same-Section Exception: Feature Slice Isolation
+        {
+          name: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+          comment:
+            'Same-section imports are forbidden across Feature slices: a feature slice must not import internal files from another feature slice (use Feature Widgets below instead).',
+          severity: ViolationSeverity.ERROR,
+          from: { path: '^src/components/features/([^/]+)/' },
+          to: {
+            path: '^src/components/features/([^/]+)/',
+            pathNot: [
+              '^src/components/features/$1/',
+              '^src/components/features/[^/]+/widgets/',
+            ],
+          },
+        },
+        {
+          name: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+          comment:
+            'Same-section imports are forbidden across Feature Widget slices: a feature widget must not import another feature slice widget.',
+          severity: ViolationSeverity.ERROR,
+          from: { path: '^src/components/features/([^/]+)/widgets/' },
+          to: {
+            path: '^src/components/features/([^/]+)/widgets/',
+            pathNot: '^src/components/features/$1/widgets/',
+          },
+        },
+        // 4. Node.js ↔ Browser Runtime Isolation
         {
           name: BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS,
           comment:
             'Backend server modules may only import shared contracts, schemas, data, and pure utilities from src/ — never React components, hooks, context, or client services.',
           severity: ViolationSeverity.ERROR,
           from: { path: SERVER_PATHS },
-          to: { path: srcPaths('components', 'context', 'hooks', 'services') },
+          to: {
+            path: [
+              '^src/App\\.tsx$',
+              ...srcPaths('components', 'context', 'hooks', 'services'),
+            ],
+          },
         },
         {
           name: BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS,
@@ -197,67 +415,6 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
           severity: ViolationSeverity.ERROR,
           from: { path: '^src/' },
           to: { path: SERVER_PATHS },
-        },
-        {
-          name: BoundaryRuleName.UI_LAYER_PURITY,
-          comment:
-            'Shared UI components (src/components/ui) must never import upward from features, shell, context, hooks, or services.',
-          severity: ViolationSeverity.ERROR,
-          from: { path: srcPaths('components/ui') },
-          to: {
-            path: srcPaths(
-              'components/features',
-              'components/shell',
-              'context',
-              'hooks',
-              'services'
-            ),
-          },
-        },
-        {
-          name: BoundaryRuleName.UTILS_SCHEMAS_PURITY,
-          comment:
-            'Shared utils, schemas, and static data must remain pure foundations and never import upward from features, shell, context, hooks, services, or UI.',
-          severity: ViolationSeverity.ERROR,
-          from: { path: srcPaths('utils', 'schemas', 'data') },
-          to: { path: srcPaths('components', 'context', 'hooks', 'services') },
-        },
-        {
-          name: BoundaryRuleName.HOOKS_SERVICES_NO_FEATURE_IMPORTS,
-          comment:
-            'Shared hooks and services must not import upward from feature slices or app shell.',
-          severity: ViolationSeverity.ERROR,
-          from: { path: srcPaths('hooks', 'services', 'context') },
-          to: { path: srcPaths('components/features', 'components/shell') },
-        },
-        {
-          name: BoundaryRuleName.TYPES_LAYER_FOUNDATION,
-          comment:
-            'TypeScript contracts (src/types) must not depend on runtime modules.',
-          severity: ViolationSeverity.ERROR,
-          from: { path: srcPaths('types') },
-          to: {
-            path: srcPaths(
-              'components',
-              'context',
-              'hooks',
-              'services',
-              'utils',
-              'schemas',
-              'data'
-            ),
-          },
-        },
-        {
-          name: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
-          comment:
-            'Feature slices must not directly import internal files from another feature slice.',
-          severity: ViolationSeverity.ERROR,
-          from: { path: '^src/components/features/([^/]+)/' },
-          to: {
-            path: '^src/components/features/([^/]+)/',
-            pathNot: '^src/components/features/$1/',
-          },
         },
       ],
     },

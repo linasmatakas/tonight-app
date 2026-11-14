@@ -2,14 +2,10 @@ import {
   NotificationPermissionState,
   BrowserNotificationResult,
 } from '#shared/types';
-import { getReadyServiceWorker } from './browserPushService';
-
-/**
- * Checks if the runtime environment supports Service Workers.
- */
-export const supportsServiceWorker = (): boolean => {
-  return typeof window !== 'undefined' && 'serviceWorker' in navigator;
-};
+import {
+  getReadyServiceWorker,
+  supportsServiceWorker,
+} from './browserPushService';
 
 /**
  * Checks if the runtime environment supports the Web Notifications API.

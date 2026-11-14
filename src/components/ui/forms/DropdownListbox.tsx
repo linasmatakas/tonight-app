@@ -1,7 +1,7 @@
 import React, { useState, useLayoutEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
-import { Label } from '../Label';
+import { Label } from './Label';
 import { LabelAsTag, LabelVariant, LabelSize } from '#shared/types';
 import { getDirectionalPanelMotionConfig } from '#shared/utils/animations';
 

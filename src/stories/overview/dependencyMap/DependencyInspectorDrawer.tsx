@@ -6,8 +6,8 @@ import {
   GripHorizontal,
 } from 'lucide-react';
 import {
-  DependencyTier,
   ScopeHealthStatus,
+  SrcLayerCategory,
   type SrcGraphNode,
   type TransitiveCallerImpact,
 } from '#storybook/overview/dependencyGraphTypes';
@@ -264,7 +264,10 @@ export const DependencyInspectorDrawer: React.FC<
                     }`}
                   >
                     Col {selectedNode.tier} ·{' '}
-                    {CATEGORY_META[selectedNode.category].title}
+                    {selectedNode.category === SrcLayerCategory.SERVICES ||
+                    selectedNode.category === SrcLayerCategory.API
+                      ? `Services (${CATEGORY_META[selectedNode.category].title})`
+                      : CATEGORY_META[selectedNode.category].title}
                   </span>
                   {getNodeIcon(selectedNode, 'h-3.5 w-3.5 shrink-0')}
                   <span className="truncate font-mono text-xs font-bold text-white">
@@ -360,7 +363,7 @@ export const DependencyInspectorDrawer: React.FC<
               transitiveEntries={transitiveCallerEntries}
               activeIds={activeUsedByIds}
               emptyText={
-                selectedNode.tier === DependencyTier.CONSUMERS
+                selectedNode.scopeStatus === ScopeHealthStatus.CONSUMER
                   ? 'Top-level entry / feature slice'
                   : '0 callers (Unused)'
               }

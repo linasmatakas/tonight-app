@@ -1,8 +1,14 @@
 import { SubscribeWebPushResult } from '#shared/types';
 import { notificationsApi } from './api';
-import { supportsServiceWorker } from './browserNotificationService';
 
 export const SERVICE_WORKER_TIMEOUT_MS = 6000;
+
+/**
+ * Checks if the runtime environment supports Service Workers.
+ */
+export const supportsServiceWorker = (): boolean => {
+  return typeof window !== 'undefined' && 'serviceWorker' in navigator;
+};
 
 /**
  * Bounds navigator.serviceWorker.ready with a defensive timeout

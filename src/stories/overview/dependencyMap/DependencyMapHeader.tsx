@@ -121,8 +121,8 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
           <Database className="h-3.5 w-3.5 text-violet-400" />
           <span>
             {view.showTypesAndData
-              ? `4. Types & Data: On (${tier4TotalCount})`
-              : `4. Types & Data: Off (${tier4TotalCount})`}
+              ? `Types & Data: On (${tier4TotalCount})`
+              : `Types & Data: Off (${tier4TotalCount})`}
           </span>
         </OverviewFilterButton>
 

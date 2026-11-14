@@ -25,6 +25,7 @@ import {
   computeInspectorFlexWeights,
   extractFolderPrefixAndFiles,
   groupByCategory,
+  isTypesOrDataCategory,
   partitionVisibleNeighbors,
 } from './dependencyMapUtils';
 
@@ -113,8 +114,7 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
   const nodeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const tier4TotalCount = useMemo(
-    () =>
-      nodes.filter((n) => n.tier === DependencyTier.CONTRACTS_AND_DATA).length,
+    () => nodes.filter((n) => isTypesOrDataCategory(n.category)).length,
     [nodes]
   );
 
@@ -122,7 +122,7 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
     () =>
       nodes.filter(
         (n) =>
-          (showTypesAndData || n.tier !== DependencyTier.CONTRACTS_AND_DATA) &&
+          (showTypesAndData || !isTypesOrDataCategory(n.category)) &&
           n.scopeStatus === ScopeHealthStatus.SINGLE_CALLER
       ).length,
     [nodes, showTypesAndData]
@@ -231,10 +231,7 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
 
   const groupsByTier = useMemo(() => {
     const isVisible = (node: SrcGraphNode): boolean => {
-      if (
-        !showTypesAndData &&
-        node.tier === DependencyTier.CONTRACTS_AND_DATA
-      ) {
+      if (!showTypesAndData && isTypesOrDataCategory(node.category)) {
         return false;
       }
       if (hideUnconnected && selectedNode) {
@@ -341,10 +338,7 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
   const actionToggleShowTypesAndData = useCallback(() => {
     setShowTypesAndData((prev) => {
       const next = !prev;
-      if (
-        !next &&
-        selectedNode?.tier === DependencyTier.CONTRACTS_AND_DATA
-      ) {
+      if (!next && selectedNode && isTypesOrDataCategory(selectedNode.category)) {
         setSelectedNodeId(undefined);
       }
       return next;

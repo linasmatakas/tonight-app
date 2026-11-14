@@ -85,52 +85,77 @@ export function classifySourceFile(
       rule.kind === ClassificationRuleKind.SLICE_FOLDER &&
       filePath.startsWith(rule.folderPrefix)
     ) {
-      const sliceFolder =
-        filePath.slice(rule.folderPrefix.length).split('/')[0] ?? 'feature';
+      const segments = filePath.slice(rule.folderPrefix.length).split('/');
+      const sliceFolder = segments[0] ?? 'feature';
+      if (
+        rule.requiredSubfolder &&
+        segments[1] !== rule.requiredSubfolder
+      ) {
+        continue;
+      }
       const prettySlice = capitalize(sliceFolder);
+      const sublabelPath = rule.requiredSubfolder
+        ? `${sliceFolder}/${rule.requiredSubfolder}/*`
+        : `${sliceFolder}/*`;
       return {
         nodeId: `${rule.idPrefix}:${sliceFolder}`,
         label: `${rule.labelPrefix}: ${prettySlice}`,
-        shortName: prettySlice,
-        sublabel: `${rule.folderPrefix}${sliceFolder}/*`,
+        shortName: rule.requiredSubfolder
+          ? `${prettySlice} ${capitalize(rule.requiredSubfolder)}`
+          : prettySlice,
+        sublabel: sublabelPath,
         category: rule.category,
         tier: rule.tier,
         featureSlice: prettySlice,
       };
     }
 
-    if (
-      rule.kind === ClassificationRuleKind.CONTEXT_PAIR &&
-      filePath.startsWith(rule.folderPrefix)
-    ) {
-      let stripped = baseName;
-      for (const suffix of rule.stripSuffixes) {
-        stripped = stripped.replace(new RegExp(`${suffix}$`, 'i'), '');
+    if (rule.kind === ClassificationRuleKind.CONTEXT_PAIR) {
+      let normalizedKey: string | undefined;
+
+      if (filePath.startsWith(rule.folderPrefix)) {
+        let stripped = baseName;
+        for (const suffix of rule.stripSuffixes) {
+          stripped = stripped.replace(new RegExp(`${suffix}$`, 'i'), '');
+        }
+        normalizedKey = stripped.toLowerCase();
+      } else if (
+        rule.hookPathPrefix &&
+        filePath.startsWith(rule.hookPathPrefix)
+      ) {
+        const rawHookKey = baseName.replace(/^use/i, '').toLowerCase();
+        const mappedKey = rule.hookKeyAliases?.[rawHookKey] ?? rawHookKey;
+        if (!rule.contextKeys || rule.contextKeys.includes(mappedKey)) {
+          normalizedKey = mappedKey;
+        }
       }
-      const normalizedKey = stripped.toLowerCase();
-      const prettyContextName = `${capitalize(normalizedKey)}${rule.nameSuffix}`;
-      return {
-        nodeId: `${rule.idPrefix}:${normalizedKey}`,
-        label: `${rule.labelPrefix}: ${prettyContextName}`,
-        shortName: prettyContextName,
-        sublabel: `${rule.folderPrefix}${prettyContextName}*`,
-        category: rule.category,
-        tier: rule.tier,
-      };
+
+      if (normalizedKey) {
+        const prettyKey = capitalize(normalizedKey);
+        const prettyContextName = `${prettyKey}${rule.nameSuffix}`;
+        const hookName =
+          normalizedKey === 'filter' ? 'useFilters.ts' : `use${prettyKey}.ts`;
+        return {
+          nodeId: `${rule.idPrefix}:${normalizedKey}`,
+          label: `${rule.labelPrefix}: ${prettyContextName}`,
+          shortName: prettyContextName,
+          sublabel: `context/${prettyKey}* + hooks/${hookName}`,
+          category: rule.category,
+          tier: rule.tier,
+        };
+      }
+      continue;
     }
 
     if (
       rule.kind === ClassificationRuleKind.SUBFOLDER_FILE &&
       filePath.startsWith(rule.folderPrefix)
     ) {
-      const segments = filePath.slice(rule.folderPrefix.length).split('/');
-      const subfolder =
-        segments.length > 1 ? (segments[0] ?? rule.defaultSubfolder) : rule.defaultSubfolder;
       return {
         nodeId: `${rule.idPrefix}:${baseName}`,
         label: `${rule.labelPrefix}: ${baseName}`,
         shortName: baseName,
-        sublabel: `${rule.sublabelPrefix}/${subfolder}/${baseName}`,
+        sublabel: filePath.slice(rule.folderPrefix.length),
         category: rule.category,
         tier: rule.tier,
       };
@@ -144,7 +169,7 @@ export function classifySourceFile(
         nodeId: `${rule.idPrefix}:${baseName}`,
         label: `${rule.labelPrefix}: ${baseName}`,
         shortName: baseName,
-        sublabel: filePath,
+        sublabel: filePath.slice(rule.pathPrefix.length),
         category: rule.category,
         tier: rule.tier,
       };

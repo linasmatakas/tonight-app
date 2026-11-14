@@ -5,9 +5,8 @@ import {
   LabelAsTag,
   type FormFieldControlProps,
 } from '#shared/types';
-import { useFormFieldProps } from '#shared/hooks';
+import { useFormFieldProps, useRovingOptionSelect } from '#shared/hooks/ui';
 import { FormFieldWrapper } from './FormFieldWrapper';
-import { useRovingOptionSelect } from './useRovingOptionSelect';
 
 export interface SegmentedControlOption<T extends string = string> {
   value: T;

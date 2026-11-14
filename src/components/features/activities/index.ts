@@ -7,3 +7,5 @@ export * from './ScopeFilterBar';
 export * from './MatchingPlanNotice';
 export * from './HomeNookPicker';
 export * from './PlanIdentityAttribution';
+export * from './TonightDashboardMap';
+

@@ -28,6 +28,7 @@ export type ClassificationRule<
   | {
       kind: ClassificationRuleKind.SLICE_FOLDER;
       folderPrefix: string;
+      requiredSubfolder?: string;
       idPrefix: string;
       labelPrefix: string;
       category: TCategory;
@@ -36,10 +37,14 @@ export type ClassificationRule<
   | {
       kind: ClassificationRuleKind.CONTEXT_PAIR;
       folderPrefix: string;
+      hookPathPrefix?: string;
+      contextKeys?: readonly string[];
+      hookKeyAliases?: Readonly<Record<string, string>>;
       idPrefix: string;
       labelPrefix: string;
       stripSuffixes: readonly string[];
       nameSuffix: string;
+      sublabelSuffix?: string;
       category: TCategory;
       tier: TTier;
     }

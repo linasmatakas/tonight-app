@@ -4,7 +4,7 @@ import { useModal } from '#shared/hooks';
 import {
   ActiveModal,
 } from '#shared/types';
-import { ModalBackdropContext } from '#context/modalContextDef';
+import { ModalBackdropProvider } from '#shared/ui/overlays/Modal';
 import { MODAL_REGISTRY } from './modalRegistry';
 import { ModalSkeleton } from './ModalSkeleton';
 import { ANIMATION_DURATION } from '#shared/utils/animations';
@@ -38,7 +38,7 @@ export function ModalContainer() {
   };
 
   return (
-    <ModalBackdropContext.Provider value={true}>
+    <ModalBackdropProvider>
       {/* 1. Shared Backdrop: Persists across Suspense fallback -> resolved modal transitions */}
       <AnimatePresence>
         {isOpen && (
@@ -65,6 +65,6 @@ export function ModalContainer() {
           })
         )}
       </Suspense>
-    </ModalBackdropContext.Provider>
+    </ModalBackdropProvider>
   );
 };
