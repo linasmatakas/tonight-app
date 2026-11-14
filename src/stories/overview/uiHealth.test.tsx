@@ -436,16 +436,17 @@ describe('Design System Health & Architecture Guardian', () => {
   });
 
   describe('Dead Code & Unused Exports Guardian (Knip)', () => {
-    it('executes Knip cleanly and maps file findings with consistent category totals', () => {
+    it('executes Knip cleanly and surfaces valid workspace audit rows', () => {
       expect(knipReport.errorMessage).toBeUndefined();
       expect(knipReport.generatedAt.length).toBeGreaterThan(0);
-      expect(knipReport.summary.affectedFileCount).toBe(knipReport.files.length);
+      expect(Array.isArray(knipReport.rows)).toBe(true);
 
-      const summedFindings = knipReport.files.reduce(
-        (acc, fileGroup) => acc + fileGroup.findings.length,
-        0
-      );
-      expect(knipReport.summary.totalFindings).toBe(summedFindings);
+      for (const row of knipReport.rows) {
+        expect(row.id.length).toBeGreaterThan(0);
+        expect(row.type.length).toBeGreaterThan(0);
+        expect(row.file.length).toBeGreaterThan(0);
+        expect(row.symbol.length).toBeGreaterThan(0);
+      }
     });
   });
 });

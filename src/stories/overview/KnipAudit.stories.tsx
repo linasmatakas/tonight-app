@@ -1,100 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Scissors, Search, X } from 'lucide-react';
+import { Scissors } from 'lucide-react';
 import knipReport from 'virtual:knip-report';
-import {
-  KnipAreaScope,
-  KnipIssueCategory,
-  type KnipFileGroup,
-} from '#storybook/overview/knipTypes';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';
-import { KnipFileInspector } from './knipAudit/KnipFileInspector';
-import { KnipFileListPane } from './knipAudit/KnipFileListPane';
-import {
-  AREA_LABELS,
-  AREA_ORDER,
-  CATEGORY_LABELS,
-  CATEGORY_ORDER,
-  type KnipAreaFilter,
-  type KnipCategoryFilter,
-} from './knipAudit/knipAuditMeta';
 
 function KnipAuditDashboard(): React.ReactElement {
-  const { files, summary, generatedAt, errorMessage } = knipReport;
-
-  const [categoryFilter, setCategoryFilter] =
-    useState<KnipCategoryFilter>('all');
-  const [areaFilter, setAreaFilter] = useState<KnipAreaFilter>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedFilePath, setSelectedFilePath] = useState<string | undefined>(
-    () => files[0]?.filePath
-  );
-
-  const filteredFiles = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    return files
-      .filter((group) => areaFilter === 'all' || group.area === areaFilter)
-      .map((group): KnipFileGroup | undefined => {
-        const matchingFindings = group.findings.filter((finding) => {
-          if (
-            categoryFilter !== 'all' &&
-            finding.category !== categoryFilter
-          ) {
-            return false;
-          }
-          if (!query) {
-            return true;
-          }
-          return (
-            finding.filePath.toLowerCase().includes(query) ||
-            finding.symbolName.toLowerCase().includes(query) ||
-            (group.mappedNodeLabel?.toLowerCase().includes(query) ?? false)
-          );
-        });
-
-        if (matchingFindings.length === 0) {
-          return undefined;
-        }
-
-        const countsByCategory: Record<KnipIssueCategory, number> = {
-          [KnipIssueCategory.UNUSED_FILES]: 0,
-          [KnipIssueCategory.UNUSED_EXPORTS]: 0,
-          [KnipIssueCategory.UNUSED_TYPES]: 0,
-          [KnipIssueCategory.UNUSED_PACKAGES]: 0,
-          [KnipIssueCategory.UNLISTED_OR_UNRESOLVED]: 0,
-          [KnipIssueCategory.DUPLICATES]: 0,
-        };
-        for (const item of matchingFindings) {
-          countsByCategory[item.category] += 1;
-        }
-
-        return {
-          ...group,
-          findings: matchingFindings,
-          countsByCategory,
-        };
-      })
-      .filter((group): group is KnipFileGroup => group !== undefined);
-  }, [areaFilter, categoryFilter, files, searchQuery]);
-
-  const groupedByArea = useMemo(() => {
-    const groups: Array<[KnipAreaScope, KnipFileGroup[]]> = [];
-    for (const area of AREA_ORDER) {
-      const items = filteredFiles.filter((file) => file.area === area);
-      if (items.length > 0) {
-        groups.push([area, items]);
-      }
-    }
-    return groups;
-  }, [filteredFiles]);
-
-  const activeFile = useMemo(
-    () =>
-      filteredFiles.find((file) => file.filePath === selectedFilePath) ??
-      filteredFiles[0],
-    [filteredFiles, selectedFilePath]
-  );
+  const { rows, generatedAt, errorMessage } = knipReport;
 
   const generatedTimeLabel = useMemo(
     () =>
@@ -105,26 +16,6 @@ function KnipAuditDashboard(): React.ReactElement {
     [generatedAt]
   );
 
-  const actionSelectFile = (filePath: string) => () => {
-    setSelectedFilePath(filePath);
-  };
-
-  const actionSelectCategory = (category: KnipCategoryFilter) => () => {
-    setCategoryFilter(category);
-  };
-
-  const actionSelectArea = (area: KnipAreaFilter) => () => {
-    setAreaFilter(area);
-  };
-
-  const listenSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(event.target.value);
-  };
-
-  const actionClearSearch = () => {
-    setSearchQuery('');
-  };
-
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100">
       <OverviewHeader
@@ -134,44 +25,12 @@ function KnipAuditDashboard(): React.ReactElement {
           <span
             key="total"
             className={`whitespace-nowrap tabular-nums ${
-              summary.totalFindings === 0
+              rows.length === 0
                 ? 'font-semibold text-emerald-400'
                 : 'font-semibold text-amber-400'
             }`}
           >
-            {summary.totalFindings} findings
-          </span>,
-          <span
-            key="files-affected"
-            className="whitespace-nowrap tabular-nums text-zinc-300"
-          >
-            {summary.affectedFileCount} files
-          </span>,
-          <span
-            key="unused-files"
-            className={`whitespace-nowrap tabular-nums ${
-              summary.unusedFilesCount > 0 ? 'text-rose-400' : 'text-zinc-400'
-            }`}
-          >
-            {summary.unusedFilesCount} unused files
-          </span>,
-          <span
-            key="unused-exports"
-            className="whitespace-nowrap tabular-nums text-zinc-300"
-          >
-            {summary.unusedExportsCount} exports
-          </span>,
-          <span
-            key="unused-types"
-            className="whitespace-nowrap tabular-nums text-zinc-300"
-          >
-            {summary.unusedTypesCount} types
-          </span>,
-          <span
-            key="packages"
-            className="whitespace-nowrap tabular-nums text-zinc-400"
-          >
-            {summary.unusedPackagesCount} pkg/subpaths
+            {rows.length} findings
           </span>,
         ]}
         rightContent={
@@ -179,128 +38,52 @@ function KnipAuditDashboard(): React.ReactElement {
             Scanned {generatedTimeLabel}
           </span>
         }
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Filter by finding category"
-              className="flex flex-wrap items-center gap-1 rounded-lg bg-zinc-950/80 p-1 ring-1 ring-zinc-800"
-            >
-              <button
-                type="button"
-                onClick={actionSelectCategory('all')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  categoryFilter === 'all'
-                    ? 'bg-zinc-800 text-white'
-                    : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                All ({summary.totalFindings})
-              </button>
-              {CATEGORY_ORDER.map((category) => {
-                const count =
-                  category === KnipIssueCategory.UNUSED_FILES
-                    ? summary.unusedFilesCount
-                    : category === KnipIssueCategory.UNUSED_EXPORTS
-                      ? summary.unusedExportsCount
-                      : category === KnipIssueCategory.UNUSED_TYPES
-                        ? summary.unusedTypesCount
-                        : category === KnipIssueCategory.UNUSED_PACKAGES
-                          ? summary.unusedPackagesCount
-                          : category === KnipIssueCategory.UNLISTED_OR_UNRESOLVED
-                            ? summary.unlistedOrUnresolvedCount
-                            : summary.duplicatesCount;
+      />
 
-                if (count === 0) {
-                  return undefined;
-                }
-
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={actionSelectCategory(category)}
-                    className={`rounded-md px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
-                      categoryFilter === category
-                        ? 'bg-zinc-800 text-white'
-                        : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
+      <div className="min-h-0 flex-1 overflow-auto p-5">
+        {errorMessage ? (
+          <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-xs text-rose-200">
+            {errorMessage}
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-8 text-center text-xs text-zinc-400">
+            No dead code findings reported by Knip.
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/30">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead className="border-b border-zinc-800 bg-zinc-900/90 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
+                <tr>
+                  <th className="px-4 py-2.5">Type</th>
+                  <th className="px-4 py-2.5">File</th>
+                  <th className="px-4 py-2.5">Symbol</th>
+                  <th className="px-4 py-2.5 text-right">Line</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/70">
+                {rows.map((row) => (
+                  <tr
+                    key={row.id}
+                    className="transition-colors hover:bg-zinc-900/60"
                   >
-                    {CATEGORY_LABELS[category]} ({count})
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              role="group"
-              aria-label="Filter by codebase scope"
-              className="flex flex-wrap items-center gap-1 rounded-lg bg-zinc-950/80 p-1 ring-1 ring-zinc-800"
-            >
-              <button
-                type="button"
-                onClick={actionSelectArea('all')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  areaFilter === 'all'
-                    ? 'bg-zinc-800 text-white'
-                    : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                All Areas
-              </button>
-              {AREA_ORDER.map((area) => (
-                <button
-                  key={area}
-                  type="button"
-                  onClick={actionSelectArea(area)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                    areaFilter === area
-                      ? 'bg-zinc-800 text-white'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  {AREA_LABELS[area]}
-                </button>
-              ))}
-            </div>
+                    <td className="px-4 py-2.5 font-mono whitespace-nowrap text-amber-300">
+                      {row.type}
+                    </td>
+                    <td className="px-4 py-2.5 font-mono text-zinc-300">
+                      {row.file}
+                    </td>
+                    <td className="px-4 py-2.5 font-mono font-medium text-zinc-100">
+                      {row.symbol}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-400">
+                      {row.line ?? '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-
-          <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={listenSearchChange}
-              placeholder="Filter file, symbol, or layer..."
-              aria-label="Filter dead code findings"
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-1.5 pr-7 pl-8 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-violet-500/60 focus:outline-none"
-            />
-            {searchQuery ? (
-              <button
-                type="button"
-                onClick={actionClearSearch}
-                aria-label="Clear filter"
-                className="absolute top-1/2 right-2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            ) : undefined}
-          </div>
-        </div>
-      </OverviewHeader>
-
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
-        <KnipFileListPane
-          groupedFiles={groupedByArea}
-          selectedFilePath={activeFile?.filePath}
-          actionSelectFile={actionSelectFile}
-        />
-
-        <KnipFileInspector
-          selectedFile={activeFile}
-          errorMessage={errorMessage}
-        />
+        )}
       </div>
     </div>
   );

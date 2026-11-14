@@ -109,10 +109,7 @@ export function dependencyGraphPlugin(
       }
       if (id === RESOLVED_VIRTUAL_KNIP_ID) {
         if (!cachedKnipPayload) {
-          cachedKnipPayload = await buildKnipAuditPayload(
-            process.cwd(),
-            options.dependencyGraph
-          );
+          cachedKnipPayload = await buildKnipAuditPayload(process.cwd());
         }
         return `export default ${JSON.stringify(cachedKnipPayload)};`;
       }
