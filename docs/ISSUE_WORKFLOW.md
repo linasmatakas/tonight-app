@@ -12,7 +12,7 @@ When tasked with creating or modifying code (features, bug fixes, or refactors),
 
 ## 2. Implement & Verify
 - Implement minimal, surgical code edits aligned with task requirements.
-- Verify changes by running full validation (`npm run lint` and `npm run build` or `compile_applet`).
+- Verify changes by running full validation (`npm run lint`, `npm test`, and `npm run build` or `compile_applet`). Run `npm run build-storybook` only when explicitly requested or when Storybook is explicitly in scope.
 - Ensure no secondary regressions, build errors, or console warnings are introduced.
 
 ## 3. Explain Findings

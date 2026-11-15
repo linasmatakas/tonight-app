@@ -241,5 +241,27 @@
       }
     },
     "storybookTotalBytes": 8567623
+  },
+  {
+    "tag": "wi3cpnh",
+    "timestamp": "2026-11-15T17:12:07.043Z",
+    "machine": "gemini",
+    "durationMs": 29795,
+    "coreMs": 28323,
+    "parts": {
+      "knipReport": {
+        "durationMs": 737,
+        "payloadBytes": 52
+      },
+      "apiContracts": {
+        "durationMs": 76,
+        "payloadBytes": 70547
+      },
+      "dependencyGraph": {
+        "durationMs": 659,
+        "payloadBytes": 104955
+      }
+    },
+    "storybookTotalBytes": 8572361
   }
 ]
