@@ -28,8 +28,8 @@ import {
   ENUM_BY_NAME,
   ENUM_BY_SIGNATURE,
 } from '#storybook/helpers/enumRegistry';
-import { DEPENDENCY_GRAPH_CONFIG } from '../../../.storybook/overview/dependencyCruiserConfig';
-import { evaluateEdgeViolations } from '../../../.storybook/overview/dependencyGraph/graphBuilder';
+import { evaluateEdgeViolations } from '../../../.storybook/overview/dependencyBoundaryRules';
+import { DEPENDENCY_GRAPH_CONFIG } from '../../../.storybook/overview/dependencyGraphConfig';
 import type { TsModuleEntry } from '../../../.storybook/overview/dependencyGraph/tsSymbolResolver';
 import { discoverPublicUiPrimitives } from './overviewUi';
 

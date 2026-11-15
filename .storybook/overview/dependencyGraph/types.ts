@@ -162,19 +162,3 @@ export interface ApiContractsExtractorConfig<
   };
 }
 
-export interface OverviewGraphPluginOptions<
-  TCategory extends string = string,
-  TTier extends number = number,
-  TDomain extends string = string,
-  TMethod extends string = string,
-  TStatus extends string = string,
-  TAuth extends string = string,
-> {
-  dependencyGraph: DependencyGraphConfig<TCategory, TTier>;
-  apiContracts: ApiContractsExtractorConfig<TDomain, TMethod, TStatus, TAuth>;
-  contractsCliPath: string;
-  watchPaths: {
-    sourceSubstrings: readonly string[];
-    contractsReloadSubstrings: readonly string[];
-  };
-}

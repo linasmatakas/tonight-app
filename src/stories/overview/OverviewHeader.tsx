@@ -3,7 +3,7 @@ import React from 'react';
 export interface OverviewHeaderProps {
   icon: React.ReactNode;
   title: string;
-  metrics: React.ReactNode[];
+  metrics?: React.ReactNode[];
   centerContent?: React.ReactNode;
   rightContent?: React.ReactNode;
   children?: React.ReactNode;
@@ -39,22 +39,26 @@ export const OverviewHeader: React.FC<OverviewHeaderProps> = ({
             </h1>
           </div>
 
-          <span aria-hidden="true" className="text-zinc-700 shrink-0">
-            |
-          </span>
+          {metrics && metrics.length > 0 ? (
+            <>
+              <span aria-hidden="true" className="text-zinc-700 shrink-0">
+                |
+              </span>
 
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs tabular-nums">
-            {metrics.map((metric, index) => (
-              <React.Fragment key={index}>
-                {index > 0 ? (
-                  <span aria-hidden="true" className="text-zinc-700 shrink-0">
-                    ·
-                  </span>
-                ) : undefined}
-                {metric}
-              </React.Fragment>
-            ))}
-          </div>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs tabular-nums">
+                {metrics.map((metric, index) => (
+                  <React.Fragment key={index}>
+                    {index > 0 ? (
+                      <span aria-hidden="true" className="text-zinc-700 shrink-0">
+                        ·
+                      </span>
+                    ) : undefined}
+                    {metric}
+                  </React.Fragment>
+                ))}
+              </div>
+            </>
+          ) : undefined}
         </div>
 
         {centerContent}

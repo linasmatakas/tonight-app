@@ -18,12 +18,6 @@ const config: StorybookConfig = {
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
       include: ['src/components/ui/**/*.tsx'],
-      exclude: [
-        '**/CharacterCount.tsx',
-        '**/DropdownListbox.tsx',
-        '**/FieldError.tsx',
-        '**/FormFieldWrapper.tsx',
-      ],
       shouldExtractLiteralValuesFromEnum: false,
       shouldRemoveUndefinedFromOptional: true,
       shouldIncludePropTagMap: true,

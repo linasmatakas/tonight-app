@@ -27,6 +27,9 @@ export interface TsGraphContext {
   sourceLinesByFile: Map<string, number>;
 }
 
+const toPosixRel = (rootDir: string, filePath: string): string =>
+  path.relative(rootDir, filePath).replace(/\\/g, '/');
+
 /**
  * Creates one shared TypeScript `ts.Program` to collect all tracked modules,
  * direct static/dynamic dependencies, unwrapped barrel symbol targets, and
@@ -51,10 +54,9 @@ export function buildTsGraphContext(
     isTrackedGraphSource(relPath, config) &&
     !excludeRegexes.some((rx) => rx.test(relPath));
 
-  const trackedRootNames = parsedConfig.fileNames.filter((absPath) => {
-    const relPath = path.relative(rootDir, absPath).replace(/\\/g, '/');
-    return isIncludedSource(relPath);
-  });
+  const trackedRootNames = parsedConfig.fileNames.filter((absPath) =>
+    isIncludedSource(toPosixRel(rootDir, absPath))
+  );
 
   const options: ts.CompilerOptions = {
     ...parsedConfig.options,
@@ -65,9 +67,7 @@ export function buildTsGraphContext(
   const resolvedByContainingAndSpec = new Map<string, string>();
 
   host.resolveModuleNameLiterals = (moduleLiterals, containingFile) => {
-    const relContaining = path
-      .relative(rootDir, containingFile)
-      .replace(/\\/g, '/');
+    const relContaining = toPosixRel(rootDir, containingFile);
 
     return moduleLiterals.map((lit) => {
       const name = lit.text;
@@ -98,10 +98,9 @@ export function buildTsGraphContext(
         options,
         host
       );
-      if (resolved.resolvedModule?.resolvedFileName) {
-        const relTarget = path
-          .relative(rootDir, resolved.resolvedModule.resolvedFileName)
-          .replace(/\\/g, '/');
+      const targetFile = resolved.resolvedModule?.resolvedFileName;
+      if (targetFile) {
+        const relTarget = toPosixRel(rootDir, targetFile);
         if (isIncludedSource(relTarget)) {
           resolvedByContainingAndSpec.set(
             `${relContaining}\0${name}`,
@@ -123,31 +122,20 @@ export function buildTsGraphContext(
   const resolvedTargetsBySource = new Map<string, Set<string>>();
   const sourceLinesByFile = new Map<string, number>();
 
-  const recordSymbolTarget = (
-    targets: Set<string>,
-    identifierNode: ts.Node
-  ) => {
-    const sym = checker.getSymbolAtLocation(identifierNode);
-    if (!sym) {
+  const recordSymbolTarget = (targets: Set<string>, idNode: ts.Node) => {
+    const sym = checker.getSymbolAtLocation(idNode);
+    if (!sym || (sym.flags & ts.SymbolFlags.Alias) === 0) {
       return;
     }
-    const targetSym =
-      (sym.flags & ts.SymbolFlags.Alias) !== 0
-        ? checker.getAliasedSymbol(sym)
-        : sym;
+    const targetSym = checker.getAliasedSymbol(sym);
     if (targetSym === sym) {
       return;
     }
-
-    const declarations = targetSym.getDeclarations() ?? [];
-
-    for (const decl of declarations) {
-      if (decl.getSourceFile() === identifierNode.getSourceFile()) {
+    for (const decl of targetSym.getDeclarations() ?? []) {
+      if (decl.getSourceFile() === idNode.getSourceFile()) {
         continue;
       }
-      const declFile = path
-        .relative(rootDir, decl.getSourceFile().fileName)
-        .replace(/\\/g, '/');
+      const declFile = toPosixRel(rootDir, decl.getSourceFile().fileName);
       if (
         isIncludedSource(declFile) &&
         !isBarrelFile(declFile, config) &&
@@ -162,38 +150,22 @@ export function buildTsGraphContext(
     if (sourceFile.isDeclarationFile) {
       continue;
     }
-    const relSource = path
-      .relative(rootDir, sourceFile.fileName)
-      .replace(/\\/g, '/');
+    const relSource = toPosixRel(rootDir, sourceFile.fileName);
     if (!isIncludedSource(relSource)) {
       continue;
     }
 
     const depMap = new Map<string, boolean>();
     const addModuleSpecifier = (specifier: string, isDynamic: boolean) => {
-      let resolved = resolvedByContainingAndSpec.get(
+      const resolved = resolvedByContainingAndSpec.get(
         `${relSource}\0${specifier}`
       );
-      if (!resolved && specifier.startsWith('.') && specifier.endsWith('.css')) {
-        const relCss = path.posix.normalize(
-          path.posix.join(path.posix.dirname(relSource), specifier)
-        );
-        if (
-          isIncludedSource(relCss) &&
-          ts.sys.fileExists(path.join(rootDir, relCss))
-        ) {
-          resolved = relCss;
-        }
-      }
       if (!resolved || resolved === relSource) {
         return;
       }
       depMap.set(resolved, (depMap.get(resolved) ?? false) || isDynamic);
       if (resolved.endsWith('.css') && !modulesBySource.has(resolved)) {
-        modulesBySource.set(resolved, {
-          source: resolved,
-          dependencies: [],
-        });
+        modulesBySource.set(resolved, { source: resolved, dependencies: [] });
       }
     };
 
@@ -227,8 +199,8 @@ export function buildTsGraphContext(
             if (ts.isNamespaceImport(namedBindings)) {
               recordSymbolTarget(targets, namedBindings.name);
             } else if (ts.isNamedImports(namedBindings)) {
-              for (const element of namedBindings.elements) {
-                recordSymbolTarget(targets, element.name);
+              for (const el of namedBindings.elements) {
+                recordSymbolTarget(targets, el.name);
               }
             }
           }
@@ -243,7 +215,7 @@ export function buildTsGraphContext(
     });
 
     if (sourceFile.text.includes('import(')) {
-      const visitDynamicImports = (node: ts.Node) => {
+      const visitDynamic = (node: ts.Node) => {
         if (
           ts.isCallExpression(node) &&
           node.expression.kind === ts.SyntaxKind.ImportKeyword &&
@@ -252,9 +224,9 @@ export function buildTsGraphContext(
         ) {
           addModuleSpecifier(node.arguments[0]!.text, true);
         }
-        ts.forEachChild(node, visitDynamicImports);
+        ts.forEachChild(node, visitDynamic);
       };
-      ts.forEachChild(sourceFile, visitDynamicImports);
+      ts.forEachChild(sourceFile, visitDynamic);
     }
 
     modulesBySource.set(relSource, {

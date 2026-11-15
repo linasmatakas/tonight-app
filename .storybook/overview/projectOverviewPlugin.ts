@@ -1,18 +1,175 @@
+import { execFile } from 'node:child_process';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import type { Plugin, ViteDevServer } from 'vite';
+import { startTimer, stopTimer } from '../../build-metrics/metricsHelper';
 import { API_CONTRACTS_CONFIG } from './apiContractsConfig';
-import { DEPENDENCY_GRAPH_CONFIG } from './dependencyCruiserConfig';
-import { dependencyGraphPlugin } from './dependencyGraphPlugin';
+import { buildApiContractsPayload } from './dependencyGraph/apiContractsExtractor';
+import { buildSrcDependencyGraph } from './dependencyGraph/graphBuilder';
+import { buildKnipAuditPayload } from './dependencyGraph/knipExtractor';
+import { DEPENDENCY_GRAPH_CONFIG } from './dependencyGraphConfig';
+
+const execFileAsync = promisify(execFile);
+
+const VIRTUAL_GRAPH_ID = 'virtual:dependency-graph';
+const RESOLVED_VIRTUAL_GRAPH_ID = '\0' + VIRTUAL_GRAPH_ID;
+
+const VIRTUAL_CONTRACTS_ID = 'virtual:api-contracts';
+const RESOLVED_VIRTUAL_CONTRACTS_ID = '\0' + VIRTUAL_CONTRACTS_ID;
+
+const VIRTUAL_KNIP_ID = 'virtual:knip-report';
+const RESOLVED_VIRTUAL_KNIP_ID = '\0' + VIRTUAL_KNIP_ID;
+
+const CONTRACTS_CLI_PATH =
+  '.storybook/overview/dependencyGraph/extractContractsCli.ts';
+const CONTRACTS_RELOAD_SUBSTRINGS = ['/src/schemas/', '/src/types/'] as const;
+const SOURCE_WATCH_SUBSTRINGS = ['/server/', '/src/'] as const;
+
+async function extractFreshContractsSubprocess(
+  rootDir: string
+): Promise<string> {
+  const cliPath = path.join(rootDir, CONTRACTS_CLI_PATH);
+  const tsxBin = path.join(rootDir, 'node_modules/.bin/tsx');
+  const { stdout } = await execFileAsync(tsxBin, [cliPath], {
+    cwd: rootDir,
+    maxBuffer: 10 * 1024 * 1024,
+  });
+  return stdout;
+}
+
+function invalidateVirtualModule(
+  server: ViteDevServer,
+  resolvedId: string
+): void {
+  const mod = server.moduleGraph.getModuleById(resolvedId);
+  if (mod) {
+    server.moduleGraph.invalidateModule(mod);
+  }
+}
 
 /**
- * Project wiring for the generic Overview Dependency Graph & API Contracts plugin.
+ * Vite plugin providing the Storybook Overview virtual modules:
+ * - `virtual:dependency-graph`
+ * - `virtual:api-contracts`
+ * - `virtual:knip-report`
  */
-export function projectOverviewPlugin() {
-  return dependencyGraphPlugin({
-    dependencyGraph: DEPENDENCY_GRAPH_CONFIG,
-    apiContracts: API_CONTRACTS_CONFIG,
-    contractsCliPath: '.storybook/overview/dependencyGraph/extractContractsCli.ts',
-    watchPaths: {
-      contractsReloadSubstrings: ['/src/schemas/', '/src/types/'],
-      sourceSubstrings: ['/server/', '/src/'],
+export function projectOverviewPlugin(): Plugin {
+  let graphModulePromise: Promise<string> | undefined;
+  let contractsModulePromise: Promise<string> | undefined;
+  let knipModulePromise: Promise<string> | undefined;
+  let isStorybookBuild = false;
+  let needsFreshContractsReload = false;
+
+  const timedModule = (
+    key: string,
+    computeSerialized: () => Promise<string>
+  ): Promise<string> => {
+    startTimer(key);
+    return computeSerialized().then((serialized) => {
+      stopTimer(key, Buffer.byteLength(serialized, 'utf8'));
+      return `export default ${serialized};`;
+    });
+  };
+
+  const getGraphModule = (): Promise<string> => {
+    if (!graphModulePromise) {
+      graphModulePromise = timedModule('dependencyGraph', async () =>
+        JSON.stringify(
+          await buildSrcDependencyGraph(process.cwd(), DEPENDENCY_GRAPH_CONFIG)
+        )
+      );
+    }
+    return graphModulePromise;
+  };
+
+  const getContractsModule = (): Promise<string> => {
+    if (!contractsModulePromise) {
+      contractsModulePromise = timedModule('apiContracts', async () => {
+        if (needsFreshContractsReload) {
+          needsFreshContractsReload = false;
+          return extractFreshContractsSubprocess(process.cwd());
+        }
+        return JSON.stringify(
+          await buildApiContractsPayload(process.cwd(), API_CONTRACTS_CONFIG)
+        );
+      });
+    }
+    return contractsModulePromise;
+  };
+
+  const getKnipModule = (): Promise<string> => {
+    if (!knipModulePromise) {
+      knipModulePromise = timedModule('knipReport', async () =>
+        JSON.stringify(await buildKnipAuditPayload(process.cwd()))
+      );
+    }
+    return knipModulePromise;
+  };
+
+  return {
+    name: 'vite-plugin-project-overview',
+    configResolved(config) {
+      isStorybookBuild = config.command === 'build' && !process.env.VITEST;
     },
-  });
+    buildStart() {
+      if (isStorybookBuild) {
+        void getKnipModule();
+      }
+    },
+    resolveId(id) {
+      if (id === VIRTUAL_GRAPH_ID) {
+        return RESOLVED_VIRTUAL_GRAPH_ID;
+      }
+      if (id === VIRTUAL_CONTRACTS_ID) {
+        return RESOLVED_VIRTUAL_CONTRACTS_ID;
+      }
+      if (id === VIRTUAL_KNIP_ID) {
+        return RESOLVED_VIRTUAL_KNIP_ID;
+      }
+      return undefined;
+    },
+    async load(id) {
+      if (id === RESOLVED_VIRTUAL_GRAPH_ID) {
+        return getGraphModule();
+      }
+      if (id === RESOLVED_VIRTUAL_CONTRACTS_ID) {
+        return getContractsModule();
+      }
+      if (id === RESOLVED_VIRTUAL_KNIP_ID) {
+        return getKnipModule();
+      }
+      return undefined;
+    },
+    handleHotUpdate({ file, server }) {
+      const normalized = file.split(path.sep).join('/');
+      const needsContractsSubprocessReload = CONTRACTS_RELOAD_SUBSTRINGS.some(
+        (segment) => normalized.includes(segment)
+      );
+      const isKnipConfigChange =
+        normalized.endsWith('/package.json') ||
+        normalized.endsWith('/knip.json');
+      const isRelevantSource =
+        needsContractsSubprocessReload ||
+        SOURCE_WATCH_SUBSTRINGS.some((segment) => normalized.includes(segment));
+
+      if (isRelevantSource || isKnipConfigChange) {
+        knipModulePromise = undefined;
+        invalidateVirtualModule(server, RESOLVED_VIRTUAL_KNIP_ID);
+      }
+
+      if (isRelevantSource) {
+        graphModulePromise = undefined;
+        contractsModulePromise = undefined;
+        if (needsContractsSubprocessReload) {
+          needsFreshContractsReload = true;
+        }
+        invalidateVirtualModule(server, RESOLVED_VIRTUAL_GRAPH_ID);
+        invalidateVirtualModule(server, RESOLVED_VIRTUAL_CONTRACTS_ID);
+      }
+
+      if (isRelevantSource || isKnipConfigChange) {
+        server.ws.send({ type: 'full-reload' });
+      }
+    },
+  };
 }

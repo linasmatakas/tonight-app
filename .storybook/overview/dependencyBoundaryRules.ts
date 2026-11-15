@@ -280,3 +280,117 @@ export function buildDependencyBoundaryRuleSet(
     ],
   };
 }
+
+function toPatternArray(
+  value?: string | readonly string[]
+): readonly string[] {
+  if (!value) {
+    return [];
+  }
+  return typeof value === 'string' ? [value] : value;
+}
+
+function substituteCaptures(
+  pattern: string,
+  fromMatch: RegExpExecArray
+): string {
+  return pattern.replace(
+    /\$(\d+)/g,
+    (_, groupIndex: string) => fromMatch[Number(groupIndex)] ?? ''
+  );
+}
+
+function matchRuleFrom(
+  fromPath: string,
+  rule: BoundaryForbiddenRule
+): RegExpExecArray | undefined {
+  if (
+    toPatternArray(rule.from.pathNot).some((p) => new RegExp(p).test(fromPath))
+  ) {
+    return undefined;
+  }
+  const pathList = toPatternArray(rule.from.path);
+  if (pathList.length === 0) {
+    return /.*/.exec(fromPath) ?? undefined;
+  }
+  for (const pattern of pathList) {
+    const match = new RegExp(pattern).exec(fromPath);
+    if (match) {
+      return match;
+    }
+  }
+  return undefined;
+}
+
+function canReachModule(
+  startPath: string,
+  goalPath: string,
+  modulesBySource: ReadonlyMap<
+    string,
+    { readonly dependencies: ReadonlyArray<{ readonly resolved: string }> }
+  >
+): boolean {
+  const visited = new Set<string>();
+  const stack: string[] = [startPath];
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    if (current === goalPath) {
+      return true;
+    }
+    if (visited.has(current)) {
+      continue;
+    }
+    visited.add(current);
+    for (const dep of modulesBySource.get(current)?.dependencies ?? []) {
+      if (!visited.has(dep.resolved)) {
+        stack.push(dep.resolved);
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Evaluates a directed dependency edge `(fromPath -> toPath)` against all
+ * rules in `BoundaryRuleSet`, including `$1` capture-group substitution and
+ * circular dependency detection.
+ */
+export function evaluateEdgeViolations(
+  fromPath: string,
+  toPath: string,
+  ruleSet: BoundaryRuleSet | undefined,
+  modulesBySource: ReadonlyMap<
+    string,
+    { readonly dependencies: ReadonlyArray<{ readonly resolved: string }> }
+  >
+): BoundaryForbiddenRule[] {
+  if (!ruleSet) {
+    return [];
+  }
+  const matched: BoundaryForbiddenRule[] = [];
+
+  for (const rule of ruleSet.forbidden) {
+    const fromMatch = matchRuleFrom(fromPath, rule);
+    if (!fromMatch) {
+      continue;
+    }
+    if (rule.to.circular) {
+      if (canReachModule(toPath, fromPath, modulesBySource)) {
+        matched.push(rule);
+      }
+      continue;
+    }
+    const matchesPattern = (pattern: string): boolean =>
+      new RegExp(substituteCaptures(pattern, fromMatch)).test(toPath);
+
+    if (toPatternArray(rule.to.pathNot).some(matchesPattern)) {
+      continue;
+    }
+    if (toPatternArray(rule.to.path).some(matchesPattern)) {
+      matched.push(rule);
+    }
+  }
+
+  return matched;
+}
+

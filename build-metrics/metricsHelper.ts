@@ -42,11 +42,11 @@ const STORYBOOK_OUT_DIR = path.resolve(process.cwd(), 'storybook-static');
 const activeTimers = new Map<string, number>();
 const recordedParts: Record<string, PartTiming> = {};
 
-export function start(label: string): void {
+export function startTimer(label: string): void {
   activeTimers.set(label, performance.now());
 }
 
-export function stop(label: string, payloadBytes?: number): void {
+export function stopTimer(label: string, payloadBytes?: number): void {
   const started = activeTimers.get(label);
   if (started === undefined) {
     return;

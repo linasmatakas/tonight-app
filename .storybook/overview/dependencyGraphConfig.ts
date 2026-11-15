@@ -28,7 +28,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
   barrelFileRegex: /\/index\.tsx?$/,
   bootstrapExactFiles: ['src/main.tsx', 'src/index.css'],
   bootstrapFolderPrefixes: ['src/styles/'],
-  unclassifiedHintPath: '.storybook/overview/dependencyCruiserConfig.ts',
+  unclassifiedHintPath: '.storybook/overview/dependencyGraphConfig.ts',
   classificationRules: [
     {
       kind: ClassificationRuleKind.SINGLETON,

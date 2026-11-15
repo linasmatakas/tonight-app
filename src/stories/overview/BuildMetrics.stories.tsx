@@ -136,14 +136,6 @@ function BuildMetricsDashboard(): React.ReactElement {
       <OverviewHeader
         icon={<Timer className="h-4 w-4 shrink-0 text-sky-400" />}
         title="Build Metrics"
-        metrics={[
-          <span key="app" className="text-zinc-200 tabular-nums">
-            {appEntries.length} app
-          </span>,
-          <span key="sb" className="text-sky-400 tabular-nums">
-            {storybookEntries.length} storybook
-          </span>,
-        ]}
       />
 
       <div className="min-h-0 flex-1 overflow-auto p-5">
@@ -250,12 +242,12 @@ function BuildMetricsDashboard(): React.ReactElement {
                     Math.max(
                       0,
                       row.entry.durationMs -
-                        (row.entry.parts.dependencyGraph?.durationMs ?? 0) -
-                        (row.entry.parts.apiContracts?.durationMs ?? 0)
+                        (row.entry.parts?.dependencyGraph?.durationMs ?? 0) -
+                        (row.entry.parts?.apiContracts?.durationMs ?? 0)
                     );
                   const coreBytes = Math.max(
                     0,
-                    row.entry.storybookTotalBytes - row.entry.overviewChunks.bytes
+                    row.entry.storybookTotalBytes - (row.entry.overviewChunks?.bytes ?? 0)
                   );
 
                   return (
@@ -293,7 +285,7 @@ function BuildMetricsDashboard(): React.ReactElement {
                             <span className="w-36 shrink-0 text-zinc-400">Overview Chunks</span>
                             <span className="text-zinc-200">{fmtGzip(row.entry.overviewChunks)}</span>
                           </li>
-                          {Object.entries(row.entry.parts).map(([name, part]) => (
+                          {Object.entries(row.entry.parts ?? {}).map(([name, part]) => (
                             <li key={name} className="flex flex-wrap items-baseline gap-x-2 text-[10px]">
                               <span className="w-36 shrink-0 pl-3 text-zinc-400">{name}</span>
                               <span className="text-amber-300/90">{fmtMs(part.durationMs)}</span>

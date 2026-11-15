@@ -101,5 +101,57 @@
       "bytes": 329358,
       "gzipBytes": 50220
     }
+  },
+  {
+    "tag": "11c4492",
+    "timestamp": "2026-11-15T10:07:16.077Z",
+    "machine": "gemini",
+    "durationMs": 28190,
+    "coreMs": 27409,
+    "parts": {
+      "knipReport": {
+        "durationMs": 6755,
+        "payloadBytes": 52
+      },
+      "dependencyGraph": {
+        "durationMs": 717,
+        "payloadBytes": 104955
+      },
+      "apiContracts": {
+        "durationMs": 64,
+        "payloadBytes": 70547
+      }
+    },
+    "storybookTotalBytes": 8559543,
+    "overviewChunks": {
+      "bytes": 329771,
+      "gzipBytes": 50238
+    }
+  },
+  {
+    "tag": "f1c2ebb",
+    "timestamp": "2026-11-15T10:18:59.505Z",
+    "machine": "gemini",
+    "durationMs": 31959,
+    "coreMs": 30924,
+    "parts": {
+      "dependencyGraph": {
+        "durationMs": 935,
+        "payloadBytes": 104955
+      },
+      "apiContracts": {
+        "durationMs": 100,
+        "payloadBytes": 70547
+      },
+      "knipReport": {
+        "durationMs": 8019,
+        "payloadBytes": 52
+      }
+    },
+    "storybookTotalBytes": 8562084,
+    "overviewChunks": {
+      "bytes": 330671,
+      "gzipBytes": 50269
+    }
   }
 ]
