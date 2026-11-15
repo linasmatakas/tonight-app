@@ -1,8 +1,30 @@
-import type { ICruiseOptions } from 'dependency-cruiser';
 import {
   BoundaryRuleName,
   ViolationSeverity,
 } from '#storybook/overview/dependencyGraphTypes';
+
+export interface BoundaryRuleFromMatcher {
+  readonly path?: string | readonly string[];
+  readonly pathNot?: string | readonly string[];
+}
+
+export interface BoundaryRuleToMatcher {
+  readonly path?: string | readonly string[];
+  readonly pathNot?: string | readonly string[];
+  readonly circular?: boolean;
+}
+
+export interface BoundaryForbiddenRule {
+  readonly name: BoundaryRuleName;
+  readonly comment: string;
+  readonly severity: ViolationSeverity;
+  readonly from: BoundaryRuleFromMatcher;
+  readonly to: BoundaryRuleToMatcher;
+}
+
+export interface BoundaryRuleSet {
+  readonly forbidden: readonly BoundaryForbiddenRule[];
+}
 
 const srcPaths = (...folders: string[]): string[] =>
   folders.map((folder) => `^src/${folder}/`);
@@ -14,13 +36,13 @@ const escapeRegex = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * Architectural dependency-cruiser ruleSet enforcing 2D flow (Left → Right
+ * Architectural boundary ruleSet enforcing 2D flow (Left → Right
  * across Columns 1–4, Top → Bottom within each column), Feature/Widget slice
  * isolation, cycle prevention, and Node.js ↔ Browser runtime separation.
  */
 export function buildDependencyBoundaryRuleSet(
   contextKeys: readonly string[]
-): NonNullable<ICruiseOptions['ruleSet']> {
+): BoundaryRuleSet {
   const contextHookFilenames = contextKeys.map(
     (key) => `use${key.charAt(0).toUpperCase()}${key.slice(1)}.ts`
   );

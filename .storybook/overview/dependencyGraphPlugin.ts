@@ -3,7 +3,6 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import type { Plugin, ViteDevServer } from 'vite';
 import type {
-  ApiContractsPayload,
   ApiEndpointDomain,
   ContractAlignmentStatus,
   EndpointAuthPolicy,
@@ -11,10 +10,9 @@ import type {
 } from '#storybook/overview/apiContractsTypes';
 import type {
   DependencyTier,
-  SrcDependencyGraphPayload,
   SrcLayerCategory,
 } from '#storybook/overview/dependencyGraphTypes';
-import type { KnipAuditPayload } from '#storybook/overview/knipTypes';
+import { start, stop } from '../../build-metrics/metricsHelper';
 import { buildApiContractsPayload } from './dependencyGraph/apiContractsExtractor';
 import { buildSrcDependencyGraph } from './dependencyGraph/graphBuilder';
 import { buildKnipAuditPayload } from './dependencyGraph/knipExtractor';
@@ -34,14 +32,14 @@ const RESOLVED_VIRTUAL_KNIP_ID = '\0' + VIRTUAL_KNIP_ID;
 async function extractFreshContractsSubprocess(
   rootDir: string,
   contractsCliPath: string
-): Promise<ApiContractsPayload> {
+): Promise<string> {
   const cliPath = path.join(rootDir, contractsCliPath);
   const tsxBin = path.join(rootDir, 'node_modules/.bin/tsx');
   const { stdout } = await execFileAsync(tsxBin, [cliPath], {
     cwd: rootDir,
     maxBuffer: 10 * 1024 * 1024,
   });
-  return JSON.parse(stdout) as ApiContractsPayload;
+  return stdout;
 }
 
 function invalidateVirtualModule(server: ViteDevServer, resolvedId: string): void {
@@ -61,13 +59,65 @@ export function dependencyGraphPlugin(
     EndpointAuthPolicy
   >
 ): Plugin {
-  let cachedGraphPayload: SrcDependencyGraphPayload | undefined;
-  let cachedContractsPayload: ApiContractsPayload | undefined;
-  let cachedKnipPayload: KnipAuditPayload | undefined;
+  let graphModulePromise: Promise<string> | undefined;
+  let contractsModulePromise: Promise<string> | undefined;
+  let knipModulePromise: Promise<string> | undefined;
+  let isStorybookBuild = false;
   let needsFreshContractsReload = false;
+
+  const timedModule = (key: string, computeSerialized: () => Promise<string>): Promise<string> => {
+    start(key);
+    return computeSerialized().then((serialized) => {
+      stop(key, Buffer.byteLength(serialized, 'utf8'));
+      return `export default ${serialized};`;
+    });
+  };
+
+  const getGraphModule = (): Promise<string> => {
+    if (!graphModulePromise) {
+      graphModulePromise = timedModule('dependencyGraph', async () =>
+        JSON.stringify(
+          await buildSrcDependencyGraph(process.cwd(), options.dependencyGraph)
+        )
+      );
+    }
+    return graphModulePromise;
+  };
+
+  const getContractsModule = (): Promise<string> => {
+    if (!contractsModulePromise) {
+      contractsModulePromise = timedModule('apiContracts', async () => {
+        if (needsFreshContractsReload) {
+          needsFreshContractsReload = false;
+          return extractFreshContractsSubprocess(process.cwd(), options.contractsCliPath);
+        }
+        return JSON.stringify(
+          await buildApiContractsPayload(process.cwd(), options.apiContracts)
+        );
+      });
+    }
+    return contractsModulePromise;
+  };
+
+  const getKnipModule = (): Promise<string> => {
+    if (!knipModulePromise) {
+      knipModulePromise = timedModule('knipReport', async () =>
+        JSON.stringify(await buildKnipAuditPayload(process.cwd()))
+      );
+    }
+    return knipModulePromise;
+  };
 
   return {
     name: 'vite-plugin-src-dependency-graph',
+    configResolved(config) {
+      isStorybookBuild = config.command === 'build' && !process.env.VITEST;
+    },
+    buildStart() {
+      if (isStorybookBuild) {
+        void getKnipModule();
+      }
+    },
     resolveId(id) {
       if (id === VIRTUAL_GRAPH_ID) {
         return RESOLVED_VIRTUAL_GRAPH_ID;
@@ -82,36 +132,13 @@ export function dependencyGraphPlugin(
     },
     async load(id) {
       if (id === RESOLVED_VIRTUAL_GRAPH_ID) {
-        if (!cachedGraphPayload) {
-          cachedGraphPayload = await buildSrcDependencyGraph(
-            process.cwd(),
-            options.dependencyGraph
-          );
-        }
-        return `export default ${JSON.stringify(cachedGraphPayload)};`;
+        return getGraphModule();
       }
       if (id === RESOLVED_VIRTUAL_CONTRACTS_ID) {
-        if (!cachedContractsPayload) {
-          if (needsFreshContractsReload) {
-            cachedContractsPayload = await extractFreshContractsSubprocess(
-              process.cwd(),
-              options.contractsCliPath
-            );
-            needsFreshContractsReload = false;
-          } else {
-            cachedContractsPayload = await buildApiContractsPayload(
-              process.cwd(),
-              options.apiContracts
-            );
-          }
-        }
-        return `export default ${JSON.stringify(cachedContractsPayload)};`;
+        return getContractsModule();
       }
       if (id === RESOLVED_VIRTUAL_KNIP_ID) {
-        if (!cachedKnipPayload) {
-          cachedKnipPayload = await buildKnipAuditPayload(process.cwd());
-        }
-        return `export default ${JSON.stringify(cachedKnipPayload)};`;
+        return getKnipModule();
       }
       return undefined;
     },
@@ -131,13 +158,13 @@ export function dependencyGraphPlugin(
         );
 
       if (isRelevantSource || isKnipConfigChange) {
-        cachedKnipPayload = undefined;
+        knipModulePromise = undefined;
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_KNIP_ID);
       }
 
       if (isRelevantSource) {
-        cachedGraphPayload = undefined;
-        cachedContractsPayload = undefined;
+        graphModulePromise = undefined;
+        contractsModulePromise = undefined;
         if (needsContractsSubprocessReload) {
           needsFreshContractsReload = true;
         }

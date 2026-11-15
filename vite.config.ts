@@ -1,10 +1,11 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
+import { appMetricsPlugin } from './build-metrics/metricsHelper';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), appMetricsPlugin()],
     resolve: {
       alias: [
         { find: /^#shared\/ui$/, replacement: path.resolve(__dirname, 'src/components/ui/index.ts') },

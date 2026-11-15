@@ -85,8 +85,7 @@ export const BoundaryViolationsPanel: React.FC<
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 text-rose-400" />
               <span className="text-xs font-bold text-white">
-                Architectural Boundary Violations &amp; Rules (Enforced by{' '}
-                <code className="text-blue-300">dependency-cruiser</code>)
+                Architectural Boundary Violations &amp; Rules
               </span>
             </div>
             <button

@@ -1,15 +1,11 @@
 /**
  * Dependency Graph Builder (`graphBuilder.ts`)
  *
- * Config-driven engine combining `dependency-cruiser` module & boundary checks
- * with TypeScript AST symbol resolution (`tsSymbolResolver.ts`).
+ * Config-driven engine combining TypeScript AST module & symbol resolution
+ * (`tsSymbolResolver.ts`) with declarative architectural boundary rule checks.
  */
 import path from 'node:path';
 import ts from 'typescript';
-import type {
-  cruise as CruiseFn,
-  ICruiseResult,
-} from 'dependency-cruiser';
 import {
   DependencyTier,
   NonGraphedSourceKind,
@@ -22,18 +18,135 @@ import {
   type SrcGraphEdge,
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
+import type {
+  BoundaryForbiddenRule,
+  BoundaryRuleSet,
+} from '../dependencyBoundaryRules';
 import {
   classifySourceFile,
   isBarrelFile,
   isBootstrapOrStyleFile,
   isTrackedGraphSource,
 } from './sourceClassifier';
-import { buildTsGraphContext } from './tsSymbolResolver';
+import { buildTsGraphContext, type TsModuleEntry } from './tsSymbolResolver';
 import type { DependencyGraphConfig } from './types';
 
-const dynamicImport = new Function('specifier', 'return import(specifier)') as <T>(
-  specifier: string
-) => Promise<T>;
+function toPatternArray(
+  value?: string | readonly string[]
+): readonly string[] {
+  if (!value) {
+    return [];
+  }
+  return typeof value === 'string' ? [value] : value;
+}
+
+function substituteCaptures(
+  pattern: string,
+  fromMatch: RegExpExecArray
+): string {
+  return pattern.replace(/\$(\d+)/g, (_, groupIndex: string) => {
+    return fromMatch[Number(groupIndex)] ?? '';
+  });
+}
+
+function matchRuleFrom(
+  fromPath: string,
+  rule: BoundaryForbiddenRule
+): RegExpExecArray | undefined {
+  const pathNotList = toPatternArray(rule.from.pathNot);
+  if (pathNotList.some((pattern) => new RegExp(pattern).test(fromPath))) {
+    return undefined;
+  }
+
+  const pathList = toPatternArray(rule.from.path);
+  if (pathList.length === 0) {
+    return /.*/.exec(fromPath) ?? undefined;
+  }
+
+  for (const pattern of pathList) {
+    const match = new RegExp(pattern).exec(fromPath);
+    if (match) {
+      return match;
+    }
+  }
+  return undefined;
+}
+
+function canReachModule(
+  startPath: string,
+  goalPath: string,
+  modulesBySource: Map<string, TsModuleEntry>
+): boolean {
+  const visited = new Set<string>();
+  const stack: string[] = [startPath];
+
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    if (current === goalPath) {
+      return true;
+    }
+    if (visited.has(current)) {
+      continue;
+    }
+    visited.add(current);
+    const mod = modulesBySource.get(current);
+    if (!mod) {
+      continue;
+    }
+    for (const dep of mod.dependencies) {
+      if (!visited.has(dep.resolved)) {
+        stack.push(dep.resolved);
+      }
+    }
+  }
+  return false;
+}
+
+export function evaluateEdgeViolations(
+  fromPath: string,
+  toPath: string,
+  ruleSet: BoundaryRuleSet | undefined,
+  modulesBySource: Map<string, TsModuleEntry>
+): BoundaryForbiddenRule[] {
+  if (!ruleSet) {
+    return [];
+  }
+  const matchedRules: BoundaryForbiddenRule[] = [];
+
+  for (const rule of ruleSet.forbidden) {
+    const fromMatch = matchRuleFrom(fromPath, rule);
+    if (!fromMatch) {
+      continue;
+    }
+
+    if (rule.to.circular) {
+      if (canReachModule(toPath, fromPath, modulesBySource)) {
+        matchedRules.push(rule);
+      }
+      continue;
+    }
+
+    const toNotList = toPatternArray(rule.to.pathNot);
+    if (
+      toNotList.some((pattern) =>
+        new RegExp(substituteCaptures(pattern, fromMatch)).test(toPath)
+      )
+    ) {
+      continue;
+    }
+
+    const toList = toPatternArray(rule.to.path);
+    if (
+      toList.some((pattern) =>
+        new RegExp(substituteCaptures(pattern, fromMatch)).test(toPath)
+      )
+    ) {
+      matchedRules.push(rule);
+    }
+  }
+
+  return matchedRules;
+}
 
 function computeNodeScopeHealth(
   nodeMap: Map<string, SrcGraphNode>,
@@ -129,32 +242,8 @@ export async function buildSrcDependencyGraph(
   rootDir: string,
   config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
 ): Promise<SrcDependencyGraphPayload> {
-  const { cruise } = await dynamicImport<{ cruise: typeof CruiseFn }>(
-    'dependency-cruiser'
-  );
-
-  const cruiseResponse = await cruise(config.entryRoots, {
-    ...config.cruiseOptions,
-    tsConfig: {
-      fileName: path.join(rootDir, 'tsconfig.json'),
-    },
-  });
-
-  const cruiseOutput: ICruiseResult =
-    typeof cruiseResponse.output === 'string'
-      ? (JSON.parse(cruiseResponse.output) as ICruiseResult)
-      : (cruiseResponse.output as ICruiseResult);
-
-  const modulesBySource = new Map(
-    cruiseOutput.modules
-      .filter((m) => isTrackedGraphSource(m.source, config))
-      .map((m) => [m.source, m])
-  );
-
-  const { resolvedTargetsBySource, sourceLinesByFile } = buildTsGraphContext(
-    rootDir,
-    config
-  );
+  const { modulesBySource, resolvedTargetsBySource, sourceLinesByFile } =
+    buildTsGraphContext(rootDir, config);
 
   const nodeMap = new Map<string, SrcGraphNode>();
   const fileToNodeId = new Map<string, string>();
@@ -237,6 +326,11 @@ export async function buildSrcDependencyGraph(
   }
 
   const edgeMap = new Map<string, SrcGraphEdge>();
+  const rawViolations: Array<{
+    rule: BoundaryForbiddenRule;
+    from: string;
+    to: string;
+  }> = [];
 
   const registerNodeEdge = (
     fromNodeId: string,
@@ -270,7 +364,34 @@ export async function buildSrcDependencyGraph(
     });
   };
 
+  const ruleSet = config.cruiseOptions.ruleSet;
+  const recordedViolationKeys = new Set<string>();
+  const recordViolation = (
+    rule: BoundaryForbiddenRule,
+    from: string,
+    to: string
+  ) => {
+    const key = `${rule.name}:${from}->${to}`;
+    if (recordedViolationKeys.has(key)) {
+      return;
+    }
+    recordedViolationKeys.add(key);
+    rawViolations.push({ rule, from, to });
+  };
+
   for (const [sourcePath, mod] of modulesBySource.entries()) {
+    for (const dep of mod.dependencies) {
+      const violatedRules = evaluateEdgeViolations(
+        sourcePath,
+        dep.resolved,
+        ruleSet,
+        modulesBySource
+      );
+      for (const rule of violatedRules) {
+        recordViolation(rule, sourcePath, dep.resolved);
+      }
+    }
+
     if (
       isBarrelFile(sourcePath, config) ||
       isBootstrapOrStyleFile(sourcePath, config)
@@ -287,7 +408,21 @@ export async function buildSrcDependencyGraph(
       for (const targetFile of tsTargets) {
         const toNodeId = fileToNodeId.get(targetFile);
         if (toNodeId) {
-          registerNodeEdge(fromNodeId, toNodeId, false);
+          const targetViolations = evaluateEdgeViolations(
+            sourcePath,
+            targetFile,
+            ruleSet,
+            modulesBySource
+          );
+          for (const rule of targetViolations) {
+            recordViolation(rule, sourcePath, targetFile);
+          }
+          registerNodeEdge(
+            fromNodeId,
+            toNodeId,
+            targetViolations.length > 0,
+            targetViolations[0]?.name
+          );
         }
       }
     }
@@ -301,8 +436,14 @@ export async function buildSrcDependencyGraph(
         continue;
       }
 
-      const isViolation = !dep.valid;
-      const ruleName = dep.rules?.[0]?.name;
+      const violatedRules = evaluateEdgeViolations(
+        sourcePath,
+        targetPath,
+        ruleSet,
+        modulesBySource
+      );
+      const isViolation = violatedRules.length > 0;
+      const ruleName = violatedRules[0]?.name;
       const isDynamic = Boolean(dep.dynamic);
 
       if (isDynamic) {
@@ -324,7 +465,13 @@ export async function buildSrcDependencyGraph(
       if (!isBarrelFile(targetPath, config)) {
         const toNodeId = fileToNodeId.get(targetPath);
         if (toNodeId) {
-          registerNodeEdge(fromNodeId, toNodeId, isViolation, ruleName, isDynamic);
+          registerNodeEdge(
+            fromNodeId,
+            toNodeId,
+            isViolation,
+            ruleName,
+            isDynamic
+          );
         }
       } else if (isViolation) {
         const barrelMod = modulesBySource.get(targetPath);
@@ -332,7 +479,13 @@ export async function buildSrcDependencyGraph(
           if (tsTargets?.has(barrelDep.resolved)) {
             const toNodeId = fileToNodeId.get(barrelDep.resolved);
             if (toNodeId) {
-              registerNodeEdge(fromNodeId, toNodeId, true, ruleName, isDynamic);
+              registerNodeEdge(
+                fromNodeId,
+                toNodeId,
+                true,
+                ruleName,
+                isDynamic
+              );
             }
           }
         }
@@ -395,9 +548,7 @@ export async function buildSrcDependencyGraph(
     return undefined;
   };
 
-  const violations: BoundaryViolationItem[] = (
-    cruiseOutput.summary.violations ?? []
-  )
+  const violations: BoundaryViolationItem[] = rawViolations
     .filter((v) => isTrackedGraphSource(v.from, config))
     .map((v) => ({
       ruleName: v.rule.name,
@@ -409,7 +560,7 @@ export async function buildSrcDependencyGraph(
       toPath: v.to,
       fromNodeId: resolveViolationNodeId(v.from),
       toNodeId: resolveViolationNodeId(v.to, v.from),
-      comment: v.comment ?? v.rule.name,
+      comment: v.rule.comment,
     }));
 
   const nodes = Array.from(nodeMap.values()).sort((a, b) => {

@@ -22,7 +22,7 @@
   },
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "build": "vite build --manifest && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build -o storybook-static",
     "test": "vitest run",
@@ -67,7 +67,6 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/web-push": "3.6.4",
-    "dependency-cruiser": "18.7.2",
     "esbuild": "0.25.0",
     "eslint": "9.20.0",
     "eslint-plugin-jsx-a11y": "6.10.2",

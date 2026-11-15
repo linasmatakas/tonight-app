@@ -28,6 +28,9 @@ import {
   ENUM_BY_NAME,
   ENUM_BY_SIGNATURE,
 } from '#storybook/helpers/enumRegistry';
+import { DEPENDENCY_GRAPH_CONFIG } from '../../../.storybook/overview/dependencyCruiserConfig';
+import { evaluateEdgeViolations } from '../../../.storybook/overview/dependencyGraph/graphBuilder';
+import type { TsModuleEntry } from '../../../.storybook/overview/dependencyGraph/tsSymbolResolver';
 import { discoverPublicUiPrimitives } from './overviewUi';
 
 MotionGlobalConfig.skipAnimations = true;
@@ -317,7 +320,7 @@ describe('Design System Health & Architecture Guardian', () => {
     });
   });
 
-  describe('Source Code (src/) Dependency & Scoping Guardian (dependency-cruiser)', () => {
+  describe('Source Code (src/) Dependency & Scoping Guardian', () => {
     it('extracts 4-tier src/ architecture, attributes feature reachability via TS symbols, and reports consistent boundary audit', () => {
       expect(srcGraph.summary.totalSrcFiles).toBeGreaterThan(45);
       expect(srcGraph.summary.totalNodes).toBeGreaterThan(30);
@@ -370,6 +373,80 @@ describe('Design System Health & Architecture Guardian', () => {
 
       expect(srcGraph.sourceAudit.barrelFiles.length).toBeGreaterThan(5);
       expect(srcGraph.sourceAudit.unclassifiedSrcFiles.length).toBe(0);
+    });
+
+    it('detects synthetic violations across all 5 architectural boundary laws while permitting valid imports', () => {
+      const ruleSet = DEPENDENCY_GRAPH_CONFIG.cruiseOptions.ruleSet;
+      const emptyGraph = new Map<string, TsModuleEntry>();
+      const check = (
+        from: string,
+        to: string,
+        graph: Map<string, TsModuleEntry> = emptyGraph
+      ) => evaluateEdgeViolations(from, to, ruleSet, graph).map((r) => r.name);
+
+      // 1. Cross-Column Law (Left -> Right)
+      expect(
+        check('src/components/ui/Button.tsx', 'src/services/apiClient.ts')
+      ).toContain(BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT);
+      expect(
+        check('src/utils/dateUtils.ts', 'src/components/ui/Button.tsx')
+      ).toContain(BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT);
+
+      // 2. Intra-Column Law (Top -> Bottom)
+      expect(
+        check('src/services/apiClient.ts', 'src/hooks/useAuth.ts')
+      ).toContain(BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM);
+      expect(
+        check('src/types/activity.ts', 'src/schemas/activitySchemas.ts')
+      ).toContain(BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM);
+
+      // 3. Feature & Widget Slice Isolation ($1 capture-group backreferences)
+      expect(
+        check(
+          'src/components/features/auth/AuthModal.tsx',
+          'src/components/features/activities/ActivityCard.tsx'
+        )
+      ).toContain(BoundaryRuleName.FEATURE_SLICE_ISOLATION);
+      // Same feature slice ($1 === 'auth') and public widgets/ subfolder are permitted
+      expect(
+        check(
+          'src/components/features/auth/AuthModal.tsx',
+          'src/components/features/auth/LoginForm.tsx'
+        )
+      ).toEqual([]);
+      expect(
+        check(
+          'src/components/features/auth/AuthModal.tsx',
+          'src/components/features/activities/widgets/ActivitySummary.tsx'
+        )
+      ).toEqual([]);
+
+      // 4. Node.js <-> Browser Runtime Isolation
+      expect(
+        check('server/routes/activities.ts', 'src/components/ui/Button.tsx')
+      ).toContain(BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS);
+      expect(
+        check('src/App.tsx', 'server/routes/activities.ts')
+      ).toContain(BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS);
+
+      // 5. Circular Dependency Detection
+      const cyclicGraph = new Map<string, TsModuleEntry>([
+        [
+          'src/utils/a.ts',
+          { source: 'src/utils/a.ts', dependencies: [{ resolved: 'src/utils/b.ts', dynamic: false }] },
+        ],
+        [
+          'src/utils/b.ts',
+          { source: 'src/utils/b.ts', dependencies: [{ resolved: 'src/utils/c.ts', dynamic: false }] },
+        ],
+        [
+          'src/utils/c.ts',
+          { source: 'src/utils/c.ts', dependencies: [{ resolved: 'src/utils/a.ts', dynamic: false }] },
+        ],
+      ]);
+      expect(
+        check('src/utils/a.ts', 'src/utils/b.ts', cyclicGraph)
+      ).toContain(BoundaryRuleName.NO_CIRCULAR_DEPENDENCY);
     });
   });
 

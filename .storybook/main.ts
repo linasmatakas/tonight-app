@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite';
+import { storybookMetricsPlugin } from '../build-metrics/metricsHelper';
 import { projectOverviewPlugin } from './overview/projectOverviewPlugin';
 
 const config: StorybookConfig = {
@@ -17,6 +18,12 @@ const config: StorybookConfig = {
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
       include: ['src/components/ui/**/*.tsx'],
+      exclude: [
+        '**/CharacterCount.tsx',
+        '**/DropdownListbox.tsx',
+        '**/FieldError.tsx',
+        '**/FormFieldWrapper.tsx',
+      ],
       shouldExtractLiteralValuesFromEnum: false,
       shouldRemoveUndefinedFromOptional: true,
       shouldIncludePropTagMap: true,
@@ -31,7 +38,11 @@ const config: StorybookConfig = {
     autodocs: 'tag',
   },
   viteFinal: async (viteConfig, { configType }) => {
-    viteConfig.plugins = [...(viteConfig.plugins ?? []), projectOverviewPlugin()];
+    viteConfig.plugins = [
+      ...(viteConfig.plugins ?? []),
+      projectOverviewPlugin(),
+      storybookMetricsPlugin(),
+    ];
     viteConfig.server = {
       ...viteConfig.server,
       allowedHosts: true,

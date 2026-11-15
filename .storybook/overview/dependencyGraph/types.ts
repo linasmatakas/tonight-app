@@ -1,5 +1,14 @@
-import type { ICruiseOptions } from 'dependency-cruiser';
 import type { z } from 'zod';
+import type { BoundaryRuleSet } from '../dependencyBoundaryRules';
+
+export interface CruiseConfigOptions {
+  validate?: boolean;
+  exclude?: readonly string[];
+  doNotFollow?: {
+    path?: string;
+  };
+  ruleSet?: BoundaryRuleSet;
+}
 
 export enum ClassificationRuleKind {
   SINGLETON = 'singleton',
@@ -86,7 +95,7 @@ export interface DependencyGraphConfig<
     allOrchestration: (count: number) => string;
     orchestrationCategories: readonly TCategory[];
   };
-  cruiseOptions: ICruiseOptions;
+  cruiseOptions: CruiseConfigOptions;
 }
 
 export interface SharedEnumDescriptor {
