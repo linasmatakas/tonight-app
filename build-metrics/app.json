@@ -656,5 +656,52 @@
         "gzipBytes": 330
       }
     ]
+  },
+  {
+    "tag": "wi3cpnh",
+    "timestamp": "2026-11-15T19:32:47.955Z",
+    "machine": "gemini",
+    "durationMs": 17172,
+    "distTotalBytes": 1213461,
+    "mainJs": {
+      "bytes": 847666,
+      "gzipBytes": 263616
+    },
+    "mainCss": {
+      "bytes": 162042,
+      "gzipBytes": 26582
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 25369,
+        "gzipBytes": 7875
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13215,
+        "gzipBytes": 4817
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 10872,
+        "gzipBytes": 4118
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 7211,
+        "gzipBytes": 3097
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6264,
+        "gzipBytes": 2741
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 330
+      }
+    ]
   }
 ]
