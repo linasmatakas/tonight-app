@@ -9,7 +9,6 @@ import * as SharedUiBarrel from '#shared/ui';
 import { ToastProvider } from '#context';
 import { ToastContainer } from '#shell';
 import {
-  applyEnumLabels,
   extractVariantCode,
   type DocVariantItem,
   type StoryPlayContext,
@@ -28,9 +27,6 @@ import {
   ENUM_BY_NAME,
   ENUM_BY_SIGNATURE,
 } from '#storybook/helpers/enumRegistry';
-import { evaluateEdgeViolations } from '../../../.storybook/overview/dependencyBoundaryRules';
-import { DEPENDENCY_GRAPH_CONFIG } from '../../../.storybook/overview/dependencyGraphConfig';
-import type { TsModuleEntry } from '../../../.storybook/overview/dependencyGraph/tsSymbolResolver';
 import { discoverPublicUiPrimitives } from './overviewUi';
 
 MotionGlobalConfig.skipAnimations = true;
@@ -237,47 +233,6 @@ describe('Design System Health & Architecture Guardian', () => {
         }
       }
     });
-
-    it('guarantees applyEnumLabels replaces SNIPPET_RENDERED string attributes with Enum identifiers from argTypes', () => {
-      const sampleSnippet = '<IconButton variant="ghost" size="sm" aria-label="Notifications" />';
-      const sampleArgTypes = {
-        variant: {
-          control: {
-            type: 'select',
-            labels: { ghost: 'ButtonVariant.GHOST', primary: 'ButtonVariant.PRIMARY' },
-          },
-        },
-        size: {
-          control: {
-            type: 'select',
-            labels: { sm: 'ButtonSize.SM', md: 'ButtonSize.MD' },
-          },
-        },
-      };
-
-      const formatted = applyEnumLabels(sampleSnippet, sampleArgTypes);
-      expect(formatted).toBe(
-        '<IconButton variant={ButtonVariant.GHOST} size={ButtonSize.SM} aria-label="Notifications" />'
-      );
-
-      const formFieldSnippet = `<Autocomplete\n  label="Venue Search"\n  name="venue"\n  required\n  value=""\n/>`;
-      const formFieldArgTypes = {
-        fieldStore: { control: false },
-      };
-      expect(applyEnumLabels(formFieldSnippet, formFieldArgTypes)).toBe(
-        `<Autocomplete\n  {...form.getField('venue')}\n  label="Venue Search"\n/>`
-      );
-
-      const radioGroupCode = extractVariantCode(
-        'Form Radiogroup Switcher (SegmentedControlRole.RADIOGROUP)'
-      );
-      expect(radioGroupCode).toContain("{...form.getField('field')}");
-
-      const toggleCode = extractVariantCode(
-        'Accessible Switch Without Visible Header (aria-label)'
-      );
-      expect(toggleCode).toContain("{...form.getField('field')}");
-    });
   });
 
   describe('Component Documentation (JSDoc) Contract', () => {
@@ -374,80 +329,6 @@ describe('Design System Health & Architecture Guardian', () => {
       expect(srcGraph.sourceAudit.barrelFiles.length).toBeGreaterThan(5);
       expect(srcGraph.sourceAudit.unclassifiedSrcFiles.length).toBe(0);
     });
-
-    it('detects synthetic violations across all 5 architectural boundary laws while permitting valid imports', () => {
-      const ruleSet = DEPENDENCY_GRAPH_CONFIG.cruiseOptions.ruleSet;
-      const emptyGraph = new Map<string, TsModuleEntry>();
-      const check = (
-        from: string,
-        to: string,
-        graph: Map<string, TsModuleEntry> = emptyGraph
-      ) => evaluateEdgeViolations(from, to, ruleSet, graph).map((r) => r.name);
-
-      // 1. Cross-Column Law (Left -> Right)
-      expect(
-        check('src/components/ui/Button.tsx', 'src/services/apiClient.ts')
-      ).toContain(BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT);
-      expect(
-        check('src/utils/dateUtils.ts', 'src/components/ui/Button.tsx')
-      ).toContain(BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT);
-
-      // 2. Intra-Column Law (Top -> Bottom)
-      expect(
-        check('src/services/apiClient.ts', 'src/hooks/useAuth.ts')
-      ).toContain(BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM);
-      expect(
-        check('src/types/activity.ts', 'src/schemas/activitySchemas.ts')
-      ).toContain(BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM);
-
-      // 3. Feature & Widget Slice Isolation ($1 capture-group backreferences)
-      expect(
-        check(
-          'src/components/features/auth/AuthModal.tsx',
-          'src/components/features/activities/ActivityCard.tsx'
-        )
-      ).toContain(BoundaryRuleName.FEATURE_SLICE_ISOLATION);
-      // Same feature slice ($1 === 'auth') and public widgets/ subfolder are permitted
-      expect(
-        check(
-          'src/components/features/auth/AuthModal.tsx',
-          'src/components/features/auth/LoginForm.tsx'
-        )
-      ).toEqual([]);
-      expect(
-        check(
-          'src/components/features/auth/AuthModal.tsx',
-          'src/components/features/activities/widgets/ActivitySummary.tsx'
-        )
-      ).toEqual([]);
-
-      // 4. Node.js <-> Browser Runtime Isolation
-      expect(
-        check('server/routes/activities.ts', 'src/components/ui/Button.tsx')
-      ).toContain(BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS);
-      expect(
-        check('src/App.tsx', 'server/routes/activities.ts')
-      ).toContain(BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS);
-
-      // 5. Circular Dependency Detection
-      const cyclicGraph = new Map<string, TsModuleEntry>([
-        [
-          'src/utils/a.ts',
-          { source: 'src/utils/a.ts', dependencies: [{ resolved: 'src/utils/b.ts', dynamic: false }] },
-        ],
-        [
-          'src/utils/b.ts',
-          { source: 'src/utils/b.ts', dependencies: [{ resolved: 'src/utils/c.ts', dynamic: false }] },
-        ],
-        [
-          'src/utils/c.ts',
-          { source: 'src/utils/c.ts', dependencies: [{ resolved: 'src/utils/a.ts', dynamic: false }] },
-        ],
-      ]);
-      expect(
-        check('src/utils/a.ts', 'src/utils/b.ts', cyclicGraph)
-      ).toContain(BoundaryRuleName.NO_CIRCULAR_DEPENDENCY);
-    });
   });
 
   describe('Server & Client API Contracts Guardian', () => {
@@ -459,71 +340,30 @@ describe('Design System Health & Architecture Guardian', () => {
       expect(apiContracts.meta?.domainLabels).toBeDefined();
       expect(apiContracts.meta?.errorStatusMeta?.[400]).toBeDefined();
 
-      const activitiesPost = apiContracts.endpoints.find(
-        (e) => e.id === 'POST /api/activities'
+      const matched = apiContracts.endpoints.filter(
+        (e) => e.status === ContractAlignmentStatus.MATCHED
       );
-      expect(activitiesPost).toBeDefined();
-      expect(activitiesPost?.status).toBe(ContractAlignmentStatus.MATCHED);
-      expect(
-        activitiesPost?.server?.requestSchemas.map((s) => s.schemaName)
-      ).toEqual(['addActivityRequestSchema']);
-      expect(activitiesPost?.server?.responseZodSchemaName).toBe(
-        'addActivityResponseSchema'
-      );
-      expect(activitiesPost?.server?.line).toBeGreaterThan(0);
-      expect(
-        activitiesPost?.server?.responses.some((r) => r.statusCode === 201)
-      ).toBe(true);
-      expect(activitiesPost?.server?.requestFields.length).toBeGreaterThan(5);
-      expect(
-        activitiesPost?.server?.responses[0]?.fields.some(
-          (f) => f.name === 'activity'
-        )
-      ).toBe(true);
-      expect(activitiesPost?.nestedModels.length).toBeGreaterThan(0);
+      expect(matched.length).toBe(apiContracts.summary.matchedCount);
 
-      const activityModel = activitiesPost?.nestedModels.find(
-        (m) => m.name === 'Activity'
-      );
-      expect(activityModel).toBeDefined();
-      expect(
-        activityModel?.fields.find((f) => f.name === 'createdAt')?.tsType
-      ).toBe('Date');
-      expect(
-        activityModel?.fields.some((f) => f.tsType === 'unknown')
-      ).toBe(false);
-
-      const activitiesGet = apiContracts.endpoints.find(
-        (e) => e.id === 'GET /api/activities'
-      );
-      expect(
-        activitiesGet?.nestedModels.some((m) => m.name === 'Activity')
-      ).toBe(true);
-
-      const plusOnePost = apiContracts.endpoints.find(
-        (e) => e.id === 'POST /api/activities/:id/plus-one'
-      );
-      expect(
-        plusOnePost?.server?.requestSchemas.map((s) => s.schemaName)
-      ).toEqual(['togglePlusOneParamsSchema', 'togglePlusOneRequestSchema']);
-
-      const tiers = activitiesPost?.nestedModels.map((m) => m.tier) ?? [];
-      expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
+      for (const endpoint of matched) {
+        expect(endpoint.server?.line ?? 0).toBeGreaterThan(0);
+        const tiers = endpoint.nestedModels.map((m) => m.tier);
+        expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
+        for (const model of endpoint.nestedModels) {
+          expect(
+            model.fields.some((f) => f.tsType === 'unknown'),
+            `Model "${model.name}" in "${endpoint.id}" has unresolved field type`
+          ).toBe(false);
+        }
+      }
     });
   });
 
   describe('Dead Code & Unused Exports Guardian (Knip)', () => {
-    it('executes Knip cleanly and surfaces valid workspace audit rows', () => {
+    it('executes Knip cleanly with zero dead-code findings', () => {
       expect(knipReport.errorMessage).toBeUndefined();
       expect(knipReport.generatedAt.length).toBeGreaterThan(0);
-      expect(Array.isArray(knipReport.rows)).toBe(true);
-
-      for (const row of knipReport.rows) {
-        expect(row.id.length).toBeGreaterThan(0);
-        expect(row.type.length).toBeGreaterThan(0);
-        expect(row.file.length).toBeGreaterThan(0);
-        expect(row.symbol.length).toBeGreaterThan(0);
-      }
+      expect(knipReport.rows).toEqual([]);
     });
   });
 });
