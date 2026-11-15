@@ -111,9 +111,9 @@ export function projectOverviewPlugin(): Plugin {
     configResolved(config) {
       isStorybookBuild = config.command === 'build' && !process.env.VITEST;
     },
-    buildStart() {
+    async buildStart() {
       if (isStorybookBuild) {
-        void getKnipModule();
+        await getKnipModule();
       }
     },
     resolveId(id) {

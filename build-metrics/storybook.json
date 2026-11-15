@@ -175,5 +175,71 @@
       }
     },
     "storybookTotalBytes": 8562897
+  },
+  {
+    "tag": "whtr533",
+    "timestamp": "2026-11-15T12:43:42.177Z",
+    "machine": "gemini",
+    "durationMs": 29336,
+    "coreMs": 28149,
+    "parts": {
+      "knipReport": {
+        "durationMs": 4091,
+        "payloadBytes": 52
+      },
+      "dependencyGraph": {
+        "durationMs": 1096,
+        "payloadBytes": 104955
+      },
+      "apiContracts": {
+        "durationMs": 91,
+        "payloadBytes": 70547
+      }
+    },
+    "storybookTotalBytes": 8564960
+  },
+  {
+    "tag": "whtxuux",
+    "timestamp": "2026-11-15T12:48:43.474Z",
+    "machine": "gemini",
+    "durationMs": 31096,
+    "coreMs": 17511,
+    "parts": {
+      "dependencyGraph": {
+        "durationMs": 921,
+        "payloadBytes": 104955
+      },
+      "apiContracts": {
+        "durationMs": 79,
+        "payloadBytes": 70547
+      },
+      "knipReport": {
+        "durationMs": 12585,
+        "payloadBytes": 52
+      }
+    },
+    "storybookTotalBytes": 8567340
+  },
+  {
+    "tag": "whtzw65",
+    "timestamp": "2026-11-15T12:49:58.030Z",
+    "machine": "gemini",
+    "durationMs": 32562,
+    "coreMs": 31024,
+    "parts": {
+      "knipReport": {
+        "durationMs": 707,
+        "payloadBytes": 52
+      },
+      "apiContracts": {
+        "durationMs": 89,
+        "payloadBytes": 70547
+      },
+      "dependencyGraph": {
+        "durationMs": 742,
+        "payloadBytes": 104955
+      }
+    },
+    "storybookTotalBytes": 8567623
   }
 ]

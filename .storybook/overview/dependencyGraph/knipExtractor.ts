@@ -1,113 +1,78 @@
-import { execFile } from 'node:child_process';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { createOptions, createSession, type Issue } from 'knip/session';
 import type { KnipAuditPayload, KnipRow } from '#storybook/overview/knipTypes';
 
-const execFileAsync = promisify(execFile);
+function toKnipRow(rootDir: string, issue: Issue): KnipRow | undefined {
+  const file = path.relative(rootDir, issue.filePath).replace(/\\/g, '/');
+  const symbol = issue.symbols
+    ? issue.symbols
+        .map((s) => s.symbol)
+        .filter(Boolean)
+        .join(' | ')
+    : issue.type === 'files'
+      ? path.basename(issue.symbol || file)
+      : issue.parentSymbol
+        ? `${issue.parentSymbol}.${issue.symbol}`
+        : issue.symbol;
 
-interface RawKnipSymbol {
-  name?: string;
-  line?: number;
-}
-
-function flattenKnipIssues(
-  rawIssues: Array<Record<string, unknown>>
-): KnipRow[] {
-  const rows: KnipRow[] = [];
-
-  for (const record of rawIssues) {
-    const file = String(record.file ?? '').replace(/\\/g, '/');
-
-    for (const [issueType, value] of Object.entries(record)) {
-      if (issueType === 'file' || !value) {
-        continue;
-      }
-
-      if (Array.isArray(value)) {
-        for (const item of value) {
-          if (Array.isArray(item)) {
-            const group = item as RawKnipSymbol[];
-            const symbol = group.map((g) => g.name ?? '').filter(Boolean).join(' | ');
-            if (symbol) {
-              const line = group[0]?.line;
-              rows.push({
-                id: `${issueType}:${file}:${symbol}:${line ?? 0}`,
-                type: issueType,
-                file,
-                symbol,
-                line,
-              });
-            }
-          } else if (item && typeof item === 'object') {
-            const sym = item as RawKnipSymbol;
-            const symbol =
-              issueType === 'files'
-                ? path.basename(sym.name || file)
-                : (sym.name ?? '');
-            if (symbol) {
-              rows.push({
-                id: `${issueType}:${file}:${symbol}:${sym.line ?? 0}`,
-                type: issueType,
-                file,
-                symbol,
-                line: sym.line,
-              });
-            }
-          }
-        }
-      } else if (typeof value === 'object') {
-        for (const [parent, members] of Object.entries(
-          value as Record<string, RawKnipSymbol[]>
-        )) {
-          if (!Array.isArray(members)) {
-            continue;
-          }
-          for (const sym of members) {
-            const symbol = sym.name ? `${parent}.${sym.name}` : parent;
-            rows.push({
-              id: `${issueType}:${file}:${symbol}:${sym.line ?? 0}`,
-              type: issueType,
-              file,
-              symbol,
-              line: sym.line,
-            });
-          }
-        }
-      }
-    }
+  if (!symbol) {
+    return undefined;
   }
 
-  return rows.sort(
-    (a, b) =>
-      a.type.localeCompare(b.type) ||
-      a.file.localeCompare(b.file) ||
-      (a.line ?? 0) - (b.line ?? 0) ||
-      a.symbol.localeCompare(b.symbol)
-  );
+  return {
+    id: `${issue.type}:${file}:${symbol}:${issue.line ?? 0}`,
+    type: issue.type,
+    file,
+    symbol,
+    line: issue.line,
+  };
 }
 
 /**
- * Runs Knip and flattens its JSON issue output into table rows.
+ * Runs Knip in-process with incremental caching and flattens active issues into table rows.
  */
 export async function buildKnipAuditPayload(
   rootDir: string
 ): Promise<KnipAuditPayload> {
   const generatedAt = new Date().toISOString();
-  const knipBin = path.join(rootDir, 'node_modules/.bin/knip');
 
   try {
-    const { stdout } = await execFileAsync(
-      knipBin,
-      ['--reporter', 'json', '--no-exit-code'],
-      { cwd: rootDir, maxBuffer: 10 * 1024 * 1024 }
+    const options = await createOptions({
+      cwd: rootDir,
+      isSession: true,
+      isShowProgress: false,
+      args: { cache: true, 'no-progress': true },
+    });
+    const session = await createSession(options);
+    const { issues } = session.getResults();
+    const rows: KnipRow[] = [];
+
+    for (const [issueType, isEnabled] of Object.entries(
+      options.includedIssueTypes
+    )) {
+      if (!isEnabled) {
+        continue;
+      }
+      const records = issues[issueType as keyof typeof issues];
+      for (const fileIssues of Object.values(records)) {
+        for (const issue of Object.values(fileIssues)) {
+          const row = toKnipRow(rootDir, issue);
+          if (row) {
+            rows.push(row);
+          }
+        }
+      }
+    }
+
+    rows.sort(
+      (a, b) =>
+        a.type.localeCompare(b.type) ||
+        a.file.localeCompare(b.file) ||
+        (a.line ?? 0) - (b.line ?? 0) ||
+        a.symbol.localeCompare(b.symbol)
     );
-    const parsed = JSON.parse(stdout) as {
-      issues?: Array<Record<string, unknown>>;
-    };
-    return {
-      generatedAt,
-      rows: flattenKnipIssues(parsed.issues ?? []),
-    };
+
+    return { generatedAt, rows };
   } catch (error) {
     return {
       generatedAt,

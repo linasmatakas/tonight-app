@@ -214,7 +214,9 @@ export function storybookMetricsPlugin(): Plugin {
       const durationMs = Math.round(performance.now() - startedAt);
       const parts = { ...recordedParts };
       const inProcessMs =
-        (parts.dependencyGraph?.durationMs ?? 0) + (parts.apiContracts?.durationMs ?? 0);
+        (parts.dependencyGraph?.durationMs ?? 0) +
+        (parts.apiContracts?.durationMs ?? 0) +
+        (parts.knipReport?.durationMs ?? 0);
 
       syncHistory('storybook.json', {
         tag: computeBuildTag(),
