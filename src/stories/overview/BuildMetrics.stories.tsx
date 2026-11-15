@@ -33,7 +33,6 @@ interface StorybookMetricEntry {
   coreMs?: number;
   parts: Record<string, { durationMs: number; payloadBytes?: number }>;
   storybookTotalBytes: number;
-  overviewChunks: ByteStats;
 }
 
 type BuildRow =
@@ -245,10 +244,6 @@ function BuildMetricsDashboard(): React.ReactElement {
                         (row.entry.parts?.dependencyGraph?.durationMs ?? 0) -
                         (row.entry.parts?.apiContracts?.durationMs ?? 0)
                     );
-                  const coreBytes = Math.max(
-                    0,
-                    row.entry.storybookTotalBytes - (row.entry.overviewChunks?.bytes ?? 0)
-                  );
 
                   return (
                     <tr
@@ -278,12 +273,6 @@ function BuildMetricsDashboard(): React.ReactElement {
                           <li className="flex flex-wrap items-baseline gap-x-2">
                             <span className="w-36 shrink-0 text-zinc-400">Storybook Core</span>
                             <span className="text-sky-300">{fmtMs(coreMs)}</span>
-                            <span className="text-zinc-500">·</span>
-                            <span className="text-zinc-300">{fmtBytes(coreBytes)}</span>
-                          </li>
-                          <li className="flex flex-wrap items-baseline gap-x-2">
-                            <span className="w-36 shrink-0 text-zinc-400">Overview Chunks</span>
-                            <span className="text-zinc-200">{fmtGzip(row.entry.overviewChunks)}</span>
                           </li>
                           {Object.entries(row.entry.parts ?? {}).map(([name, part]) => (
                             <li key={name} className="flex flex-wrap items-baseline gap-x-2 text-[10px]">

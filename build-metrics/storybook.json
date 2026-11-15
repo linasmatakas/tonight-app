@@ -153,5 +153,27 @@
       "bytes": 330671,
       "gzipBytes": 50269
     }
+  },
+  {
+    "tag": "whpozax",
+    "timestamp": "2026-11-15T10:49:41.957Z",
+    "machine": "gemini",
+    "durationMs": 30584,
+    "coreMs": 29459,
+    "parts": {
+      "dependencyGraph": {
+        "durationMs": 1052,
+        "payloadBytes": 104955
+      },
+      "apiContracts": {
+        "durationMs": 73,
+        "payloadBytes": 70547
+      },
+      "knipReport": {
+        "durationMs": 9499,
+        "payloadBytes": 52
+      }
+    },
+    "storybookTotalBytes": 8562897
   }
 ]
