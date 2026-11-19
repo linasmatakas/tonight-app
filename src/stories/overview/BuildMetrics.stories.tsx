@@ -3,37 +3,12 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Timer } from 'lucide-react';
 import appHistory from '@/build-metrics/app.json';
 import storybookHistory from '@/build-metrics/storybook.json';
+import type {
+  AppMetricEntry,
+  ByteStats,
+  StorybookMetricEntry,
+} from '@/build-metrics/types';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';
-
-interface ByteStats {
-  bytes: number;
-  gzipBytes: number;
-}
-
-interface LazyChunkStats extends ByteStats {
-  name: string;
-}
-
-interface AppMetricEntry {
-  tag?: string;
-  timestamp: string;
-  machine: string;
-  durationMs: number;
-  distTotalBytes: number;
-  mainJs?: ByteStats;
-  mainCss?: ByteStats;
-  lazyChunks?: LazyChunkStats[];
-}
-
-interface StorybookMetricEntry {
-  tag?: string;
-  timestamp: string;
-  machine: string;
-  durationMs: number;
-  coreMs?: number;
-  parts: Record<string, { durationMs: number; payloadBytes?: number }>;
-  storybookTotalBytes: number;
-}
 
 type BuildRow =
   | { kind: 'app'; key: string; tag: string; entry: AppMetricEntry }
@@ -228,6 +203,98 @@ function BuildMetricsDashboard(): React.ReactElement {
                                     </li>
                                   ))}
                                 </ul>
+                              </li>
+                            ) : undefined}
+                            {(row.entry.mainJsParts?.length ?? 0) > 0 ||
+                            (row.entry.chunkGraph?.length ?? 0) > 0 ? (
+                              <li className="pt-1">
+                                <details>
+                                  <summary className="cursor-pointer select-none text-[10px] text-sky-400/90 hover:text-sky-300">
+                                    Main JS breakdown &amp; chunk graph
+                                  </summary>
+                                  <div className="mt-1.5 grid grid-cols-1 gap-3 rounded border border-zinc-800/80 bg-zinc-950/60 p-2.5 text-[10px] lg:grid-cols-2">
+                                    {(row.entry.mainJsParts?.length ?? 0) > 0 ? (
+                                      <div className="space-y-1">
+                                        <div className="space-y-0.5">
+                                          <div className="font-semibold tracking-wider text-zinc-400 uppercase">
+                                            {row.entry.mainJsParts!.some((p) => p.gzipBytes !== undefined)
+                                              ? 'Main JS Modules (min + gz)'
+                                              : 'Main JS Modules (pre-minify)'}
+                                          </div>
+                                          <p className="font-sans text-[10px] leading-snug text-zinc-500">
+                                            Tree-shaken modules in main only; per-group gzips sum slightly above single-file wire total.
+                                          </p>
+                                        </div>
+                                        <ul className="space-y-1">
+                                          {row.entry.mainJsParts!.map((part) => (
+                                            <li key={part.label} className="space-y-0.5">
+                                              <div className="flex items-baseline justify-between gap-2">
+                                                <span className="truncate text-zinc-300">
+                                                  {part.label}
+                                                </span>
+                                                <span className="shrink-0 text-zinc-400">
+                                                  {part.sharePct.toFixed(1)}% ·{' '}
+                                                  {part.gzipBytes !== undefined
+                                                    ? `${fmtBytes(part.gzipBytes)} gz`
+                                                    : fmtBytes(part.bytes)}
+                                                </span>
+                                              </div>
+                                              <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
+                                                <div
+                                                  className="h-full rounded-full bg-sky-400/70"
+                                                  style={{
+                                                    width: `${Math.min(100, Math.max(2, part.sharePct))}%`,
+                                                  }}
+                                                />
+                                              </div>
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    ) : undefined}
+                                    {(row.entry.chunkGraph?.length ?? 0) > 0 ? (
+                                      <div className="space-y-1">
+                                        <div className="font-semibold tracking-wider text-zinc-400 uppercase">
+                                          Chunk Loading Graph
+                                        </div>
+                                        <ul className="space-y-1">
+                                          {row.entry.chunkGraph!.map((node) => (
+                                            <li
+                                              key={node.chunk}
+                                              className="space-y-0.5 border-l border-zinc-800 pl-2"
+                                            >
+                                              <div
+                                                className={
+                                                  node.chunk === 'main'
+                                                    ? 'font-semibold text-emerald-300'
+                                                    : 'font-semibold text-zinc-200'
+                                                }
+                                              >
+                                                {node.chunk}
+                                              </div>
+                                              {node.loads?.length ? (
+                                                <div className="text-zinc-400">
+                                                  <span className="text-zinc-500">loads → </span>
+                                                  <span className="text-sky-300">
+                                                    {node.loads.join(', ')}
+                                                  </span>
+                                                </div>
+                                              ) : undefined}
+                                              {node.shares?.length ? (
+                                                <div className="text-zinc-400">
+                                                  <span className="text-zinc-500">uses → </span>
+                                                  <span className="text-amber-300/90">
+                                                    {node.shares.join(', ')}
+                                                  </span>
+                                                </div>
+                                              ) : undefined}
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    ) : undefined}
+                                  </div>
+                                </details>
                               </li>
                             ) : undefined}
                           </ul>
