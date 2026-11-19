@@ -109,7 +109,7 @@ function UIHealthDashboard(): React.ReactElement {
 
         <div className="flex items-center gap-3">
           <Badge
-            variant={report.success ? BadgeVariant.EMERALD : BadgeVariant.ROSE}
+            variant={report.success ? BadgeVariant.SUCCESS : BadgeVariant.DANGER}
             size={BadgeSize.MD}
             dot
           >
@@ -120,7 +120,7 @@ function UIHealthDashboard(): React.ReactElement {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card variant={CardVariant.ELEVATED} className="p-4">
+        <Card variant={CardVariant.DEFAULT} className="p-4">
           <div className="flex items-center justify-between text-xs text-zinc-400">
             <span>Assertions Passed</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -135,7 +135,7 @@ function UIHealthDashboard(): React.ReactElement {
           </div>
         </Card>
 
-        <Card variant={CardVariant.ELEVATED} className="p-4">
+        <Card variant={CardVariant.DEFAULT} className="p-4">
           <div className="flex items-center justify-between text-xs text-zinc-400">
             <span>Public Primitives</span>
             <Layers className="h-4 w-4 text-violet-400" />
@@ -146,7 +146,7 @@ function UIHealthDashboard(): React.ReactElement {
           </div>
         </Card>
 
-        <Card variant={CardVariant.ELEVATED} className="p-4">
+        <Card variant={CardVariant.DEFAULT} className="p-4">
           <div className="flex items-center justify-between text-xs text-zinc-400">
             <span>Story + Play Coverage</span>
             <Activity className="h-4 w-4 text-violet-400" />
@@ -159,7 +159,7 @@ function UIHealthDashboard(): React.ReactElement {
           </div>
         </Card>
 
-        <Card variant={CardVariant.ELEVATED} className="p-4">
+        <Card variant={CardVariant.DEFAULT} className="p-4">
           <div className="flex items-center justify-between text-xs text-zinc-400">
             <span>Assertion Runtime</span>
             <Clock className="h-4 w-4 text-amber-400" />
@@ -185,7 +185,7 @@ function UIHealthDashboard(): React.ReactElement {
                   </span>
                 </div>
                 <Badge
-                  variant={allPassed ? BadgeVariant.EMERALD : BadgeVariant.ROSE}
+                  variant={allPassed ? BadgeVariant.SUCCESS : BadgeVariant.DANGER}
                   size={BadgeSize.SM}
                 >
                   {passedCount} / {sectionAssertions.length} Passed

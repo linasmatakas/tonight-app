@@ -283,7 +283,7 @@ export function SuggestionsModal({
       icon={<Icon icon={Sparkles} size={IconSize.MD} />}
       title="Tonite Inspiration"
       badge={
-        <Badge variant={BadgeVariant.VIOLET} size={BadgeSize.XS}>
+        <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
           {slotsRemaining > 0 ? `${slotsRemaining} slot${slotsRemaining > 1 ? 's' : ''} left` : 'Slots full'}
         </Badge>
       }

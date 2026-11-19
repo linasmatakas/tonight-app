@@ -72,12 +72,12 @@ export function SuggestionCard({
 
           <Row xs>
             {isHighlighted && (
-              <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS}>
+              <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
                 Picked 🎲
               </Badge>
             )}
             {suggestion.badge && !isHighlighted && (
-              <Badge variant={BadgeVariant.VIOLET} size={BadgeSize.XS}>
+              <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
                 {suggestion.badge}
               </Badge>
             )}
@@ -142,7 +142,7 @@ export function SuggestionCard({
                 )}
 
                 <Button
-                  variant={ButtonVariant.CONTRAST}
+                  variant={ButtonVariant.PRIMARY}
                   size={ButtonSize.XS}
                   disabled={isLocking || isDisabled}
                   isLoading={isLocking}

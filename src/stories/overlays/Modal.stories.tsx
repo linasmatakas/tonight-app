@@ -39,7 +39,7 @@ const InteractiveModalPreview: React.FC<Partial<ModalProps>> = (args) => {
         closeOnOverlayClick={args.closeOnOverlayClick ?? true}
         onClose={actionClose}
         icon={<Sparkles className="h-4 w-4" />}
-        badge={<Badge variant={BadgeVariant.VIOLET}>Tonight</Badge>}
+        badge={<Badge variant={BadgeVariant.ACCENT}>Tonight</Badge>}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant={ButtonVariant.GHOST} size={ButtonSize.SM} onClick={actionClose}>
@@ -90,7 +90,7 @@ const modalVariants: DocVariantItem[] = [
   maxWidth={ModalMaxWidth.MD}
   closeOnOverlayClick
   icon={<Sparkles className="h-4 w-4" />}
-  badge={<Badge variant={BadgeVariant.VIOLET}>Tonight</Badge>}
+  badge={<Badge variant={BadgeVariant.ACCENT}>Tonight</Badge>}
   footer={
     <div className="flex justify-end gap-2">
       <Button variant={ButtonVariant.GHOST} size={ButtonSize.SM} onClick={actionClose}>
@@ -123,7 +123,7 @@ const playgroundArgs: Partial<ModalProps> = {
   maxWidth: ModalMaxWidth.MD,
   closeOnOverlayClick: true,
   icon: <Sparkles className="h-4 w-4" />,
-  badge: <Badge variant={BadgeVariant.VIOLET}>Tonight</Badge>,
+  badge: <Badge variant={BadgeVariant.ACCENT}>Tonight</Badge>,
   footer: (
     <div className="flex justify-end gap-2">
       <Button variant={ButtonVariant.GHOST} size={ButtonSize.SM} onClick={actionClose}>

@@ -219,7 +219,7 @@ export function ScopeFilterBar() {
 
           {hasMoreCategories && (
             <Button
-              variant={isExpanded ? ButtonVariant.SECONDARY : ButtonVariant.OUTLINE}
+              variant={ButtonVariant.SECONDARY}
               size={ButtonSize.XS}
               pill
               onClick={actionToggleShowAllCategories}
@@ -231,7 +231,7 @@ export function ScopeFilterBar() {
               title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
               className={cn(
                 'shrink-0',
-                !isExpanded && 'border-dashed'
+                !isExpanded && 'border-dashed bg-transparent'
               )}
             >
               {isExpanded ? (

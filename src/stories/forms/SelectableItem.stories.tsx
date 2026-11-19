@@ -53,7 +53,7 @@ const selectableItemVariants: DocVariantItem[] = [
           label="Spontaneous Walk (TILE)"
           sublabel="Open to neighborhood detours"
           badge={
-            <Badge variant={BadgeVariant.VIOLET} size={BadgeSize.XS}>
+            <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
               Popular
             </Badge>
           }

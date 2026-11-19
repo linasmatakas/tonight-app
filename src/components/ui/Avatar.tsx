@@ -81,12 +81,12 @@ export function Avatar({
   };
 
   const avatarColorClasses: Record<AvatarColor, string> = {
-    [AvatarColor.VIOLET]: 'bg-accent-fill',
+    [AvatarColor.VIOLET]: 'bg-violet-600',
     [AvatarColor.INDIGO]: 'bg-indigo-600',
-    [AvatarColor.AMBER]: 'bg-warning-fill',
-    [AvatarColor.EMERALD]: 'bg-success-fill',
-    [AvatarColor.ROSE]: 'bg-danger-fill',
-    [AvatarColor.ZINC]: 'bg-surface-tertiary',
+    [AvatarColor.AMBER]: 'bg-amber-600',
+    [AvatarColor.EMERALD]: 'bg-emerald-600',
+    [AvatarColor.ROSE]: 'bg-rose-600',
+    [AvatarColor.ZINC]: 'bg-zinc-600',
     [AvatarColor.CYAN]: 'bg-cyan-600',
     [AvatarColor.FUCHSIA]: 'bg-fuchsia-600',
     [AvatarColor.BLUE]: 'bg-blue-600',
@@ -127,7 +127,7 @@ export function Avatar({
       {isOnline !== undefined && (
         <span
           className={cn(
-            'absolute bottom-0 right-0 rounded-full ring-surface-secondary',
+            'absolute bottom-0 right-0 rounded-full ring-app-surface',
             indicator,
             isOnline ? 'bg-success-fill' : 'bg-content-muted'
           )}

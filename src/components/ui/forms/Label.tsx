@@ -52,13 +52,8 @@ export function Label({
 
   const variantClasses: Record<LabelVariant, string> = {
     [LabelVariant.UPPERCASE]: 'font-semibold uppercase tracking-wider text-content-secondary',
-    [LabelVariant.UPPERCASE_LIGHT]: 'font-semibold uppercase tracking-wider text-content-primary',
     [LabelVariant.UPPERCASE_MUTED]: 'font-semibold uppercase tracking-wider text-content-muted',
-    [LabelVariant.UPPERCASE_SUBTLE]: 'font-semibold uppercase tracking-wider text-content-muted',
-    [LabelVariant.UPPERCASE_ACCENT]: 'font-semibold uppercase tracking-wider text-accent-content',
-    [LabelVariant.DEFAULT]: 'font-medium text-content-secondary',
     [LabelVariant.MUTED]: 'font-normal text-content-muted',
-    [LabelVariant.SUBTLE]: 'font-medium text-content-muted',
     [LabelVariant.SECONDARY]: 'font-semibold text-content-secondary',
   };
 

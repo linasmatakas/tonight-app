@@ -37,13 +37,10 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 const variantStyles: Record<BadgeVariant, string> = {
   [BadgeVariant.DEFAULT]: 'bg-surface-tertiary text-content-secondary border-line-strong',
   [BadgeVariant.MUTED]: 'bg-surface-secondary text-content-muted border-line-default',
-  [BadgeVariant.VIOLET]: 'bg-accent-surface text-accent-content border-accent-line',
-  [BadgeVariant.AMBER]: 'bg-warning-surface text-warning-content border-warning-line',
-  [BadgeVariant.EMERALD]: 'bg-success-surface text-success-content border-success-line',
-  [BadgeVariant.ROSE]: 'bg-danger-surface text-danger-content border-danger-line',
-  [BadgeVariant.INDIGO]: 'bg-indigo-950 text-indigo-300 border-indigo-800',
-  [BadgeVariant.OUTLINE]: 'bg-transparent text-content-secondary border-line-strong',
-  [BadgeVariant.GHOST]: 'bg-transparent text-content-muted border-transparent',
+  [BadgeVariant.ACCENT]: 'bg-accent-surface text-accent-content border-accent-line',
+  [BadgeVariant.WARNING]: 'bg-warning-surface text-warning-content border-warning-line',
+  [BadgeVariant.SUCCESS]: 'bg-success-surface text-success-content border-success-line',
+  [BadgeVariant.DANGER]: 'bg-danger-surface text-danger-content border-danger-line',
 };
 
 const sizeStyles: Record<BadgeSize, string> = {
@@ -91,13 +88,13 @@ export function Badge({
         <Dot
           size={DotSize.XS}
           tone={
-            variant === BadgeVariant.EMERALD
+            variant === BadgeVariant.SUCCESS
               ? DotTone.SUCCESS
-              : variant === BadgeVariant.AMBER
+              : variant === BadgeVariant.WARNING
               ? DotTone.WARNING
-              : variant === BadgeVariant.ROSE
+              : variant === BadgeVariant.DANGER
               ? DotTone.DANGER
-              : variant === BadgeVariant.VIOLET
+              : variant === BadgeVariant.ACCENT
               ? DotTone.ACCENT
               : DotTone.MUTED
           }

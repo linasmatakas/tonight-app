@@ -87,12 +87,12 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
   return (
     <Stack section>
       {/* Evening Hero Banner */}
-      <Card variant={CardVariant.GLASS} className="p-5 sm:p-7 shadow-xl">
+      <Card variant={CardVariant.SUBTLE} className="p-5 sm:p-7 shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <Stack xs>
             <Row wrap sm>
               <Badge
-                variant={BadgeVariant.VIOLET}
+                variant={BadgeVariant.ACCENT}
                 size={BadgeSize.SM}
                 leftIcon={<Icon icon={Moon} size={IconSize.SM} tone={IconTone.WARNING} />}
               >
@@ -101,7 +101,7 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
 
               {onReplayIntro && (
                 <Button
-                  variant={ButtonVariant.OUTLINE}
+                  variant={ButtonVariant.SECONDARY}
                   size={ButtonSize.XS}
                   onClick={onReplayIntro}
                   title="View Intro Art Frames Again"
@@ -133,7 +133,7 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
 
             {isGuest ? (
               <Button
-                variant={ButtonVariant.CONTRAST}
+                variant={ButtonVariant.PRIMARY}
                 size={ButtonSize.MD}
                 disabled={mySlotsUsed >= maxSlots}
                 leftIcon={<Icon icon={UserPlus} size={IconSize.MD} />}

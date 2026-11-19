@@ -34,7 +34,7 @@ const SingleRemovableBadgeDemo: React.FC = () => {
   return (
     <SnippetBox>
       <Badge
-        variant={BadgeVariant.VIOLET}
+        variant={BadgeVariant.ACCENT}
         onRemove={actionRemoveTag}
         removeLabel="Remove Rooftop tag"
       >
@@ -52,18 +52,15 @@ const badgeVariants: DocVariantItem[] = [
   {
     title: 'Semantic Color Palettes',
     description:
-      'Eight thematic tint and border treatments across dark neutral backgrounds.',
+      'Six semantic tint and border treatments across dark neutral backgrounds.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-2.5">
         <Badge variant={BadgeVariant.DEFAULT}>Default</Badge>
         <Badge variant={BadgeVariant.MUTED}>Muted</Badge>
-        <Badge variant={BadgeVariant.VIOLET}>Violet</Badge>
-        <Badge variant={BadgeVariant.EMERALD}>Emerald</Badge>
-        <Badge variant={BadgeVariant.AMBER}>Amber</Badge>
-        <Badge variant={BadgeVariant.ROSE}>Rose</Badge>
-        <Badge variant={BadgeVariant.INDIGO}>Indigo</Badge>
-        <Badge variant={BadgeVariant.OUTLINE}>Outline</Badge>
-        <Badge variant={BadgeVariant.GHOST}>Ghost</Badge>
+        <Badge variant={BadgeVariant.ACCENT}>Accent</Badge>
+        <Badge variant={BadgeVariant.SUCCESS}>Success</Badge>
+        <Badge variant={BadgeVariant.WARNING}>Warning</Badge>
+        <Badge variant={BadgeVariant.DANGER}>Danger</Badge>
       </SnippetBox>
     ),
   },
@@ -73,13 +70,13 @@ const badgeVariants: DocVariantItem[] = [
       'Pulsing or static circular indicator dot (`dot`) signaling live availability, urgency, or active events.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-2.5">
-        <Badge variant={BadgeVariant.VIOLET} dot>
+        <Badge variant={BadgeVariant.ACCENT} dot>
           Happening Now
         </Badge>
-        <Badge variant={BadgeVariant.EMERALD} dot>
+        <Badge variant={BadgeVariant.SUCCESS} dot>
           Spots Open
         </Badge>
-        <Badge variant={BadgeVariant.ROSE} dot>
+        <Badge variant={BadgeVariant.DANGER} dot>
           Closing in 30m
         </Badge>
         <Badge variant={BadgeVariant.DEFAULT} dot>
@@ -94,13 +91,13 @@ const badgeVariants: DocVariantItem[] = [
       'Pairs compact 12px leading icons (`leftIcon`) with badge labels for metadata categorization.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-2.5">
-        <Badge variant={BadgeVariant.AMBER} leftIcon={<Flame className="h-3 w-3" />}>
+        <Badge variant={BadgeVariant.WARNING} leftIcon={<Flame className="h-3 w-3" />}>
           Trending Tonight
         </Badge>
-        <Badge variant={BadgeVariant.INDIGO} leftIcon={<CheckCircle2 className="h-3 w-3" />}>
+        <Badge variant={BadgeVariant.SUCCESS} leftIcon={<CheckCircle2 className="h-3 w-3" />}>
           Verified Host
         </Badge>
-        <Badge variant={BadgeVariant.GHOST} leftIcon={<Sparkles className="h-3 w-3" />}>
+        <Badge variant={BadgeVariant.ACCENT} leftIcon={<Sparkles className="h-3 w-3" />}>
           Curated Vibe
         </Badge>
       </SnippetBox>
@@ -112,13 +109,13 @@ const badgeVariants: DocVariantItem[] = [
       'Three compact typography scales for inline metadata, card headers, and filter bars.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-2.5">
-        <Badge size={BadgeSize.XS} variant={BadgeVariant.VIOLET}>
+        <Badge size={BadgeSize.XS} variant={BadgeVariant.ACCENT}>
           Extra Small (XS)
         </Badge>
-        <Badge size={BadgeSize.SM} variant={BadgeVariant.VIOLET}>
+        <Badge size={BadgeSize.SM} variant={BadgeVariant.ACCENT}>
           Small (SM)
         </Badge>
-        <Badge size={BadgeSize.MD} variant={BadgeVariant.VIOLET}>
+        <Badge size={BadgeSize.MD} variant={BadgeVariant.ACCENT}>
           Medium (MD)
         </Badge>
       </SnippetBox>
@@ -138,7 +135,7 @@ const badgeVariants: DocVariantItem[] = [
 
 const playgroundArgs: BadgeProps = {
   children: 'Happening Now',
-  variant: BadgeVariant.VIOLET,
+  variant: BadgeVariant.ACCENT,
   dot: true,
 };
 

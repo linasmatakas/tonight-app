@@ -212,7 +212,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
           {/* At Home pill indicator (never on map) */}
           {atHomeActivities.length > 0 && (
             <Badge
-              variant={showHomeTray ? BadgeVariant.AMBER : BadgeVariant.DEFAULT}
+              variant={showHomeTray ? BadgeVariant.WARNING : BadgeVariant.DEFAULT}
               size={BadgeSize.XS}
               leftIcon={<Icon icon={HomeIcon} size={IconSize.XS} tone={IconTone.WARNING} />}
               onClick={actionToggleHomeTray}
@@ -259,7 +259,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
               <Row align={LayoutAlign.START} between md>
                 <Stack xs>
                   <Row sm>
-                    <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS} compact>
+                    <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS} compact>
                       {CATEGORIES[selectedActivity.category]?.emoji} {CATEGORIES[selectedActivity.category]?.name}
                     </Badge>
                     <span className="text-caption">{selectedActivity.timeSlot}</span>

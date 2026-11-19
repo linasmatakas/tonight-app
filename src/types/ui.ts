@@ -9,18 +9,13 @@
 export enum ButtonVariant {
   PRIMARY = 'primary',
   SECONDARY = 'secondary',
-  OUTLINE = 'outline',
   GHOST = 'ghost',
-  ACCENT_GHOST = 'accent-ghost',
+  ACCENT_SOFT = 'accent-soft',
+  WARNING_SOFT = 'warning-soft',
   DANGER = 'danger',
   DANGER_GHOST = 'danger-ghost',
-  WARNING = 'warning',
-  WARNING_SOFT = 'warning-soft',
-  SUCCESS_SOFT = 'success-soft',
-  CONTRAST = 'contrast',
-  GRADIENT = 'gradient',
   LINK = 'link',
-  ACCENT_SOFT = 'accent-soft',
+  GRADIENT = 'gradient',
 }
 
 export enum ButtonSize {
@@ -35,13 +30,10 @@ export enum ButtonSize {
 export enum BadgeVariant {
   DEFAULT = 'default',
   MUTED = 'muted',
-  VIOLET = 'violet',
-  AMBER = 'amber',
-  EMERALD = 'emerald',
-  ROSE = 'rose',
-  INDIGO = 'indigo',
-  OUTLINE = 'outline',
-  GHOST = 'ghost',
+  ACCENT = 'accent',
+  WARNING = 'warning',
+  SUCCESS = 'success',
+  DANGER = 'danger',
 }
 
 export enum BadgeSize {
@@ -69,10 +61,8 @@ export enum SelectableItemVariant {
 export enum CardVariant {
   DEFAULT = 'default',
   SUBTLE = 'subtle',
-  ELEVATED = 'elevated',
   ACCENT = 'accent',
   HIGHLIGHT = 'highlight',
-  GLASS = 'glass',
   INTERACTIVE = 'interactive',
   DASHED = 'dashed',
 }
@@ -131,13 +121,8 @@ export enum SkeletonVariant {
 // Label Variants & Sizes
 export enum LabelVariant {
   UPPERCASE = 'uppercase',
-  UPPERCASE_LIGHT = 'uppercase-light',
   UPPERCASE_MUTED = 'uppercase-muted',
-  UPPERCASE_SUBTLE = 'uppercase-subtle',
-  UPPERCASE_ACCENT = 'uppercase-accent',
-  DEFAULT = 'default',
   MUTED = 'muted',
-  SUBTLE = 'subtle',
   SECONDARY = 'secondary',
 }
 

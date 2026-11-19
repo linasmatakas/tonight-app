@@ -107,7 +107,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
               {catMeta.name}
             </Badge>
             {isMine && (
-              <Badge variant={BadgeVariant.VIOLET} size={BadgeSize.XS} dot>
+              <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS} dot>
                 Your Plan
               </Badge>
             )}
@@ -165,7 +165,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
             </>
           ) : (
             <Badge
-              variant={BadgeVariant.AMBER}
+              variant={BadgeVariant.WARNING}
               size={BadgeSize.SM}
               compact
               leftIcon={<Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />}

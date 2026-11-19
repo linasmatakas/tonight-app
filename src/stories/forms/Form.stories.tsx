@@ -125,7 +125,7 @@ const FormHarnessDemo: React.FC<{ bannerError?: string }> = ({ bannerError }) =>
           <code className="text-[11px] text-emerald-300 truncate">
             {JSON.stringify(submittedPayload)}
           </code>
-          <Badge variant={BadgeVariant.EMERALD}>Validated</Badge>
+          <Badge variant={BadgeVariant.SUCCESS}>Validated</Badge>
         </div>
       ) : undefined}
     </div>

@@ -26,9 +26,9 @@ const rowVariants: DocVariantItem[] = [
           </Button>
         </Row>
         <Row sm wrap>
-          <Badge variant={BadgeVariant.VIOLET}>Live Music</Badge>
-          <Badge variant={BadgeVariant.EMERALD}>Rooftop</Badge>
-          <Badge variant={BadgeVariant.AMBER}>Late Night</Badge>
+          <Badge variant={BadgeVariant.ACCENT}>Live Music</Badge>
+          <Badge variant={BadgeVariant.SUCCESS}>Rooftop</Badge>
+          <Badge variant={BadgeVariant.WARNING}>Late Night</Badge>
         </Row>
       </SnippetBox>
     ),

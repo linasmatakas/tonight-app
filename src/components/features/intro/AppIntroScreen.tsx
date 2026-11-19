@@ -234,7 +234,7 @@ export function AppIntroScreen({
           className="absolute top-3 right-3 z-30 pointer-events-auto"
         >
           <Button
-            variant={ButtonVariant.OUTLINE}
+            variant={ButtonVariant.SECONDARY}
             size={ButtonSize.SM}
             pill
             onClick={actionSkip}

@@ -163,7 +163,7 @@ export function MatchingPlanNotice({
         <Row wrap sm>
           <Button
             type="button"
-            variant={ButtonVariant.WARNING}
+            variant={ButtonVariant.WARNING_SOFT}
             size={ButtonSize.XS}
             disabled={isActionDisabled}
             isLoading={isAdopting}

@@ -48,7 +48,7 @@ export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): Re
                   : (user?.displayName || user?.email?.split('@')[0] || 'Member')}
               </span>
               <Badge
-                variant={postWithAlias ? BadgeVariant.VIOLET : BadgeVariant.EMERALD}
+                variant={postWithAlias ? BadgeVariant.ACCENT : BadgeVariant.SUCCESS}
                 size={BadgeSize.XS}
               >
                 {postWithAlias ? 'Alias Active' : 'Display Name'}
@@ -69,7 +69,7 @@ export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): Re
           role="switch"
           aria-checked={postWithAlias}
           aria-label="Use anonymous alias for this plan"
-          variant={postWithAlias ? ButtonVariant.ACCENT_SOFT : ButtonVariant.SUCCESS_SOFT}
+          variant={postWithAlias ? ButtonVariant.ACCENT_SOFT : ButtonVariant.SECONDARY}
           size={ButtonSize.XS}
           compact
           disabled={disabled}

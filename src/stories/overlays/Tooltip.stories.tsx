@@ -35,7 +35,7 @@ const tooltipVariants: DocVariantItem[] = [
           placement={TooltipPlacement.BOTTOM}
           delayMs={0}
         >
-          <Button variant={ButtonVariant.OUTLINE} size={ButtonSize.SM}>
+          <Button variant={ButtonVariant.SECONDARY} size={ButtonSize.SM}>
             Bottom
           </Button>
         </Tooltip>
@@ -44,7 +44,7 @@ const tooltipVariants: DocVariantItem[] = [
           placement={TooltipPlacement.LEFT}
           delayMs={0}
         >
-          <Button variant={ButtonVariant.OUTLINE} size={ButtonSize.SM}>
+          <Button variant={ButtonVariant.SECONDARY} size={ButtonSize.SM}>
             Left
           </Button>
         </Tooltip>
@@ -53,7 +53,7 @@ const tooltipVariants: DocVariantItem[] = [
           placement={TooltipPlacement.RIGHT}
           delayMs={0}
         >
-          <Button variant={ButtonVariant.OUTLINE} size={ButtonSize.SM}>
+          <Button variant={ButtonVariant.SECONDARY} size={ButtonSize.SM}>
             Right
           </Button>
         </Tooltip>

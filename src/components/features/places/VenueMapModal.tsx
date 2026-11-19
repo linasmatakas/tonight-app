@@ -256,7 +256,7 @@ export function VenueMapModal({
       badge={
         activeRating ? (
           <Badge
-            variant={BadgeVariant.AMBER}
+            variant={BadgeVariant.WARNING}
             size={BadgeSize.XS}
             leftIcon={<Icon icon={Star} size={IconSize.XS} className="fill-warning-content" />}
           >
@@ -345,7 +345,7 @@ export function VenueMapModal({
 
         {/* Quick overlay helper badge */}
         <div className="absolute top-3 left-3 z-10">
-          <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.SM} dot={true} className="backdrop-blur-md shadow-lg">
+          <Badge variant={BadgeVariant.SUCCESS} size={BadgeSize.SM} dot={true} className="backdrop-blur-md shadow-lg">
             Interactive Venue Map: {activeVenue}
           </Badge>
         </div>

@@ -86,7 +86,7 @@ export function TonightSlotsBar() {
 
             <Tooltip content={mySlotsUsed >= maxSlots ? 'All 3 slots filled for tonight' : `${maxSlots - mySlotsUsed} slots remaining`}>
               <Badge
-                variant={mySlotsUsed >= maxSlots ? BadgeVariant.EMERALD : BadgeVariant.DEFAULT}
+                variant={mySlotsUsed >= maxSlots ? BadgeVariant.SUCCESS : BadgeVariant.DEFAULT}
                 size={BadgeSize.SM}
                 dot={mySlotsUsed >= maxSlots}
                 leftIcon={mySlotsUsed >= maxSlots ? <Icon icon={CheckCircle} size={IconSize.XS} tone={IconTone.SUCCESS} /> : undefined}
@@ -133,7 +133,7 @@ export function TonightSlotsBar() {
                     <Row wrap sm>
                       {activity.scope === PlanScope.HOME ? (
                         <Badge
-                          variant={BadgeVariant.AMBER}
+                          variant={BadgeVariant.WARNING}
                           size={BadgeSize.XS}
                           compact
                           leftIcon={<Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />}

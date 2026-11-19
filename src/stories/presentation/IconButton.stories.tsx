@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Bell, Settings, Trash2, Share2 } from 'lucide-react';
+import { Bell, Settings, Trash2 } from 'lucide-react';
 import { IconButton, type IconButtonProps } from '#shared/ui';
 import { ButtonVariant, ButtonSize } from '#shared/types';
 import { SnippetBox, type DocVariantItem } from '../storybookDocs';
@@ -14,7 +14,7 @@ const iconButtonVariants: DocVariantItem[] = [
   {
     title: 'Visual Variants',
     description:
-      'Semantic color treatments (`SECONDARY`, `GHOST`, `OUTLINE`, `PRIMARY`, `DANGER`) with standardized touch target hitboxes.',
+      'Semantic color treatments (`SECONDARY`, `GHOST`, `PRIMARY`, `DANGER`) with standardized touch target hitboxes.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-3">
         <IconButton
@@ -26,11 +26,6 @@ const iconButtonVariants: DocVariantItem[] = [
           icon={<Settings className="h-4 w-4" />}
           aria-label="Preferences"
           variant={ButtonVariant.GHOST}
-        />
-        <IconButton
-          icon={<Share2 className="h-4 w-4" />}
-          aria-label="Share activity"
-          variant={ButtonVariant.OUTLINE}
         />
         <IconButton
           icon={<Bell className="h-4 w-4" />}

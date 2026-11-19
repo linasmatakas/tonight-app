@@ -179,7 +179,7 @@ export function DropdownListbox({
       {headerLabel && (
         <Label
           as={LabelAsTag.DIV}
-          variant={LabelVariant.UPPERCASE_SUBTLE}
+          variant={LabelVariant.UPPERCASE_MUTED}
           size={LabelSize.TWO_XS}
           className="px-2.5 py-1.5 border-b border-line-subtle mb-1"
         >

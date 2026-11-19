@@ -378,7 +378,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
                   <Row wrap xs>
                     <span className="text-body-strong text-accent-content">{item.name}</span>
                     {item.category && (
-                      <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS}>
+                      <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
                         {item.category}
                       </Badge>
                     )}
@@ -387,7 +387,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
                 </Stack>
                 {item.rating && (
                   <Badge
-                    variant={BadgeVariant.AMBER}
+                    variant={BadgeVariant.WARNING}
                     size={BadgeSize.XS}
                     leftIcon={<Icon icon={Star} size={IconSize.TWO_XS} className="fill-warning-content" />}
                   >
@@ -404,7 +404,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
               <Stack none className="min-w-0 flex-1">
                 <Row wrap xs>
                   <span className="text-body-strong">{item.name}</span>
-                  <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS}>
+                  <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
                     {item.neighborhood}
                   </Badge>
                 </Row>
@@ -412,7 +412,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
                 <p className="text-caption font-mono truncate">{item.address}</p>
               </Stack>
               {item.rating && (
-                <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS}>
+                <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
                   ★ {item.rating}
                 </Badge>
               )}

@@ -285,5 +285,27 @@
       }
     },
     "storybookTotalBytes": 8657934
+  },
+  {
+    "tag": "wniuv8i",
+    "timestamp": "2026-11-19T12:25:25.895Z",
+    "machine": "gemini",
+    "durationMs": 27768,
+    "coreMs": 26010,
+    "parts": {
+      "knipReport": {
+        "durationMs": 598,
+        "payloadBytes": 52
+      },
+      "apiContracts": {
+        "durationMs": 54,
+        "payloadBytes": 66646
+      },
+      "dependencyGraph": {
+        "durationMs": 1106,
+        "payloadBytes": 126572
+      }
+    },
+    "storybookTotalBytes": 8666417
   }
 ]

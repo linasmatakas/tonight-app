@@ -95,7 +95,7 @@ function ProfileIdentityCard({
             <Row sm>
               <Label as={LabelAsTag.SPAN} variant={LabelVariant.MUTED} size={LabelSize.XS}>Posting As:</Label>
               <Badge
-                variant={isAliasActive ? BadgeVariant.INDIGO : BadgeVariant.EMERALD}
+                variant={isAliasActive ? BadgeVariant.ACCENT : BadgeVariant.SUCCESS}
                 size={BadgeSize.XS}
               >
                 {isAliasActive ? 'Anonymous Alias Active' : 'Display Name Active'}
@@ -239,7 +239,7 @@ export function UserProfileView({
           <Stack xs>
             <Row sm>
               <Label as={LabelAsTag.SPAN} variant={LabelVariant.SECONDARY} size={LabelSize.XS}>Account Email</Label>
-              <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.XS} leftIcon={<Icon icon={CheckCircle2} size={IconSize.XS} />}>
+              <Badge variant={BadgeVariant.SUCCESS} size={BadgeSize.XS} leftIcon={<Icon icon={CheckCircle2} size={IconSize.XS} />}>
                 Verified
               </Badge>
             </Row>

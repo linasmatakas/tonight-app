@@ -251,7 +251,7 @@ export function NotificationModal({
       footer={
         <Row between fullWidth>
           <Button
-            variant={ButtonVariant.ACCENT_GHOST}
+            variant={ButtonVariant.GHOST}
             size={ButtonSize.XS}
             disabled={testing || saving || isGuest || !isEnabled}
             isLoading={testing}

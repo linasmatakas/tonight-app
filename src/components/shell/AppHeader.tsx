@@ -55,7 +55,7 @@ export function AppHeader() {
               <span className="text-heading sm:text-display font-bold tracking-tight text-content-primary flex items-center">
                 to<span className="bg-gradient-to-r from-accent-content via-fuchsia-400 to-warning-content bg-clip-text text-transparent">nite</span>
               </span>
-              <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.XS}>
+              <Badge variant={BadgeVariant.SUCCESS} size={BadgeSize.XS}>
                 LIVE
               </Badge>
             </Row>

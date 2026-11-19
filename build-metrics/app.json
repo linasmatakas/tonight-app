@@ -1,52 +1,5 @@
 [
   {
-    "tag": "wjhbxpq",
-    "timestamp": "2026-11-16T16:30:35.735Z",
-    "machine": "gemini",
-    "durationMs": 18968,
-    "distTotalBytes": 1240059,
-    "mainJs": {
-      "bytes": 878741,
-      "gzipBytes": 273599
-    },
-    "mainCss": {
-      "bytes": 158206,
-      "gzipBytes": 26966
-    },
-    "lazyChunks": [
-      {
-        "name": "AuthModal",
-        "bytes": 24746,
-        "gzipBytes": 7888
-      },
-      {
-        "name": "NotificationModal",
-        "bytes": 13217,
-        "gzipBytes": 4818
-      },
-      {
-        "name": "SuggestionsModal",
-        "bytes": 10878,
-        "gzipBytes": 4110
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7183,
-        "gzipBytes": 3083
-      },
-      {
-        "name": "CitySelectorModal",
-        "bytes": 6266,
-        "gzipBytes": 2740
-      },
-      {
-        "name": "refresh-cw",
-        "bytes": 494,
-        "gzipBytes": 329
-      }
-    ]
-  },
-  {
     "tag": "wjhh4xe",
     "timestamp": "2026-11-16T16:34:39.332Z",
     "machine": "gemini",
@@ -1401,6 +1354,53 @@
         "name": "VenueMapModal",
         "bytes": 6025,
         "gzipBytes": 2759
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wniuv8i",
+    "timestamp": "2026-11-19T12:24:20.592Z",
+    "machine": "gemini",
+    "durationMs": 15720,
+    "distTotalBytes": 1193960,
+    "mainJs": {
+      "bytes": 871391,
+      "gzipBytes": 272347
+    },
+    "mainCss": {
+      "bytes": 127544,
+      "gzipBytes": 24024
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7037
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12192,
+        "gzipBytes": 4625
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8816,
+        "gzipBytes": 3764
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6031,
+        "gzipBytes": 2688
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6027,
+        "gzipBytes": 2751
       },
       {
         "name": "refresh-cw",

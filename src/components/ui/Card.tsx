@@ -17,7 +17,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Dark-mode surface container supporting semantic surface variants (`DEFAULT`, `SUBTLE`,
- * `ELEVATED`, `ACCENT`, `HIGHLIGHT`, `GLASS`, `INTERACTIVE`, `DASHED`)
+ * `ACCENT`, `HIGHLIGHT`, `INTERACTIVE`, `DASHED`)
  * and keyboard-accessible clickable mode when `onClick` is supplied.
  */
 export function Card({
@@ -34,12 +34,9 @@ export function Card({
   const variantStyles: Record<CardVariant, string> = {
     [CardVariant.DEFAULT]: 'border border-line-subtle bg-surface-secondary shadow-lg',
     [CardVariant.SUBTLE]: 'border border-line-subtle bg-surface-primary shadow-sm',
-    [CardVariant.ELEVATED]:
-      'border border-accent-line bg-surface-secondary shadow-xl',
     [CardVariant.ACCENT]: 'border border-line-focus bg-accent-surface shadow-xl',
     [CardVariant.HIGHLIGHT]:
       'border-2 border-warning-fill bg-surface-secondary ring-1 ring-warning-line shadow-xl',
-    [CardVariant.GLASS]: 'border border-line-subtle bg-surface-primary shadow-lg',
     [CardVariant.INTERACTIVE]:
       'border border-line-subtle bg-surface-secondary shadow-md hover:border-line-focus hover:bg-surface-tertiary hover:shadow-xl transition-all duration-micro ease-decelerate cursor-pointer',
     [CardVariant.DASHED]:

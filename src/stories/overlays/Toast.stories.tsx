@@ -115,7 +115,7 @@ const ToastDocsVariantItem: React.FC<ToastPlaygroundProps> = ({
     <div className="space-y-3 max-w-md">
       <div className="flex items-center justify-between gap-3">
         <Button
-          variant={ButtonVariant.OUTLINE}
+          variant={ButtonVariant.SECONDARY}
           size={ButtonSize.XS}
           onClick={actionFire}
           leftIcon={<Bell className="h-3 w-3" />}

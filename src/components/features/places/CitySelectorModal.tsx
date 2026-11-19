@@ -147,7 +147,7 @@ export function CitySelectorModal({
                         <span className="font-medium text-content-primary">{c.city}</span>
                         {meta?.peakEveningHour && (
                           <Badge
-                            variant={BadgeVariant.AMBER}
+                            variant={BadgeVariant.WARNING}
                             size={BadgeSize.XS}
                             leftIcon={<Icon icon={Clock} size={IconSize.TWO_XS} />}
                             className="hidden sm:inline-flex"

@@ -44,9 +44,9 @@ const InteractiveClickableCardDemo: React.FC = () => {
 
 const cardVariants: DocVariantItem[] = [
   {
-    title: 'Surface Variants (DEFAULT, SUBTLE, ELEVATED, ACCENT, HIGHLIGHT, GLASS, DASHED)',
+    title: 'Surface Variants (DEFAULT, SUBTLE, ACCENT, HIGHLIGHT, DASHED)',
     description:
-      'Semantic surface presets for standard cards, subtle base containers, accent/highlight states, glass surfaces, and dashed empty-slot triggers.',
+      'Semantic surface presets for standard cards, subtle base containers, accent/highlight states, and dashed empty-slot triggers.',
     render: () => (
       <SnippetBox className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card variant={CardVariant.DEFAULT} className="p-4 space-y-1.5">
@@ -56,15 +56,6 @@ const cardVariants: DocVariantItem[] = [
         <Card variant={CardVariant.SUBTLE} className="p-4 space-y-1.5">
           <p className="text-xs font-bold text-zinc-100">Subtle Surface</p>
           <p className="text-xs text-zinc-400">Primary low-contrast card container.</p>
-        </Card>
-        <Card variant={CardVariant.ELEVATED} className="p-4 space-y-1.5">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-bold text-white">Elevated Surface</p>
-            <Badge variant={BadgeVariant.VIOLET} dot>
-              Live
-            </Badge>
-          </div>
-          <p className="text-xs text-zinc-300">Violet-tinted border and deep ambient shadow.</p>
         </Card>
         <Card variant={CardVariant.ACCENT} className="p-4 space-y-1.5">
           <p className="text-xs font-bold text-zinc-100">Accent Surface</p>
@@ -94,13 +85,13 @@ const cardVariants: DocVariantItem[] = [
 // ============================================================================
 
 const playgroundArgs: CardProps = {
-  variant: CardVariant.ELEVATED,
+  variant: CardVariant.ACCENT,
   className: 'p-5 max-w-md space-y-2',
   children: (
     <>
       <div className="flex items-center justify-between">
         <h4 className="text-sm font-bold text-white">Midnight Vinyl Listening</h4>
-        <Badge variant={BadgeVariant.VIOLET} dot>
+        <Badge variant={BadgeVariant.ACCENT} dot>
           Tonight
         </Badge>
       </div>

@@ -56,30 +56,20 @@ const variantStyles: Record<ButtonVariant, string> = {
     'bg-accent-fill text-white hover:bg-accent-fill-hover border border-accent-line shadow-sm shadow-accent-fill/25 active:scale-[0.98]',
   [ButtonVariant.SECONDARY]:
     'bg-surface-secondary text-content-secondary hover:bg-surface-tertiary hover:text-content-primary border border-line-default active:scale-[0.98]',
-  [ButtonVariant.OUTLINE]:
-    'bg-transparent text-content-secondary hover:bg-surface-secondary hover:text-content-primary border border-line-strong active:scale-[0.98]',
   [ButtonVariant.GHOST]:
     'bg-transparent text-content-muted hover:bg-surface-tertiary hover:text-content-primary border border-transparent active:scale-[0.98]',
-  [ButtonVariant.ACCENT_GHOST]:
-    'bg-transparent text-accent-content hover:bg-accent-surface hover:text-content-primary border border-transparent active:scale-[0.98]',
+  [ButtonVariant.ACCENT_SOFT]:
+    'bg-accent-surface text-accent-content border border-accent-line hover:bg-accent-surface-hover active:scale-[0.98]',
+  [ButtonVariant.WARNING_SOFT]:
+    'bg-warning-surface text-warning-content border border-warning-line hover:border-warning-fill active:scale-[0.98]',
   [ButtonVariant.DANGER]:
     'bg-danger-surface text-danger-content hover:border-danger-fill border border-danger-line active:scale-[0.98]',
   [ButtonVariant.DANGER_GHOST]:
     'bg-transparent text-content-muted border border-transparent hover:border-danger-line hover:bg-danger-surface hover:text-danger-content active:scale-[0.98]',
-  [ButtonVariant.WARNING]:
-    'bg-warning-fill text-app-surface hover:opacity-90 border border-transparent font-bold shadow-sm active:scale-[0.98]',
-  [ButtonVariant.WARNING_SOFT]:
-    'bg-warning-surface text-warning-content border border-warning-line hover:border-warning-fill active:scale-[0.98]',
-  [ButtonVariant.SUCCESS_SOFT]:
-    'bg-success-surface text-success-content border border-success-line hover:border-success-fill active:scale-[0.98]',
-  [ButtonVariant.CONTRAST]:
-    'bg-content-primary text-app-surface hover:bg-content-secondary border border-transparent font-bold active:scale-[0.98]',
-  [ButtonVariant.GRADIENT]:
-    'bg-gradient-to-r from-accent-fill via-indigo-600 to-warning-fill text-white hover:opacity-95 shadow-lg shadow-accent-fill/25 active:scale-[0.98]',
   [ButtonVariant.LINK]:
     'bg-transparent text-accent-content hover:text-content-primary border-transparent underline underline-offset-4',
-  [ButtonVariant.ACCENT_SOFT]:
-    'bg-accent-surface text-accent-content border border-accent-line hover:bg-accent-surface-hover active:scale-[0.98]',
+  [ButtonVariant.GRADIENT]:
+    'bg-gradient-to-r from-accent-fill via-indigo-600 to-fuchsia-600 text-white hover:opacity-95 shadow-lg shadow-accent-fill/25 active:scale-[0.98]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
