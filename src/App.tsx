@@ -1,23 +1,23 @@
-import React, { useState } from 'react';
-import { AuthProvider } from '#context/AuthContext';
-import { ToastProvider } from '#context/ToastContext';
-import { FiltersProvider } from '#context/FiltersContext';
-import { ActivitiesProvider } from '#context/ActivitiesContext';
-import { ModalProvider } from '#context/ModalContext';
+import React, { Suspense, useCallback, useState } from 'react';
 import { AppIntroScreen } from '#features/intro';
-import { MainFeed } from '#features/activities';
-import { AppShell } from '#shell';
 
-function AppContent() {
+const AppWorkspace = React.lazy(() => import('./components/shell/AppWorkspace'));
+
+export default function App() {
   const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [isWorkspaceReady, setIsWorkspaceReady] = useState<boolean>(false);
 
-  const actionCompleteIntro = () => {
+  const actionCompleteIntro = useCallback(() => {
     setShowIntro(false);
-  };
+  }, []);
 
-  const actionReplayIntro = () => {
+  const actionReplayIntro = useCallback(() => {
     setShowIntro(true);
-  };
+  }, []);
+
+  const actionMarkWorkspaceReady = useCallback(() => {
+    setIsWorkspaceReady(true);
+  }, []);
 
   return (
     <>
@@ -25,35 +25,22 @@ function AppContent() {
       {showIntro && (
         <AppIntroScreen
           onComplete={actionCompleteIntro}
-          isAppReady={true}
+          isAppReady={isWorkspaceReady}
         />
       )}
 
-      {/* Main application shell and feed */}
+      {/* Main application workspace downloads and initializes during the intro animation */}
       <div
         className={showIntro ? 'h-screen overflow-hidden pointer-events-none select-none' : undefined}
         aria-hidden={showIntro}
       >
-        <AppShell>
-          <MainFeed onReplayIntro={actionReplayIntro} />
-        </AppShell>
+        <Suspense fallback={<div className="min-h-screen bg-app-surface" />}>
+          <AppWorkspace
+            onReplayIntro={actionReplayIntro}
+            onReady={actionMarkWorkspaceReady}
+          />
+        </Suspense>
       </div>
     </>
-  );
-};
-
-export default function App() {
-  return (
-    <AuthProvider>
-      <ToastProvider>
-        <ModalProvider>
-          <FiltersProvider>
-            <ActivitiesProvider>
-              <AppContent />
-            </ActivitiesProvider>
-          </FiltersProvider>
-        </ModalProvider>
-      </ToastProvider>
-    </AuthProvider>
   );
 }

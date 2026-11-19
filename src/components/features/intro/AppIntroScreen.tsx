@@ -25,6 +25,8 @@ export function AppIntroScreen({
   });
 
   const [isExiting, setIsExiting] = useState(false);
+  const [isQuickSkipping, setIsQuickSkipping] = useState(false);
+  const [minDurationElapsed, setMinDurationElapsed] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('Gathering tonight’s vibes...');
 
   // Track viewport size for mobile vs desktop exit animation
@@ -63,7 +65,7 @@ export function AppIntroScreen({
     };
   }, []);
 
-  // Progression of loading messages and automatic transition
+  // Progression of loading messages and minimum intro showcase timer
   useEffect(() => {
     const timer1 = setTimeout(() => {
       setLoadingMessage('Loading anonymous plans & city maps...');
@@ -77,36 +79,46 @@ export function AppIntroScreen({
       setLoadingMessage('Tonight is live!');
     }, 2100);
 
-    const exitTimer = setTimeout(() => {
-      if (isAppReady) {
-        setIsExiting(true);
-      }
+    const minTimer = setTimeout(() => {
+      setMinDurationElapsed(true);
     }, 2600);
 
     return () => {
       clearTimeout(timer1);
       clearTimeout(timer2);
       clearTimeout(timer3);
-      clearTimeout(exitTimer);
+      clearTimeout(minTimer);
     };
-  }, [isAppReady]);
+  }, []);
+
+  // Exit once both minimum intro duration and background workspace mount complete
+  useEffect(() => {
+    if (minDurationElapsed && isAppReady) {
+      setIsExiting(true);
+    }
+  }, [minDurationElapsed, isAppReady]);
 
   const onCompleteRef = React.useRef(onComplete);
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // When exiting starts, fire onComplete after the frames finish departing
+  // When exiting starts, fire onComplete after full departure (950ms) or quick skip dissolve (180ms)
   useEffect(() => {
     if (isExiting) {
+      const exitDurationMs = isQuickSkipping ? 180 : 950;
       const finishTimer = setTimeout(() => {
         onCompleteRef.current();
-      }, 950);
+      }, exitDurationMs);
       return () => clearTimeout(finishTimer);
     }
-  }, [isExiting]);
+  }, [isExiting, isQuickSkipping]);
 
   const actionSkip = () => {
+    if (!isAppReady || isExiting) {
+      return;
+    }
+    setIsQuickSkipping(true);
     setIsExiting(true);
   };
 
@@ -138,7 +150,16 @@ export function AppIntroScreen({
     <AnimatePresence>
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        animate={
+          isQuickSkipping && isExiting
+            ? { opacity: 0, scale: 0.985 }
+            : { opacity: 1, scale: 1 }
+        }
+        transition={
+          isQuickSkipping && isExiting
+            ? { duration: 0.16, ease: 'easeOut' }
+            : { duration: 0.25 }
+        }
         exit={{ opacity: 0, transition: { duration: 0.4, delay: 0.5 } }}
         className="fixed inset-0 z-overlay flex flex-col bg-surface-primary text-content-primary overflow-hidden select-none touch-none overscroll-none"
       >
@@ -160,7 +181,7 @@ export function AppIntroScreen({
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={
-                isExiting
+                isExiting && !isQuickSkipping
                   ? frame1Exit
                   : { opacity: 1, scale: 1, y: 0, x: 0 }
               }
@@ -174,7 +195,7 @@ export function AppIntroScreen({
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={
-                isExiting
+                isExiting && !isQuickSkipping
                   ? frame2Exit
                   : { opacity: 1, scale: 1, y: 0, x: 0 }
               }
@@ -188,7 +209,7 @@ export function AppIntroScreen({
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={
-                isExiting
+                isExiting && !isQuickSkipping
                   ? frame3Exit
                   : { opacity: 1, scale: 1, y: 0, x: 0 }
               }
@@ -202,7 +223,7 @@ export function AppIntroScreen({
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={
-                isExiting
+                isExiting && !isQuickSkipping
                   ? frame4Exit
                   : { opacity: 1, scale: 1, y: 0, x: 0 }
               }
@@ -227,24 +248,27 @@ export function AppIntroScreen({
           </div>
         </motion.div>
 
-        {/* Minimal floating skip button for rapid entry without taking vertical layout space */}
-        <motion.div
-          animate={isExiting ? { opacity: 0, scale: 0.8 } : { opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3 }}
-          className="absolute top-3 right-3 z-30 pointer-events-auto"
-        >
-          <Button
-            variant={ButtonVariant.SECONDARY}
-            size={ButtonSize.SM}
-            pill
-            onClick={actionSkip}
-            rightIcon={<Icon icon={ArrowRight} size={IconSize.SM} tone={IconTone.ACCENT} />}
-            className="bg-app-surface/90 backdrop-blur-md shadow-lg text-content-primary"
-            aria-label="Enter App"
+        {/* Minimal floating skip button shown only once the background workspace is ready */}
+        {isAppReady && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={isExiting ? { opacity: 0, scale: 0.85 } : { opacity: 1, scale: 1 }}
+            transition={{ duration: isQuickSkipping ? 0.12 : 0.25 }}
+            className="absolute top-3 right-3 z-30 pointer-events-auto"
           >
-            Enter
-          </Button>
-        </motion.div>
+            <Button
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.SM}
+              pill
+              onClick={actionSkip}
+              rightIcon={<Icon icon={ArrowRight} size={IconSize.SM} tone={IconTone.ACCENT} />}
+              className="bg-app-surface/90 backdrop-blur-md shadow-lg text-content-primary"
+              aria-label="Enter App"
+            >
+              Enter
+            </Button>
+          </motion.div>
+        )}
       </motion.div>
     </AnimatePresence>
   );

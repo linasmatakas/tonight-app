@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useActivities, useFilters, useModal, useAuth, useToast } from '#shared/hooks';
 import { TonightSlotsBar } from './TonightSlotsBar';
 import { ScopeFilterBar } from './ScopeFilterBar';
 import { ActivityCard } from './ActivityCard';
 import { ActivityCardSkeleton } from './ActivityCardSkeleton';
-import { TonightDashboardMap } from './TonightDashboardMap';
 import {
   Button,
   Card,
@@ -12,10 +11,15 @@ import {
   Badge,
   EmptyState,
   SelectableItem,
+  Skeleton,
   Stack,
   Row,
   Icon,
 } from '#shared/ui';
+
+const TonightDashboardMap = React.lazy(() =>
+  import('./TonightDashboardMap').then((m) => ({ default: m.TonightDashboardMap }))
+);
 import {
   FeedViewMode,
   AuthPromptReason,
@@ -226,7 +230,9 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
           </Row>
 
           {feedViewMode === FeedViewMode.MAP ? (
-            <TonightDashboardMap activities={activities} />
+            <Suspense fallback={<Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />}>
+              <TonightDashboardMap activities={activities} />
+            </Suspense>
           ) : loading ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
