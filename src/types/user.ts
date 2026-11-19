@@ -13,7 +13,6 @@ export enum NotificationPermissionState {
 
 export enum VerificationPurpose {
   REGISTER = 'register',
-  VERIFY = 'verify',
 }
 
 export enum PasswordStrengthLabel {
@@ -134,10 +133,6 @@ export interface SendVerificationCodeResponse {
   retryAfter?: number;
   deliveredViaResend?: boolean;
   expiresInSeconds?: number;
-}
-
-export interface VerifyEmailCodeResponse {
-  user?: User;
 }
 
 export interface UpdateProfilePayload {

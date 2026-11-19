@@ -96,56 +96,6 @@ bindContractRoute(
   });
 });
 
-// Verify Email Code Directly
-bindContractRoute(
-  authRouter,
-  authContracts.verifyEmailCode,
-  (_req, res, { body: { email, code } }) => {
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const inputCode = String(code || '').trim();
-
-  const record = db.verificationCodes ? db.verificationCodes[cleanEmail] : undefined;
-  if (!record) {
-    return res.status(400).json({
-      error: 'No verification request found for this email. Please request a new code.',
-      code: 'VERIFICATION_NOT_FOUND',
-    });
-  }
-
-  if (Date.now() > record.expiresAt) {
-    delete db.verificationCodes[cleanEmail];
-    return res.status(400).json({
-      error: 'Verification code has expired. Please request a new code.',
-      code: 'VERIFICATION_EXPIRED',
-    });
-  }
-
-  if (record.code !== inputCode) {
-    record.attempts = (record.attempts || 0) + 1;
-    if (record.attempts >= 5) {
-      delete db.verificationCodes[cleanEmail];
-      return res.status(400).json({
-        error: 'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
-        code: 'VERIFICATION_LOCKED',
-      });
-    }
-    const remaining = 5 - record.attempts;
-    return res.status(400).json({
-      error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
-      code: 'VERIFICATION_INVALID',
-    });
-  }
-
-  const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
-  if (user) {
-    user.isEmailVerified = true;
-    saveDb();
-  }
-  delete db.verificationCodes[cleanEmail];
-
-  res.json({ user });
-});
-
 // Register with Email (Requires Email Verification, Secured with Bcrypt & Cryptographic Sessions)
 bindContractRoute(
   authRouter,

@@ -1,0 +1,9 @@
+# Styling & Theme Rules
+
+Check the theme stylesheet (`src/styles/theme.css`) for current `@theme`/`@utility` tokens and the shared UI barrel (`#shared/ui`) for existing primitives before writing styles:
+
+- **Theme vs. Tailwind Split**: Source visual and system roles (surface hierarchy, text/placeholder roles, borders/rings, accent/status colors, typography scale, radii, motion, z-index, and semantic presets) from the theme rather than hardcoding raw neutral palette utilities (`zinc-*`, `gray-*`, `black`). Apply domain-scoped tokens strictly to matching roles, and use standard Tailwind utilities for dimensions, weights, local geometry, and responsive breakpoint layouts (`grid-cols-*`, responsive `flex-col`→`flex-row`).
+- **Layout Primitive Boundaries**: Prefer typed layout primitives from `#shared/ui` for uniform flex composition via their spacing and alignment props; never mix gap overrides, typography, borders, surfaces, or padding onto layout primitives.
+- **Solid-by-Default & Opacity Discipline**: Layer neutral surfaces cleanly from outer canvas inward, and keep surfaces, borders, focus/status rings, static fills, and placeholder text solid without opacity modifiers. Reserve translucency strictly for elements blending over dynamic layers (shadows, `backdrop-blur` overlays, gradient fades, overlays on gradients/multi-hue controls) using a minimal consistent scale, aside from multi-hue data palettes and ambient glows.
+- **Accent & Status Slot Roles**: Use `-fill` for vivid interactive/indicator elements, `-surface` for subtle tinted containers, `-content` for high-contrast text/icons, and `-line` for borders and rings; hover tokens must extend the specific slot they modify (`*-hover`).
+- **Primitive Reuse & Lean `@theme`**: Reuse `#shared/ui` primitives over repeated utility bundles, and add new `@theme` tokens or `@utility` classes only for intentional roles that repeat across the codebase.

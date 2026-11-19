@@ -14,7 +14,6 @@ import {
   UpdateProfileResponse,
   User,
   VerificationPurpose,
-  VerifyEmailCodeResponse,
 } from '#shared/types';
 import { avatarColorSchema, pushSubscriptionSchema } from './common';
 import { ContractAuthLevel, ContractDomain, createContractGroup } from './contractDsl';
@@ -72,11 +71,6 @@ export const sendVerificationCodeRequestSchema = z.object({
     .trim()
     .email({ message: 'Please enter a valid email address (e.g. user@example.com)' }),
   purpose: z.nativeEnum(VerificationPurpose).optional(),
-});
-
-export const verifyEmailCodeRequestSchema = z.object({
-  email: z.string().trim().min(1, { message: 'Email and verification code are required' }),
-  code: z.union([z.string().trim().min(1), z.number()]),
 });
 
 const baseUpdateNotificationsSchema = z.object({
@@ -151,10 +145,6 @@ export const sendVerificationCodeResponseSchema = z.object({
   expiresInSeconds: z.number().optional(),
 }) satisfies z.ZodType<SendVerificationCodeResponse>;
 
-export const verifyEmailCodeResponseSchema = z.object({
-  user: userSchema.optional(),
-}) satisfies z.ZodType<VerifyEmailCodeResponse>;
-
 export const updateProfileResponseSchema = z.object({
   user: userSchema,
 }) satisfies z.ZodType<UpdateProfileResponse>;
@@ -201,10 +191,6 @@ export const authContracts = createContractGroup(ContractDomain.AUTH, '/api/auth
     body: sendVerificationCodeRequestSchema,
     response: sendVerificationCodeResponseSchema,
     errorStatusCodes: [429],
-  }),
-  verifyEmailCode: r.post('/verify-email', 'Verify 6-digit email verification code', {
-    body: verifyEmailCodeRequestSchema,
-    response: verifyEmailCodeResponseSchema,
   }),
   registerWithEmail: r.post('/register', 'Register account with verified email, password, and persona', {
     body: registerUserSchema,

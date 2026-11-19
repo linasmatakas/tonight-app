@@ -1,5 +1,8 @@
 import React from 'react';
 import { ShieldAlert } from 'lucide-react';
+import { IconSize, IconTone } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
+import { Icon } from '../Icon';
 
 export interface FormErrorBannerProps {
   /** Top-level error message string. When empty or undefined, nothing is rendered. */
@@ -14,7 +17,7 @@ export interface FormErrorBannerProps {
  */
 export function FormErrorBanner({
   message,
-  className = '',
+  className,
 }: FormErrorBannerProps): React.ReactElement | undefined {
   if (!message) {
     return undefined;
@@ -24,10 +27,14 @@ export function FormErrorBanner({
     <div
       role="alert"
       aria-live="polite"
-      className={`rounded-xl border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-300 flex items-center gap-2 ${className}`.trim()}
+      className={cn(
+        'rounded-control border border-danger-line bg-danger-surface p-2.5 text-body-small text-danger-content flex items-center gap-2',
+        className
+      )}
     >
-      <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
+      <Icon icon={ShieldAlert} size={IconSize.MD} tone={IconTone.DANGER} />
       <span>{message}</span>
     </div>
   );
 }
+

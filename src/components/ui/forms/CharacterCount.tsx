@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '#shared/utils/classNames';
 
 export interface CharacterCountProps {
   /** Current character count */
@@ -21,7 +22,7 @@ export function CharacterCount({
   current,
   max,
   threshold,
-  className = '',
+  className,
 }: CharacterCountProps): React.ReactElement | undefined {
   if (max === undefined || max < 10) {
     return undefined;
@@ -39,14 +40,14 @@ export function CharacterCount({
 
   const colorClass =
     current >= dangerThreshold
-      ? 'text-rose-400 font-semibold'
+      ? 'text-danger-content font-semibold'
       : current >= warnThreshold
-      ? 'text-amber-400'
-      : 'text-zinc-500';
+      ? 'text-warning-content'
+      : 'text-content-muted';
 
   return (
     <span
-      className={`text-[11px] font-mono transition-colors ${colorClass} ${className}`.trim()}
+      className={cn('text-micro font-mono transition-colors', colorClass, className)}
       aria-live="polite"
       aria-label={`${current} of ${max} characters`}
     >

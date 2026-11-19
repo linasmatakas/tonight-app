@@ -1,43 +1,466 @@
 [
   {
-    "tag": "d9fbf55",
-    "timestamp": "2026-11-15T08:51:14.430Z",
+    "tag": "wjhbxpq",
+    "timestamp": "2026-11-16T16:30:35.735Z",
     "machine": "gemini",
-    "durationMs": 9281,
-    "distTotalBytes": 1215601,
+    "durationMs": 18968,
+    "distTotalBytes": 1240059,
     "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
+      "bytes": 878741,
+      "gzipBytes": 273599
     },
     "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
+      "bytes": 158206,
+      "gzipBytes": 26966
     },
     "lazyChunks": [
       {
         "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
+        "bytes": 24746,
+        "gzipBytes": 7888
       },
       {
         "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
+        "bytes": 13217,
+        "gzipBytes": 4818
       },
       {
         "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
+        "bytes": 10878,
+        "gzipBytes": 4110
       },
       {
         "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
+        "bytes": 7183,
+        "gzipBytes": 3083
       },
       {
         "name": "CitySelectorModal",
-        "bytes": 6264,
+        "bytes": 6266,
+        "gzipBytes": 2740
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wjhh4xe",
+    "timestamp": "2026-11-16T16:34:39.332Z",
+    "machine": "gemini",
+    "durationMs": 16484,
+    "distTotalBytes": 1239982,
+    "mainJs": {
+      "bytes": 878745,
+      "gzipBytes": 273594
+    },
+    "mainCss": {
+      "bytes": 158123,
+      "gzipBytes": 26952
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24748,
+        "gzipBytes": 7883
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13217,
+        "gzipBytes": 4818
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 10878,
+        "gzipBytes": 4110
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 7183,
+        "gzipBytes": 3085
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6266,
         "gzipBytes": 2741
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wjhi9hf",
+    "timestamp": "2026-11-16T16:35:26.921Z",
+    "machine": "gemini",
+    "durationMs": 15224,
+    "distTotalBytes": 1239986,
+    "mainJs": {
+      "bytes": 878749,
+      "gzipBytes": 273594
+    },
+    "mainCss": {
+      "bytes": 158123,
+      "gzipBytes": 26952
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24748,
+        "gzipBytes": 7884
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13217,
+        "gzipBytes": 4819
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 10878,
+        "gzipBytes": 4111
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 7183,
+        "gzipBytes": 3086
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6266,
+        "gzipBytes": 2740
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wjhtqof",
+    "timestamp": "2026-11-16T16:44:23.174Z",
+    "machine": "gemini",
+    "durationMs": 15444,
+    "distTotalBytes": 1239444,
+    "mainJs": {
+      "bytes": 878762,
+      "gzipBytes": 273559
+    },
+    "mainCss": {
+      "bytes": 157559,
+      "gzipBytes": 26853
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24757,
+        "gzipBytes": 7877
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13217,
+        "gzipBytes": 4819
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 10878,
+        "gzipBytes": 4111
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 7183,
+        "gzipBytes": 3086
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6266,
+        "gzipBytes": 2740
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wjid2ju",
+    "timestamp": "2026-11-16T16:59:30.622Z",
+    "machine": "gemini",
+    "durationMs": 18088,
+    "distTotalBytes": 1239480,
+    "mainJs": {
+      "bytes": 878768,
+      "gzipBytes": 273553
+    },
+    "mainCss": {
+      "bytes": 157651,
+      "gzipBytes": 26876
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24695,
+        "gzipBytes": 7868
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13217,
+        "gzipBytes": 4818
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 10878,
+        "gzipBytes": 4109
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 7183,
+        "gzipBytes": 3085
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6266,
+        "gzipBytes": 2740
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wjiocsb",
+    "timestamp": "2026-11-16T17:08:18.341Z",
+    "machine": "gemini",
+    "durationMs": 18240,
+    "distTotalBytes": 1239414,
+    "mainJs": {
+      "bytes": 878768,
+      "gzipBytes": 273556
+    },
+    "mainCss": {
+      "bytes": 157585,
+      "gzipBytes": 26838
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24695,
+        "gzipBytes": 7867
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13217,
+        "gzipBytes": 4819
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 10878,
+        "gzipBytes": 4111
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 7183,
+        "gzipBytes": 3085
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6266,
+        "gzipBytes": 2741
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 331
+      }
+    ]
+  },
+  {
+    "tag": "wjizhvc",
+    "timestamp": "2026-11-16T17:16:52.872Z",
+    "machine": "gemini",
+    "durationMs": 17266,
+    "distTotalBytes": 1240400,
+    "mainJs": {
+      "bytes": 878784,
+      "gzipBytes": 273544
+    },
+    "mainCss": {
+      "bytes": 158555,
+      "gzipBytes": 26979
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24695,
+        "gzipBytes": 7866
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13217,
+        "gzipBytes": 4818
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 10878,
+        "gzipBytes": 4110
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 7183,
+        "gzipBytes": 3083
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6266,
+        "gzipBytes": 2740
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wjjp7ph",
+    "timestamp": "2026-11-16T17:37:11.810Z",
+    "machine": "gemini",
+    "durationMs": 10279,
+    "distTotalBytes": 1216706,
+    "mainJs": {
+      "bytes": 876863,
+      "gzipBytes": 272744
+    },
+    "mainCss": {
+      "bytes": 139351,
+      "gzipBytes": 25440
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24466,
+        "gzipBytes": 7741
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13052,
+        "gzipBytes": 4760
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 9682,
+        "gzipBytes": 3936
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6263,
+        "gzipBytes": 2833
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6207,
+        "gzipBytes": 2738
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wjjqe0g",
+    "timestamp": "2026-11-16T17:37:45.019Z",
+    "machine": "gemini",
+    "durationMs": 14959,
+    "distTotalBytes": 1216706,
+    "mainJs": {
+      "bytes": 876863,
+      "gzipBytes": 272744
+    },
+    "mainCss": {
+      "bytes": 139351,
+      "gzipBytes": 25440
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24466,
+        "gzipBytes": 7741
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13052,
+        "gzipBytes": 4760
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 9682,
+        "gzipBytes": 3936
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6263,
+        "gzipBytes": 2833
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6207,
+        "gzipBytes": 2738
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wjl3n9j",
+    "timestamp": "2026-11-16T18:16:06.742Z",
+    "machine": "gemini",
+    "durationMs": 16035,
+    "distTotalBytes": 1217297,
+    "mainJs": {
+      "bytes": 877863,
+      "gzipBytes": 273132
+    },
+    "mainCss": {
+      "bytes": 139376,
+      "gzipBytes": 25443
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24319,
+        "gzipBytes": 7751
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 13056,
+        "gzipBytes": 4767
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 9545,
+        "gzipBytes": 3918
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6167,
+        "gzipBytes": 2826
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6149,
+        "gzipBytes": 2725
       },
       {
         "name": "refresh-cw",
@@ -47,44 +470,44 @@
     ]
   },
   {
-    "tag": "e1f24f5",
-    "timestamp": "2026-11-15T09:07:14.357Z",
+    "tag": "wjl4jkp",
+    "timestamp": "2026-11-16T18:16:48.066Z",
     "machine": "gemini",
-    "durationMs": 8855,
-    "distTotalBytes": 1215601,
+    "durationMs": 18303,
+    "distTotalBytes": 1217297,
     "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
+      "bytes": 877863,
+      "gzipBytes": 273132
     },
     "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
+      "bytes": 139376,
+      "gzipBytes": 25443
     },
     "lazyChunks": [
       {
         "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
+        "bytes": 24319,
+        "gzipBytes": 7751
       },
       {
         "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
+        "bytes": 13056,
+        "gzipBytes": 4767
       },
       {
         "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
+        "bytes": 9545,
+        "gzipBytes": 3918
       },
       {
         "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
+        "bytes": 6167,
+        "gzipBytes": 2826
       },
       {
         "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
+        "bytes": 6149,
+        "gzipBytes": 2725
       },
       {
         "name": "refresh-cw",
@@ -94,44 +517,138 @@
     ]
   },
   {
-    "tag": "16ec03e",
-    "timestamp": "2026-11-15T09:17:01.906Z",
+    "tag": "wjnd2z1",
+    "timestamp": "2026-11-16T19:20:33.753Z",
     "machine": "gemini",
-    "durationMs": 9570,
-    "distTotalBytes": 1215601,
+    "durationMs": 10611,
+    "distTotalBytes": 1216189,
     "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
+      "bytes": 877076,
+      "gzipBytes": 273054
     },
     "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
+      "bytes": 139591,
+      "gzipBytes": 25464
     },
     "lazyChunks": [
       {
         "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
+        "bytes": 24202,
+        "gzipBytes": 7740
       },
       {
         "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
+        "bytes": 12722,
+        "gzipBytes": 4724
       },
       {
         "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
+        "bytes": 9496,
+        "gzipBytes": 3910
       },
       {
         "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
+        "bytes": 6167,
+        "gzipBytes": 2824
       },
       {
         "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
+        "bytes": 6113,
+        "gzipBytes": 2715
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 327
+      }
+    ]
+  },
+  {
+    "tag": "wjng2dm",
+    "timestamp": "2026-11-16T19:21:54.825Z",
+    "machine": "gemini",
+    "durationMs": 17398,
+    "distTotalBytes": 1216100,
+    "mainJs": {
+      "bytes": 876987,
+      "gzipBytes": 273051
+    },
+    "mainCss": {
+      "bytes": 139591,
+      "gzipBytes": 25464
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24202,
+        "gzipBytes": 7740
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12722,
+        "gzipBytes": 4724
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 9496,
+        "gzipBytes": 3909
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6167,
+        "gzipBytes": 2825
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6113,
+        "gzipBytes": 2715
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wkha7lm",
+    "timestamp": "2026-11-17T09:16:57.068Z",
+    "machine": "gemini",
+    "durationMs": 15348,
+    "distTotalBytes": 1215933,
+    "mainJs": {
+      "bytes": 876937,
+      "gzipBytes": 273039
+    },
+    "mainCss": {
+      "bytes": 139472,
+      "gzipBytes": 25450
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 24204,
+        "gzipBytes": 7729
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12722,
+        "gzipBytes": 4724
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 9496,
+        "gzipBytes": 3908
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6167,
+        "gzipBytes": 2825
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6113,
+        "gzipBytes": 2714
       },
       {
         "name": "refresh-cw",
@@ -141,44 +658,467 @@
     ]
   },
   {
-    "tag": "11c4492",
-    "timestamp": "2026-11-15T10:07:41.183Z",
+    "tag": "wm5z76w",
+    "timestamp": "2026-11-18T13:36:11.068Z",
     "machine": "gemini",
-    "durationMs": 10159,
-    "distTotalBytes": 1215601,
+    "durationMs": 19733,
+    "distTotalBytes": 1211941,
     "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
+      "bytes": 875379,
+      "gzipBytes": 272841
     },
     "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
+      "bytes": 138342,
+      "gzipBytes": 25359
     },
     "lazyChunks": [
       {
         "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
+        "bytes": 23633,
+        "gzipBytes": 7673
       },
       {
         "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
+        "bytes": 12507,
+        "gzipBytes": 4706
       },
       {
         "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
+        "bytes": 9154,
+        "gzipBytes": 3809
       },
       {
         "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
+        "bytes": 6079,
+        "gzipBytes": 2696
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wm98kjo",
+    "timestamp": "2026-11-18T15:07:15.213Z",
+    "machine": "gemini",
+    "durationMs": 13972,
+    "distTotalBytes": 1210786,
+    "mainJs": {
+      "bytes": 875011,
+      "gzipBytes": 272796
+    },
+    "mainCss": {
+      "bytes": 138056,
+      "gzipBytes": 25291
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 23379,
+        "gzipBytes": 7625
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12314,
+        "gzipBytes": 4644
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 9150,
+        "gzipBytes": 3804
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 327
+      }
+    ]
+  },
+  {
+    "tag": "wm9j4sv",
+    "timestamp": "2026-11-18T15:15:29.226Z",
+    "machine": "gemini",
+    "durationMs": 14376,
+    "distTotalBytes": 1210781,
+    "mainJs": {
+      "bytes": 875011,
+      "gzipBytes": 272796
+    },
+    "mainCss": {
+      "bytes": 138056,
+      "gzipBytes": 25291
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 23374,
+        "gzipBytes": 7616
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12314,
+        "gzipBytes": 4644
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 9150,
+        "gzipBytes": 3803
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wm9u3z1",
+    "timestamp": "2026-11-18T15:24:01.200Z",
+    "machine": "gemini",
+    "durationMs": 15884,
+    "distTotalBytes": 1208058,
+    "mainJs": {
+      "bytes": 874437,
+      "gzipBytes": 272698
+    },
+    "mainCss": {
+      "bytes": 138056,
+      "gzipBytes": 25291
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21225,
+        "gzipBytes": 7060
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12314,
+        "gzipBytes": 4647
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 9150,
+        "gzipBytes": 3804
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2685
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wmad7ur",
+    "timestamp": "2026-11-18T15:39:14.455Z",
+    "machine": "gemini",
+    "durationMs": 13982,
+    "distTotalBytes": 1201416,
+    "mainJs": {
+      "bytes": 872389,
+      "gzipBytes": 272372
+    },
+    "mainCss": {
+      "bytes": 133906,
+      "gzipBytes": 24790
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7044
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12235,
+        "gzipBytes": 4632
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8873,
+        "gzipBytes": 3772
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2685
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wmarqu4",
+    "timestamp": "2026-11-18T15:50:08.590Z",
+    "machine": "gemini",
+    "durationMs": 14505,
+    "distTotalBytes": 1201427,
+    "mainJs": {
+      "bytes": 872392,
+      "gzipBytes": 272363
+    },
+    "mainCss": {
+      "bytes": 133906,
+      "gzipBytes": 24790
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7044
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12235,
+        "gzipBytes": 4632
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8881,
+        "gzipBytes": 3778
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wmawglx",
+    "timestamp": "2026-11-18T15:54:04.307Z",
+    "machine": "gemini",
+    "durationMs": 15179,
+    "distTotalBytes": 1202301,
+    "mainJs": {
+      "bytes": 873195,
+      "gzipBytes": 272585
+    },
+    "mainCss": {
+      "bytes": 134073,
+      "gzipBytes": 24823
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7045
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12186,
+        "gzipBytes": 4619
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8834,
+        "gzipBytes": 3778
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wmbar0l",
+    "timestamp": "2026-11-18T16:04:55.907Z",
+    "machine": "gemini",
+    "durationMs": 14445,
+    "distTotalBytes": 1202396,
+    "mainJs": {
+      "bytes": 873291,
+      "gzipBytes": 272617
+    },
+    "mainCss": {
+      "bytes": 134073,
+      "gzipBytes": 24823
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7044
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12199,
+        "gzipBytes": 4625
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8820,
+        "gzipBytes": 3774
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2759
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 327
+      }
+    ]
+  },
+  {
+    "tag": "wmbl5uc",
+    "timestamp": "2026-11-18T16:13:01.199Z",
+    "machine": "gemini",
+    "durationMs": 14111,
+    "distTotalBytes": 1202608,
+    "mainJs": {
+      "bytes": 873763,
+      "gzipBytes": 272797
+    },
+    "mainCss": {
+      "bytes": 133813,
+      "gzipBytes": 24795
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7045
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12199,
+        "gzipBytes": 4626
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8820,
+        "gzipBytes": 3775
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wmbw8nh",
+    "timestamp": "2026-11-18T16:21:49.618Z",
+    "machine": "gemini",
+    "durationMs": 13439,
+    "distTotalBytes": 1199222,
+    "mainJs": {
+      "bytes": 873306,
+      "gzipBytes": 272704
+    },
+    "mainCss": {
+      "bytes": 130884,
+      "gzipBytes": 24393
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7044
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12199,
+        "gzipBytes": 4626
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8820,
+        "gzipBytes": 3774
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2761
       },
       {
         "name": "refresh-cw",
@@ -188,44 +1128,138 @@
     ]
   },
   {
-    "tag": "b708203",
-    "timestamp": "2026-11-15T10:08:52.219Z",
+    "tag": "wmc5cqx",
+    "timestamp": "2026-11-18T16:28:44.429Z",
     "machine": "gemini",
-    "durationMs": 11074,
-    "distTotalBytes": 1215601,
+    "durationMs": 13430,
+    "distTotalBytes": 1196247,
     "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
+      "bytes": 873248,
+      "gzipBytes": 272675
     },
     "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
+      "bytes": 127967,
+      "gzipBytes": 24076
     },
     "lazyChunks": [
       {
         "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
+        "bytes": 21137,
+        "gzipBytes": 7046
       },
       {
         "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
+        "bytes": 12199,
+        "gzipBytes": 4627
       },
       {
         "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
+        "bytes": 8820,
+        "gzipBytes": 3775
       },
       {
         "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
+        "bytes": 6029,
+        "gzipBytes": 2685
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2763
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 329
+      }
+    ]
+  },
+  {
+    "tag": "wmd8o15",
+    "timestamp": "2026-11-18T16:59:18.513Z",
+    "machine": "gemini",
+    "durationMs": 14299,
+    "distTotalBytes": 1196074,
+    "mainJs": {
+      "bytes": 873436,
+      "gzipBytes": 272755
+    },
+    "mainCss": {
+      "bytes": 127606,
+      "gzipBytes": 24060
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7045
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12199,
+        "gzipBytes": 4626
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8820,
+        "gzipBytes": 3774
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2685
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2762
+      },
+      {
+        "name": "refresh-cw",
+        "bytes": 494,
+        "gzipBytes": 328
+      }
+    ]
+  },
+  {
+    "tag": "wmdg1bi",
+    "timestamp": "2026-11-18T17:05:01.832Z",
+    "machine": "gemini",
+    "durationMs": 13851,
+    "distTotalBytes": 1195998,
+    "mainJs": {
+      "bytes": 873360,
+      "gzipBytes": 272752
+    },
+    "mainCss": {
+      "bytes": 127606,
+      "gzipBytes": 24060
+    },
+    "lazyChunks": [
+      {
+        "name": "AuthModal",
+        "bytes": 21137,
+        "gzipBytes": 7045
+      },
+      {
+        "name": "NotificationModal",
+        "bytes": 12199,
+        "gzipBytes": 4626
+      },
+      {
+        "name": "SuggestionsModal",
+        "bytes": 8820,
+        "gzipBytes": 3775
+      },
+      {
+        "name": "CitySelectorModal",
+        "bytes": 6029,
+        "gzipBytes": 2683
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2759
       },
       {
         "name": "refresh-cw",
@@ -235,472 +1269,143 @@
     ]
   },
   {
-    "tag": "f1c2ebb",
-    "timestamp": "2026-11-15T10:19:54.340Z",
+    "tag": "wmdpbrs",
+    "timestamp": "2026-11-18T17:12:14.808Z",
     "machine": "gemini",
-    "durationMs": 9212,
-    "distTotalBytes": 1215601,
+    "durationMs": 12819,
+    "distTotalBytes": 1195801,
     "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
+      "bytes": 873163,
+      "gzipBytes": 272721
     },
     "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
+      "bytes": 127606,
+      "gzipBytes": 24060
     },
     "lazyChunks": [
       {
         "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
+        "bytes": 21137,
+        "gzipBytes": 7045
       },
       {
         "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
+        "bytes": 12199,
+        "gzipBytes": 4626
       },
       {
         "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
+        "bytes": 8820,
+        "gzipBytes": 3774
       },
       {
         "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
+        "bytes": 6029,
+        "gzipBytes": 2685
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2760
       },
       {
         "name": "refresh-cw",
         "bytes": 494,
-        "gzipBytes": 330
+        "gzipBytes": 329
       }
     ]
   },
   {
-    "tag": "79d5b76",
-    "timestamp": "2026-11-15T10:28:45.633Z",
+    "tag": "wme0gyg",
+    "timestamp": "2026-11-18T17:20:58.533Z",
     "machine": "gemini",
-    "durationMs": 10033,
-    "distTotalBytes": 1215601,
+    "durationMs": 14272,
+    "distTotalBytes": 1195765,
     "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
+      "bytes": 873127,
+      "gzipBytes": 272707
     },
     "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
+      "bytes": 127606,
+      "gzipBytes": 24060
     },
     "lazyChunks": [
       {
         "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
+        "bytes": 21137,
+        "gzipBytes": 7044
       },
       {
         "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
+        "bytes": 12199,
+        "gzipBytes": 4626
       },
       {
         "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
+        "bytes": 8820,
+        "gzipBytes": 3773
       },
       {
         "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2761
       },
       {
         "name": "refresh-cw",
         "bytes": 494,
-        "gzipBytes": 330
+        "gzipBytes": 329
       }
     ]
   },
   {
-    "tag": "335e8e9",
-    "timestamp": "2026-11-15T10:39:17.208Z",
+    "tag": "wme6pnk",
+    "timestamp": "2026-11-18T17:25:52.412Z",
     "machine": "gemini",
-    "durationMs": 10313,
-    "distTotalBytes": 1213461,
+    "durationMs": 15538,
+    "distTotalBytes": 1195765,
     "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
+      "bytes": 873127,
+      "gzipBytes": 272705
     },
     "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
+      "bytes": 127606,
+      "gzipBytes": 24060
     },
     "lazyChunks": [
       {
         "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
+        "bytes": 21137,
+        "gzipBytes": 7045
       },
       {
         "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
+        "bytes": 12199,
+        "gzipBytes": 4626
       },
       {
         "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
+        "bytes": 8820,
+        "gzipBytes": 3775
       },
       {
         "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
+        "bytes": 6029,
+        "gzipBytes": 2684
+      },
+      {
+        "name": "VenueMapModal",
+        "bytes": 6025,
+        "gzipBytes": 2759
       },
       {
         "name": "refresh-cw",
         "bytes": 494,
-        "gzipBytes": 330
-      }
-    ]
-  },
-  {
-    "tag": "whpozax",
-    "timestamp": "2026-11-15T10:50:29.179Z",
-    "machine": "gemini",
-    "durationMs": 9323,
-    "distTotalBytes": 1213461,
-    "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
-    },
-    "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
-    },
-    "lazyChunks": [
-      {
-        "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
-      },
-      {
-        "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
-      },
-      {
-        "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
-      },
-      {
-        "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
-      },
-      {
-        "name": "refresh-cw",
-        "bytes": 494,
-        "gzipBytes": 330
-      }
-    ]
-  },
-  {
-    "tag": "whqntzi",
-    "timestamp": "2026-11-15T11:16:30.889Z",
-    "machine": "gemini",
-    "durationMs": 10060,
-    "distTotalBytes": 1213461,
-    "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
-    },
-    "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
-    },
-    "lazyChunks": [
-      {
-        "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
-      },
-      {
-        "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
-      },
-      {
-        "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
-      },
-      {
-        "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
-      },
-      {
-        "name": "refresh-cw",
-        "bytes": 494,
-        "gzipBytes": 330
-      }
-    ]
-  },
-  {
-    "tag": "whtr533",
-    "timestamp": "2026-11-15T12:44:29.407Z",
-    "machine": "gemini",
-    "durationMs": 9964,
-    "distTotalBytes": 1213461,
-    "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
-    },
-    "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
-    },
-    "lazyChunks": [
-      {
-        "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
-      },
-      {
-        "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
-      },
-      {
-        "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
-      },
-      {
-        "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
-      },
-      {
-        "name": "refresh-cw",
-        "bytes": 494,
-        "gzipBytes": 330
-      }
-    ]
-  },
-  {
-    "tag": "whtzw65",
-    "timestamp": "2026-11-15T12:50:45.723Z",
-    "machine": "gemini",
-    "durationMs": 9621,
-    "distTotalBytes": 1213461,
-    "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
-    },
-    "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
-    },
-    "lazyChunks": [
-      {
-        "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
-      },
-      {
-        "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
-      },
-      {
-        "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
-      },
-      {
-        "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
-      },
-      {
-        "name": "refresh-cw",
-        "bytes": 494,
-        "gzipBytes": 330
-      }
-    ]
-  },
-  {
-    "tag": "wi2tfk9",
-    "timestamp": "2026-11-15T16:56:21.632Z",
-    "machine": "gemini",
-    "durationMs": 8903,
-    "distTotalBytes": 1213461,
-    "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
-    },
-    "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
-    },
-    "lazyChunks": [
-      {
-        "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
-      },
-      {
-        "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
-      },
-      {
-        "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
-      },
-      {
-        "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
-      },
-      {
-        "name": "refresh-cw",
-        "bytes": 494,
-        "gzipBytes": 330
-      }
-    ]
-  },
-  {
-    "tag": "wi2vdgf",
-    "timestamp": "2026-11-15T16:58:39.591Z",
-    "machine": "gemini",
-    "durationMs": 8967,
-    "distTotalBytes": 1213461,
-    "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
-    },
-    "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
-    },
-    "lazyChunks": [
-      {
-        "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
-      },
-      {
-        "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
-      },
-      {
-        "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
-      },
-      {
-        "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
-      },
-      {
-        "name": "refresh-cw",
-        "bytes": 494,
-        "gzipBytes": 330
-      }
-    ]
-  },
-  {
-    "tag": "wi3cpnh",
-    "timestamp": "2026-11-15T19:32:47.955Z",
-    "machine": "gemini",
-    "durationMs": 17172,
-    "distTotalBytes": 1213461,
-    "mainJs": {
-      "bytes": 847666,
-      "gzipBytes": 263616
-    },
-    "mainCss": {
-      "bytes": 162042,
-      "gzipBytes": 26582
-    },
-    "lazyChunks": [
-      {
-        "name": "AuthModal",
-        "bytes": 25369,
-        "gzipBytes": 7875
-      },
-      {
-        "name": "NotificationModal",
-        "bytes": 13215,
-        "gzipBytes": 4817
-      },
-      {
-        "name": "SuggestionsModal",
-        "bytes": 10872,
-        "gzipBytes": 4118
-      },
-      {
-        "name": "VenueMapModal",
-        "bytes": 7211,
-        "gzipBytes": 3097
-      },
-      {
-        "name": "CitySelectorModal",
-        "bytes": 6264,
-        "gzipBytes": 2741
-      },
-      {
-        "name": "refresh-cw",
-        "bytes": 494,
-        "gzipBytes": 330
+        "gzipBytes": 329
       }
     ]
   }

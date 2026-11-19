@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { Label } from './Label';
 import { LabelAsTag, LabelVariant, LabelSize } from '#shared/types';
 import { getDirectionalPanelMotionConfig } from '#shared/utils/animations';
+import { cn } from '#shared/utils/classNames';
 
 export interface DropdownListboxProps {
   id?: string;
@@ -169,18 +170,18 @@ export function DropdownListbox({
             }
           : undefined
       }
-      className={`${
-        usePortal
-          ? 'fixed z-[9999]'
-          : 'absolute top-full left-0 right-0 mt-1.5'
-      } max-h-72 overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-950/95 p-1.5 shadow-2xl backdrop-blur-md ${className}`}
+      className={cn(
+        usePortal ? 'fixed z-dropdown' : 'absolute top-full left-0 right-0 mt-1.5',
+        'max-h-72 overflow-y-auto rounded-surface border border-line-default bg-surface-primary p-1.5 shadow-2xl',
+        className
+      )}
     >
       {headerLabel && (
         <Label
           as={LabelAsTag.DIV}
           variant={LabelVariant.UPPERCASE_SUBTLE}
           size={LabelSize.TWO_XS}
-          className="px-2.5 py-1.5 border-b border-zinc-800/80 mb-1"
+          className="px-2.5 py-1.5 border-b border-line-subtle mb-1"
         >
           <span>{headerLabel}</span>
         </Label>
@@ -188,7 +189,7 @@ export function DropdownListbox({
 
       {children || (
         emptyStateMessage && (
-          <div className="p-3 text-center text-xs text-zinc-400">{emptyStateMessage}</div>
+          <div className="p-3 text-center text-body-muted">{emptyStateMessage}</div>
         )
       )}
     </motion.div>
@@ -226,13 +227,16 @@ export function DropdownOptionItem({
       disabled={disabled}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
-      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left cursor-pointer transition text-xs ${
+      className={cn(
+        'flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left cursor-pointer transition text-body-small',
         isHighlighted
-          ? 'bg-violet-600/20 text-white border border-violet-500/30'
+          ? 'bg-accent-surface text-content-primary border border-accent-line'
           : isSelected
-          ? 'bg-zinc-900 text-violet-300'
-          : 'text-zinc-300 hover:bg-zinc-900/60'
-      } ${disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''} ${className}`}
+          ? 'bg-surface-secondary text-accent-content'
+          : 'text-content-secondary hover:bg-surface-secondary',
+        disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
+        className
+      )}
     >
       {children}
     </button>

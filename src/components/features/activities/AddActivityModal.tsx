@@ -16,6 +16,9 @@ import {
   ButtonSize,
   SelectableItemVariant,
   LabelVariant,
+  LayoutJustify,
+  IconSize,
+  IconTone,
 } from '#shared/types';
 import { getCategoryOptionsForScope, resolveCategoryForScope } from '#shared/data/categories';
 import { createActivityFormSchema } from '#shared/schemas/activities';
@@ -31,6 +34,9 @@ import {
   SelectableOption,
   Form,
   FormErrorBanner,
+  Row,
+  Stack,
+  Icon,
 } from '#shared/ui';
 import { MatchingPlanNotice } from './MatchingPlanNotice';
 import { HomeNookPicker } from './HomeNookPicker';
@@ -47,14 +53,14 @@ const SCOPE_OPTIONS = [
   {
     value: PlanScope.HOME,
     label: 'At Home',
-    icon: <Home className="h-4 w-4 text-amber-400" />,
-    accentColor: 'border-amber-500/50 bg-amber-500/15 ring-1 ring-amber-500/30 text-amber-300',
+    icon: <Icon icon={Home} size={IconSize.MD} tone={IconTone.WARNING} />,
+    accentColor: 'border-warning-line bg-warning-surface ring-1 ring-warning-line text-warning-content',
   },
   {
     value: PlanScope.CITY,
     label: 'In the City',
-    icon: <Building2 className="h-4 w-4 text-violet-400" />,
-    accentColor: 'border-violet-500/50 bg-violet-500/15 ring-1 ring-violet-500/30 text-violet-300',
+    icon: <Icon icon={Building2} size={IconSize.MD} tone={IconTone.ACCENT} />,
+    accentColor: 'border-accent-line bg-accent-surface ring-1 ring-accent-line text-accent-content',
   },
 ];
 
@@ -152,10 +158,10 @@ export function AddActivityModal({
       onClose={onClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.LG}
-      icon={<Sparkles className="h-5 w-5" />}
+      icon={<Icon icon={Sparkles} size={IconSize.LG} />}
       title="What are you doing tonight?"
       footer={
-        <div className="flex items-center justify-end w-full">
+        <Row justify={LayoutJustify.END} fullWidth>
           <Button
             type="submit"
             form={ADD_ACTIVITY_FORM_ID}
@@ -163,12 +169,11 @@ export function AddActivityModal({
             size={ButtonSize.SM}
             disabled={isDisabled}
             isLoading={isSubmitting}
-            leftIcon={<Sparkles className="h-3.5 w-3.5" />}
-            className="shadow-md shadow-violet-600/30"
+            leftIcon={<Icon icon={Sparkles} size={IconSize.SM} />}
           >
             {isSubmitting ? 'Locking in...' : 'Lock in Tonight’s Plan'}
           </Button>
-        </div>
+        </Row>
       }
     >
       <Form id={ADD_ACTIVITY_FORM_ID} onSubmit={actionSubmit}>
@@ -182,7 +187,7 @@ export function AddActivityModal({
           label="Where is this happening?"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           labelExtra={
-            <span className="text-[11px] text-zinc-400 font-medium">
+            <span className="text-caption font-medium">
               {selectedCity.city}
             </span>
           }
@@ -202,13 +207,12 @@ export function AddActivityModal({
         />
 
         {/* Activity Title Input with UI InputField */}
-        <div>
+        <Stack sm>
           <InputField
             {...form.getField('title')}
             label="What's the plan?"
             type="text"
             placeholder="e.g. Late-night ramen run or movie marathon"
-            className="text-sm"
           />
 
           {/* Similar Plan Detected Notice (Unified Collapsed/Expanded) */}
@@ -221,7 +225,7 @@ export function AddActivityModal({
             onAdoptSuccess={onClose}
             onError={actionMatchingError}
           />
-        </div>
+        </Stack>
 
         {/* Venue Autocomplete or Home Nook */}
         {scope === PlanScope.HOME ? (
@@ -244,7 +248,7 @@ export function AddActivityModal({
             {...form.getField('timeSlot')}
             label="Time Slot"
             labelVariant={LabelVariant.UPPERCASE_MUTED}
-            leftIcon={<Clock className="h-3.5 w-3.5 text-zinc-400" />}
+            leftIcon={<Icon icon={Clock} size={IconSize.MD} tone={IconTone.MUTED} />}
             options={TIME_SLOT_OPTIONS}
           />
 

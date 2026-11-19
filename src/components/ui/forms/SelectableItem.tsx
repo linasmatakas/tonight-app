@@ -1,5 +1,6 @@
 import React from 'react';
 import { SelectableItemVariant, SelectableItemRole } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
 
 export interface SelectableItemProps {
   key?: React.Key;
@@ -90,11 +91,14 @@ export function SelectableItem({
           onClick={onClick}
           onKeyDown={onKeyDown}
           title={title}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${disabledClasses} ${
+          className={cn(
+            'inline-flex shrink-0 items-center gap-1.5 rounded-compact border px-2.5 py-1 text-body-small font-medium transition select-none focus-ring',
+            disabledClasses,
             isSelected
-              ? accentColor || 'border-transparent bg-violet-600 text-white shadow-sm shadow-violet-600/30 font-semibold'
-              : 'border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-          } ${className}`}
+              ? accentColor || 'border-transparent bg-accent-fill text-white shadow-sm shadow-accent-fill/25 font-semibold'
+              : 'border-line-default bg-surface-secondary text-content-muted hover:border-line-strong hover:text-content-secondary',
+            className
+          )}
         >
           {icon && <span className="shrink-0">{icon}</span>}
           <span>{label}</span>
@@ -119,17 +123,20 @@ export function SelectableItem({
           onClick={onClick}
           onKeyDown={onKeyDown}
           title={title}
-          className={`flex items-center justify-between rounded-xl p-2.5 border font-medium text-xs transition select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${disabledClasses} ${
+          className={cn(
+            'flex items-center justify-between rounded-control p-2.5 border font-medium text-body-small transition select-none focus-ring',
+            disabledClasses,
             isSelected
-              ? accentColor || 'border-violet-500 bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30'
-              : 'border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-          } ${className}`}
+              ? accentColor || 'border-line-focus bg-accent-surface text-accent-content ring-1 ring-accent-line'
+              : 'border-line-default bg-surface-secondary text-content-muted hover:border-line-strong hover:text-content-secondary',
+            className
+          )}
         >
           <div className="flex items-center gap-2 min-w-0">
             {icon && <span className="shrink-0">{icon}</span>}
             <div className="text-left min-w-0">
-              <span className="block font-semibold truncate text-zinc-100">{label}</span>
-              {sublabel && <span className="block text-[10px] text-zinc-500 mt-0.5">{sublabel}</span>}
+              <span className="block font-semibold truncate text-content-primary">{label}</span>
+              {sublabel && <span className="block text-caption mt-0.5">{sublabel}</span>}
             </div>
           </div>
           {badge && <span className="shrink-0">{badge}</span>}
@@ -152,15 +159,18 @@ export function SelectableItem({
         onClick={onClick}
         onKeyDown={onKeyDown}
         title={title}
-        className={`flex flex-col items-center justify-center rounded-xl p-2 sm:p-2.5 text-center border transition select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${disabledClasses} ${
+        className={cn(
+          'flex flex-col items-center justify-center rounded-control p-2 sm:p-2.5 text-center border transition select-none focus-ring',
+          disabledClasses,
           isSelected
-            ? accentColor || 'border-violet-500 bg-violet-500/15 text-white ring-2 ring-violet-500/30 font-semibold'
-            : 'border-zinc-800/80 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-        } ${className}`}
+            ? accentColor || 'border-line-focus bg-accent-surface text-content-primary ring-2 ring-accent-line font-semibold'
+            : 'border-line-subtle bg-surface-secondary text-content-muted hover:border-line-strong hover:text-content-secondary',
+          className
+        )}
       >
-        {icon && <span className="text-base sm:text-lg">{icon}</span>}
-        <span className="mt-1 text-[11px] leading-tight line-clamp-1 font-medium">{label}</span>
-        {sublabel && <span className="text-[10px] text-zinc-500 mt-0.5">{sublabel}</span>}
+        {icon && <span className="text-subheading sm:text-heading">{icon}</span>}
+        <span className="mt-1 text-body-small leading-tight line-clamp-1 font-medium">{label}</span>
+        {sublabel && <span className="text-caption mt-0.5">{sublabel}</span>}
         {children}
       </button>
     );

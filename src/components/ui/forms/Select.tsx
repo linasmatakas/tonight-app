@@ -1,9 +1,12 @@
 import React, { useMemo, useCallback } from 'react';
 import { ChevronDown, Check, X } from 'lucide-react';
-import { type FormFieldControlProps } from '#shared/types';
+import { IconSize, IconTone, type FormFieldControlProps } from '#shared/types';
 import { useFormFieldProps, useDropdownListbox } from '#shared/hooks/ui';
+import { cn } from '#shared/utils/classNames';
+import { Icon } from '../Icon';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { DropdownListbox, DropdownOptionItem } from './DropdownListbox';
+import { getControlSurfaceClasses } from './controlSurfaceClasses';
 
 export interface SelectOption<T extends string = string> {
   value: T;
@@ -142,7 +145,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
 
   return (
     <FormFieldWrapper {...wrapperProps}>
-      <div ref={containerRef} className={`relative w-full ${className}`}>
+      <div ref={containerRef} className={cn('relative w-full', className)}>
         <button
           {...controlProps}
           ref={ref}
@@ -155,43 +158,48 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
           disabled={disabled}
           onClick={actionToggleOpen}
           onKeyDown={listenKeyDown}
-          className={`flex items-center justify-between gap-2 rounded-xl border bg-zinc-900/90 px-3.5 py-2.5 text-xs text-zinc-100 transition shadow-sm w-full min-w-0 cursor-pointer text-left select-none ${
-            wrapperProps.hasError
-              ? 'border-rose-500/80 bg-rose-950/20'
-              : isOpen
-              ? 'border-violet-500 ring-2 ring-violet-500/20 bg-zinc-900'
-              : 'border-zinc-800 hover:border-zinc-700 hover:bg-zinc-850'
-          } ${disabled ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''} ${buttonClassName}`}
+          className={cn(
+            getControlSurfaceClasses({
+              hasError: wrapperProps.hasError,
+              isActive: isOpen,
+              disabled,
+              interactiveHover: true,
+            }),
+            'flex items-center justify-between gap-2 px-control-x py-control-y shadow-sm cursor-pointer text-left select-none',
+            disabled && 'pointer-events-none',
+            buttonClassName
+          )}
         >
           {/* Left Content Slot */}
           <div className="flex items-center gap-2 min-w-0 flex-1 truncate">
             {leadingIcon && (
-              <span className="shrink-0 text-zinc-400">{leadingIcon}</span>
+              <span className="inline-flex items-center justify-center shrink-0 text-content-muted">{leadingIcon}</span>
             )}
 
             {selectedOption ? (
               <div className="flex items-center gap-1.5 truncate">
-                <span className="truncate text-zinc-100 font-medium">
+                <span className="truncate text-content-primary font-medium">
                   {selectedOption.label}
                 </span>
                 {selectedOption.sublabel && (
-                  <span className="hidden sm:inline text-zinc-500 text-[11px] truncate">
+                  <span className="hidden sm:inline text-caption truncate">
                     ({selectedOption.sublabel})
                   </span>
                 )}
               </div>
             ) : (
-              <span className="text-zinc-500 truncate">{placeholder}</span>
+              <span className="text-content-placeholder truncate">{placeholder}</span>
             )}
           </div>
 
           {/* Right Action Icons */}
-          <div className="flex items-center gap-1.5 shrink-0 text-zinc-400">
+          <div className="flex items-center gap-1.5 shrink-0 text-content-muted">
             {canClear && <span className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            <ChevronDown
-              className={`h-4 w-4 transition-transform duration-micro ease-decelerate ${
-                isOpen ? 'rotate-180 text-violet-400' : 'text-zinc-400'
-              }`}
+            <Icon
+              icon={ChevronDown}
+              size={IconSize.MD}
+              tone={isOpen ? IconTone.ACCENT : IconTone.MUTED}
+              className={cn('transition-transform duration-micro ease-decelerate', isOpen && 'rotate-180')}
             />
           </div>
         </button>
@@ -200,10 +208,10 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
           <button
             type="button"
             onClick={actionClearValue}
-            className="absolute right-9 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 cursor-pointer p-0.5 rounded transition"
+            className="absolute right-9 top-1/2 -translate-y-1/2 inline-flex items-center justify-center text-content-muted hover:text-content-secondary cursor-pointer p-0.5 rounded-compact transition-colors"
             aria-label="Clear selection"
           >
-            <X className="h-3.5 w-3.5" />
+            <Icon icon={X} size={IconSize.SM} />
           </button>
         )}
 
@@ -240,18 +248,19 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1 truncate">
                   {option.icon && (
-                    <span className="shrink-0 text-zinc-400">{option.icon}</span>
+                    <span className="inline-flex items-center justify-center shrink-0 text-content-muted">{option.icon}</span>
                   )}
                   <div className="flex flex-col min-w-0 truncate">
                     <span
-                      className={`truncate font-medium ${
-                        isSelected ? 'text-violet-300 font-semibold' : 'text-zinc-200'
-                      }`}
+                      className={cn(
+                        'truncate',
+                        isSelected ? 'text-accent-content font-semibold' : 'text-content-secondary font-medium'
+                      )}
                     >
                       {option.label}
                     </span>
                     {option.sublabel && (
-                      <span className="text-[11px] text-zinc-400 truncate">
+                      <span className="text-caption truncate">
                         {option.sublabel}
                       </span>
                     )}
@@ -259,7 +268,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
                 </div>
 
                 {isSelected && (
-                  <Check className="h-3.5 w-3.5 text-violet-400 shrink-0" />
+                  <Icon icon={Check} size={IconSize.SM} tone={IconTone.ACCENT} />
                 )}
               </DropdownOptionItem>
             );

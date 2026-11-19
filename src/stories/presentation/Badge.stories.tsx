@@ -56,6 +56,7 @@ const badgeVariants: DocVariantItem[] = [
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-2.5">
         <Badge variant={BadgeVariant.DEFAULT}>Default</Badge>
+        <Badge variant={BadgeVariant.MUTED}>Muted</Badge>
         <Badge variant={BadgeVariant.VIOLET}>Violet</Badge>
         <Badge variant={BadgeVariant.EMERALD}>Emerald</Badge>
         <Badge variant={BadgeVariant.AMBER}>Amber</Badge>

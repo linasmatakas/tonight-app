@@ -9,8 +9,10 @@ import {
   ButtonVariant,
   ButtonSize,
   SegmentedControlSize,
+  IconSize,
+  LayoutJustify,
 } from '#shared/types';
-import { Modal, Button, SegmentedControl } from '#shared/ui';
+import { Modal, Button, Icon, SegmentedControl, Stack, Row } from '#shared/ui';
 import { AuthSpamWarningBanner } from './AuthSpamWarningBanner';
 import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
@@ -91,7 +93,7 @@ export function AuthModal({
       onClose={actionClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.LG}
-      icon={<ShieldCheck className="h-5 w-5" />}
+      icon={<Icon icon={ShieldCheck} size={IconSize.LG} />}
       title={
         isGuest
           ? mode === AuthModalMode.REGISTER
@@ -108,7 +110,7 @@ export function AuthModal({
       }
       footer={
         isProfileMode ? (
-          <div className="flex items-center justify-end gap-2 w-full">
+          <Row justify={LayoutJustify.END} sm fullWidth>
             <Button
               type="submit"
               form={AuthFormId.PROFILE_SETTINGS}
@@ -116,14 +118,13 @@ export function AuthModal({
               size={ButtonSize.SM}
               disabled={isBusy || !isProfileDirty}
               isLoading={isBusy}
-              leftIcon={<Save className="h-3.5 w-3.5" />}
-              className="shadow-md shadow-violet-600/30"
+              leftIcon={<Icon icon={Save} size={IconSize.SM} />}
             >
               {isBusy ? 'Saving...' : 'Save Changes'}
             </Button>
-          </div>
+          </Row>
         ) : (
-          <div className="flex items-center justify-between gap-2 w-full">
+          <Row justify={user ? LayoutJustify.BETWEEN : LayoutJustify.END} sm fullWidth>
             {user && (
               <Button
                 variant={ButtonVariant.GHOST}
@@ -131,7 +132,6 @@ export function AuthModal({
                 type="button"
                 onClick={actionBackToProfile}
                 disabled={isBusy}
-                className="text-zinc-400 hover:text-white"
               >
                 Back to Profile
               </Button>
@@ -144,7 +144,6 @@ export function AuthModal({
               size={ButtonSize.SM}
               disabled={isBusy}
               isLoading={isBusy}
-              className="ml-auto shadow-md shadow-violet-600/30"
             >
               {isBusy
                 ? 'Please wait...'
@@ -152,7 +151,7 @@ export function AuthModal({
                 ? 'Sign In'
                 : 'Verify & Create Account'}
             </Button>
-          </div>
+          </Row>
         )
       }
     >
@@ -166,7 +165,7 @@ export function AuthModal({
         />
       ) : (
         /* Guest / Unauthenticated Flow */
-        <div className="space-y-3.5">
+        <Stack md>
           {/* Action-Specific Anti-Spam Warning Banner */}
           {isGuest && payload && (
             <AuthSpamWarningBanner reason={payload} />
@@ -201,7 +200,7 @@ export function AuthModal({
               onSubmittingChange={listenBusyChange}
             />
           )}
-        </div>
+        </Stack>
       )}
     </Modal>
   );

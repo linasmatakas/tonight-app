@@ -11,11 +11,30 @@ import {
 } from 'lucide-react';
 import { useModal, useToast, useActivities, useFilters, useMapWheelZoom, useAuth } from '#shared/hooks';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
-import { ModalType, PlanScope, ActivityCategory, CityCategory, VenueMapPayload, BaseModalProps, Coordinates, ToastVariant, ModalMaxWidth, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, ButtonAsTag, AuthPromptReason } from '#shared/types';
+import {
+  ModalType,
+  PlanScope,
+  ActivityCategory,
+  CityCategory,
+  VenueMapPayload,
+  BaseModalProps,
+  Coordinates,
+  ToastVariant,
+  ModalMaxWidth,
+  BadgeVariant,
+  BadgeSize,
+  ButtonVariant,
+  ButtonSize,
+  ButtonAsTag,
+  AuthPromptReason,
+  IconSize,
+  IconTone,
+} from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/common';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '#shared/utils/maps';
 import { placesApi } from '#shared/services';
-import { Modal, Button, Badge } from '#shared/ui';
+import { Modal, Button, IconButton, Badge, Row, Icon } from '#shared/ui';
+import { MapInteractionOverlays } from './widgets';
 
 export interface VenueMapModalProps extends BaseModalProps<VenueMapPayload> {
   venue?: string;
@@ -232,37 +251,33 @@ export function VenueMapModal({
       maxWidth={ModalMaxWidth.TWO_XL}
       noPadding={true}
       scrollable={false}
-      icon={<MapPin className="w-5 h-5 text-amber-400" />}
-      title={
-        <span className="flex items-center gap-2">
-          <span>{activeVenue}</span>
-        </span>
-      }
+      icon={<Icon icon={MapPin} size={IconSize.LG} tone={IconTone.WARNING} />}
+      title={activeVenue}
       badge={
         activeRating ? (
           <Badge
             variant={BadgeVariant.AMBER}
             size={BadgeSize.XS}
-            leftIcon={<Star className="h-3 w-3 fill-amber-400" />}
+            leftIcon={<Icon icon={Star} size={IconSize.XS} className="fill-warning-content" />}
           >
             {activeRating}
           </Badge>
         ) : undefined
       }
       subtitle={
-        <span className="flex items-center gap-2">
+        <Row sm>
           <span>{activeAddress || city}</span>
           {activityTitle && (
             <>
               <span>•</span>
-              <span className="text-zinc-300 italic truncate max-w-xs">"{activityTitle}"</span>
+              <span className="text-content-secondary italic truncate max-w-xs">"{activityTitle}"</span>
             </>
           )}
-        </span>
+        </Row>
       }
       footer={
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <Row sm className="w-full sm:w-auto">
             {/* Open in Google Maps */}
             <Button
               as={ButtonAsTag.A}
@@ -271,8 +286,8 @@ export function VenueMapModal({
               rel="noopener noreferrer"
               variant={ButtonVariant.PRIMARY}
               size={ButtonSize.SM}
-              rightIcon={<ExternalLink className="w-3.5 h-3.5" />}
-              className="flex-1 sm:flex-none !bg-blue-600 hover:!bg-blue-500 text-white shadow-md"
+              rightIcon={<Icon icon={ExternalLink} size={IconSize.SM} />}
+              className="flex-1 sm:flex-none"
               title="Open location on Google Maps in a new tab"
             >
               Open in Google Maps
@@ -286,32 +301,37 @@ export function VenueMapModal({
               rel="noopener noreferrer"
               variant={ButtonVariant.SECONDARY}
               size={ButtonSize.SM}
-              leftIcon={<Navigation className="w-3.5 h-3.5 text-emerald-400" />}
+              leftIcon={<Icon icon={Navigation} size={IconSize.SM} tone={IconTone.SUCCESS} />}
               title="Get turn-by-turn directions on Google Maps"
             >
               <span className="hidden sm:inline">Directions</span>
             </Button>
 
             {/* Copy Address */}
-            <Button
+            <IconButton
               variant={ButtonVariant.SECONDARY}
-              size={ButtonSize.ICON}
+              size={ButtonSize.MD}
               onClick={actionCopyAddress}
-              className="!h-9 !w-9"
+              aria-label="Copy place name and city"
               title="Copy place name and city"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-zinc-400" />}
-            </Button>
-          </div>
+              icon={
+                copied ? (
+                  <Icon icon={Check} size={IconSize.SM} tone={IconTone.SUCCESS} />
+                ) : (
+                  <Icon icon={Copy} size={IconSize.SM} tone={IconTone.MUTED} />
+                )
+              }
+            />
+          </Row>
 
           {/* Plan this venue option */}
           {mySlotsRemaining > 0 && (
             <Button
-              variant={ButtonVariant.OUTLINE}
+              variant={ButtonVariant.WARNING_SOFT}
               size={ButtonSize.SM}
               onClick={actionPlanHere}
-              leftIcon={<Sparkles className="w-3.5 h-3.5 text-amber-400" />}
-              className="w-full sm:w-auto !border-amber-500/30 !bg-gradient-to-r !from-violet-600/30 !to-amber-500/30 hover:!from-violet-600/40 hover:!to-amber-500/40 text-amber-300 font-semibold"
+              leftIcon={<Icon icon={Sparkles} size={IconSize.SM} tone={IconTone.WARNING} />}
+              className="w-full sm:w-auto"
             >
               Plan activity here
             </Button>
@@ -320,33 +340,22 @@ export function VenueMapModal({
       }
     >
       {/* Embedded Interactive Map */}
-      <div className="relative w-full h-72 sm:h-96 bg-zinc-950">
+      <div className="relative w-full h-72 sm:h-96 bg-surface-primary">
         <div ref={mapContainerRef} className="w-full h-full z-0" />
 
         {/* Quick overlay helper badge */}
         <div className="absolute top-3 left-3 z-10">
-          <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.SM} dot={true} className="!bg-zinc-900/90 !backdrop-blur-md shadow-lg">
+          <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.SM} dot={true} className="backdrop-blur-md shadow-lg">
             Interactive Venue Map: {activeVenue}
           </Badge>
         </div>
 
-        {/* Zoom hint overlay when scrolling without Shift */}
-        <div
-          className={`absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-black/50 backdrop-blur-[1px] transition-opacity duration-panel ease-decelerate ${
-            showScrollZoomHint ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <div className="bg-zinc-900/95 border border-zinc-700 text-zinc-100 px-3.5 py-1.5 rounded-xl text-xs font-medium shadow-2xl flex items-center gap-2">
-            <span>Use <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-600 text-[11px] font-mono text-amber-300">⇧ Shift</kbd> + scroll to zoom</span>
-          </div>
-        </div>
-
-        {/* Tip helper overlay */}
-        <div className="absolute bottom-3 left-3 z-10 bg-black/75 px-2.5 py-1 rounded text-[10px] text-zinc-300 pointer-events-none flex items-center gap-2">
-          <span>Hold <kbd className="px-1 py-0.2 rounded bg-zinc-800 border border-zinc-700 text-[9px] font-mono text-amber-300">⇧ Shift</kbd> + scroll to zoom</span>
-        </div>
+        <MapInteractionOverlays
+          showScrollZoomHint={showScrollZoomHint}
+          tipPositionClassName="bottom-3 left-3"
+        />
       </div>
     </Modal>
   );
-};
+}
 

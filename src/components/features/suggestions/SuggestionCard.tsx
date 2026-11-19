@@ -7,10 +7,16 @@ import {
   ButtonSize,
   BadgeVariant,
   BadgeSize,
+  CardVariant,
+  IconSize,
+  IconTone,
+  LabelAsTag,
+  LabelVariant,
+  LabelSize,
 } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { getCategoryMeta } from '#shared/data/categories';
-import { Badge, Button, IconButton } from '#shared/ui';
+import { Badge, Button, Card, Divider, Icon, IconButton, Label, Stack, Row } from '#shared/ui';
 
 export interface SuggestionCardProps {
   key?: React.Key;
@@ -47,105 +53,110 @@ export function SuggestionCard({
   };
 
   return (
-    <div
+    <Card
       id={id}
-      className={`relative flex flex-col justify-between rounded-xl p-4 transition-all duration-micro ease-decelerate ${
-        isHighlighted
-          ? 'bg-zinc-900/90 border-2 border-amber-400/90 shadow-lg shadow-amber-500/10 ring-1 ring-amber-400/50'
-          : 'bg-zinc-950/80 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50'
-      }`}
+      variant={isHighlighted ? CardVariant.HIGHLIGHT : CardVariant.SUBTLE}
+      padded
     >
-      <div>
+      <Stack lg between className="h-full">
+        <Stack sm>
         {/* Category & Badge */}
-        <div className="flex items-center justify-between gap-1.5 mb-2">
-          <span className="inline-flex items-center gap-1 rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-medium text-zinc-300 border border-zinc-800">
-            <span>{catMeta.emoji}</span>
-            <span className="truncate">{catMeta.name}</span>
-          </span>
+        <Row between xs>
+          <Badge
+            variant={BadgeVariant.DEFAULT}
+            size={BadgeSize.XS}
+            leftIcon={<span>{catMeta.emoji}</span>}
+          >
+            {catMeta.name}
+          </Badge>
 
-          <div className="flex items-center gap-1.5">
+          <Row xs>
             {isHighlighted && (
-              <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-black uppercase text-black">
+              <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS}>
                 Picked 🎲
-              </span>
+              </Badge>
             )}
             {suggestion.badge && !isHighlighted && (
               <Badge variant={BadgeVariant.VIOLET} size={BadgeSize.XS}>
                 {suggestion.badge}
               </Badge>
             )}
-          </div>
-        </div>
+          </Row>
+        </Row>
 
         {/* Title & Description */}
-        <h3 className="text-sm font-bold text-zinc-100 tracking-tight line-clamp-1">
-          {suggestion.title}
-        </h3>
-        <p className="mt-1 text-xs text-zinc-400 leading-relaxed line-clamp-2">
-          {suggestion.description}
-        </p>
+        <Stack xs>
+          <h3 className="text-body font-bold text-content-primary tracking-tight line-clamp-1">
+            {suggestion.title}
+          </h3>
+          <p className="text-body-muted leading-relaxed line-clamp-2">
+            {suggestion.description}
+          </p>
+        </Stack>
 
         {/* Venue or Location */}
         {suggestion.venueOrPlace && (
-          <div className="mt-2.5 flex items-center gap-1 text-[11px] text-zinc-400 truncate">
+          <Row xs className="min-w-0">
             {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME ? (
-              <Home className="h-3 w-3 text-amber-400 shrink-0" />
+              <Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />
             ) : scope === ScopeFilter.WORLDWIDE ? (
-              <Globe className="h-3 w-3 text-cyan-400 shrink-0" />
+              <Icon icon={Globe} size={IconSize.XS} tone={IconTone.ACCENT} />
             ) : (
-              <MapPin className="h-3 w-3 text-rose-400 shrink-0" />
+              <Icon icon={MapPin} size={IconSize.XS} tone={IconTone.DANGER} />
             )}
-            <span className="truncate">
+            <span className="text-caption truncate">
               {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME
                 ? getHomeSpaceDisplay(suggestion.venueOrPlace)
                 : suggestion.venueOrPlace}
             </span>
-          </div>
+          </Row>
         )}
-      </div>
+      </Stack>
 
       {/* Footer Actions */}
-      <div className="mt-4 pt-3 border-t border-zinc-850/80 flex items-center justify-between gap-2">
-        <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
-          {suggestion.vibe}
-        </span>
+      <Stack md>
+        <Divider decorative />
+        <Row between sm>
+          <Label as={LabelAsTag.SPAN} variant={LabelVariant.UPPERCASE_MUTED} size={LabelSize.TWO_XS}>
+            {suggestion.vibe}
+          </Label>
 
-        <div className="flex items-center gap-1.5">
-          {alreadyInPlan ? (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
-              <Check className="h-3.5 w-3.5" />
-              In Itinerary
-            </span>
-          ) : (
-            <>
-              {onCustomize && (
-                <IconButton
-                  icon={<Edit3 className="h-3.5 w-3.5" />}
-                  aria-label="Customize notes or time before adding"
-                  title="Customize notes or time before adding"
-                  variant={ButtonVariant.GHOST}
+          <Row xs>
+            {alreadyInPlan ? (
+              <Row xs>
+                <Icon icon={Check} size={IconSize.SM} tone={IconTone.SUCCESS} />
+                <span className="text-body-small font-semibold text-success-content">In Itinerary</span>
+              </Row>
+            ) : (
+              <>
+                {onCustomize && (
+                  <IconButton
+                    icon={<Icon icon={Edit3} size={IconSize.SM} />}
+                    aria-label="Customize notes or time before adding"
+                    title="Customize notes or time before adding"
+                    variant={ButtonVariant.GHOST}
+                    size={ButtonSize.XS}
+                    disabled={isLocking || isDisabled}
+                    onClick={actionCustomize}
+                  />
+                )}
+
+                <Button
+                  variant={ButtonVariant.CONTRAST}
                   size={ButtonSize.XS}
                   disabled={isLocking || isDisabled}
-                  onClick={actionCustomize}
-                  className="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
-                />
-              )}
-
-              <Button
-                variant={ButtonVariant.SECONDARY}
-                size={ButtonSize.XS}
-                disabled={isLocking || isDisabled}
-                isLoading={isLocking}
-                leftIcon={<Plus className="h-3.5 w-3.5 shrink-0" />}
-                onClick={actionLockIn}
-                className="!bg-white !text-black hover:!bg-zinc-200 border-none font-bold tracking-tight !rounded-lg !px-2.5 !py-1"
-              >
-                Lock In
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+                  isLoading={isLocking}
+                  leftIcon={<Icon icon={Plus} size={IconSize.SM} />}
+                  onClick={actionLockIn}
+                >
+                  Lock In
+                </Button>
+              </>
+            )}
+          </Row>
+        </Row>
+      </Stack>
+      </Stack>
+    </Card>
   );
-};
+}

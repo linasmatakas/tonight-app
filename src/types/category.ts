@@ -54,8 +54,6 @@ export interface CategoryMeta {
   emoji: string;
   tagline: string;
   accentColor: string; // Tailwind color classes
-  bgLight: string;
-  borderActive: string;
 }
 
 export interface CategoryOption {

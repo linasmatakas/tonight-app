@@ -3,16 +3,13 @@ import {
   LogOut,
   Sparkles,
   CheckCircle2,
-  AlertTriangle,
   User as UserIcon,
   RefreshCw,
 } from 'lucide-react';
 import { useAuth, useToast, useActivities, useAppForm, useFormFieldValue } from '#shared/hooks';
 import {
   AuthFormField,
-  VerificationPurpose,
   ToastVariant,
-  TOAST_TIMING,
   ButtonVariant,
   ButtonSize,
   LabelVariant,
@@ -22,18 +19,27 @@ import {
   BadgeSize,
   AvatarSize,
   AvatarColor,
+  NoticeVariant,
+  IconSize,
+  IconTone,
+  LayoutAlign,
   type FormFieldStore,
 } from '#shared/types';
 import { updateProfileSchema } from '#shared/schemas/auth';
 import {
   Form,
   Button,
+  Icon,
   InputField,
   Label,
   Toggle,
   Badge,
   Avatar,
+  Card,
+  Notice,
   FormErrorBanner,
+  Stack,
+  Row,
 } from '#shared/ui';
 
 export interface UserProfileViewProps {
@@ -76,17 +82,17 @@ function ProfileIdentityCard({
     : displayName || fallbackDisplayName || fallbackEmailPrefix;
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+    <Card compact>
+      <Row between>
+        <Row md>
           <Avatar
             name={currentPostingName || 'Member'}
             color={avatarColor || AvatarColor.VIOLET}
             size={AvatarSize.LG}
             isAnonymous={isAliasActive}
           />
-          <div>
-            <div className="flex items-center gap-2">
+          <Stack xs>
+            <Row sm>
               <Label as={LabelAsTag.SPAN} variant={LabelVariant.MUTED} size={LabelSize.XS}>Posting As:</Label>
               <Badge
                 variant={isAliasActive ? BadgeVariant.INDIGO : BadgeVariant.EMERALD}
@@ -94,27 +100,26 @@ function ProfileIdentityCard({
               >
                 {isAliasActive ? 'Anonymous Alias Active' : 'Display Name Active'}
               </Badge>
-            </div>
-            <h3 className="text-base font-bold text-white mt-0.5">
+            </Row>
+            <h3 className="text-subheading font-bold text-content-primary">
               {currentPostingName}
             </h3>
-          </div>
-        </div>
+          </Stack>
+        </Row>
 
         <Button
           type="button"
-          variant={ButtonVariant.SECONDARY}
+          variant={ButtonVariant.DANGER}
           size={ButtonSize.XS}
           onClick={onLogout}
           disabled={disabled}
-          leftIcon={<LogOut className="h-3.5 w-3.5" />}
-          className="!border-zinc-800 !bg-zinc-900 !text-rose-400 hover:!bg-rose-500/10 hover:!text-rose-300 transition"
+          leftIcon={<Icon icon={LogOut} size={IconSize.SM} />}
           title="Switch to guest or another account"
         >
           <span className="hidden sm:inline">Log Out</span>
         </Button>
-      </div>
-    </div>
+      </Row>
+    </Card>
   );
 }
 
@@ -126,8 +131,6 @@ export function UserProfileView({
 }: UserProfileViewProps) {
   const {
     user,
-    sendVerificationCode,
-    verifyEmailCode,
     updateProfile,
     logout,
     regenerateAlias,
@@ -139,14 +142,6 @@ export function UserProfileView({
   const [profileSuccessMsg, setProfileSuccessMsg] = useState<string | undefined>(undefined);
   const [generalError, setGeneralError] = useState<string | undefined>(undefined);
 
-  // Verification state for unverified accounts
-  const [verificationCode, setVerificationCode] = useState('');
-  const [codeSent, setCodeSent] = useState(false);
-  const [sendingCode, setSendingCode] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState<number>(0);
-  const [deliveryNotice, setDeliveryNotice] = useState<string | undefined>(undefined);
-  const [isVerifyingCode, setIsVerifyingCode] = useState(false);
-
   const form = useAppForm({
     schema: updateProfileSchema,
     defaultValues: {
@@ -154,21 +149,11 @@ export function UserProfileView({
       anonymousAlias: user?.anonymousAlias || '',
       useAlias: user?.useAlias !== false,
     },
-    disabled: sendingCode || isVerifyingCode,
   });
 
   const { isSubmitting, isDisabled } = form;
   const isDirty = form.useDirty();
   const useAlias = form.useFieldValue('useAlias');
-
-  // 60-second cooldown countdown
-  useEffect(() => {
-    if (resendCooldown <= 0) {return;}
-    const interval = setInterval(() => {
-      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [resendCooldown]);
 
   useEffect(() => {
     onSavingChange?.(isSubmitting);
@@ -177,55 +162,6 @@ export function UserProfileView({
   useEffect(() => {
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
-
-  const actionSendVerification = async () => {
-    if (!user?.email) {return;}
-    setSendingCode(true);
-    setGeneralError(undefined);
-    setDeliveryNotice(undefined);
-
-    const res = await sendVerificationCode(user.email, VerificationPurpose.VERIFY);
-    if (!res.success) {
-      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', ToastVariant.ERROR);
-      if (res.retryAfter) {
-        setResendCooldown(res.retryAfter);
-      }
-    } else {
-      setCodeSent(true);
-      setResendCooldown(60);
-      if (res.deliveryWarning) {
-        setDeliveryNotice(res.deliveryWarning);
-      }
-      triggerToast(
-        'Verification code sent! ✉️',
-        `Check ${user.email} for your 6-digit code`,
-        ToastVariant.INFO,
-        { duration: TOAST_TIMING.PERSISTENT_NOTICE }
-      );
-    }
-    setSendingCode(false);
-  };
-
-  const actionVerifyExistingEmail = async () => {
-    if (!user?.email || !verificationCode.trim()) {
-      setGeneralError('Please enter your 6-digit verification code.');
-      return;
-    }
-    setIsVerifyingCode(true);
-    setGeneralError(undefined);
-
-    const res = await verifyEmailCode(user.email, verificationCode.trim());
-    if (!res.success) {
-      setGeneralError(res.error || 'Verification code failed');
-      triggerToast('Verification failed', res.error || 'Invalid or expired code', ToastVariant.ERROR);
-    } else {
-      triggerToast('Email verified! ✅', 'Your account is now verified.', ToastVariant.SUCCESS);
-      setVerificationCode('');
-      setCodeSent(false);
-      setDeliveryNotice(undefined);
-    }
-    setIsVerifyingCode(false);
-  };
 
   const actionSaveProfile = form.handleSubmit(async (data) => {
     setGeneralError(undefined);
@@ -273,17 +209,12 @@ export function UserProfileView({
     triggerToast('Logged out', 'Switched to guest session.', ToastVariant.INFO);
   };
 
-  const actionChangeVerificationCode = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setVerificationCode(e.target.value.replace(/\D/g, ''));
-  };
-
   return (
     <Form id={formId} onSubmit={actionSaveProfile}>
       {profileSuccessMsg && (
-        <div className="shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300 flex items-start gap-2">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
-          <span>{profileSuccessMsg}</span>
-        </div>
+        <Notice variant={NoticeVariant.SUCCESS} compact>
+          {profileSuccessMsg}
+        </Notice>
       )}
 
       <FormErrorBanner message={generalError} />
@@ -302,79 +233,19 @@ export function UserProfileView({
       />
 
       {/* Profile Editing Form Fields */}
-      <div className="space-y-3.5">
+      <Stack md>
         {/* Account Email & Verification Status */}
-        <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-3.5">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Label as={LabelAsTag.SPAN} variant={LabelVariant.SECONDARY} size={LabelSize.XS}>Account Email</Label>
-                {user?.isEmailVerified ? (
-                  <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.XS} leftIcon={<CheckCircle2 className="h-3 w-3" />}>
-                    Verified
-                  </Badge>
-                ) : (
-                  <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS} leftIcon={<AlertTriangle className="h-3 w-3" />}>
-                    Unverified
-                  </Badge>
-                )}
-              </div>
-              <p className="text-xs text-zinc-300 mt-1 font-mono">{user?.email}</p>
-            </div>
-            {!user?.isEmailVerified && (
-              <Button
-                type="button"
-                variant={ButtonVariant.SECONDARY}
-                size={ButtonSize.XS}
-                onClick={actionSendVerification}
-                disabled={isDisabled || resendCooldown > 0}
-              >
-                {sendingCode
-                  ? 'Sending...'
-                  : resendCooldown > 0
-                  ? `Wait ${resendCooldown}s`
-                  : 'Verify Email'}
-              </Button>
-            )}
-          </div>
-
-          {/* Inline verification code input for unverified accounts */}
-          {!user?.isEmailVerified && codeSent && (
-            <div className="mt-3 pt-3 border-t border-zinc-800/80">
-              <Label as={LabelAsTag.SPAN} variant={LabelVariant.DEFAULT} size={LabelSize.XS} className="block mb-1.5 font-medium">
-                Enter the 6-digit code sent to your email:
-              </Label>
-              <div className="flex items-center gap-2">
-                <div className="flex-1">
-                  <InputField
-                    type="text"
-                    maxLength={6}
-                    value={verificationCode}
-                    onChange={actionChangeVerificationCode}
-                    placeholder="6-digit code"
-                    className="font-mono tracking-widest text-center"
-                    disabled={isDisabled}
-                  />
-                </div>
-                <Button
-                  type="button"
-                  variant={ButtonVariant.PRIMARY}
-                  size={ButtonSize.SM}
-                  onClick={actionVerifyExistingEmail}
-                  disabled={isDisabled || verificationCode.trim().length !== 6}
-                  isLoading={isVerifyingCode}
-                >
-                  Confirm
-                </Button>
-              </div>
-              {deliveryNotice && (
-                <div className="mt-2 rounded-lg bg-amber-500/10 border border-amber-500/30 p-2 text-[11px] text-amber-200/90 leading-relaxed">
-                  {deliveryNotice}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        <Card compact>
+          <Stack xs>
+            <Row sm>
+              <Label as={LabelAsTag.SPAN} variant={LabelVariant.SECONDARY} size={LabelSize.XS}>Account Email</Label>
+              <Badge variant={BadgeVariant.EMERALD} size={BadgeSize.XS} leftIcon={<Icon icon={CheckCircle2} size={IconSize.XS} />}>
+                Verified
+              </Badge>
+            </Row>
+            <p className="text-body-small text-content-secondary font-mono">{user?.email}</p>
+          </Stack>
+        </Card>
 
         {/* Turn Off / On Alias Toggle */}
         <Toggle
@@ -395,46 +266,46 @@ export function UserProfileView({
           type="text"
           label="Display Name (Unique)"
           labelVariant={LabelVariant.UPPERCASE}
-          labelExtra={<span className="text-[10px] text-zinc-500">1 per user • Changeable</span>}
-          leftElement={<UserIcon className="h-4 w-4 text-zinc-500" />}
+          labelExtra={<span className="text-caption">1 per user • Changeable</span>}
+          leftElement={<Icon icon={UserIcon} size={IconSize.MD} tone={IconTone.MUTED} />}
           placeholder="e.g. Alex Rivera"
           hint="Must be unique across all users and not clash with anyone's alias. If you change this, your past and current posts made without an alias update automatically!"
         />
 
         {/* Anonymous Alias Field */}
-        <div>
-          <div className="flex gap-2 items-start">
+        <Stack xs>
+          <Row align={LayoutAlign.START} sm>
             <div className="flex-1">
               <InputField
                 {...form.getField('anonymousAlias')}
                 type="text"
                 label="Anonymous Alias (Unique)"
                 labelVariant={LabelVariant.UPPERCASE}
-                labelExtra={<span className="text-[10px] text-zinc-500">Unique to you • Changeable</span>}
-                leftElement={<Sparkles className="h-4 w-4 text-zinc-500" />}
+                labelExtra={<span className="text-caption">Unique to you • Changeable</span>}
+                leftElement={<Icon icon={Sparkles} size={IconSize.MD} tone={IconTone.MUTED} />}
                 placeholder="e.g. Neon Flâneur #18"
               />
             </div>
             <div className="pt-6">
               <Button
                 type="button"
-                variant={ButtonVariant.SECONDARY}
+                variant={ButtonVariant.ACCENT_SOFT}
                 size={ButtonSize.SM}
                 disabled={isDisabled}
                 onClick={actionRerollAlias}
                 title="Generate a guaranteed conflict-free random nocturnal alias"
-                leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
-                className="border-violet-500/30 bg-violet-900/30 text-violet-200 hover:bg-violet-900/50 shrink-0 h-[38px]"
+                leftIcon={<Icon icon={RefreshCw} size={IconSize.SM} />}
+                className="shrink-0 h-[38px]"
               >
                 Reroll
               </Button>
             </div>
-          </div>
-          <p className="mt-1 text-[11px] text-zinc-400 leading-relaxed">
+          </Row>
+          <p className="text-body-muted leading-relaxed">
             Must be unique across all users and cannot match anyone's display name.
           </p>
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </Form>
   );
 }

@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import { useFilters, useActivities, useModal, useMapWheelZoom } from '#shared/hooks';
-import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize } from '#shared/types';
+import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, CardVariant, DividerTone, DotSize, DotTone, LayoutAlign, IconSize, IconTone } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { CATEGORIES } from '#shared/data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import { createNocturnalMap } from '#shared/utils/maps';
-import { Badge, Button, SelectableGroup, IconButton } from '#shared/ui';
+import { MapInteractionOverlays } from '#features/places/widgets';
+import { Badge, Button, Card, Divider, Dot, SelectableGroup, IconButton, Stack, Row, Icon } from '#shared/ui';
 import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
 
 interface TonightDashboardMapProps {
@@ -154,20 +155,20 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
       const catMeta = CATEGORIES[act.category];
       const isDoing = act.hasPlusOned;
 
-      const borderClass = isDoing ? 'border-emerald-300' : 'border-violet-500/50';
-      const pinColor = isDoing ? 'bg-emerald-500' : 'bg-violet-600';
+      const borderClass = isDoing ? 'border-success-line' : 'border-accent-line';
+      const pinColor = isDoing ? 'bg-success-fill' : 'bg-accent-fill';
 
       const markerHtml = `
         <div class="cursor-pointer group relative flex flex-col items-center">
           <div class="px-2 py-0.5 rounded-full ${
             isDoing
-              ? 'bg-emerald-500 text-slate-950 font-extrabold border ' + borderClass
-              : 'bg-zinc-900/95 text-zinc-100 border ' + borderClass
-          } shadow-xl text-[11px] font-semibold flex items-center gap-1 transition-transform group-hover:scale-110">
+              ? 'bg-success-fill text-app-surface font-extrabold border ' + borderClass
+              : 'bg-surface-secondary text-content-primary border ' + borderClass
+          } shadow-xl text-micro font-semibold flex items-center gap-1 transition-transform group-hover:scale-110">
             <span>${catMeta?.emoji || '✨'}</span>
             <span>+${act.plusOnesCount}</span>
           </div>
-          <div class="w-3.5 h-3.5 -mt-1 rotate-45 ${pinColor} border-r border-b border-black/40"></div>
+          <div class="w-3.5 h-3.5 -mt-1 rotate-45 ${pinColor} border-r border-b border-app-surface"></div>
         </div>
       `;
 
@@ -196,13 +197,13 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   }, [mappableActivities, selectedActivity, getCoordinatesForActivity]);
 
   return (
-    <div className="relative rounded-3xl border border-zinc-800 bg-zinc-950/90 overflow-hidden shadow-2xl">
+    <Card variant={CardVariant.SUBTLE} className="overflow-hidden border-line-default shadow-2xl">
       {/* Category Filter Pills on Map Top */}
-      <div className="p-3 sm:p-4 bg-zinc-900/90 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 z-10 relative">
-        <div className="flex flex-wrap items-center gap-2">
-          <Compass className="h-4 w-4 text-violet-400" />
-          <h3 className="text-xs sm:text-sm font-bold text-zinc-100">
-            Tonight Map • <span className="text-violet-300">{selectedCity.displayName}</span>
+      <div className="p-3 sm:p-card bg-surface-secondary border-b border-line-subtle flex flex-wrap items-center justify-between gap-2 z-10 relative">
+        <Row wrap sm>
+          <Icon icon={Compass} size={IconSize.MD} tone={IconTone.ACCENT} />
+          <h3 className="text-body-small sm:text-body font-bold text-content-primary">
+            Tonight Map • <span className="text-accent-content">{selectedCity.displayName}</span>
           </h3>
           <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
             {mappableActivities.length} venue pins
@@ -213,15 +214,15 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
             <Badge
               variant={showHomeTray ? BadgeVariant.AMBER : BadgeVariant.DEFAULT}
               size={BadgeSize.XS}
-              leftIcon={<HomeIcon className="h-3 w-3 text-amber-400" />}
+              leftIcon={<Icon icon={HomeIcon} size={IconSize.XS} tone={IconTone.WARNING} />}
               onClick={actionToggleHomeTray}
-              className="cursor-pointer hover:border-amber-400/50"
+              className="hover:border-warning-line"
               title="At Home activities don't have physical coordinates on the map"
             >
               {atHomeActivities.length} at home (no map pin)
             </Badge>
           )}
-        </div>
+        </Row>
 
         {/* Quick Category Filter Bar via SelectableGroup */}
         <SelectableGroup<CategoryFilter>
@@ -235,12 +236,12 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
               value: c.id,
               icon: <span>{c.emoji}</span>,
               label: c.name.split(' ')[0],
-              accentColor: `${c.accentColor} font-semibold ring-1 ring-white/20`,
+              accentColor: `${c.accentColor} font-semibold ring-1 ring-line-strong`,
             })),
           ]}
           value={activeCategoryFilter}
           onChange={actionChangeCategoryFilter}
-          gridClassName="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0"
+          gridClassName="flex items-center gap-1.5 overflow-x-auto scrollbar-hidden max-w-full pb-1 sm:pb-0"
         />
       </div>
 
@@ -250,122 +251,120 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
 
         {/* Selected Activity Floating Overlay Sheet / Card */}
         {selectedActivity && (
-          <div className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-sm z-20 bg-zinc-900/95 backdrop-blur-md border border-zinc-700/80 rounded-2xl p-4 shadow-2xl text-zinc-100 animate-in fade-in slide-in-from-bottom-3 duration-panel ease-decelerate">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs px-2 py-0.5 rounded-md bg-zinc-800 text-amber-300 font-medium">
-                    {CATEGORIES[selectedActivity.category]?.emoji} {CATEGORIES[selectedActivity.category]?.name}
-                  </span>
-                  <span className="text-[11px] text-zinc-400">{selectedActivity.timeSlot}</span>
-                </div>
-                <h4 className="text-sm font-bold text-white line-clamp-2">{selectedActivity.title}</h4>
-                {selectedActivity.venueOrPlace && (
-                  <p className="text-xs text-zinc-300 flex items-center gap-1 font-medium">
-                    {selectedActivity.scope === PlanScope.HOME ? (
-                      <HomeIcon className="h-3 w-3 text-amber-400 shrink-0" />
-                    ) : (
-                      <MapPin className="h-3 w-3 text-rose-400 shrink-0" />
-                    )}
-                    <span>
-                      {selectedActivity.scope === PlanScope.HOME
-                        ? getHomeSpaceDisplay(selectedActivity.venueOrPlace)
-                        : selectedActivity.venueOrPlace}
-                    </span>
-                  </p>
-                )}
-              </div>
-
-              <IconButton
-                icon={<X className="h-4 w-4" />}
-                aria-label="Close activity preview"
-                size={ButtonSize.XS}
-                variant={ButtonVariant.GHOST}
-                onClick={actionClosePreview}
-                className="text-zinc-400 hover:text-white"
-              />
-            </div>
-
-            {selectedActivity.description && (
-              <p className="mt-2 text-xs text-zinc-400 line-clamp-2">{selectedActivity.description}</p>
-            )}
-
-            {/* Actions: +1 I'm in (Active) or count badge (Expired), and Google Maps (for non-home) */}
-            <div className="mt-3 pt-3 border-t border-zinc-800 flex items-center gap-2">
-              {selectedActivity.isExpired ? (
-                <div
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-zinc-900/80 border border-zinc-800 text-xs text-zinc-400 select-none"
-                  title={`${selectedActivity.plusOnesCount} ${selectedActivity.plusOnesCount === 1 ? 'person joined' : 'people joined'}`}
-                >
-                  <Users className="h-3.5 w-3.5 text-zinc-500" />
-                  <span>Joined:</span>
-                  <span className="font-mono font-semibold text-zinc-200">{selectedActivity.plusOnesCount}</span>
-                </div>
-              ) : (
-                <Button
-                  variant={selectedActivity.hasPlusOned ? ButtonVariant.SECONDARY : ButtonVariant.GRADIENT}
-                  size={ButtonSize.SM}
-                  onClick={actionTogglePlusOne(selectedActivity.id)}
-                  disabled={!selectedActivity.hasPlusOned && mySlotsUsed >= maxSlots}
-                  className="flex-1 !rounded-xl"
-                >
-                  {selectedActivity.hasPlusOned ? (
-                    <span className="flex items-center gap-1.5">
-                      <Check className="h-3.5 w-3.5 stroke-[2.5] text-emerald-400" />
-                      <span>I'm in</span>
-                      <span className="font-mono text-[11px] font-bold bg-emerald-500/30 px-1.5 py-0.2 rounded-full">
-                        {selectedActivity.plusOnesCount}
+          <Card
+            padded
+            className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-sm z-20 bg-surface-secondary/90 backdrop-blur-md border-line-strong shadow-2xl"
+          >
+            <Stack md>
+              <Row align={LayoutAlign.START} between md>
+                <Stack xs>
+                  <Row sm>
+                    <Badge variant={BadgeVariant.AMBER} size={BadgeSize.XS} compact>
+                      {CATEGORIES[selectedActivity.category]?.emoji} {CATEGORIES[selectedActivity.category]?.name}
+                    </Badge>
+                    <span className="text-caption">{selectedActivity.timeSlot}</span>
+                  </Row>
+                  <h4 className="text-body font-bold text-content-primary line-clamp-2">{selectedActivity.title}</h4>
+                  {selectedActivity.venueOrPlace && (
+                    <Row xs>
+                      {selectedActivity.scope === PlanScope.HOME ? (
+                        <Icon icon={HomeIcon} size={IconSize.XS} tone={IconTone.WARNING} />
+                      ) : (
+                        <Icon icon={MapPin} size={IconSize.XS} tone={IconTone.DANGER} />
+                      )}
+                      <span className="text-body-small text-content-secondary font-medium">
+                        {selectedActivity.scope === PlanScope.HOME
+                          ? getHomeSpaceDisplay(selectedActivity.venueOrPlace)
+                          : selectedActivity.venueOrPlace}
                       </span>
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1.5">
-                      <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-white/20 text-white text-[10px] font-extrabold">+1</span>
-                      <span>I'm in</span>
-                      <span className="font-mono text-[11px] font-bold bg-white/20 px-1.5 py-0.2 rounded-full">
-                        {selectedActivity.plusOnesCount}
-                      </span>
-                    </span>
+                    </Row>
                   )}
-                </Button>
+                </Stack>
+
+                <IconButton
+                  icon={<Icon icon={X} size={IconSize.MD} />}
+                  aria-label="Close activity preview"
+                  size={ButtonSize.XS}
+                  variant={ButtonVariant.GHOST}
+                  onClick={actionClosePreview}
+                />
+              </Row>
+
+              {selectedActivity.description && (
+                <p className="text-body-muted line-clamp-2">{selectedActivity.description}</p>
               )}
 
-              {selectedActivity.scope !== PlanScope.HOME && (
-                <Button
-                  variant={ButtonVariant.SECONDARY}
-                  size={ButtonSize.ICON}
-                  onClick={actionOpenVenueModal(selectedActivity)}
-                  className="!h-9 !w-9 !rounded-xl text-amber-400 hover:text-amber-300"
-                  title="View venue details & map"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          </div>
+              <Divider tone={DividerTone.DEFAULT} decorative />
+
+              {/* Actions: +1 I'm in (Active) or count badge (Expired), and Google Maps (for non-home) */}
+              <Row sm>
+                {selectedActivity.isExpired ? (
+                  <div
+                    className="flex-1 py-2 px-3 rounded-control bg-surface-primary border border-line-subtle text-body-muted select-none"
+                    title={`${selectedActivity.plusOnesCount} ${selectedActivity.plusOnesCount === 1 ? 'person joined' : 'people joined'}`}
+                  >
+                    <Row center sm>
+                      <Icon icon={Users} size={IconSize.SM} tone={IconTone.MUTED} />
+                      <span>Joined:</span>
+                      <span className="font-mono font-semibold text-content-primary">{selectedActivity.plusOnesCount}</span>
+                    </Row>
+                  </div>
+                ) : (
+                  <Button
+                    variant={selectedActivity.hasPlusOned ? ButtonVariant.SECONDARY : ButtonVariant.GRADIENT}
+                    size={ButtonSize.SM}
+                    onClick={actionTogglePlusOne(selectedActivity.id)}
+                    disabled={!selectedActivity.hasPlusOned && mySlotsUsed >= maxSlots}
+                    className="flex-1"
+                  >
+                    {selectedActivity.hasPlusOned ? (
+                      <>
+                        <Icon icon={Check} size={IconSize.SM} tone={IconTone.SUCCESS} className="stroke-[2.5]" />
+                        <span>I'm in</span>
+                        <span className="font-mono text-micro font-bold bg-success-surface border border-success-line text-success-content px-1.5 py-0.5 rounded-full">
+                          {selectedActivity.plusOnesCount}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-white/25 text-white text-micro font-extrabold">+1</span>
+                        <span>I'm in</span>
+                        <span className="font-mono text-micro font-bold bg-white/25 px-1.5 py-0.5 rounded-full">
+                          {selectedActivity.plusOnesCount}
+                        </span>
+                      </>
+                    )}
+                  </Button>
+                )}
+
+                {selectedActivity.scope !== PlanScope.HOME && (
+                  <IconButton
+                    variant={ButtonVariant.WARNING_SOFT}
+                    size={ButtonSize.MD}
+                    onClick={actionOpenVenueModal(selectedActivity)}
+                    aria-label="View venue details & map"
+                    title="View venue details & map"
+                    icon={<Icon icon={ExternalLink} size={IconSize.MD} />}
+                  />
+                )}
+              </Row>
+            </Stack>
+          </Card>
         )}
 
         {/* Legend / Quick Add helper pill on top-left */}
-        <div className="absolute top-4 left-4 z-10 pointer-events-none hidden sm:flex items-center gap-2 bg-zinc-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-zinc-800 text-[11px] text-zinc-300">
-          <span className="h-2 w-2 rounded-full bg-violet-400 animate-pulse" />
-          <span>Click any pin to inspect or +1 the plan</span>
+        <div className="absolute top-4 left-4 z-10 pointer-events-none hidden sm:block bg-surface-primary/90 backdrop-blur-md px-3 py-1.5 rounded-control border border-line-subtle text-micro text-content-secondary">
+          <Row sm>
+            <Dot size={DotSize.SM} tone={DotTone.ACCENT} pulse />
+            <span>Click any pin to inspect or +1 the plan</span>
+          </Row>
         </div>
 
-        {/* Zoom hint overlay when scrolling without Shift */}
-        <div
-          className={`absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-black/50 backdrop-blur-[1px] transition-opacity duration-panel ease-decelerate ${
-            showScrollZoomHint ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <div className="bg-zinc-900/95 border border-zinc-700 text-zinc-100 px-3.5 py-1.5 rounded-xl text-xs font-medium shadow-2xl flex items-center gap-2">
-            <span>Use <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-600 text-[11px] font-mono text-amber-300">⇧ Shift</kbd> + scroll to zoom map</span>
-          </div>
-        </div>
-
-        {/* Tip helper overlay bottom right */}
-        <div className="absolute bottom-3 right-3 z-10 bg-black/75 px-2.5 py-1 rounded text-[10px] text-zinc-300 pointer-events-none hidden sm:flex items-center gap-2">
-          <span>Hold <kbd className="px-1 py-0.2 rounded bg-zinc-800 border border-zinc-700 text-[9px] font-mono text-amber-300">⇧ Shift</kbd> + scroll to zoom</span>
-        </div>
+        <MapInteractionOverlays
+          showScrollZoomHint={showScrollZoomHint}
+          tipPositionClassName="bottom-3 right-3 hidden sm:flex"
+        />
       </div>
-    </div>
+    </Card>
   );
-};
+}

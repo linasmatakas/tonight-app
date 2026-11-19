@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth, useToast, useActivities, useAppForm } from '#shared/hooks';
-import { AuthFormField, ToastVariant, LabelVariant } from '#shared/types';
+import { AuthFormField, ButtonSize, ButtonVariant, IconSize, IconTone, ToastVariant, LabelVariant } from '#shared/types';
 import { loginUserSchema } from '#shared/schemas/auth';
-import { Form, InputField, FormErrorBanner } from '#shared/ui';
+import { Form, Icon, IconButton, InputField, FormErrorBanner } from '#shared/ui';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
 export interface LoginFormProps {
@@ -98,39 +98,35 @@ export function LoginForm({
       />
 
       {/* Email Field with direct spread */}
-      <div>
-        <InputField
-          {...form.getField('email')}
-          type="email"
-          label="Email"
-          labelVariant={LabelVariant.UPPERCASE_MUTED}
-          leftElement={<Mail className="h-4 w-4 text-zinc-500" />}
-          placeholder="e.g. your@email.com"
-        />
-      </div>
+      <InputField
+        {...form.getField('email')}
+        type="email"
+        label="Email"
+        labelVariant={LabelVariant.UPPERCASE_MUTED}
+        leftElement={<Icon icon={Mail} size={IconSize.MD} tone={IconTone.MUTED} />}
+        placeholder="e.g. your@email.com"
+      />
 
       {/* Password Field with direct spread */}
-      <div>
-        <InputField
-          {...form.getField('password')}
-          type={showPassword ? 'text' : 'password'}
-          label="Password"
-          labelVariant={LabelVariant.UPPERCASE_MUTED}
-          leftElement={<Lock className="h-4 w-4 text-zinc-500" />}
-          rightElement={
-            <button
-              type="button"
-              onClick={actionToggleShowPassword}
-              tabIndex={-1}
-              className="text-zinc-500 hover:text-zinc-300 p-1 focus:outline-none transition-colors"
-              title={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          }
-          placeholder=""
-        />
-      </div>
+      <InputField
+        {...form.getField('password')}
+        type={showPassword ? 'text' : 'password'}
+        label="Password"
+        labelVariant={LabelVariant.UPPERCASE_MUTED}
+        leftElement={<Icon icon={Lock} size={IconSize.MD} tone={IconTone.MUTED} />}
+        rightElement={
+          <IconButton
+            variant={ButtonVariant.GHOST}
+            size={ButtonSize.XS}
+            onClick={actionToggleShowPassword}
+            tabIndex={-1}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            title={showPassword ? 'Hide password' : 'Show password'}
+            icon={<Icon icon={showPassword ? EyeOff : Eye} size={IconSize.MD} />}
+          />
+        }
+        placeholder=""
+      />
 
       {/* General Form Error Alert */}
       <FormErrorBanner message={generalError} />

@@ -2,12 +2,14 @@ import React from 'react';
 import { Label } from './Label';
 import { FieldError } from './FieldError';
 import { CharacterCount } from './CharacterCount';
+import { Row } from '../layout/Row';
 import {
   LabelAsTag,
   FormFieldLayout,
   JsDomAttr,
   type BaseFormFieldWrapperProps,
 } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
 
 export interface FormFieldWrapperProps extends BaseFormFieldWrapperProps {
   children: React.ReactNode;
@@ -35,7 +37,7 @@ export function FormFieldWrapper({
   hasError,
   maxLength,
   currentLength,
-  wrapperClassName = 'space-y-1',
+  wrapperClassName = 'flex flex-col gap-1',
   layout = FormFieldLayout.VERTICAL,
   children,
 }: FormFieldWrapperProps): React.ReactElement {
@@ -63,24 +65,22 @@ export function FormFieldWrapper({
 
   const headerNode =
     labelNode || labelExtra || charCountNode ? (
-      <div className="flex items-center justify-between gap-2">
+      <Row between sm>
         {labelNode}
         {(labelExtra || charCountNode) && (
-          <div className="flex items-center gap-2">
+          <Row sm>
             {labelExtra}
             {charCountNode}
-          </div>
+          </Row>
         )}
-      </div>
+      </Row>
     ) : undefined;
 
   const hintNode =
     hint && !hasError ? (
       <p
         id={hintId}
-        className={`text-[11px] text-zinc-400 leading-relaxed ${
-          isHorizontal ? 'mt-0.5' : ''
-        }`}
+        className={cn('text-body-muted leading-relaxed', isHorizontal && 'mt-0.5')}
       >
         {hint}
       </p>
@@ -89,10 +89,10 @@ export function FormFieldWrapper({
   return (
     <div
       {...{ [JsDomAttr.FIELD]: name }}
-      className={`scroll-my-3 ${wrapperClassName}`}
+      className={cn('scroll-my-3', wrapperClassName)}
     >
       {isHorizontal ? (
-        <div className="flex items-center justify-between gap-3">
+        <Row between md>
           {(headerNode || hintNode) && (
             <div className="min-w-0 flex-1">
               {headerNode}
@@ -100,7 +100,7 @@ export function FormFieldWrapper({
             </div>
           )}
           {children}
-        </div>
+        </Row>
       ) : (
         <>
           {headerNode}

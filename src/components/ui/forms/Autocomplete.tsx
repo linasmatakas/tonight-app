@@ -1,9 +1,12 @@
 import React, { useCallback } from 'react';
 import { Loader2, X } from 'lucide-react';
-import { type FormFieldControlProps } from '#shared/types';
+import { IconSize, IconTone, type FormFieldControlProps } from '#shared/types';
 import { useFormFieldProps, useDropdownListbox } from '#shared/hooks/ui';
+import { cn } from '#shared/utils/classNames';
+import { Icon } from '../Icon';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { DropdownListbox, DropdownOptionItem } from './DropdownListbox';
+import { getControlSurfaceClasses } from './controlSurfaceClasses';
 
 export type AutocompleteOption = Record<string, unknown>;
 
@@ -153,17 +156,23 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
 
   return (
     <FormFieldWrapper {...wrapperProps}>
-      <div ref={containerRef} className={`relative w-full ${className}`}>
+      <div ref={containerRef} className={cn('relative w-full', className)}>
         <div
-          className={`flex items-center gap-1.5 rounded-xl border bg-zinc-900/90 px-3.5 py-2.5 text-xs transition shadow-sm w-full min-w-0 ${
-            wrapperProps.hasError
-              ? 'border-rose-500/80 bg-rose-950/20'
-              : isOpen
-              ? 'border-violet-500 ring-2 ring-violet-500/20 bg-zinc-900'
-              : 'border-zinc-800 hover:border-zinc-700 hover:bg-zinc-850'
-          } ${disabled ? 'opacity-50 pointer-events-none' : ''} ${innerClassName || ''}`}
+          className={cn(
+            getControlSurfaceClasses({
+              hasError: wrapperProps.hasError,
+              isActive: isOpen,
+              disabled,
+              interactiveHover: true,
+            }),
+            'flex items-center gap-1.5 px-control-x py-control-y shadow-sm',
+            disabled && 'pointer-events-none',
+            innerClassName
+          )}
         >
-          {leftElement}
+          {leftElement && (
+            <span className="inline-flex items-center justify-center shrink-0">{leftElement}</span>
+          )}
 
           <input
             {...controlProps}
@@ -183,24 +192,27 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             onChange={actionChangeInput}
             onKeyDown={listenKeyDown}
             placeholder={placeholder}
-            className={`w-full min-w-0 flex-1 bg-transparent text-zinc-100 placeholder-zinc-500 focus:outline-none truncate ${
-              inputClassName || 'text-xs'
-            }`}
+            className={cn(
+              'w-full min-w-0 flex-1 bg-transparent text-body-small text-content-primary placeholder:text-content-placeholder focus:outline-none truncate',
+              inputClassName
+            )}
           />
 
           {isLoading ? (
-            <Loader2 className="h-3.5 w-3.5 text-violet-400 animate-spin shrink-0" />
+            <Icon icon={Loader2} size={IconSize.SM} tone={IconTone.ACCENT} spin />
           ) : isOpen && value ? (
             <button
               type="button"
               onClick={actionClearInput}
-              className="text-zinc-500 hover:text-zinc-300 cursor-pointer transition shrink-0"
+              className="inline-flex items-center justify-center text-content-muted hover:text-content-secondary cursor-pointer transition shrink-0"
               aria-label="Clear search input"
             >
-              <X className="h-3.5 w-3.5" />
+              <Icon icon={X} size={IconSize.SM} />
             </button>
           ) : (
-            rightElement
+            rightElement && (
+              <span className="inline-flex items-center justify-center shrink-0">{rightElement}</span>
+            )
           )}
         </div>
 

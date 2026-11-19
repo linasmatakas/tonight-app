@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
+import { Button, Dot, Icon } from '#shared/ui';
+import { ButtonSize, ButtonVariant, DotSize, DotTone, IconSize, IconTone } from '#shared/types';
 import { CityGirlFrame } from './CityGirlFrame';
 import { CookingGamerFrame } from './CookingGamerFrame';
 import { CyberpunkBarFrame } from './CyberpunkBarFrame';
@@ -138,7 +140,7 @@ export function AppIntroScreen({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, transition: { duration: 0.4, delay: 0.5 } }}
-        className="fixed inset-0 z-[100] flex flex-col bg-zinc-950 text-zinc-100 overflow-hidden select-none touch-none overscroll-none"
+        className="fixed inset-0 z-overlay flex flex-col bg-surface-primary text-content-primary overflow-hidden select-none touch-none overscroll-none"
       >
         {/* Ambient background glow */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -219,11 +221,8 @@ export function AppIntroScreen({
           transition={{ duration: 0.4 }}
           className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none"
         >
-          <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-1.5 text-xs font-medium text-zinc-200/90 backdrop-blur-md shadow-xl">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-60" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500/80" />
-            </span>
+          <div className="flex items-center gap-2 rounded-full border border-line-strong bg-app-surface/90 px-4 py-1.5 text-body-small font-medium text-content-secondary backdrop-blur-md shadow-xl">
+            <Dot size={DotSize.SM} tone={DotTone.ACCENT} ping />
             <span className="tracking-wide select-none">{loadingMessage}</span>
           </div>
         </motion.div>
@@ -234,17 +233,19 @@ export function AppIntroScreen({
           transition={{ duration: 0.3 }}
           className="absolute top-3 right-3 z-30 pointer-events-auto"
         >
-          <button
-            type="button"
+          <Button
+            variant={ButtonVariant.OUTLINE}
+            size={ButtonSize.SM}
+            pill
             onClick={actionSkip}
-            className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md shadow-lg transition hover:bg-black/80 active:scale-95"
+            rightIcon={<Icon icon={ArrowRight} size={IconSize.SM} tone={IconTone.ACCENT} />}
+            className="bg-app-surface/90 backdrop-blur-md shadow-lg text-content-primary"
             aria-label="Enter App"
           >
-            <span>Enter</span>
-            <ArrowRight className="w-3.5 h-3.5 text-violet-400" />
-          </button>
+            Enter
+          </Button>
         </motion.div>
       </motion.div>
     </AnimatePresence>
   );
-};
+}

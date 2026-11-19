@@ -4,6 +4,7 @@ import {
   LabelSize,
   LabelAsTag,
 } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
 
 export interface LabelProps extends React.HTMLAttributes<HTMLElement> {
   /** Optional DOM element ID. */
@@ -43,38 +44,43 @@ export function Label({
   ...props
 }: LabelProps): React.ReactElement {
   const sizeClasses: Record<LabelSize, string> = {
-    [LabelSize.TWO_XS]: 'text-[9px] sm:text-[10px]',
-    [LabelSize.XS]: 'text-xs',
-    [LabelSize.SM]: 'text-sm',
-    [LabelSize.MD]: 'text-base',
+    [LabelSize.TWO_XS]: 'text-micro',
+    [LabelSize.XS]: 'text-body-small',
+    [LabelSize.SM]: 'text-body',
+    [LabelSize.MD]: 'text-subheading',
   };
 
   const variantClasses: Record<LabelVariant, string> = {
-    [LabelVariant.UPPERCASE]: 'font-semibold uppercase tracking-wider text-zinc-300',
-    [LabelVariant.UPPERCASE_LIGHT]: 'font-semibold uppercase tracking-wider text-zinc-200',
-    [LabelVariant.UPPERCASE_MUTED]: 'font-semibold uppercase tracking-wider text-zinc-400',
-    [LabelVariant.UPPERCASE_SUBTLE]: 'font-semibold uppercase tracking-wider text-zinc-500',
-    [LabelVariant.UPPERCASE_ACCENT]: 'font-semibold uppercase tracking-wider text-violet-300',
-    [LabelVariant.DEFAULT]: 'font-medium text-zinc-200',
-    [LabelVariant.MUTED]: 'font-normal text-zinc-400',
-    [LabelVariant.SUBTLE]: 'font-medium text-zinc-400',
-    [LabelVariant.SECONDARY]: 'font-semibold text-zinc-200',
+    [LabelVariant.UPPERCASE]: 'font-semibold uppercase tracking-wider text-content-secondary',
+    [LabelVariant.UPPERCASE_LIGHT]: 'font-semibold uppercase tracking-wider text-content-primary',
+    [LabelVariant.UPPERCASE_MUTED]: 'font-semibold uppercase tracking-wider text-content-muted',
+    [LabelVariant.UPPERCASE_SUBTLE]: 'font-semibold uppercase tracking-wider text-content-muted',
+    [LabelVariant.UPPERCASE_ACCENT]: 'font-semibold uppercase tracking-wider text-accent-content',
+    [LabelVariant.DEFAULT]: 'font-medium text-content-secondary',
+    [LabelVariant.MUTED]: 'font-normal text-content-muted',
+    [LabelVariant.SUBTLE]: 'font-medium text-content-muted',
+    [LabelVariant.SECONDARY]: 'font-semibold text-content-secondary',
   };
 
-  const isBlock = className.includes('block') || className.includes('w-full');
+  const isBlock = (className ?? '').includes('block') || (className ?? '').includes('w-full');
   const baseDisplay = isBlock ? 'block' : 'inline-flex items-center gap-1.5';
 
-  const combinedClassName = `${baseDisplay} ${sizeClasses[size] || sizeClasses[LabelSize.XS]} ${variantClasses[variant] || variantClasses[LabelVariant.UPPERCASE]} ${className}`.trim();
+  const combinedClassName = cn(
+    baseDisplay,
+    sizeClasses[size] || sizeClasses[LabelSize.XS],
+    variantClasses[variant] || variantClasses[LabelVariant.UPPERCASE],
+    className
+  );
 
   // If rendered as non-label, strip htmlFor to satisfy HTML semantics
   const elementProps = Component === LabelAsTag.LABEL ? { ...props, htmlFor, id } : { ...props, id };
 
   return (
     <Component {...elementProps} className={combinedClassName}>
-      {icon && <span className="inline-flex shrink-0 text-zinc-400">{icon}</span>}
+      {icon && <span className="inline-flex shrink-0 text-content-muted">{icon}</span>}
       <span>{children}</span>
       {optional && (
-        <span className="text-[10px] font-normal lowercase tracking-normal text-zinc-500 ml-1">
+        <span className="text-micro font-normal lowercase tracking-normal text-content-muted ml-1">
           ({typeof optional === 'string' ? optional : 'optional'})
         </span>
       )}

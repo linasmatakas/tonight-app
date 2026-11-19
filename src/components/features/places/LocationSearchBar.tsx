@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Check } from 'lucide-react';
 import { useFilters, useModal, useToast } from '#shared/hooks';
 import { POPULAR_CITIES } from '#shared/data/categories';
-import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant } from '#shared/types';
+import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant, IconSize, IconTone } from '#shared/types';
 import { placesApi } from '#shared/services';
-import { Autocomplete, Button } from '#shared/ui';
+import { Autocomplete, Button, Row, Icon } from '#shared/ui';
 
 export function LocationSearchBar() {
   const { selectedCity, setSelectedCity } = useFilters();
@@ -62,8 +62,6 @@ export function LocationSearchBar() {
   return (
     <Autocomplete<CityOption>
       className="w-full sm:w-[320px] md:w-[360px] lg:w-[380px] max-w-full shrink-0"
-      innerClassName="!py-2 sm:!py-2.5 !px-3.5 sm:!px-4 bg-zinc-900/95 hover:bg-zinc-850/90 border-zinc-800 shadow-md shadow-black/20"
-      inputClassName="text-xs sm:text-sm font-medium text-zinc-100 placeholder-zinc-400"
       options={suggestions}
       value={isOpen ? inputValue : selectedCity.displayName}
       onInputChange={actionInputChange}
@@ -77,13 +75,13 @@ export function LocationSearchBar() {
       headerLabel={inputValue.trim() ? 'Verified Cities' : 'Popular Cities'}
       emptyStateMessage="No matching cities found. Try typing city name (e.g. Austin, Paris, Tokyo)."
       placeholder="Search city or destination..."
-      leftElement={<MapPin className="h-4 w-4 text-violet-400 shrink-0" />}
+      leftElement={<Icon icon={MapPin} size={IconSize.MD} tone={IconTone.ACCENT} />}
       rightElement={
         <Button
-          variant={ButtonVariant.GHOST}
+          variant={ButtonVariant.ACCENT_SOFT}
           size={ButtonSize.XS}
+          compact
           onClick={actionOpenCitySelector}
-          className="!text-xs !font-semibold !text-violet-400 hover:!text-violet-300 shrink-0 !px-2 !py-0.5 !rounded-lg hover:!bg-violet-500/15"
           title="Open Switch City dialog"
         >
           Switch
@@ -99,24 +97,24 @@ export function LocationSearchBar() {
 
         return (
           <>
-            <div className="flex items-center gap-2.5 min-w-0">
+            <Row sm className="min-w-0">
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
-                  isHighlighted ? 'bg-violet-500 text-white' : 'bg-zinc-900 text-zinc-400'
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-compact ${
+                  isHighlighted ? 'bg-accent-fill text-white' : 'bg-surface-primary text-content-muted'
                 }`}
               >
-                <MapPin className="h-3 w-3" />
+                <Icon icon={MapPin} size={IconSize.XS} />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-zinc-100 truncate">{item.city}</div>
-                <div className="text-[11px] text-zinc-400 truncate">{subLabel}</div>
+                <div className="text-body-strong truncate">{item.city}</div>
+                <div className="text-caption truncate">{subLabel}</div>
               </div>
-            </div>
+            </Row>
 
-            {isCurrentCity && <Check className="h-4 w-4 text-violet-400 shrink-0" />}
+            {isCurrentCity && <Icon icon={Check} size={IconSize.MD} tone={IconTone.ACCENT} />}
           </>
         );
       }}
     />
   );
-};
+}

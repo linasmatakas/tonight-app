@@ -263,5 +263,27 @@
       }
     },
     "storybookTotalBytes": 8572361
+  },
+  {
+    "tag": "wmhgo79",
+    "timestamp": "2026-11-18T18:57:59.487Z",
+    "machine": "gemini",
+    "durationMs": 28898,
+    "coreMs": 26250,
+    "parts": {
+      "knipReport": {
+        "durationMs": 1824,
+        "payloadBytes": 52
+      },
+      "apiContracts": {
+        "durationMs": 65,
+        "payloadBytes": 66646
+      },
+      "dependencyGraph": {
+        "durationMs": 759,
+        "payloadBytes": 126572
+      }
+    },
+    "storybookTotalBytes": 8657934
   }
 ]

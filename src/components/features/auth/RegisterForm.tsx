@@ -9,15 +9,23 @@ import {
   ButtonVariant,
   ButtonSize,
   LabelVariant,
+  NoticeVariant,
+  IconSize,
+  IconTone,
   type FormFieldStore,
 } from '#shared/types';
 import { registerUserSchema } from '#shared/schemas/auth';
 import {
   Form,
+  Icon,
   InputField,
   Button,
+  IconButton,
   Toggle,
   FormErrorBanner,
+  Notice,
+  Row,
+  Stack,
 } from '#shared/ui';
 import { PasswordStrengthChecklist } from './PasswordStrengthChecklist';
 
@@ -40,17 +48,16 @@ function SendVerificationCodeRow({
 }: SendVerificationCodeRowProps) {
   const email = useFormFieldValue(emailStore);
   return (
-    <div className="mt-2 flex items-center justify-between">
-      <span className="text-[11px] text-zinc-400">
+    <Row between>
+      <span className="text-body-muted">
         {codeSent ? 'Verification code sent to email.' : 'Step 1: Get 6-digit verification code'}
       </span>
       <Button
         type="button"
-        variant={ButtonVariant.SECONDARY}
+        variant={ButtonVariant.ACCENT_SOFT}
         size={ButtonSize.XS}
         onClick={onSendCode}
         disabled={disabled || resendCooldown > 0 || !email.trim()}
-        className="!border-violet-500/40 !bg-violet-600/20 text-violet-300 hover:!bg-violet-600/30"
       >
         {sendingCode
           ? 'Sending...'
@@ -60,7 +67,7 @@ function SendVerificationCodeRow({
           ? 'Resend Code'
           : 'Send Verification Code'}
       </Button>
-    </div>
+    </Row>
   );
 }
 
@@ -192,14 +199,14 @@ export function RegisterForm({
   return (
     <Form id={formId} onSubmit={actionSubmit}>
       {/* Email Field with Verification Trigger */}
-      <div>
+      <Stack sm>
         <InputField
           {...form.getField('email')}
           type="email"
           label="Email"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
-          labelExtra={<span className="text-[10px] text-violet-400 font-medium">Must be verified</span>}
-          leftElement={<Mail className="h-4 w-4 text-zinc-500" />}
+          labelExtra={<span className="text-micro text-accent-content font-medium">Must be verified</span>}
+          leftElement={<Icon icon={Mail} size={IconSize.MD} tone={IconTone.MUTED} />}
           placeholder="e.g. your@email.com"
         />
         <SendVerificationCodeRow
@@ -210,50 +217,53 @@ export function RegisterForm({
           disabled={isDisabled}
           onSendCode={actionSendCode}
         />
-      </div>
+      </Stack>
 
       {/* Verification Code Field with Auto-Derived maxLength={6} */}
-      <div>
+      <Stack sm>
         <InputField
           {...form.getField('verificationCode')}
           type="text"
           label="Verification Code (6 Digits)"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
-          leftElement={<ShieldCheck className="h-4 w-4 text-zinc-500" />}
+          leftElement={<Icon icon={ShieldCheck} size={IconSize.MD} tone={IconTone.MUTED} />}
           placeholder="Enter 6-digit code"
           className="font-mono tracking-widest text-center"
         />
         {deliveryNotice && (
-          <div className="mt-2 rounded-lg bg-amber-500/10 border border-amber-500/30 p-2.5 text-[11px] text-amber-200/90 leading-relaxed">
-            <p className="font-semibold text-amber-200 mb-0.5">Email Delivery Note</p>
-            <p>{deliveryNotice}</p>
-          </div>
+          <Notice
+            variant={NoticeVariant.WARNING}
+            title="Email Delivery Note"
+            compact
+          >
+            {deliveryNotice}
+          </Notice>
         )}
-      </div>
+      </Stack>
 
       {/* Password Field with Strength Indicator */}
-      <div>
+      <Stack sm>
         <InputField
           {...form.getField('password')}
           type={showPassword ? 'text' : 'password'}
           label="Password"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
-          leftElement={<Lock className="h-4 w-4 text-zinc-500" />}
+          leftElement={<Icon icon={Lock} size={IconSize.MD} tone={IconTone.MUTED} />}
           rightElement={
-            <button
-              type="button"
+            <IconButton
+              variant={ButtonVariant.GHOST}
+              size={ButtonSize.XS}
               onClick={actionToggleShowPassword}
               tabIndex={-1}
-              className="text-zinc-500 hover:text-zinc-300 p-1 focus:outline-none transition-colors"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
               title={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
+              icon={<Icon icon={showPassword ? EyeOff : Eye} size={IconSize.MD} />}
+            />
           }
           placeholder=""
         />
         <PasswordStrengthChecklist passwordStore={form.getFieldStore('password')} />
-      </div>
+      </Stack>
 
       {/* Registration Persona Fields with Auto-Derived maxLength={30} */}
       <InputField
@@ -261,7 +271,7 @@ export function RegisterForm({
         type="text"
         label="Display Name (Unique)"
         labelVariant={LabelVariant.UPPERCASE_MUTED}
-        leftElement={<UserIcon className="h-4 w-4 text-zinc-500" />}
+        leftElement={<Icon icon={UserIcon} size={IconSize.MD} tone={IconTone.MUTED} />}
         placeholder="e.g. Alex Rivera (must be unique)"
       />
 
@@ -270,7 +280,7 @@ export function RegisterForm({
         type="text"
         label="Anonymous Alias (Unique)"
         labelVariant={LabelVariant.UPPERCASE_MUTED}
-        leftElement={<Sparkles className="h-4 w-4 text-zinc-500" />}
+        leftElement={<Icon icon={Sparkles} size={IconSize.MD} tone={IconTone.MUTED} />}
         placeholder="Leave empty for unique random persona"
       />
 

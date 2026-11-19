@@ -25,15 +25,29 @@ import {
   BaseModalProps,
   ToastVariant,
   SegmentedControlSize,
+  BadgeVariant,
+  BadgeSize,
+  IconSize,
+  IconTone,
+  LabelVariant,
+  LabelAsTag,
 } from '#shared/types';
 import { getSuggestionsForScope } from '#shared/data/categories';
 import { suggestionsApi } from '#shared/services/api';
 import {
   Modal,
   Button,
+  Icon,
   IconButton,
   SegmentedControl,
   SelectableGroup,
+  Badge,
+  Card,
+  Divider,
+  EmptyState,
+  Label,
+  Stack,
+  Row,
 } from '#shared/ui';
 import { SuggestionCard } from './SuggestionCard';
 
@@ -44,6 +58,8 @@ enum DecisiveMood {
   CINEMA_SHOWS = 'cinema_shows',
   NIGHTLIFE = 'nightlife',
 }
+
+const MOOD_CHIP_ACCENT = 'bg-content-primary text-app-surface font-semibold shadow-sm';
 
 export type SuggestionsModalProps = BaseModalProps<SuggestionsModalPayload>;
 
@@ -264,148 +280,133 @@ export function SuggestionsModal({
       onClose={onClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.FOUR_XL}
-      title={
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-violet-600 to-amber-500 text-white shadow-sm">
-            <Sparkles className="h-4 w-4 text-white" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-base sm:text-lg font-bold text-white tracking-tight">
-                Tonite Inspiration
-              </span>
-              <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold text-violet-300 border border-violet-500/20">
-                {slotsRemaining > 0 ? `${slotsRemaining} slot${slotsRemaining > 1 ? 's' : ''} left` : 'Slots full'}
-              </span>
-            </div>
-            <p className="text-xs text-zinc-400 font-normal">
-              Decide your moves in seconds. Tap to lock directly into your evening plans.
-            </p>
-          </div>
-        </div>
+      icon={<Icon icon={Sparkles} size={IconSize.MD} />}
+      title="Tonite Inspiration"
+      badge={
+        <Badge variant={BadgeVariant.VIOLET} size={BadgeSize.XS}>
+          {slotsRemaining > 0 ? `${slotsRemaining} slot${slotsRemaining > 1 ? 's' : ''} left` : 'Slots full'}
+        </Badge>
       }
-      bodyClassName="p-4 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto"
+      subtitle="Decide your moves in seconds. Tap to lock directly into your evening plans."
+      bodyClassName="max-h-[75vh]"
     >
-      {/* Destination / Scope Selector (Isolated to Modal) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/80">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+      <Stack lg>
+        {/* Destination / Scope Selector (Isolated to Modal) */}
+        <Card compact className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Label as={LabelAsTag.SPAN} variant={LabelVariant.UPPERCASE_MUTED}>
             Where are you spending tonite?
-          </span>
-        </div>
+          </Label>
 
-        <SegmentedControl<ScopeFilter>
-          size={SegmentedControlSize.SM}
-          value={modalScope}
-          onChange={actionChangeScope}
-          aria-label="Location scope"
-          options={[
-            {
-              value: ScopeFilter.HOME,
-              label: 'Staying In',
-              icon: <Home className="h-3.5 w-3.5" />,
-            },
-            {
-              value: ScopeFilter.CITY,
-              label: `Out in ${selectedCity.city}`,
-              icon: <Building2 className="h-3.5 w-3.5" />,
-            },
-            {
-              value: ScopeFilter.WORLDWIDE,
-              label: 'Worldwide',
-              icon: <Globe className="h-3.5 w-3.5" />,
-            },
-          ]}
-        />
-      </div>
+          <SegmentedControl<ScopeFilter>
+            size={SegmentedControlSize.SM}
+            value={modalScope}
+            onChange={actionChangeScope}
+            aria-label="Location scope"
+            options={[
+              {
+                value: ScopeFilter.HOME,
+                label: 'Staying In',
+                icon: <Icon icon={Home} size={IconSize.SM} />,
+              },
+              {
+                value: ScopeFilter.CITY,
+                label: `Out in ${selectedCity.city}`,
+                icon: <Icon icon={Building2} size={IconSize.SM} />,
+              },
+              {
+                value: ScopeFilter.WORLDWIDE,
+                label: 'Worldwide',
+                icon: <Icon icon={Globe} size={IconSize.SM} />,
+              },
+            ]}
+          />
+        </Card>
 
-      {/* Mood Filter & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-zinc-855">
-        {/* Mood Tabs via SelectableGroup */}
-        <SelectableGroup<DecisiveMood>
-          variant={SelectableItemVariant.CHIP}
-          options={[
-            { value: DecisiveMood.ALL, label: 'All Moves', accentColor: 'bg-white text-black font-semibold shadow-sm' },
-            { value: DecisiveMood.COZY, label: '🛋️ Chill & Cozy', accentColor: 'bg-white text-black font-semibold shadow-sm' },
-            { value: DecisiveMood.FOOD_DRINK, label: '🍷 Food & Drink', accentColor: 'bg-white text-black font-semibold shadow-sm' },
-            { value: DecisiveMood.CINEMA_SHOWS, label: '🎬 Cinema & Shows', accentColor: 'bg-white text-black font-semibold shadow-sm' },
-            { value: DecisiveMood.NIGHTLIFE, label: '⚡ Social & Out', accentColor: 'bg-white text-black font-semibold shadow-sm' },
-          ]}
-          value={selectedMood}
-          onChange={actionSelectMood}
-          gridClassName="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1"
-        />
+        {/* Mood Filter & Controls */}
+        <Row wrap between sm>
+          {/* Mood Tabs via SelectableGroup */}
+          <SelectableGroup<DecisiveMood>
+            variant={SelectableItemVariant.CHIP}
+            options={[
+              { value: DecisiveMood.ALL, label: 'All Moves', accentColor: MOOD_CHIP_ACCENT },
+              { value: DecisiveMood.COZY, label: '🛋️ Chill & Cozy', accentColor: MOOD_CHIP_ACCENT },
+              { value: DecisiveMood.FOOD_DRINK, label: '🍷 Food & Drink', accentColor: MOOD_CHIP_ACCENT },
+              { value: DecisiveMood.CINEMA_SHOWS, label: '🎬 Cinema & Shows', accentColor: MOOD_CHIP_ACCENT },
+              { value: DecisiveMood.NIGHTLIFE, label: '⚡ Social & Out', accentColor: MOOD_CHIP_ACCENT },
+            ]}
+            value={selectedMood}
+            onChange={actionSelectMood}
+            gridClassName="flex items-center gap-1.5 overflow-x-auto scrollbar-hidden pb-1"
+          />
 
-        {/* Decisive Tools: Pick For Me & AI Planner */}
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            variant={ButtonVariant.SECONDARY}
-            size={ButtonSize.XS}
-            leftIcon={<Shuffle className="h-3.5 w-3.5 text-amber-400" />}
-            onClick={actionPickForMe}
-            title="Roll a random decisive move"
-            className="!rounded-lg border-zinc-750"
-          >
-            Pick For Me
-          </Button>
-
-          <Button
-            variant={ButtonVariant.OUTLINE}
-            size={ButtonSize.XS}
-            disabled={isAiLoading}
-            isLoading={isAiLoading}
-            onClick={actionGenerateAi}
-            leftIcon={<Sparkles className="h-3.5 w-3.5 text-violet-400" />}
-            className="!rounded-lg border-violet-500/30 bg-violet-600/15 text-violet-200 hover:bg-violet-600/30"
-          >
-            {isAiLoading ? 'Brainstorming...' : 'AI Brainstorm'}
-          </Button>
-
-          {hasAiRun && (
-            <IconButton
-              icon={<RefreshCw className="h-3.5 w-3.5" />}
-              aria-label="Reset to curated ideas"
-              title="Reset to curated ideas"
-              variant={ButtonVariant.GHOST}
+          {/* Decisive Tools: Pick For Me & AI Planner */}
+          <Row sm className="shrink-0">
+            <Button
+              variant={ButtonVariant.SECONDARY}
               size={ButtonSize.XS}
-              onClick={actionResetAi}
-              className="text-zinc-500 hover:text-zinc-300"
-            />
-          )}
-        </div>
-      </div>
+              leftIcon={<Icon icon={Shuffle} size={IconSize.SM} tone={IconTone.WARNING} />}
+              onClick={actionPickForMe}
+              title="Roll a random decisive move"
+            >
+              Pick For Me
+            </Button>
 
-      {/* Suggestion Cards Grid */}
-      {filteredSuggestions.length === 0 ? (
-        <div className="py-12 text-center space-y-3">
-          <p className="text-sm text-zinc-400">No suggestions match this mood right now.</p>
-          <Button
-            variant={ButtonVariant.GHOST}
-            size={ButtonSize.XS}
-            onClick={actionViewAllMoves}
-            className="text-violet-400 hover:text-violet-300"
-          >
-            View all {modalScope} moves
-          </Button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredSuggestions.map((item) => (
-            <SuggestionCard
-              key={item.id}
-              id={`suggestion-card-${item.id}`}
-              suggestion={item}
-              scope={modalScope}
-              isHighlighted={highlightedId === item.id}
-              alreadyInPlan={isAlreadyAdded(item)}
-              isLocking={isLockingId === item.id}
-              isDisabled={mySlotsUsed >= maxSlots}
-              onLockIn={actionLockIn}
-              onCustomize={actionCustomize}
-            />
-          ))}
-        </div>
-      )}
+            <Button
+              variant={ButtonVariant.ACCENT_SOFT}
+              size={ButtonSize.XS}
+              disabled={isAiLoading}
+              isLoading={isAiLoading}
+              onClick={actionGenerateAi}
+              leftIcon={<Icon icon={Sparkles} size={IconSize.SM} tone={IconTone.ACCENT} />}
+            >
+              {isAiLoading ? 'Brainstorming...' : 'AI Brainstorm'}
+            </Button>
+
+            {hasAiRun && (
+              <IconButton
+                icon={<Icon icon={RefreshCw} size={IconSize.SM} />}
+                aria-label="Reset to curated ideas"
+                title="Reset to curated ideas"
+                variant={ButtonVariant.GHOST}
+                size={ButtonSize.XS}
+                onClick={actionResetAi}
+              />
+            )}
+          </Row>
+        </Row>
+
+        <Divider />
+
+        {/* Suggestion Cards Grid */}
+        {filteredSuggestions.length === 0 ? (
+          <EmptyState
+            compact
+            title="No suggestions match this mood right now."
+            action={{
+              label: `View all ${modalScope} moves`,
+              onClick: actionViewAllMoves,
+              variant: ButtonVariant.ACCENT_SOFT,
+            }}
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredSuggestions.map((item) => (
+              <SuggestionCard
+                key={item.id}
+                id={`suggestion-card-${item.id}`}
+                suggestion={item}
+                scope={modalScope}
+                isHighlighted={highlightedId === item.id}
+                alreadyInPlan={isAlreadyAdded(item)}
+                isLocking={isLockingId === item.id}
+                isDisabled={mySlotsUsed >= maxSlots}
+                onLockIn={actionLockIn}
+                onCustomize={actionCustomize}
+              />
+            ))}
+          </div>
+        )}
+      </Stack>
     </Modal>
   );
-};
+}

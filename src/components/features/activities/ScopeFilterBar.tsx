@@ -10,8 +10,12 @@ import {
   CategoryFilter,
   ButtonVariant,
   ButtonSize,
+  BadgeVariant,
+  BadgeSize,
   SelectableItemVariant,
   SegmentedControlSize,
+  IconSize,
+  IconTone,
 } from '#shared/types';
 import {
   InputField,
@@ -19,7 +23,13 @@ import {
   SelectableGroup,
   IconButton,
   Button,
+  Badge,
+  Divider,
+  Stack,
+  Row,
+  Icon,
 } from '#shared/ui';
+import { cn } from '#shared/utils/classNames';
 
 export function ScopeFilterBar() {
   const { openModal } = useModal();
@@ -89,25 +99,25 @@ export function ScopeFilterBar() {
     {
       id: ScopeFilter.HOME,
       label: 'At Home',
-      icon: <Home className="h-3.5 w-3.5" />,
+      icon: <Icon icon={Home} size={IconSize.SM} />,
       desc: 'Staying in & cozy vibes',
     },
     {
       id: ScopeFilter.CITY,
       label: selectedCity.city,
-      icon: <Building2 className="h-3.5 w-3.5" />,
+      icon: <Icon icon={Building2} size={IconSize.SM} />,
       desc: selectedCity.displayName,
     },
     {
       id: ScopeFilter.WORLDWIDE,
       label: 'Worldwide',
-      icon: <Globe className="h-3.5 w-3.5" />,
+      icon: <Icon icon={Globe} size={IconSize.SM} />,
       desc: 'Global feeds',
     },
   ];
 
   return (
-    <div className="space-y-3">
+    <Stack md>
       {/* Top Scope, Search & Sorting Row */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         {/* Scope Selector: At Home | City | Worldwide via SegmentedControl */}
@@ -121,11 +131,11 @@ export function ScopeFilterBar() {
           value={scope}
           onChange={actionScopeChange}
           size={SegmentedControlSize.SM}
-          className="overflow-x-auto scrollbar-none"
+          className="overflow-x-auto scrollbar-hidden"
         />
 
         {/* Search Bar + Sort Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <Row wrap sm>
           {/* Dashboard Keyword Search */}
           <div className="flex-1 sm:w-56 md:w-64">
             <InputField
@@ -133,17 +143,16 @@ export function ScopeFilterBar() {
               value={searchQuery}
               onChange={actionSearchChange}
               placeholder="Search plans, venues, vibes..."
-              className="!py-1.5"
-              leftElement={<Search className="h-3.5 w-3.5 text-zinc-500" />}
+              compact
+              leftElement={<Icon icon={Search} size={IconSize.MD} tone={IconTone.MUTED} />}
               rightElement={
                 searchQuery ? (
                   <IconButton
-                    icon={<X className="h-3.5 w-3.5" />}
+                    icon={<Icon icon={X} size={IconSize.SM} />}
                     aria-label="Clear search"
                     size={ButtonSize.XS}
                     variant={ButtonVariant.GHOST}
                     onClick={actionClearSearch}
-                    className="text-zinc-500 hover:text-zinc-300"
                   />
                 ) : undefined
               }
@@ -152,10 +161,10 @@ export function ScopeFilterBar() {
 
           {scope === ScopeFilter.CITY && (
             <Button
-              variant={ButtonVariant.GHOST}
-              size={ButtonSize.XS}
+              variant={ButtonVariant.LINK}
+              size={ButtonSize.SM}
               onClick={actionOpenCitySelector}
-              className="!text-xs !text-violet-400 hover:!text-violet-300 underline underline-offset-4 whitespace-nowrap !p-0 !h-auto !bg-transparent"
+              className="whitespace-nowrap"
             >
               Switch city
             </Button>
@@ -168,78 +177,80 @@ export function ScopeFilterBar() {
               {
                 value: FeedSortOrder.TRENDING,
                 label: 'Trending',
-                icon: <TrendingUp className="h-3 w-3 text-amber-400" />,
+                icon: <Icon icon={TrendingUp} size={IconSize.SM} tone={IconTone.WARNING} />,
               },
               {
                 value: FeedSortOrder.NEWEST,
                 label: 'Newest',
-                icon: <Sparkles className="h-3 w-3 text-violet-400" />,
+                icon: <Icon icon={Sparkles} size={IconSize.SM} tone={IconTone.ACCENT} />,
               },
               {
                 value: FeedSortOrder.TIME_SLOT,
                 label: 'Time',
-                icon: <Clock className="h-3 w-3 text-cyan-400" />,
+                icon: <Icon icon={Clock} size={IconSize.SM} tone={IconTone.ACCENT} />,
               },
             ]}
             value={sortOrder}
             onChange={actionSortChange}
-            size={SegmentedControlSize.XS}
+            size={SegmentedControlSize.SM}
           />
-        </div>
+        </Row>
       </div>
 
       {/* Category Pills Scroller / Wrap with More button */}
-      <div
-        className={`flex items-center gap-1.5 pb-1 pt-0.5 ${
-          showAllCategories ? 'flex-wrap' : 'overflow-x-auto scrollbar-none'
-        }`}
-      >
-        <SelectableGroup
-          variant={SelectableItemVariant.CHIP}
-          options={[
-            {
-              value: ALL_FILTER,
-              icon: '✨',
-              label: 'All Ideas',
-              accentColor: 'border-violet-500/30 bg-violet-500/15 text-violet-300 font-semibold',
-            },
-            ...visibleCategories.map(toCategoryOption),
-          ]}
-          value={selectedCategory}
-          onChange={actionSelectCategory}
-          wrapperClassName="contents"
-          gridClassName="contents"
-        />
+      <div className={cn('pb-1 pt-0.5', !showAllCategories && 'overflow-x-auto scrollbar-hidden')}>
+        <Row wrap={showAllCategories} sm>
+          <SelectableGroup
+            variant={SelectableItemVariant.CHIP}
+            options={[
+              {
+                value: ALL_FILTER,
+                icon: '✨',
+                label: 'All Ideas',
+                accentColor: 'border-accent-line bg-accent-surface text-accent-content font-semibold',
+              },
+              ...visibleCategories.map(toCategoryOption),
+            ]}
+            value={selectedCategory}
+            onChange={actionSelectCategory}
+            wrapperClassName="contents"
+            gridClassName="contents"
+          />
 
-        {hasMoreCategories && (
-          <Button
-            variant={isExpanded ? ButtonVariant.SECONDARY : ButtonVariant.OUTLINE}
-            size={ButtonSize.XS}
-            onClick={actionToggleShowAllCategories}
-            rightIcon={isExpanded ? <ChevronUp className="h-3 w-3 text-zinc-400" /> : <ChevronDown className="h-3 w-3 text-zinc-400" />}
-            title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
-            className={`shrink-0 !rounded-full !px-3 !py-1.5 ${
-              isExpanded
-                ? '!border-zinc-800 !bg-zinc-900/80 !text-zinc-400 hover:!border-zinc-700 hover:!text-zinc-200'
-                : '!border-dashed !border-zinc-700 hover:!border-zinc-500 !bg-zinc-900/80 !text-zinc-300 hover:!text-white'
-            }`}
-          >
-            {isExpanded ? (
-              <span>Less</span>
-            ) : (
-              <>
-                <span>More</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-normal">
-                  +{currentCategories.length - INITIAL_VISIBLE_COUNT}
-                </span>
-              </>
-            )}
-          </Button>
-        )}
+          {hasMoreCategories && (
+            <Button
+              variant={isExpanded ? ButtonVariant.SECONDARY : ButtonVariant.OUTLINE}
+              size={ButtonSize.XS}
+              pill
+              onClick={actionToggleShowAllCategories}
+              rightIcon={
+                isExpanded
+                  ? <Icon icon={ChevronUp} size={IconSize.XS} tone={IconTone.MUTED} />
+                  : <Icon icon={ChevronDown} size={IconSize.XS} tone={IconTone.MUTED} />
+              }
+              title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
+              className={cn(
+                'shrink-0',
+                !isExpanded && 'border-dashed'
+              )}
+            >
+              {isExpanded ? (
+                <span>Less</span>
+              ) : (
+                <>
+                  <span>More</span>
+                  <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
+                    +{currentCategories.length - INITIAL_VISIBLE_COUNT}
+                  </Badge>
+                </>
+              )}
+            </Button>
+          )}
+        </Row>
       </div>
 
       {/* Clean Divider */}
-      <div className="border-b border-zinc-800/80 pt-1" />
-    </div>
+      <Divider />
+    </Stack>
   );
-};
+}

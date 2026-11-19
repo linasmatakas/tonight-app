@@ -10,7 +10,7 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-black text-zinc-100 selection:bg-violet-500 selection:text-white relative flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-app-surface text-content-primary selection:bg-accent-fill selection:text-white relative flex flex-col">
       {/* Ambient Nocturnal Atmosphere Glow */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-violet-600/10 blur-[130px] rounded-full" />
@@ -20,7 +20,7 @@ export function AppShell({ children }: AppShellProps) {
 
       <AppHeader />
 
-      <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <main className="relative mx-auto w-full max-w-7xl flex-1 px-page-x py-6 sm:py-8 flex flex-col gap-section">
         {children}
       </main>
 

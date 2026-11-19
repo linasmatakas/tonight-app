@@ -6,6 +6,7 @@ import {
   type FormFieldControlProps,
 } from '#shared/types';
 import { useFormFieldProps, useRovingOptionSelect } from '#shared/hooks/ui';
+import { cn } from '#shared/utils/classNames';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { SelectableItem } from './SelectableItem';
 
@@ -24,8 +25,8 @@ export type SelectableGroupColumns = 2 | 3 | 4;
 
 const COLUMNS_GRID_CLASSES: Record<SelectableGroupColumns, string> = {
   2: 'grid grid-cols-2 gap-2',
-  3: 'grid grid-cols-3 sm:grid-cols-3 gap-1.5',
-  4: 'grid grid-cols-4 sm:grid-cols-4 gap-1.5',
+  3: 'grid grid-cols-3 gap-1.5',
+  4: 'grid grid-cols-4 gap-1.5',
 };
 
 export interface BaseSelectableGroupProps<T extends string = string>
@@ -137,9 +138,11 @@ export function SelectableGroup<T extends string = string>(
         ref={ref}
         role="radiogroup"
         aria-disabled={disabled}
-        className={`${gridClassName || defaultGridClass} ${
-          disabled ? 'opacity-50 pointer-events-none' : ''
-        } ${className}`}
+        className={cn(
+          gridClassName || defaultGridClass,
+          disabled && 'opacity-50 pointer-events-none',
+          className
+        )}
       >
         {options.map((option, index) => {
           const isSelected = option.value === value;

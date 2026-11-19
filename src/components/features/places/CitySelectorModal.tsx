@@ -3,9 +3,23 @@ import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
 import { useToast, useFilters } from '#shared/hooks';
 import { POPULAR_CITIES } from '#shared/data/categories';
 import { getCityMetadata } from '#shared/data/cities';
-import { CityOption, CitySelectorPayload, BaseModalProps, SelectableItemVariant, ToastVariant, LabelVariant, LabelSize, LabelAsTag, ModalMaxWidth } from '#shared/types';
+import {
+  CityOption,
+  CitySelectorPayload,
+  BaseModalProps,
+  SelectableItemVariant,
+  ToastVariant,
+  LabelVariant,
+  LabelSize,
+  LabelAsTag,
+  ModalMaxWidth,
+  BadgeVariant,
+  BadgeSize,
+  IconSize,
+  IconTone,
+} from '#shared/types';
 import { placesApi } from '#shared/services';
-import { Modal, InputField, Label, SelectableItem } from '#shared/ui';
+import { Modal, InputField, Label, SelectableItem, Badge, Stack, Row, Icon } from '#shared/ui';
 
 export type CitySelectorModalProps = BaseModalProps<CitySelectorPayload>;
 
@@ -61,38 +75,36 @@ export function CitySelectorModal({
       onClose={onClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.MD}
-      icon={<MapPin className="h-4 w-4" />}
+      icon={<Icon icon={MapPin} size={IconSize.MD} />}
       title="Switch City & Location"
       subtitle="Search and select any verified city worldwide to see tonight's local feed."
       footer={
-        <div className="w-full text-[11px] text-zinc-500 text-center">
+        <div className="w-full text-caption text-center">
           Selecting an autocompleted place updates live local evening plans & map pins.
         </div>
       }
     >
-      <div className="flex flex-col gap-3">
+      <Stack md>
         {/* Autocomplete Search Input */}
-        <div className="relative">
-          <InputField
-            aria-label="Search destination city"
-            value={searchQuery}
-            onChange={actionChangeSearch}
-            placeholder="Type city name (e.g. Austin, Paris, Tokyo)..."
-            leftElement={<Search className="h-4 w-4 text-zinc-500" />}
-            rightElement={
-              isLoading ? (
-                <Loader2 className="h-4 w-4 text-violet-400 animate-spin" />
-              ) : undefined
-            }
-          />
-        </div>
+        <InputField
+          aria-label="Search destination city"
+          value={searchQuery}
+          onChange={actionChangeSearch}
+          placeholder="Type city name (e.g. Austin, Paris, Tokyo)..."
+          leftElement={<Icon icon={Search} size={IconSize.MD} tone={IconTone.MUTED} />}
+          rightElement={
+            isLoading ? (
+              <Icon icon={Loader2} size={IconSize.MD} tone={IconTone.ACCENT} spin />
+            ) : undefined
+          }
+        />
 
         {/* Section Header */}
         <Label
           as={LabelAsTag.DIV}
           variant={LabelVariant.UPPERCASE_MUTED}
           size={LabelSize.TWO_XS}
-          className="px-1 py-0.5 flex items-center justify-between"
+          className="px-1 py-0.5"
         >
           <span>{searchQuery.trim() ? 'Autocompleted Results' : 'Popular Cities'}</span>
         </Label>
@@ -101,54 +113,60 @@ export function CitySelectorModal({
         <div
           role="radiogroup"
           aria-label={searchQuery.trim() ? 'Autocompleted city results' : 'Popular cities'}
-          className="space-y-1 max-h-64 overflow-y-auto pr-1"
+          className="max-h-64 overflow-y-auto pr-1"
         >
-          {autocompleteResults.length === 0 && !isLoading ? (
-            <div className="p-4 text-center text-xs text-zinc-400">
-              No autocompleted cities match "{searchQuery}". Please search a recognized city or town.
-            </div>
-          ) : (
-            autocompleteResults.map((c, idx) => {
-              const isSelected =
-                selectedCity.city.toLowerCase() === c.city.toLowerCase() &&
-                selectedCity.country.toLowerCase() === c.country.toLowerCase();
-              const meta = getCityMetadata(c.city);
-              const subLabel = c.displayName.startsWith(`${c.city}, `)
-                ? c.displayName.slice(c.city.length + 2)
-                : c.country;
-              return (
-                <SelectableItem
-                  key={`${c.city}-${c.region}-${c.country}-${idx}`}
-                  variant={SelectableItemVariant.TILE}
-                  isSelected={isSelected}
-                  onClick={actionSelectCity(c)}
-                  icon={
-                    <MapPin
-                      className={`h-3.5 w-3.5 shrink-0 ${
-                        isSelected ? 'text-violet-400' : 'text-zinc-500'
-                      }`}
-                    />
-                  }
-                  label={
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-zinc-100">{c.city}</span>
-                      {meta?.peakEveningHour && (
-                        <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-amber-400 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.2 rounded-md">
-                          <Clock className="w-2.5 h-2.5" />
-                          Peak {meta.peakEveningHour}
-                        </span>
-                      )}
-                    </div>
-                  }
-                  sublabel={subLabel}
-                  badge={isSelected ? <Check className="h-4 w-4 text-violet-400 shrink-0" /> : undefined}
-                  className="w-full !p-2"
-                />
-              );
-            })
-          )}
+          <Stack xs>
+            {autocompleteResults.length === 0 && !isLoading ? (
+              <div className="p-4 text-center text-body-muted">
+                No autocompleted cities match "{searchQuery}". Please search a recognized city or town.
+              </div>
+            ) : (
+              autocompleteResults.map((c, idx) => {
+                const isSelected =
+                  selectedCity.city.toLowerCase() === c.city.toLowerCase() &&
+                  selectedCity.country.toLowerCase() === c.country.toLowerCase();
+                const meta = getCityMetadata(c.city);
+                const subLabel = c.displayName.startsWith(`${c.city}, `)
+                  ? c.displayName.slice(c.city.length + 2)
+                  : c.country;
+                return (
+                  <SelectableItem
+                    key={`${c.city}-${c.region}-${c.country}-${idx}`}
+                    variant={SelectableItemVariant.TILE}
+                    isSelected={isSelected}
+                    onClick={actionSelectCity(c)}
+                    icon={
+                      <Icon
+                        icon={MapPin}
+                        size={IconSize.SM}
+                        tone={isSelected ? IconTone.ACCENT : IconTone.MUTED}
+                      />
+                    }
+                    label={
+                      <Row sm>
+                        <span className="font-medium text-content-primary">{c.city}</span>
+                        {meta?.peakEveningHour && (
+                          <Badge
+                            variant={BadgeVariant.AMBER}
+                            size={BadgeSize.XS}
+                            leftIcon={<Icon icon={Clock} size={IconSize.TWO_XS} />}
+                            className="hidden sm:inline-flex"
+                          >
+                            Peak {meta.peakEveningHour}
+                          </Badge>
+                        )}
+                      </Row>
+                    }
+                    sublabel={subLabel}
+                    badge={isSelected ? <Icon icon={Check} size={IconSize.MD} tone={IconTone.ACCENT} /> : undefined}
+                    className="w-full"
+                  />
+                );
+              })
+            )}
+          </Stack>
         </div>
-      </div>
+      </Stack>
     </Modal>
   );
-};
+}

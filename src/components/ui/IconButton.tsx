@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from './Button';
 import { ButtonVariant, ButtonSize } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
 
 export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Optional DOM element ID. */
@@ -28,6 +29,14 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
   className?: string;
 }
 
+const iconSizeClasses: Record<ButtonSize, string> = {
+  [ButtonSize.XS]: 'h-7 w-7 p-1 rounded-compact',
+  [ButtonSize.SM]: 'h-8 w-8 p-1.5 rounded-compact',
+  [ButtonSize.MD]: 'h-9 w-9 p-2 rounded-control',
+  [ButtonSize.ICON]: 'h-9 w-9 p-2 rounded-control',
+  [ButtonSize.LG]: 'h-11 w-11 sm:h-12 sm:w-12 p-2.5 rounded-surface',
+};
+
 /**
  * Accessible, compact icon-only action button with mandatory `aria-label`
  * and integrated loading spinner state.
@@ -41,7 +50,7 @@ export function IconButton({
   isLoading = false,
   disabled = false,
   tabIndex = 0,
-  className = '',
+  className,
   ...rest
 }: IconButtonProps): React.ReactElement {
   return (
@@ -55,7 +64,7 @@ export function IconButton({
       disabled={disabled}
       tabIndex={tabIndex}
       aria-label={ariaLabel}
-      className={`!aspect-square !p-1.5 shrink-0 ${className}`}
+      className={cn('aspect-square shrink-0', iconSizeClasses[size], className)}
     >
       {isLoading ? undefined : icon}
     </Button>

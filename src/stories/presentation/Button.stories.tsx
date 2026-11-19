@@ -14,14 +14,22 @@ const buttonVariants: DocVariantItem[] = [
   {
     title: 'Visual Variants',
     description:
-      'Six semantic palettes ranging from high-emphasis primary and gradient CTAs to low-emphasis ghost and destructive actions.',
+      'Semantic palettes ranging from high-emphasis primary, warning, contrast, and gradient CTAs to soft status tints, ghost, link, and destructive actions.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-3">
         <Button variant={ButtonVariant.PRIMARY}>Primary</Button>
+        <Button variant={ButtonVariant.CONTRAST}>Contrast</Button>
+        <Button variant={ButtonVariant.ACCENT_SOFT}>Accent Soft</Button>
+        <Button variant={ButtonVariant.WARNING}>Warning</Button>
+        <Button variant={ButtonVariant.WARNING_SOFT}>Warning Soft</Button>
+        <Button variant={ButtonVariant.SUCCESS_SOFT}>Success Soft</Button>
         <Button variant={ButtonVariant.SECONDARY}>Secondary</Button>
         <Button variant={ButtonVariant.OUTLINE}>Outline</Button>
         <Button variant={ButtonVariant.GHOST}>Ghost</Button>
+        <Button variant={ButtonVariant.ACCENT_GHOST}>Accent Ghost</Button>
+        <Button variant={ButtonVariant.LINK}>Link</Button>
         <Button variant={ButtonVariant.DANGER}>Danger</Button>
+        <Button variant={ButtonVariant.DANGER_GHOST}>Danger Ghost</Button>
         <Button variant={ButtonVariant.GRADIENT}>Gradient</Button>
       </SnippetBox>
     ),

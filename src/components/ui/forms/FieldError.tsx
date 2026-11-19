@@ -1,5 +1,8 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
+import { IconSize, IconTone } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
+import { Icon } from '../Icon';
 
 export interface FieldErrorProps {
   id?: string;
@@ -10,7 +13,7 @@ export interface FieldErrorProps {
 export function FieldError({
   id,
   error,
-  className = '',
+  className,
 }: FieldErrorProps): React.ReactElement | undefined {
   if (!error) {return undefined;}
 
@@ -19,11 +22,13 @@ export function FieldError({
       id={id}
       role="alert"
       aria-live="polite"
-      className={`mt-1.5 flex items-center gap-1.5 text-xs text-rose-400 font-medium transition-all duration-micro ease-decelerate ${className}`}
+      className={cn(
+        'mt-1.5 flex items-center gap-1.5 text-body-small text-danger-content font-medium transition-all duration-micro ease-decelerate',
+        className
+      )}
     >
-      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+      <Icon icon={AlertCircle} size={IconSize.SM} tone={IconTone.DANGER} />
       <span>{error}</span>
     </div>
   );
 }
-

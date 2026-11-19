@@ -1,6 +1,9 @@
 import React from 'react';
 import { X } from 'lucide-react';
-import { BadgeVariant, BadgeSize } from '#shared/types';
+import { BadgeVariant, BadgeSize, DotSize, DotTone, IconSize } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
+import { Dot } from './Dot';
+import { Icon } from './Icon';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** Semantic color palette. */
@@ -23,6 +26,8 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   onClick?: (e: React.MouseEvent<HTMLSpanElement>) => void;
   /** Optional hover tooltip text. */
   title?: string;
+  /** Uses compact corners (`rounded-compact`) instead of full pill shape. */
+  compact?: boolean;
   /** Additional Tailwind utility classes. */
   className?: string;
   /** Badge text or inline content. */
@@ -30,20 +35,21 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  [BadgeVariant.DEFAULT]: 'bg-zinc-800/80 text-zinc-300 border-zinc-700/60',
-  [BadgeVariant.VIOLET]: 'bg-violet-950/40 text-violet-300 border-violet-500/30',
-  [BadgeVariant.AMBER]: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
-  [BadgeVariant.EMERALD]: 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30',
-  [BadgeVariant.ROSE]: 'bg-rose-950/40 text-rose-300 border-rose-500/30',
-  [BadgeVariant.INDIGO]: 'bg-indigo-950/40 text-indigo-300 border-indigo-500/30',
-  [BadgeVariant.OUTLINE]: 'bg-transparent text-zinc-300 border-zinc-700',
-  [BadgeVariant.GHOST]: 'bg-transparent text-zinc-400 border-transparent',
+  [BadgeVariant.DEFAULT]: 'bg-surface-tertiary text-content-secondary border-line-strong',
+  [BadgeVariant.MUTED]: 'bg-surface-secondary text-content-muted border-line-default',
+  [BadgeVariant.VIOLET]: 'bg-accent-surface text-accent-content border-accent-line',
+  [BadgeVariant.AMBER]: 'bg-warning-surface text-warning-content border-warning-line',
+  [BadgeVariant.EMERALD]: 'bg-success-surface text-success-content border-success-line',
+  [BadgeVariant.ROSE]: 'bg-danger-surface text-danger-content border-danger-line',
+  [BadgeVariant.INDIGO]: 'bg-indigo-950 text-indigo-300 border-indigo-800',
+  [BadgeVariant.OUTLINE]: 'bg-transparent text-content-secondary border-line-strong',
+  [BadgeVariant.GHOST]: 'bg-transparent text-content-muted border-transparent',
 };
 
 const sizeStyles: Record<BadgeSize, string> = {
-  [BadgeSize.XS]: 'px-1.5 py-0.2 text-[10px] gap-1 font-medium',
-  [BadgeSize.SM]: 'px-2 py-0.5 text-[11px] gap-1.5 font-medium',
-  [BadgeSize.MD]: 'px-2.5 py-1 text-xs gap-1.5 font-semibold',
+  [BadgeSize.XS]: 'px-1.5 py-0.5 text-micro gap-1 font-medium',
+  [BadgeSize.SM]: 'px-2 py-0.5 text-micro gap-1.5 font-medium',
+  [BadgeSize.MD]: 'px-2.5 py-1 text-body-small gap-1.5 font-semibold',
 };
 
 /**
@@ -59,7 +65,8 @@ export function Badge({
   rightIcon,
   onRemove,
   removeLabel = 'Remove tag',
-  className = '',
+  compact = false,
+  className,
   children,
   ...rest
 }: BadgeProps): React.ReactElement {
@@ -71,22 +78,30 @@ export function Badge({
   return (
     <span
       {...rest}
-      className={`inline-flex items-center rounded-full border shrink-0 transition-colors select-none ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={cn(
+        'inline-flex items-center border shrink-0 transition-colors select-none',
+        compact ? 'rounded-compact' : 'rounded-full',
+        Boolean(rest.onClick) && 'cursor-pointer',
+        variantStyles[variant],
+        sizeStyles[size],
+        className
+      )}
     >
       {dot && (
-        <span
-          className={`h-1.5 w-1.5 rounded-full ${
-            dotColor ||
-            (variant === BadgeVariant.EMERALD
-              ? 'bg-emerald-400'
+        <Dot
+          size={DotSize.XS}
+          tone={
+            variant === BadgeVariant.EMERALD
+              ? DotTone.SUCCESS
               : variant === BadgeVariant.AMBER
-              ? 'bg-amber-400'
+              ? DotTone.WARNING
               : variant === BadgeVariant.ROSE
-              ? 'bg-rose-400'
+              ? DotTone.DANGER
               : variant === BadgeVariant.VIOLET
-              ? 'bg-violet-400'
-              : 'bg-zinc-400')
-          }`}
+              ? DotTone.ACCENT
+              : DotTone.MUTED
+          }
+          className={dotColor}
         />
       )}
       {leftIcon && <span className="shrink-0 inline-flex items-center">{leftIcon}</span>}
@@ -97,9 +112,9 @@ export function Badge({
           type="button"
           onClick={actionRemove}
           aria-label={removeLabel}
-          className="ml-0.5 rounded-full p-0.5 hover:bg-black/30 text-current/70 hover:text-current transition-colors"
+          className="ml-0.5 rounded-full p-0.5 hover:bg-app-surface/25 opacity-75 hover:opacity-100 transition-colors"
         >
-          <X className="h-3 w-3" />
+          <Icon icon={X} size={IconSize.XS} />
         </button>
       )}
     </span>

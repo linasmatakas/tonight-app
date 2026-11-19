@@ -10,8 +10,21 @@ import React, {
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from '../IconButton';
-import { ModalMaxWidth, ButtonVariant, ButtonSize } from '#shared/types';
+import { Badge } from '../Badge';
+import { Icon } from '../Icon';
+import { Row } from '../layout/Row';
+import {
+  IconSize,
+  IconTone,
+  ModalMaxWidth,
+  ButtonVariant,
+  ButtonSize,
+  BadgeVariant,
+  BadgeSize,
+  LayoutAlign,
+} from '#shared/types';
 import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
+import { cn } from '#shared/utils/classNames';
 
 const ModalBackdropContext = createContext<boolean>(false);
 
@@ -254,7 +267,7 @@ export function Modal({
       {isOpen && (
         <div
           id={id ? `${id}-overlay` : undefined}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain touch-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden pointer-events-none"
+          className="fixed inset-0 z-modal flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain touch-auto scrollbar-hidden pointer-events-none"
         >
           {/* Backdrop (rendered only when not provided by shared ModalContainer) */}
           {shouldRenderBackdrop && (
@@ -263,7 +276,7 @@ export function Modal({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: ANIMATION_DURATION.OVERLAY }}
-              className="fixed inset-0 bg-black/80 backdrop-blur-md pointer-events-auto"
+              className="fixed inset-0 bg-modal-overlay backdrop-blur-md pointer-events-auto"
               onClick={actionBackdropClick}
               aria-hidden="true"
             />
@@ -283,48 +296,55 @@ export function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: ANIMATION_SCALE.SURFACE, y: 16 }}
             transition={{ duration: ANIMATION_DURATION.OVERLAY, ease: ANIMATION_EASING.DECELERATE }}
-            className={`pointer-events-auto relative z-10 w-full ${sizeClasses[maxWidth]} max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-2xl border border-zinc-800/80 bg-zinc-950/95 backdrop-blur-xl shadow-2xl text-zinc-100 overflow-hidden outline-none focus:outline-none ${
-              noPadding ? '' : 'p-4 sm:p-6'
-            } ${className}`}
+            className={cn(
+              'pointer-events-auto relative z-10 w-full max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-surface border border-line-subtle bg-surface-primary shadow-2xl text-content-primary overflow-hidden outline-none',
+              sizeClasses[maxWidth],
+              !noPadding && 'p-modal',
+              className
+            )}
           >
             {/* Header */}
             {(title || subtitle || icon || showCloseButton) && (
               <div
-                className={`flex items-start justify-between gap-3 pb-3 border-b border-zinc-800/80 shrink-0 ${
-                  noPadding ? 'p-4 sm:p-5' : ''
-                } ${headerClassName}`}
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  {icon && (
-                    <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600/20 border border-violet-500/30 text-violet-300 shrink-0 shadow-sm">
-                      {icon}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {title && (
-                        <h2 id={titleId} className="text-base sm:text-lg font-bold text-white tracking-tight">
-                          {title}
-                        </h2>
-                      )}
-                      {badge}
-                    </div>
-                    {subtitle && <div id={subtitleId} className="text-xs text-zinc-400 mt-0.5">{subtitle}</div>}
-                  </div>
-                </div>
-
-                {showCloseButton && (
-                  <IconButton
-                    id={id ? `${id}-close-btn` : undefined}
-                    onClick={onClose}
-                    variant={ButtonVariant.GHOST}
-                    size={ButtonSize.SM}
-                    icon={<X className="h-5 w-5" />}
-                    aria-label="Close dialog"
-                    title="Close dialog (Esc)"
-                    className="!rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800"
-                  />
+                className={cn(
+                  'pb-3 border-b border-line-subtle shrink-0',
+                  noPadding && 'p-modal',
+                  headerClassName
                 )}
+              >
+                <Row align={LayoutAlign.START} between md>
+                  <Row align={LayoutAlign.START} md className="min-w-0">
+                    {icon && (
+                      <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-control bg-accent-surface border border-accent-line text-accent-content shrink-0 shadow-sm">
+                        {icon}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <Row sm wrap>
+                        {title && (
+                          <h2 id={titleId} className="text-subheading sm:text-heading font-bold text-content-primary tracking-tight">
+                            {title}
+                          </h2>
+                        )}
+                        {badge}
+                      </Row>
+                      {subtitle && <div id={subtitleId} className="text-body-muted mt-0.5">{subtitle}</div>}
+                    </div>
+                  </Row>
+
+                  {showCloseButton && (
+                    <IconButton
+                      id={id ? `${id}-close-btn` : undefined}
+                      onClick={onClose}
+                      variant={ButtonVariant.GHOST}
+                      size={ButtonSize.SM}
+                      icon={<Icon icon={X} size={IconSize.LG} />}
+                      aria-label="Close dialog"
+                      title="Close dialog (Esc)"
+                      className="rounded-control"
+                    />
+                  )}
+                </Row>
               </div>
             )}
 
@@ -333,9 +353,10 @@ export function Modal({
               {/* Top scroll fade */}
               {showScrollFade && scrollable && (
                 <div
-                  className={`pointer-events-none absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-zinc-950 via-zinc-950/80 to-transparent z-10 transition-opacity duration-panel ease-decelerate ${
+                  className={cn(
+                    'pointer-events-none absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-surface-primary via-surface-primary/90 to-transparent z-10 transition-opacity duration-panel ease-decelerate',
                     canScrollUp ? 'opacity-100' : 'opacity-0'
-                  }`}
+                  )}
                 />
               )}
 
@@ -343,11 +364,12 @@ export function Modal({
               <div
                 ref={scrollContainerRef}
                 onScroll={scrollable ? listenScrollCheck : undefined}
-                className={`flex-1 min-h-0 ${
-                  scrollable
-                    ? 'overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
-                    : 'overflow-hidden'
-                } ${noPadding ? '' : 'pt-4'} ${bodyClassName}`}
+                className={cn(
+                  'flex-1 min-h-0',
+                  scrollable ? 'overflow-y-auto scrollbar-hidden' : 'overflow-hidden',
+                  !noPadding && 'pt-4',
+                  bodyClassName
+                )}
               >
                 {children}
               </div>
@@ -355,15 +377,20 @@ export function Modal({
               {/* Bottom scroll fade & optional hint */}
               {showScrollFade && scrollable && (
                 <div
-                  className={`pointer-events-none absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-zinc-950 via-zinc-950/90 to-transparent z-10 transition-opacity duration-panel ease-decelerate flex items-end justify-center pb-0.5 ${
+                  className={cn(
+                    'pointer-events-none absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-surface-primary via-surface-primary/90 to-transparent z-10 transition-opacity duration-panel ease-decelerate flex items-end justify-center pb-0.5',
                     canScrollDown ? 'opacity-100' : 'opacity-0'
-                  }`}
+                  )}
                 >
                   {showScrollHint && (
-                    <span className="text-[10px] text-zinc-400/90 font-medium flex items-center gap-1 bg-zinc-900/90 px-2 py-0.5 rounded-full border border-zinc-800/80 shadow-md backdrop-blur-xs">
-                      <span>Scroll for more</span>
-                      <ChevronDown className="h-3 w-3 text-zinc-400 animate-bounce" />
-                    </span>
+                    <Badge
+                      variant={BadgeVariant.DEFAULT}
+                      size={BadgeSize.SM}
+                      rightIcon={<Icon icon={ChevronDown} size={IconSize.XS} tone={IconTone.MUTED} className="animate-bounce" />}
+                      className="shadow-md"
+                    >
+                      Scroll for more
+                    </Badge>
                   )}
                 </div>
               )}
@@ -372,9 +399,11 @@ export function Modal({
             {/* Optional Footer */}
             {footer && (
               <div
-                className={`pt-3 border-t border-zinc-800/80 shrink-0 ${
-                  noPadding ? 'p-4 sm:p-5' : 'mt-4'
-                } ${footerClassName}`}
+                className={cn(
+                  'pt-3 border-t border-line-subtle shrink-0',
+                  noPadding ? 'p-modal' : 'mt-4',
+                  footerClassName
+                )}
               >
                 {footer}
               </div>

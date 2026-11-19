@@ -11,8 +11,16 @@ export enum ButtonVariant {
   SECONDARY = 'secondary',
   OUTLINE = 'outline',
   GHOST = 'ghost',
+  ACCENT_GHOST = 'accent-ghost',
   DANGER = 'danger',
+  DANGER_GHOST = 'danger-ghost',
+  WARNING = 'warning',
+  WARNING_SOFT = 'warning-soft',
+  SUCCESS_SOFT = 'success-soft',
+  CONTRAST = 'contrast',
   GRADIENT = 'gradient',
+  LINK = 'link',
+  ACCENT_SOFT = 'accent-soft',
 }
 
 export enum ButtonSize {
@@ -26,6 +34,7 @@ export enum ButtonSize {
 // Badge Variants & Sizes
 export enum BadgeVariant {
   DEFAULT = 'default',
+  MUTED = 'muted',
   VIOLET = 'violet',
   AMBER = 'amber',
   EMERALD = 'emerald',
@@ -41,6 +50,14 @@ export enum BadgeSize {
   MD = 'md',
 }
 
+// Notice Variants
+export enum NoticeVariant {
+  INFO = 'info',
+  SUCCESS = 'success',
+  WARNING = 'warning',
+  DANGER = 'danger',
+}
+
 // Selectable Item Variants
 export enum SelectableItemVariant {
   CARD = 'card',
@@ -51,9 +68,13 @@ export enum SelectableItemVariant {
 // Card Variants
 export enum CardVariant {
   DEFAULT = 'default',
+  SUBTLE = 'subtle',
   ELEVATED = 'elevated',
+  ACCENT = 'accent',
+  HIGHLIGHT = 'highlight',
   GLASS = 'glass',
   INTERACTIVE = 'interactive',
+  DASHED = 'dashed',
 }
 
 // Modal Max Widths
@@ -174,9 +195,81 @@ export enum FormFieldLayout {
   HORIZONTAL = 'horizontal',
 }
 
+// Layout Primitives (Stack & Row)
+export enum LayoutGap {
+  NONE = 'none',
+  XS = 'xs',
+  SM = 'sm',
+  MD = 'md',
+  LG = 'lg',
+  XL = 'xl',
+  FORM = 'form',
+  SECTION = 'section',
+}
+
+export enum LayoutAlign {
+  START = 'start',
+  CENTER = 'center',
+  END = 'end',
+  STRETCH = 'stretch',
+  BASELINE = 'baseline',
+}
+
+export enum LayoutJustify {
+  START = 'start',
+  CENTER = 'center',
+  END = 'end',
+  BETWEEN = 'between',
+  AROUND = 'around',
+  EVENLY = 'evenly',
+}
+
+// Icon Dimensions & Semantic Tones
+export enum IconSize {
+  TWO_XS = '2xs',
+  XS = 'xs',
+  SM = 'sm',
+  MD = 'md',
+  LG = 'lg',
+  XL = 'xl',
+}
+
+export enum IconTone {
+  INHERIT = 'inherit',
+  PRIMARY = 'primary',
+  SECONDARY = 'secondary',
+  MUTED = 'muted',
+  ACCENT = 'accent',
+  SUCCESS = 'success',
+  WARNING = 'warning',
+  DANGER = 'danger',
+}
+
+// Divider Tones
+export enum DividerTone {
+  SUBTLE = 'subtle',
+  DEFAULT = 'default',
+  STRONG = 'strong',
+}
+
+// Dot Dimensions & Semantic Tones
+export enum DotSize {
+  MICRO = 'micro',
+  XS = 'xs',
+  SM = 'sm',
+  MD = 'md',
+}
+
+export enum DotTone {
+  LINE = 'line',
+  MUTED = 'muted',
+  ACCENT = 'accent',
+  SUCCESS = 'success',
+  WARNING = 'warning',
+  DANGER = 'danger',
+}
+
 // JS DOM Hook Attributes
 export enum JsDomAttr {
   FIELD = 'data-js-field',
 }
-
-

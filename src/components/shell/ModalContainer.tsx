@@ -48,7 +48,7 @@ export function ModalContainer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: ANIMATION_DURATION.OVERLAY }}
-            className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 pointer-events-auto"
+            className="fixed inset-0 bg-modal-overlay backdrop-blur-md z-modal pointer-events-auto"
             aria-hidden="true"
           />
         )}

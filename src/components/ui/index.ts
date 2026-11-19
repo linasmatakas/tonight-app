@@ -16,10 +16,16 @@ export * from './overlays/Toast';
 export * from './overlays/Tooltip';
 
 // Presentation & Layout Primitives
+export * from './layout/Stack';
+export * from './layout/Row';
 export * from './Button';
 export * from './IconButton';
+export * from './Icon';
 export * from './Card';
+export * from './Divider';
+export * from './Dot';
 export * from './Badge';
 export * from './Avatar';
+export * from './Notice';
 export * from './EmptyState';
 export * from './Skeleton';

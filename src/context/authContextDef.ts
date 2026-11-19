@@ -30,7 +30,6 @@ export interface AuthContextType {
     error?: string;
     retryAfter?: number;
   }>;
-  verifyEmailCode: (email: string, code: string) => Promise<{ success: boolean; error?: string; field?: AuthFormField }>;
   registerWithEmail: (email: string, password: string, verificationCode: string, displayName?: string, alias?: string, useAlias?: boolean) => Promise<AuthActionResult>;
   updateProfile: (data: UpdateProfilePayload) => Promise<AuthActionResult>;
   logout: () => void;

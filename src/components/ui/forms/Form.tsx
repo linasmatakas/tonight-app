@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '#shared/utils/classNames';
 
 export interface FormProps extends React.FormHTMLAttributes<HTMLFormElement> {
   /** Optional DOM ID for external submit buttons (`<button form="...">`). */
@@ -16,10 +17,10 @@ export interface FormProps extends React.FormHTMLAttributes<HTMLFormElement> {
  *
  * - Enforces `noValidate` so native HTML5 browser validation tooltips (`required`, `maxLength`)
  *   never intercept submission before `form.handleSubmit` runs Zod validation and smooth error scrolling.
- * - Provides consistent vertical rhythm (`space-y-4`) across all application forms.
+ * - Provides consistent vertical rhythm (`flex flex-col gap-form`) driven by `--spacing-form`.
  */
 export function Form({
-  className = '',
+  className,
   children,
   ...restProps
 }: FormProps): React.ReactElement {
@@ -27,7 +28,7 @@ export function Form({
     <form
       {...restProps}
       noValidate
-      className={`space-y-4 ${className}`.trim()}
+      className={cn('flex flex-col gap-form', className)}
     >
       {children}
     </form>

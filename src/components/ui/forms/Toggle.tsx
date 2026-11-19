@@ -1,7 +1,15 @@
 import React from 'react';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
-import { LabelAsTag, FormFieldLayout, type FormFieldControlProps } from '#shared/types';
+import {
+  LabelAsTag,
+  FormFieldLayout,
+  IconSize,
+  IconTone,
+  type FormFieldControlProps,
+} from '#shared/types';
 import { useFormFieldProps } from '#shared/hooks/ui';
+import { cn } from '#shared/utils/classNames';
+import { Icon } from '../Icon';
 import { FormFieldWrapper } from './FormFieldWrapper';
 
 export interface ToggleProps extends FormFieldControlProps<boolean> {
@@ -51,9 +59,11 @@ export function Toggle(props: ToggleProps): React.ReactElement {
     <FormFieldWrapper
       {...wrapperProps}
       layout={FormFieldLayout.HORIZONTAL}
-      wrapperClassName={`rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-3.5 ${
-        disabled ? 'opacity-50 cursor-not-allowed' : ''
-      } ${wrapperProps.wrapperClassName || ''}`}
+      wrapperClassName={cn(
+        'rounded-control border border-line-default bg-surface-secondary p-3.5',
+        disabled && 'opacity-50 cursor-not-allowed',
+        wrapperProps.wrapperClassName
+      )}
     >
       <button
         {...controlProps}
@@ -65,24 +75,28 @@ export function Toggle(props: ToggleProps): React.ReactElement {
         aria-disabled={disabled}
         disabled={disabled}
         onClick={actionToggle}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition shrink-0 ${
+        className={cn(
+          'flex items-center gap-1.5 px-3 py-1.5 rounded-compact border text-body-small font-semibold cursor-pointer transition shrink-0',
           isChecked
-            ? 'border-indigo-500/50 bg-indigo-600/20 text-indigo-300'
-            : 'border-zinc-700 bg-zinc-800 text-zinc-400'
-        } ${disabled ? 'cursor-not-allowed' : ''} ${className}`}
+            ? 'border-accent-line bg-accent-surface text-accent-content'
+            : 'border-line-strong bg-surface-tertiary text-content-muted',
+          disabled && 'cursor-not-allowed',
+          className
+        )}
       >
         {isChecked ? (
           <>
             <span>{activeText}</span>
-            <ToggleRight className="h-4 w-4 text-indigo-400" />
+            <Icon icon={ToggleRight} size={IconSize.MD} tone={IconTone.ACCENT} />
           </>
         ) : (
           <>
             <span>{inactiveText}</span>
-            <ToggleLeft className="h-4 w-4 text-zinc-500" />
+            <Icon icon={ToggleLeft} size={IconSize.MD} tone={IconTone.MUTED} />
           </>
         )}
       </button>
     </FormFieldWrapper>
   );
 }
+

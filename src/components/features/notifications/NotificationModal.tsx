@@ -15,6 +15,7 @@ import {
   ModalMaxWidth,
   ButtonVariant,
   ButtonSize,
+  CardVariant,
 } from '#shared/types';
 import { notificationsApi } from '#shared/services/api';
 import {
@@ -24,7 +25,12 @@ import {
   supportsNotification,
 } from '#shared/services/browserNotificationService';
 import { subscribeToWebPush, unsubscribeFromWebPush } from '#shared/services/browserPushService';
-import { Modal, Button, SelectableGroup, InputField } from '#shared/ui';
+import { Modal, Button, Card, Divider, Icon, SelectableGroup, InputField, Stack, Row } from '#shared/ui';
+import {
+  IconSize,
+  IconTone,
+} from '#shared/types';
+import { cn } from '#shared/utils/classNames';
 import {
   buildEveningReminderBody,
   formatReminderTime,
@@ -239,19 +245,18 @@ export function NotificationModal({
       onClose={onClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.MD}
-      icon={<Bell className="h-4 w-4" />}
+      icon={<Icon icon={Bell} size={IconSize.MD} />}
       title="Evening Push Reminders"
       subtitle={`Never miss an evening move. Get a gentle reminder to add your plans or see what's trending in ${selectedCity.displayName}.`}
       footer={
-        <div className="flex items-center justify-between w-full">
+        <Row between fullWidth>
           <Button
-            variant={ButtonVariant.GHOST}
+            variant={ButtonVariant.ACCENT_GHOST}
             size={ButtonSize.XS}
             disabled={testing || saving || isGuest || !isEnabled}
             isLoading={testing}
             onClick={actionSendTestPush}
-            leftIcon={<Send className="h-3 w-3" />}
-            className="text-violet-400 hover:text-violet-300 hover:bg-violet-950/30 disabled:opacity-40 disabled:pointer-events-none"
+            leftIcon={<Icon icon={Send} size={IconSize.XS} />}
           >
             {testing ? 'Sending test...' : 'Send test notification'}
           </Button>
@@ -275,86 +280,94 @@ export function NotificationModal({
               Save Preferences
             </Button>
           )}
-        </div>
+        </Row>
       }
     >
-      <div className="space-y-4">
+      <Stack lg>
         {/* Account Requirement Banner for Guests vs Live Status Pill for Members */}
         {isGuest ? (
-          <div className="flex items-center justify-between gap-4 sm:gap-6 rounded-xl border border-violet-500/30 bg-gradient-to-r from-violet-950/40 via-zinc-900 to-indigo-950/30 p-3.5 sm:p-4">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <Lock className="h-4 w-4 text-violet-400 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <span className="text-xs font-semibold text-zinc-200 block">Account Required</span>
-                <p className="text-[11px] text-zinc-400 mt-0.5 leading-normal">
-                  Push notifications are stored on the server. Sign in or register to set up evening reminders.
-                </p>
-              </div>
-            </div>
-            <Button
-              variant={ButtonVariant.PRIMARY}
-              size={ButtonSize.XS}
-              onClick={actionSignInToEnable}
-              className="shrink-0 whitespace-nowrap px-3.5 py-1.5"
-            >
-              Sign In
-            </Button>
-          </div>
+          <Card variant={CardVariant.ACCENT} compact>
+            <Row between lg>
+              <Row md className="min-w-0 flex-1">
+                <Icon icon={Lock} size={IconSize.MD} tone={IconTone.ACCENT} />
+                <Stack none className="min-w-0 flex-1">
+                  <span className="text-body-strong">Account Required</span>
+                  <p className="text-caption leading-normal">
+                    Push notifications are stored on the server. Sign in or register to set up evening reminders.
+                  </p>
+                </Stack>
+              </Row>
+              <Button
+                variant={ButtonVariant.PRIMARY}
+                size={ButtonSize.SM}
+                onClick={actionSignInToEnable}
+                className="shrink-0 whitespace-nowrap"
+              >
+                Sign In
+              </Button>
+            </Row>
+          </Card>
         ) : (
-          <div className="flex items-center justify-between gap-4 sm:gap-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5 sm:p-4">
-            <div className="flex items-center gap-3 text-xs min-w-0 flex-1">
-              {isEnabled ? (
-                permissionState === NotificationPermissionState.GRANTED ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+          <Card compact>
+            <Row between lg>
+              <Row md className="min-w-0 flex-1">
+                {isEnabled ? (
+                  permissionState === NotificationPermissionState.GRANTED ? (
+                    <Icon icon={CheckCircle2} size={IconSize.MD} tone={IconTone.SUCCESS} />
+                  ) : (
+                    <Icon icon={AlertCircle} size={IconSize.MD} tone={IconTone.WARNING} />
+                  )
                 ) : (
-                  <AlertCircle className="h-4 w-4 text-amber-400 shrink-0" />
-                )
-              ) : (
-                <Bell className="h-4 w-4 text-zinc-500 shrink-0" />
-              )}
-              <div className="min-w-0 flex-1">
-                <span className="font-semibold text-zinc-200 block">
-                  {isEnabled
-                    ? permissionState === NotificationPermissionState.GRANTED
-                      ? 'Push Reminders: Active'
-                      : 'Push Reminders: Enabled on Account'
-                    : 'Push Reminders: Disabled'}
-                </span>
-                <p className="text-[11px] text-zinc-400 mt-0.5 leading-normal">
-                  {isEnabled
-                    ? permissionState === NotificationPermissionState.GRANTED
-                      ? 'System browser alerts will trigger at your chosen check-in time.'
-                      : `Reminders scheduled on server. (Browser permission: ${permissionState})`
-                    : 'Turn on to get reminders when tonight\'s activities go live.'}
-                </p>
-              </div>
-            </div>
-            <Button
-              variant={isEnabled ? ButtonVariant.SECONDARY : ButtonVariant.PRIMARY}
-              size={ButtonSize.XS}
-              onClick={actionToggleNotifications}
-              className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 ${
-                isEnabled ? 'text-rose-400 hover:text-rose-300 hover:bg-rose-950/20' : ''
-              }`}
-            >
-              {isEnabled ? 'Turn Off' : 'Turn On'}
-            </Button>
-          </div>
+                  <Icon icon={Bell} size={IconSize.MD} tone={IconTone.MUTED} />
+                )}
+                <Stack none className="min-w-0 flex-1">
+                  <span className="text-body-strong">
+                    {isEnabled
+                      ? permissionState === NotificationPermissionState.GRANTED
+                        ? 'Push Reminders: Active'
+                        : 'Push Reminders: Enabled on Account'
+                      : 'Push Reminders: Disabled'}
+                  </span>
+                  <p className="text-caption leading-normal">
+                    {isEnabled
+                      ? permissionState === NotificationPermissionState.GRANTED
+                        ? 'System browser alerts will trigger at your chosen check-in time.'
+                        : `Reminders scheduled on server. (Browser permission: ${permissionState})`
+                      : 'Turn on to get reminders when tonight\'s activities go live.'}
+                  </p>
+                </Stack>
+              </Row>
+              <Button
+                variant={isEnabled ? ButtonVariant.DANGER : ButtonVariant.PRIMARY}
+                size={ButtonSize.SM}
+                onClick={actionToggleNotifications}
+                className="shrink-0 whitespace-nowrap"
+              >
+                {isEnabled ? 'Turn Off' : 'Turn On'}
+              </Button>
+            </Row>
+          </Card>
         )}
 
         {/* Configuration fields - disabled and inactive when notifications are turned off or guest */}
-        <div className={`space-y-4 transition-opacity duration-panel ease-decelerate ${isGuest || !isEnabled ? 'opacity-40 pointer-events-none select-none' : ''}`}>
+        <Stack
+          lg
+          className={cn(
+            'transition-opacity duration-panel ease-decelerate',
+            (isGuest || !isEnabled) && 'opacity-40 pointer-events-none select-none'
+          )}
+        >
           {/* Preferred Reminder Time */}
-          <div className="space-y-2">
+          <Stack sm>
             <SelectableGroup<NotificationTime>
               label="Preferred Evening Check-in Time"
               labelExtra={
-                <span className="text-xs text-violet-400 font-mono font-medium">
+                <span className="text-body-small text-accent-content font-mono font-medium">
                   {formattedReminderTime}
                 </span>
               }
               variant={SelectableItemVariant.CARD}
-              gridClassName="grid grid-cols-3 gap-2 text-xs"
+              gridClassName="grid grid-cols-3 gap-2"
               options={[
                 { value: NotificationTime.KICKOFF_1800, icon: '🌆', label: '6:00 PM', sublabel: 'Kickoff' },
                 { value: NotificationTime.PRIME_2000, icon: '🌙', label: '8:00 PM', sublabel: 'Prime Vibe' },
@@ -365,27 +378,30 @@ export function NotificationModal({
             />
 
             {/* Custom Time Selector */}
-            <div className="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-900/50 px-3 py-2 text-xs">
-              <div className="flex items-center gap-2 text-zinc-400">
-                <Clock className="h-3.5 w-3.5 text-zinc-500" />
-                <span>Or specify custom time:</span>
-              </div>
-              <InputField
-                type="time"
-                value={reminderTime}
-                onChange={actionChangeCustomTime}
-                aria-label="Custom reminder time"
-                className="!py-1 font-mono text-zinc-200 w-28 text-center"
-                wrapperClassName="shrink-0"
-              />
-            </div>
-          </div>
+            <Card compact>
+              <Row between>
+                <Row sm>
+                  <Icon icon={Clock} size={IconSize.SM} tone={IconTone.MUTED} />
+                  <span className="text-body-muted">Or specify custom time:</span>
+                </Row>
+                <InputField
+                  type="time"
+                  value={reminderTime}
+                  onChange={actionChangeCustomTime}
+                  aria-label="Custom reminder time"
+                  compact
+                  className="font-mono w-28 text-center"
+                  wrapperClassName="shrink-0"
+                />
+              </Row>
+            </Card>
+          </Stack>
 
           {/* Frequency */}
           <SelectableGroup<NotificationFrequency>
             label="Frequency"
             variant={SelectableItemVariant.TILE}
-            gridClassName="grid grid-cols-2 gap-2 text-xs"
+            gridClassName="grid grid-cols-2 gap-2"
             options={[
               { value: NotificationFrequency.DAILY, label: 'Every Evening', sublabel: '7 days a week' },
               { value: NotificationFrequency.WEEKENDS, label: 'Fri & Sat Nights Only', sublabel: 'Weekend moves only' },
@@ -395,42 +411,48 @@ export function NotificationModal({
           />
 
           {/* Realistic Native Notification Preview */}
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 p-3.5 space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-zinc-400">
-              <div className="flex items-center gap-1.5">
-                <Smartphone className="h-3.5 w-3.5 text-violet-400" />
-                <span className="font-medium text-zinc-300">Notification Preview</span>
-              </div>
-              <span className="text-[10px] text-zinc-500">Lock Screen & Banner</span>
-            </div>
+          <Card compact>
+            <Stack sm>
+              <Row between>
+                <Row xs>
+                  <Icon icon={Smartphone} size={IconSize.SM} tone={IconTone.ACCENT} />
+                  <span className="text-micro font-medium text-content-secondary">Notification Preview</span>
+                </Row>
+                <span className="text-caption">Lock Screen & Banner</span>
+              </Row>
 
-            <div className="rounded-xl border border-zinc-800/90 bg-zinc-950/90 p-3 shadow-lg shadow-black/40 backdrop-blur-sm">
-              {/* Header: App Icon, Name, and Timestamp */}
-              <div className="flex items-center justify-between text-[11px] pb-1.5 border-b border-zinc-800/50 mb-2">
-                <div className="flex items-center gap-1.5">
-                  <div className="h-4 w-4 rounded-md bg-violet-600/30 border border-violet-500/40 flex items-center justify-center text-[10px] text-violet-300 font-bold">
-                    🌙
-                  </div>
-                  <span className="font-semibold text-zinc-200 text-xs">Tonight</span>
-                  <span className="text-[10px] text-zinc-500">•</span>
-                  <span className="text-[10px] text-zinc-400">tonight.app</span>
-                </div>
-                <span className="text-[10px] font-mono text-zinc-500">{formattedReminderTime}</span>
-              </div>
+              <div className="rounded-control border border-line-default bg-surface-primary p-3 shadow-lg">
+                <Stack sm>
+                  {/* Header: App Icon, Name, and Timestamp */}
+                  <Row between>
+                    <Row xs>
+                      <div className="h-4 w-4 rounded-compact bg-accent-surface border border-accent-line flex items-center justify-center text-micro text-accent-content font-bold">
+                        🌙
+                      </div>
+                      <span className="text-body-strong">Tonight</span>
+                      <span className="text-caption">•</span>
+                      <span className="text-caption">tonight.app</span>
+                    </Row>
+                    <span className="text-caption font-mono">{formattedReminderTime}</span>
+                  </Row>
 
-              {/* Notification Title & Body */}
-              <div>
-                <div className="text-xs font-semibold text-zinc-100">
-                  {NOTIFICATION_TITLE_EVENING}
-                </div>
-                <p className="mt-1 text-xs text-zinc-300/90 leading-relaxed">
-                  {buildEveningReminderBody({ time: reminderTime, city: selectedCity.city })}
-                </p>
+                  <Divider decorative />
+
+                  {/* Notification Title & Body */}
+                  <Stack xs>
+                    <div className="text-body-strong">
+                      {NOTIFICATION_TITLE_EVENING}
+                    </div>
+                    <p className="text-body-small text-content-secondary leading-relaxed">
+                      {buildEveningReminderBody({ time: reminderTime, city: selectedCity.city })}
+                    </p>
+                  </Stack>
+                </Stack>
               </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            </Stack>
+          </Card>
+        </Stack>
+      </Stack>
     </Modal>
   );
-};
+}

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { ButtonVariant, ButtonSize, ButtonAsTag } from '#shared/types';
+import { ButtonVariant, ButtonSize, ButtonAsTag, IconSize } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
+import { Icon } from './Icon';
 
 export interface BaseButtonProps {
   ref?: React.Ref<HTMLButtonElement | HTMLAnchorElement>;
@@ -20,6 +22,10 @@ export interface BaseButtonProps {
   fullWidth?: boolean;
   /** Truncates label text with an ellipsis when constrained. */
   truncate?: boolean;
+  /** Rounds corners into a full pill shape. */
+  pill?: boolean;
+  /** Uses compact metadata-pill padding and `text-micro` typography. */
+  compact?: boolean;
   /** Click handler invoked when the button or link is activated. */
   onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
   /** Additional Tailwind utility classes. */
@@ -47,25 +53,41 @@ export type ButtonProps = ButtonAsButtonProps | ButtonAsAnchorProps;
 
 const variantStyles: Record<ButtonVariant, string> = {
   [ButtonVariant.PRIMARY]:
-    'bg-violet-600 text-white hover:bg-violet-500 border border-violet-500/40 shadow-sm shadow-violet-600/20 active:scale-[0.98]',
+    'bg-accent-fill text-white hover:bg-accent-fill-hover border border-accent-line shadow-sm shadow-accent-fill/25 active:scale-[0.98]',
   [ButtonVariant.SECONDARY]:
-    'bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white border border-zinc-800 active:scale-[0.98]',
+    'bg-surface-secondary text-content-secondary hover:bg-surface-tertiary hover:text-content-primary border border-line-default active:scale-[0.98]',
   [ButtonVariant.OUTLINE]:
-    'bg-transparent text-zinc-300 hover:bg-zinc-900 hover:text-white border border-zinc-700/80 active:scale-[0.98]',
+    'bg-transparent text-content-secondary hover:bg-surface-secondary hover:text-content-primary border border-line-strong active:scale-[0.98]',
   [ButtonVariant.GHOST]:
-    'bg-transparent text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100 border border-transparent active:scale-[0.98]',
+    'bg-transparent text-content-muted hover:bg-surface-tertiary hover:text-content-primary border border-transparent active:scale-[0.98]',
+  [ButtonVariant.ACCENT_GHOST]:
+    'bg-transparent text-accent-content hover:bg-accent-surface hover:text-content-primary border border-transparent active:scale-[0.98]',
   [ButtonVariant.DANGER]:
-    'bg-rose-600/10 text-rose-400 hover:bg-rose-600/20 border border-rose-500/30 active:scale-[0.98]',
+    'bg-danger-surface text-danger-content hover:border-danger-fill border border-danger-line active:scale-[0.98]',
+  [ButtonVariant.DANGER_GHOST]:
+    'bg-transparent text-content-muted border border-transparent hover:border-danger-line hover:bg-danger-surface hover:text-danger-content active:scale-[0.98]',
+  [ButtonVariant.WARNING]:
+    'bg-warning-fill text-app-surface hover:opacity-90 border border-transparent font-bold shadow-sm active:scale-[0.98]',
+  [ButtonVariant.WARNING_SOFT]:
+    'bg-warning-surface text-warning-content border border-warning-line hover:border-warning-fill active:scale-[0.98]',
+  [ButtonVariant.SUCCESS_SOFT]:
+    'bg-success-surface text-success-content border border-success-line hover:border-success-fill active:scale-[0.98]',
+  [ButtonVariant.CONTRAST]:
+    'bg-content-primary text-app-surface hover:bg-content-secondary border border-transparent font-bold active:scale-[0.98]',
   [ButtonVariant.GRADIENT]:
-    'bg-gradient-to-r from-violet-600 via-indigo-600 to-amber-500 text-white hover:opacity-95 shadow-lg shadow-violet-600/25 active:scale-[0.98]',
+    'bg-gradient-to-r from-accent-fill via-indigo-600 to-warning-fill text-white hover:opacity-95 shadow-lg shadow-accent-fill/25 active:scale-[0.98]',
+  [ButtonVariant.LINK]:
+    'bg-transparent text-accent-content hover:text-content-primary border-transparent underline underline-offset-4',
+  [ButtonVariant.ACCENT_SOFT]:
+    'bg-accent-surface text-accent-content border border-accent-line hover:bg-accent-surface-hover active:scale-[0.98]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  [ButtonSize.XS]: 'px-2.5 py-1 text-[11px] font-medium rounded-lg gap-1.5',
-  [ButtonSize.SM]: 'px-3 py-1.5 text-xs font-semibold rounded-xl gap-1.5',
-  [ButtonSize.MD]: 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl gap-2',
-  [ButtonSize.LG]: 'px-5 py-2.5 sm:py-3 text-sm sm:text-base font-bold rounded-2xl gap-2.5',
-  [ButtonSize.ICON]: 'p-2 sm:p-2.5 text-xs rounded-xl aspect-square items-center justify-center',
+  [ButtonSize.XS]: 'px-2.5 py-1 text-body-small font-medium rounded-compact gap-1.5',
+  [ButtonSize.SM]: 'px-3 py-1.5 text-body-small font-semibold rounded-control gap-1.5',
+  [ButtonSize.MD]: 'px-4 py-2 text-body-small sm:text-body font-semibold rounded-control gap-2',
+  [ButtonSize.LG]: 'px-5 py-2.5 sm:py-3 text-body sm:text-subheading font-bold rounded-surface gap-2.5',
+  [ButtonSize.ICON]: 'h-9 w-9 p-2 text-body-small rounded-control aspect-square items-center justify-center',
 };
 
 /**
@@ -83,22 +105,36 @@ export function Button({
   rightIcon,
   fullWidth = false,
   truncate = false,
-  className = '',
+  pill = false,
+  compact = false,
+  className,
   children,
   disabled = false,
   ...rest
 }: ButtonProps): React.ReactElement {
 
-    const baseClasses = `inline-flex items-center justify-center font-medium transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${
-      variantStyles[variant]
-    } ${sizeStyles[size]} ${fullWidth ? 'w-full' : ''} ${
-      disabled || isLoading ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
-    } ${className}`;
+    const baseClasses = cn(
+      'inline-flex items-center justify-center font-medium transition-all select-none focus-ring',
+      variantStyles[variant],
+      variant === ButtonVariant.LINK
+        ? cn(
+            'p-0 h-auto rounded-compact font-medium',
+            size === ButtonSize.XS && 'text-micro',
+            size === ButtonSize.SM && 'text-body-small'
+          )
+        : compact
+        ? 'px-2 py-0.5 text-micro font-medium rounded-compact gap-1'
+        : sizeStyles[size],
+      pill && 'rounded-full',
+      fullWidth && 'w-full',
+      disabled || isLoading ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer',
+      className
+    );
 
     const content = (
       <>
         {isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+          <Icon icon={Loader2} size={IconSize.MD} spin />
         ) : (
           leftIcon && <span className="shrink-0 inline-flex items-center">{leftIcon}</span>
         )}

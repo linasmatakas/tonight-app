@@ -2,7 +2,13 @@ import React, { useCallback } from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Sparkles, X, ChevronRight } from 'lucide-react';
 import { useToastProgress } from '#shared/hooks/ui';
-import { ToastItem, ToastVariant, ToastRole } from '#shared/types';
+import { ToastItem, ToastVariant, ToastRole, IconSize, LayoutAlign, ButtonVariant, ButtonSize } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
+import { Button } from '../Button';
+import { Icon } from '../Icon';
+import { IconButton } from '../IconButton';
+import { Row } from '../layout/Row';
+import { Stack } from '../layout/Stack';
 
 export interface ToastProps {
   toast: ToastItem;
@@ -21,39 +27,39 @@ interface ToastVariantVisualConfig {
 
 const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
   [ToastVariant.SUCCESS]: {
-    icon: <CheckCircle2 className="h-4 w-4" />,
-    titleColorClass: 'text-emerald-400',
-    borderClass: 'border-emerald-500/40',
-    glowClass: 'shadow-emerald-950/20 ring-emerald-500/20',
-    iconBgClass: 'bg-emerald-500/20 text-emerald-300 ring-emerald-500/30',
-    progressGradient: 'from-emerald-500 via-teal-400 to-cyan-400',
+    icon: <Icon icon={CheckCircle2} size={IconSize.MD} />,
+    titleColorClass: 'text-success-content',
+    borderClass: 'border-success-line',
+    glowClass: 'ring-success-line',
+    iconBgClass: 'bg-success-surface text-success-content ring-success-line',
+    progressGradient: 'from-success-fill via-success-content to-accent-content',
     role: ToastRole.STATUS,
   },
   [ToastVariant.ERROR]: {
-    icon: <AlertCircle className="h-4 w-4" />,
-    titleColorClass: 'text-rose-400',
-    borderClass: 'border-rose-500/50',
-    glowClass: 'shadow-rose-950/30 ring-rose-500/25',
-    iconBgClass: 'bg-rose-500/20 text-rose-300 ring-rose-500/30',
-    progressGradient: 'from-rose-500 via-red-500 to-amber-500',
+    icon: <Icon icon={AlertCircle} size={IconSize.MD} />,
+    titleColorClass: 'text-danger-content',
+    borderClass: 'border-danger-line',
+    glowClass: 'ring-danger-line',
+    iconBgClass: 'bg-danger-surface text-danger-content ring-danger-line',
+    progressGradient: 'from-danger-fill via-danger-content to-warning-fill',
     role: ToastRole.ALERT,
   },
   [ToastVariant.WARNING]: {
-    icon: <AlertTriangle className="h-4 w-4" />,
-    titleColorClass: 'text-amber-400',
-    borderClass: 'border-amber-500/40',
-    glowClass: 'shadow-amber-950/20 ring-amber-500/20',
-    iconBgClass: 'bg-amber-500/20 text-amber-300 ring-amber-500/30',
-    progressGradient: 'from-amber-500 via-orange-400 to-yellow-400',
+    icon: <Icon icon={AlertTriangle} size={IconSize.MD} />,
+    titleColorClass: 'text-warning-content',
+    borderClass: 'border-warning-line',
+    glowClass: 'ring-warning-line',
+    iconBgClass: 'bg-warning-surface text-warning-content ring-warning-line',
+    progressGradient: 'from-warning-fill via-warning-content to-accent-content',
     role: ToastRole.ALERT,
   },
   [ToastVariant.INFO]: {
-    icon: <Sparkles className="h-4 w-4" />,
-    titleColorClass: 'text-violet-400',
-    borderClass: 'border-violet-500/40',
-    glowClass: 'shadow-violet-950/20 ring-violet-500/20',
-    iconBgClass: 'bg-violet-500/20 text-violet-300 ring-violet-500/30',
-    progressGradient: 'from-violet-500 via-fuchsia-500 to-amber-400',
+    icon: <Icon icon={Sparkles} size={IconSize.MD} />,
+    titleColorClass: 'text-accent-content',
+    borderClass: 'border-accent-line',
+    glowClass: 'ring-accent-line',
+    iconBgClass: 'bg-accent-surface text-accent-content ring-accent-line',
+    progressGradient: 'from-accent-fill via-accent-content to-warning-fill',
     role: ToastRole.STATUS,
   },
 };
@@ -107,67 +113,80 @@ export const Toast = React.memo(function Toast({
       className="pointer-events-auto w-full max-w-sm sm:max-w-md"
     >
       <div
-        className={`relative overflow-hidden rounded-2xl border ${config.borderClass} bg-zinc-950/95 p-4 shadow-2xl backdrop-blur-xl ring-1 ${config.glowClass}`}
+        className={cn(
+          'relative overflow-hidden rounded-surface border bg-surface-primary p-card shadow-2xl ring-1',
+          config.borderClass,
+          config.glowClass
+        )}
       >
         {/* Track background */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-zinc-800/40" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-surface-tertiary" />
 
         {/* Dynamic progress countdown bar (shrinks toward 0; persistent static bar when STICKY) */}
         {toast.duration > 0 ? (
           <div
             ref={progressBarRef}
-            className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${config.progressGradient} origin-left will-change-transform`}
+            className={cn(
+              'absolute top-0 left-0 right-0 h-1 bg-gradient-to-r origin-left will-change-transform',
+              config.progressGradient
+            )}
             style={{ transform: 'scaleX(1)' }}
           />
         ) : (
-          <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${config.progressGradient}`} />
+          <div className={cn('absolute top-0 left-0 right-0 h-1 bg-gradient-to-r', config.progressGradient)} />
         )}
 
-        <div className="flex items-start gap-3">
+        <Row align={LayoutAlign.START} md>
           {/* Variant Icon */}
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${config.iconBgClass}`}
+            className={cn(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-control ring-1',
+              config.iconBgClass
+            )}
           >
             {config.icon}
           </div>
 
           {/* Toast Message & Subtext */}
           <div className="flex-1 min-w-0 pr-6">
-            <h4 className={`text-sm font-semibold leading-snug break-words ${config.titleColorClass}`}>
-              {toast.message}
-            </h4>
+            <Stack xs>
+              <h4 className={cn('text-body font-semibold leading-snug break-words', config.titleColorClass)}>
+                {toast.message}
+              </h4>
 
-            {toast.subtext && (
-              <p className="mt-1 text-xs text-zinc-300 leading-relaxed break-words">
-                {toast.subtext}
-              </p>
-            )}
+              {toast.subtext && (
+                <p className="text-body-small text-content-secondary leading-relaxed break-words">
+                  {toast.subtext}
+                </p>
+              )}
 
-            {/* Optional Interactive Action */}
-            {toast.action && (
-              <button
-                type="button"
-                onClick={actionClickAction}
-                className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-violet-400 hover:text-violet-300 transition-colors focus:outline-none focus:underline"
-              >
-                <span>{toast.action.label}</span>
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            )}
+              {/* Optional Interactive Action */}
+              {toast.action && (
+                <Button
+                  variant={ButtonVariant.LINK}
+                  size={ButtonSize.SM}
+                  onClick={actionClickAction}
+                  rightIcon={<Icon icon={ChevronRight} size={IconSize.SM} />}
+                  className="self-start no-underline"
+                >
+                  {toast.action.label}
+                </Button>
+              )}
+            </Stack>
           </div>
 
           {/* Dismiss Button */}
           {toast.dismissible && (
-            <button
-              type="button"
+            <IconButton
+              variant={ButtonVariant.GHOST}
+              size={ButtonSize.XS}
               onClick={actionDismiss}
-              className="absolute top-3 right-3 p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-colors focus:outline-none focus:ring-1 focus:ring-zinc-600"
+              className="absolute top-3 right-3"
               aria-label="Dismiss notification"
-            >
-              <X className="h-4 w-4" />
-            </button>
+              icon={<Icon icon={X} size={IconSize.MD} />}
+            />
           )}
-        </div>
+        </Row>
       </div>
     </motion.div>
   );

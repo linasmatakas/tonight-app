@@ -1,0 +1,152 @@
+/* ============================================================================
+ * Unified Tailwind v4 Theme (@theme) & Shared Utilities
+ * Single source of truth for semantic colors, typography, spacing, radii,
+ * motion, and z-index utilities across TSX and plain CSS.
+ * ========================================================================== */
+
+@theme {
+  /* Motion */
+  --duration-micro: 150ms;
+  --duration-panel: 225ms;
+  --duration-overlay: 300ms;
+  --ease-decelerate: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Neutral Surface Hierarchy (outer shell inward) -> bg-app-surface, bg-surface-* */
+  --color-app-surface: #050508;          /* Outer page canvas */
+  --color-surface-primary: #09090b;      /* Primary content canvas */
+  --color-surface-secondary: #18181b;    /* Raised containers, panels, controls */
+  --color-surface-tertiary: #27272a;     /* Inset items and hover states inside raised containers */
+
+  /* Overlays (translucent scrims) -> bg-modal-overlay */
+  --color-modal-overlay: rgba(0, 0, 0, 0.8);
+
+  /* Text & Icon Content -> text-content-* */
+  --color-content-primary: #f4f4f5;      /* Headings and primary values */
+  --color-content-secondary: #d4d4d8;    /* Body text and standard labels */
+  --color-content-muted: #a1a1aa;        /* Helper copy, metadata, secondary icons */
+  --color-content-placeholder: #71717a;  /* Empty input and select placeholder text */
+
+  /* Borders & Focus Rings -> border-line-*, ring-line-focus */
+  --color-line-subtle: #212124;          /* Low-contrast dividers and hairline edges */
+  --color-line-default: #27272a;         /* Standard container and control borders */
+  --color-line-strong: #3f3f46;          /* Emphasized or interactive hover borders */
+  --color-line-focus: #8b5cf6;           /* Keyboard and active control focus border/ring */
+
+  /* Accent & Status -> -fill (vivid controls/indicators), -surface (tinted bg), -content (text/icons), -line (borders), *-hover (slot-scoped) */
+  --color-accent-fill: #7c3aed;
+  --color-accent-surface: #22163b;
+  --color-accent-content: #c4b5fd;
+  --color-accent-line: #432e73;
+  --color-accent-fill-hover: #8b5cf6;
+  --color-accent-surface-hover: #2e1d52;
+
+  --color-danger-fill: #f43f5e;
+  --color-danger-surface: #261016;
+  --color-danger-content: #fb7185;
+  --color-danger-line: #7f2435;
+
+  --color-success-fill: #10b981;
+  --color-success-surface: #0f2920;
+  --color-success-content: #34d399;
+  --color-success-line: #164b39;
+
+  --color-warning-fill: #f59e0b;
+  --color-warning-surface: #2b1e0d;
+  --color-warning-content: #fbbf24;
+  --color-warning-line: #5e3f12;
+
+  /* Typography Scale -> text-* */
+  --text-micro: 0.625rem;      /* 10px — fine print, compact badges, hints */
+  --text-body-small: 0.75rem;  /* 12px — secondary copy, helpers, controls, inputs */
+  --text-body: 0.875rem;       /* 14px — primary body copy, default controls */
+  --text-subheading: 1rem;     /* 16px — section headings, empty states, large controls */
+  --text-heading: 1.125rem;    /* 18px — dialog & card headings */
+  --text-display: 1.5rem;      /* 24px — brand wordmark, XL avatar initials, compact hero headline */
+  --text-hero: 2.25rem;        /* 36px — desktop hero headline */
+
+  /* Semantic Spacing -> gap-*, space-y-*, p-*, px-*, py-* */
+  --spacing-page-x: 1rem;       /* 16px -> 24px sm: horizontal page gutter */
+  --spacing-section: 1.5rem;    /* 24px — vertical gap between major page sections */
+  --spacing-card: 1rem;         /* 16px — default card & toast padding */
+  --spacing-modal: 1rem;        /* 16px -> 24px sm: dialog container padding */
+  --spacing-form: 1rem;         /* 16px — vertical gap between form fields */
+  --spacing-control-x: 0.875rem;/* 14px — standard control horizontal padding */
+  --spacing-control-y: 0.625rem;/* 10px — standard control vertical padding */
+
+  /* Semantic Radii -> rounded-* */
+  --radius-compact: 0.5rem;    /* 8px — chips, toggles, compact controls, tooltips */
+  --radius-control: 0.75rem;   /* 12px — inputs, buttons, nested cards */
+  --radius-surface: 1rem;      /* 16px — cards, modals, toasts */
+}
+
+/* Runtime Layout Offsets & Global Z-Index Ladder (outside Tailwind utility generation) */
+:root {
+  --z-header: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-overlay: 80;
+  --z-dropdown: 100;
+  --z-tooltip: 110;
+  --scrollbar-compensation: 0px; /* Updated dynamically while modal scroll lock is active */
+  --toast-offset-right: 1rem;
+}
+
+/* Responsive overrides for @theme spacing tokens and runtime offsets */
+@media (min-width: 640px) {
+  :root {
+    --spacing-page-x: 1.5rem;
+    --spacing-modal: 1.5rem;
+    --toast-offset-right: 1.25rem;
+  }
+}
+
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Intentional semantic typography presets (size + color + weight bundles) */
+@utility text-caption {
+  @apply text-micro text-content-muted;
+}
+
+@utility text-body-muted {
+  @apply text-body-small text-content-muted;
+}
+
+@utility text-body-strong {
+  @apply text-body-small font-semibold text-content-primary;
+}
+
+/* Shared accessible keyboard focus ring */
+@utility focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus;
+}
+
+@utility z-header {
+  z-index: var(--z-header);
+}
+
+@utility z-modal {
+  z-index: var(--z-modal);
+}
+
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+
+@utility z-dropdown {
+  z-index: var(--z-dropdown);
+}
+
+@utility z-tooltip {
+  z-index: var(--z-tooltip);
+}

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { TooltipPlacement } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
 
 export interface TooltipProps {
   /** Text or ReactNode content rendered inside the floating tooltip bubble. */
@@ -216,10 +217,10 @@ export function Tooltip({
   }
 
   const arrowClasses = {
-    [TooltipPlacement.TOP]: 'top-full left-1/2 -translate-x-1/2 border-t-zinc-800 border-x-transparent border-b-transparent',
-    [TooltipPlacement.BOTTOM]: 'bottom-full left-1/2 -translate-x-1/2 border-b-zinc-800 border-x-transparent border-t-transparent',
-    [TooltipPlacement.LEFT]: 'left-full top-1/2 -translate-y-1/2 border-l-zinc-800 border-y-transparent border-r-transparent',
-    [TooltipPlacement.RIGHT]: 'right-full top-1/2 -translate-y-1/2 border-r-zinc-800 border-y-transparent border-r-transparent',
+    [TooltipPlacement.TOP]: 'top-full left-1/2 -translate-x-1/2 border-t-line-default border-x-transparent border-b-transparent',
+    [TooltipPlacement.BOTTOM]: 'bottom-full left-1/2 -translate-x-1/2 border-b-line-default border-x-transparent border-t-transparent',
+    [TooltipPlacement.LEFT]: 'left-full top-1/2 -translate-y-1/2 border-l-line-default border-y-transparent border-r-transparent',
+    [TooltipPlacement.RIGHT]: 'right-full top-1/2 -translate-y-1/2 border-r-line-default border-y-transparent border-l-transparent',
   }[effectivePlacement];
 
   const originClasses = {
@@ -240,22 +241,23 @@ export function Tooltip({
               position: 'fixed',
               top: `${coords.top}px`,
               left: `${coords.left}px`,
-              zIndex: 9999,
             }
           : {
               position: 'fixed',
               top: containerRef.current ? `${containerRef.current.getBoundingClientRect().top}px` : '0px',
               left: containerRef.current ? `${containerRef.current.getBoundingClientRect().left}px` : '0px',
-              zIndex: 9999,
               visibility: 'hidden',
             }
       }
-      className={`pointer-events-none whitespace-nowrap rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 shadow-xl shadow-black/60 transition-[opacity,transform] duration-micro ease-decelerate ${originClasses} ${
-        coords ? 'opacity-100 scale-100' : 'opacity-0 scale-80'
-      } ${className}`}
+      className={cn(
+        'z-tooltip pointer-events-none whitespace-nowrap rounded-compact border border-line-default bg-surface-secondary px-2.5 py-1 text-body-small font-medium text-content-secondary shadow-xl shadow-app-surface/50 transition-[opacity,transform] duration-micro ease-decelerate',
+        originClasses,
+        coords ? 'opacity-100 scale-100' : 'opacity-0 scale-80',
+        className
+      )}
     >
       {content}
-      <div className={`absolute h-0 w-0 border-4 ${arrowClasses}`} />
+      <div className={cn('absolute h-0 w-0 border-4', arrowClasses)} />
     </div>
   ) : undefined;
 

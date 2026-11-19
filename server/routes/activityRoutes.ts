@@ -200,14 +200,6 @@ bindContractRoute(
   activityRouter,
   activitiesContracts.addActivity,
   (_req, res, { body: parsedBody, user }) => {
-
-    if (user.isEmailVerified === false) {
-      return res.status(403).json({
-        error: 'Email verification required: Please verify your email address to post tonight plans.',
-        code: 'EMAIL_VERIFICATION_REQUIRED',
-      });
-    }
-
     const userTonightDate = parsedBody.date || getUserTonightDate();
     const today = userTonightDate;
     const referenceDate = stringToDate(userTonightDate, true);
@@ -365,14 +357,6 @@ bindContractRoute(
   activityRouter,
   activitiesContracts.togglePlusOne,
   (_req, res, { params: { id }, body: parsedBody, user }) => {
-
-    if (user.isEmailVerified === false) {
-    return res.status(403).json({
-      error: 'Email verification required: Please verify your email address to +1 activities.',
-      code: 'EMAIL_VERIFICATION_REQUIRED',
-    });
-  }
-
   const numericId = parseInt(id, 10);
   const activity = db.activities.find((a) => a.id === numericId || String(a.id) === String(id));
   if (!activity) {

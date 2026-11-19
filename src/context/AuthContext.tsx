@@ -98,18 +98,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const verifyEmailCode = useCallback(async (
-    email: string,
-    code: string
-  ): Promise<{ success: boolean; error?: string; field?: AuthFormField }> => {
-    const { error } = await authApi.verifyEmailCode(email, code);
-    if (error) {
-      const resolved = resolveAuthError(error, 'Network error verifying email');
-      return { success: false, error: resolved.message, field: resolved.field };
-    }
-    return { success: true };
-  }, []);
-
   const registerWithEmail = useCallback(async (
     email: string,
     password = 'password1',
@@ -197,7 +185,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       loginWithEmail,
       sendVerificationCode,
-      verifyEmailCode,
       registerWithEmail,
       updateProfile,
       logout,
@@ -210,7 +197,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       loginWithEmail,
       sendVerificationCode,
-      verifyEmailCode,
       registerWithEmail,
       updateProfile,
       logout,

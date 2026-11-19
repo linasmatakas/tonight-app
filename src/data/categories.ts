@@ -27,8 +27,6 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     emoji: '🍜',
     tagline: 'Midnight ramen, secret supper clubs, taco runs, bakeries',
     accentColor: 'text-rose-500 bg-rose-500/10 border-rose-500/30',
-    bgLight: 'bg-rose-50 dark:bg-rose-950/20',
-    borderActive: 'border-rose-500 ring-rose-500/20',
   },
   [CityCategory.NIGHTLIFE]: {
     id: CityCategory.NIGHTLIFE,
@@ -37,8 +35,6 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     emoji: '🍸',
     tagline: 'Speakeasies, rooftop cocktails, craft taprooms, vinyl lounges',
     accentColor: 'text-violet-500 bg-violet-500/10 border-violet-500/30',
-    bgLight: 'bg-violet-50 dark:bg-violet-950/20',
-    borderActive: 'border-violet-500 ring-violet-500/20',
   },
   [CityCategory.MUSIC]: {
     id: CityCategory.MUSIC,
@@ -47,8 +43,6 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     emoji: '🎷',
     tagline: 'Underground jazz, indie rock, DJ sets, electronic beats',
     accentColor: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/30',
-    bgLight: 'bg-cyan-50 dark:bg-cyan-950/20',
-    borderActive: 'border-cyan-500 ring-cyan-500/20',
   },
   [CityCategory.MOVIES]: {
     id: CityCategory.MOVIES,
@@ -57,8 +51,6 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     emoji: '🎬',
     tagline: '70mm IMAX, indie cinema, 35mm film revivals, open-air screenings',
     accentColor: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
-    bgLight: 'bg-amber-50 dark:bg-amber-950/20',
-    borderActive: 'border-amber-500 ring-amber-500/20',
   },
   [CityCategory.OUTDOORS]: {
     id: CityCategory.OUTDOORS,
@@ -67,8 +59,6 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     emoji: '🌌',
     tagline: 'Stargazing points, waterfront walks, scenic night skylines',
     accentColor: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30',
-    bgLight: 'bg-emerald-50 dark:bg-emerald-950/20',
-    borderActive: 'border-emerald-500 ring-emerald-500/20',
   },
   [CityCategory.CULTURE]: {
     id: CityCategory.CULTURE,
@@ -77,8 +67,6 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     emoji: '🎨',
     tagline: 'Museum late nights, comedy cellars, gallery walks, poetry slams',
     accentColor: 'text-blue-500 bg-blue-500/10 border-blue-500/30',
-    bgLight: 'bg-blue-50 dark:bg-blue-950/20',
-    borderActive: 'border-blue-500 ring-blue-500/20',
   },
   [CityCategory.GAMING]: {
     id: CityCategory.GAMING,
@@ -87,8 +75,6 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     emoji: '🕹️',
     tagline: 'Retro arcades, board game cafes, pinball parlors, esports bars',
     accentColor: 'text-fuchsia-500 bg-fuchsia-500/10 border-fuchsia-500/30',
-    bgLight: 'bg-fuchsia-50 dark:bg-fuchsia-950/20',
-    borderActive: 'border-fuchsia-500 ring-fuchsia-500/20',
   },
 };
 
@@ -104,8 +90,6 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     emoji: '🛋️',
     tagline: 'Reading nooks, hot baths, tea rituals, quiet downtime',
     accentColor: 'text-orange-500 bg-orange-500/10 border-orange-500/30',
-    bgLight: 'bg-orange-50 dark:bg-orange-950/20',
-    borderActive: 'border-orange-500 ring-orange-500/20',
   },
   [CityCategory.MOVIES]: {
     id: CityCategory.MOVIES,
@@ -114,8 +98,6 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     emoji: '🎬',
     tagline: 'Blanket fort marathons, anime binge, docuseries, streaming',
     accentColor: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
-    bgLight: 'bg-amber-50 dark:bg-amber-950/20',
-    borderActive: 'border-amber-500 ring-amber-500/20',
   },
   [HomeCategory.COOKING]: {
     id: HomeCategory.COOKING,
@@ -124,8 +106,6 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     emoji: '🍳',
     tagline: 'Handmade pasta, skillet pizza, late-night ramen, comfort baking',
     accentColor: 'text-rose-500 bg-rose-500/10 border-rose-500/30',
-    bgLight: 'bg-rose-50 dark:bg-rose-950/20',
-    borderActive: 'border-rose-500 ring-rose-500/20',
   },
   [CityCategory.GAMING]: {
     id: CityCategory.GAMING,
@@ -134,8 +114,6 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     emoji: '🎮',
     tagline: 'Co-op games, tabletop campaigns, cozy Switch sessions',
     accentColor: 'text-fuchsia-500 bg-fuchsia-500/10 border-fuchsia-500/30',
-    bgLight: 'bg-fuchsia-50 dark:bg-fuchsia-950/20',
-    borderActive: 'border-fuchsia-500 ring-fuchsia-500/20',
   },
   [CityCategory.MUSIC]: {
     id: CityCategory.MUSIC,
@@ -144,8 +122,6 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     emoji: '🎧',
     tagline: 'Vinyl in the dark, lofi chillhop, acoustic jams, podcasts',
     accentColor: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/30',
-    bgLight: 'bg-cyan-50 dark:bg-cyan-950/20',
-    borderActive: 'border-cyan-500 ring-cyan-500/20',
   },
   [HomeCategory.CREATIVE]: {
     id: HomeCategory.CREATIVE,
@@ -154,8 +130,6 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     emoji: '🎨',
     tagline: 'Watercolor painting, Lego building, creative writing, journaling',
     accentColor: 'text-blue-500 bg-blue-500/10 border-blue-500/30',
-    bgLight: 'bg-blue-50 dark:bg-blue-950/20',
-    borderActive: 'border-blue-500 ring-blue-500/20',
   },
   // Backward compatibility alias for 'cozy'
   [HomeCategory.COZY]: {
@@ -165,8 +139,6 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     emoji: '🛋️',
     tagline: 'Reading nooks, hot baths, tea rituals, quiet downtime',
     accentColor: 'text-orange-500 bg-orange-500/10 border-orange-500/30',
-    bgLight: 'bg-orange-50 dark:bg-orange-950/20',
-    borderActive: 'border-orange-500 ring-orange-500/20',
   },
 };
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { SkeletonVariant } from '#shared/types';
+import { cn } from '#shared/utils/classNames';
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Additional Tailwind utility classes. */
@@ -19,7 +20,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
  * cumulative layout shift while asynchronous data fetches.
  */
 export function Skeleton({
-  className = '',
+  className,
   variant = SkeletonVariant.ROUNDED,
   width,
   height,
@@ -27,17 +28,21 @@ export function Skeleton({
   ...rest
 }: SkeletonProps): React.ReactElement {
   const variantStyles: Record<SkeletonVariant, string> = {
-    [SkeletonVariant.TEXT]: 'h-4 rounded',
+    [SkeletonVariant.TEXT]: 'h-4 rounded-compact',
     [SkeletonVariant.CIRCULAR]: 'rounded-full aspect-square',
     [SkeletonVariant.RECTANGULAR]: 'rounded-none',
-    [SkeletonVariant.ROUNDED]: 'rounded-xl',
+    [SkeletonVariant.ROUNDED]: 'rounded-control',
   };
 
   return (
     <div
       {...rest}
       aria-hidden="true"
-      className={`animate-pulse bg-zinc-800/70 border border-zinc-700/20 ${variantStyles[variant]} ${className}`}
+      className={cn(
+        'animate-pulse bg-surface-tertiary border border-line-default',
+        variantStyles[variant],
+        className
+      )}
       style={{
         ...style,
         width: typeof width === 'number' ? `${width}px` : width,

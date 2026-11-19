@@ -1,7 +1,7 @@
 import React from 'react';
 import { Sparkles, MapPin } from 'lucide-react';
-import { VenueSuggestion, SelectableItemVariant } from '#shared/types';
-import { SelectableGroup } from '#shared/ui';
+import { VenueSuggestion, SelectableItemVariant, IconSize, IconTone } from '#shared/types';
+import { SelectableGroup, Stack, Row, Icon } from '#shared/ui';
 
 export interface VenueCuratedChipsProps {
   city: string;
@@ -24,14 +24,14 @@ export function VenueCuratedChips({
 
   const options = curatedSuggestions.map((item) => ({
     value: item.name,
-    icon: <MapPin className="h-3 w-3 text-rose-400" />,
+    icon: <Icon icon={MapPin} size={IconSize.XS} tone={IconTone.DANGER} />,
     label: (
-      <span className="flex items-center gap-1">
+      <Row xs>
         <span>{item.name}</span>
-        <span className="text-zinc-500 text-[10px]">({item.neighborhood})</span>
-      </span>
+        <span className="text-caption">({item.neighborhood})</span>
+      </Row>
     ),
-    accentColor: 'bg-violet-600/30 text-violet-200 border border-violet-500 font-medium',
+    accentColor: 'bg-accent-surface text-accent-content border-line-focus font-medium',
   }));
 
   const actionChange = (name: string) => {
@@ -42,21 +42,18 @@ export function VenueCuratedChips({
   };
 
   return (
-    <div className="space-y-1">
-      <div className="text-[10px] text-zinc-400 flex items-center justify-between">
-        <span className="flex items-center gap-1">
-          <Sparkles className="h-3 w-3 text-amber-400" />
-          <span>Popular spots in {city}:</span>
-        </span>
-      </div>
+    <Stack xs>
+      <Row xs>
+        <Icon icon={Sparkles} size={IconSize.XS} tone={IconTone.WARNING} />
+        <span className="text-caption">Popular spots in {city}:</span>
+      </Row>
       <SelectableGroup
         variant={SelectableItemVariant.CHIP}
         options={options}
         value={selectedName}
         onChange={actionChange}
         disabled={disabled}
-        gridClassName="flex flex-wrap gap-1.5"
       />
-    </div>
+    </Stack>
   );
-};
+}

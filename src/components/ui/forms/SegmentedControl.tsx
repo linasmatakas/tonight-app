@@ -6,6 +6,7 @@ import {
   type FormFieldControlProps,
 } from '#shared/types';
 import { useFormFieldProps, useRovingOptionSelect } from '#shared/hooks/ui';
+import { cn } from '#shared/utils/classNames';
 import { FormFieldWrapper } from './FormFieldWrapper';
 
 export interface SegmentedControlOption<T extends string = string> {
@@ -47,20 +48,20 @@ const sizeStyles: Record<
   }
 > = {
   [SegmentedControlSize.XS]: {
-    container: 'p-0.5 rounded-lg text-[11px]',
-    item: 'py-1 px-2 gap-1 rounded-md',
+    container: 'p-0.5 rounded-compact text-micro',
+    item: 'py-1 px-2 gap-1 rounded-compact',
   },
   [SegmentedControlSize.SM]: {
-    container: 'p-1 rounded-xl text-xs',
-    item: 'py-1.5 px-3 gap-1.5 rounded-lg font-medium',
+    container: 'p-1 rounded-control text-body-small',
+    item: 'py-1.5 px-3 gap-1.5 rounded-compact font-medium',
   },
   [SegmentedControlSize.MD]: {
-    container: 'p-1.5 rounded-xl text-xs sm:text-sm',
-    item: 'py-2 px-3.5 gap-2 rounded-lg font-semibold',
+    container: 'p-1.5 rounded-control text-body-small sm:text-body',
+    item: 'py-2 px-3.5 gap-2 rounded-compact font-semibold',
   },
   [SegmentedControlSize.LG]: {
-    container: 'p-1.5 rounded-2xl text-sm sm:text-base',
-    item: 'py-2.5 px-4 gap-2 rounded-xl font-bold',
+    container: 'p-1.5 rounded-surface text-body sm:text-subheading',
+    item: 'py-2.5 px-4 gap-2 rounded-control font-bold',
   },
 };
 
@@ -114,13 +115,16 @@ export function SegmentedControl<T extends string = string>(
         role={containerRole}
         aria-disabled={disabled}
         aria-orientation="horizontal"
-        className={`${
-          fullWidth ? 'w-full grid grid-flow-col auto-cols-fr' : 'inline-flex items-center'
-        } bg-zinc-900/90 border backdrop-blur-sm select-none ${
+        className={cn(
+          fullWidth ? 'w-full grid grid-flow-col auto-cols-fr' : 'inline-flex items-center',
+          'bg-surface-secondary border select-none',
           wrapperProps.hasError
-            ? 'border-rose-500/80 ring-1 ring-rose-500/30'
-            : 'border-zinc-800'
-        } ${styles.container} ${disabled ? 'opacity-50 pointer-events-none' : ''} ${className}`}
+            ? 'border-danger-line ring-1 ring-danger-line'
+            : 'border-line-default',
+          styles.container,
+          disabled && 'opacity-50 pointer-events-none',
+          className
+        )}
       >
         {options.map((option, index) => {
           const isSelected = option.value === value;
@@ -141,13 +145,14 @@ export function SegmentedControl<T extends string = string>(
               disabled={isOptionDisabled}
               onClick={actionSelectOption(option.value)}
               onKeyDown={listenKeyDown}
-              className={`relative flex items-center justify-center transition-all ${
-                styles.item
-              } ${
+              className={cn(
+                'relative flex items-center justify-center transition-all',
+                styles.item,
                 isSelected
-                  ? 'bg-violet-600 text-white shadow-sm shadow-violet-600/30'
-                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40'
-              } ${isOptionDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+                  ? 'bg-accent-fill text-white shadow-sm shadow-accent-fill/25'
+                  : 'text-content-muted hover:text-content-secondary hover:bg-surface-tertiary',
+                isOptionDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
+              )}
             >
               {option.icon && <span className="shrink-0 inline-flex items-center">{option.icon}</span>}
               <span className="truncate">{option.label}</span>

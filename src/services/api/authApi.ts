@@ -37,14 +37,6 @@ export const authApi = {
       }
     ),
 
-  verifyEmailCode: (email: string, code: string) =>
-    api.call<typeof authContracts.verifyEmailCode, AuthErrorPayload>(
-      authContracts.verifyEmailCode,
-      {
-        body: { email, code },
-      }
-    ),
-
   updateProfile: (data: UpdateProfilePayload) =>
     api.call<typeof authContracts.updateProfile, AuthErrorPayload>(
       authContracts.updateProfile,

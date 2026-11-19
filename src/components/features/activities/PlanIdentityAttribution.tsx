@@ -5,10 +5,12 @@ import {
   AvatarColor,
   BadgeVariant,
   BadgeSize,
+  ButtonVariant,
+  ButtonSize,
   type FormFieldBindingProps,
 } from '#shared/types';
 import { useFormFieldProps } from '#shared/hooks';
-import { Avatar, Badge } from '#shared/ui';
+import { Avatar, Badge, Button, Card, Row, Stack } from '#shared/ui';
 
 export interface PlanIdentityAttributionProps extends FormFieldBindingProps<boolean> {
   user?: User;
@@ -29,18 +31,18 @@ export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): Re
   };
 
   return (
-    <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+    <Card compact>
+      <Row between md>
+        <Row sm className="min-w-0">
           <Avatar
             name={authorName}
             color={user?.avatarColor || AvatarColor.VIOLET}
             size={AvatarSize.SM}
             isAnonymous={postWithAlias}
           />
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-semibold text-zinc-200 truncate">
+          <Stack none className="min-w-0">
+            <Row xs wrap>
+              <span className="text-body-strong truncate">
                 {postWithAlias
                   ? (user?.anonymousAlias || 'Anonymous Owl')
                   : (user?.displayName || user?.email?.split('@')[0] || 'Member')}
@@ -51,32 +53,28 @@ export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): Re
               >
                 {postWithAlias ? 'Alias Active' : 'Display Name'}
               </Badge>
-            </div>
-            <span className="text-[10px] text-zinc-400">
+            </Row>
+            <span className="text-caption">
               {postWithAlias
                 ? 'Posted under your private alias. Your real identity remains private.'
                 : 'Posted under your public display name. Updates automatically if changed.'}
             </span>
-          </div>
-        </div>
+          </Stack>
+        </Row>
 
         {/* Toggle Alias On / Off */}
-        <button
+        <Button
           {...controlProps}
           name={name}
-          type="button"
           role="switch"
           aria-checked={postWithAlias}
           aria-label="Use anonymous alias for this plan"
+          variant={postWithAlias ? ButtonVariant.ACCENT_SOFT : ButtonVariant.SUCCESS_SOFT}
+          size={ButtonSize.XS}
+          compact
           disabled={disabled}
           onClick={actionToggleAlias}
-          className={`relative shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 ${
-            disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
-          } ${
-            postWithAlias
-              ? 'border-indigo-500/40 bg-indigo-950/30 text-indigo-300 hover:bg-indigo-950/50'
-              : 'border-emerald-500/40 bg-emerald-950/30 text-emerald-300 hover:bg-emerald-950/50'
-          }`}
+          className="shrink-0"
           title={
             postWithAlias
               ? 'Click to turn off alias and post with display name'
@@ -84,8 +82,8 @@ export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): Re
           }
         >
           {postWithAlias ? 'Turn Off Alias' : 'Use Alias'}
-        </button>
-      </div>
-    </div>
+        </Button>
+      </Row>
+    </Card>
   );
 }

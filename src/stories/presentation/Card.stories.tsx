@@ -44,14 +44,18 @@ const InteractiveClickableCardDemo: React.FC = () => {
 
 const cardVariants: DocVariantItem[] = [
   {
-    title: 'Surface Variants (DEFAULT, ELEVATED, GLASS)',
+    title: 'Surface Variants (DEFAULT, SUBTLE, ELEVATED, ACCENT, HIGHLIGHT, GLASS, DASHED)',
     description:
-      'Compare standard dark slate (`DEFAULT`), violet-accented elevation (`ELEVATED`), and frosted backdrop blur (`GLASS`).',
+      'Semantic surface presets for standard cards, subtle base containers, accent/highlight states, glass surfaces, and dashed empty-slot triggers.',
     render: () => (
       <SnippetBox className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card variant={CardVariant.DEFAULT} className="p-4 space-y-1.5">
           <p className="text-xs font-bold text-zinc-100">Default Surface</p>
           <p className="text-xs text-zinc-400">Standard container for lists and metric tiles.</p>
+        </Card>
+        <Card variant={CardVariant.SUBTLE} className="p-4 space-y-1.5">
+          <p className="text-xs font-bold text-zinc-100">Subtle Surface</p>
+          <p className="text-xs text-zinc-400">Primary low-contrast card container.</p>
         </Card>
         <Card variant={CardVariant.ELEVATED} className="p-4 space-y-1.5">
           <div className="flex items-center justify-between">
@@ -62,9 +66,17 @@ const cardVariants: DocVariantItem[] = [
           </div>
           <p className="text-xs text-zinc-300">Violet-tinted border and deep ambient shadow.</p>
         </Card>
-        <Card variant={CardVariant.GLASS} className="p-4 space-y-1.5">
-          <p className="text-xs font-bold text-zinc-100">Glass Surface</p>
-          <p className="text-xs text-zinc-400">Translucent backdrop blur for floating overlays.</p>
+        <Card variant={CardVariant.ACCENT} className="p-4 space-y-1.5">
+          <p className="text-xs font-bold text-zinc-100">Accent Surface</p>
+          <p className="text-xs text-zinc-300">Selected or active violet-tinted card.</p>
+        </Card>
+        <Card variant={CardVariant.HIGHLIGHT} className="p-4 space-y-1.5">
+          <p className="text-xs font-bold text-zinc-100">Highlight Surface</p>
+          <p className="text-xs text-zinc-300">Warning-bordered picked or featured card.</p>
+        </Card>
+        <Card variant={CardVariant.DASHED} className="p-4 space-y-1.5">
+          <p className="text-xs font-bold text-zinc-100">Dashed Trigger</p>
+          <p className="text-xs text-zinc-400">Interactive dashed empty-slot surface.</p>
         </Card>
       </SnippetBox>
     ),
