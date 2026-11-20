@@ -2,8 +2,8 @@
  * Generic Architectural Boundary Rule Evaluator (`boundaryEvaluator.ts`)
  *
  * Evaluates directed dependency edges against a declarative `BoundaryRuleSet`,
- * supporting regex capture substitution (`$1`), file-level cycle detection,
- * and configurable slice-level DAG cycle detection.
+ * precompiling static regexes once per ruleset and supporting capture
+ * substitution (`$1`), file-level cycles, and slice-level DAG cycles.
  */
 import type { BoundaryForbiddenRule, BoundaryRuleSet } from './types';
 
@@ -16,6 +16,29 @@ type ModuleDependencyMap = ReadonlyMap<
   { readonly dependencies: ReadonlyArray<DependencyEdge> }
 >;
 
+type CompiledTargetPattern =
+  | { readonly regex: RegExp }
+  | { readonly template: string; readonly cache: Map<string, RegExp> };
+
+interface CompiledRule {
+  readonly rule: BoundaryForbiddenRule;
+  readonly fromPath: readonly RegExp[];
+  readonly fromPathNot: readonly RegExp[];
+  readonly sliceCircular?: { readonly pattern: string; readonly regex: RegExp };
+  readonly toPath: readonly CompiledTargetPattern[];
+  readonly toPathNot: readonly CompiledTargetPattern[];
+}
+
+const CAPTURE_REF_REGEX = /\$\d+/;
+const compiledRuleSetCache = new WeakMap<
+  BoundaryRuleSet,
+  readonly CompiledRule[]
+>();
+const sliceGraphCache = new WeakMap<
+  ModuleDependencyMap,
+  Map<string, Map<string, Set<string>>>
+>();
+
 function toPatternArray(
   value?: string | readonly string[]
 ): readonly string[] {
@@ -25,31 +48,52 @@ function toPatternArray(
   return typeof value === 'string' ? [value] : value;
 }
 
-function substituteCaptures(
-  pattern: string,
-  fromMatch: RegExpExecArray
-): string {
-  return pattern.replace(
-    /\$(\d+)/g,
-    (_, groupIndex: string) => fromMatch[Number(groupIndex)] ?? ''
+function compileTargetPatterns(
+  value?: string | readonly string[]
+): readonly CompiledTargetPattern[] {
+  return toPatternArray(value).map((pattern) =>
+    CAPTURE_REF_REGEX.test(pattern)
+      ? { template: pattern, cache: new Map<string, RegExp>() }
+      : { regex: new RegExp(pattern) }
   );
 }
 
-function matchRuleFrom(
+function getCompiledRules(ruleSet: BoundaryRuleSet): readonly CompiledRule[] {
+  const cached = compiledRuleSetCache.get(ruleSet);
+  if (cached) {
+    return cached;
+  }
+
+  const compiled: CompiledRule[] = ruleSet.forbidden.map((rule) => ({
+    rule,
+    fromPath: toPatternArray(rule.from.path).map((p) => new RegExp(p)),
+    fromPathNot: toPatternArray(rule.from.pathNot).map((p) => new RegExp(p)),
+    sliceCircular: rule.to.sliceCircular
+      ? {
+          pattern: rule.to.sliceCircular,
+          regex: new RegExp(rule.to.sliceCircular),
+        }
+      : undefined,
+    toPath: compileTargetPatterns(rule.to.path),
+    toPathNot: compileTargetPatterns(rule.to.pathNot),
+  }));
+
+  compiledRuleSetCache.set(ruleSet, compiled);
+  return compiled;
+}
+
+function matchCompiledFrom(
   fromPath: string,
-  rule: BoundaryForbiddenRule
-): RegExpExecArray | undefined {
-  if (
-    toPatternArray(rule.from.pathNot).some((p) => new RegExp(p).test(fromPath))
-  ) {
+  compiled: CompiledRule
+): readonly (string | undefined)[] | undefined {
+  if (compiled.fromPathNot.some((re) => re.test(fromPath))) {
     return undefined;
   }
-  const pathList = toPatternArray(rule.from.path);
-  if (pathList.length === 0) {
-    return /.*/.exec(fromPath) ?? undefined;
+  if (compiled.fromPath.length === 0) {
+    return [];
   }
-  for (const pattern of pathList) {
-    const match = new RegExp(pattern).exec(fromPath);
+  for (const re of compiled.fromPath) {
+    const match = re.exec(fromPath);
     if (match) {
       return match;
     }
@@ -57,39 +101,57 @@ function matchRuleFrom(
   return undefined;
 }
 
-function canReachModule(
-  startPath: string,
-  goalPath: string,
-  modulesBySource: ModuleDependencyMap
+function matchesTargetPattern(
+  entry: CompiledTargetPattern,
+  fromMatch: readonly (string | undefined)[],
+  toPath: string
+): boolean {
+  if ('regex' in entry) {
+    return entry.regex.test(toPath);
+  }
+  const substituted = entry.template.replace(
+    /\$(\d+)/g,
+    (_, groupIndex: string) => fromMatch[Number(groupIndex)] ?? ''
+  );
+  let regex = entry.cache.get(substituted);
+  if (!regex) {
+    regex = new RegExp(substituted);
+    entry.cache.set(substituted, regex);
+  }
+  return regex.test(toPath);
+}
+
+function canReach<TEdge>(
+  start: string,
+  goal: string,
+  getEdges: (node: string) => Iterable<TEdge>,
+  getTarget: (edge: TEdge) => string
 ): boolean {
   const visited = new Set<string>();
-  const stack: string[] = [startPath];
+  const stack: string[] = [start];
   while (stack.length > 0) {
     const current = stack.pop()!;
-    if (current === goalPath) {
+    if (current === goal) {
       return true;
     }
     if (visited.has(current)) {
       continue;
     }
     visited.add(current);
-    for (const dep of modulesBySource.get(current)?.dependencies ?? []) {
-      if (!visited.has(dep.resolved)) {
-        stack.push(dep.resolved);
+    for (const edge of getEdges(current)) {
+      const next = getTarget(edge);
+      if (!visited.has(next)) {
+        stack.push(next);
       }
     }
   }
   return false;
 }
 
-const sliceGraphCache = new WeakMap<
-  ModuleDependencyMap,
-  Map<string, Map<string, Set<string>>>
->();
-
 function getSliceAdjacencyGraph(
   modulesBySource: ModuleDependencyMap,
-  slicePattern: string
+  slicePattern: string,
+  sliceRegex: RegExp
 ): Map<string, Set<string>> {
   let byPattern = sliceGraphCache.get(modulesBySource);
   if (!byPattern) {
@@ -102,9 +164,7 @@ function getSliceAdjacencyGraph(
     return cached;
   }
 
-  const sliceRegex = new RegExp(slicePattern);
   const adj = new Map<string, Set<string>>();
-
   for (const [sourcePath, mod] of modulesBySource.entries()) {
     const fromSlice = sliceRegex.exec(sourcePath)?.[1];
     if (!fromSlice) {
@@ -127,30 +187,8 @@ function getSliceAdjacencyGraph(
   return adj;
 }
 
-function canReachSlice(
-  startSlice: string,
-  goalSlice: string,
-  sliceAdj: Map<string, Set<string>>
-): boolean {
-  const visited = new Set<string>();
-  const stack: string[] = [startSlice];
-  while (stack.length > 0) {
-    const current = stack.pop()!;
-    if (current === goalSlice) {
-      return true;
-    }
-    if (visited.has(current)) {
-      continue;
-    }
-    visited.add(current);
-    for (const next of sliceAdj.get(current) ?? []) {
-      if (!visited.has(next)) {
-        stack.push(next);
-      }
-    }
-  }
-  return false;
-}
+const getDepTarget = (dep: DependencyEdge): string => dep.resolved;
+const identityTarget = (slice: string): string => slice;
 
 /**
  * Evaluates a directed dependency edge `(fromPath -> toPath)` against all
@@ -166,45 +204,68 @@ export function evaluateEdgeViolations(
   if (!ruleSet) {
     return [];
   }
-  const matched: BoundaryForbiddenRule[] = [];
 
-  for (const rule of ruleSet.forbidden) {
+  const matched: BoundaryForbiddenRule[] = [];
+  for (const compiled of getCompiledRules(ruleSet)) {
+    const { rule } = compiled;
     if (rule.directImportOnly && !isDirectImport) {
       continue;
     }
-    const fromMatch = matchRuleFrom(fromPath, rule);
+    const fromMatch = matchCompiledFrom(fromPath, compiled);
     if (!fromMatch) {
       continue;
     }
+
     if (rule.to.circular) {
-      if (canReachModule(toPath, fromPath, modulesBySource)) {
+      if (
+        canReach(
+          toPath,
+          fromPath,
+          (p) => modulesBySource.get(p)?.dependencies ?? [],
+          getDepTarget
+        )
+      ) {
         matched.push(rule);
       }
       continue;
     }
-    if (rule.to.sliceCircular) {
-      const sliceRegex = new RegExp(rule.to.sliceCircular);
-      const fromSlice = sliceRegex.exec(fromPath)?.[1];
-      const toSlice = sliceRegex.exec(toPath)?.[1];
+
+    if (compiled.sliceCircular) {
+      const { pattern, regex } = compiled.sliceCircular;
+      const fromSlice = regex.exec(fromPath)?.[1];
+      const toSlice = regex.exec(toPath)?.[1];
       if (fromSlice && toSlice && fromSlice !== toSlice) {
         const sliceAdj = getSliceAdjacencyGraph(
           modulesBySource,
-          rule.to.sliceCircular
+          pattern,
+          regex
         );
-        if (canReachSlice(toSlice, fromSlice, sliceAdj)) {
+        if (
+          canReach(
+            toSlice,
+            fromSlice,
+            (s) => sliceAdj.get(s) ?? [],
+            identityTarget
+          )
+        ) {
           matched.push(rule);
         }
       }
       continue;
     }
 
-    const matchesPattern = (pattern: string): boolean =>
-      new RegExp(substituteCaptures(pattern, fromMatch)).test(toPath);
-
-    if (toPatternArray(rule.to.pathNot).some(matchesPattern)) {
+    if (
+      compiled.toPathNot.some((entry) =>
+        matchesTargetPattern(entry, fromMatch, toPath)
+      )
+    ) {
       continue;
     }
-    if (toPatternArray(rule.to.path).some(matchesPattern)) {
+    if (
+      compiled.toPath.some((entry) =>
+        matchesTargetPattern(entry, fromMatch, toPath)
+      )
+    ) {
       matched.push(rule);
     }
   }

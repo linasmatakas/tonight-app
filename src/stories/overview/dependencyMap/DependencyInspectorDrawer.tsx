@@ -346,7 +346,7 @@ export const DependencyInspectorDrawer: React.FC<
                             {v.fromPath} → {v.toPath}
                           </span>
                         </div>
-                        {v.comment && v.comment !== v.ruleName ? (
+                        {v.comment ? (
                           <div className="mt-0.5 font-sans text-[10px] text-rose-200/80">
                             {v.comment}
                           </div>

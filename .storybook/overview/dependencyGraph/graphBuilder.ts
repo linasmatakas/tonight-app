@@ -8,11 +8,11 @@
 import path from 'node:path';
 import ts from 'typescript';
 import {
+  BoundaryRuleName,
   DependencyTier,
   NonGraphedSourceKind,
   ScopeHealthStatus,
   SrcLayerCategory,
-  ViolationSeverity,
   type BoundaryViolationItem,
   type NonGraphedSourceItem,
   type SrcDependencyGraphPayload,
@@ -232,7 +232,7 @@ export async function buildSrcDependencyGraph(
     fromNodeId: string,
     toNodeId: string,
     isViolation: boolean,
-    ruleName?: string,
+    ruleName?: BoundaryRuleName,
     isDynamic?: boolean
   ) => {
     if (fromNodeId === toNodeId) {
@@ -263,26 +263,25 @@ export async function buildSrcDependencyGraph(
   const ruleSet = config.cruiseOptions.ruleSet;
 
   for (const [sourcePath, mod] of modulesBySource.entries()) {
-    for (const dep of mod.dependencies) {
-      for (const rule of evaluateEdgeViolations(
-        sourcePath,
-        dep.resolved,
-        ruleSet,
-        modulesBySource,
-        true
-      )) {
-        recordViolation(rule, sourcePath, dep.resolved);
-      }
-    }
-
-    if (
+    const isNonGraphedSource =
       isBarrelFile(sourcePath, config) ||
-      isBootstrapOrStyleFile(sourcePath, config)
-    ) {
-      continue;
-    }
-    const fromNodeId = fileToNodeId.get(sourcePath);
+      isBootstrapOrStyleFile(sourcePath, config);
+    const fromNodeId = isNonGraphedSource
+      ? undefined
+      : fileToNodeId.get(sourcePath);
+
     if (!fromNodeId) {
+      for (const dep of mod.dependencies) {
+        for (const rule of evaluateEdgeViolations(
+          sourcePath,
+          dep.resolved,
+          ruleSet,
+          modulesBySource,
+          true
+        )) {
+          recordViolation(rule, sourcePath, dep.resolved);
+        }
+      }
       continue;
     }
 
@@ -313,13 +312,6 @@ export async function buildSrcDependencyGraph(
 
     for (const dep of mod.dependencies) {
       const targetPath = dep.resolved;
-      if (
-        !isTrackedGraphSource(targetPath, config) ||
-        isBootstrapOrStyleFile(targetPath, config)
-      ) {
-        continue;
-      }
-
       const violatedRules = evaluateEdgeViolations(
         sourcePath,
         targetPath,
@@ -327,6 +319,17 @@ export async function buildSrcDependencyGraph(
         modulesBySource,
         true
       );
+      for (const rule of violatedRules) {
+        recordViolation(rule, sourcePath, targetPath);
+      }
+
+      if (
+        !isTrackedGraphSource(targetPath, config) ||
+        isBootstrapOrStyleFile(targetPath, config)
+      ) {
+        continue;
+      }
+
       const isViolation = violatedRules.length > 0;
       const ruleName = violatedRules[0]?.name;
       const isDynamic = Boolean(dep.dynamic);
@@ -433,15 +436,13 @@ export async function buildSrcDependencyGraph(
     .filter((v) => isTrackedGraphSource(v.from, config))
     .map((v) => ({
       ruleName: v.rule.name,
-      severity:
-        v.rule.severity === ViolationSeverity.ERROR
-          ? ViolationSeverity.ERROR
-          : ViolationSeverity.WARN,
+      severity: v.rule.severity,
       fromPath: v.from,
       toPath: v.to,
       fromNodeId: resolveViolationNodeId(v.from),
       toNodeId: resolveViolationNodeId(v.to, v.from),
       comment: v.rule.comment,
+      hint: v.rule.hint,
     }));
 
   const nodes = Array.from(nodeMap.values()).sort((a, b) => {

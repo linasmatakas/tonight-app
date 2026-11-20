@@ -20,6 +20,7 @@ export interface BoundaryRuleToMatcher {
 export interface BoundaryForbiddenRule {
   readonly name: BoundaryRuleName;
   readonly comment: string;
+  readonly hint?: string;
   readonly severity: ViolationSeverity;
   readonly directImportOnly?: boolean;
   readonly from: BoundaryRuleFromMatcher;

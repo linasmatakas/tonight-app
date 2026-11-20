@@ -59,13 +59,14 @@ export enum ConnectorRelation {
 }
 
 export interface BoundaryViolationItem {
-  ruleName: BoundaryRuleName | string;
+  ruleName: BoundaryRuleName;
   severity: ViolationSeverity;
   fromPath: string;
   toPath: string;
   fromNodeId?: string;
   toNodeId?: string;
   comment: string;
+  hint?: string;
 }
 
 export interface NonGraphedSourceItem {
@@ -108,7 +109,7 @@ export interface SrcGraphEdge {
   toId: string;
   isViolation: boolean;
   isDynamic?: boolean;
-  ruleName?: BoundaryRuleName | string;
+  ruleName?: BoundaryRuleName;
 }
 
 export interface BoundaryRuleSummaryItem {

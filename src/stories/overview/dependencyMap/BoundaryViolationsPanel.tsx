@@ -9,111 +9,6 @@ import {
 } from '#storybook/overview/dependencyGraphTypes';
 import { BOUNDARY_RULE_CATEGORY_META } from './dependencyMapConfig';
 
-const DOMAIN_BARREL_REGEX = /^src\/domains\/[^/]+\/index\.tsx?$/;
-
-function getViolationRemediationHint(v: BoundaryViolationItem): React.ReactNode {
-  if (
-    v.ruleName === BoundaryRuleName.NO_CIRCULAR_DEPENDENCY ||
-    v.ruleName.includes('circular')
-  ) {
-    if (v.comment.includes('Cross-domain')) {
-      return (
-        <>
-          <span className="font-semibold">Domain DAG Fix:</span> Domains must form a one-way hierarchy. Move shared state/types down to{' '}
-          <code className="text-violet-300">src/types/</code> or a shared lower-level domain so neither domain depends back on the other.
-        </>
-      );
-    }
-    return (
-      <>
-        <span className="font-semibold">Suggested Breakpoint:</span> Extract shared interfaces from{' '}
-        <code className="text-amber-200">{v.toPath.split('/').pop()}</code> into{' '}
-        <code className="text-violet-300">src/types/</code> to break the cycle.
-      </>
-    );
-  }
-
-  const fromWidget = v.fromPath.includes('/widgets/');
-
-  if (v.ruleName === BoundaryRuleName.FEATURE_SLICE_ISOLATION) {
-    if (fromWidget) {
-      return (
-        <>
-          <span className="font-semibold">Widget Isolation Fix:</span> Domain Widgets cannot import anything from another domain (widgets, store, or internals). Promote shared UI to{' '}
-          <code className="text-fuchsia-300">src/components/ui/</code> (Col 3) or pure helpers/types to{' '}
-          <code className="text-violet-300">src/utils/</code> / <code className="text-violet-300">src/types/</code> (Col 4).
-        </>
-      );
-    }
-    if (DOMAIN_BARREL_REGEX.test(v.fromPath)) {
-      return (
-        <>
-          <span className="font-semibold">Barrel Purity Fix:</span> A domain&apos;s{' '}
-          <code className="text-orange-300">index.ts</code> may only re-export its own{' '}
-          <code className="text-orange-300">store/</code> and{' '}
-          <code className="text-blue-300">widgets/</code>. Mount{' '}
-          <code className="text-zinc-300">ui/*</code> directly from App Shell instead.
-        </>
-      );
-    }
-    if (v.toPath.includes('/store/') || v.toPath.includes('/widgets/')) {
-      return (
-        <>
-          <span className="font-semibold">Public Barrel Fix:</span> Import this domain&apos;s shared{' '}
-          <code className="text-orange-300">store/</code> or{' '}
-          <code className="text-blue-300">widgets/</code> via{' '}
-          <code className="text-orange-300">#domains/&lt;domain&gt;</code> instead of reaching into subfolders directly.
-        </>
-      );
-    }
-    return (
-      <>
-        <span className="font-semibold">Domain Encapsulation Fix:</span> Keep{' '}
-        <code className="text-zinc-300">ui/</code> (App Shell only),{' '}
-        <code className="text-zinc-300">state/</code>,{' '}
-        <code className="text-zinc-300">services/</code>, and{' '}
-        <code className="text-zinc-300">utils/</code> private to their domain, or promote reusable logic to Col 3/4.
-      </>
-    );
-  }
-
-  if (v.ruleName === BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT) {
-    return (
-      <>
-        <span className="font-semibold">Layer Flow Fix:</span> Dependencies must flow Left → Right (Col 1 → Col 2 → Col 4; Col 1 → Col 3 → Col 4). State/services in Col 2 must not import Col 1 views or Col 3 UI components.
-      </>
-    );
-  }
-
-  if (v.ruleName === BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM) {
-    if (fromWidget) {
-      return (
-        <>
-          <span className="font-semibold">Widget Direction Fix:</span> Domain Widgets sit below Domain UI and App Shell. Pass data or callbacks into this widget via props instead of importing Domain UI views.
-        </>
-      );
-    }
-    return (
-      <>
-        <span className="font-semibold">Section Order Fix:</span> Keep imports flowing Top → Bottom within the column by moving shared helpers to a lower layer or passing callbacks from callers above.
-      </>
-    );
-  }
-
-  if (
-    v.ruleName === BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS ||
-    v.ruleName === BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS
-  ) {
-    return (
-      <>
-        <span className="font-semibold">Runtime Isolation Fix:</span> Share code between browser and server strictly through Col 4 (<code className="text-violet-300">src/schemas/</code>, <code className="text-violet-300">src/types/</code>, <code className="text-violet-300">src/data/</code>, <code className="text-violet-300">src/utils/</code>).
-      </>
-    );
-  }
-
-  return undefined;
-}
-
 export interface BoundaryViolationsPanelProps {
   showRulesModal: boolean;
   violations: BoundaryViolationItem[];
@@ -191,9 +86,7 @@ export const BoundaryViolationsPanel: React.FC<
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {violations.map((v, idx) => {
                   const isCircular =
-                    v.ruleName === BoundaryRuleName.NO_CIRCULAR_DEPENDENCY ||
-                    v.ruleName.includes('circular');
-                  const remediationHint = getViolationRemediationHint(v);
+                    v.ruleName === BoundaryRuleName.NO_CIRCULAR_DEPENDENCY;
                   return (
                     <div
                       key={`${v.ruleName}-${idx}`}
@@ -204,25 +97,26 @@ export const BoundaryViolationsPanel: React.FC<
                           [{v.ruleName}]
                         </span>
                         {isCircular ? (
-                          <span className="rounded bg-rose-500/20 px-1.5 py-0.2 text-[10px] font-bold text-rose-300">
+                          <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
                             🔄 Cycle Loop
                           </span>
                         ) : undefined}
                       </div>
 
                       <div className="text-zinc-200">
-                        {v.fromPath} <span className="text-rose-400">→</span> {v.toPath}
+                        {v.fromPath} <span className="text-rose-400">→</span>{' '}
+                        {v.toPath}
                       </div>
 
-                      {v.comment && v.comment !== v.ruleName ? (
+                      {v.comment ? (
                         <p className="m-0 font-sans text-[11px] leading-snug text-rose-200/85">
                           {v.comment}
                         </p>
                       ) : undefined}
 
-                      {remediationHint ? (
+                      {v.hint ? (
                         <div className="rounded border border-amber-500/30 bg-amber-950/30 px-2 py-1 font-sans text-[10px] leading-snug text-amber-300">
-                          {remediationHint}
+                          <span className="font-semibold">Fix:</span> {v.hint}
                         </div>
                       ) : undefined}
                     </div>
