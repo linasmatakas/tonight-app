@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff } from 'lucide-react';
-import { useToast, useAppForm, useFormFieldValue } from '#shared/hooks';
+import { useAppForm, useFormFieldValue } from '#shared/hooks/ui';
+import { useToast } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
 import {
   AuthFormField,
@@ -85,7 +86,7 @@ export function RegisterForm({
 }: RegisterFormProps) {
   const registerWithEmail = useAuth((s) => s.registerWithEmail);
   const sendVerificationCode = useAuth((s) => s.sendVerificationCode);
-  const { triggerToast } = useToast();
+  const triggerToast = useToast((s) => s.triggerToast);
 
   const [showPassword, setShowPassword] = useState(false);
   const [codeSent, setCodeSent] = useState(false);

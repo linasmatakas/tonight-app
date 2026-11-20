@@ -1,35 +1,12 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import {
   DependencyTier,
   SrcLayerCategory,
 } from '#storybook/overview/dependencyGraphTypes';
-import { buildDependencyBoundaryRuleSet } from './dependencyBoundaryRules';
+import { DEPENDENCY_BOUNDARY_RULES } from './dependencyBoundaryRules';
 import {
   ClassificationRuleKind,
   type DependencyGraphConfig,
 } from './dependencyGraph/types';
-
-/**
- * Dynamically discovers context keys from `src/context/*Context.tsx` / `*ContextDef.ts`
- * following strict 1:1 naming (`<Key>Context.tsx` / `<key>ContextDef.ts` / `use<Key>.ts`).
- */
-function discoverContextKeys(): readonly string[] {
-  const contextDir = path.resolve(process.cwd(), 'src/context');
-  if (!fs.existsSync(contextDir)) {
-    return [];
-  }
-  const keys = new Set<string>();
-  for (const entry of fs.readdirSync(contextDir)) {
-    const match = /^(.+?)(?:ContextDef|Context)\.(?:tsx|ts)$/.exec(entry);
-    if (match?.[1]) {
-      keys.add(match[1].toLowerCase());
-    }
-  }
-  return Array.from(keys).sort();
-}
-
-const CONTEXT_KEYS = discoverContextKeys();
 
 /**
  * Project-specific scan, classification, and architectural boundary rules
@@ -127,17 +104,12 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       tier: DependencyTier.ORCHESTRATION,
     },
     {
-      kind: ClassificationRuleKind.CONTEXT_PAIR,
-      folderPrefix: 'src/context/',
-      hookPathPrefix: 'src/hooks/use',
-      contextKeys: CONTEXT_KEYS,
-      idPrefix: 'context',
-      labelPrefix: 'Context',
-      stripSuffixes: ['ContextDef', 'Context'],
-      nameSuffix: 'Context',
-      sublabelSuffix: 'Provider + Def + Hook (3 files)',
-      category: SrcLayerCategory.CONTEXT,
-      tier: DependencyTier.ORCHESTRATION,
+      kind: ClassificationRuleKind.FILE,
+      pathPrefix: 'src/store/ui/',
+      idPrefix: 'ui-store',
+      labelPrefix: 'UI Store',
+      category: SrcLayerCategory.UI_STORES,
+      tier: DependencyTier.BUILDING_BLOCKS,
     },
     {
       kind: ClassificationRuleKind.SUBFOLDER_FILE,
@@ -156,6 +128,14 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       labelPrefix: 'UI Hook',
       category: SrcLayerCategory.UI_HOOKS,
       tier: DependencyTier.BUILDING_BLOCKS,
+    },
+    {
+      kind: ClassificationRuleKind.FILE,
+      pathPrefix: 'src/store/',
+      idPrefix: 'store',
+      labelPrefix: 'Store',
+      category: SrcLayerCategory.STORE,
+      tier: DependencyTier.ORCHESTRATION,
     },
     {
       kind: ClassificationRuleKind.FILE,
@@ -212,10 +192,10 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     [SrcLayerCategory.WIDGETS]: 3,
     [SrcLayerCategory.SERVER]: 4,
     [SrcLayerCategory.STORE]: 5,
-    [SrcLayerCategory.CONTEXT]: 6,
-    [SrcLayerCategory.STATE]: 7,
-    [SrcLayerCategory.HOOKS]: 8,
-    [SrcLayerCategory.SERVICES]: 9,
+    [SrcLayerCategory.STATE]: 6,
+    [SrcLayerCategory.HOOKS]: 7,
+    [SrcLayerCategory.SERVICES]: 8,
+    [SrcLayerCategory.UI_STORES]: 9,
     [SrcLayerCategory.UI]: 10,
     [SrcLayerCategory.UI_HOOKS]: 11,
     [SrcLayerCategory.SCHEMAS]: 12,
@@ -226,10 +206,9 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
   scopeLabels: {
     allFeatures: (count) => `Used by ${count} features`,
     allUi: (count) => `Used by ${count} UI items`,
-    allOrchestration: (count) => `Used by ${count} hooks/stores`,
+    allOrchestration: (count) => `Used by ${count} stores/hooks`,
     orchestrationCategories: [
       SrcLayerCategory.STORE,
-      SrcLayerCategory.CONTEXT,
       SrcLayerCategory.STATE,
       SrcLayerCategory.HOOKS,
     ],
@@ -246,6 +225,6 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     doNotFollow: {
       path: 'node_modules',
     },
-    ruleSet: buildDependencyBoundaryRuleSet(CONTEXT_KEYS),
+    ruleSet: DEPENDENCY_BOUNDARY_RULES,
   },
 };

@@ -6,7 +6,8 @@ import {
   User as UserIcon,
   RefreshCw,
 } from 'lucide-react';
-import { useToast, useAppForm, useFormFieldValue } from '#shared/hooks';
+import { useAppForm, useFormFieldValue } from '#shared/hooks/ui';
+import { useToast } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
 import {
   AuthFormField,
@@ -130,13 +131,11 @@ export function UserProfileView({
   onSavingChange,
   onDirtyChange,
 }: UserProfileViewProps) {
-  const {
-    user,
-    updateProfile,
-    logout,
-    regenerateAlias,
-  } = useAuth();
-  const { triggerToast } = useToast();
+  const user = useAuth((s) => s.user);
+  const updateProfile = useAuth((s) => s.updateProfile);
+  const logout = useAuth((s) => s.logout);
+  const regenerateAlias = useAuth((s) => s.regenerateAlias);
+  const triggerToast = useToast((s) => s.triggerToast);
 
   // Success message and general server errors
   const [profileSuccessMsg, setProfileSuccessMsg] = useState<string | undefined>(undefined);

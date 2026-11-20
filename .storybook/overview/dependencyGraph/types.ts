@@ -44,7 +44,6 @@ export enum ClassificationRuleKind {
   SINGLETON = 'singleton',
   SLICE_FOLDER = 'slice-folder',
   SLICE_FILE = 'slice-file',
-  CONTEXT_PAIR = 'context-pair',
   SUBFOLDER_FILE = 'subfolder-file',
   FILE = 'file',
 }
@@ -80,19 +79,6 @@ export type ClassificationRule<
       requiredSubfolder: string;
       idPrefix: string;
       labelPrefix: string;
-      category: TCategory;
-      tier: TTier;
-    }
-  | {
-      kind: ClassificationRuleKind.CONTEXT_PAIR;
-      folderPrefix: string;
-      hookPathPrefix?: string;
-      contextKeys?: readonly string[];
-      idPrefix: string;
-      labelPrefix: string;
-      stripSuffixes: readonly string[];
-      nameSuffix: string;
-      sublabelSuffix?: string;
       category: TCategory;
       tier: TTier;
     }

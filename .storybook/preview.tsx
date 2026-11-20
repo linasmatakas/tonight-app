@@ -5,16 +5,15 @@ import {
   CustomDocsPage,
   PlaygroundCodeWrapper,
 } from './docsPage';
-import { ToastProvider } from '#context';
 import { ToastContainer } from '#shell';
 import { enhanceUiArgTypes } from './argTypesEnhancer';
 import '../src/index.css';
 
 const withToast: Decorator = (Story) => (
-  <ToastProvider>
+  <>
     <ToastContainer />
     <Story />
-  </ToastProvider>
+  </>
 );
 
 const withPlaygroundCode: Decorator = (Story, context) => {

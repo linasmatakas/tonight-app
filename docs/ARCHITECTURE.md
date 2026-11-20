@@ -8,7 +8,8 @@ Core architectural standards and design self-check criteria for feature addition
 
 - **Domain-Bounded Modularity**: Avoid monolithic catch-all modules and untyped utility dumps. Decompose logic into focused, single-responsibility domain modules with localized types, services, and persistence.
 - **Frontend Layering (UI / Shell / Domains)**:
-  - `components/ui/`: Atomic, domain-agnostic UI primitives (buttons, inputs, dialog frames, badges, cards, controls).
+  - `components/ui/`, `store/ui/`, `hooks/ui/` (Col 3 — Shared UI System): Domain-agnostic UI primitives, pure UI overlay/feedback Zustand stores (`useModal`, `useToast` via `#shared/store/ui`), and UI/control hooks (`#shared/hooks/ui`). Mutually decoupled from Column 2 so domain logic stays headless and primitives stay stateless.
+  - `store/`, `hooks/`, `services/` (Col 2 — Headless Shared State & Services): Cross-domain headless Zustand stores, headless browser/utility hooks, and transport/platform services outside `*/ui/` subfolders.
   - `components/shell/`: Application-wide frame, layout containers, navigation mastheads, footers, and global overlay/dialog hosts.
   - `domains/<name>/`: Domain-bounded slices exposing cross-domain public APIs strictly via `index.ts` (shared `store/` hooks and reusable `widgets/`), while App Shell mounts `ui/*` views directly (eager or lazy) and `state/`, `services/`, and `utils/` remain strictly private.
 - **Layer Purity & Infrastructure Colocation**: Keep generic infrastructure layers (networking, caching, UI primitives) domain-agnostic. Business rules, validations, and entity lifecycles belong inside their domain directories. Peer services in the same infrastructure layer collaborate directly.

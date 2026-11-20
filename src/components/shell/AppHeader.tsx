@@ -1,6 +1,6 @@
 import React from 'react';
 import { Moon, Bell } from 'lucide-react';
-import { useModal } from '#shared/hooks';
+import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { LocationSearchBar } from '#domains/places/ui/LocationSearchBar';
 import { Button, Dot, Icon, IconButton, Avatar, Tooltip, Badge, Row } from '#shared/ui';
@@ -21,7 +21,7 @@ import {
 } from '#shared/types';
 
 export function AppHeader() {
-  const { openModal } = useModal();
+  const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const canSetupNotifications = !user?.notificationsEnabled;
   const notificationLabel = canSetupNotifications

@@ -7,7 +7,7 @@ import {
   Globe,
   RefreshCw,
 } from 'lucide-react';
-import { useModal, useToast } from '#shared/hooks';
+import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import {
@@ -67,8 +67,8 @@ export function SuggestionsModal({
   payload,
   onExitComplete,
 }: SuggestionsModalProps) {
-  const { openModal } = useModal();
-  const { triggerToast } = useToast();
+  const openModal = useModal((s) => s.openModal);
+  const triggerToast = useToast((s) => s.triggerToast);
   const globalScope = useActivityFeedFilters((s) => s.scope);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { addActivity, mySlotsUsed, maxSlots, myTonightActivities } = useTonightItinerary();

@@ -1,5 +1,5 @@
 import React, { Suspense, useState } from 'react';
-import { useModal, useToast } from '#shared/hooks';
+import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
@@ -58,9 +58,9 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
   const includePast = useActivityFeedFilters((s) => s.includePast);
   const setIncludePast = useActivityFeedFilters((s) => s.setIncludePast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { openModal } = useModal();
+  const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
-  const { triggerToast } = useToast();
+  const triggerToast = useToast((s) => s.triggerToast);
   const isGuest = !user;
 
   const [feedViewMode, setFeedViewMode] = useState<FeedViewMode>(FeedViewMode.GRID);

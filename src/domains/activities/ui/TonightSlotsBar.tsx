@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
-import { useModal } from '#shared/hooks';
+import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
@@ -14,7 +14,7 @@ export function TonightSlotsBar() {
   const { myTonightActivities, mySlotsUsed, maxSlots } = useTonightItinerary();
   const { runDeleteActivity } = useActivityActions();
   const scope = useActivityFeedFilters((s) => s.scope);
-  const { openModal } = useModal();
+  const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const isGuest = !user;
 

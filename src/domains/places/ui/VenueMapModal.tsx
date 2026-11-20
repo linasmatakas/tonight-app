@@ -9,7 +9,8 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useModal, useToast, useMapWheelZoom } from '#shared/hooks';
+import { useMapWheelZoom } from '#shared/hooks/ui';
+import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '../store/useSelectedCity';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
@@ -34,7 +35,7 @@ import {
 } from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/common';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '#shared/utils/maps';
-import { placesApi } from '../services/placesApi';
+import { useVenueSearch } from '../state/usePlacesSearch';
 import { Modal, Button, IconButton, Badge, Row, Icon } from '#shared/ui';
 import { MapInteractionOverlays } from '../widgets/MapInteractionOverlays';
 
@@ -61,8 +62,8 @@ export function VenueMapModal({
   lng: propLng,
   address: propAddress,
 }: VenueMapModalProps) {
-  const { openModal } = useModal();
-  const { triggerToast } = useToast();
+  const openModal = useModal((s) => s.openModal);
+  const triggerToast = useToast((s) => s.triggerToast);
   const user = useAuth((s) => s.user);
 
   const venue = propVenue || payload?.venue || '';
@@ -76,8 +77,6 @@ export function VenueMapModal({
   const canPlanHere = payload?.canPlanHere ?? true;
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const [copied, setCopied] = useState(false);
-  const [activeAddress, setActiveAddress] = useState<string>(address || '');
-  const [activeRating, setActiveRating] = useState<number>();
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);
@@ -95,15 +94,36 @@ export function VenueMapModal({
       ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
       : (CITY_COORDINATES[city] || { lat: 40.7128, lng: -74.006, zoom: 12 });
 
-  // Determine initial coordinates: coords > matched curated venue > city center
-  const initialMatched = venue ? findMatchingVenue(venue, city) : undefined;
-  const initialLat = (lat !== undefined && !isNaN(lat)) ? lat : (initialMatched?.lat || cityCenter.lat);
-  const initialLng = (lng !== undefined && !isNaN(lng)) ? lng : (initialMatched?.lng || cityCenter.lng);
+  const hasExplicitCoords =
+    lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng);
+  const matchedCurated = venue ? findMatchingVenue(venue, city) : undefined;
+  const needsGeocodeLookup =
+    isOpen && !hasExplicitCoords && !matchedCurated && venue.trim().length > 1;
 
-  const [mapCoords, setMapCoords] = useState<Coordinates>({
-    lat: initialLat,
-    lng: initialLng,
+  const { results: geocodedResults } = useVenueSearch({
+    query: venue,
+    city,
+    center: cityCenter,
+    enabled: needsGeocodeLookup,
+    debounceMs: 0,
   });
+  const bestGeocoded = needsGeocodeLookup ? geocodedResults[0] : undefined;
+
+  const mapCoords: Coordinates = hasExplicitCoords
+    ? { lat, lng }
+    : matchedCurated
+      ? { lat: matchedCurated.lat, lng: matchedCurated.lng }
+      : bestGeocoded?.lat && bestGeocoded?.lng
+        ? { lat: bestGeocoded.lat, lng: bestGeocoded.lng }
+        : { lat: cityCenter.lat, lng: cityCenter.lng };
+
+  const activeAddress = hasExplicitCoords
+    ? address || matchedCurated?.address || ''
+    : matchedCurated
+      ? matchedCurated.address
+      : bestGeocoded?.address || address || '';
+
+  const activeRating = matchedCurated?.rating ?? bestGeocoded?.rating;
 
   const activeVenue = venue || city;
   const fullSearchQuery = activeAddress ? `${activeVenue}, ${activeAddress}` : `${activeVenue}, ${city}`;
@@ -114,56 +134,6 @@ export function VenueMapModal({
     mapCoords.lat && mapCoords.lng && (mapCoords.lat !== cityCenter.lat || mapCoords.lng !== cityCenter.lng)
       ? `https://www.google.com/maps/dir/?api=1&destination=${mapCoords.lat},${mapCoords.lng}`
       : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullSearchQuery)}`;
-
-  // Sync state and resolve coordinates whenever modal opens or venue/props change
-  useEffect(() => {
-    if (!isOpen) {return;}
-
-    // Case 1: Exact coordinates provided
-    if (lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng)) {
-      setMapCoords({ lat, lng });
-      setActiveAddress(address || '');
-      const matched = findMatchingVenue(venue, city);
-      if (matched) {
-        setActiveRating(matched.rating);
-        if (!address) {setActiveAddress(matched.address);}
-      }
-      return;
-    }
-
-    // Case 2: Curated venue match
-    const matched = findMatchingVenue(venue, city);
-    if (matched) {
-      setMapCoords({ lat: matched.lat, lng: matched.lng });
-      setActiveAddress(matched.address);
-      setActiveRating(matched.rating);
-      return;
-    }
-
-    // Case 3: Unknown venue without coordinates - geocode automatically via search API
-    if (venue && venue.trim().length > 1) {
-      let isCancelled = false;
-      void placesApi.searchPlaces(venue, city, { lat: cityCenter.lat, lng: cityCenter.lng })
-        .then((res) => {
-          if (!isCancelled && res.ok && res.data.results.length > 0) {
-            const best = res.data.results[0];
-            if (best.lat && best.lng) {
-              setMapCoords({ lat: best.lat, lng: best.lng });
-              if (best.address) {setActiveAddress(best.address);}
-              if (best.rating) {setActiveRating(best.rating);}
-            }
-          }
-        });
-
-      return () => {
-        isCancelled = true;
-      };
-    }
-
-    // Fallback: reset to city center
-    setMapCoords({ lat: cityCenter.lat, lng: cityCenter.lng });
-    setActiveAddress(address || '');
-  }, [isOpen, venue, city, lat, lng, address, cityCenter.lat, cityCenter.lng]);
 
   // Initialize or update Leaflet Map
   useEffect(() => {

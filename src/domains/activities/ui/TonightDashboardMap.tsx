@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
-import { useModal, useMapWheelZoom } from '#shared/hooks';
+import { useMapWheelZoom } from '#shared/hooks/ui';
+import { useModal } from '#shared/store/ui';
 import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
@@ -23,7 +24,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
   const { runTogglePlusOne } = useActivityActions();
-  const { openModal } = useModal();
+  const openModal = useModal((s) => s.openModal);
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);

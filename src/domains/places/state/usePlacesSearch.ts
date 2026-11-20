@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   CityOption,
   Coordinates,
   PlaceSearchResponse,
   PlaceSearchResult,
   PlaceSource,
+  ReverseGeocodeResponse,
 } from '#shared/types';
+import type { ApiResult } from '#shared/services/apiClient';
 import { POPULAR_CITIES } from '#shared/data/categories';
 import { placesApi } from '../services/placesApi';
 
@@ -17,6 +19,9 @@ function useDebouncedValue(value: string, delayMs: number): string {
   const [debounced, setDebounced] = useState(value);
 
   useEffect(() => {
+    if (delayMs <= 0) {
+      return;
+    }
     if (!value) {
       setDebounced('');
       return;
@@ -28,7 +33,7 @@ function useDebouncedValue(value: string, delayMs: number): string {
     return () => clearTimeout(timer);
   }, [value, delayMs]);
 
-  return debounced;
+  return delayMs <= 0 ? value : debounced;
 }
 
 export interface UseCityAutocompleteParams {
@@ -83,6 +88,7 @@ export interface UseVenueSearchParams {
   query: string;
   city: string;
   center: Coordinates;
+  enabled?: boolean;
   debounceMs?: number;
 }
 
@@ -93,6 +99,7 @@ export function useVenueSearch({
   query,
   city,
   center,
+  enabled = true,
   debounceMs = 280,
 }: UseVenueSearchParams): {
   results: PlaceSearchResult[];
@@ -101,7 +108,7 @@ export function useVenueSearch({
 } {
   const trimmed = query.trim();
   const debouncedQuery = useDebouncedValue(trimmed, debounceMs);
-  const shouldFetch = debouncedQuery.length >= 2;
+  const shouldFetch = enabled && debouncedQuery.length >= 2;
 
   const searchQuery = useQuery<PlaceSearchResponse>({
     queryKey: [
@@ -128,14 +135,32 @@ export function useVenueSearch({
     },
   });
 
-  const isDebouncing = trimmed.length >= 2 && trimmed !== debouncedQuery;
+  const isDebouncing = enabled && trimmed.length >= 2 && trimmed !== debouncedQuery;
 
   return {
-    results: trimmed.length < 2 ? [] : (searchQuery.data?.results ?? []),
+    results: !enabled || trimmed.length < 2 ? [] : (searchQuery.data?.results ?? []),
     source:
-      trimmed.length < 2
+      !enabled || trimmed.length < 2
         ? undefined
         : searchQuery.data?.source ?? (searchQuery.data ? PlaceSource.GOOGLE : undefined),
     isLoading: isDebouncing || (shouldFetch && searchQuery.isFetching),
+  };
+}
+
+/**
+ * Private TanStack Query mutation hook for reverse-geocoding dropped map pins.
+ */
+export function useReverseGeocode() {
+  const { mutateAsync, isPending } = useMutation<
+    ApiResult<ReverseGeocodeResponse>,
+    Error,
+    Coordinates
+  >({
+    mutationFn: ({ lat, lng }) => placesApi.reverseGeocode(lat, lng),
+  });
+
+  return {
+    reverseGeocode: mutateAsync,
+    isReverseGeocoding: isPending,
   };
 }

@@ -9,7 +9,7 @@ import {
   ButtonSize,
   type FormFieldBindingProps,
 } from '#shared/types';
-import { useFormFieldProps } from '#shared/hooks';
+import { useFormFieldProps } from '#shared/hooks/ui';
 import { Avatar, Badge, Button, Card, Row, Stack } from '#shared/ui';
 
 export interface PlanIdentityAttributionProps extends FormFieldBindingProps<boolean> {

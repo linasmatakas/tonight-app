@@ -26,10 +26,9 @@ import {
   useMapWheelZoom,
   useFormFieldProps,
   useFormFieldValue,
-} from '#shared/hooks';
-import { placesApi } from '../services/placesApi';
+} from '#shared/hooks/ui';
 import { useSelectedCity } from '../store/useSelectedCity';
-import { useVenueSearch } from '../state/usePlacesSearch';
+import { useVenueSearch, useReverseGeocode } from '../state/usePlacesSearch';
 import { Autocomplete, Button, IconButton, Stack, Row, Badge, Icon } from '#shared/ui';
 import { BadgeVariant, BadgeSize } from '#shared/types';
 import { VenueCuratedChips } from './VenueCuratedChips';
@@ -91,7 +90,11 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     activeVenueRef.current = activeVenue;
   }, [activeVenue]);
 
-  const [isReverseGeocoding, setIsReverseGeocoding] = useState(false);
+  const { reverseGeocode, isReverseGeocoding } = useReverseGeocode();
+  const reverseGeocodeRef = useRef(reverseGeocode);
+  useEffect(() => {
+    reverseGeocodeRef.current = reverseGeocode;
+  }, [reverseGeocode]);
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);
@@ -171,9 +174,8 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
           if (disabledRef.current) {return;}
           const clickedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
           updateMarker(map, clickedCoords.lat, clickedCoords.lng, 'Finding address...');
-          setIsReverseGeocoding(true);
 
-          const revRes = await placesApi.reverseGeocode(clickedCoords.lat, clickedCoords.lng);
+          const revRes = await reverseGeocodeRef.current(clickedCoords);
           if (revRes.ok) {
             const revData = revRes.data;
             const resolvedName = activeVenueRef.current || revData.displayName || 'Custom Pinned Spot';
@@ -181,11 +183,9 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
             updateMarker(map, clickedCoords.lat, clickedCoords.lng, resolvedName);
             onChangeRef.current?.(resolvedName);
             onSelectVenueRef.current?.(resolvedAddress, clickedCoords);
-            setIsReverseGeocoding(false);
             return;
           }
 
-          setIsReverseGeocoding(false);
           const fallbackAddress = `Near ${clickedCoords.lat.toFixed(4)}, ${clickedCoords.lng.toFixed(4)}`;
           const fallbackName = activeVenueRef.current || `${city} Spot`;
           updateMarker(map, clickedCoords.lat, clickedCoords.lng, fallbackName);

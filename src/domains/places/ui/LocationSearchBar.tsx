@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Check } from 'lucide-react';
-import { useModal, useToast } from '#shared/hooks';
+import { useModal, useToast } from '#shared/store/ui';
 import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant, IconSize, IconTone } from '#shared/types';
 import { Autocomplete, Button, Row, Icon } from '#shared/ui';
 import { useSelectedCity } from '../store/useSelectedCity';
@@ -9,8 +9,8 @@ import { useCityAutocomplete } from '../state/usePlacesSearch';
 export function LocationSearchBar() {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const setSelectedCity = useSelectedCity((s) => s.setSelectedCity);
-  const { openModal } = useModal();
-  const { triggerToast } = useToast();
+  const openModal = useModal((s) => s.openModal);
+  const triggerToast = useToast((s) => s.triggerToast);
 
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');

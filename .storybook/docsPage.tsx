@@ -10,7 +10,6 @@ import { addons } from 'storybook/internal/preview-api';
 import { SNIPPET_RENDERED } from 'storybook/internal/docs-tools';
 import { ThemeProvider, themes, typography } from '@storybook/theming';
 import { Code2 } from 'lucide-react';
-import { ToastProvider } from '#context';
 import { ToastContainer } from '#shell';
 import {
   applyEnumLabels,
@@ -147,7 +146,7 @@ export const CustomDocsPage: React.FC = () => {
   const variants = docsParams?.variants;
 
   return (
-    <ToastProvider>
+    <>
       <ToastContainer />
       <div className="sb-unstyled max-w-5xl text-zinc-100">
         <div className="mb-8 border-b border-zinc-800 pb-6 [&_.sbdocs-title]:!text-zinc-50 [&_.sbdocs-title]:!font-bold [&_.sbdocs-subtitle]:!text-zinc-200 [&_p]:!text-zinc-200 [&_p]:!text-sm [&_p]:!leading-relaxed [&_li]:!text-zinc-200 [&_code]:!text-violet-300 [&_code]:!bg-zinc-900 [&_code]:!border [&_code]:!border-zinc-700/80 [&_code]:!px-1.5 [&_code]:!py-0.5 [&_code]:!rounded [&_code]:!text-xs [&_strong]:!text-white">
@@ -169,6 +168,6 @@ export const CustomDocsPage: React.FC = () => {
           </section>
         ) : undefined}
       </div>
-    </ToastProvider>
+    </>
   );
 };

@@ -3,7 +3,7 @@ import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react'
 import { Activity, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, AvatarColor, CardVariant, DotSize, DotTone, IconSize, IconTone } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { getCategoryMeta } from '#shared/data/categories';
-import { useModal, useToast } from '#shared/hooks';
+import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
@@ -19,8 +19,8 @@ export interface ActivityCardProps {
 export function ActivityCard({ activity }: ActivityCardProps) {
   const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
   const { runTogglePlusOne, runDeleteActivity } = useActivityActions();
-  const { openModal } = useModal();
-  const { triggerToast } = useToast();
+  const openModal = useModal((s) => s.openModal);
+  const triggerToast = useToast((s) => s.triggerToast);
   const user = useAuth((s) => s.user);
   const [animatingPlus, setAnimatingPlus] = useState(false);
   const [copied, setCopied] = useState(false);

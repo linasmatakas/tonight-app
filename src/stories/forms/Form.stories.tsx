@@ -11,7 +11,7 @@ import {
   Button,
   Badge,
 } from '#shared/ui';
-import { useAppForm } from '#shared/hooks';
+import { useAppForm } from '#shared/hooks/ui';
 import {
   ButtonVariant,
   ButtonSize,

@@ -131,40 +131,6 @@ export function classifySourceFile(
       };
     }
 
-    if (rule.kind === ClassificationRuleKind.CONTEXT_PAIR) {
-      let normalizedKey: string | undefined;
-
-      if (filePath.startsWith(rule.folderPrefix)) {
-        let stripped = baseName;
-        for (const suffix of rule.stripSuffixes) {
-          stripped = stripped.replace(new RegExp(`${suffix}$`, 'i'), '');
-        }
-        normalizedKey = stripped.toLowerCase();
-      } else if (
-        rule.hookPathPrefix &&
-        filePath.startsWith(rule.hookPathPrefix)
-      ) {
-        const rawHookKey = baseName.replace(/^use/i, '').toLowerCase();
-        if (!rule.contextKeys || rule.contextKeys.includes(rawHookKey)) {
-          normalizedKey = rawHookKey;
-        }
-      }
-
-      if (normalizedKey) {
-        const prettyKey = capitalize(normalizedKey);
-        const prettyContextName = `${prettyKey}${rule.nameSuffix}`;
-        return {
-          nodeId: `${rule.idPrefix}:${normalizedKey}`,
-          label: `${rule.labelPrefix}: ${prettyContextName}`,
-          shortName: prettyContextName,
-          sublabel: `context/${prettyKey}* + hooks/use${prettyKey}.ts`,
-          category: rule.category,
-          tier: rule.tier,
-        };
-      }
-      continue;
-    }
-
     if (
       rule.kind === ClassificationRuleKind.SUBFOLDER_FILE &&
       filePath.startsWith(rule.folderPrefix)

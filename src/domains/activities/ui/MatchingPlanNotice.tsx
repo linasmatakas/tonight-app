@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
-import { useFormFieldValue } from '#shared/hooks';
+import { useFormFieldValue } from '#shared/hooks/ui';
 import { useSelectedCity } from '#domains/places';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import {

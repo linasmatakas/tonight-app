@@ -3,8 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Bell } from 'lucide-react';
 import { Toast, Button } from '#shared/ui';
 import { ToastVariant, ButtonVariant, ButtonSize, type ToastItem } from '#shared/types';
-import { useToast } from '#shared/hooks';
-import { ToastProvider } from '#context/ToastContext';
+import { useToast } from '#shared/store/ui';
 import { ToastContainer } from '#shell';
 import { SnippetBox, type DocVariantItem } from '../storybookDocs';
 import { playToast } from './Toast.play';
@@ -33,7 +32,7 @@ const ToastTriggerDemo: React.FC<ToastPlaygroundProps> = ({
   subtext = 'Your plan is now visible to nearby members in Tokyo.',
   actionLabel = 'View Plan',
 }) => {
-  const { triggerToast } = useToast();
+  const triggerToast = useToast((s) => s.triggerToast);
 
   const actionFireToast = () => {
     triggerToast(message, subtext, variant, {
@@ -92,7 +91,7 @@ const ToastDocsVariantItem: React.FC<ToastPlaygroundProps> = ({
   subtext,
   actionLabel,
 }) => {
-  const { triggerToast } = useToast();
+  const triggerToast = useToast((s) => s.triggerToast);
 
   const actionFire = () => {
     triggerToast(message, subtext, variant, {
@@ -146,7 +145,7 @@ const toastVariants: DocVariantItem[] = [
         actionLabel="View Plan"
       />
     ),
-    code: `const { triggerToast } = useToast();
+    code: `const triggerToast = useToast((s) => s.triggerToast);
 
 triggerToast(
   'Evening Plan Published',
@@ -238,7 +237,7 @@ const renderPlaygroundCode = (args: Record<string, unknown>): string => {
     ? `,\n  { action: { label: '${actionLabel}', onClick: actionOpenPlan } }`
     : '';
 
-  return `const { triggerToast } = useToast();
+  return `const triggerToast = useToast((s) => s.triggerToast);
 
 triggerToast(
   '${message}',
@@ -253,10 +252,10 @@ const meta: Meta<typeof ToastTriggerDemo> = {
   tags: ['autodocs'],
   decorators: [
     (Story) => (
-      <ToastProvider>
+      <>
         <ToastContainer />
         <Story />
-      </ToastProvider>
+      </>
     ),
   ],
   parameters: {

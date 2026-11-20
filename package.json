@@ -9,14 +9,12 @@
     "#shared/types": "./src/types/index.ts",
     "#shared/utils/*": "./src/utils/*",
     "#shared/services/*": "./src/services/*",
-    "#shared/hooks": "./src/hooks/index.ts",
-    "#shared/hooks/*": "./src/hooks/*",
+    "#shared/store/ui": "./src/store/ui/index.ts",
+    "#shared/hooks/ui": "./src/hooks/ui/index.ts",
     "#shared/data/*": "./src/data/*",
     "#shared/schemas/*": "./src/schemas/*",
     "#domains/*": "./src/domains/*",
     "#shell": "./src/components/shell/index.ts",
-    "#context": "./src/context/index.ts",
-    "#context/*": "./src/context/*",
     "#storybook/*": "./src/stories/*"
   },
   "scripts": {

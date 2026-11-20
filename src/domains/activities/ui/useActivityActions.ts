@@ -6,7 +6,7 @@ import {
   PlanScope,
   ScopeFilter,
 } from '#shared/types';
-import { useModal, useToast } from '#shared/hooks';
+import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
@@ -98,8 +98,8 @@ export function useActivityActions() {
     addActivity,
     refreshActivities,
   });
-  const { openModal } = useModal();
-  const { triggerToast } = useToast();
+  const openModal = useModal((s) => s.openModal);
+  const triggerToast = useToast((s) => s.triggerToast);
 
   const syncScopeWithPlan = useCallback(
     (targetScope: PlanScope | undefined) => {

@@ -6,7 +6,7 @@ import { render, cleanup } from '@testing-library/react';
 import { composeStories } from '@storybook/react';
 import { MotionGlobalConfig } from 'motion/react';
 import * as SharedUiBarrel from '#shared/ui';
-import { ToastProvider } from '#context';
+import { useToast } from '#shared/store/ui';
 import { ToastContainer } from '#shell';
 import {
   extractVariantCode,
@@ -46,6 +46,7 @@ if (typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.scrollInt
 
 afterEach(() => {
   cleanup();
+  useToast.getState().clearToasts();
 });
 
 /**
@@ -100,10 +101,10 @@ describe('Component Play Interaction Suites (*.play.ts)', () => {
         ).toBeTypeOf('function');
 
         const { container } = render(
-          <ToastProvider>
+          <>
             <ToastContainer />
             <PlaygroundStory />
-          </ToastProvider>
+          </>
         );
 
         if (playFn) {

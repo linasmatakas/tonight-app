@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bell, CheckCircle2, AlertCircle, Send, Smartphone, Lock, Clock } from 'lucide-react';
-import { useModal, useToast } from '#shared/hooks';
+import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import {
@@ -40,8 +40,8 @@ export function NotificationModal({
   onClose,
   onExitComplete,
 }: NotificationModalProps) {
-  const { openModal } = useModal();
-  const { triggerToast } = useToast();
+  const openModal = useModal((s) => s.openModal);
+  const triggerToast = useToast((s) => s.triggerToast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const user = useAuth((s) => s.user);
   const syncUser = useAuth((s) => s.syncUser);

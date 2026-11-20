@@ -2,8 +2,6 @@ import React, { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { subscribeAuthIdentity } from '#domains/auth';
 import { MainFeed } from '#domains/activities/ui/MainFeed';
-import { ToastProvider } from '#context/ToastContext';
-import { ModalProvider } from '#context/ModalContext';
 import { AppShell } from '#shell';
 
 const appQueryClient = new QueryClient({
@@ -34,13 +32,9 @@ export default function AppWorkspace({ onReplayIntro, onReady }: AppWorkspacePro
 
   return (
     <QueryClientProvider client={appQueryClient}>
-      <ToastProvider>
-        <ModalProvider>
-          <AppShell>
-            <MainFeed onReplayIntro={onReplayIntro} />
-          </AppShell>
-        </ModalProvider>
-      </ToastProvider>
+      <AppShell>
+        <MainFeed onReplayIntro={onReplayIntro} />
+      </AppShell>
     </QueryClientProvider>
   );
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
 import { CardVariant, IconSize, IconTone, type FormFieldStore } from '#shared/types';
-import { useFormFieldValue } from '#shared/hooks';
+import { useFormFieldValue } from '#shared/hooks/ui';
 import { Card, Icon, Stack, Row } from '#shared/ui';
 import { cn } from '#shared/utils/classNames';
 import { evaluatePassword } from '../utils/passwordPolicy';

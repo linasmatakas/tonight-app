@@ -34,8 +34,15 @@
         "./src/services/*",
         "./src/services/*/index.ts"
       ],
-      "#shared/hooks": [
-        "./src/hooks/index.ts"
+      "#shared/store/ui": [
+        "./src/store/ui/index.ts"
+      ],
+      "#shared/store/*": [
+        "./src/store/*",
+        "./src/store/*/index.ts"
+      ],
+      "#shared/hooks/ui": [
+        "./src/hooks/ui/index.ts"
       ],
       "#shared/hooks/*": [
         "./src/hooks/*",
@@ -53,13 +60,6 @@
       ],
       "#shell": [
         "./src/components/shell/index.ts"
-      ],
-      "#context": [
-        "./src/context/index.ts"
-      ],
-      "#context/*": [
-        "./src/context/*",
-        "./src/context/*/index.ts"
       ],
       "#storybook/*": [
         "./src/stories/*",

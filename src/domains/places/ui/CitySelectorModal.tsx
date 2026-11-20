@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
-import { useToast } from '#shared/hooks';
+import { useToast } from '#shared/store/ui';
 import { getCityMetadata } from '../utils/cityMetadata';
 import {
   CityOption,
@@ -29,7 +29,7 @@ export function CitySelectorModal({
   payload,
   onExitComplete,
 }: CitySelectorModalProps) {
-  const { triggerToast } = useToast();
+  const triggerToast = useToast((s) => s.triggerToast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const setSelectedCity = useSelectedCity((s) => s.setSelectedCity);
 

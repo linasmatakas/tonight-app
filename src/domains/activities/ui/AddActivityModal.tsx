@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, Home, Building2, Clock } from 'lucide-react';
-import { useAppForm } from '#shared/hooks';
+import { useAppForm } from '#shared/hooks/ui';
 import { useAuth } from '#domains/auth';
 import { useActivityActions } from './useActivityActions';
 import {

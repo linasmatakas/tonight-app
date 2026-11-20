@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { useToast, useAppForm } from '#shared/hooks';
+import { useAppForm } from '#shared/hooks/ui';
+import { useToast } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
 import { AuthFormField, ButtonSize, ButtonVariant, IconSize, IconTone, ToastVariant, LabelVariant } from '#shared/types';
 import { loginUserSchema } from '#shared/schemas/auth';
@@ -19,7 +20,7 @@ export function LoginForm({
   onSubmittingChange,
 }: LoginFormProps) {
   const loginWithEmail = useAuth((s) => s.loginWithEmail);
-  const { triggerToast } = useToast();
+  const triggerToast = useToast((s) => s.triggerToast);
 
   const [showPassword, setShowPassword] = useState(false);
   const [isQuickSigningIn, setIsQuickSigningIn] = useState(false);

@@ -93,7 +93,7 @@ export const DependencySpanZone: React.FC<DependencySpanZoneProps> = ({
             </div>
           </div>
           <div className="mt-3 flex h-[62px] items-center justify-center rounded-lg border border-dashed border-orange-500/15 bg-orange-950/5 px-3 font-mono text-[11px] text-orange-400/45">
-            Shell mounts shared providers; Domains own Shared Store &amp; Private Logic below
+            Shell mounts global UI containers; Domains own Shared Store &amp; Private Logic below
           </div>
         </div>
       </div>

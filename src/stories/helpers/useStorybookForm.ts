@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { z } from 'zod';
-import { useAppForm } from '#shared/hooks';
+import { useAppForm } from '#shared/hooks/ui';
 import type { UseAppFormOptions } from '#shared/types';
 import type {
   StorybookFormControlArgs,

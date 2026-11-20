@@ -10,7 +10,6 @@ import {
   FileCode2,
   Layers,
   Server,
-  Share2,
   SlidersHorizontal,
   Sparkles,
   Wrench,
@@ -39,8 +38,6 @@ export function getCategoryIcon(
     // Column 2 (Orchestration): text-orange-300
     case SrcLayerCategory.STORE:
       return <Boxes className={`${className} text-orange-300`} />;
-    case SrcLayerCategory.CONTEXT:
-      return <Share2 className={`${className} text-orange-300`} />;
     case SrcLayerCategory.STATE:
       return <SlidersHorizontal className={`${className} text-orange-300`} />;
     case SrcLayerCategory.HOOKS:
@@ -48,7 +45,9 @@ export function getCategoryIcon(
     case SrcLayerCategory.SERVICES:
       return <Cpu className={`${className} text-orange-300`} />;
 
-    // Column 3 (UI Design System): text-fuchsia-300
+    // Column 3 (Shared UI System): text-fuchsia-300
+    case SrcLayerCategory.UI_STORES:
+      return <Boxes className={`${className} text-fuchsia-300`} />;
     case SrcLayerCategory.UI:
       return <Component className={`${className} text-fuchsia-300`} />;
     case SrcLayerCategory.UI_HOOKS:

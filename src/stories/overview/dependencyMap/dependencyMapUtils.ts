@@ -400,18 +400,6 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
     };
   }
 
-  if (
-    node.category === SrcLayerCategory.CONTEXT &&
-    !files.some((f) => f.startsWith('src/domains/'))
-  ) {
-    return {
-      folderPrefix: 'src/context/ + src/hooks/ (Provider + Def + Hook)',
-      fileEntries: files.map((f) =>
-        toEntry(f, f.startsWith('src/') ? f.slice('src/'.length) : f)
-      ),
-    };
-  }
-
   if (files.length === 1) {
     const single = files[0]!;
     const lastSlash = single.lastIndexOf('/');

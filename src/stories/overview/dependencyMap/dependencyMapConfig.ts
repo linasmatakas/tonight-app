@@ -51,25 +51,25 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
     title: 'Domain Widgets',
     folderHint: 'src/domains/*/widgets/*',
   },
-  [SrcLayerCategory.HOOKS]: {
-    title: 'Orchestration Hooks',
-    folderHint: 'src/hooks/*',
-  },
   [SrcLayerCategory.STORE]: {
-    title: 'Shared Store',
-    folderHint: 'src/domains/*/store/*',
-  },
-  [SrcLayerCategory.CONTEXT]: {
-    title: 'Shared Contexts',
-    folderHint: 'src/context/*, src/hooks/use*.ts',
+    title: 'Shared Stores',
+    folderHint: 'src/store/*',
   },
   [SrcLayerCategory.STATE]: {
     title: 'Private State',
     folderHint: 'src/domains/*/state/*',
   },
+  [SrcLayerCategory.HOOKS]: {
+    title: 'Shared Hooks',
+    folderHint: 'src/hooks/*',
+  },
   [SrcLayerCategory.SERVICES]: {
-    title: 'Services & APIs',
-    folderHint: 'src/services/*, src/domains/*/services/*',
+    title: 'Shared Services',
+    folderHint: 'src/services/*',
+  },
+  [SrcLayerCategory.UI_STORES]: {
+    title: 'UI Stores',
+    folderHint: 'src/store/ui/*',
   },
   [SrcLayerCategory.UI]: {
     title: 'Shared UI Components',
@@ -101,7 +101,7 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
  * Developer-editable 100% Non-Overlapping Color Palette for the 4 architectural tiers:
  * - Tier 1 (Entry Points & Feature Slices): Blue
  * - Tier 2 (Client State & Services): Orange
- * - Tier 3 (UI Design System): Fuchsia
+ * - Tier 3 (Shared UI System): Fuchsia
  * - Tier 4 (Shared Foundations & Contracts): Violet
  */
 export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
@@ -129,7 +129,7 @@ export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
     twoSubColumnsOn2xl: true,
   },
   [DependencyTier.BUILDING_BLOCKS]: {
-    columnTitle: '3. UI Design System',
+    columnTitle: '3. Shared UI System',
     tierBadge: 'border-fuchsia-500/40 bg-fuchsia-950/50 text-fuchsia-300',
     columnSurface:
       'rounded-xl border border-fuchsia-500/15 bg-fuchsia-950/10 p-3.5',

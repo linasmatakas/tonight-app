@@ -1,10 +1,11 @@
 import React from 'react';
 import { AnimatePresence } from 'motion/react';
-import { useToast } from '#shared/hooks';
+import { useToast } from '#shared/store/ui';
 import { Toast } from '#shared/ui';
 
 export function ToastContainer() {
-  const { toasts, dismissToast: actionDismissToast } = useToast();
+  const toasts = useToast((s) => s.toasts);
+  const actionDismissToast = useToast((s) => s.dismissToast);
 
   if (toasts.length === 0) {
     return undefined;
@@ -25,4 +26,4 @@ export function ToastContainer() {
       </AnimatePresence>
     </aside>
   );
-};
+}
