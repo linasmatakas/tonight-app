@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
-import { useFilters, useModal, useToast, useMapWheelZoom } from '#shared/hooks';
-import {
-  useActivities,
-  ActivityMutationErrorCode,
-} from '../store/useActivities';
-import { Activity, AuthPromptReason, ModalType, ScopeFilter, PlanScope, ToastVariant, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, CardVariant, DividerTone, DotSize, DotTone, LayoutAlign, IconSize, IconTone } from '#shared/types';
+import { useFilters, useModal, useMapWheelZoom } from '#shared/hooks';
+import { useTonightItinerary } from '../store/useTonightItinerary';
+import { useActivityActions } from './useActivityActions';
+import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, CardVariant, DividerTone, DotSize, DotTone, LayoutAlign, IconSize, IconTone } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { CATEGORIES } from '#shared/data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
@@ -21,9 +19,9 @@ interface TonightDashboardMapProps {
 
 export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const { scope, selectedCity } = useFilters();
-  const { togglePlusOne, mySlotsUsed, maxSlots } = useActivities();
+  const { mySlotsUsed, maxSlots } = useTonightItinerary();
+  const { runTogglePlusOne } = useActivityActions();
   const { openModal } = useModal();
-  const { triggerToast } = useToast();
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);
@@ -51,26 +49,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   };
 
   const actionTogglePlusOne = (actId: number) => async () => {
-    const res = await togglePlusOne(actId);
-    if (res.ok) {
-      if (res.joined) {
-        triggerToast('Doing this too! 🔥', 'Locked into your tonight itinerary.', ToastVariant.SUCCESS);
-      } else {
-        triggerToast('Left plan', 'You freed up a slot in your tonight itinerary.', ToastVariant.INFO);
-      }
-      return;
-    }
-
-    if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
-      openModal(ModalType.AUTH, AuthPromptReason.PLUS_ONE);
-      triggerToast('Registration Required 🛡️', res.error, ToastVariant.WARNING);
-    } else if (res.code === ActivityMutationErrorCode.PLAN_EXPIRED) {
-      triggerToast('Plan Closed', res.error, ToastVariant.WARNING);
-    } else if (res.code === ActivityMutationErrorCode.SLOTS_FULL) {
-      triggerToast('All 3 tonight slots full!', res.error, ToastVariant.WARNING);
-    } else {
-      triggerToast('Could not update plan', res.error, ToastVariant.ERROR);
-    }
+    await runTogglePlusOne(actId);
   };
 
   const actionOpenVenueModal = (act: Activity) => () => {

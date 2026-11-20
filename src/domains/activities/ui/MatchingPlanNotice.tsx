@@ -1,16 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
-import { useFilters, useModal, useToast, useFormFieldValue } from '#shared/hooks';
+import { useFilters, useFormFieldValue } from '#shared/hooks';
+import { useTonightItinerary } from '../store/useTonightItinerary';
 import {
-  useActivities,
-  ActivityMutationErrorCode,
-} from '../store/useActivities';
+  useActivitiesFeedView,
+  useActivityActions,
+} from './useActivityActions';
 import { usePlanMatching } from '../state/usePlanMatching';
 import {
-  AuthPromptReason,
-  ModalType,
   PlanScope,
-  ToastVariant,
   ButtonVariant,
   ButtonSize,
   CardVariant,
@@ -43,9 +41,9 @@ export function MatchingPlanNotice({
   const title = useFormFieldValue(titleStore);
   const venueOrPlace = useFormFieldValue(venueStore);
   const { selectedCity } = useFilters();
-  const { openModal } = useModal();
-  const { triggerToast } = useToast();
-  const { adoptIdea, activities, myTonightActivities } = useActivities();
+  const { activities } = useActivitiesFeedView();
+  const { myTonightActivities } = useTonightItinerary();
+  const { runAdoptIdea } = useActivityActions();
 
   const [isAdopting, setIsAdopting] = useState(false);
   const [dismissedMatchId, setDismissedMatchId] = useState<number | undefined>(undefined);
@@ -86,28 +84,15 @@ export function MatchingPlanNotice({
     onError(undefined);
     setIsAdopting(true);
     onAdoptingChange?.(true);
-    const res = await adoptIdea(matchingPlan);
+    const res = await runAdoptIdea(matchingPlan);
     setIsAdopting(false);
     onAdoptingChange?.(false);
 
     if (res.ok) {
-      triggerToast(
-        'Plan locked in for tonight! 🌙',
-        `${res.slotsRemaining} slots remaining today.`,
-        ToastVariant.SUCCESS
-      );
       onAdoptSuccess();
       return;
     }
 
-    if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
-      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-      triggerToast('Registration Required 🛡️', res.error, ToastVariant.WARNING);
-    } else if (res.code === ActivityMutationErrorCode.SLOTS_FULL) {
-      triggerToast('Itinerary full', res.error, ToastVariant.WARNING);
-    } else if (res.code === ActivityMutationErrorCode.ALREADY_IN_PLANS) {
-      triggerToast('Already in your plans', res.error, ToastVariant.WARNING);
-    }
     onError(res.error || 'Failed to join plan');
   };
 

@@ -1,26 +1,19 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
-import { useFilters, useModal, useToast } from '#shared/hooks';
+import { useFilters, useModal } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
-import {
-  useActivities,
-  ActivityMutationErrorCode,
-} from '../store/useActivities';
+import { useTonightItinerary } from '../store/useTonightItinerary';
+import { useActivityActions } from './useActivityActions';
 import { getCategoryMeta } from '#shared/data/categories';
-import { AuthPromptReason, ModalType, PlanScope, ScopeFilter, ToastVariant, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize, CardVariant, IconSize, IconTone } from '#shared/types';
+import { AuthPromptReason, ModalType, PlanScope, ScopeFilter, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize, CardVariant, IconSize, IconTone } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { Badge, Tooltip, Button, Card, Divider, Stack, Row, Icon } from '#shared/ui';
 
 export function TonightSlotsBar() {
-  const {
-    myTonightActivities,
-    mySlotsUsed,
-    maxSlots,
-    deleteActivity,
-  } = useActivities();
+  const { myTonightActivities, mySlotsUsed, maxSlots } = useTonightItinerary();
+  const { runDeleteActivity } = useActivityActions();
   const { scope } = useFilters();
   const { openModal } = useModal();
-  const { triggerToast } = useToast();
   const { user } = useAuth();
   const isGuest = !user;
 
@@ -45,26 +38,7 @@ export function TonightSlotsBar() {
   };
 
   const actionDeleteSlotActivity = (activityId: number) => async () => {
-    const res = await deleteActivity(activityId);
-    if (res.ok) {
-      if (res.keptForOthers) {
-        triggerToast(
-          'Slot freed 🌙',
-          'You left this plan. It remains active for the other planners.',
-          ToastVariant.INFO
-        );
-      } else {
-        triggerToast('Plan deleted', 'Your plan was removed from tonight.', ToastVariant.INFO);
-      }
-      return;
-    }
-
-    if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
-      openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-      triggerToast('Registration Required 🛡️', res.error, ToastVariant.WARNING);
-    } else {
-      triggerToast('Could not remove plan', res.error, ToastVariant.ERROR);
-    }
+    await runDeleteActivity(activityId);
   };
 
   const actionClickEmptySlot = () => {

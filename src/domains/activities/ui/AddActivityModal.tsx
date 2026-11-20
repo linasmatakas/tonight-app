@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
 import { Sparkles, Home, Building2, Clock } from 'lucide-react';
-import { useFilters, useModal, useToast, useAppForm } from '#shared/hooks';
+import { useFilters, useAppForm } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
-import {
-  useActivities,
-  ActivityMutationErrorCode,
-} from '../store/useActivities';
+import { useActivityActions } from './useActivityActions';
 import {
   ActivityCategory,
-  AuthPromptReason,
   TimeSlot,
   TIME_SLOT_PRESETS,
   ActivityVibe,
@@ -18,8 +14,6 @@ import {
   BaseModalProps,
   Coordinates,
   ModalMaxWidth,
-  ModalType,
-  ToastVariant,
   ButtonVariant,
   ButtonSize,
   SelectableItemVariant,
@@ -98,9 +92,7 @@ export function AddActivityModal({
   onExitComplete,
 }: AddActivityModalProps) {
   const { selectedCity } = useFilters();
-  const { openModal } = useModal();
-  const { triggerToast } = useToast();
-  const { addActivity } = useActivities();
+  const { runAddActivity } = useActivityActions();
   const { user } = useAuth();
 
   const [isAdoptingPlan, setIsAdoptingPlan] = useState(false);
@@ -140,24 +132,13 @@ export function AddActivityModal({
   const actionSubmit = form.handleSubmit(async (data) => {
     setErrorMsg(undefined);
 
-    const res = await addActivity(buildAddActivityRequest(data, selectedCity));
+    const res = await runAddActivity(buildAddActivityRequest(data, selectedCity));
 
     if (res.ok) {
-      triggerToast(
-        'Plan locked in for tonight! 🌙',
-        `${res.slotsRemaining} slots remaining today.`,
-        ToastVariant.SUCCESS
-      );
       onClose();
       return;
     }
 
-    if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
-      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-      triggerToast('Registration Required 🛡️', res.error, ToastVariant.WARNING);
-    } else if (res.code === ActivityMutationErrorCode.SLOTS_FULL) {
-      triggerToast('Daily limit reached', res.error, ToastVariant.WARNING);
-    }
     setErrorMsg(res.error || 'Failed to save tonight plan.');
   });
 

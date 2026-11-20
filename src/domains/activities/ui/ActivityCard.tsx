@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, AuthPromptReason, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, AvatarColor, CardVariant, DotSize, DotTone, IconSize, IconTone } from '#shared/types';
+import { Activity, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, AvatarColor, CardVariant, DotSize, DotTone, IconSize, IconTone } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { getCategoryMeta } from '#shared/data/categories';
 import { useModal, useToast } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
-import {
-  useActivities,
-  ActivityMutationErrorCode,
-} from '../store/useActivities';
+import { useTonightItinerary } from '../store/useTonightItinerary';
+import { useActivityActions } from './useActivityActions';
 import { formatTimeAgo } from '#shared/utils/time';
 import { Card, Divider, Dot, Button, IconButton, Badge, Avatar, Stack, Row, Icon } from '#shared/ui';
 import { cn } from '#shared/utils/classNames';
@@ -19,12 +17,8 @@ export interface ActivityCardProps {
 }
 
 export function ActivityCard({ activity }: ActivityCardProps) {
-  const {
-    togglePlusOne,
-    deleteActivity,
-    myTonightActivities,
-    mySlotsRemaining,
-  } = useActivities();
+  const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
+  const { runTogglePlusOne, runDeleteActivity } = useActivityActions();
   const { openModal } = useModal();
   const { triggerToast } = useToast();
   const { user } = useAuth();
@@ -43,26 +37,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
   const actionPlusOneClick = async () => {
     setAnimatingPlus(true);
     setTimeout(() => setAnimatingPlus(false), 600);
-    const res = await togglePlusOne(activity.id);
-    if (res.ok) {
-      if (res.joined) {
-        triggerToast('Doing this too! 🔥', 'Locked into your tonight itinerary.', ToastVariant.SUCCESS);
-      } else {
-        triggerToast('Left plan', 'You freed up a slot in your tonight itinerary.', ToastVariant.INFO);
-      }
-      return;
-    }
-
-    if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
-      openModal(ModalType.AUTH, AuthPromptReason.PLUS_ONE);
-      triggerToast('Registration Required 🛡️', res.error, ToastVariant.WARNING);
-    } else if (res.code === ActivityMutationErrorCode.PLAN_EXPIRED) {
-      triggerToast('Plan Closed', res.error, ToastVariant.WARNING);
-    } else if (res.code === ActivityMutationErrorCode.SLOTS_FULL) {
-      triggerToast('All 3 tonight slots full!', res.error, ToastVariant.WARNING);
-    } else {
-      triggerToast('Could not update plan', res.error, ToastVariant.ERROR);
-    }
+    await runTogglePlusOne(activity.id);
   };
 
   const actionShareClick = () => {
@@ -110,26 +85,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
   };
 
   const actionDeleteActivity = async () => {
-    const res = await deleteActivity(activity.id);
-    if (res.ok) {
-      if (res.keptForOthers) {
-        triggerToast(
-          'Slot freed 🌙',
-          'You left this plan. It remains active for the other planners.',
-          ToastVariant.INFO
-        );
-      } else {
-        triggerToast('Plan deleted', 'Your plan was removed from tonight.', ToastVariant.INFO);
-      }
-      return;
-    }
-
-    if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
-      openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-      triggerToast('Registration Required 🛡️', res.error, ToastVariant.WARNING);
-    } else {
-      triggerToast('Could not remove plan', res.error, ToastVariant.ERROR);
-    }
+    await runDeleteActivity(activity.id);
   };
 
   return (
