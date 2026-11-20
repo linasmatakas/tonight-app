@@ -9,8 +9,9 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useModal, useToast, useFilters, useMapWheelZoom } from '#shared/hooks';
+import { useModal, useToast, useMapWheelZoom } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
+import { useSelectedCity } from '../store/useSelectedCity';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import {
   ModalType,
@@ -62,7 +63,7 @@ export function VenueMapModal({
 }: VenueMapModalProps) {
   const { openModal } = useModal();
   const { triggerToast } = useToast();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
 
   const venue = propVenue || payload?.venue || '';
   const city = propCity || payload?.city || '';
@@ -73,7 +74,7 @@ export function VenueMapModal({
   const address = propAddress || payload?.address;
 
   const canPlanHere = payload?.canPlanHere ?? true;
-  const { selectedCity } = useFilters();
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const [copied, setCopied] = useState(false);
   const [activeAddress, setActiveAddress] = useState<string>(address || '');
   const [activeRating, setActiveRating] = useState<number>();

@@ -7,9 +7,13 @@ import {
   Globe,
   RefreshCw,
 } from 'lucide-react';
-import { useModal, useToast, useFilters } from '#shared/hooks';
+import { useModal, useToast } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
-import { useTonightItinerary } from '#domains/activities';
+import { useSelectedCity } from '#domains/places';
+import {
+  useActivityFeedFilters,
+  useTonightItinerary,
+} from '#domains/activities';
 import {
   ModalType,
   AuthPromptReason,
@@ -65,9 +69,10 @@ export function SuggestionsModal({
 }: SuggestionsModalProps) {
   const { openModal } = useModal();
   const { triggerToast } = useToast();
-  const { scope: globalScope, selectedCity } = useFilters();
+  const globalScope = useActivityFeedFilters((s) => s.scope);
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { addActivity, mySlotsUsed, maxSlots, myTonightActivities } = useTonightItinerary();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
   const isGuest = !user;
 
   const [isLockingId, setIsLockingId] = useState<string>();

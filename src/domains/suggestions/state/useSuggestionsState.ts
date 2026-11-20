@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import {
   ActivityVibe,
   CityCategory,
@@ -21,7 +22,6 @@ export function useSuggestionsState(initialScope: ScopeFilter, city: string) {
     DecisiveMood.ALL
   );
   const [aiSuggestions, setAiSuggestions] = useState<SuggestionItem[]>([]);
-  const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
   const [hasAiRun, setHasAiRun] = useState<boolean>(false);
   const [highlightedId, setHighlightedId] = useState<string>();
 
@@ -36,10 +36,9 @@ export function useSuggestionsState(initialScope: ScopeFilter, city: string) {
     return filterSuggestionsByMood(rawList, selectedMood);
   }, [hasAiRun, aiSuggestions, curatedPool, selectedMood]);
 
-  const generateAi = useCallback(async (): Promise<GenerateAiOutcome> => {
-    setIsAiLoading(true);
-    setHighlightedId(undefined);
-    try {
+  const generateAiMutation = useMutation({
+    mutationFn: async (): Promise<GenerateAiOutcome> => {
+      setHighlightedId(undefined);
       const res = await suggestionsApi.generateAiSuggestions({
         category:
           selectedMood === DecisiveMood.COZY
@@ -62,14 +61,15 @@ export function useSuggestionsState(initialScope: ScopeFilter, city: string) {
       setAiSuggestions(curatedPool);
       setHasAiRun(true);
       return 'fallback';
-    } catch {
-      setAiSuggestions(curatedPool);
-      setHasAiRun(true);
-      return 'fallback';
-    } finally {
-      setIsAiLoading(false);
-    }
-  }, [selectedMood, city, modalScope, curatedPool]);
+    },
+  });
+
+  const { mutateAsync: runGenerateAi } = generateAiMutation;
+
+  const generateAi = useCallback(
+    (): Promise<GenerateAiOutcome> => runGenerateAi(),
+    [runGenerateAi]
+  );
 
   const pickRandomSuggestion = useCallback((): SuggestionItem | undefined => {
     if (filteredSuggestions.length === 0) {
@@ -106,7 +106,7 @@ export function useSuggestionsState(initialScope: ScopeFilter, city: string) {
     modalScope,
     selectedMood,
     filteredSuggestions,
-    isAiLoading,
+    isAiLoading: generateAiMutation.isPending,
     hasAiRun,
     highlightedId,
     generateAi,

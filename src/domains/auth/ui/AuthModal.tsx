@@ -31,7 +31,7 @@ export function AuthModal({
   payload,
   onExitComplete,
 }: AuthModalProps) {
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
 
   // Track sub-component busy and dirty states to disable modal close / save button
   const [isBusy, setIsBusy] = useState(false);

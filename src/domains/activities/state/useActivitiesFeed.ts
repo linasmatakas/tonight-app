@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo, useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
   AddActivityRequest,
@@ -44,24 +44,13 @@ export interface ActivitiesFeedFilterInput {
   includePast: boolean;
 }
 
-export interface UseActivitiesFeedParams {
-  viewerKey: ViewerKey;
-  authLoading: boolean;
-  filters: ActivitiesFeedFilterInput;
-}
-
-/**
- * Private domain state hook owning the filtered city/home activities feed query.
- */
-export function useActivitiesFeed({
-  viewerKey,
-  authLoading,
-  filters,
-}: UseActivitiesFeedParams) {
-  const userDate = getUserTonightDate();
+function useFeedQueryKey(
+  viewerKey: ViewerKey,
+  userDate: string,
+  filters: ActivitiesFeedFilterInput
+) {
   const trimmedSearch = filters.searchQuery.trim() || undefined;
-
-  const feedQueryKey = useMemo(
+  return useMemo(
     () =>
       buildActivitiesFeedQueryKey(viewerKey, {
         scope: filters.scope,
@@ -85,6 +74,25 @@ export function useActivitiesFeed({
       filters.includePast,
     ]
   );
+}
+
+export interface UseActivitiesFeedParams {
+  viewerKey: ViewerKey;
+  authLoading: boolean;
+  filters: ActivitiesFeedFilterInput;
+}
+
+/**
+ * Private domain state hook owning the filtered city/home activities feed query.
+ */
+export function useActivitiesFeed({
+  viewerKey,
+  authLoading,
+  filters,
+}: UseActivitiesFeedParams) {
+  const userDate = getUserTonightDate();
+  const trimmedSearch = filters.searchQuery.trim() || undefined;
+  const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters);
 
   const feedQuery = useQuery<GetActivitiesResponse>({
     queryKey: feedQueryKey,
@@ -142,7 +150,8 @@ export interface UseActivityFeedMutationsParams {
 
 /**
  * Private domain mutations for interacting with feed items (+1 and adopting
- * an existing matching plan) without creating an extra feed query subscription.
+ * an existing matching plan) standardized on TanStack useMutation with
+ * per-activity in-flight deduplication.
  */
 export function useActivityFeedMutations({
   user,
@@ -155,40 +164,17 @@ export function useActivityFeedMutations({
   const queryClient = useQueryClient();
   const userDate = getUserTonightDate();
   const viewerKey = user?.id ?? 'guest';
-  const trimmedSearch = filters.searchQuery.trim() || undefined;
 
-  const feedQueryKey = useMemo(
-    () =>
-      buildActivitiesFeedQueryKey(viewerKey, {
-        scope: filters.scope,
-        city: filters.city,
-        region: filters.region,
-        category: filters.category,
-        sort: filters.sortOrder,
-        userDate,
-        q: trimmedSearch,
-        includePast: Boolean(filters.includePast),
-      }),
-    [
-      viewerKey,
-      filters.scope,
-      filters.city,
-      filters.region,
-      filters.category,
-      filters.sortOrder,
-      userDate,
-      trimmedSearch,
-      filters.includePast,
-    ]
-  );
-
+  const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters);
   const myTonightQueryKey = useMemo(
     () => buildMyTonightQueryKey(viewerKey, userDate),
     [viewerKey, userDate]
   );
 
-  const togglePlusOne = useCallback(
-    async (id: number): Promise<TogglePlusOneResult> => {
+  const pendingPlusOneIdsRef = useRef<Set<number>>(new Set());
+
+  const plusOneMutation = useMutation({
+    mutationFn: async (id: number): Promise<TogglePlusOneResult> => {
       if (!token || !user) {
         return {
           ok: false,
@@ -216,6 +202,10 @@ export function useActivityFeedMutations({
         ? Boolean(targetActivity.hasPlusOned)
         : false;
 
+      if (pendingPlusOneIdsRef.current.has(id)) {
+        return { ok: true, joined: wasPlusOned };
+      }
+
       if (!wasPlusOned && myTonightActivities.length >= MAX_TONIGHT_SLOTS) {
         return {
           ok: false,
@@ -224,57 +214,53 @@ export function useActivityFeedMutations({
         };
       }
 
-      const currentDate = getUserTonightDate();
+      pendingPlusOneIdsRef.current.add(id);
+      try {
+        const currentDate = getUserTonightDate();
 
-      queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
-        applyOptimisticPlusOneToFeed(prev, id, wasPlusOned)
-      );
-
-      if (targetActivity) {
-        queryClient.setQueryData<GetMyTonightActivitiesResponse>(
-          myTonightQueryKey,
-          (prev) =>
-            !wasPlusOned
-              ? prependActivityToItinerary(prev, {
-                  ...targetActivity,
-                  hasPlusOned: true,
-                })
-              : removeActivityFromItinerary(prev, id)
+        queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
+          applyOptimisticPlusOneToFeed(prev, id, wasPlusOned)
         );
+
+        if (targetActivity) {
+          queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+            myTonightQueryKey,
+            (prev) =>
+              !wasPlusOned
+                ? prependActivityToItinerary(prev, {
+                    ...targetActivity,
+                    hasPlusOned: true,
+                  })
+                : removeActivityFromItinerary(prev, id)
+          );
+        }
+
+        const plusRes = await activitiesApi.togglePlusOne(id, currentDate);
+
+        if (!plusRes.ok) {
+          await refreshActivities();
+          return {
+            ok: false,
+            code: ActivityMutationErrorCode.REQUEST_FAILED,
+            error: extractErrorMessage(plusRes.error, 'Failed to update plan'),
+          };
+        }
+
+        const { plusOnesCount, hasPlusOned } = plusRes.data;
+        queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
+          applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned)
+        );
+        await queryClient.invalidateQueries({ queryKey: myTonightQueryKey });
+
+        return { ok: true, joined: hasPlusOned };
+      } finally {
+        pendingPlusOneIdsRef.current.delete(id);
       }
-
-      const plusRes = await activitiesApi.togglePlusOne(id, currentDate);
-
-      if (!plusRes.ok) {
-        await refreshActivities();
-        return {
-          ok: false,
-          code: ActivityMutationErrorCode.REQUEST_FAILED,
-          error: extractErrorMessage(plusRes.error, 'Failed to update plan'),
-        };
-      }
-
-      const { plusOnesCount, hasPlusOned } = plusRes.data;
-      queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
-        applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned)
-      );
-      await queryClient.invalidateQueries({ queryKey: myTonightQueryKey });
-
-      return { ok: true, joined: hasPlusOned };
     },
-    [
-      token,
-      user,
-      myTonightActivities,
-      feedQueryKey,
-      myTonightQueryKey,
-      queryClient,
-      refreshActivities,
-    ]
-  );
+  });
 
-  const adoptIdea = useCallback(
-    async (activity: Activity): Promise<AddActivityResult> => {
+  const adoptIdeaMutation = useMutation({
+    mutationFn: async (activity: Activity): Promise<AddActivityResult> => {
       if (!token || !user) {
         return {
           ok: false,
@@ -320,7 +306,19 @@ export function useActivityFeedMutations({
         region: activity.region,
       });
     },
-    [token, user, myTonightActivities, addActivity]
+  });
+
+  const { mutateAsync: runPlusOne } = plusOneMutation;
+  const { mutateAsync: runAdoptIdea } = adoptIdeaMutation;
+
+  const togglePlusOne = useCallback(
+    (id: number): Promise<TogglePlusOneResult> => runPlusOne(id),
+    [runPlusOne]
+  );
+
+  const adoptIdea = useCallback(
+    (activity: Activity): Promise<AddActivityResult> => runAdoptIdea(activity),
+    [runAdoptIdea]
   );
 
   return {

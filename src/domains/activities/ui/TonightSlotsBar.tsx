@@ -1,7 +1,8 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
-import { useFilters, useModal } from '#shared/hooks';
+import { useModal } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
+import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import { getCategoryMeta } from '#shared/data/categories';
@@ -12,9 +13,9 @@ import { Badge, Tooltip, Button, Card, Divider, Stack, Row, Icon } from '#shared
 export function TonightSlotsBar() {
   const { myTonightActivities, mySlotsUsed, maxSlots } = useTonightItinerary();
   const { runDeleteActivity } = useActivityActions();
-  const { scope } = useFilters();
+  const scope = useActivityFeedFilters((s) => s.scope);
   const { openModal } = useModal();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
   const isGuest = !user;
 
   const slots = [0, 1, 2];

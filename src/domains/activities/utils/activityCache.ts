@@ -1,10 +1,12 @@
-import type {
-  Activity,
-  CategoryFilter,
-  FeedSortOrder,
-  GetActivitiesResponse,
-  GetMyTonightActivitiesResponse,
+import {
+  ALL_FILTER,
+  PlanScope,
   ScopeFilter,
+  type Activity,
+  type CategoryFilter,
+  type FeedSortOrder,
+  type GetActivitiesResponse,
+  type GetMyTonightActivitiesResponse,
 } from '#shared/types';
 
 export const MAX_TONIGHT_SLOTS = 3;
@@ -23,14 +25,16 @@ export interface ActivitiesFeedQueryFilters {
   includePast: boolean;
 }
 
+export function buildActivitiesFeedPrefixKey(viewerKey: ViewerKey) {
+  return ['activities', 'feed', viewerKey] as const;
+}
+
 export function buildActivitiesFeedQueryKey(
   viewerKey: ViewerKey,
   filters: ActivitiesFeedQueryFilters
 ) {
   return [
-    'activities',
-    'feed',
-    viewerKey,
+    ...buildActivitiesFeedPrefixKey(viewerKey),
     {
       scope: filters.scope,
       city: filters.city,
@@ -46,6 +50,42 @@ export function buildActivitiesFeedQueryKey(
 
 export function buildMyTonightQueryKey(viewerKey: ViewerKey, userDate: string) {
   return ['activities', 'my-tonight', viewerKey, userDate] as const;
+}
+
+export function matchesFeedQueryFilters(
+  activity: Activity,
+  filters: ActivitiesFeedQueryFilters | undefined
+): boolean {
+  if (!filters) {
+    return false;
+  }
+  if (filters.scope === ScopeFilter.HOME && activity.scope !== PlanScope.HOME) {
+    return false;
+  }
+  if (filters.scope === ScopeFilter.CITY && activity.scope === PlanScope.HOME) {
+    return false;
+  }
+  if (
+    filters.scope !== ScopeFilter.HOME &&
+    filters.city &&
+    activity.city.toLowerCase() !== filters.city.toLowerCase()
+  ) {
+    return false;
+  }
+  if (
+    filters.category !== ALL_FILTER &&
+    activity.category !== filters.category
+  ) {
+    return false;
+  }
+  if (filters.q) {
+    const query = filters.q.toLowerCase();
+    const haystack = `${activity.title} ${activity.venueOrPlace ?? ''}`.toLowerCase();
+    if (!haystack.includes(query)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function prependActivityToFeed(

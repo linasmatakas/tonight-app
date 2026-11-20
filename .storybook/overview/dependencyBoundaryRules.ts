@@ -186,7 +186,16 @@ export function buildDependencyBoundaryRuleSet(
       ),
       forbiddenRule(
         BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-        'Column 2 (Store → Context → Private State → Orchestration Hooks → Services → Domain Utils): Orchestration Hooks must not import Shared Context.',
+        'Column 2: Domain Shared Stores must stay headless and must not import Shared UI Contexts (Modal, Toast, etc.).',
+        { path: '^src/domains/[^/]+/store/' },
+        { path: CONTEXT_PATHS },
+        {
+          hint: 'Keep domain stores headless and free of UI context side effects. Handle toasts, modals, and UI navigation inside domain ui/ controllers instead.',
+        }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 2 (Store / Context → Private State → Orchestration Hooks → Services → Domain Utils): Orchestration Hooks must not import Shared Context.',
         { path: ORCHESTRATION_HOOK_PATHS },
         { path: CONTEXT_PATHS },
         { hint: HINT_SECTION_ORDER }

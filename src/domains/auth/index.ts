@@ -1,1 +1,1 @@
-export { useAuth } from './store/useAuth';
+export { useAuth, subscribeAuthIdentity } from './store/useAuth';

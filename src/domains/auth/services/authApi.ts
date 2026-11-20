@@ -4,7 +4,6 @@ import {
   VerificationPurpose,
   RegisterRequestPayload,
   UpdateProfilePayload,
-  UpdateNotificationsPayload,
   AuthErrorPayload,
 } from '#shared/types';
 
@@ -40,12 +39,6 @@ export const authApi = {
   updateProfile: (data: UpdateProfilePayload) =>
     api.call<typeof authContracts.updateProfile, AuthErrorPayload>(
       authContracts.updateProfile,
-      { body: data }
-    ),
-
-  updateNotifications: (data: UpdateNotificationsPayload) =>
-    api.call<typeof authContracts.updateNotifications, AuthErrorPayload>(
-      authContracts.updateNotifications,
       { body: data }
     ),
 

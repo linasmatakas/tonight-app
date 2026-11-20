@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
-import { useToast, useFilters } from '#shared/hooks';
-import { POPULAR_CITIES } from '#shared/data/categories';
+import { useToast } from '#shared/hooks';
 import { getCityMetadata } from '../utils/cityMetadata';
 import {
   CityOption,
@@ -18,7 +17,8 @@ import {
   IconSize,
   IconTone,
 } from '#shared/types';
-import { placesApi } from '../services/placesApi';
+import { useSelectedCity } from '../store/useSelectedCity';
+import { useCityAutocomplete } from '../state/usePlacesSearch';
 import { Modal, InputField, Label, SelectableItem, Badge, Stack, Row, Icon } from '#shared/ui';
 
 export type CitySelectorModalProps = BaseModalProps<CitySelectorPayload>;
@@ -30,34 +30,15 @@ export function CitySelectorModal({
   onExitComplete,
 }: CitySelectorModalProps) {
   const { triggerToast } = useToast();
-  const { selectedCity, setSelectedCity } = useFilters();
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
+  const setSelectedCity = useSelectedCity((s) => s.setSelectedCity);
 
   const [searchQuery, setSearchQuery] = useState(payload?.initialQuery || '');
-  const [autocompleteResults, setAutocompleteResults] = useState<CityOption[]>(POPULAR_CITIES);
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Fetch autocompleted places when search query changes
-  useEffect(() => {
-    if (!isOpen) {return;}
-
-    if (!searchQuery.trim()) {
-      setAutocompleteResults(POPULAR_CITIES);
-      return;
-    }
-
-    const timer = setTimeout(async () => {
-      setIsLoading(true);
-      const res = await placesApi.autocompleteCities(searchQuery);
-      if (res.ok) {
-        setAutocompleteResults(res.data.length > 0 ? res.data : POPULAR_CITIES);
-      } else {
-        setAutocompleteResults(POPULAR_CITIES);
-      }
-      setIsLoading(false);
-    }, 280);
-
-    return () => clearTimeout(timer);
-  }, [searchQuery, isOpen]);
+  const { results: autocompleteResults, isLoading } = useCityAutocomplete({
+    query: searchQuery,
+    enabled: isOpen,
+    debounceMs: 280,
+  });
 
   const actionSelectCity = (city: CityOption) => () => {
     setSelectedCity(city);

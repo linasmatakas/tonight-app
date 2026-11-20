@@ -18,7 +18,7 @@ export function LoginForm({
   formId,
   onSubmittingChange,
 }: LoginFormProps) {
-  const { loginWithEmail } = useAuth();
+  const loginWithEmail = useAuth((s) => s.loginWithEmail);
   const { triggerToast } = useToast();
 
   const [showPassword, setShowPassword] = useState(false);

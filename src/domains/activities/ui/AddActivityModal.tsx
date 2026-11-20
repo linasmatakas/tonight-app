@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, Home, Building2, Clock } from 'lucide-react';
-import { useFilters, useAppForm } from '#shared/hooks';
+import { useAppForm } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
 import { useActivityActions } from './useActivityActions';
 import {
@@ -25,7 +25,7 @@ import {
 import { getCategoryOptionsForScope, resolveCategoryForScope } from '#shared/data/categories';
 import { createActivityFormSchema } from '#shared/schemas/activities';
 import { buildAddActivityRequest } from '../utils/activityForm';
-import { VenuePickerWithMap } from '#domains/places';
+import { VenuePickerWithMap, useSelectedCity } from '#domains/places';
 import {
   Modal,
   InputField,
@@ -91,9 +91,9 @@ export function AddActivityModal({
   payload,
   onExitComplete,
 }: AddActivityModalProps) {
-  const { selectedCity } = useFilters();
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { runAddActivity } = useActivityActions();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
 
   const [isAdoptingPlan, setIsAdoptingPlan] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);

@@ -1,7 +1,8 @@
 import React from 'react';
 import { Bell, CheckCircle2, AlertCircle, Send, Smartphone, Lock, Clock } from 'lucide-react';
-import { useModal, useToast, useFilters } from '#shared/hooks';
+import { useModal, useToast } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
+import { useSelectedCity } from '#domains/places';
 import {
   NotificationFrequency,
   NotificationPermissionState,
@@ -41,8 +42,9 @@ export function NotificationModal({
 }: NotificationModalProps) {
   const { openModal } = useModal();
   const { triggerToast } = useToast();
-  const { selectedCity } = useFilters();
-  const { user, updateNotifications } = useAuth();
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
+  const user = useAuth((s) => s.user);
+  const syncUser = useAuth((s) => s.syncUser);
   const isGuest = !user;
 
   const {
@@ -61,7 +63,7 @@ export function NotificationModal({
   } = useNotificationSettings({
     user,
     city: selectedCity.city,
-    savePreferences: updateNotifications,
+    onUserUpdated: syncUser,
   });
 
   const formattedReminderTime = formatReminderTime(reminderTime);

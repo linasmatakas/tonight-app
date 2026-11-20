@@ -1,7 +1,15 @@
 import { useCallback, useMemo } from 'react';
-import { Activity, AddActivityRequest, ModalType } from '#shared/types';
-import { useFilters, useModal, useToast } from '#shared/hooks';
+import {
+  Activity,
+  AddActivityRequest,
+  ModalType,
+  PlanScope,
+  ScopeFilter,
+} from '#shared/types';
+import { useModal, useToast } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
+import { useSelectedCity } from '#domains/places';
+import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import {
   useActivitiesFeed,
@@ -19,15 +27,13 @@ import {
   type TogglePlusOneResult,
 } from '../utils/activityFeedback';
 
-function useActivitiesFeedFilters(): ActivitiesFeedFilterInput {
-  const {
-    scope,
-    selectedCity,
-    selectedCategory,
-    sortOrder,
-    searchQuery,
-    includePast,
-  } = useFilters();
+function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
+  const scope = useActivityFeedFilters((s) => s.scope);
+  const selectedCategory = useActivityFeedFilters((s) => s.selectedCategory);
+  const sortOrder = useActivityFeedFilters((s) => s.sortOrder);
+  const searchQuery = useActivityFeedFilters((s) => s.searchQuery);
+  const includePast = useActivityFeedFilters((s) => s.includePast);
 
   return useMemo(
     () => ({
@@ -52,12 +58,13 @@ function useActivitiesFeedFilters(): ActivitiesFeedFilterInput {
 }
 
 /**
- * Private UI feed hook wiring Auth + Filters into the private `useActivitiesFeed`
- * state hook for feed-rendering components (`MainFeed`, `MatchingPlanNotice`).
+ * Private UI feed hook wiring Auth + Places City + Activity Filters into
+ * the private `useActivitiesFeed` state hook for feed-rendering components.
  */
 export function useActivitiesFeedView() {
-  const { user, loading: authLoading } = useAuth();
-  const filters = useActivitiesFeedFilters();
+  const user = useAuth((s) => s.user);
+  const authLoading = useAuth((s) => s.loading);
+  const filters = useActivitiesFeedFiltersInput();
 
   return useActivitiesFeed({
     viewerKey: user?.id ?? 'guest',
@@ -68,12 +75,15 @@ export function useActivitiesFeedView() {
 
 /**
  * Private UI action controller for the `activities` domain.
- * Centralizes mutation result -> Toast + AuthModal side effects so individual
- * UI components never duplicate result-handling branches.
+ * Centralizes mutation result -> Toast + AuthModal + feed scope sync side effects
+ * so individual UI components and headless stores stay cleanly decoupled.
  */
 export function useActivityActions() {
-  const { user, token } = useAuth();
-  const filters = useActivitiesFeedFilters();
+  const user = useAuth((s) => s.user);
+  const token = useAuth((s) => s.token);
+  const filters = useActivitiesFeedFiltersInput();
+  const scope = useActivityFeedFilters((s) => s.scope);
+  const setScope = useActivityFeedFilters((s) => s.setScope);
   const {
     myTonightActivities,
     addActivity,
@@ -90,6 +100,20 @@ export function useActivityActions() {
   });
   const { openModal } = useModal();
   const { triggerToast } = useToast();
+
+  const syncScopeWithPlan = useCallback(
+    (targetScope: PlanScope | undefined) => {
+      if (targetScope === PlanScope.HOME && scope !== ScopeFilter.HOME) {
+        setScope(ScopeFilter.HOME);
+      } else if (
+        targetScope === PlanScope.CITY &&
+        scope === ScopeFilter.HOME
+      ) {
+        setScope(ScopeFilter.CITY);
+      }
+    },
+    [scope, setScope]
+  );
 
   const dispatchFeedback = useCallback(
     (feedback: ActivityMutationFeedback) => {
@@ -110,19 +134,25 @@ export function useActivityActions() {
   const runAddActivity = useCallback(
     async (payload: AddActivityRequest): Promise<AddActivityResult> => {
       const res = await addActivity(payload);
+      if (res.ok) {
+        syncScopeWithPlan(res.activity.scope ?? payload.scope);
+      }
       dispatchFeedback(resolveAddActivityFeedback(res));
       return res;
     },
-    [addActivity, dispatchFeedback]
+    [addActivity, syncScopeWithPlan, dispatchFeedback]
   );
 
   const runAdoptIdea = useCallback(
     async (activity: Activity): Promise<AddActivityResult> => {
       const res = await adoptIdea(activity);
+      if (res.ok) {
+        syncScopeWithPlan(res.activity.scope ?? activity.scope);
+      }
       dispatchFeedback(resolveAdoptIdeaFeedback(res));
       return res;
     },
-    [adoptIdea, dispatchFeedback]
+    [adoptIdea, syncScopeWithPlan, dispatchFeedback]
   );
 
   const runTogglePlusOne = useCallback(

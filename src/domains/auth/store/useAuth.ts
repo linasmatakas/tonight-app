@@ -7,7 +7,6 @@ import {
   StorageKey,
   RegisterRequestPayload,
   UpdateProfilePayload,
-  UpdateNotificationsPayload,
 } from '#shared/types';
 import { authApi } from '../services/authApi';
 import { resolveAuthError } from '../utils/authErrors';
@@ -41,15 +40,11 @@ export type SendVerificationCodeResult =
       retryAfter?: number;
     };
 
-export type UpdateNotificationsResult =
-  | { ok: true; user: User; error?: undefined }
-  | { ok: false; user?: undefined; error: string };
-
 export type RegenerateAliasResult =
   | { ok: true; alias: string; error?: undefined }
   | { ok: false; alias?: undefined; error: string };
 
-interface AuthStoreState {
+export interface AuthStoreState {
   user?: User;
   token?: string;
   loading: boolean;
@@ -60,15 +55,19 @@ interface AuthStoreState {
   ) => Promise<SendVerificationCodeResult>;
   registerWithEmail: (data: RegisterRequestPayload) => Promise<AuthActionResult>;
   updateProfile: (data: UpdateProfilePayload) => Promise<AuthActionResult>;
+  syncUser: (user: User) => void;
   logout: () => void;
-  updateNotifications: (
-    data: UpdateNotificationsPayload
-  ) => Promise<UpdateNotificationsResult>;
   regenerateAlias: () => Promise<RegenerateAliasResult>;
 }
 
 let initPromise: Promise<void> | undefined;
 let sessionRevision = 0;
+
+function getAuthIdentitySignature(user?: User): string {
+  return user
+    ? `${user.id}:${user.displayName ?? ''}:${user.anonymousAlias}:${user.useAlias}:${user.avatarColor}`
+    : 'guest';
+}
 
 const useAuthStore = create<AuthStoreState>((set, get) => ({
   user: undefined,
@@ -168,6 +167,10 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
     return { ok: true, user: res.data.user };
   },
 
+  syncUser: (user: User) => {
+    set((state) => (state.token ? { user } : state));
+  },
+
   logout: () => {
     const prevToken = get().token;
     sessionRevision += 1;
@@ -177,21 +180,6 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
     if (prevToken) {
       authApi.logout().catch(() => {});
     }
-  },
-
-  updateNotifications: async (
-    prefs: UpdateNotificationsPayload
-  ): Promise<UpdateNotificationsResult> => {
-    const { token, user } = get();
-    if (!token || !user) {
-      return { ok: false, error: 'Authentication required' };
-    }
-    const res = await authApi.updateNotifications(prefs);
-    if (!res.ok) {
-      return { ok: false, error: res.error.message };
-    }
-    set({ user: res.data.user });
-    return { ok: true, user: res.data.user };
   },
 
   regenerateAlias: async (): Promise<RegenerateAliasResult> => {
@@ -252,10 +240,41 @@ function ensureAuthInitialized(): Promise<void> {
   return initPromise;
 }
 
-export const useAuth = () => {
+/**
+ * Subscribes to settled auth identity changes (login, logout, display/alias updates)
+ * so app-level caches can invalidate once rather than per mounted hook instance.
+ */
+export function subscribeAuthIdentity(listener: () => void): () => void {
+  const initialState = useAuthStore.getState();
+  let lastSettledSignature = initialState.loading
+    ? undefined
+    : getAuthIdentitySignature(initialState.user);
+
+  return useAuthStore.subscribe((state) => {
+    if (state.loading) {
+      return;
+    }
+    const nextSignature = getAuthIdentitySignature(state.user);
+    if (
+      lastSettledSignature !== undefined &&
+      lastSettledSignature !== nextSignature
+    ) {
+      listener();
+    }
+    lastSettledSignature = nextSignature;
+  });
+}
+
+const identitySelector = (state: AuthStoreState): AuthStoreState => state;
+
+export function useAuth(): AuthStoreState;
+export function useAuth<T>(selector: (state: AuthStoreState) => T): T;
+export function useAuth<T>(selector?: (state: AuthStoreState) => T) {
   useEffect(() => {
     void ensureAuthInitialized();
   }, []);
 
-  return useAuthStore();
-};
+  return useAuthStore(
+    (selector ?? identitySelector) as (state: AuthStoreState) => T
+  );
+}

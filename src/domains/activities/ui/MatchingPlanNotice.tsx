@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
-import { useFilters, useFormFieldValue } from '#shared/hooks';
+import { useFormFieldValue } from '#shared/hooks';
+import { useSelectedCity } from '#domains/places';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import {
   useActivitiesFeedView,
@@ -40,7 +41,7 @@ export function MatchingPlanNotice({
 }: MatchingPlanNoticeProps): React.ReactElement | undefined {
   const title = useFormFieldValue(titleStore);
   const venueOrPlace = useFormFieldValue(venueStore);
-  const { selectedCity } = useFilters();
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { activities } = useActivitiesFeedView();
   const { myTonightActivities } = useTonightItinerary();
   const { runAdoptIdea } = useActivityActions();

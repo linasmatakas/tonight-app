@@ -21,7 +21,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
   const { runTogglePlusOne, runDeleteActivity } = useActivityActions();
   const { openModal } = useModal();
   const { triggerToast } = useToast();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
   const [animatingPlus, setAnimatingPlus] = useState(false);
   const [copied, setCopied] = useState(false);
 

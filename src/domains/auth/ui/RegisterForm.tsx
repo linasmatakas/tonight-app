@@ -83,7 +83,8 @@ export function RegisterForm({
   formId,
   onSubmittingChange,
 }: RegisterFormProps) {
-  const { registerWithEmail, sendVerificationCode } = useAuth();
+  const registerWithEmail = useAuth((s) => s.registerWithEmail);
+  const sendVerificationCode = useAuth((s) => s.sendVerificationCode);
   const { triggerToast } = useToast();
 
   const [showPassword, setShowPassword] = useState(false);

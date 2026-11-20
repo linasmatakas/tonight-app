@@ -1,28 +1,28 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import {
+  useMutation,
   useQuery,
   useQueryClient,
-  type QueryClient,
 } from '@tanstack/react-query';
 import {
   AddActivityRequest,
   GetActivitiesResponse,
   GetMyTonightActivitiesResponse,
-  PlanScope,
-  ScopeFilter,
 } from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { activitiesApi } from '../services/activitiesApi';
 import { extractErrorMessage } from '#shared/services/apiClient';
-import { useFilters } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
 import {
   ACTIVITIES_QUERY_ROOT,
   MAX_TONIGHT_SLOTS,
+  buildActivitiesFeedPrefixKey,
   buildMyTonightQueryKey,
+  matchesFeedQueryFilters,
   prependActivityToFeed,
   prependActivityToItinerary,
   removeActivityFromItinerary,
+  type ActivitiesFeedQueryFilters,
 } from '../utils/activityCache';
 import {
   ActivityMutationErrorCode,
@@ -38,32 +38,16 @@ interface ActivitySlots {
   remaining: number;
 }
 
-const lastAuthIdentityByClient = new WeakMap<QueryClient, string>();
-
 /**
- * Public cross-domain store API for the user's Tonight itinerary & slots.
- * Headless and decoupled from the city feed query so external domains can
- * inspect slots and add/remove plans without subscribing to feed filters.
+ * Public headless cross-domain store API for the user's Tonight itinerary & slots.
+ * Decoupled from UI filter contexts and view navigation so external domains can
+ * inspect slots and mutate plans without triggering unintended UI side effects.
  */
 export function useTonightItinerary() {
   const queryClient = useQueryClient();
-  const { user, token, loading: authLoading } = useAuth();
-  const { scope, setScope, selectedCity } = useFilters();
-
-  const authIdentitySignature = user
-    ? `${user.id}:${user.displayName ?? ''}:${user.anonymousAlias}:${user.useAlias}:${user.avatarColor}`
-    : 'guest';
-
-  useEffect(() => {
-    if (authLoading) {
-      return;
-    }
-    const prevSignature = lastAuthIdentityByClient.get(queryClient);
-    lastAuthIdentityByClient.set(queryClient, authIdentitySignature);
-    if (prevSignature !== undefined && prevSignature !== authIdentitySignature) {
-      void queryClient.invalidateQueries({ queryKey: ACTIVITIES_QUERY_ROOT });
-    }
-  }, [authLoading, authIdentitySignature, queryClient]);
+  const user = useAuth((s) => s.user);
+  const token = useAuth((s) => s.token);
+  const authLoading = useAuth((s) => s.loading);
 
   const userDate = getUserTonightDate();
   const viewerKey = user?.id ?? 'guest';
@@ -94,26 +78,14 @@ export function useTonightItinerary() {
     [isAuthenticated, myTonightQuery.data?.activities]
   );
 
-  const syncScopeWithPlan = useCallback(
-    (targetScope: PlanScope | undefined) => {
-      if (targetScope === PlanScope.HOME && scope !== ScopeFilter.HOME) {
-        setScope(ScopeFilter.HOME);
-      } else if (
-        targetScope === PlanScope.CITY &&
-        scope === ScopeFilter.HOME
-      ) {
-        setScope(ScopeFilter.CITY);
-      }
-    },
-    [scope, setScope]
-  );
-
   const refreshActivities = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: ACTIVITIES_QUERY_ROOT });
   }, [queryClient]);
 
-  const addActivity = useCallback(
-    async (payload: AddActivityRequest): Promise<AddActivityResult> => {
+  const addActivityMutation = useMutation({
+    mutationFn: async (
+      payload: AddActivityRequest
+    ): Promise<AddActivityResult> => {
       if (!token || !user) {
         return {
           ok: false,
@@ -140,8 +112,6 @@ export function useTonightItinerary() {
           payload.useAlias !== undefined
             ? payload.useAlias
             : user.useAlias !== false,
-        city: payload.city || selectedCity.city,
-        region: payload.region || selectedCity.region,
       });
 
       if (!addRes.ok) {
@@ -153,12 +123,20 @@ export function useTonightItinerary() {
       }
 
       const created = addRes.data.activity;
-      syncScopeWithPlan(created.scope ?? payload.scope);
 
-      queryClient.setQueriesData<GetActivitiesResponse>(
-        { queryKey: ['activities', 'feed', viewerKey] },
-        (prev) => prependActivityToFeed(prev, created)
-      );
+      const feedPrefix = buildActivitiesFeedPrefixKey(viewerKey);
+      for (const [queryKey] of queryClient.getQueriesData<GetActivitiesResponse>(
+        { queryKey: feedPrefix }
+      )) {
+        const cachedFilters = queryKey[3] as
+          | ActivitiesFeedQueryFilters
+          | undefined;
+        if (matchesFeedQueryFilters(created, cachedFilters)) {
+          queryClient.setQueryData<GetActivitiesResponse>(queryKey, (prev) =>
+            prependActivityToFeed(prev, created)
+          );
+        }
+      }
 
       queryClient.setQueryData<GetMyTonightActivitiesResponse>(
         buildMyTonightQueryKey(viewerKey, currentDate),
@@ -176,20 +154,12 @@ export function useTonightItinerary() {
         ),
       };
     },
-    [
-      token,
-      user,
-      myTonightActivities.length,
-      selectedCity.city,
-      selectedCity.region,
-      viewerKey,
-      syncScopeWithPlan,
-      queryClient,
-    ]
-  );
+  });
 
-  const deleteActivity = useCallback(
-    async (id: number): Promise<DeleteActivityResult> => {
+  const pendingDeleteIdsRef = useRef<Set<number>>(new Set());
+
+  const deleteActivityMutation = useMutation({
+    mutationFn: async (id: number): Promise<DeleteActivityResult> => {
       if (!token || !user) {
         return {
           ok: false,
@@ -198,24 +168,46 @@ export function useTonightItinerary() {
         };
       }
 
-      const delRes = await activitiesApi.deleteActivity(id);
-      if (!delRes.ok) {
-        return {
-          ok: false,
-          code: ActivityMutationErrorCode.REQUEST_FAILED,
-          error: extractErrorMessage(delRes.error, 'Failed to remove plan'),
-        };
+      if (pendingDeleteIdsRef.current.has(id)) {
+        return { ok: true, keptForOthers: false };
       }
 
-      queryClient.setQueryData<GetMyTonightActivitiesResponse>(
-        myTonightQueryKey,
-        (prev) => (prev ? removeActivityFromItinerary(prev, id) : prev)
-      );
-      await refreshActivities();
+      pendingDeleteIdsRef.current.add(id);
+      try {
+        const delRes = await activitiesApi.deleteActivity(id);
+        if (!delRes.ok) {
+          return {
+            ok: false,
+            code: ActivityMutationErrorCode.REQUEST_FAILED,
+            error: extractErrorMessage(delRes.error, 'Failed to remove plan'),
+          };
+        }
 
-      return { ok: true, keptForOthers: Boolean(delRes.data.keptForOthers) };
+        queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+          myTonightQueryKey,
+          (prev) => (prev ? removeActivityFromItinerary(prev, id) : prev)
+        );
+        await refreshActivities();
+
+        return { ok: true, keptForOthers: Boolean(delRes.data.keptForOthers) };
+      } finally {
+        pendingDeleteIdsRef.current.delete(id);
+      }
     },
-    [token, user, myTonightQueryKey, queryClient, refreshActivities]
+  });
+
+  const { mutateAsync: runAddMutation } = addActivityMutation;
+  const { mutateAsync: runDeleteMutation } = deleteActivityMutation;
+
+  const addActivity = useCallback(
+    (payload: AddActivityRequest): Promise<AddActivityResult> =>
+      runAddMutation(payload),
+    [runAddMutation]
+  );
+
+  const deleteActivity = useCallback(
+    (id: number): Promise<DeleteActivityResult> => runDeleteMutation(id),
+    [runDeleteMutation]
   );
 
   const mySlotsUsed = myTonightActivities.length;

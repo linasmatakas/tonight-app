@@ -1,43 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { MapPin, Check } from 'lucide-react';
-import { useFilters, useModal, useToast } from '#shared/hooks';
-import { POPULAR_CITIES } from '#shared/data/categories';
+import { useModal, useToast } from '#shared/hooks';
 import { CityOption, ModalType, ButtonVariant, ButtonSize, ToastVariant, IconSize, IconTone } from '#shared/types';
 import { Autocomplete, Button, Row, Icon } from '#shared/ui';
-import { placesApi } from '../services/placesApi';
+import { useSelectedCity } from '../store/useSelectedCity';
+import { useCityAutocomplete } from '../state/usePlacesSearch';
 
 export function LocationSearchBar() {
-  const { selectedCity, setSelectedCity } = useFilters();
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
+  const setSelectedCity = useSelectedCity((s) => s.setSelectedCity);
   const { openModal } = useModal();
   const { triggerToast } = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
-  const [suggestions, setSuggestions] = useState<CityOption[]>(POPULAR_CITIES);
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Fetch autocompleted places
-  useEffect(() => {
-    if (!isOpen) {return;}
-
-    if (!inputValue.trim()) {
-      setSuggestions(POPULAR_CITIES);
-      return;
-    }
-
-    const timer = setTimeout(async () => {
-      setIsLoading(true);
-      const res = await placesApi.autocompleteCities(inputValue);
-      if (res.ok) {
-        setSuggestions(res.data.length > 0 ? res.data : POPULAR_CITIES);
-      } else {
-        setSuggestions(POPULAR_CITIES);
-      }
-      setIsLoading(false);
-    }, 180);
-
-    return () => clearTimeout(timer);
-  }, [inputValue, isOpen]);
+  const { results: suggestions, isLoading } = useCityAutocomplete({
+    query: inputValue,
+    enabled: isOpen,
+    debounceMs: 180,
+  });
 
   const actionSelectPlace = (place: CityOption) => {
     setSelectedCity(place);

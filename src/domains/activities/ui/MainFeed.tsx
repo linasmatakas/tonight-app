@@ -1,6 +1,8 @@
 import React, { Suspense, useState } from 'react';
-import { useFilters, useModal, useToast } from '#shared/hooks';
+import { useModal, useToast } from '#shared/hooks';
 import { useAuth } from '#domains/auth';
+import { useSelectedCity } from '#domains/places';
+import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivitiesFeedView } from './useActivityActions';
 import { TonightSlotsBar } from './TonightSlotsBar';
@@ -52,9 +54,12 @@ interface MainFeedProps {
 export function MainFeed({ onReplayIntro }: MainFeedProps) {
   const { activities, loading, activeTonightDate } = useActivitiesFeedView();
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
-  const { scope, selectedCity, includePast, setIncludePast } = useFilters();
+  const scope = useActivityFeedFilters((s) => s.scope);
+  const includePast = useActivityFeedFilters((s) => s.includePast);
+  const setIncludePast = useActivityFeedFilters((s) => s.setIncludePast);
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { openModal } = useModal();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
   const { triggerToast } = useToast();
   const isGuest = !user;
 

@@ -22,7 +22,7 @@ import {
 
 export function AppHeader() {
   const { openModal } = useModal();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
   const canSetupNotifications = !user?.notificationsEnabled;
   const notificationLabel = canSetupNotifications
     ? 'Set up evening reminders'

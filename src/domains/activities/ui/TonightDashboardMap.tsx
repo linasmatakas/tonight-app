@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
-import { useFilters, useModal, useMapWheelZoom } from '#shared/hooks';
+import { useModal, useMapWheelZoom } from '#shared/hooks';
+import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, CardVariant, DividerTone, DotSize, DotTone, LayoutAlign, IconSize, IconTone } from '#shared/types';
@@ -8,7 +9,7 @@ import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { CATEGORIES } from '#shared/data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import { createNocturnalMap } from '#shared/utils/maps';
-import { MapInteractionOverlays } from '#domains/places';
+import { MapInteractionOverlays, useSelectedCity } from '#domains/places';
 import { Badge, Button, Card, Divider, Dot, SelectableGroup, IconButton, Stack, Row, Icon } from '#shared/ui';
 import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
 
@@ -18,7 +19,8 @@ interface TonightDashboardMapProps {
 }
 
 export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
-  const { scope, selectedCity } = useFilters();
+  const scope = useActivityFeedFilters((s) => s.scope);
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
   const { runTogglePlusOne } = useActivityActions();
   const { openModal } = useModal();

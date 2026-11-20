@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Globe, Building2, TrendingUp, Sparkles, Home, Search, X, ChevronDown, ChevronUp, Clock } from 'lucide-react';
-import { useModal, useFilters } from '#shared/hooks';
+import { useModal } from '#shared/hooks';
+import { useSelectedCity } from '#domains/places';
+import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
 import { getCategoriesForScope, toCategoryOption } from '#shared/data/categories';
 import {
   ScopeFilter,
@@ -33,17 +35,17 @@ import { cn } from '#shared/utils/classNames';
 
 export function ScopeFilterBar() {
   const { openModal } = useModal();
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const {
     scope,
     setScope,
-    selectedCity,
     selectedCategory,
     setSelectedCategory,
     sortOrder,
     setSortOrder,
     searchQuery,
     setSearchQuery,
-  } = useFilters();
+  } = useActivityFeedFilters();
 
   const [showAllCategories, setShowAllCategories] = useState(false);
 
