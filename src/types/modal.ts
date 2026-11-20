@@ -51,6 +51,7 @@ export interface VenueMapPayload {
   lat?: number;
   lng?: number;
   address?: string;
+  canPlanHere?: boolean;
 }
 
 export interface SuggestionsModalPayload {

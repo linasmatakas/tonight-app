@@ -1,11 +1,3 @@
-export { ActivitiesProvider } from './ActivitiesContext';
-export { ActivitiesContext } from './activitiesContextDef';
-export type { ActivitiesContextType, ActivitySlots } from './activitiesContextDef';
-
-export { AuthProvider } from './AuthContext';
-export { AuthContext } from './authContextDef';
-export type { AuthContextType, AuthActionResult } from './authContextDef';
-
 export { FiltersProvider } from './FiltersContext';
 export { FiltersContext } from './filtersContextDef';
 export type { FiltersContextType } from './filtersContextDef';

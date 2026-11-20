@@ -1,11 +1,20 @@
 import React, { useEffect } from 'react';
-import { AuthProvider } from '#context/AuthContext';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MainFeed } from '#domains/activities/ui/MainFeed';
 import { ToastProvider } from '#context/ToastContext';
 import { FiltersProvider } from '#context/FiltersContext';
-import { ActivitiesProvider } from '#context/ActivitiesContext';
 import { ModalProvider } from '#context/ModalContext';
-import { MainFeed } from '#features/activities';
 import { AppShell } from '#shell';
+
+const appQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: false,
+      staleTime: 30_000,
+    },
+  },
+});
 
 interface AppWorkspaceProps {
   onReplayIntro: () => void;
@@ -18,18 +27,16 @@ export default function AppWorkspace({ onReplayIntro, onReady }: AppWorkspacePro
   }, [onReady]);
 
   return (
-    <AuthProvider>
+    <QueryClientProvider client={appQueryClient}>
       <ToastProvider>
         <ModalProvider>
           <FiltersProvider>
-            <ActivitiesProvider>
-              <AppShell>
-                <MainFeed onReplayIntro={onReplayIntro} />
-              </AppShell>
-            </ActivitiesProvider>
+            <AppShell>
+              <MainFeed onReplayIntro={onReplayIntro} />
+            </AppShell>
           </FiltersProvider>
         </ModalProvider>
       </ToastProvider>
-    </AuthProvider>
+    </QueryClientProvider>
   );
 }

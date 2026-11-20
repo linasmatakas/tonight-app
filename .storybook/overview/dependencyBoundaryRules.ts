@@ -2,43 +2,64 @@ import {
   BoundaryRuleName,
   ViolationSeverity,
 } from '#storybook/overview/dependencyGraphTypes';
-
-export interface BoundaryRuleFromMatcher {
-  readonly path?: string | readonly string[];
-  readonly pathNot?: string | readonly string[];
-}
-
-export interface BoundaryRuleToMatcher {
-  readonly path?: string | readonly string[];
-  readonly pathNot?: string | readonly string[];
-  readonly circular?: boolean;
-}
-
-export interface BoundaryForbiddenRule {
-  readonly name: BoundaryRuleName;
-  readonly comment: string;
-  readonly severity: ViolationSeverity;
-  readonly from: BoundaryRuleFromMatcher;
-  readonly to: BoundaryRuleToMatcher;
-}
-
-export interface BoundaryRuleSet {
-  readonly forbidden: readonly BoundaryForbiddenRule[];
-}
+import type {
+  BoundaryForbiddenRule,
+  BoundaryRuleFromMatcher,
+  BoundaryRuleSet,
+  BoundaryRuleToMatcher,
+} from './dependencyGraph/types';
 
 const srcPaths = (...folders: string[]): string[] =>
   folders.map((folder) => `^src/${folder}/`);
 
-const SERVER_PATHS = ['^server\\.ts$', '^server/'];
-const BARREL_FILE_PATTERN = '(^|/)index\\.tsx?$';
-
 const escapeRegex = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+const APP_SHELL_PATHS = ['^src/App\\.tsx$', ...srcPaths('components/shell')];
+const SERVER_PATHS = ['^server\\.ts$', '^server/'];
+const BARREL_FILE_PATTERN = '(^|/)index\\.tsx?$';
+const DOMAIN_SLICE_PATTERN = '^src/domains/([^/]+)/';
+
+interface RuleOptions {
+  readonly directImportOnly?: boolean;
+  readonly includeBarrels?: boolean;
+}
+
+function forbiddenRule(
+  name: BoundaryRuleName,
+  comment: string,
+  from: BoundaryRuleFromMatcher,
+  to: BoundaryRuleToMatcher,
+  options?: RuleOptions
+): BoundaryForbiddenRule {
+  const resolvedFrom: BoundaryRuleFromMatcher = options?.includeBarrels
+    ? from
+    : {
+        ...from,
+        pathNot: from.pathNot
+          ? [
+              ...(typeof from.pathNot === 'string'
+                ? [from.pathNot]
+                : from.pathNot),
+              BARREL_FILE_PATTERN,
+            ]
+          : BARREL_FILE_PATTERN,
+      };
+
+  return {
+    name,
+    comment,
+    severity: ViolationSeverity.ERROR,
+    directImportOnly: options?.directImportOnly,
+    from: resolvedFrom,
+    to,
+  };
+}
+
 /**
- * Architectural boundary ruleSet enforcing 2D flow (Left → Right
- * across Columns 1–4, Top → Bottom within each column), Feature/Widget slice
- * isolation, cycle prevention, and Node.js ↔ Browser runtime separation.
+ * Project-specific architectural boundary ruleset enforcing 2D flow
+ * (Left → Right across Columns 1–4, Top → Bottom within each column),
+ * domain barrel encapsulation, cycle prevention, and Node.js ↔ Browser isolation.
  */
 export function buildDependencyBoundaryRuleSet(
   contextKeys: readonly string[]
@@ -46,351 +67,241 @@ export function buildDependencyBoundaryRuleSet(
   const contextHookFilenames = contextKeys.map(
     (key) => `use${key.charAt(0).toUpperCase()}${key.slice(1)}.ts`
   );
-  const contextHookRegexUnion = contextHookFilenames.map(escapeRegex).join('|');
+  const contextHookUnion = contextHookFilenames.map(escapeRegex).join('|');
 
   const CONTEXT_PATHS = [
     '^src/context/',
-    ...contextHookFilenames.map(
-      (fileName) => `^src/hooks/${escapeRegex(fileName)}$`
-    ),
+    ...contextHookFilenames.map((file) => `^src/hooks/${escapeRegex(file)}$`),
   ];
 
   const ORCHESTRATION_HOOK_PATHS = [
-    contextHookRegexUnion
-      ? `^src/hooks/(?!ui/|(?:${contextHookRegexUnion})$)`
+    contextHookUnion
+      ? `^src/hooks/(?!ui/|(?:${contextHookUnion})$)`
       : '^src/hooks/(?!ui/)',
   ];
 
   return {
     forbidden: [
-    {
-      name: BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
-      comment:
+      // 0. Cycle Prevention (File-level & Domain-level DAG)
+      forbiddenRule(
+        BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
         'Circular dependencies inside src/ or server/ create tight coupling and initialization hazards.',
-      severity: ViolationSeverity.ERROR,
-      from: { path: ['^src/', '^server/'] },
-      to: { circular: true },
-    },
+        { path: ['^src/', '^server/'] },
+        { circular: true },
+        { includeBarrels: true }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
+        'Cross-domain circular dependency: Domain slices must form an acyclic DAG (Domain A → Domain B → Domain A is forbidden even without a file-level cycle).',
+        { path: '^src/domains/[^/]+/' },
+        { sliceCircular: DOMAIN_SLICE_PATTERN },
+        { includeBarrels: true }
+      ),
 
-    // 1. Cross-Column Law: Strictly Left → Right (Col 1 → Col 2 → Col 3 → Col 4)
-    {
-      name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
-      comment:
-        'Column 2 (Client State & Services) must flow Left → Right and never import from Column 1 (Entry Points & Feature Slices).',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: [...srcPaths('context', 'services'), '^src/hooks/(?!ui/)'],
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: {
-        path: [
-          '^src/App\\.tsx$',
-          ...srcPaths('components/shell', 'components/features'),
-        ],
-      },
-    },
-    {
-      name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
-      comment:
-        'Column 3 (UI Design System) must flow Left → Right and never import from Column 1 or Column 2.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: srcPaths('components/ui', 'hooks/ui'),
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: {
-        path: [
-          '^src/App\\.tsx$',
-          ...srcPaths(
-            'components/shell',
-            'components/features',
-            'context',
-            'services'
-          ),
-          '^src/hooks/(?!ui/)',
-        ],
-      },
-    },
-    {
-      name: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
-      comment:
-        'Column 4 (Shared Foundations & Contracts) must flow Left → Right and never import from Columns 1, 2, or 3.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: srcPaths('schemas', 'utils', 'data', 'types'),
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: {
-        path: [
-          '^src/App\\.tsx$',
-          ...srcPaths('components', 'context', 'hooks', 'services'),
-        ],
-      },
-    },
+      // 1. Cross-Column Law: Strictly Left → Right (Col 1 → Col 2 → Col 4; Col 1 → Col 3 → Col 4)
+      forbiddenRule(
+        BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+        'Shared Column 2 (Context, Orchestration Hooks & Shared Services) must never import Column 1, any Domain slice, or Column 3 UI components/hooks.',
+        { path: [...srcPaths('context', 'services'), '^src/hooks/(?!ui/)'] },
+        {
+          path: [
+            ...APP_SHELL_PATHS,
+            ...srcPaths('domains', 'components/ui', 'hooks/ui'),
+          ],
+        }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+        'Domain Column 2 (Store, State, Services & Utils) must never import Column 1 (App Shell, Domain UI, Widgets) or Column 3 UI components/hooks.',
+        { path: '^src/domains/[^/]+/(store|state|services|utils)/' },
+        {
+          path: [
+            ...APP_SHELL_PATHS,
+            '^src/domains/[^/]+/(ui|widgets)/',
+            ...srcPaths('components/ui', 'hooks/ui'),
+          ],
+        }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+        'Column 3 (Shared UI & UI Hooks) must never import Column 1 or Column 2.',
+        { path: srcPaths('components/ui', 'hooks/ui') },
+        {
+          path: [
+            ...APP_SHELL_PATHS,
+            ...srcPaths('domains', 'context', 'services'),
+            '^src/hooks/(?!ui/)',
+          ],
+        }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
+        'Column 4 (Schemas, Utils, Data & Types) must never import Columns 1, 2, or 3.',
+        { path: srcPaths('schemas', 'utils', 'data', 'types') },
+        {
+          path: [
+            '^src/App\\.tsx$',
+            ...srcPaths('components', 'domains', 'context', 'hooks', 'services'),
+          ],
+        }
+      ),
 
-    // 2. Intra-Column Law: Strictly Top → Bottom within the same column
-    {
-      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-      comment:
-        'Column 1 sections must flow Top → Bottom (App Shell → Features → Feature Widgets): Features must not import App Shell.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: '^src/components/features/[^/]+/(?!widgets/)',
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: {
-        path: ['^src/App\\.tsx$', ...srcPaths('components/shell')],
-      },
-    },
-    {
-      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-      comment:
-        'Column 1 sections must flow Top → Bottom (App Shell → Features → Feature Widgets): a Feature Widget (src/components/features/*/widgets/*) is a reusable cross-feature block and must not import private Feature views or App Shell above it.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: '^src/components/features/[^/]+/widgets/',
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: {
-        path: [
-          '^src/App\\.tsx$',
-          ...srcPaths('components/shell'),
-          '^src/components/features/[^/]+/(?!widgets/)',
-        ],
-      },
-    },
-    {
-      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-      comment:
-        'Column 2 sections must flow Top → Bottom (Context → Orchestration Hooks → Services): Orchestration Hooks must not import Context above them.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: ORCHESTRATION_HOOK_PATHS,
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: { path: CONTEXT_PATHS },
-    },
-    {
-      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-      comment:
-        'Column 2 sections must flow Top → Bottom (Context → Orchestration Hooks → Services): Services (Client & API) must not import Orchestration Hooks or Context above them.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: srcPaths('services'),
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: {
-        path: [...CONTEXT_PATHS, ...ORCHESTRATION_HOOK_PATHS],
-      },
-    },
-    {
-      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-      comment:
-        'Column 3 sections must flow Top → Bottom (Shared UI → UI Hooks): UI Hooks must not import Shared UI components above them.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: srcPaths('hooks/ui'),
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: { path: srcPaths('components/ui') },
-    },
-    {
-      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-      comment:
-        'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): Shared Utilities must not import Validation Schemas above them.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: srcPaths('utils'),
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: { path: srcPaths('schemas') },
-    },
-    {
-      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-      comment:
-        'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): Static Datasets must not import Validation Schemas or Shared Utilities above them.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: srcPaths('data'),
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: { path: srcPaths('schemas', 'utils') },
-    },
-    {
-      name: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
-      comment:
-        'Column 4 sections must flow Top → Bottom (Schemas → Utils → Data → Types): TypeScript Contracts must not import Schemas, Utils, or Static Datasets above them.',
-      severity: ViolationSeverity.ERROR,
-      from: {
-        path: srcPaths('types'),
-        pathNot: BARREL_FILE_PATTERN,
-      },
-      to: { path: srcPaths('schemas', 'utils', 'data') },
-    },
+      // 2. Intra-Column Law: Strictly Top → Bottom within each column
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 1 (App Shell → Domain UI → Domain Widgets): Domain UI must not import App Shell.',
+        { path: '^src/domains/[^/]+/ui/' },
+        { path: APP_SHELL_PATHS }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 1 (App Shell → Domain UI → Domain Widgets): Domain Widgets must not import Domain UI or App Shell.',
+        { path: '^src/domains/[^/]+/widgets/' },
+        { path: [...APP_SHELL_PATHS, '^src/domains/[^/]+/ui/'] }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 2 (Store → Context → Private State → Orchestration Hooks → Services → Domain Utils): Orchestration Hooks must not import Shared Context.',
+        { path: ORCHESTRATION_HOOK_PATHS },
+        { path: CONTEXT_PATHS }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 2: Private Domain State must not import Domain Shared Store or Shared Context.',
+        { path: '^src/domains/[^/]+/state/' },
+        { path: ['^src/domains/[^/]+/store/', ...CONTEXT_PATHS] }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 2: Domain Services must not import Store, Private State, Context, or Orchestration Hooks.',
+        { path: '^src/domains/[^/]+/services/' },
+        {
+          path: [
+            '^src/domains/[^/]+/(store|state)/',
+            ...CONTEXT_PATHS,
+            ...ORCHESTRATION_HOOK_PATHS,
+          ],
+        }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 2: Private Domain Utils are pure helpers and must not import Store, State, Services, Context, or Hooks.',
+        { path: '^src/domains/[^/]+/utils/' },
+        {
+          path: [
+            '^src/domains/[^/]+/(store|state|services)/',
+            ...CONTEXT_PATHS,
+            ...ORCHESTRATION_HOOK_PATHS,
+            ...srcPaths('services'),
+          ],
+        }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 2: Shared Client Services (src/services/*) must not import Context or Orchestration Hooks.',
+        { path: srcPaths('services') },
+        { path: [...CONTEXT_PATHS, ...ORCHESTRATION_HOOK_PATHS] }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 3 (Shared UI → UI Hooks): UI Hooks must not import Shared UI components.',
+        { path: srcPaths('hooks/ui') },
+        { path: srcPaths('components/ui') }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 4 (Schemas → Utils → Data → Types): Shared Utilities must not import Validation Schemas.',
+        { path: srcPaths('utils') },
+        { path: srcPaths('schemas') }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 4 (Schemas → Utils → Data → Types): Static Datasets must not import Schemas or Utilities.',
+        { path: srcPaths('data') },
+        { path: srcPaths('schemas', 'utils') }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+        'Column 4 (Schemas → Utils → Data → Types): TypeScript Contracts must not import Schemas, Utilities, or Datasets.',
+        { path: srcPaths('types') },
+        { path: srcPaths('schemas', 'utils', 'data') }
+      ),
 
-    // 3. Same-Section Exception: Feature & Widget Slice Isolation
-    {
-      name: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
-      comment:
-        'Cross-feature isolation: a Feature slice must not import internal files from another Feature slice. Only imports into a feature’s public widgets/ subfolder (src/components/features/<slice>/widgets/*) are allowed across features.',
-      severity: ViolationSeverity.ERROR,
-      from: { path: '^src/components/features/([^/]+)/' },
-      to: {
-        path: '^src/components/features/([^/]+)/',
-        pathNot: [
-          '^src/components/features/$1/',
-          '^src/components/features/[^/]+/widgets/',
-        ],
-      },
-    },
-    {
-      name: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
-      comment:
-        'Feature Widget isolation: a Feature Widget (src/components/features/<slice>/widgets/*) must not import another Feature’s widgets/. Promote shared widget code to Column 3 (src/components/ui/) or Column 4 (src/utils/, src/types/).',
-      severity: ViolationSeverity.ERROR,
-      from: { path: '^src/components/features/([^/]+)/widgets/' },
-      to: {
-        path: '^src/components/features/([^/]+)/widgets/',
-        pathNot: '^src/components/features/$1/widgets/',
-      },
-    },
+      // 3. Domain Barrel & Encapsulation Isolation
+      forbiddenRule(
+        BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+        'App Shell encapsulation: App Shell mounts domain ui/* directly and consumes store/widgets via #domains/<domain>, never importing private state/, services/, or utils/.',
+        { path: APP_SHELL_PATHS },
+        { path: '^src/domains/[^/]+/(state|services|utils)/' }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+        'App Shell barrel enforcement: App Shell must consume domain store/ and widgets/ via the domain barrel (#domains/<domain>) rather than subfolder paths.',
+        { path: APP_SHELL_PATHS },
+        { path: '^src/domains/[^/]+/(store|widgets)/' },
+        { directImportOnly: true }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+        'Domain barrel purity: src/domains/<slice>/index.ts may only re-export that domain’s own store/ and widgets/ — never ui/, state/, services/, utils/, or other domains.',
+        { path: '^src/domains/([^/]+)/index\\.tsx?$' },
+        {
+          path: '^src/',
+          pathNot: '^src/domains/$1/(store|widgets)/',
+        },
+        { directImportOnly: true, includeBarrels: true }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+        'Cross-domain internal isolation: Domains cannot import another domain’s ui/, state/, services/, or utils/. Only another domain’s public store/ or widgets/ (via #domains/<domain>) are allowed.',
+        { path: DOMAIN_SLICE_PATTERN },
+        {
+          path: '^src/domains/([^/]+)/(ui|state|services|utils)/',
+          pathNot: '^src/domains/$1/',
+        },
+        { includeBarrels: true }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+        'Cross-domain barrel enforcement: Cross-domain imports of store/ or widgets/ must go through #domains/<domain> rather than importing subfolder files directly.',
+        { path: DOMAIN_SLICE_PATTERN },
+        {
+          path: '^src/domains/([^/]+)/(store|widgets)/',
+          pathNot: '^src/domains/$1/',
+        },
+        { directImportOnly: true, includeBarrels: true }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.FEATURE_SLICE_ISOLATION,
+        'Domain Widget isolation: Domain Widgets (src/domains/<slice>/widgets/*) cannot import anything from another domain. Promote shared code to Col 3 (src/components/ui/) or Col 4 (src/utils/, src/types/).',
+        { path: '^src/domains/([^/]+)/widgets/' },
+        {
+          path: '^src/domains/([^/]+)/',
+          pathNot: '^src/domains/$1/',
+        },
+        { includeBarrels: true }
+      ),
 
-    // 4. Node.js ↔ Browser Runtime Isolation
-    {
-      name: BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS,
-      comment:
-        'Backend server modules may only import shared contracts, schemas, data, and pure utilities from src/ — never React components, hooks, context, or client services.',
-      severity: ViolationSeverity.ERROR,
-      from: { path: SERVER_PATHS },
-      to: {
-        path: [
-          '^src/App\\.tsx$',
-          ...srcPaths('components', 'context', 'hooks', 'services'),
-        ],
-      },
-    },
-    {
-      name: BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS,
-      comment:
+      // 4. Node.js ↔ Browser Runtime Isolation
+      forbiddenRule(
+        BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS,
+        'Backend server modules may only import shared contracts, schemas, data, and pure utilities from src/ — never React components, domains, hooks, context, or client services.',
+        { path: SERVER_PATHS },
+        {
+          path: [
+            '^src/App\\.tsx$',
+            ...srcPaths('components', 'domains', 'context', 'hooks', 'services'),
+          ],
+        },
+        { includeBarrels: true }
+      ),
+      forbiddenRule(
+        BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS,
         'Client src/ modules must never directly import backend server modules.',
-      severity: ViolationSeverity.ERROR,
-      from: { path: '^src/' },
-      to: { path: SERVER_PATHS },
-    },
+        { path: '^src/' },
+        { path: SERVER_PATHS },
+        { includeBarrels: true }
+      ),
     ],
   };
 }
-
-function toPatternArray(
-  value?: string | readonly string[]
-): readonly string[] {
-  if (!value) {
-    return [];
-  }
-  return typeof value === 'string' ? [value] : value;
-}
-
-function substituteCaptures(
-  pattern: string,
-  fromMatch: RegExpExecArray
-): string {
-  return pattern.replace(
-    /\$(\d+)/g,
-    (_, groupIndex: string) => fromMatch[Number(groupIndex)] ?? ''
-  );
-}
-
-function matchRuleFrom(
-  fromPath: string,
-  rule: BoundaryForbiddenRule
-): RegExpExecArray | undefined {
-  if (
-    toPatternArray(rule.from.pathNot).some((p) => new RegExp(p).test(fromPath))
-  ) {
-    return undefined;
-  }
-  const pathList = toPatternArray(rule.from.path);
-  if (pathList.length === 0) {
-    return /.*/.exec(fromPath) ?? undefined;
-  }
-  for (const pattern of pathList) {
-    const match = new RegExp(pattern).exec(fromPath);
-    if (match) {
-      return match;
-    }
-  }
-  return undefined;
-}
-
-function canReachModule(
-  startPath: string,
-  goalPath: string,
-  modulesBySource: ReadonlyMap<
-    string,
-    { readonly dependencies: ReadonlyArray<{ readonly resolved: string }> }
-  >
-): boolean {
-  const visited = new Set<string>();
-  const stack: string[] = [startPath];
-  while (stack.length > 0) {
-    const current = stack.pop()!;
-    if (current === goalPath) {
-      return true;
-    }
-    if (visited.has(current)) {
-      continue;
-    }
-    visited.add(current);
-    for (const dep of modulesBySource.get(current)?.dependencies ?? []) {
-      if (!visited.has(dep.resolved)) {
-        stack.push(dep.resolved);
-      }
-    }
-  }
-  return false;
-}
-
-/**
- * Evaluates a directed dependency edge `(fromPath -> toPath)` against all
- * rules in `BoundaryRuleSet`, including `$1` capture-group substitution and
- * circular dependency detection.
- */
-export function evaluateEdgeViolations(
-  fromPath: string,
-  toPath: string,
-  ruleSet: BoundaryRuleSet | undefined,
-  modulesBySource: ReadonlyMap<
-    string,
-    { readonly dependencies: ReadonlyArray<{ readonly resolved: string }> }
-  >
-): BoundaryForbiddenRule[] {
-  if (!ruleSet) {
-    return [];
-  }
-  const matched: BoundaryForbiddenRule[] = [];
-
-  for (const rule of ruleSet.forbidden) {
-    const fromMatch = matchRuleFrom(fromPath, rule);
-    if (!fromMatch) {
-      continue;
-    }
-    if (rule.to.circular) {
-      if (canReachModule(toPath, fromPath, modulesBySource)) {
-        matched.push(rule);
-      }
-      continue;
-    }
-    const matchesPattern = (pattern: string): boolean =>
-      new RegExp(substituteCaptures(pattern, fromMatch)).test(toPath);
-
-    if (toPatternArray(rule.to.pathNot).some(matchesPattern)) {
-      continue;
-    }
-    if (toPatternArray(rule.to.path).some(matchesPattern)) {
-      matched.push(rule);
-    }
-  }
-
-  return matched;
-}
-

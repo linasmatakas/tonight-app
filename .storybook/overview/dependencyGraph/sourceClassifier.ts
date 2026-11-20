@@ -110,6 +110,27 @@ export function classifySourceFile(
       };
     }
 
+    if (
+      rule.kind === ClassificationRuleKind.SLICE_FILE &&
+      filePath.startsWith(rule.folderPrefix)
+    ) {
+      const segments = filePath.slice(rule.folderPrefix.length).split('/');
+      const sliceFolder = segments[0] ?? 'feature';
+      if (segments[1] !== rule.requiredSubfolder) {
+        continue;
+      }
+      const prettySlice = capitalize(sliceFolder);
+      return {
+        nodeId: `${rule.idPrefix}:${sliceFolder}:${baseName}`,
+        label: `${rule.labelPrefix}: ${baseName}`,
+        shortName: baseName,
+        sublabel: segments.slice(1).join('/'),
+        category: rule.category,
+        tier: rule.tier,
+        featureSlice: prettySlice,
+      };
+    }
+
     if (rule.kind === ClassificationRuleKind.CONTEXT_PAIR) {
       let normalizedKey: string | undefined;
 

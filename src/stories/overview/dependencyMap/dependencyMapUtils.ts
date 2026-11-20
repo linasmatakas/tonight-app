@@ -1,5 +1,6 @@
 import {
   ConnectorRelation,
+  DependencyTier,
   SrcLayerCategory,
   type SelectedFileEntry,
   type SrcGraphEdge,
@@ -18,23 +19,11 @@ export function isTypesOrDataCategory(category: SrcLayerCategory): boolean {
   );
 }
 
-export interface CategorySubgroup {
-  category: SrcLayerCategory;
-  meta: CategoryHeaderMeta;
-  items: SrcGraphNode[];
-}
-
 export interface CategoryGroup {
   category: SrcLayerCategory;
   meta: CategoryHeaderMeta;
   items: SrcGraphNode[];
-  subgroups?: CategorySubgroup[];
 }
-
-const SERVICES_CATEGORIES = new Set<SrcLayerCategory>([
-  SrcLayerCategory.SERVICES,
-  SrcLayerCategory.API,
-]);
 
 export function groupByCategory(items: SrcGraphNode[]): CategoryGroup[] {
   const map = new Map<SrcLayerCategory, SrcGraphNode[]>();
@@ -44,54 +33,248 @@ export function groupByCategory(items: SrcGraphNode[]): CategoryGroup[] {
     map.set(item.category, list);
   }
 
-  const groups: CategoryGroup[] = [];
-  let servicesCombinedAdded = false;
+  return Array.from(map.entries()).map(([category, groupItems]) => ({
+    category,
+    meta: CATEGORY_META[category],
+    items: groupItems,
+  }));
+}
 
-  for (const [category, groupItems] of map.entries()) {
-    if (SERVICES_CATEGORIES.has(category)) {
-      if (servicesCombinedAdded) {
-        continue;
-      }
-      servicesCombinedAdded = true;
-      const clientServiceItems = map.get(SrcLayerCategory.SERVICES) ?? [];
-      const apiServiceItems = map.get(SrcLayerCategory.API) ?? [];
-      const subgroups: CategorySubgroup[] = [];
+export interface DomainSpanGroup {
+  key: string;
+  label: string;
+  relationHint: string;
+  leftNodes: SrcGraphNode[];
+  sharedNodes: SrcGraphNode[];
+  privateNodes: SrcGraphNode[];
+}
 
-      if (clientServiceItems.length > 0) {
-        subgroups.push({
-          category: SrcLayerCategory.SERVICES,
-          meta: CATEGORY_META[SrcLayerCategory.SERVICES],
-          items: clientServiceItems,
-        });
-      }
-      if (apiServiceItems.length > 0) {
-        subgroups.push({
-          category: SrcLayerCategory.API,
-          meta: CATEGORY_META[SrcLayerCategory.API],
-          items: apiServiceItems,
-        });
-      }
+export interface LeftZonePartition {
+  shellNodes: SrcGraphNode[];
+  domainGroups: DomainSpanGroup[];
+  serverNodes: SrcGraphNode[];
+  sharedCol2Groups: CategoryGroup[];
+}
 
-      groups.push({
-        category: SrcLayerCategory.SERVICES,
-        meta: {
-          title: 'Services',
-          folderHint: 'src/services/*',
-        },
-        items: [...clientServiceItems, ...apiServiceItems],
-        subgroups: subgroups.length > 1 ? subgroups : undefined,
-      });
+function getDomainKey(node: SrcGraphNode): string | undefined {
+  const domainFile = node.memberFiles.find((f) => f.startsWith('src/domains/'));
+  if (!domainFile) {
+    return undefined;
+  }
+  return domainFile.slice('src/domains/'.length).split('/')[0];
+}
+
+function formatDomainLabel(key: string): string {
+  return `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+}
+
+interface DomainGraphStats {
+  depth: number;
+  dependentDomainsCount: number;
+  relationHint: string;
+}
+
+function computeDomainGraphStats(
+  allNodes: SrcGraphNode[],
+  edges: SrcGraphEdge[]
+): Map<string, DomainGraphStats> {
+  const nodeById = new Map(allNodes.map((n) => [n.id, n]));
+  const consumedDomainKeys = new Map<string, Set<string>>();
+  const dependentDomainKeys = new Map<string, Set<string>>();
+  const consumedLabelsByDomain = new Map<string, Set<string>>();
+  const exportedKindsByDomain = new Map<string, Set<string>>();
+
+  const allDomainKeys = new Set<string>();
+  for (const node of allNodes) {
+    const dk = getDomainKey(node);
+    if (dk) {
+      allDomainKeys.add(dk);
+    }
+  }
+
+  for (const edge of edges) {
+    const fromNode = nodeById.get(edge.fromId);
+    const toNode = nodeById.get(edge.toId);
+    if (!fromNode || !toNode) {
+      continue;
+    }
+    const fromDomain = getDomainKey(fromNode);
+    const toDomain = getDomainKey(toNode);
+    if (!toDomain || fromDomain === toDomain) {
       continue;
     }
 
-    groups.push({
-      category,
-      meta: CATEGORY_META[category],
-      items: groupItems,
+    if (fromDomain) {
+      const consumed = consumedDomainKeys.get(fromDomain) ?? new Set<string>();
+      consumed.add(toDomain);
+      consumedDomainKeys.set(fromDomain, consumed);
+
+      const dependents = dependentDomainKeys.get(toDomain) ?? new Set<string>();
+      dependents.add(fromDomain);
+      dependentDomainKeys.set(toDomain, dependents);
+
+      const toLabel = formatDomainLabel(toDomain);
+      const consumedLabels =
+        consumedLabelsByDomain.get(fromDomain) ?? new Set<string>();
+      consumedLabels.add(
+        toNode.category === SrcLayerCategory.WIDGETS
+          ? `${toLabel} Widgets`
+          : toLabel
+      );
+      consumedLabelsByDomain.set(fromDomain, consumedLabels);
+
+      if (
+        toNode.category === SrcLayerCategory.STORE ||
+        toNode.category === SrcLayerCategory.WIDGETS
+      ) {
+        const exported = exportedKindsByDomain.get(toDomain) ?? new Set<string>();
+        exported.add(
+          toNode.category === SrcLayerCategory.STORE ? 'Store' : 'Widgets'
+        );
+        exportedKindsByDomain.set(toDomain, exported);
+      }
+    }
+  }
+
+  // Longest downstream cross-domain dependency chain (with cycle guard)
+  const depthMemo = new Map<string, number>();
+  const computeDepth = (domain: string, visiting: Set<string>): number => {
+    const cached = depthMemo.get(domain);
+    if (cached !== undefined) {
+      return cached;
+    }
+    if (visiting.has(domain)) {
+      return 0;
+    }
+    visiting.add(domain);
+    let maxChildDepth = -1;
+    for (const target of consumedDomainKeys.get(domain) ?? []) {
+      const childDepth = computeDepth(target, visiting);
+      if (childDepth > maxChildDepth) {
+        maxChildDepth = childDepth;
+      }
+    }
+    visiting.delete(domain);
+    const depth = maxChildDepth + 1;
+    depthMemo.set(domain, depth);
+    return depth;
+  };
+
+  const stats = new Map<string, DomainGraphStats>();
+  for (const key of allDomainKeys) {
+    const depth = computeDepth(key, new Set<string>());
+    const dependentDomainsCount = dependentDomainKeys.get(key)?.size ?? 0;
+    const consumed = Array.from(consumedLabelsByDomain.get(key) ?? []).sort();
+    const exported = Array.from(exportedKindsByDomain.get(key) ?? []).sort();
+
+    let relationHint: string;
+    if (consumed.length === 0 && exported.length === 0) {
+      relationHint = 'Standalone (0 domain deps)';
+    } else if (consumed.length === 0) {
+      relationHint = `Foundation (0 domain deps · Exports: ${exported.join(', ')})`;
+    } else if (exported.length > 0) {
+      relationHint = `Consumes: ${consumed.join(', ')} · Exports: ${exported.join(', ')}`;
+    } else {
+      relationHint = `Consumes: ${consumed.join(', ')}`;
+    }
+
+    stats.set(key, {
+      depth,
+      dependentDomainsCount,
+      relationHint,
     });
   }
 
-  return groups;
+  return stats;
+}
+
+export function partitionLeftZoneGroups(
+  visibleLeftNodes: SrcGraphNode[],
+  allNodes: SrcGraphNode[],
+  edges: SrcGraphEdge[]
+): LeftZonePartition {
+  const shellNodes: SrcGraphNode[] = [];
+  const serverNodes: SrcGraphNode[] = [];
+  const sharedCol2Nodes: SrcGraphNode[] = [];
+  const domainMap = new Map<
+    string,
+    { leftNodes: SrcGraphNode[]; rightNodes: SrcGraphNode[] }
+  >();
+
+  for (const node of visibleLeftNodes) {
+    if (node.category === SrcLayerCategory.SHELL) {
+      shellNodes.push(node);
+      continue;
+    }
+    if (node.category === SrcLayerCategory.SERVER) {
+      serverNodes.push(node);
+      continue;
+    }
+
+    const domainKey = getDomainKey(node);
+    if (domainKey) {
+      const entry = domainMap.get(domainKey) ?? {
+        leftNodes: [],
+        rightNodes: [],
+      };
+      if (node.tier === DependencyTier.CONSUMERS) {
+        entry.leftNodes.push(node);
+      } else {
+        entry.rightNodes.push(node);
+      }
+      domainMap.set(domainKey, entry);
+      continue;
+    }
+
+    if (node.tier === DependencyTier.ORCHESTRATION) {
+      sharedCol2Nodes.push(node);
+    }
+  }
+
+  const domainStats = computeDomainGraphStats(allNodes, edges);
+
+  const sortedDomainKeys = Array.from(domainMap.keys()).sort((a, b) => {
+    const aStats = domainStats.get(a);
+    const bStats = domainStats.get(b);
+    const depthDiff = (bStats?.depth ?? 0) - (aStats?.depth ?? 0);
+    if (depthDiff !== 0) {
+      return depthDiff;
+    }
+    const depDiff =
+      (aStats?.dependentDomainsCount ?? 0) -
+      (bStats?.dependentDomainsCount ?? 0);
+    if (depDiff !== 0) {
+      return depDiff;
+    }
+    return a.localeCompare(b);
+  });
+
+  const domainGroups: DomainSpanGroup[] = sortedDomainKeys.map((key) => {
+    const entry = domainMap.get(key)!;
+
+    const sharedNodes = entry.rightNodes.filter(
+      (n) => n.category === SrcLayerCategory.STORE
+    );
+    const privateNodes = entry.rightNodes.filter(
+      (n) => n.category !== SrcLayerCategory.STORE
+    );
+
+    return {
+      key,
+      label: formatDomainLabel(key),
+      relationHint: domainStats.get(key)?.relationHint ?? 'Feature Domain',
+      leftNodes: entry.leftNodes,
+      sharedNodes,
+      privateNodes,
+    };
+  });
+
+  return {
+    shellNodes,
+    domainGroups,
+    serverNodes,
+    sharedCol2Groups: groupByCategory(sharedCol2Nodes),
+  };
 }
 
 /**
@@ -217,7 +400,10 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
     };
   }
 
-  if (node.category === SrcLayerCategory.CONTEXT) {
+  if (
+    node.category === SrcLayerCategory.CONTEXT &&
+    !files.some((f) => f.startsWith('src/domains/'))
+  ) {
     return {
       folderPrefix: 'src/context/ + src/hooks/ (Provider + Def + Hook)',
       fileEntries: files.map((f) =>

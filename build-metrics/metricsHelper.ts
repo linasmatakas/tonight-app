@@ -114,9 +114,9 @@ function classifyModule(rawId: string): string {
     if (rel.startsWith('src/components/ui/')) {
       return 'src/ui';
     }
-    if (rel.startsWith('src/components/features/')) {
-      const slice = rel.split('/')[3];
-      return slice ? `src/features/${slice}` : 'src/features';
+    if (rel.startsWith('src/domains/')) {
+      const slice = rel.split('/')[2];
+      return slice ? `src/domains/${slice}` : 'src/domains';
     }
     if (rel.startsWith('src/components/shell/')) {
       return 'src/shell';

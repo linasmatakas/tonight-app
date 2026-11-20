@@ -22,12 +22,6 @@ export interface TierTheme {
   twoSubColumnsOn2xl: boolean;
 }
 
-export interface BoundaryRuleDocItem {
-  rule: BoundaryRuleName;
-  scope: string;
-  description: string;
-}
-
 /**
  * Developer-editable default state for the Dependency Map Explorer.
  */
@@ -42,8 +36,8 @@ export const DEPENDENCY_MAP_DEFAULTS = {
 
 export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
   [SrcLayerCategory.FEATURES]: {
-    title: 'Features',
-    folderHint: 'src/components/features/*',
+    title: 'Domain UI',
+    folderHint: 'src/domains/*/ui/*',
   },
   [SrcLayerCategory.SHELL]: {
     title: 'App Shell & Root',
@@ -54,24 +48,28 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
     folderHint: 'server.ts, server/*',
   },
   [SrcLayerCategory.WIDGETS]: {
-    title: 'Feature Widgets',
-    folderHint: 'src/components/features/*/widgets/*',
+    title: 'Domain Widgets',
+    folderHint: 'src/domains/*/widgets/*',
   },
   [SrcLayerCategory.HOOKS]: {
     title: 'Orchestration Hooks',
     folderHint: 'src/hooks/*',
   },
+  [SrcLayerCategory.STORE]: {
+    title: 'Shared Store',
+    folderHint: 'src/domains/*/store/*',
+  },
   [SrcLayerCategory.CONTEXT]: {
-    title: 'Context Providers & Hooks',
+    title: 'Shared Contexts',
     folderHint: 'src/context/*, src/hooks/use*.ts',
   },
-  [SrcLayerCategory.API]: {
-    title: 'API Services',
-    folderHint: 'src/services/api/*',
+  [SrcLayerCategory.STATE]: {
+    title: 'Private State',
+    folderHint: 'src/domains/*/state/*',
   },
   [SrcLayerCategory.SERVICES]: {
-    title: 'Client Services',
-    folderHint: 'src/services/*',
+    title: 'Services & APIs',
+    folderHint: 'src/services/*, src/domains/*/services/*',
   },
   [SrcLayerCategory.UI]: {
     title: 'Shared UI Components',
@@ -86,8 +84,8 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
     folderHint: 'src/schemas/*',
   },
   [SrcLayerCategory.UTILS]: {
-    title: 'Shared Utilities',
-    folderHint: 'src/utils/*',
+    title: 'Utilities',
+    folderHint: 'src/utils/*, src/domains/*/utils/*',
   },
   [SrcLayerCategory.DATA]: {
     title: 'Static Datasets',
@@ -187,41 +185,37 @@ export const CONNECTOR_STROKE_STYLES: Record<
   },
 };
 
-export const BOUNDARY_RULES_DOC: BoundaryRuleDocItem[] = [
-  {
-    rule: BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
-    scope: 'Col 1 → Col 2 → Col 3 → Col 4',
-    description:
-      'Cross-column imports must flow strictly Left → Right across the 4 columns: Col 1 (Entry Points & Feature Slices: Shell, Features, Widgets, Server) → Col 2 (Client State & Services: Context, Hooks, Services) → Col 3 (UI Design System: UI Components, UI Hooks) → Col 4 (Shared Foundations & Contracts: Schemas, Utils, Data, Types).',
+export interface BoundaryRuleCategoryMeta {
+  scope: string;
+  order: number;
+}
+
+export const BOUNDARY_RULE_CATEGORY_META: Record<
+  BoundaryRuleName,
+  BoundaryRuleCategoryMeta
+> = {
+  [BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT]: {
+    scope: 'Col 1 → Col 2/3 → Col 4',
+    order: 1,
   },
-  {
-    rule: BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
+  [BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM]: {
     scope: 'Top → Bottom per column',
-    description:
-      'Intra-column imports must flow Top → Bottom: Col 1 (Shell → Features → Feature Widgets; widgets are public cross-feature blocks and cannot import Feature views above them) · Col 2 (Context → Hooks → Services [Client & API are peers]) · Col 3 (UI Components → UI Hooks) · Col 4 (Schemas → Utils → Data → Types).',
+    order: 2,
   },
-  {
-    rule: BoundaryRuleName.FEATURE_SLICE_ISOLATION,
-    scope: 'features/<slice>/* & widgets/*',
-    description:
-      'Same-section peer imports are allowed (including Client ↔ API inside Services), except across Feature slices. A Feature may share across slices only via another slice’s Feature Widgets (features/<slice>/widgets/*), which sit below Features. Feature Widgets must stay independent from other Feature Widgets—promote shared code to Col 3 (Shared UI) or Col 4.',
+  [BoundaryRuleName.FEATURE_SLICE_ISOLATION]: {
+    scope: 'Domain Barrels & Isolation',
+    order: 3,
   },
-  {
-    rule: BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
-    scope: 'All src/ & server/',
-    description:
-      'Forbids circular import cycles (Module A → Module B → Module A), including within the same section.',
+  [BoundaryRuleName.NO_CIRCULAR_DEPENDENCY]: {
+    scope: 'All src/, server/ & Domain DAG',
+    order: 4,
   },
-  {
-    rule: BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS,
+  [BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS]: {
     scope: 'server.ts, server/*',
-    description:
-      'Backend server modules may only import shared contracts, schemas, data, and pure utilities from src/ — never React components, hooks, context, or client services.',
+    order: 5,
   },
-  {
-    rule: BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS,
+  [BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS]: {
     scope: 'src/*',
-    description:
-      'Client src/ modules must never directly import backend server modules.',
+    order: 6,
   },
-];
+};

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   DependencyTier,
   SrcLayerCategory,
@@ -9,9 +11,25 @@ import {
 } from './dependencyGraph/types';
 
 /**
- * Context keys following strict 1:1 naming (`<Key>Context.tsx` / `<key>ContextDef.ts` / `use<Key>.ts`).
+ * Dynamically discovers context keys from `src/context/*Context.tsx` / `*ContextDef.ts`
+ * following strict 1:1 naming (`<Key>Context.tsx` / `<key>ContextDef.ts` / `use<Key>.ts`).
  */
-const CONTEXT_KEYS = ['activities', 'auth', 'filters', 'modal', 'toast'] as const;
+function discoverContextKeys(): readonly string[] {
+  const contextDir = path.resolve(process.cwd(), 'src/context');
+  if (!fs.existsSync(contextDir)) {
+    return [];
+  }
+  const keys = new Set<string>();
+  for (const entry of fs.readdirSync(contextDir)) {
+    const match = /^(.+?)(?:ContextDef|Context)\.(?:tsx|ts)$/.exec(entry);
+    if (match?.[1]) {
+      keys.add(match[1].toLowerCase());
+    }
+  }
+  return Array.from(keys).sort();
+}
+
+const CONTEXT_KEYS = discoverContextKeys();
 
 /**
  * Project-specific scan, classification, and architectural boundary rules
@@ -56,7 +74,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     },
     {
       kind: ClassificationRuleKind.SLICE_FOLDER,
-      folderPrefix: 'src/components/features/',
+      folderPrefix: 'src/domains/',
       requiredSubfolder: 'widgets',
       idPrefix: 'widget',
       labelPrefix: 'Widget',
@@ -65,11 +83,48 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     },
     {
       kind: ClassificationRuleKind.SLICE_FOLDER,
-      folderPrefix: 'src/components/features/',
+      folderPrefix: 'src/domains/',
+      requiredSubfolder: 'ui',
       idPrefix: 'feature',
-      labelPrefix: 'Feature',
+      labelPrefix: 'UI',
       category: SrcLayerCategory.FEATURES,
       tier: DependencyTier.CONSUMERS,
+    },
+    {
+      kind: ClassificationRuleKind.SLICE_FILE,
+      folderPrefix: 'src/domains/',
+      requiredSubfolder: 'store',
+      idPrefix: 'domain-store',
+      labelPrefix: 'Store',
+      category: SrcLayerCategory.STORE,
+      tier: DependencyTier.ORCHESTRATION,
+    },
+    {
+      kind: ClassificationRuleKind.SLICE_FILE,
+      folderPrefix: 'src/domains/',
+      requiredSubfolder: 'state',
+      idPrefix: 'domain-state',
+      labelPrefix: 'State',
+      category: SrcLayerCategory.STATE,
+      tier: DependencyTier.ORCHESTRATION,
+    },
+    {
+      kind: ClassificationRuleKind.SLICE_FILE,
+      folderPrefix: 'src/domains/',
+      requiredSubfolder: 'services',
+      idPrefix: 'domain-service',
+      labelPrefix: 'Service',
+      category: SrcLayerCategory.SERVICES,
+      tier: DependencyTier.ORCHESTRATION,
+    },
+    {
+      kind: ClassificationRuleKind.SLICE_FILE,
+      folderPrefix: 'src/domains/',
+      requiredSubfolder: 'utils',
+      idPrefix: 'domain-util',
+      labelPrefix: 'Util',
+      category: SrcLayerCategory.UTILS,
+      tier: DependencyTier.ORCHESTRATION,
     },
     {
       kind: ClassificationRuleKind.CONTEXT_PAIR,
@@ -108,14 +163,6 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       idPrefix: 'hook',
       labelPrefix: 'Hook',
       category: SrcLayerCategory.HOOKS,
-      tier: DependencyTier.ORCHESTRATION,
-    },
-    {
-      kind: ClassificationRuleKind.FILE,
-      pathPrefix: 'src/services/api/',
-      idPrefix: 'api',
-      labelPrefix: 'API',
-      category: SrcLayerCategory.API,
       tier: DependencyTier.ORCHESTRATION,
     },
     {
@@ -164,22 +211,28 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     [SrcLayerCategory.FEATURES]: 2,
     [SrcLayerCategory.WIDGETS]: 3,
     [SrcLayerCategory.SERVER]: 4,
-    [SrcLayerCategory.CONTEXT]: 5,
-    [SrcLayerCategory.HOOKS]: 6,
-    [SrcLayerCategory.SERVICES]: 7,
-    [SrcLayerCategory.API]: 8,
-    [SrcLayerCategory.UI]: 9,
-    [SrcLayerCategory.UI_HOOKS]: 10,
-    [SrcLayerCategory.SCHEMAS]: 11,
-    [SrcLayerCategory.UTILS]: 12,
-    [SrcLayerCategory.DATA]: 13,
-    [SrcLayerCategory.TYPES]: 14,
+    [SrcLayerCategory.STORE]: 5,
+    [SrcLayerCategory.CONTEXT]: 6,
+    [SrcLayerCategory.STATE]: 7,
+    [SrcLayerCategory.HOOKS]: 8,
+    [SrcLayerCategory.SERVICES]: 9,
+    [SrcLayerCategory.UI]: 10,
+    [SrcLayerCategory.UI_HOOKS]: 11,
+    [SrcLayerCategory.SCHEMAS]: 12,
+    [SrcLayerCategory.UTILS]: 13,
+    [SrcLayerCategory.DATA]: 14,
+    [SrcLayerCategory.TYPES]: 15,
   },
   scopeLabels: {
     allFeatures: (count) => `Used by ${count} features`,
     allUi: (count) => `Used by ${count} UI items`,
-    allOrchestration: (count) => `Used by ${count} hooks/contexts`,
-    orchestrationCategories: [SrcLayerCategory.HOOKS, SrcLayerCategory.CONTEXT],
+    allOrchestration: (count) => `Used by ${count} hooks/stores`,
+    orchestrationCategories: [
+      SrcLayerCategory.STORE,
+      SrcLayerCategory.CONTEXT,
+      SrcLayerCategory.STATE,
+      SrcLayerCategory.HOOKS,
+    ],
   },
   cruiseOptions: {
     validate: true,

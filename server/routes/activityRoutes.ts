@@ -13,7 +13,7 @@ import {
 } from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/common';
 import { activitiesContracts } from '#shared/schemas/activities';
-import { getTimeSlotSortOrder } from '#shared/utils/timeSlot';
+import { getTimeSlotSortOrder } from '../utils/timeSlot';
 import {
   getUserTonightDate,
   isActivityExpired,

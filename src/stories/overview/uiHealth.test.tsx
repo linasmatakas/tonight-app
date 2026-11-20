@@ -328,6 +328,14 @@ describe('Design System Health & Architecture Guardian', () => {
 
       expect(srcGraph.sourceAudit.barrelFiles.length).toBeGreaterThan(5);
       expect(srcGraph.sourceAudit.unclassifiedSrcFiles.length).toBe(0);
+      expect(srcGraph.rules.length).toBeGreaterThanOrEqual(20);
+      const activeRuleNames = new Set(srcGraph.rules.map((r) => r.ruleName));
+      for (const ruleName of Object.values(BoundaryRuleName)) {
+        expect(
+          activeRuleNames.has(ruleName),
+          `Expected at least one active boundary rule for category "${ruleName}"`
+        ).toBe(true);
+      }
     });
   });
 

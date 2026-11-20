@@ -56,71 +56,24 @@ export const DependencyTierColumn: React.FC<DependencyTierColumnProps> = ({
             </code>
           </div>
 
-          {group.subgroups ? (
-            <div className="space-y-3 rounded-lg border border-orange-500/20 bg-zinc-950/35 p-2.5">
-              {group.subgroups.map((subgroup, idx) => (
-                <div
-                  key={subgroup.category}
-                  className={
-                    idx > 0
-                      ? 'space-y-2 border-t border-dashed border-orange-500/20 pt-2.5'
-                      : 'space-y-2'
-                  }
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-1">
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${theme.groupTitle}`}
-                    >
-                      {getCategoryIcon(subgroup.category, 'h-3 w-3 shrink-0')}
-                      <span>{subgroup.meta.title}</span>
-                    </span>
-                    <code
-                      className={`font-mono text-[10px] ${theme.groupFolder}`}
-                    >
-                      ({subgroup.meta.folderHint})
-                    </code>
-                  </div>
-                  <div
-                    className={
-                      theme.twoSubColumnsOn2xl
-                        ? 'grid grid-cols-1 gap-2 2xl:grid-cols-2'
-                        : 'grid grid-cols-1 gap-2'
-                    }
-                  >
-                    {subgroup.items.map((node) => (
-                      <DependencyNodeCard
-                        key={node.id}
-                        node={node}
-                        nodeById={nodeById}
-                        view={view}
-                        selection={selection}
-                        actions={actions}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div
-              className={
-                theme.twoSubColumnsOn2xl
-                  ? 'grid grid-cols-1 gap-2 2xl:grid-cols-2'
-                  : 'grid grid-cols-1 gap-2'
-              }
-            >
-              {group.items.map((node) => (
-                <DependencyNodeCard
-                  key={node.id}
-                  node={node}
-                  nodeById={nodeById}
-                  view={view}
-                  selection={selection}
-                  actions={actions}
-                />
-              ))}
-            </div>
-          )}
+          <div
+            className={
+              theme.twoSubColumnsOn2xl
+                ? 'grid grid-cols-1 gap-2 2xl:grid-cols-2'
+                : 'grid grid-cols-1 gap-2'
+            }
+          >
+            {group.items.map((node) => (
+              <DependencyNodeCard
+                key={node.id}
+                node={node}
+                nodeById={nodeById}
+                view={view}
+                selection={selection}
+                actions={actions}
+              />
+            ))}
+          </div>
         </div>
       ))}
     </div>

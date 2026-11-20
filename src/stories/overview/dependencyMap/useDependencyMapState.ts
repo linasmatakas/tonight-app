@@ -26,6 +26,7 @@ import {
   extractFolderPrefixAndFiles,
   groupByCategory,
   isTypesOrDataCategory,
+  partitionLeftZoneGroups,
   partitionVisibleNeighbors,
 } from './dependencyMapUtils';
 
@@ -80,7 +81,7 @@ export interface DependencyMapActions {
 }
 
 export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
-  const { nodes, edges, violations, sourceAudit, summary } = graphPayload;
+  const { nodes, edges, violations, rules, sourceAudit, summary } = graphPayload;
 
   const nodeById = useMemo(
     () => new Map(nodes.map((node) => [node.id, node])),
@@ -113,12 +114,12 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
   const boardRef = useRef<HTMLDivElement>(undefined);
   const nodeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  const tier4TotalCount = useMemo(
+  const typesAndDataCount = useMemo(
     () => nodes.filter((n) => isTypesOrDataCategory(n.category)).length,
     [nodes]
   );
 
-  const activeSingleFeatureCount = useMemo(
+  const activeSingleCallerCount = useMemo(
     () =>
       nodes.filter(
         (n) =>
@@ -244,16 +245,37 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
       return true;
     };
 
-    const byTier = (tier: DependencyTier) =>
-      groupByCategory(nodes.filter((n) => n.tier === tier && isVisible(n)));
+    const visibleTier1 = nodes.filter(
+      (n) => n.tier === DependencyTier.CONSUMERS && isVisible(n)
+    );
+    const visibleTier2 = nodes.filter(
+      (n) => n.tier === DependencyTier.ORCHESTRATION && isVisible(n)
+    );
+    const visibleTier3 = nodes.filter(
+      (n) => n.tier === DependencyTier.BUILDING_BLOCKS && isVisible(n)
+    );
+    const visibleTier4 = nodes.filter(
+      (n) => n.tier === DependencyTier.CONTRACTS_AND_DATA && isVisible(n)
+    );
 
     return {
-      tier1: byTier(DependencyTier.CONSUMERS),
-      tier2: byTier(DependencyTier.ORCHESTRATION),
-      tier3: byTier(DependencyTier.BUILDING_BLOCKS),
-      tier4: byTier(DependencyTier.CONTRACTS_AND_DATA),
+      tier3: groupByCategory(visibleTier3),
+      tier4: groupByCategory(visibleTier4),
+      leftZone: partitionLeftZoneGroups(
+        [...visibleTier1, ...visibleTier2],
+        nodes,
+        edges
+      ),
     };
-  }, [nodes, showTypesAndData, hideUnconnected, selectedNode, usedBySet, dependsOnSet]);
+  }, [
+    nodes,
+    edges,
+    showTypesAndData,
+    hideUnconnected,
+    selectedNode,
+    usedBySet,
+    dependsOnSet,
+  ]);
 
   const recomputeConnectorLines = useCallback(() => {
     const container = boardRef.current;
@@ -449,14 +471,14 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
     graph: {
       nodeById,
       violations,
+      rules,
       sourceAudit,
       summary,
-      tier4TotalCount,
-      activeSingleFeatureCount,
-      tier1Groups: groupsByTier.tier1,
-      tier2Groups: groupsByTier.tier2,
+      typesAndDataCount,
+      activeSingleCallerCount,
       tier3Groups: groupsByTier.tier3,
       tier4Groups: groupsByTier.tier4,
+      leftZone: groupsByTier.leftZone,
       svgLines,
     },
     view,

@@ -11,8 +11,9 @@ export enum SrcLayerCategory {
   SERVER = 'server',
   WIDGETS = 'widgets',
   HOOKS = 'hooks',
+  STORE = 'store',
   CONTEXT = 'context',
-  API = 'api',
+  STATE = 'state',
   SERVICES = 'services',
   UI = 'ui',
   UI_HOOKS = 'ui-hooks',
@@ -24,7 +25,7 @@ export enum SrcLayerCategory {
 
 export enum ScopeHealthStatus {
   SHARED = 'shared',
-  SINGLE_CALLER = 'single-feature',
+  SINGLE_CALLER = 'single-caller',
   UNUSED = 'unused',
   CONSUMER = 'consumer',
 }
@@ -89,7 +90,7 @@ export interface SrcGraphNode {
   usedByFeatureLabels: string[];
   scopeStatus: ScopeHealthStatus;
   scopeBadgeLabel: string;
-  scopedFeatureLabel?: string;
+  scopedCallerLabel?: string;
   violationCount: number;
   isDynamicImport?: boolean;
   dynamicFiles?: string[];
@@ -110,10 +111,17 @@ export interface SrcGraphEdge {
   ruleName?: BoundaryRuleName | string;
 }
 
+export interface BoundaryRuleSummaryItem {
+  ruleName: BoundaryRuleName;
+  severity: ViolationSeverity;
+  comment: string;
+}
+
 export interface SrcDependencyGraphPayload {
   nodes: SrcGraphNode[];
   edges: SrcGraphEdge[];
   violations: BoundaryViolationItem[];
+  rules: BoundaryRuleSummaryItem[];
   sourceAudit: {
     unusedNodeIds: string[];
     unclassifiedSrcFiles: NonGraphedSourceItem[];
@@ -125,7 +133,7 @@ export interface SrcDependencyGraphPayload {
     totalLoc: number;
     totalNodes: number;
     totalEdges: number;
-    singleFeatureScopedCount: number;
+    singleCallerCount: number;
     unusedCount: number;
     violationCount: number;
   };

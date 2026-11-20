@@ -1,7 +1,8 @@
 import React from 'react';
 import { Moon, Bell } from 'lucide-react';
-import { useModal, useAuth } from '#shared/hooks';
-import { LocationSearchBar } from '#features/places/LocationSearchBar';
+import { useModal } from '#shared/hooks';
+import { useAuth } from '#domains/auth';
+import { LocationSearchBar } from '#domains/places/ui/LocationSearchBar';
 import { Button, Dot, Icon, IconButton, Avatar, Tooltip, Badge, Row } from '#shared/ui';
 import {
   AuthPromptReason,

@@ -38,7 +38,7 @@ export const API_CONTRACTS_CONFIG: ApiContractsExtractorConfig<
   resolveEnum: resolveSharedEnum,
   serverRoutesDir: 'server/routes',
   serverRouteBinder: 'bindContractRoute',
-  clientApiDir: 'src/services/api',
+  clientApiDir: 'src/domains',
   clientApiCaller: 'api.call',
   ignoredClientParams: ['cancelGroup'],
   inferErrorCodes: inferContractErrorCodes,

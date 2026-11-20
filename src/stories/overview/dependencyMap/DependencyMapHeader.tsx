@@ -20,8 +20,8 @@ import type {
 
 export interface DependencyMapHeaderProps {
   summary: SrcDependencyGraphPayload['summary'];
-  activeSingleFeatureCount: number;
-  tier4TotalCount: number;
+  activeSingleCallerCount: number;
+  typesAndDataCount: number;
   hasSelectedNode: boolean;
   view: DependencyMapViewState;
   actions: DependencyMapActions;
@@ -30,8 +30,8 @@ export interface DependencyMapHeaderProps {
 
 export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
   summary,
-  activeSingleFeatureCount,
-  tier4TotalCount,
+  activeSingleCallerCount,
+  typesAndDataCount,
   hasSelectedNode,
   view,
   actions,
@@ -49,7 +49,7 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
         key="single-caller"
         className="font-semibold text-yellow-300 whitespace-nowrap"
       >
-        {activeSingleFeatureCount} single-caller items
+        {activeSingleCallerCount} single-caller items
       </span>,
       <span
         key="unused"
@@ -121,8 +121,8 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
           <Database className="h-3.5 w-3.5 text-violet-400" />
           <span>
             {view.showTypesAndData
-              ? `Types & Data: On (${tier4TotalCount})`
-              : `Types & Data: Off (${tier4TotalCount})`}
+              ? `Types & Data: On (${typesAndDataCount})`
+              : `Types & Data: Off (${typesAndDataCount})`}
           </span>
         </OverviewFilterButton>
 

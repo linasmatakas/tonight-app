@@ -1,5 +1,34 @@
 import type { z } from 'zod';
-import type { BoundaryRuleSet } from '../dependencyBoundaryRules';
+import type {
+  BoundaryRuleName,
+  ViolationSeverity,
+} from '#storybook/overview/dependencyGraphTypes';
+
+export interface BoundaryRuleFromMatcher {
+  readonly path?: string | readonly string[];
+  readonly pathNot?: string | readonly string[];
+}
+
+export interface BoundaryRuleToMatcher {
+  readonly path?: string | readonly string[];
+  readonly pathNot?: string | readonly string[];
+  readonly circular?: boolean;
+  /** Regex string with capture group 1 identifying a slice name for slice-level DAG cycle detection. */
+  readonly sliceCircular?: string;
+}
+
+export interface BoundaryForbiddenRule {
+  readonly name: BoundaryRuleName;
+  readonly comment: string;
+  readonly severity: ViolationSeverity;
+  readonly directImportOnly?: boolean;
+  readonly from: BoundaryRuleFromMatcher;
+  readonly to: BoundaryRuleToMatcher;
+}
+
+export interface BoundaryRuleSet {
+  readonly forbidden: readonly BoundaryForbiddenRule[];
+}
 
 export interface CruiseConfigOptions {
   validate?: boolean;
@@ -13,6 +42,7 @@ export interface CruiseConfigOptions {
 export enum ClassificationRuleKind {
   SINGLETON = 'singleton',
   SLICE_FOLDER = 'slice-folder',
+  SLICE_FILE = 'slice-file',
   CONTEXT_PAIR = 'context-pair',
   SUBFOLDER_FILE = 'subfolder-file',
   FILE = 'file',
@@ -38,6 +68,15 @@ export type ClassificationRule<
       kind: ClassificationRuleKind.SLICE_FOLDER;
       folderPrefix: string;
       requiredSubfolder?: string;
+      idPrefix: string;
+      labelPrefix: string;
+      category: TCategory;
+      tier: TTier;
+    }
+  | {
+      kind: ClassificationRuleKind.SLICE_FILE;
+      folderPrefix: string;
+      requiredSubfolder: string;
       idPrefix: string;
       labelPrefix: string;
       category: TCategory;

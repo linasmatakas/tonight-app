@@ -1,18 +1,29 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ShieldAlert, X } from 'lucide-react';
 import {
   BoundaryRuleName,
+  type BoundaryRuleSummaryItem,
   type BoundaryViolationItem,
   type SrcDependencyGraphPayload,
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
-import { BOUNDARY_RULES_DOC } from './dependencyMapConfig';
+import { BOUNDARY_RULE_CATEGORY_META } from './dependencyMapConfig';
+
+const DOMAIN_BARREL_REGEX = /^src\/domains\/[^/]+\/index\.tsx?$/;
 
 function getViolationRemediationHint(v: BoundaryViolationItem): React.ReactNode {
   if (
     v.ruleName === BoundaryRuleName.NO_CIRCULAR_DEPENDENCY ||
     v.ruleName.includes('circular')
   ) {
+    if (v.comment.includes('Cross-domain')) {
+      return (
+        <>
+          <span className="font-semibold">Domain DAG Fix:</span> Domains must form a one-way hierarchy. Move shared state/types down to{' '}
+          <code className="text-violet-300">src/types/</code> or a shared lower-level domain so neither domain depends back on the other.
+        </>
+      );
+    }
     return (
       <>
         <span className="font-semibold">Suggested Breakpoint:</span> Extract shared interfaces from{' '}
@@ -23,34 +34,79 @@ function getViolationRemediationHint(v: BoundaryViolationItem): React.ReactNode 
   }
 
   const fromWidget = v.fromPath.includes('/widgets/');
-  const toWidget = v.toPath.includes('/widgets/');
 
   if (v.ruleName === BoundaryRuleName.FEATURE_SLICE_ISOLATION) {
-    if (fromWidget && toWidget) {
+    if (fromWidget) {
       return (
         <>
-          <span className="font-semibold">Widget Isolation Fix:</span> Feature Widgets cannot import another slice&apos;s widgets. Promote shared UI to{' '}
+          <span className="font-semibold">Widget Isolation Fix:</span> Domain Widgets cannot import anything from another domain (widgets, store, or internals). Promote shared UI to{' '}
           <code className="text-fuchsia-300">src/components/ui/</code> (Col 3) or pure helpers/types to{' '}
           <code className="text-violet-300">src/utils/</code> / <code className="text-violet-300">src/types/</code> (Col 4).
         </>
       );
     }
+    if (DOMAIN_BARREL_REGEX.test(v.fromPath)) {
+      return (
+        <>
+          <span className="font-semibold">Barrel Purity Fix:</span> A domain&apos;s{' '}
+          <code className="text-orange-300">index.ts</code> may only re-export its own{' '}
+          <code className="text-orange-300">store/</code> and{' '}
+          <code className="text-blue-300">widgets/</code>. Mount{' '}
+          <code className="text-zinc-300">ui/*</code> directly from App Shell instead.
+        </>
+      );
+    }
+    if (v.toPath.includes('/store/') || v.toPath.includes('/widgets/')) {
+      return (
+        <>
+          <span className="font-semibold">Public Barrel Fix:</span> Import this domain&apos;s shared{' '}
+          <code className="text-orange-300">store/</code> or{' '}
+          <code className="text-blue-300">widgets/</code> via{' '}
+          <code className="text-orange-300">#domains/&lt;domain&gt;</code> instead of reaching into subfolders directly.
+        </>
+      );
+    }
     return (
       <>
-        <span className="font-semibold">Cross-Feature Sharing Fix:</span> Features may only share across slices via a public{' '}
-        <code className="text-blue-300">widgets/</code> folder. Move the shared module into the target feature&apos;s{' '}
-        <code className="text-blue-300">widgets/</code> subfolder (or <code className="text-fuchsia-300">src/components/ui/</code> if generic).
+        <span className="font-semibold">Domain Encapsulation Fix:</span> Keep{' '}
+        <code className="text-zinc-300">ui/</code> (App Shell only),{' '}
+        <code className="text-zinc-300">state/</code>,{' '}
+        <code className="text-zinc-300">services/</code>, and{' '}
+        <code className="text-zinc-300">utils/</code> private to their domain, or promote reusable logic to Col 3/4.
+      </>
+    );
+  }
+
+  if (v.ruleName === BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT) {
+    return (
+      <>
+        <span className="font-semibold">Layer Flow Fix:</span> Dependencies must flow Left → Right (Col 1 → Col 2 → Col 4; Col 1 → Col 3 → Col 4). State/services in Col 2 must not import Col 1 views or Col 3 UI components.
+      </>
+    );
+  }
+
+  if (v.ruleName === BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM) {
+    if (fromWidget) {
+      return (
+        <>
+          <span className="font-semibold">Widget Direction Fix:</span> Domain Widgets sit below Domain UI and App Shell. Pass data or callbacks into this widget via props instead of importing Domain UI views.
+        </>
+      );
+    }
+    return (
+      <>
+        <span className="font-semibold">Section Order Fix:</span> Keep imports flowing Top → Bottom within the column by moving shared helpers to a lower layer or passing callbacks from callers above.
       </>
     );
   }
 
   if (
-    v.ruleName === BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM &&
-    fromWidget
+    v.ruleName === BoundaryRuleName.SERVER_NO_CLIENT_UI_OR_HOOKS ||
+    v.ruleName === BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS
   ) {
     return (
       <>
-        <span className="font-semibold">Widget Direction Fix:</span> Feature Widgets sit below Features and App Shell. Pass feature data or callbacks into this widget via props instead of importing private Feature views.
+        <span className="font-semibold">Runtime Isolation Fix:</span> Share code between browser and server strictly through Col 4 (<code className="text-violet-300">src/schemas/</code>, <code className="text-violet-300">src/types/</code>, <code className="text-violet-300">src/data/</code>, <code className="text-violet-300">src/utils/</code>).
       </>
     );
   }
@@ -61,6 +117,7 @@ function getViolationRemediationHint(v: BoundaryViolationItem): React.ReactNode 
 export interface BoundaryViolationsPanelProps {
   showRulesModal: boolean;
   violations: BoundaryViolationItem[];
+  rules: BoundaryRuleSummaryItem[];
   sourceAudit: SrcDependencyGraphPayload['sourceAudit'];
   nodeById: Map<string, SrcGraphNode>;
   actionToggleRulesModal: () => void;
@@ -72,11 +129,36 @@ export const BoundaryViolationsPanel: React.FC<
 > = ({
   showRulesModal,
   violations,
+  rules,
   sourceAudit,
   nodeById,
   actionToggleRulesModal,
   actionSelectNode,
 }) => {
+  const groupedRules = useMemo(() => {
+    const byCategory = new Map<BoundaryRuleName, BoundaryRuleSummaryItem[]>();
+    for (const rule of rules) {
+      const existing = byCategory.get(rule.ruleName);
+      if (existing) {
+        existing.push(rule);
+      } else {
+        byCategory.set(rule.ruleName, [rule]);
+      }
+    }
+
+    return Array.from(byCategory.entries())
+      .sort(([a], [b]) => {
+        const orderA = BOUNDARY_RULE_CATEGORY_META[a]?.order ?? 99;
+        const orderB = BOUNDARY_RULE_CATEGORY_META[b]?.order ?? 99;
+        return orderA - orderB;
+      })
+      .map(([ruleName, items]) => ({
+        ruleName,
+        scope: BOUNDARY_RULE_CATEGORY_META[ruleName]?.scope ?? ruleName,
+        items,
+      }));
+  }, [rules]);
+
   return (
     <>
       {showRulesModal ? (
@@ -86,6 +168,9 @@ export const BoundaryViolationsPanel: React.FC<
               <ShieldAlert className="h-4 w-4 text-rose-400" />
               <span className="text-xs font-bold text-white">
                 Architectural Boundary Violations &amp; Rules
+              </span>
+              <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                {rules.length} live rules · {groupedRules.length} categories
               </span>
             </div>
             <button
@@ -147,23 +232,30 @@ export const BoundaryViolationsPanel: React.FC<
             </div>
           ) : undefined}
 
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {BOUNDARY_RULES_DOC.map((item) => (
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+            {groupedRules.map((group) => (
               <div
-                key={item.rule}
-                className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-2.5"
+                key={group.ruleName}
+                className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-3 space-y-2"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 border-b border-zinc-800/80 pb-1.5">
                   <code className="font-mono text-[11px] font-semibold text-white">
-                    {item.rule}
+                    {group.ruleName}
                   </code>
-                  <span className="font-mono text-[11px] text-zinc-400">
-                    {item.scope}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="font-mono text-[10px] text-zinc-400">
+                      {group.scope}
+                    </span>
+                    <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                      {group.items.length}
+                    </span>
+                  </div>
                 </div>
-                <p className="m-0 mt-1 text-[11px] text-zinc-400">
-                  {item.description}
-                </p>
+                <ul className="m-0 list-disc space-y-1 pl-4 text-[11px] leading-snug text-zinc-400">
+                  {group.items.map((item, idx) => (
+                    <li key={`${group.ruleName}-${idx}`}>{item.comment}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>

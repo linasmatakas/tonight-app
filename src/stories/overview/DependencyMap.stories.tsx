@@ -6,6 +6,7 @@ import { CONNECTOR_STROKE_STYLES } from './dependencyMap/dependencyMapConfig';
 import { DependencyBreadcrumbTrail } from './dependencyMap/DependencyBreadcrumbTrail';
 import { DependencyInspectorDrawer } from './dependencyMap/DependencyInspectorDrawer';
 import { DependencyMapHeader } from './dependencyMap/DependencyMapHeader';
+import { DependencySpanZone } from './dependencyMap/DependencySpanZone';
 import { DependencyTierColumn } from './dependencyMap/DependencyTierColumn';
 import { useDependencyMapState } from './dependencyMap/useDependencyMapState';
 import { DependencyTier } from '#storybook/overview/dependencyGraphTypes';
@@ -14,12 +15,10 @@ function SrcDependencyMapDashboard(): React.ReactElement {
   const { graph, view, selection, actions, scrollViewportRef, boardRef } =
     useDependencyMapState(srcGraph);
 
-  const tierColumns: Array<{
+  const rightTierColumns: Array<{
     tier: DependencyTier;
-    groups: typeof graph.tier1Groups;
+    groups: typeof graph.tier3Groups;
   }> = [
-    { tier: DependencyTier.CONSUMERS, groups: graph.tier1Groups },
-    { tier: DependencyTier.ORCHESTRATION, groups: graph.tier2Groups },
     { tier: DependencyTier.BUILDING_BLOCKS, groups: graph.tier3Groups },
     { tier: DependencyTier.CONTRACTS_AND_DATA, groups: graph.tier4Groups },
   ];
@@ -28,8 +27,8 @@ function SrcDependencyMapDashboard(): React.ReactElement {
     <div className="flex h-screen w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100">
       <DependencyMapHeader
         summary={graph.summary}
-        activeSingleFeatureCount={graph.activeSingleFeatureCount}
-        tier4TotalCount={graph.tier4TotalCount}
+        activeSingleCallerCount={graph.activeSingleCallerCount}
+        typesAndDataCount={graph.typesAndDataCount}
         hasSelectedNode={selection.selectedNode !== undefined}
         view={view}
         actions={actions}
@@ -49,6 +48,7 @@ function SrcDependencyMapDashboard(): React.ReactElement {
         <BoundaryViolationsPanel
           showRulesModal={view.showRulesModal}
           violations={graph.violations}
+          rules={graph.rules}
           sourceAudit={graph.sourceAudit}
           nodeById={graph.nodeById}
           actionToggleRulesModal={actions.actionToggleRulesModal}
@@ -78,7 +78,15 @@ function SrcDependencyMapDashboard(): React.ReactElement {
             })}
           </svg>
 
-          {tierColumns.map(({ tier, groups }) => (
+          <DependencySpanZone
+            leftZone={graph.leftZone}
+            nodeById={graph.nodeById}
+            view={view}
+            selection={selection}
+            actions={actions}
+          />
+
+          {rightTierColumns.map(({ tier, groups }) => (
             <DependencyTierColumn
               key={tier}
               tier={tier}

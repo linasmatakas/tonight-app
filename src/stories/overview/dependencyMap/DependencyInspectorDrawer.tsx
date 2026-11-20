@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import {
   ScopeHealthStatus,
-  SrcLayerCategory,
   type SrcGraphNode,
   type TransitiveCallerImpact,
 } from '#storybook/overview/dependencyGraphTypes';
@@ -264,10 +263,7 @@ export const DependencyInspectorDrawer: React.FC<
                     }`}
                   >
                     Col {selectedNode.tier} ·{' '}
-                    {selectedNode.category === SrcLayerCategory.SERVICES ||
-                    selectedNode.category === SrcLayerCategory.API
-                      ? `Services (${CATEGORY_META[selectedNode.category].title})`
-                      : CATEGORY_META[selectedNode.category].title}
+                    {CATEGORY_META[selectedNode.category].title}
                   </span>
                   {getNodeIcon(selectedNode, 'h-3.5 w-3.5 shrink-0')}
                   <span className="truncate font-mono text-xs font-bold text-white">

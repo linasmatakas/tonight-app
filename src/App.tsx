@@ -1,5 +1,5 @@
 import React, { Suspense, useCallback, useState } from 'react';
-import { AppIntroScreen } from '#features/intro';
+import { AppIntroScreen } from '#domains/intro/ui/AppIntroScreen';
 
 const AppWorkspace = React.lazy(() => import('./components/shell/AppWorkspace'));
 

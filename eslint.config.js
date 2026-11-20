@@ -72,6 +72,66 @@ export default tseslint.config(
 
       // Strict Public Action Methods & Event Handling Standards
       'strict-interactions/enforce-action-methods': 'error',
+
+      // Domain Barrel Encapsulation (App Shell mounts ui/* directly and consumes store/widgets via #domains/<domain>)
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '#domains/*/store/*',
+                '#domains/*/store/**',
+                '#domains/*/widgets/*',
+                '#domains/*/widgets/**',
+                '#domains/*/state/*',
+                '#domains/*/state/**',
+                '#domains/*/services/*',
+                '#domains/*/services/**',
+                '#domains/*/utils/*',
+                '#domains/*/utils/**',
+              ],
+              message:
+                'Import shared domain stores/widgets from the domain public barrel (#domains/<domain>) instead of reaching into subfolders. Private state/, services/, and utils/ cannot be imported outside their domain.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/domains/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '#domains/*/ui/*',
+                '#domains/*/ui/**',
+                '#domains/*/store/*',
+                '#domains/*/store/**',
+                '#domains/*/widgets/*',
+                '#domains/*/widgets/**',
+                '#domains/*/state/*',
+                '#domains/*/state/**',
+                '#domains/*/services/*',
+                '#domains/*/services/**',
+                '#domains/*/utils/*',
+                '#domains/*/utils/**',
+              ],
+              message:
+                'Cross-domain imports must go through the target domain public barrel (#domains/<domain>), which exports only store/ and widgets/.',
+            },
+            {
+              group: ['../../*', '../../**'],
+              message:
+                'Do not use multi-level relative imports to escape a domain slice. Use path aliases (#domains/<domain>, #shared/*) instead.',
+            },
+          ],
+        },
+      ],
     },
   },
   {

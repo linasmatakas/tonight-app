@@ -14,30 +14,30 @@ const lazyModal = <P>(
 
 export const MODAL_REGISTRY: ModalRegistryMap = {
   [ModalType.AUTH]: lazyModal(() =>
-    import('#features/auth/AuthModal').then((m) => ({ default: m.AuthModal }))
+    import('#domains/auth/ui/AuthModal').then((m) => ({ default: m.AuthModal }))
   ),
   [ModalType.ADD_ACTIVITY]: lazyModal(() =>
-    import('#features/activities/AddActivityModal').then((m) => ({
+    import('#domains/activities/ui/AddActivityModal').then((m) => ({
       default: m.AddActivityModal,
     }))
   ),
   [ModalType.SUGGESTIONS]: lazyModal(() =>
-    import('#features/suggestions/SuggestionsModal').then((m) => ({
+    import('#domains/suggestions/ui/SuggestionsModal').then((m) => ({
       default: m.SuggestionsModal,
     }))
   ),
   [ModalType.CITY_SELECTOR]: lazyModal(() =>
-    import('#features/places/CitySelectorModal').then((m) => ({
+    import('#domains/places/ui/CitySelectorModal').then((m) => ({
       default: m.CitySelectorModal,
     }))
   ),
   [ModalType.VENUE_MAP]: lazyModal(() =>
-    import('#features/places/VenueMapModal').then((m) => ({
+    import('#domains/places/ui/VenueMapModal').then((m) => ({
       default: m.VenueMapModal,
     }))
   ),
   [ModalType.NOTIFICATION]: lazyModal(() =>
-    import('#features/notifications/NotificationModal').then((m) => ({
+    import('#domains/notifications/ui/NotificationModal').then((m) => ({
       default: m.NotificationModal,
     }))
   ),

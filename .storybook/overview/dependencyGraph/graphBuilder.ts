@@ -2,8 +2,8 @@
  * Dependency Graph Builder (`graphBuilder.ts`)
  *
  * Config-driven engine combining TypeScript AST module & symbol resolution
- * (`tsSymbolResolver.ts`) with declarative architectural boundary rule checks
- * (`dependencyBoundaryRules.ts`).
+ * (`tsSymbolResolver.ts`) with generic architectural boundary rule evaluation
+ * (`boundaryEvaluator.ts`).
  */
 import path from 'node:path';
 import ts from 'typescript';
@@ -19,10 +19,7 @@ import {
   type SrcGraphEdge,
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
-import {
-  evaluateEdgeViolations,
-  type BoundaryForbiddenRule,
-} from '../dependencyBoundaryRules';
+import { evaluateEdgeViolations } from './boundaryEvaluator';
 import {
   classifySourceFile,
   isBarrelFile,
@@ -30,17 +27,17 @@ import {
   isTrackedGraphSource,
 } from './sourceClassifier';
 import { buildTsGraphContext } from './tsSymbolResolver';
-import type { DependencyGraphConfig } from './types';
+import type { BoundaryForbiddenRule, DependencyGraphConfig } from './types';
 
 function computeNodeScopeHealth(
   nodeMap: Map<string, SrcGraphNode>,
   config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
 ): {
-  singleFeatureScopedCount: number;
+  singleCallerCount: number;
   unusedCount: number;
   unusedNodeIds: string[];
 } {
-  let singleFeatureScopedCount = 0;
+  let singleCallerCount = 0;
   let unusedCount = 0;
   const unusedNodeIds: string[] = [];
   const { scopeLabels } = config;
@@ -78,9 +75,9 @@ function computeNodeScopeHealth(
     } else if (directCallers.length === 1) {
       const singleCaller = directCallers[0]!;
       node.scopeStatus = ScopeHealthStatus.SINGLE_CALLER;
-      node.scopedFeatureLabel = singleCaller.shortName;
+      node.scopedCallerLabel = singleCaller.shortName;
       node.scopeBadgeLabel = `Only used by: ${singleCaller.shortName}`;
-      singleFeatureScopedCount += 1;
+      singleCallerCount += 1;
     } else {
       node.scopeStatus = ScopeHealthStatus.SHARED;
 
@@ -115,7 +112,7 @@ function computeNodeScopeHealth(
   }
 
   return {
-    singleFeatureScopedCount,
+    singleCallerCount,
     unusedCount,
     unusedNodeIds: unusedNodeIds.sort(),
   };
@@ -271,7 +268,8 @@ export async function buildSrcDependencyGraph(
         sourcePath,
         dep.resolved,
         ruleSet,
-        modulesBySource
+        modulesBySource,
+        true
       )) {
         recordViolation(rule, sourcePath, dep.resolved);
       }
@@ -297,7 +295,8 @@ export async function buildSrcDependencyGraph(
             sourcePath,
             targetFile,
             ruleSet,
-            modulesBySource
+            modulesBySource,
+            false
           );
           for (const rule of targetViolations) {
             recordViolation(rule, sourcePath, targetFile);
@@ -325,7 +324,8 @@ export async function buildSrcDependencyGraph(
         sourcePath,
         targetPath,
         ruleSet,
-        modulesBySource
+        modulesBySource,
+        true
       );
       const isViolation = violatedRules.length > 0;
       const ruleName = violatedRules[0]?.name;
@@ -403,7 +403,7 @@ export async function buildSrcDependencyGraph(
     }
   }
 
-  const { singleFeatureScopedCount, unusedCount, unusedNodeIds } =
+  const { singleCallerCount, unusedCount, unusedNodeIds } =
     computeNodeScopeHealth(nodeMap, config);
 
   const resolveViolationNodeId = (
@@ -460,10 +460,17 @@ export async function buildSrcDependencyGraph(
     return a.label.localeCompare(b.label);
   });
 
+  const rules = (ruleSet?.forbidden ?? []).map((rule) => ({
+    ruleName: rule.name,
+    severity: rule.severity,
+    comment: rule.comment,
+  }));
+
   return {
     nodes,
     edges: Array.from(edgeMap.values()),
     violations,
+    rules,
     sourceAudit: {
       unusedNodeIds,
       unclassifiedSrcFiles,
@@ -475,7 +482,7 @@ export async function buildSrcDependencyGraph(
       totalLoc: totalProjectLoc,
       totalNodes: nodes.length,
       totalEdges: edgeMap.size,
-      singleFeatureScopedCount,
+      singleCallerCount,
       unusedCount,
       violationCount: violations.length,
     },

@@ -8,13 +8,12 @@
     "#shared/ui/*": "./src/components/ui/*",
     "#shared/types": "./src/types/index.ts",
     "#shared/utils/*": "./src/utils/*",
-    "#shared/services": "./src/services/index.ts",
     "#shared/services/*": "./src/services/*",
     "#shared/hooks": "./src/hooks/index.ts",
     "#shared/hooks/*": "./src/hooks/*",
     "#shared/data/*": "./src/data/*",
     "#shared/schemas/*": "./src/schemas/*",
-    "#features/*": "./src/components/features/*",
+    "#domains/*": "./src/domains/*",
     "#shell": "./src/components/shell/index.ts",
     "#context": "./src/context/index.ts",
     "#context/*": "./src/context/*",
@@ -36,6 +35,7 @@
     "@google/genai": "2.4.0",
     "@hookform/resolvers": "5.9.1",
     "@tailwindcss/vite": "4.1.14",
+    "@tanstack/react-query": "5.108.1",
     "@vitejs/plugin-react": "5.0.4",
     "bcryptjs": "3.0.3",
     "clsx": "2.1.1",
@@ -51,7 +51,8 @@
     "resend": "6.26.0",
     "tailwind-merge": "3.7.0",
     "web-push": "3.6.7",
-    "zod": "4.6.1"
+    "zod": "4.6.1",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "9.20.0",

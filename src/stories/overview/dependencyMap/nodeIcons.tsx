@@ -2,19 +2,21 @@ import type React from 'react';
 import {
   Anchor,
   AppWindow,
+  Boxes,
   Component,
   Cpu,
   Database,
   FileCheck,
   FileCode2,
-  Globe,
   Layers,
   Server,
   Share2,
+  SlidersHorizontal,
   Sparkles,
   Wrench,
 } from 'lucide-react';
 import {
+  DependencyTier,
   SrcLayerCategory,
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
@@ -35,14 +37,16 @@ export function getCategoryIcon(
       return <Server className={`${className} text-lime-400`} />;
 
     // Column 2 (Orchestration): text-orange-300
+    case SrcLayerCategory.STORE:
+      return <Boxes className={`${className} text-orange-300`} />;
     case SrcLayerCategory.CONTEXT:
       return <Share2 className={`${className} text-orange-300`} />;
+    case SrcLayerCategory.STATE:
+      return <SlidersHorizontal className={`${className} text-orange-300`} />;
     case SrcLayerCategory.HOOKS:
       return <Anchor className={`${className} text-orange-300`} />;
     case SrcLayerCategory.SERVICES:
       return <Cpu className={`${className} text-orange-300`} />;
-    case SrcLayerCategory.API:
-      return <Globe className={`${className} text-orange-300`} />;
 
     // Column 3 (UI Design System): text-fuchsia-300
     case SrcLayerCategory.UI:
@@ -65,9 +69,15 @@ export function getCategoryIcon(
 }
 
 export function getNodeIcon(
-  node: Pick<SrcGraphNode, 'category'>,
+  node: Pick<SrcGraphNode, 'category' | 'tier'>,
   className = 'h-3.5 w-3.5 shrink-0'
 ): React.ReactElement {
+  if (
+    node.tier === DependencyTier.ORCHESTRATION &&
+    node.category === SrcLayerCategory.UTILS
+  ) {
+    return <Wrench className={`${className} text-orange-300`} />;
+  }
   return getCategoryIcon(node.category, className);
 }
 

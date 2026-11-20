@@ -30,9 +30,6 @@
         "./src/utils/*",
         "./src/utils/*/index.ts"
       ],
-      "#shared/services": [
-        "./src/services/index.ts"
-      ],
       "#shared/services/*": [
         "./src/services/*",
         "./src/services/*/index.ts"
@@ -50,9 +47,9 @@
       "#shared/schemas/*": [
         "./src/schemas/*"
       ],
-      "#features/*": [
-        "./src/components/features/*",
-        "./src/components/features/*/index.ts"
+      "#domains/*": [
+        "./src/domains/*",
+        "./src/domains/*/index.ts"
       ],
       "#shell": [
         "./src/components/shell/index.ts"
