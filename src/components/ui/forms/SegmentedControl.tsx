@@ -134,7 +134,7 @@ export function SegmentedControl<T extends string = string>(
             <button
               key={option.value}
               ref={(el) => {
-                itemRefs.current[index] = el;
+                itemRefs.current[index] = el ?? undefined;
               }}
               type="button"
               role={itemRole}

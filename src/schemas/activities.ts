@@ -8,6 +8,7 @@ import {
   DeleteActivityResponse,
   FeedSortOrder,
   GetActivitiesResponse,
+  GetActivityByIdResponse,
   GetMyTonightActivitiesResponse,
   HomeCategory,
   PlanScope,
@@ -138,6 +139,11 @@ export const addActivityResponseSchema = z.object({
 
 const createIdParamSchema = () => z.object({ id: z.string().min(1) });
 
+export const getActivityByIdParamsSchema = createIdParamSchema();
+export const getActivityByIdResponseSchema = z.object({
+  activity: activitySchema,
+}) satisfies z.ZodType<GetActivityByIdResponse>;
+
 export const togglePlusOneParamsSchema = createIdParamSchema();
 export const togglePlusOneRequestSchema = z.object({
   userDate: z.string().optional(),
@@ -172,6 +178,12 @@ export const activitiesContracts = createContractGroup(
       auth: ContractAuthLevel.REQUIRED,
       query: getMyTonightActivitiesQuerySchema,
       response: getMyTonightActivitiesResponseSchema,
+    }),
+    getActivityById: r.get('/:id', 'Get a single activity by ID for direct link views', {
+      auth: ContractAuthLevel.OPTIONAL,
+      params: getActivityByIdParamsSchema,
+      response: getActivityByIdResponseSchema,
+      errorStatusCodes: [404],
     }),
     addActivity: r.post('/', 'Create an activity (enforces 3 activities per day per user & links trending ideas)', {
       auth: ContractAuthLevel.REQUIRED,

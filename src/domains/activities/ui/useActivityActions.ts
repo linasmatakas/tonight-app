@@ -9,7 +9,7 @@ import {
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
-import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
+import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import {
   useActivitiesFeed,
@@ -29,11 +29,8 @@ import {
 
 function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const scope = useActivityFeedFilters((s) => s.scope);
-  const selectedCategory = useActivityFeedFilters((s) => s.selectedCategory);
-  const sortOrder = useActivityFeedFilters((s) => s.sortOrder);
-  const searchQuery = useActivityFeedFilters((s) => s.searchQuery);
-  const includePast = useActivityFeedFilters((s) => s.includePast);
+  const { scope, selectedCategory, sortOrder, searchQuery, includePast } =
+    useFeedFilters();
 
   return useMemo(
     () => ({
@@ -82,8 +79,7 @@ export function useActivityActions() {
   const user = useAuth((s) => s.user);
   const token = useAuth((s) => s.token);
   const filters = useActivitiesFeedFiltersInput();
-  const scope = useActivityFeedFilters((s) => s.scope);
-  const setScope = useActivityFeedFilters((s) => s.setScope);
+  const { scope, setScope } = useFeedFilters();
   const {
     myTonightActivities,
     addActivity,

@@ -108,7 +108,7 @@ export function SelectableGroup<T extends string = string>(
   const { itemRefs, getTabIndex, listenKeyDown } = useRovingOptionSelect({
     options,
     value,
-    onChange,
+    onChange: onChange ? (nextValue: T) => onChange(nextValue) : undefined,
     disabled,
   });
 
@@ -152,7 +152,7 @@ export function SelectableGroup<T extends string = string>(
             <SelectableItem
               key={option.value}
               ref={(el) => {
-                itemRefs.current[index] = el;
+                itemRefs.current[index] = el ?? undefined;
               }}
               variant={variant}
               isSelected={isSelected}

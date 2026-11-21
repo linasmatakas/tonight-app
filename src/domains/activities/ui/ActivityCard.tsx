@@ -1,22 +1,63 @@
 import React, { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
-import { Activity, ModalType, PlanScope, ToastVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, AvatarSize, AvatarColor, CardVariant, DotSize, DotTone, IconSize, IconTone } from '#shared/types';
+import {
+  Activity,
+  ActivityCardMode,
+  AppRoutePath,
+  ModalType,
+  PlanScope,
+  ToastVariant,
+  BadgeVariant,
+  BadgeSize,
+  ButtonVariant,
+  ButtonSize,
+  AvatarSize,
+  AvatarColor,
+  CardVariant,
+  DotSize,
+  DotTone,
+  IconSize,
+  IconTone,
+} from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
+import { buildActivityShareUrl } from '#shared/utils/routes';
+import {
+  ClipboardErrorReason,
+  copyTextToClipboard,
+} from '#shared/services/clipboardService';
 import { getCategoryMeta } from '#shared/data/categories';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import { formatTimeAgo } from '#shared/utils/time';
-import { Card, Divider, Dot, Button, IconButton, Badge, Avatar, Stack, Row, Icon } from '#shared/ui';
+import {
+  Card,
+  Divider,
+  Dot,
+  Button,
+  IconButton,
+  Badge,
+  Avatar,
+  Stack,
+  Row,
+  Icon,
+} from '#shared/ui';
 import { cn } from '#shared/utils/classNames';
 
 export interface ActivityCardProps {
   activity: Activity;
+  mode?: ActivityCardMode;
+  onDeleted?: () => void;
   key?: React.Key;
 }
 
-export function ActivityCard({ activity }: ActivityCardProps) {
+export function ActivityCard({
+  activity,
+  mode = ActivityCardMode.CARD,
+  onDeleted,
+}: ActivityCardProps) {
   const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
   const { runTogglePlusOne, runDeleteActivity } = useActivityActions();
   const openModal = useModal((s) => s.openModal);
@@ -24,13 +65,18 @@ export function ActivityCard({ activity }: ActivityCardProps) {
   const user = useAuth((s) => s.user);
   const [animatingPlus, setAnimatingPlus] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  const isDoingThis = !!activity.hasPlusOned || myTonightActivities.some(
-    (a) => a.id === activity.id || a.title.toLowerCase() === activity.title.toLowerCase()
-  );
+  const isDetail = mode === ActivityCardMode.DETAIL;
+  const isDoingThis =
+    !!activity.hasPlusOned ||
+    myTonightActivities.some(
+      (a) =>
+        a.id === activity.id ||
+        a.title.toLowerCase() === activity.title.toLowerCase()
+    );
 
   const isHome = activity.scope === PlanScope.HOME;
-
   const catMeta = getCategoryMeta(activity.category, activity.scope);
   const isMine = !!activity.isAuthor;
 
@@ -40,41 +86,39 @@ export function ActivityCard({ activity }: ActivityCardProps) {
     await runTogglePlusOne(activity.id);
   };
 
-  const actionShareClick = () => {
-    const venueLabel = isHome
-      ? getHomeSpaceDisplay(activity.venueOrPlace)
-      : (activity.venueOrPlace || catMeta.name);
-    const shareText = isHome
-      ? `Tonight: "${activity.title}" (${venueLabel}) via Tonight app`
-      : `Tonight in ${activity.city}: "${activity.title}" (${venueLabel}) via Tonight app`;
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(shareText)
-        .then(() => {
-          setCopied(true);
-          triggerToast('Copied plan to clipboard! 🌙', undefined, ToastVariant.SUCCESS);
-          setTimeout(() => setCopied(false), 2000);
-        })
-        .catch(() => {
-          triggerToast(
-            'Could not copy to clipboard',
-            'Permission denied or clipboard unavailable',
-            ToastVariant.ERROR
-          );
-        });
-    } else {
+  const actionShareClick = async () => {
+    const shareUrl = buildActivityShareUrl(activity.id);
+    const result = await copyTextToClipboard(shareUrl);
+    if (result.ok) {
+      setCopied(true);
+      triggerToast('Copied plan link to clipboard! 🌙', shareUrl, ToastVariant.SUCCESS);
+      setTimeout(() => setCopied(false), 2000);
+      return;
+    }
+
+    if (result.reason === ClipboardErrorReason.UNAVAILABLE) {
       triggerToast(
         'Clipboard unavailable',
         'Your browser does not allow clipboard copying',
         ToastVariant.WARNING
       );
+      return;
     }
+
+    triggerToast(
+      'Could not copy to clipboard',
+      'Permission denied or clipboard unavailable',
+      ToastVariant.ERROR
+    );
   };
 
   const actionOpenVenueMap = () => {
-    if (!activity.venueOrPlace) {return;}
+    if (!activity.venueOrPlace) {
+      return;
+    }
     openModal(ModalType.VENUE_MAP, {
       venue: activity.venueOrPlace,
-      city: activity.city,
+      city: activity.city ?? '',
       activityTitle: activity.title,
       lat: activity.lat,
       lng: activity.lng,
@@ -85,16 +129,23 @@ export function ActivityCard({ activity }: ActivityCardProps) {
   };
 
   const actionDeleteActivity = async () => {
-    await runDeleteActivity(activity.id);
+    if (deleting) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      const res = await runDeleteActivity(activity.id);
+      if (res.ok) {
+        onDeleted?.();
+      }
+    } finally {
+      setDeleting(false);
+    }
   };
 
-  return (
-    <Card
-      variant={isDoingThis ? CardVariant.ACCENT : CardVariant.DEFAULT}
-      padded
-    >
-      <Stack lg between className="h-full">
-        <Stack md>
+  const content = (
+    <Stack lg between className="h-full">
+      <Stack md>
         {/* Header: Category & Community Status */}
         <Row between sm>
           {/* Category Pill & Your Post badge */}
@@ -120,18 +171,40 @@ export function ActivityCard({ activity }: ActivityCardProps) {
                 {activity.vibe}
               </Badge>
             )}
-            <span className="text-caption">{formatTimeAgo(activity.createdAt instanceof Date ? activity.createdAt : new Date(activity.createdAt))}</span>
+            <span className="text-caption">
+              {formatTimeAgo(
+                activity.createdAt instanceof Date
+                  ? activity.createdAt
+                  : new Date(activity.createdAt)
+              )}
+            </span>
           </Row>
         </Row>
 
         {/* Title & Description */}
         <Stack xs>
           <h3 className="text-subheading font-semibold tracking-tight text-content-primary sm:text-heading">
-            {activity.title}
+            {isDetail ? (
+              activity.title
+            ) : (
+              <Link
+                to={AppRoutePath.ACTIVITY_DETAIL}
+                params={{ activityId: String(activity.id) }}
+                search={true}
+                className="hover:text-accent-content transition-colors focus-visible:outline-none focus-visible:underline"
+              >
+                {activity.title}
+              </Link>
+            )}
           </h3>
 
           {activity.description && (
-            <p className="text-body-muted line-clamp-2 leading-relaxed">
+            <p
+              className={cn(
+                'text-body-muted leading-relaxed',
+                isDetail ? 'whitespace-pre-wrap' : 'line-clamp-2'
+              )}
+            >
               {activity.description}
             </p>
           )}
@@ -149,10 +222,19 @@ export function ActivityCard({ activity }: ActivityCardProps) {
                   onClick={actionOpenVenueMap}
                   className="group/map"
                   title="View venue location & map"
-                  leftIcon={<Icon icon={MapPin} size={IconSize.XS} tone={IconTone.WARNING} className="group-hover/map:scale-110 transition-transform" />}
+                  leftIcon={
+                    <Icon
+                      icon={MapPin}
+                      size={IconSize.XS}
+                      tone={IconTone.WARNING}
+                      className="group-hover/map:scale-110 transition-transform"
+                    />
+                  }
                 >
                   <span className="truncate max-w-[150px]">{activity.venueOrPlace}</span>
-                  <span className="text-micro text-warning-content font-normal underline decoration-warning-line">Map</span>
+                  <span className="text-micro text-warning-content font-normal underline decoration-warning-line">
+                    Map
+                  </span>
                 </Button>
               )}
 
@@ -219,6 +301,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
               <IconButton
                 variant={ButtonVariant.DANGER_GHOST}
                 size={ButtonSize.SM}
+                disabled={deleting}
                 onClick={actionDeleteActivity}
                 aria-label={activity.plusOnesCount > 1 ? 'Leave plan' : 'Delete plan'}
                 title={
@@ -237,7 +320,13 @@ export function ActivityCard({ activity }: ActivityCardProps) {
               onClick={actionShareClick}
               aria-label="Share idea"
               title="Share idea"
-              icon={copied ? <Icon icon={Check} size={IconSize.SM} tone={IconTone.SUCCESS} /> : <Icon icon={Share2} size={IconSize.SM} />}
+              icon={
+                copied ? (
+                  <Icon icon={Check} size={IconSize.SM} tone={IconTone.SUCCESS} />
+                ) : (
+                  <Icon icon={Share2} size={IconSize.SM} />
+                )
+              }
             />
 
             {/* Action: +1 Button (Active) or Joined Count Badge (Expired) */}
@@ -260,10 +349,10 @@ export function ActivityCard({ activity }: ActivityCardProps) {
                   !user
                     ? 'Sign in or register to join activities'
                     : isDoingThis
-                    ? "You're in! Click to leave and free up your tonight slot."
-                    : mySlotsRemaining <= 0
-                    ? 'All 3 tonight slots are filled. Free a slot in your itinerary first.'
-                    : "+1 I'm in! (Locks into your 3 tonight plans)"
+                      ? "You're in! Click to leave and free up your tonight slot."
+                      : mySlotsRemaining <= 0
+                        ? 'All 3 tonight slots are filled. Free a slot in your itinerary first.'
+                        : "+1 I'm in! (Locks into your 3 tonight plans)"
                 }
                 className="group shrink-0"
               >
@@ -298,7 +387,16 @@ export function ActivityCard({ activity }: ActivityCardProps) {
           </Row>
         </Row>
       </Stack>
-      </Stack>
+    </Stack>
+  );
+
+  if (isDetail) {
+    return content;
+  }
+
+  return (
+    <Card variant={isDoingThis ? CardVariant.ACCENT : CardVariant.DEFAULT} padded>
+      {content}
     </Card>
   );
 }

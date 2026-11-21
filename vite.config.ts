@@ -5,7 +5,11 @@ import { defineConfig } from 'vite';
 import { appMetricsPlugin } from './build-metrics/metricsHelper';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), appMetricsPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    appMetricsPlugin(),
+  ],
     resolve: {
       alias: [
         { find: /^#shared\/ui$/, replacement: path.resolve(__dirname, 'src/components/ui/index.ts') },

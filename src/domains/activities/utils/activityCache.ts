@@ -52,6 +52,17 @@ export function buildMyTonightQueryKey(viewerKey: ViewerKey, userDate: string) {
   return ['activities', 'my-tonight', viewerKey, userDate] as const;
 }
 
+export function buildActivityDetailPrefixKey(viewerKey: ViewerKey) {
+  return ['activities', 'detail', viewerKey] as const;
+}
+
+export function buildActivityDetailQueryKey(
+  viewerKey: ViewerKey,
+  activityId: number
+) {
+  return [...buildActivityDetailPrefixKey(viewerKey), activityId] as const;
+}
+
 export function matchesFeedQueryFilters(
   activity: Activity,
   filters: ActivitiesFeedQueryFilters | undefined
@@ -68,7 +79,7 @@ export function matchesFeedQueryFilters(
   if (
     filters.scope !== ScopeFilter.HOME &&
     filters.city &&
-    activity.city.toLowerCase() !== filters.city.toLowerCase()
+    (activity.city ?? '').toLowerCase() !== filters.city.toLowerCase()
   ) {
     return false;
   }

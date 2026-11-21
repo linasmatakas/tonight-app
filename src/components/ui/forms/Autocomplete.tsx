@@ -156,7 +156,12 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
 
   return (
     <FormFieldWrapper {...wrapperProps}>
-      <div ref={containerRef} className={cn('relative w-full', className)}>
+      <div
+        ref={(el) => {
+          containerRef.current = el ?? undefined;
+        }}
+        className={cn('relative w-full', className)}
+      >
         <div
           className={cn(
             getControlSurfaceClasses({

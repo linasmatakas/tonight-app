@@ -40,6 +40,11 @@ export enum FeedViewMode {
   MAP = 'map',
 }
 
+export enum ActivityCardMode {
+  CARD = 'card',
+  DETAIL = 'detail',
+}
+
 export interface AnonymousAuthor {
   alias: string; // e.g., "Neon Wanderer", "Midnight Reader", "Velvet Stargazer"
   avatarColor: AvatarColor;
@@ -124,6 +129,10 @@ export interface GetActivitiesResponse {
 
 export interface GetMyTonightActivitiesResponse {
   activities: Activity[];
+}
+
+export interface GetActivityByIdResponse {
+  activity: Activity;
 }
 
 export interface AddActivityResponse {

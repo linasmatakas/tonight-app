@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Globe, Building2, TrendingUp, Sparkles, Home, Search, X, ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
 import { useSelectedCity } from '#domains/places';
-import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
+import { useFeedFilters } from './useFeedFilters';
 import { getCategoriesForScope, toCategoryOption } from '#shared/data/categories';
 import {
   ScopeFilter,
@@ -38,16 +38,21 @@ export function ScopeFilterBar() {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const {
     scope,
-    setScope,
     selectedCategory,
     setSelectedCategory,
     sortOrder,
     setSortOrder,
     searchQuery,
     setSearchQuery,
-  } = useActivityFeedFilters();
+    updateFilters,
+  } = useFeedFilters();
 
   const [showAllCategories, setShowAllCategories] = useState(false);
+  const [searchInput, setSearchInput] = useState(searchQuery);
+
+  useEffect(() => {
+    setSearchInput((prev) => (prev.trim() === searchQuery ? prev : searchQuery));
+  }, [searchQuery]);
 
   const currentCategories = React.useMemo(() => getCategoriesForScope(scope), [scope]);
   const INITIAL_VISIBLE_COUNT = 4;
@@ -66,18 +71,23 @@ export function ScopeFilterBar() {
     : currentCategories.slice(0, INITIAL_VISIBLE_COUNT);
 
   const actionScopeChange = (newScope: ScopeFilter) => {
-    setScope(newScope);
     const validInNewScope = getCategoriesForScope(newScope).some((c) => c.id === selectedCategory);
-    if (!validInNewScope && selectedCategory !== ALL_FILTER) {
-      setSelectedCategory(ALL_FILTER);
-    }
+    updateFilters({
+      scope: newScope,
+      ...(!validInNewScope && selectedCategory !== ALL_FILTER
+        ? { selectedCategory: ALL_FILTER }
+        : {}),
+    });
   };
 
   const actionSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+    const nextValue = e.target.value;
+    setSearchInput(nextValue);
+    setSearchQuery(nextValue);
   };
 
   const actionClearSearch = () => {
+    setSearchInput('');
     setSearchQuery('');
   };
 
@@ -142,13 +152,13 @@ export function ScopeFilterBar() {
           <div className="flex-1 sm:w-56 md:w-64">
             <InputField
               type="text"
-              value={searchQuery}
+              value={searchInput}
               onChange={actionSearchChange}
               placeholder="Search plans, venues, vibes..."
               compact
               leftElement={<Icon icon={Search} size={IconSize.MD} tone={IconTone.MUTED} />}
               rightElement={
-                searchQuery ? (
+                searchInput ? (
                   <IconButton
                     icon={<Icon icon={X} size={IconSize.SM} />}
                     aria-label="Clear search"

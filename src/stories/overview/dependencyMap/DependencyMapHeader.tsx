@@ -9,6 +9,7 @@ import {
   HelpCircle,
   Network,
   RotateCcw,
+  Route,
 } from 'lucide-react';
 import type { SrcDependencyGraphPayload } from '#storybook/overview/dependencyGraphTypes';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';
@@ -22,6 +23,7 @@ export interface DependencyMapHeaderProps {
   summary: SrcDependencyGraphPayload['summary'];
   activeSingleCallerCount: number;
   typesAndDataCount: number;
+  routeCount: number;
   hasSelectedNode: boolean;
   view: DependencyMapViewState;
   actions: DependencyMapActions;
@@ -32,6 +34,7 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
   summary,
   activeSingleCallerCount,
   typesAndDataCount,
+  routeCount,
   hasSelectedNode,
   view,
   actions,
@@ -104,10 +107,31 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
           />
           <span>Violation</span>
         </span>
+        {view.showRoutes && (
+          <span className="inline-flex items-center gap-1.5 text-sky-300">
+            <span
+              aria-hidden="true"
+              className="inline-block h-0.5 w-4 rounded-full bg-sky-400 shadow-sm shadow-sky-400/50"
+            />
+            <span>Route →</span>
+          </span>
+        )}
       </div>
     }
     rightContent={
       <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
+        <OverviewFilterButton
+          active={view.showRoutes}
+          activeClassName="border-sky-500/70 bg-sky-950/50 text-sky-200"
+          title="Toggle live TanStack Router routes overlay on top of the dependency map"
+          onClick={actions.actionToggleShowRoutes}
+        >
+          <Route className="h-3.5 w-3.5 text-sky-400" />
+          <span>
+            {view.showRoutes ? `Routes: On (${routeCount})` : `Routes: Off (${routeCount})`}
+          </span>
+        </OverviewFilterButton>
+
         <OverviewFilterButton active={view.showLoc} onClick={actions.actionToggleShowLoc}>
           <FileCode2 className="h-3.5 w-3.5 text-zinc-300" />
           <span>{view.showLoc ? 'LOC: On' : 'LOC: Off'}</span>

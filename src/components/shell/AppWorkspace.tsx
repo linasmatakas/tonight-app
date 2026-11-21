@@ -1,8 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider } from '@tanstack/react-router';
 import { subscribeAuthIdentity } from '#domains/auth';
-import { MainFeed } from '#domains/activities/ui/MainFeed';
-import { AppShell } from '#shell';
+import { createAppRouter } from './router';
 
 const appQueryClient = new QueryClient({
   defaultOptions: {
@@ -20,6 +20,17 @@ interface AppWorkspaceProps {
 }
 
 export default function AppWorkspace({ onReplayIntro, onReady }: AppWorkspaceProps) {
+  const router = useMemo(
+    () => createAppRouter({ onReplayIntro }),
+    // Create the router instance once; keep context updated via router.update below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  useEffect(() => {
+    router.update({ context: { onReplayIntro } });
+  }, [router, onReplayIntro]);
+
   useEffect(() => {
     onReady?.();
   }, [onReady]);
@@ -32,9 +43,7 @@ export default function AppWorkspace({ onReplayIntro, onReady }: AppWorkspacePro
 
   return (
     <QueryClientProvider client={appQueryClient}>
-      <AppShell>
-        <MainFeed onReplayIntro={onReplayIntro} />
-      </AppShell>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   );
 }

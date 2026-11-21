@@ -419,10 +419,12 @@ bindContractRoute(
           .map((feat: PhotonCityFeature): RankedCityItem | undefined => {
             const props = feat.properties || {};
             const coords = feat.geometry?.coordinates || [];
+            const lat = coords[1];
+            const lng = coords[0];
             const cityName = props['name:en'] || props.name || props.city || '';
             const stateName = props['state:en'] || props.state || '';
             const countryName = props['country:en'] || props.country || '';
-            if (!cityName) {return undefined;}
+            if (!cityName || lat === undefined || lng === undefined) {return undefined;}
 
             const osmVal = (props.osm_value || '').toLowerCase();
             const osmType = (props.type || '').toLowerCase();
@@ -436,8 +438,8 @@ bindContractRoute(
               region: stateName || cityName,
               country: countryName || 'Global',
               displayName,
-              lat: coords[1],
-              lng: coords[0],
+              lat,
+              lng,
               importance,
             };
           })

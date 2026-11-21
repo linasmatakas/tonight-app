@@ -1,8 +1,9 @@
 import React, { Suspense, useState } from 'react';
+import { Outlet, useRouteContext } from '@tanstack/react-router';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
-import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
+import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivitiesFeedView } from './useActivityActions';
 import { TonightSlotsBar } from './TonightSlotsBar';
@@ -43,6 +44,7 @@ import {
   SegmentedControlSize,
   IconSize,
   IconTone,
+  type AppRouterContext,
 } from '#shared/types';
 import { stringToDate } from '#shared/utils/date';
 import { Moon, Plus, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
@@ -51,12 +53,15 @@ interface MainFeedProps {
   onReplayIntro?: () => void;
 }
 
-export function MainFeed({ onReplayIntro }: MainFeedProps) {
+export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {}) {
+  const routeContext = useRouteContext({
+    strict: false,
+  }) as Partial<AppRouterContext>;
+  const onReplayIntro = onReplayIntroProp ?? routeContext.onReplayIntro;
+
   const { activities, loading, activeTonightDate } = useActivitiesFeedView();
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
-  const scope = useActivityFeedFilters((s) => s.scope);
-  const includePast = useActivityFeedFilters((s) => s.includePast);
-  const setIncludePast = useActivityFeedFilters((s) => s.setIncludePast);
+  const { scope, includePast, setIncludePast } = useFeedFilters();
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
@@ -66,7 +71,7 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
   const [feedViewMode, setFeedViewMode] = useState<FeedViewMode>(FeedViewMode.GRID);
 
   const actionOpenSuggestions = () => {
-    openModal(ModalType.SUGGESTIONS);
+    openModal(ModalType.SUGGESTIONS, { initialScope: scope });
   };
 
   const actionOpenAuthCreate = () => {
@@ -275,6 +280,8 @@ export function MainFeed({ onReplayIntro }: MainFeedProps) {
           )}
         </Stack>
       </section>
+
+      <Outlet />
     </Stack>
   );
 }

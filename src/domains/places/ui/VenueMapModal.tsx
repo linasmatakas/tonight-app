@@ -10,6 +10,10 @@ import {
   Star,
 } from 'lucide-react';
 import { useMapWheelZoom } from '#shared/hooks/ui';
+import {
+  ClipboardErrorReason,
+  copyTextToClipboard,
+} from '#shared/services/clipboardService';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '../store/useSelectedCity';
@@ -178,20 +182,25 @@ export function VenueMapModal({
   }, []);
 
 
-  const actionCopyAddress = () => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(fullSearchQuery)
-        .then(() => {
-          setCopied(true);
-          triggerToast('Copied to clipboard', fullSearchQuery, ToastVariant.SUCCESS);
-          setTimeout(() => setCopied(false), 2000);
-        })
-        .catch(() => {
-          triggerToast('Copy failed', 'Clipboard access denied or unavailable', ToastVariant.ERROR);
-        });
-    } else {
-      triggerToast('Clipboard unavailable', 'Your browser does not allow clipboard copying', ToastVariant.WARNING);
+  const actionCopyAddress = async () => {
+    const result = await copyTextToClipboard(fullSearchQuery);
+    if (result.ok) {
+      setCopied(true);
+      triggerToast('Copied to clipboard', fullSearchQuery, ToastVariant.SUCCESS);
+      setTimeout(() => setCopied(false), 2000);
+      return;
     }
+
+    if (result.reason === ClipboardErrorReason.UNAVAILABLE) {
+      triggerToast(
+        'Clipboard unavailable',
+        'Your browser does not allow clipboard copying',
+        ToastVariant.WARNING
+      );
+      return;
+    }
+
+    triggerToast('Copy failed', 'Clipboard access denied or unavailable', ToastVariant.ERROR);
   };
 
   const actionPlanHere = () => {
@@ -313,7 +322,12 @@ export function VenueMapModal({
     >
       {/* Embedded Interactive Map */}
       <div className="relative w-full h-72 sm:h-96 bg-surface-primary">
-        <div ref={mapContainerRef} className="w-full h-full z-0" />
+        <div
+          ref={(el) => {
+            mapContainerRef.current = el ?? undefined;
+          }}
+          className="w-full h-full z-0"
+        />
 
         {/* Quick overlay helper badge */}
         <div className="absolute top-3 left-3 z-10">

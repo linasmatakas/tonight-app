@@ -26,12 +26,22 @@ async function startServer() {
   app.use('/storybook', storybookRouter);
 
   // Vite Middleware (development) vs Static Assets (production)
+  let viteServerPromise:
+    | Promise<Awaited<ReturnType<typeof createViteServer>>>
+    | undefined;
   if (process.env.NODE_ENV !== 'production') {
-    const vite = await createViteServer({
+    const vitePromise = createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
-    app.use(vite.middlewares);
+    viteServerPromise = vitePromise;
+    app.use((req, res, next) => {
+      vitePromise
+        .then((vite) => {
+          vite.middlewares(req, res, next);
+        })
+        .catch(next);
+    });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
@@ -45,8 +55,13 @@ async function startServer() {
     startNotificationScheduler();
   });
 
+  if (viteServerPromise) {
+    await viteServerPromise;
+  }
+
   const shutdown = () => {
     stopNotificationScheduler();
+    void viteServerPromise?.then((vite) => vite.close()).catch(() => undefined);
     httpServer.close(() => {
       process.exit(0);
     });
@@ -58,4 +73,5 @@ async function startServer() {
 
 startServer().catch((err) => {
   console.error('Failed to start server:', err);
+  process.exit(1);
 });

@@ -43,7 +43,10 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-hooks/set-state-in-effect': 'off', // In React 19 / RC experimental rule; disabled for standard effect patterns
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      'react-refresh/only-export-components': [
+        'warn',
+        { allowConstantExport: true },
+      ],
       ...jsxA11y.configs.recommended.rules,
 
       // Core Best Practices

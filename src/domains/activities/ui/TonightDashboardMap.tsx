@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import { useMapWheelZoom } from '#shared/hooks/ui';
 import { useModal } from '#shared/store/ui';
-import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
+import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, CardVariant, DividerTone, DotSize, DotTone, LayoutAlign, IconSize, IconTone } from '#shared/types';
@@ -20,7 +20,7 @@ interface TonightDashboardMapProps {
 }
 
 export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
-  const scope = useActivityFeedFilters((s) => s.scope);
+  const { scope } = useFeedFilters();
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
   const { runTogglePlusOne } = useActivityActions();
@@ -58,7 +58,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const actionOpenVenueModal = (act: Activity) => () => {
     openModal(ModalType.VENUE_MAP, {
       venue: act.venueOrPlace || act.title,
-      city: act.city,
+      city: act.city ?? '',
       activityTitle: act.title,
       lat: act.lat,
       lng: act.lng,
@@ -85,7 +85,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
 
     const isCity =
       scope === ScopeFilter.WORLDWIDE ||
-      act.city.toLowerCase() === selectedCity.city.toLowerCase() ||
+      (act.city ?? '').toLowerCase() === selectedCity.city.toLowerCase() ||
       selectedCity.city.toLowerCase() === ALL_FILTER;
     if (!isCity) {return false;}
     if (activeCategoryFilter !== ALL_FILTER) {
@@ -111,7 +111,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
 
     // Try finding matching curated venue
     if (act.venueOrPlace) {
-      const matched = findMatchingVenue(act.venueOrPlace, act.city);
+      const matched = findMatchingVenue(act.venueOrPlace, act.city ?? '');
       if (matched) {
         return [matched.lat, matched.lng];
       }
@@ -254,7 +254,12 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
 
       {/* Main Leaflet Map Stage */}
       <div className="relative w-full h-[420px] sm:h-[480px]">
-        <div ref={mapContainerRef} className="w-full h-full z-0" />
+        <div
+          ref={(el) => {
+            mapContainerRef.current = el ?? undefined;
+          }}
+          className="w-full h-full z-0"
+        />
 
         {/* Selected Activity Floating Overlay Sheet / Card */}
         {selectedActivity && (

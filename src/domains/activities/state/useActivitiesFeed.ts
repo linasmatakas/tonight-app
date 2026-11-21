@@ -21,6 +21,7 @@ import {
   applyOptimisticPlusOneToFeed,
   applyServerPlusOneToFeed,
   buildActivitiesFeedQueryKey,
+  buildActivityDetailQueryKey,
   buildMyTonightQueryKey,
   prependActivityToItinerary,
   removeActivityFromItinerary,
@@ -183,12 +184,15 @@ export function useActivityFeedMutations({
         };
       }
 
+      const detailQueryKey = buildActivityDetailQueryKey(viewerKey, id);
       const cachedFeed =
         queryClient.getQueryData<GetActivitiesResponse>(feedQueryKey)
           ?.activities ?? [];
+      const cachedDetail = queryClient.getQueryData<Activity>(detailQueryKey);
       const targetActivity =
         cachedFeed.find((act) => act.id === id) ??
-        myTonightActivities.find((act) => act.id === id);
+        myTonightActivities.find((act) => act.id === id) ??
+        cachedDetail;
 
       if (targetActivity?.isExpired) {
         return {
@@ -221,6 +225,17 @@ export function useActivityFeedMutations({
         queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
           applyOptimisticPlusOneToFeed(prev, id, wasPlusOned)
         );
+        queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
+          prev
+            ? {
+                ...prev,
+                hasPlusOned: !wasPlusOned,
+                plusOnesCount: wasPlusOned
+                  ? Math.max(0, prev.plusOnesCount - 1)
+                  : prev.plusOnesCount + 1,
+              }
+            : prev
+        );
 
         if (targetActivity) {
           queryClient.setQueryData<GetMyTonightActivitiesResponse>(
@@ -239,6 +254,7 @@ export function useActivityFeedMutations({
 
         if (!plusRes.ok) {
           await refreshActivities();
+          await queryClient.invalidateQueries({ queryKey: detailQueryKey });
           return {
             ok: false,
             code: ActivityMutationErrorCode.REQUEST_FAILED,
@@ -249,6 +265,15 @@ export function useActivityFeedMutations({
         const { plusOnesCount, hasPlusOned } = plusRes.data;
         queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
           applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned)
+        );
+        queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
+          prev
+            ? {
+                ...prev,
+                plusOnesCount,
+                hasPlusOned,
+              }
+            : prev
         );
         await queryClient.invalidateQueries({ queryKey: myTonightQueryKey });
 

@@ -44,7 +44,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
       nodeId: 'shell:app',
       label: 'Shell: App Shell',
       shortName: 'App Shell',
-      sublabel: 'App.tsx + components/shell/*',
+      sublabel: 'App.tsx + shell/*',
       category: SrcLayerCategory.SHELL,
       tier: DependencyTier.CONSUMERS,
       featureSlice: 'App Shell',

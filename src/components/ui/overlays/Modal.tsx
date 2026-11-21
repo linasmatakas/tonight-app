@@ -285,7 +285,9 @@ export function Modal({
           {/* Modal Dialog Card */}
           <motion.div
             id={id}
-            ref={modalRef}
+            ref={(el) => {
+              modalRef.current = el ?? undefined;
+            }}
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
@@ -362,7 +364,9 @@ export function Modal({
 
               {/* Main Content */}
               <div
-                ref={scrollContainerRef}
+                ref={(el) => {
+                  scrollContainerRef.current = el ?? undefined;
+                }}
                 onScroll={scrollable ? listenScrollCheck : undefined}
                 className={cn(
                   'flex-1 min-h-0',

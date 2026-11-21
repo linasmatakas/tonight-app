@@ -87,7 +87,7 @@ export interface FormFieldBindingProps<TValue = unknown, TChange = NonNullable<T
   /** Field key passed automatically when spreading `{...form.getField(name)}`. */
   name?: string;
   /** Reactive per-field store subscription managed by `useAppForm` and `useFormFieldProps`. */
-  fieldStore?: FormFieldStore<TValue>;
+  fieldStore?: FormFieldStore<TValue | undefined>;
   /** Current live field value subscribed from `fieldStore` via `useSyncExternalStore`. */
   value?: TValue;
   /** Value update dispatcher wired to `fieldStore` with optional `onCustomChange` cascading resets. */
@@ -138,7 +138,7 @@ export interface FormFieldBinding<TValue = unknown> {
   name: string;
   fieldStore: FormFieldStore<TValue>;
   onChange: (
-    value: TValue | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    value: TValue | undefined | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => void;
   onBlur: (e?: React.FocusEvent<unknown>) => void;
   required: boolean;

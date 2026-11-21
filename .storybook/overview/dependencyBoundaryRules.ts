@@ -12,7 +12,10 @@ import type {
 const srcPaths = (...folders: string[]): string[] =>
   folders.map((folder) => `^src/${folder}/`);
 
-const APP_SHELL_PATHS = ['^src/App\\.tsx$', ...srcPaths('components/shell')];
+const APP_SHELL_PATHS = [
+  '^src/App\\.tsx$',
+  ...srcPaths('components/shell'),
+];
 const SHARED_COL2_STORE_PATH = '^src/store/(?!ui/)';
 const SHARED_COL2_HOOK_PATH = '^src/hooks/(?!ui/)';
 const SHARED_COL2_PATHS = [

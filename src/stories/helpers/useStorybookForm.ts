@@ -72,7 +72,7 @@ export function useStorybookForm<TProps extends StorybookFormControlArgs<unknown
       : (options?.defaultValue as string | undefined);
 
   const form = useAppForm<{ field: string }>({
-    schema: schema as unknown as z.ZodType<{ field: string }>,
+    schema: schema as unknown as UseAppFormOptions<{ field: string }>['schema'],
     defaultValues: {
       field: resolvedValue as string,
     } as UseAppFormOptions<{ field: string }>['defaultValues'],

@@ -233,7 +233,9 @@ export function Tooltip({
   const tooltipElement = isVisible ? (
     <div
       id={tooltipId}
-      ref={tooltipRef}
+      ref={(el) => {
+        tooltipRef.current = el ?? undefined;
+      }}
       role="tooltip"
       style={
         coords
@@ -271,7 +273,9 @@ export function Tooltip({
 
   return (
     <div
-      ref={containerRef}
+      ref={(el) => {
+        containerRef.current = el ?? undefined;
+      }}
       className="relative inline-flex items-center"
       onMouseEnter={actionMouseEnter}
       onMouseLeave={actionMouseLeave}

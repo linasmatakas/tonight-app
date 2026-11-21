@@ -145,7 +145,12 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
 
   return (
     <FormFieldWrapper {...wrapperProps}>
-      <div ref={containerRef} className={cn('relative w-full', className)}>
+      <div
+        ref={(el) => {
+          containerRef.current = el ?? undefined;
+        }}
+        className={cn('relative w-full', className)}
+      >
         <button
           {...controlProps}
           ref={ref}

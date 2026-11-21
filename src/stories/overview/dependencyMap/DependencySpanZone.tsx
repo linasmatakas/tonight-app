@@ -7,6 +7,7 @@ import {
 import { CATEGORY_META, TIER_THEMES } from './dependencyMapConfig';
 import type { LeftZonePartition } from './dependencyMapUtils';
 import { DependencyNodeCard } from './DependencyNodeCard';
+import { DomainRoutesStrip } from './DomainRoutesStrip';
 import { getCategoryIcon } from './nodeIcons';
 import type {
   DependencyMapActions,
@@ -158,7 +159,7 @@ export const DependencySpanZone: React.FC<DependencySpanZoneProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                    {/* Domain Col 1: Grouped UI & Widgets (full row width) */}
+                    {/* Domain Col 1: Grouped UI, Widgets & Inline Domain Routes */}
                     <div className="rounded-lg border border-blue-500/15 bg-blue-950/10 p-2.5">
                       {domain.leftNodes.length > 0 ? (
                         <div className="grid grid-cols-1 gap-2">
@@ -177,6 +178,15 @@ export const DependencySpanZone: React.FC<DependencySpanZoneProps> = ({
                         <div className="flex min-h-[44px] items-center justify-center rounded border border-dashed border-blue-500/15 font-mono text-[11px] text-blue-400/40">
                           No UI views
                         </div>
+                      )}
+
+                      {view.showRoutes && (
+                        <DomainRoutesStrip
+                          domainKey={domain.key}
+                          routes={view.routesByDomainKey.get(domain.key) ?? []}
+                          selectedNodeId={selection.selectedNode?.id}
+                          actions={actions}
+                        />
                       )}
                     </div>
 

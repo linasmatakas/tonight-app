@@ -56,6 +56,8 @@ export enum ConnectorRelation {
   VIOLATION_ACTIVE = 'violation-active',
   VIOLATION_AMBIENT = 'violation-ambient',
   AMBIENT = 'ambient',
+  ROUTE_PAGE = 'route-page',
+  ROUTE_MODAL = 'route-modal',
 }
 
 export interface BoundaryViolationItem {
@@ -118,9 +120,43 @@ export interface BoundaryRuleSummaryItem {
   comment: string;
 }
 
+export enum RoutePresentation {
+  PAGE = 'page',
+  MODAL = 'modal',
+}
+
+export interface SrcExtractedRouteItem {
+  readonly fullPath: string;
+  readonly parentPath?: string;
+  readonly componentName: string;
+  readonly componentFile: string;
+  readonly componentFilePath: string;
+  readonly targetNodeId: string;
+  readonly domainKey: string;
+  readonly isLazy: boolean;
+  readonly presentation: RoutePresentation;
+  readonly searchParamKeys?: readonly string[];
+}
+
+export interface AppRouteSummary {
+  readonly id: string;
+  readonly fullPath: string;
+  readonly parentPath?: string;
+  readonly title: string;
+  readonly presentation: RoutePresentation;
+  readonly targetNodeId: string;
+  readonly domainKey: string;
+  readonly componentName: string;
+  readonly componentFile: string;
+  readonly isLazy?: boolean;
+  readonly description: string;
+  readonly searchParamKeys?: readonly string[];
+}
+
 export interface SrcDependencyGraphPayload {
   nodes: SrcGraphNode[];
   edges: SrcGraphEdge[];
+  routes?: SrcExtractedRouteItem[];
   violations: BoundaryViolationItem[];
   rules: BoundaryRuleSummaryItem[];
   sourceAudit: {

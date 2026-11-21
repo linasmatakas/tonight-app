@@ -20,7 +20,12 @@ export function VenueMapCanvas({
 }: VenueMapCanvasProps) {
   return (
     <div className="relative rounded-control border border-line-default overflow-hidden bg-surface-primary">
-      <div ref={containerRef} className="w-full h-44 sm:h-48 z-0" />
+      <div
+        ref={(el) => {
+          containerRef.current = el ?? undefined;
+        }}
+        className="w-full h-44 sm:h-48 z-0"
+      />
 
       {/* Map Header / Location Indicator Badge */}
       <div className="absolute top-2 left-2 z-10 bg-surface-secondary/90 backdrop-blur-md px-2.5 py-1 rounded-compact border border-line-strong text-micro text-content-primary flex items-center gap-1.5 shadow-md max-w-[80%] truncate">

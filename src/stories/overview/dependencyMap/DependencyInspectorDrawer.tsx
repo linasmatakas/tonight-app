@@ -6,6 +6,10 @@ import {
   GripHorizontal,
 } from 'lucide-react';
 import {
+  RoutePresentation,
+  type AppRouteSummary,
+} from '#storybook/overview/dependencyGraphTypes';
+import {
   ScopeHealthStatus,
   type SrcGraphNode,
   type TransitiveCallerImpact,
@@ -195,7 +199,7 @@ export interface DependencyInspectorDrawerProps {
 export const DependencyInspectorDrawer: React.FC<
   DependencyInspectorDrawerProps
 > = ({ nodeById, view, selection, actions }) => {
-  const { showLoc, showTransitive, inspectorHeight } = view;
+  const { showLoc, showTransitive, inspectorHeight, routesByNodeId } = view;
   const {
     selectedNode,
     selectedFileInfo,
@@ -301,34 +305,57 @@ export const DependencyInspectorDrawer: React.FC<
 
               <div className="min-h-0 flex-1 overflow-y-auto pr-1 space-y-1.5">
                 <div className="flex flex-wrap gap-1">
-                  {selectedFileInfo.fileEntries.map((entry) => (
-                    <code
-                      key={entry.fullPath}
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${
-                        entry.isDynamic
-                          ? 'border-amber-500/50 bg-amber-950/40 text-amber-200'
-                          : 'border-zinc-800 bg-zinc-950/90 text-zinc-300'
-                      }`}
-                    >
-                      {entry.isDynamic ? (
-                        <span className="mr-1 font-semibold text-amber-400">
-                          ⚡ lazy chunk
-                        </span>
-                      ) : undefined}
-                      {entry.shortName}
-                      {showLoc ? (
-                        <span
-                          className={
-                            entry.isDynamic
-                              ? 'ml-1 text-amber-400/80'
-                              : 'ml-1 text-zinc-400'
-                          }
-                        >
-                          · {entry.loc}L
-                        </span>
-                      ) : undefined}
-                    </code>
-                  ))}
+                  {selectedFileInfo.fileEntries.map((entry) => {
+                    const nodeRoutes = routesByNodeId.get(selectedNode.id);
+                    const matchedRoute: AppRouteSummary | undefined =
+                      nodeRoutes?.find(
+                        (r) => r.componentFile === entry.shortName
+                      );
+                    const isModalRoute =
+                      matchedRoute?.presentation === RoutePresentation.MODAL;
+
+                    return (
+                      <code
+                        key={entry.fullPath}
+                        className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${
+                          matchedRoute
+                            ? isModalRoute
+                              ? 'border-fuchsia-500/50 bg-fuchsia-950/35 text-fuchsia-100'
+                              : 'border-sky-500/50 bg-sky-950/35 text-sky-100'
+                            : entry.isDynamic
+                              ? 'border-amber-500/50 bg-amber-950/40 text-amber-200'
+                              : 'border-zinc-800 bg-zinc-950/90 text-zinc-300'
+                        }`}
+                      >
+                        {matchedRoute ? (
+                          <span
+                            className={`mr-1 font-semibold ${
+                              isModalRoute ? 'text-fuchsia-300' : 'text-sky-300'
+                            }`}
+                          >
+                            {matchedRoute.fullPath} →
+                          </span>
+                        ) : undefined}
+                        {entry.isDynamic ? (
+                          <span className="mr-1 font-semibold text-amber-400">
+                            ⚡ lazy
+                          </span>
+                        ) : undefined}
+                        {entry.shortName}
+                        {showLoc ? (
+                          <span
+                            className={
+                              entry.isDynamic
+                                ? 'ml-1 text-amber-400/80'
+                                : 'ml-1 text-zinc-400'
+                            }
+                          >
+                            · {entry.loc}L
+                          </span>
+                        ) : undefined}
+                      </code>
+                    );
+                  })}
                 </div>
 
                 {selectedNodeViolations.length > 0 ? (

@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
-import { useActivityFeedFilters } from '../store/useActivityFeedFilters';
+import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import { getCategoryMeta } from '#shared/data/categories';
@@ -13,7 +13,7 @@ import { Badge, Tooltip, Button, Card, Divider, Stack, Row, Icon } from '#shared
 export function TonightSlotsBar() {
   const { myTonightActivities, mySlotsUsed, maxSlots } = useTonightItinerary();
   const { runDeleteActivity } = useActivityActions();
-  const scope = useActivityFeedFilters((s) => s.scope);
+  const { scope } = useFeedFilters();
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const isGuest = !user;
@@ -21,14 +21,14 @@ export function TonightSlotsBar() {
   const slots = [0, 1, 2];
 
   const actionOpenSuggestions = () => {
-    openModal(ModalType.SUGGESTIONS);
+    openModal(ModalType.SUGGESTIONS, { initialScope: scope });
   };
 
   const actionOpenVenueMap = (activity: (typeof myTonightActivities)[number]) => () => {
     if (!activity.venueOrPlace) {return;}
     openModal(ModalType.VENUE_MAP, {
       venue: activity.venueOrPlace,
-      city: activity.city,
+      city: activity.city ?? '',
       activityTitle: activity.title,
       lat: activity.lat,
       lng: activity.lng,

@@ -10,10 +10,7 @@ import {
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
-import {
-  useActivityFeedFilters,
-  useTonightItinerary,
-} from '#domains/activities';
+import { useTonightItinerary } from '#domains/activities';
 import {
   ModalType,
   AuthPromptReason,
@@ -69,7 +66,6 @@ export function SuggestionsModal({
 }: SuggestionsModalProps) {
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
-  const globalScope = useActivityFeedFilters((s) => s.scope);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { addActivity, mySlotsUsed, maxSlots, myTonightActivities } = useTonightItinerary();
   const user = useAuth((s) => s.user);
@@ -91,7 +87,7 @@ export function SuggestionsModal({
     resetAi,
     viewAllMoves,
   } = useSuggestionsState(
-    payload?.initialScope || globalScope || ScopeFilter.CITY,
+    payload?.initialScope ?? ScopeFilter.CITY,
     selectedCity.city
   );
 

@@ -16,6 +16,7 @@ import {
   type BoundaryViolationItem,
   type NonGraphedSourceItem,
   type SrcDependencyGraphPayload,
+  type SrcExtractedRouteItem,
   type SrcGraphEdge,
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
@@ -125,8 +126,12 @@ export async function buildSrcDependencyGraph(
   rootDir: string,
   config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
 ): Promise<SrcDependencyGraphPayload> {
-  const { modulesBySource, resolvedTargetsBySource, sourceLinesByFile } =
-    buildTsGraphContext(rootDir, config);
+  const {
+    modulesBySource,
+    resolvedTargetsBySource,
+    sourceLinesByFile,
+    extractedRoutes,
+  } = buildTsGraphContext(rootDir, config);
 
   const nodeMap = new Map<string, SrcGraphNode>();
   const fileToNodeId = new Map<string, string>();
@@ -467,9 +472,28 @@ export async function buildSrcDependencyGraph(
     comment: rule.comment,
   }));
 
+  const routes: SrcExtractedRouteItem[] = extractedRoutes
+    .map((route) => {
+      const targetNodeId = fileToNodeId.get(route.componentFilePath);
+      if (!targetNodeId) {
+        return undefined;
+      }
+      const domainMatch = /^src\/domains\/([^/]+)\//.exec(
+        route.componentFilePath
+      );
+      const domainKey = domainMatch?.[1] ?? 'shell';
+      return {
+        ...route,
+        targetNodeId,
+        domainKey,
+      };
+    })
+    .filter((r): r is SrcExtractedRouteItem => r !== undefined);
+
   return {
     nodes,
     edges: Array.from(edgeMap.values()),
+    routes,
     violations,
     rules,
     sourceAudit: {

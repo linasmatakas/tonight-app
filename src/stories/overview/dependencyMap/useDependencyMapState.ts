@@ -11,6 +11,7 @@ import {
   BoundaryRuleName,
   DependencyTier,
   ScopeHealthStatus,
+  type AppRouteSummary,
   type BoundaryViolationItem,
   type SelectedFileEntry,
   type SrcDependencyGraphPayload,
@@ -23,6 +24,7 @@ import {
   computeConnectorBezierLines,
   computeHopDistances,
   computeInspectorFlexWeights,
+  computeRouteArrowLines,
   extractFolderPrefixAndFiles,
   groupByCategory,
   isTypesOrDataCategory,
@@ -33,6 +35,9 @@ import {
 export interface DependencyMapViewState {
   showTypesAndData: boolean;
   showLoc: boolean;
+  showRoutes: boolean;
+  routesByNodeId: Map<string, AppRouteSummary[]>;
+  routesByDomainKey: Map<string, AppRouteSummary[]>;
   hideUnconnected: boolean;
   showTransitive: boolean;
   showRulesModal: boolean;
@@ -72,21 +77,54 @@ export interface DependencyMapActions {
   actionSetInspectorHeight: (height: number) => void;
   actionToggleShowTypesAndData: () => void;
   actionToggleShowLoc: () => void;
+  actionToggleShowRoutes: () => void;
   actionToggleHideUnconnected: () => void;
   actionToggleShowTransitive: () => void;
   actionToggleRulesModal: () => void;
   registerNodeRef: (
     nodeId: string
   ) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
+  registerRouteRef: (
+    routePath: string
+  ) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
 }
 
-export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
+export function useDependencyMapState(
+  graphPayload: SrcDependencyGraphPayload,
+  registeredRoutes: readonly AppRouteSummary[] = []
+) {
   const { nodes, edges, violations, rules, sourceAudit, summary } = graphPayload;
 
   const nodeById = useMemo(
     () => new Map(nodes.map((node) => [node.id, node])),
     [nodes]
   );
+
+  const routesByNodeId = useMemo(() => {
+    const map = new Map<string, AppRouteSummary[]>();
+    for (const route of registeredRoutes) {
+      const existing = map.get(route.targetNodeId);
+      if (existing) {
+        existing.push(route);
+      } else {
+        map.set(route.targetNodeId, [route]);
+      }
+    }
+    return map;
+  }, [registeredRoutes]);
+
+  const routesByDomainKey = useMemo(() => {
+    const map = new Map<string, AppRouteSummary[]>();
+    for (const route of registeredRoutes) {
+      const existing = map.get(route.domainKey);
+      if (existing) {
+        existing.push(route);
+      } else {
+        map.set(route.domainKey, [route]);
+      }
+    }
+    return map;
+  }, [registeredRoutes]);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | undefined>(
     DEPENDENCY_MAP_DEFAULTS.defaultSelectedNodeId
@@ -96,6 +134,9 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
   );
   const [showLoc, setShowLoc] = useState<boolean>(
     DEPENDENCY_MAP_DEFAULTS.defaultShowLoc
+  );
+  const [showRoutes, setShowRoutes] = useState<boolean>(
+    DEPENDENCY_MAP_DEFAULTS.defaultShowRoutes
   );
   const [hideUnconnected, setHideUnconnected] = useState<boolean>(
     DEPENDENCY_MAP_DEFAULTS.defaultHideUnconnected
@@ -109,10 +150,12 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
   const [inspectorHeight, setInspectorHeight] = useState<number>(112);
   const [navigationTrail, setNavigationTrail] = useState<string[]>([]);
   const [svgLines, setSvgLines] = useState<SvgCurveLine[]>([]);
+  const [routeSvgLines, setRouteSvgLines] = useState<SvgCurveLine[]>([]);
 
   const scrollViewportRef = useRef<HTMLDivElement>(undefined);
   const boardRef = useRef<HTMLDivElement>(undefined);
   const nodeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const routeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const typesAndDataCount = useMemo(
     () => nodes.filter((n) => isTypesOrDataCategory(n.category)).length,
@@ -292,7 +335,16 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
         showTypesAndData,
       })
     );
-  }, [edges, nodeById, selectedNode, showTypesAndData]);
+    setRouteSvgLines(
+      computeRouteArrowLines({
+        container,
+        routes: registeredRoutes,
+        nodeElementRefs: nodeElementRefs.current,
+        routeElementRefs: routeElementRefs.current,
+        showRoutes,
+      })
+    );
+  }, [edges, nodeById, selectedNode, showTypesAndData, registeredRoutes, showRoutes]);
 
   useLayoutEffect(() => {
     recomputeConnectorLines();
@@ -300,6 +352,7 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
     recomputeConnectorLines,
     groupsByTier,
     showLoc,
+    showRoutes,
     showRulesModal,
     inspectorHeight,
   ]);
@@ -371,6 +424,10 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
     setShowLoc((prev) => !prev);
   }, []);
 
+  const actionToggleShowRoutes = useCallback(() => {
+    setShowRoutes((prev) => !prev);
+  }, []);
+
   const actionToggleHideUnconnected = useCallback(() => {
     setHideUnconnected((prev) => !prev);
   }, []);
@@ -396,6 +453,18 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
           nodeElementRefs.current.set(nodeId, element);
         } else {
           nodeElementRefs.current.delete(nodeId);
+        }
+      },
+    []
+  );
+
+  const registerRouteRef = useCallback(
+    (routePath: string) =>
+      (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => {
+        if (element) {
+          routeElementRefs.current.set(routePath, element);
+        } else {
+          routeElementRefs.current.delete(routePath);
         }
       },
     []
@@ -429,6 +498,9 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
   const view: DependencyMapViewState = {
     showTypesAndData,
     showLoc,
+    showRoutes,
+    routesByNodeId,
+    routesByDomainKey,
     hideUnconnected,
     showTransitive,
     showRulesModal,
@@ -461,10 +533,12 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
     actionSetInspectorHeight,
     actionToggleShowTypesAndData,
     actionToggleShowLoc,
+    actionToggleShowRoutes,
     actionToggleHideUnconnected,
     actionToggleShowTransitive,
     actionToggleRulesModal,
     registerNodeRef,
+    registerRouteRef,
   };
 
   return {
@@ -480,6 +554,7 @@ export function useDependencyMapState(graphPayload: SrcDependencyGraphPayload) {
       tier4Groups: groupsByTier.tier4,
       leftZone: groupsByTier.leftZone,
       svgLines,
+      routeSvgLines,
     },
     view,
     selection,

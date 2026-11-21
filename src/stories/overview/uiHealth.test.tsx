@@ -6,8 +6,10 @@ import { render, cleanup } from '@testing-library/react';
 import { composeStories } from '@storybook/react';
 import { MotionGlobalConfig } from 'motion/react';
 import * as SharedUiBarrel from '#shared/ui';
+import { AppRoutePath } from '#shared/types';
 import { useToast } from '#shared/store/ui';
 import { ToastContainer } from '#shell';
+import { getRegisteredRouteSummaries } from './dependencyMap/routeMapUtils';
 import {
   extractVariantCode,
   type DocVariantItem,
@@ -19,6 +21,7 @@ import knipReport from 'virtual:knip-report';
 import {
   BoundaryRuleName,
   DependencyTier,
+  RoutePresentation,
   SrcLayerCategory,
 } from '#storybook/overview/dependencyGraphTypes';
 import { ContractAlignmentStatus } from '#storybook/overview/apiContractsTypes';
@@ -337,6 +340,42 @@ describe('Design System Health & Architecture Guardian', () => {
           `Expected at least one active boundary rule for category "${ruleName}"`
         ).toBe(true);
       }
+
+      const registeredRoutes = getRegisteredRouteSummaries(srcGraph.routes);
+      expect(registeredRoutes.length).toBeGreaterThanOrEqual(2);
+      for (const route of registeredRoutes) {
+        const targetNode = srcGraph.nodes.find(
+          (n) => n.id === route.targetNodeId
+        );
+        expect(
+          targetNode,
+          `Route "${route.fullPath}" references unknown dependency graph node "${route.targetNodeId}"`
+        ).toBeDefined();
+        expect(
+          targetNode?.memberFiles.some((filePath) =>
+            filePath.endsWith(`/${route.componentFile}`)
+          ),
+          `Route "${route.fullPath}" points to componentFile "${route.componentFile}" which is not in ${route.targetNodeId}`
+        ).toBe(true);
+      }
+      const homeRoute = registeredRoutes.find(
+        (r) => r.fullPath === AppRoutePath.HOME
+      );
+      const activityRoute = registeredRoutes.find(
+        (r) => r.fullPath === AppRoutePath.ACTIVITY_DETAIL
+      );
+      expect(homeRoute?.presentation).toBe(RoutePresentation.PAGE);
+      expect(homeRoute?.domainKey).toBe('activities');
+      expect(homeRoute?.componentFile).toBe('MainFeed.tsx');
+      expect(homeRoute?.searchParamKeys).toEqual(
+        expect.arrayContaining(['scope', 'category', 'sort', 'q', 'past'])
+      );
+      expect(activityRoute?.presentation).toBe(RoutePresentation.MODAL);
+      expect(activityRoute?.domainKey).toBe('activities');
+      expect(activityRoute?.componentFile).toBe('ActivityDetailModal.tsx');
+      expect(activityRoute?.parentPath).toBe(AppRoutePath.HOME);
+      expect(activityRoute?.isLazy).toBe(true);
+      expect(activityRoute?.searchParamKeys).toBeUndefined();
     });
   });
 

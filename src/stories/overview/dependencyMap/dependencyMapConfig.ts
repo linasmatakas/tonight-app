@@ -29,6 +29,7 @@ export const DEPENDENCY_MAP_DEFAULTS = {
   defaultSelectedNodeId: undefined as string | undefined,
   defaultShowTypesAndData: true,
   defaultShowLoc: false,
+  defaultShowRoutes: false,
   defaultHideUnconnected: false,
   defaultShowRulesModal: false,
   defaultShowTransitiveBlastRadius: false,
@@ -156,7 +157,7 @@ export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
 
 export const CONNECTOR_STROKE_STYLES: Record<
   ConnectorRelation,
-  { stroke: string; strokeWidth: number; dashed: boolean }
+  { stroke: string; strokeWidth: number; dashed: boolean; markerEnd?: string }
 > = {
   [ConnectorRelation.VIOLATION_ACTIVE]: {
     stroke: '#fb7185cc',
@@ -182,6 +183,18 @@ export const CONNECTOR_STROKE_STYLES: Record<
     stroke: '#3f3f4640',
     strokeWidth: 1,
     dashed: false,
+  },
+  [ConnectorRelation.ROUTE_PAGE]: {
+    stroke: '#38bdf8e6',
+    strokeWidth: 1.75,
+    dashed: false,
+    markerEnd: 'url(#route-arrow-page)',
+  },
+  [ConnectorRelation.ROUTE_MODAL]: {
+    stroke: '#e879f9e6',
+    strokeWidth: 1.75,
+    dashed: true,
+    markerEnd: 'url(#route-arrow-modal)',
   },
 };
 

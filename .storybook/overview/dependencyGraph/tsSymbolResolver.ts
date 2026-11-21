@@ -5,6 +5,10 @@ import type {
   SrcLayerCategory,
 } from '#storybook/overview/dependencyGraphTypes';
 import {
+  extractAppRoutesFromProgram,
+  type RawExtractedRoute,
+} from './routeExtractor';
+import {
   isBarrelFile,
   isBootstrapOrStyleFile,
   isTrackedGraphSource,
@@ -25,6 +29,7 @@ export interface TsGraphContext {
   modulesBySource: Map<string, TsModuleEntry>;
   resolvedTargetsBySource: Map<string, Set<string>>;
   sourceLinesByFile: Map<string, number>;
+  extractedRoutes: RawExtractedRoute[];
 }
 
 const toPosixRel = (rootDir: string, filePath: string): string =>
@@ -242,5 +247,17 @@ export function buildTsGraphContext(
     }
   }
 
-  return { modulesBySource, resolvedTargetsBySource, sourceLinesByFile };
+  const extractedRoutes = extractAppRoutesFromProgram(
+    rootDir,
+    program,
+    checker,
+    resolvedByContainingAndSpec
+  );
+
+  return {
+    modulesBySource,
+    resolvedTargetsBySource,
+    sourceLinesByFile,
+    extractedRoutes,
+  };
 }

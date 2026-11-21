@@ -195,6 +195,28 @@ bindContractRoute(
   }
 );
 
+// Get a single activity by ID for direct link views
+bindContractRoute(
+  activityRouter,
+  activitiesContracts.getActivityById,
+  (_req, res, { params, user }) => {
+    const activityId = Number(params.id);
+    if (!Number.isInteger(activityId) || activityId <= 0) {
+      return res.status(404).json({ error: 'Activity not found' });
+    }
+
+    const found = db.activities.find((a) => a.id === activityId);
+    if (!found) {
+      return res.status(404).json({ error: 'Activity not found' });
+    }
+
+    const referenceDate = stringToDate(getUserTonightDate(), true);
+    res.json({
+      activity: formatActivityResponse(found, user?.id, referenceDate),
+    });
+  }
+);
+
 // Create an activity (ENFORCES 3 ACTIVITIES PER DAY PER USER & LINKS TRENDING IDEAS)
 bindContractRoute(
   activityRouter,

@@ -1,0 +1,99 @@
+import React from 'react';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { Compass } from 'lucide-react';
+import {
+  ActivityCardMode,
+  AppRoutePath,
+  IconSize,
+  IconTone,
+  ModalMaxWidth,
+} from '#shared/types';
+import { useAuth } from '#domains/auth';
+import {
+  EmptyState,
+  Icon,
+  Modal,
+  Row,
+  Skeleton,
+  Stack,
+} from '#shared/ui';
+import { useActivityDetail } from '../state/useActivityDetail';
+import { ActivityCard } from './ActivityCard';
+
+export interface ActivityDetailModalProps {
+  activityId?: number;
+  onClose?: () => void;
+}
+
+/**
+ * Route-driven detail modal for `/activities/:id`, rendering `ActivityCard`
+ * directly inside the standard dialog shell.
+ */
+export function ActivityDetailModal({
+  activityId: activityIdProp,
+  onClose: onCloseProp,
+}: ActivityDetailModalProps = {}): React.ReactElement {
+  const { activityId: paramId } = useParams({ strict: false }) as {
+    activityId?: string;
+  };
+  const navigate = useNavigate();
+  const resolvedActivityId = activityIdProp ?? Number(paramId);
+
+  const onClose = () => {
+    if (onCloseProp) {
+      onCloseProp();
+      return;
+    }
+    void navigate({
+      to: AppRoutePath.HOME,
+      search: true,
+    });
+  };
+
+  const user = useAuth((s) => s.user);
+  const authLoading = useAuth((s) => s.loading);
+
+  const { activity, loading, isNotFound } = useActivityDetail({
+    activityId: resolvedActivityId,
+    viewerKey: user?.id ?? 'guest',
+    authLoading,
+  });
+
+  const hasActivity = !loading && !isNotFound && Boolean(activity);
+
+  return (
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      maxWidth={ModalMaxWidth.XL}
+      title={loading ? 'Loading plan...' : !hasActivity ? 'Plan unavailable' : undefined}
+    >
+      {loading ? (
+        <Stack md>
+          <Row sm>
+            <Skeleton className="h-6 w-28 rounded-full" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+          </Row>
+          <Skeleton className="h-20 w-full rounded-control" />
+          <Skeleton className="h-12 w-full rounded-control" />
+        </Stack>
+      ) : !activity || isNotFound ? (
+        <EmptyState
+          icon={<Icon icon={Compass} size={IconSize.XL} tone={IconTone.ACCENT} />}
+          title="We couldn't find this tonight plan"
+          description="It may have been removed by its author or the link may be invalid."
+          action={{
+            label: 'Back to Tonight Feed',
+            onClick: onClose,
+          }}
+        />
+      ) : (
+        <ActivityCard
+          activity={activity}
+          mode={ActivityCardMode.DETAIL}
+          onDeleted={onClose}
+        />
+      )}
+    </Modal>
+  );
+}

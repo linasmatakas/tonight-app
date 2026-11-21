@@ -1,7 +1,9 @@
 import {
   ConnectorRelation,
   DependencyTier,
+  RoutePresentation,
   SrcLayerCategory,
+  type AppRouteSummary,
   type SelectedFileEntry,
   type SrcGraphEdge,
   type SrcGraphNode,
@@ -575,4 +577,58 @@ export function computeConnectorBezierLines(params: {
   }
 
   return nextLines;
+}
+
+/**
+ * Computes left-gutter Bezier routing arrows from App Shell (Router) to top-level
+ * domain routes, and from parent routes to nested modal/child routes.
+ */
+export function computeRouteArrowLines(params: {
+  container: HTMLDivElement;
+  routes: readonly AppRouteSummary[];
+  nodeElementRefs: Map<string, HTMLButtonElement>;
+  routeElementRefs: Map<string, HTMLButtonElement>;
+  showRoutes: boolean;
+}): SvgCurveLine[] {
+  const { container, routes, nodeElementRefs, routeElementRefs, showRoutes } =
+    params;
+  if (!showRoutes || routes.length === 0) {
+    return [];
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const lines: SvgCurveLine[] = [];
+
+  for (const route of routes) {
+    const sourceEl = route.parentPath
+      ? routeElementRefs.get(route.parentPath)
+      : nodeElementRefs.get('shell:app');
+    const targetEl = routeElementRefs.get(route.fullPath);
+    if (!sourceEl || !targetEl) {
+      continue;
+    }
+
+    const fromRect = sourceEl.getBoundingClientRect();
+    const toRect = targetEl.getBoundingClientRect();
+
+    const startX = fromRect.left - containerRect.left;
+    const startY = fromRect.top + fromRect.height / 2 - containerRect.top;
+    const endX = toRect.left - containerRect.left - 3;
+    const endY = toRect.top + toRect.height / 2 - containerRect.top;
+
+    const gutterPull = route.parentPath ? 14 : 22;
+    const arcX = Math.max(4, Math.min(startX, endX) - gutterPull);
+    const d = `M ${startX} ${startY} C ${arcX} ${startY}, ${arcX} ${endY}, ${endX} ${endY}`;
+
+    lines.push({
+      id: `route-arrow:${route.parentPath ?? 'shell:app'}->${route.fullPath}`,
+      d,
+      relation:
+        route.presentation === RoutePresentation.MODAL
+          ? ConnectorRelation.ROUTE_MODAL
+          : ConnectorRelation.ROUTE_PAGE,
+    });
+  }
+
+  return lines;
 }

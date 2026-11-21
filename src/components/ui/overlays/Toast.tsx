@@ -125,7 +125,9 @@ export const Toast = React.memo(function Toast({
         {/* Dynamic progress countdown bar (shrinks toward 0; persistent static bar when STICKY) */}
         {toast.duration > 0 ? (
           <div
-            ref={progressBarRef}
+            ref={(el) => {
+              progressBarRef.current = el ?? undefined;
+            }}
             className={cn(
               'absolute top-0 left-0 right-0 h-1 bg-gradient-to-r origin-left will-change-transform',
               config.progressGradient

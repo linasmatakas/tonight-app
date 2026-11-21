@@ -15,6 +15,11 @@ export const activitiesApi = {
       cancelGroup,
     }),
 
+  getActivityById: (id: number) =>
+    api.call(activitiesContracts.getActivityById, {
+      params: { id },
+    }),
+
   addActivity: (payload: AddActivityRequest) =>
     api.call(activitiesContracts.addActivity, {
       body: payload,

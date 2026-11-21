@@ -1,10 +1,18 @@
 import React, { Suspense, useCallback, useState } from 'react';
 import { AppIntroScreen } from '#domains/intro/ui/AppIntroScreen';
+import { AppRoutePath } from '#shared/types';
 
 const AppWorkspace = React.lazy(() => import('./components/shell/AppWorkspace'));
 
+function shouldShowInitialIntro(): boolean {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+  return window.location.pathname === AppRoutePath.HOME;
+}
+
 export default function App() {
-  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [showIntro, setShowIntro] = useState<boolean>(shouldShowInitialIntro);
   const [isWorkspaceReady, setIsWorkspaceReady] = useState<boolean>(false);
 
   const actionCompleteIntro = useCallback(() => {

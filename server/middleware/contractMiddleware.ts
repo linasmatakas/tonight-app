@@ -22,8 +22,8 @@ const EXPRESS_METHOD_MAP: Record<
 type InferOrFallback<TSchema, TFallback> =
   [Exclude<TSchema, undefined>] extends [never]
     ? TFallback
-    : TSchema extends z.ZodType
-      ? z.infer<TSchema>
+    : Exclude<TSchema, undefined> extends z.ZodType
+      ? z.infer<Exclude<TSchema, undefined>>
       : TFallback;
 
 export interface ValidatedContractContext<TContract extends AnyApiEndpointContract> {
