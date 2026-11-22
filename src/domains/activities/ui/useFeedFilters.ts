@@ -14,7 +14,7 @@ import {
   ScopeFilter,
   StorageKey,
 } from '#shared/types';
-import { buildCleanFeedSearch } from '#shared/utils/routes';
+import { buildCleanFeedSearch } from '../utils/activityRoutes';
 
 export interface FeedFiltersPatch {
   scope?: ScopeFilter;

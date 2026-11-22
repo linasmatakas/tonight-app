@@ -4,7 +4,6 @@ import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react'
 import {
   Activity,
   ActivityCardMode,
-  AppRoutePath,
   ModalType,
   PlanScope,
   ToastVariant,
@@ -21,7 +20,10 @@ import {
   IconTone,
 } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
-import { buildActivityShareUrl } from '#shared/utils/routes';
+import {
+  ActivitiesRoutePath,
+  buildActivityShareUrl,
+} from '../utils/activityRoutes';
 import {
   ClipboardErrorReason,
   copyTextToClipboard,
@@ -188,7 +190,7 @@ export function ActivityCard({
               activity.title
             ) : (
               <Link
-                to={AppRoutePath.ACTIVITY_DETAIL}
+                to={ActivitiesRoutePath.DETAIL}
                 params={{ activityId: String(activity.id) }}
                 search={true}
                 className="hover:text-accent-content transition-colors focus-visible:outline-none focus-visible:underline"

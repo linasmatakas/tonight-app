@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-router';
 import { AppRoutePath } from '#shared/types';
 import { feedSearchSchema, type FeedSearchParams } from '#shared/schemas/routes';
+import { ActivitiesRoutePath } from '../utils/activityRoutes';
 import { MainFeed } from './MainFeed';
 
 export function createActivitiesRoutes<TRoot extends AnyRoute>(
@@ -26,7 +27,7 @@ export function createActivitiesRoutes<TRoot extends AnyRoute>(
 
   const activityDetailRoute = createRoute({
     getParentRoute: () => feedLayoutRoute,
-    path: AppRoutePath.ACTIVITY_DETAIL,
+    path: ActivitiesRoutePath.DETAIL,
     component: lazyRouteComponent(
       () => import('./ActivityDetailModal'),
       'ActivityDetailModal'

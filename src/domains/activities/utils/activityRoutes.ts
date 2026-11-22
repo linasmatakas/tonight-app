@@ -5,6 +5,13 @@ import {
   ScopeFilter,
 } from '#shared/types';
 
+export const ActivitiesRoutePath = {
+  DETAIL: '/activities/$activityId',
+} as const;
+
+export type ActivitiesRoutePath =
+  (typeof ActivitiesRoutePath)[keyof typeof ActivitiesRoutePath];
+
 export interface FeedFilterUrlInput {
   scope: ScopeFilter;
   selectedCategory: CategoryFilter;

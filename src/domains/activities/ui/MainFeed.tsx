@@ -44,7 +44,6 @@ import {
   SegmentedControlSize,
   IconSize,
   IconTone,
-  type AppRouterContext,
 } from '#shared/types';
 import { stringToDate } from '#shared/utils/date';
 import { Moon, Plus, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
@@ -56,7 +55,7 @@ interface MainFeedProps {
 export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {}) {
   const routeContext = useRouteContext({
     strict: false,
-  }) as Partial<AppRouterContext>;
+  });
   const onReplayIntro = onReplayIntroProp ?? routeContext.onReplayIntro;
 
   const { activities, loading, activeTonightDate } = useActivitiesFeedView();

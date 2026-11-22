@@ -362,7 +362,7 @@ describe('Design System Health & Architecture Guardian', () => {
         (r) => r.fullPath === AppRoutePath.HOME
       );
       const activityRoute = registeredRoutes.find(
-        (r) => r.fullPath === AppRoutePath.ACTIVITY_DETAIL
+        (r) => r.fullPath === '/activities/$activityId'
       );
       expect(homeRoute?.presentation).toBe(RoutePresentation.PAGE);
       expect(homeRoute?.domainKey).toBe('activities');

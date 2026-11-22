@@ -3,9 +3,12 @@ import {
   createRootRouteWithContext,
   createRouter,
 } from '@tanstack/react-router';
-import type { AppRouterContext } from '#shared/types';
 import { createActivitiesRoutes } from '#domains/activities/ui/routes';
 import { NotFoundRedirect, RootLayout } from './RootLayout';
+
+export interface AppRouterContext {
+  onReplayIntro: () => void;
+}
 
 declare module '@tanstack/react-router' {
   interface Register {
