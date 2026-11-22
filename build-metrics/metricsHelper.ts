@@ -111,18 +111,9 @@ function classifyModule(rawId: string): string {
   const rootPrefix = `${ROOT_DIR.replace(/\\/g, '/')}/`;
   if (cleanId.startsWith(rootPrefix)) {
     const rel = cleanId.slice(rootPrefix.length);
-    if (rel.startsWith('src/components/ui/')) {
-      return 'src/ui';
-    }
     if (rel.startsWith('src/domains/')) {
       const slice = rel.split('/')[2];
       return slice ? `src/domains/${slice}` : 'src/domains';
-    }
-    if (rel.startsWith('src/components/shell/')) {
-      return 'src/shell';
-    }
-    if (rel.startsWith('src/components/')) {
-      return 'src/components';
     }
     if (rel.startsWith('src/')) {
       const group = rel.split('/')[1];

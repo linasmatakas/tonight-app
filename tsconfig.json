@@ -18,11 +18,11 @@
     "jsx": "react-jsx",
     "paths": {
       "#shared/ui": [
-        "./src/components/ui/index.ts"
+        "./src/ui/index.ts"
       ],
       "#shared/ui/*": [
-        "./src/components/ui/*",
-        "./src/components/ui/*/index.ts"
+        "./src/ui/*",
+        "./src/ui/*/index.ts"
       ],
       "#shared/types": [
         "./src/types/index.ts"
@@ -60,7 +60,7 @@
         "./src/domains/*/index.ts"
       ],
       "#shell": [
-        "./src/components/shell/index.ts"
+        "./src/shell/index.ts"
       ],
       "#storybook/*": [
         "./src/stories/*",

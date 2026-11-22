@@ -14,7 +14,7 @@ const srcPaths = (...folders: string[]): string[] =>
 
 const APP_SHELL_PATHS = [
   '^src/App\\.tsx$',
-  ...srcPaths('components/shell'),
+  ...srcPaths('shell'),
 ];
 const SHARED_COL2_STORE_PATH = '^src/store/(?!ui/)';
 const SHARED_COL2_HOOK_PATH = '^src/hooks/(?!ui/)';
@@ -23,7 +23,7 @@ const SHARED_COL2_PATHS = [
   SHARED_COL2_HOOK_PATH,
   ...srcPaths('services'),
 ];
-const COL3_UI_PATHS = srcPaths('store/ui', 'components/ui', 'hooks/ui');
+const COL3_UI_PATHS = srcPaths('store/ui', 'ui', 'hooks/ui');
 const SERVER_PATHS = ['^server\\.ts$', '^server/'];
 const BARREL_FILE_PATTERN = '(^|/)index\\.tsx?$';
 const DOMAIN_SLICE_PATTERN = '^src/domains/([^/]+)/';
@@ -222,7 +222,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 3 (UI Stores | Shared UI Components → UI Hooks): UI Stores must remain pure state and must not import Shared UI components or UI Hooks.',
       { path: srcPaths('store/ui') },
-      { path: srcPaths('components/ui', 'hooks/ui') },
+      { path: srcPaths('ui', 'hooks/ui') },
       {
         hint: 'Keep UI stores pure Zustand state without JSX or UI hook coupling. Render UI components in App Shell or Domain UI.',
       }
@@ -230,7 +230,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 3 (UI Stores | Shared UI Components → UI Hooks): Shared UI Components must stay stateless primitives and must not import UI Stores.',
-      { path: srcPaths('components/ui') },
+      { path: srcPaths('ui') },
       { path: srcPaths('store/ui') },
       {
         hint: 'Keep shared UI components pure and Storybook-isolated. Wire modal/toast store state in App Shell or Domain UI instead.',
@@ -240,7 +240,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 3 (UI Stores | Shared UI Components → UI Hooks): UI Hooks must not import UI Stores or Shared UI components.',
       { path: srcPaths('hooks/ui') },
-      { path: srcPaths('store/ui', 'components/ui') },
+      { path: srcPaths('store/ui', 'ui') },
       { hint: HINT_SECTION_ORDER }
     ),
     forbiddenRule(
@@ -306,7 +306,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       },
       {
         includeBarrels: true,
-        hint: 'Keep ui/, state/, services/, and utils/ private to their domain, or promote reusable logic to Col 3 (src/components/ui/) or Col 4 (src/utils/, src/types/).',
+        hint: 'Keep ui/, state/, services/, and utils/ private to their domain, or promote reusable logic to Col 3 (src/ui/) or Col 4 (src/utils/, src/types/).',
       }
     ),
     forbiddenRule(
@@ -325,7 +325,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
     ),
     forbiddenRule(
       BoundaryRuleName.FEATURE_SLICE_ISOLATION,
-      'Domain Widget isolation: Domain Widgets (src/domains/<slice>/widgets/*) cannot import anything from another domain. Promote shared code to Col 3 (src/components/ui/) or Col 4 (src/utils/, src/types/).',
+      'Domain Widget isolation: Domain Widgets (src/domains/<slice>/widgets/*) cannot import anything from another domain. Promote shared code to Col 3 (src/ui/) or Col 4 (src/utils/, src/types/).',
       { path: '^src/domains/([^/]+)/widgets/' },
       {
         path: '^src/domains/([^/]+)/',
@@ -333,7 +333,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       },
       {
         includeBarrels: true,
-        hint: 'Domain Widgets cannot import anything from another domain. Promote shared UI to src/components/ui/ (Col 3) or pure helpers/types to src/utils/ / src/types/ (Col 4).',
+        hint: 'Domain Widgets cannot import anything from another domain. Promote shared UI to src/ui/ (Col 3) or pure helpers/types to src/utils/ / src/types/ (Col 4).',
       }
     ),
 
@@ -345,7 +345,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       {
         path: [
           '^src/App\\.tsx$',
-          ...srcPaths('components', 'domains', 'store', 'hooks', 'services'),
+          ...srcPaths('shell', 'ui', 'domains', 'store', 'hooks', 'services'),
         ],
       },
       { includeBarrels: true, hint: HINT_RUNTIME_ISOLATION }

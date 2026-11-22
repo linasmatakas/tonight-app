@@ -124,7 +124,7 @@ describe('Component Play Interaction Suites (*.play.ts)', () => {
 });
 
 describe('Design System Health & Architecture Guardian', () => {
-  const uiRootDir = path.resolve(process.cwd(), 'src/components/ui');
+  const uiRootDir = path.resolve(process.cwd(), 'src/ui');
   const storiesRootDir = path.resolve(process.cwd(), 'src/stories');
 
   const allUiTsxFiles = collectFilesByExtension(uiRootDir, '.tsx');

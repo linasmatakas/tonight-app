@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "imports": {
-    "#shared/ui": "./src/components/ui/index.ts",
-    "#shared/ui/*": "./src/components/ui/*",
+    "#shared/ui": "./src/ui/index.ts",
+    "#shared/ui/*": "./src/ui/*",
     "#shared/types": "./src/types/index.ts",
     "#shared/utils/*": "./src/utils/*",
     "#shared/services/*": "./src/services/*",
@@ -14,7 +14,7 @@
     "#shared/data/*": "./src/data/*",
     "#shared/schemas/*": "./src/schemas/*",
     "#domains/*": "./src/domains/*",
-    "#shell": "./src/components/shell/index.ts",
+    "#shell": "./src/shell/index.ts",
     "#storybook/*": "./src/stories/*"
   },
   "scripts": {

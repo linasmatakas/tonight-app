@@ -42,7 +42,7 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
   },
   [SrcLayerCategory.SHELL]: {
     title: 'App Shell & Root',
-    folderHint: 'src/App.tsx, src/components/shell/*',
+    folderHint: 'src/App.tsx, src/shell/*',
   },
   [SrcLayerCategory.SERVER]: {
     title: 'Backend Server Singleton',
@@ -74,7 +74,7 @@ export const CATEGORY_META: Record<SrcLayerCategory, CategoryHeaderMeta> = {
   },
   [SrcLayerCategory.UI]: {
     title: 'Shared UI Components',
-    folderHint: 'src/components/ui/*',
+    folderHint: 'src/ui/*',
   },
   [SrcLayerCategory.UI_HOOKS]: {
     title: 'UI & Control Hooks',

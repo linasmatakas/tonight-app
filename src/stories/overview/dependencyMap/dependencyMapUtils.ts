@@ -388,12 +388,12 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
 
   if (node.category === SrcLayerCategory.SHELL) {
     return {
-      folderPrefix: 'src/App.tsx + src/components/shell/',
+      folderPrefix: 'src/App.tsx + src/shell/',
       fileEntries: files.map((f) =>
         toEntry(
           f,
-          f.startsWith('src/components/shell/')
-            ? f.slice('src/components/shell/'.length)
+          f.startsWith('src/shell/')
+            ? f.slice('src/shell/'.length)
             : f.startsWith('src/')
               ? f.slice('src/'.length)
               : f

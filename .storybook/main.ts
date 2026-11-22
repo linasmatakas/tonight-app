@@ -17,7 +17,7 @@ const config: StorybookConfig = {
   typescript: {
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
-      include: ['src/components/ui/**/*.tsx'],
+      include: ['src/ui/**/*.tsx'],
       shouldExtractLiteralValuesFromEnum: false,
       shouldRemoveUndefinedFromOptional: true,
       shouldIncludePropTagMap: true,

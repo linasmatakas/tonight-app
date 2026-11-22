@@ -2,7 +2,7 @@ import React, { Suspense, useCallback, useState } from 'react';
 import { AppIntroScreen } from '#domains/intro/ui/AppIntroScreen';
 import { AppRoutePath } from '#shared/types';
 
-const AppWorkspace = React.lazy(() => import('./components/shell/AppWorkspace'));
+const AppWorkspace = React.lazy(() => import('./shell/AppWorkspace'));
 
 function shouldShowInitialIntro(): boolean {
   if (typeof window === 'undefined') {

@@ -40,7 +40,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     {
       kind: ClassificationRuleKind.SINGLETON,
       exactFiles: ['src/App.tsx'],
-      folderPrefixes: ['src/components/shell/'],
+      folderPrefixes: ['src/shell/'],
       nodeId: 'shell:app',
       label: 'Shell: App Shell',
       shortName: 'App Shell',
@@ -113,7 +113,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     },
     {
       kind: ClassificationRuleKind.SUBFOLDER_FILE,
-      folderPrefix: 'src/components/ui/',
+      folderPrefix: 'src/ui/',
       idPrefix: 'ui',
       labelPrefix: 'UI',
       sublabelPrefix: 'ui',
