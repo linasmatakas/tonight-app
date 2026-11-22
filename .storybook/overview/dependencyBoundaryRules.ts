@@ -147,7 +147,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       {
         path: [
           '^src/App\\.tsx$',
-          ...srcPaths('components', 'domains', 'store', 'hooks', 'services'),
+          ...srcPaths('shell', 'ui', 'domains', 'store', 'hooks', 'services'),
         ],
       },
       { hint: HINT_LAYER_FLOW }
