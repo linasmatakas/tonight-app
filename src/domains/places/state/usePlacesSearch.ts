@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useDebouncedValue } from '#shared/hooks/useDebouncedValue';
 import {
   CityOption,
   Coordinates,
@@ -14,27 +14,6 @@ import { placesApi } from '../services/placesApi';
 
 const CITY_AUTOCOMPLETE_CANCEL_GROUP = 'places:city-autocomplete';
 const VENUE_SEARCH_CANCEL_GROUP = 'places:venue-search';
-
-function useDebouncedValue(value: string, delayMs: number): string {
-  const [debounced, setDebounced] = useState(value);
-
-  useEffect(() => {
-    if (delayMs <= 0) {
-      return;
-    }
-    if (!value) {
-      setDebounced('');
-      return;
-    }
-    const timer = setTimeout(() => {
-      setDebounced(value);
-    }, delayMs);
-
-    return () => clearTimeout(timer);
-  }, [value, delayMs]);
-
-  return delayMs <= 0 ? value : debounced;
-}
 
 export interface UseCityAutocompleteParams {
   query: string;

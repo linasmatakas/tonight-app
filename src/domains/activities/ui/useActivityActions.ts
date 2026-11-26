@@ -29,28 +29,19 @@ import {
 
 function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { scope, selectedCategory, sortOrder, searchQuery, includePast } =
-    useFeedFilters();
+  const { scope, category, sort, q, past } = useFeedFilters();
 
   return useMemo(
     () => ({
       scope,
       city: selectedCity.city,
       region: selectedCity.region,
-      category: selectedCategory,
-      sortOrder,
-      searchQuery,
-      includePast: Boolean(includePast),
+      category,
+      sort,
+      q,
+      past: Boolean(past),
     }),
-    [
-      scope,
-      selectedCity.city,
-      selectedCity.region,
-      selectedCategory,
-      sortOrder,
-      searchQuery,
-      includePast,
-    ]
+    [scope, selectedCity.city, selectedCity.region, category, sort, q, past]
   );
 }
 

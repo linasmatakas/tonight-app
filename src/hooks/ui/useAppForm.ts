@@ -13,6 +13,7 @@ import {
   PathValue,
   FieldErrors,
   UseFormReturn,
+  SetValueConfig,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
@@ -25,10 +26,7 @@ import {
   type UseAppFormOptions,
   type UseAppFormReturn,
 } from '#shared/types';
-import {
-  extractEventValue,
-  extractSchemaMetadata,
-} from '#shared/utils/form';
+import { extractEventValue, extractSchemaMetadata } from '#shared/utils/form';
 import { useFormFieldValue } from './useFormField';
 
 export type {
@@ -37,9 +35,6 @@ export type {
   UseAppFormReturn,
 } from '#shared/types';
 
-/**
- * Scrolls smoothly to the first invalid form field wrapper in DOM order without stealing focus.
- */
 function scrollToFirstInvalidField(
   errorKeys: Iterable<string>,
   formRoot?: ParentNode
@@ -73,11 +68,10 @@ function scrollToFirstInvalidField(
 /**
  * Universal type-safe form management hook pairing React Hook Form with Zod schemas.
  * Enforces field-level render isolation via `getField` / `getFieldStore`, scoped reactive hooks
- * via `form.useFieldValue` / `form.useDirty`, and non-reactive reads via `getValue` / `getIsDirty`.
+ * via `form.useFieldValue` / `form.useDirty`, non-reactive reads via `getValue` / `getIsDirty`,
+ * and optional synchronous `onValuesChange` patch notifications.
  */
-export function useAppForm<
-  TValues extends FieldValues
->(
+export function useAppForm<TValues extends FieldValues>(
   options: UseAppFormOptions<TValues>
 ): UseAppFormReturn<TValues> {
   const {
@@ -86,6 +80,7 @@ export function useAppForm<
     disabled: formDisabled = false,
     mode = 'onBlur',
     reValidateMode = 'onChange',
+    onValuesChange,
     ...formConfig
   } = options;
 
@@ -96,13 +91,18 @@ export function useAppForm<
   );
   const schemaMeta = useMemo(() => extractSchemaMetadata(schema), [schema]);
   const touchedFieldsRef = useRef<Set<Path<TValues>>>(new Set());
-  const fieldStoresRef = useRef<Map<Path<TValues>, FormFieldStore<unknown>>>(new Map());
+  const fieldStoresRef = useRef<Map<Path<TValues>, FormFieldStore<unknown>>>(
+    new Map()
+  );
   const storeListenersRef = useRef<Set<() => void>>(new Set());
   const dirtyListenersRef = useRef<Set<() => void>>(new Set());
-  const isDirtyRef = useRef<boolean>(false);
-  const formDisabledRef = useRef<boolean>(formDisabled);
+  const isDirtyRef = useRef(false);
+  const formDisabledRef = useRef(formDisabled);
   formDisabledRef.current = formDisabled;
-  const isSubmittingRef = useRef<boolean>(false);
+  const isSubmittingRef = useRef(false);
+  const onValuesChangeRef = useRef(onValuesChange);
+  onValuesChangeRef.current = onValuesChange;
+  const activeChangePatchRef = useRef<Partial<TValues> | undefined>(undefined);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -124,19 +124,27 @@ export function useAppForm<
 
   const isDisabled = Boolean(formDisabled || isSubmitting);
 
-  // Notify subscribed field stores whenever form-level disabled state transitions
+  const notifyValuesChange = useCallback(
+    (patch: Partial<TValues>) => {
+      if (!onValuesChangeRef.current) {
+        return;
+      }
+      if (activeChangePatchRef.current) {
+        Object.assign(activeChangePatchRef.current, patch);
+        return;
+      }
+      onValuesChangeRef.current(patch, form.getValues());
+    },
+    [form]
+  );
+
   useEffect(() => {
     storeListenersRef.current.forEach((notify) => notify());
   }, [isDisabled]);
 
-  // Single multiplexed RHF subscription for field values, field errors, and form-level isDirty
   useEffect(() => {
     return form.subscribe({
-      formState: {
-        values: true,
-        errors: true,
-        isDirty: true,
-      },
+      formState: { values: true, errors: true, isDirty: true },
       callback: (state) => {
         storeListenersRef.current.forEach((notify) => notify());
         const nextDirty = Boolean(state.isDirty);
@@ -158,25 +166,31 @@ export function useAppForm<
   const getIsDirty = useCallback((): boolean => isDirtyRef.current, []);
 
   const shouldValidateField = useCallback(
-    (name: Path<TValues>): boolean => {
-      return (
-        touchedFieldsRef.current.has(name) ||
-        form.formState.isSubmitted ||
-        Boolean(form.getFieldState(name).error?.message)
-      );
-    },
+    (name: Path<TValues>): boolean =>
+      touchedFieldsRef.current.has(name) ||
+      form.formState.isSubmitted ||
+      Boolean(form.getFieldState(name).error?.message),
     [form]
   );
 
-  const setValue: UseFormReturn<TValues>['setValue'] = useCallback(
-    (name, value, setValueOptions) => {
+  const setValue = useCallback(
+    <K extends Path<TValues>>(
+      name: K,
+      value: PathValue<TValues, K>,
+      setValueOptions?: SetValueConfig
+    ) => {
+      const shouldDirty = setValueOptions?.shouldDirty ?? true;
       rhfSetValue(name, value, {
-        shouldDirty: true,
+        shouldDirty,
         shouldValidate: shouldValidateField(name),
         ...setValueOptions,
       });
+
+      if (shouldDirty) {
+        notifyValuesChange({ [name]: value } as Partial<TValues>);
+      }
     },
-    [rhfSetValue, shouldValidateField]
+    [notifyValuesChange, rhfSetValue, shouldValidateField]
   );
 
   const resetDependentFields = useCallback(
@@ -191,9 +205,10 @@ export function useAppForm<
       }
       if (keys.length > 0) {
         clearErrors(keys);
+        notifyValuesChange(fields);
       }
     },
-    [rhfSetValue, clearErrors]
+    [clearErrors, notifyValuesChange, rhfSetValue]
   );
 
   const reset: UseFormReturn<TValues>['reset'] = useCallback(
@@ -206,68 +221,56 @@ export function useAppForm<
 
   const getFieldStore = useCallback(
     <K extends Path<TValues>>(name: K): FormFieldStore<PathValue<TValues, K>> => {
-      let fieldStore = fieldStoresRef.current.get(name) as
-        | FormFieldStore<PathValue<TValues, K>>
-        | undefined;
-      if (!fieldStore) {
-        let cachedSnapshot: FormFieldSnapshot<PathValue<TValues, K>> | undefined;
-
-        const getSnapshot = (): FormFieldSnapshot<PathValue<TValues, K>> => {
-          const liveVal = form.getValues(name);
-          const liveErr = form.getFieldState(name).error?.message;
-          const resolvedDisabled = Boolean(
-            formDisabledRef.current || isSubmittingRef.current
-          );
-          const resolvedHasError = Boolean(liveErr);
-
-          if (
-            cachedSnapshot &&
-            Object.is(cachedSnapshot.value, liveVal) &&
-            cachedSnapshot.error === liveErr &&
-            cachedSnapshot.hasError === resolvedHasError &&
-            cachedSnapshot.disabled === resolvedDisabled
-          ) {
-            return cachedSnapshot;
-          }
-
-          cachedSnapshot = {
-            value: liveVal,
-            error: liveErr,
-            hasError: resolvedHasError,
-            disabled: resolvedDisabled,
-          };
-          return cachedSnapshot;
-        };
-
-        fieldStore = {
-          subscribe: (listener: () => void) => {
-            let prevSnapshot = getSnapshot();
-            const notifyIfChanged = () => {
-              const nextSnapshot = getSnapshot();
-              if (nextSnapshot !== prevSnapshot) {
-                prevSnapshot = nextSnapshot;
-                listener();
-              }
-            };
-
-            storeListenersRef.current.add(notifyIfChanged);
-            return () => {
-              storeListenersRef.current.delete(notifyIfChanged);
-            };
-          },
-          getSnapshot,
-        };
-        fieldStoresRef.current.set(name, fieldStore as FormFieldStore<unknown>);
+      const existing = fieldStoresRef.current.get(name);
+      if (existing) {
+        return existing as FormFieldStore<PathValue<TValues, K>>;
       }
+
+      let cachedSnapshot: FormFieldSnapshot<PathValue<TValues, K>> | undefined;
+      const getSnapshot = (): FormFieldSnapshot<PathValue<TValues, K>> => {
+        const value = form.getValues(name);
+        const error = form.getFieldState(name).error?.message;
+        const disabled = Boolean(formDisabledRef.current || isSubmittingRef.current);
+        const hasError = Boolean(error);
+
+        if (
+          cachedSnapshot &&
+          Object.is(cachedSnapshot.value, value) &&
+          cachedSnapshot.error === error &&
+          cachedSnapshot.hasError === hasError &&
+          cachedSnapshot.disabled === disabled
+        ) {
+          return cachedSnapshot;
+        }
+        cachedSnapshot = { value, error, hasError, disabled };
+        return cachedSnapshot;
+      };
+
+      const fieldStore: FormFieldStore<PathValue<TValues, K>> = {
+        subscribe: (listener) => {
+          let prev = getSnapshot();
+          const notifyIfChanged = () => {
+            const next = getSnapshot();
+            if (next !== prev) {
+              prev = next;
+              listener();
+            }
+          };
+          storeListenersRef.current.add(notifyIfChanged);
+          return () => {
+            storeListenersRef.current.delete(notifyIfChanged);
+          };
+        },
+        getSnapshot,
+      };
+      fieldStoresRef.current.set(name, fieldStore as FormFieldStore<unknown>);
       return fieldStore;
     },
     [form]
   );
 
   const getValue = useCallback(
-    <K extends Path<TValues>>(name: K): PathValue<TValues, K> => {
-      return form.getValues(name);
-    },
+    <K extends Path<TValues>>(name: K): PathValue<TValues, K> => form.getValues(name),
     [form]
   );
 
@@ -277,39 +280,38 @@ export function useAppForm<
       fieldOptions?: GetFieldOptions<PathValue<TValues, K>>
     ): FormFieldBinding<PathValue<TValues, K>> => {
       const fieldMeta = schemaMeta[name];
-      const isRequired =
-        fieldOptions?.required !== undefined
-          ? fieldOptions.required
-          : (fieldMeta?.required ?? false);
-      const maxLength =
-        fieldOptions?.maxLength !== undefined
-          ? fieldOptions.maxLength
-          : fieldMeta?.maxLength;
-
+      const required = fieldOptions?.required ?? fieldMeta?.required ?? false;
+      const maxLength = fieldOptions?.maxLength ?? fieldMeta?.maxLength;
       const fieldStore = getFieldStore(name);
 
       const handleChange = (
         valOrEvent:
           | PathValue<TValues, K>
-          | React.ChangeEvent<
-              HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-            >
+          | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
       ) => {
         const nextValue = extractEventValue<PathValue<TValues, K>>(valOrEvent);
+        const patch = { [name]: nextValue } as Partial<TValues>;
+        activeChangePatchRef.current = patch;
 
-        if (fieldOptions?.onCustomChange) {
-          const shouldValidate = shouldValidateField(name);
-          rhfSetValue(name, nextValue, {
-            shouldValidate: false,
-            shouldDirty: true,
-          });
-          fieldOptions.onCustomChange(nextValue);
-          if (shouldValidate) {
-            void trigger(name);
+        try {
+          if (fieldOptions?.onCustomChange) {
+            const shouldValidate = shouldValidateField(name);
+            rhfSetValue(name, nextValue, { shouldValidate: false, shouldDirty: true });
+            fieldOptions.onCustomChange(nextValue);
+            if (shouldValidate) {
+              void trigger(name);
+            }
+          } else {
+            rhfSetValue(name, nextValue, {
+              shouldDirty: true,
+              shouldValidate: shouldValidateField(name),
+            });
           }
-        } else {
-          setValue(name, nextValue);
+        } finally {
+          activeChangePatchRef.current = undefined;
         }
+
+        onValuesChangeRef.current?.(patch, form.getValues());
       };
 
       const handleBlur = () => {
@@ -317,16 +319,9 @@ export function useAppForm<
         void trigger(name);
       };
 
-      return {
-        name,
-        fieldStore,
-        onChange: handleChange,
-        onBlur: handleBlur,
-        required: isRequired,
-        maxLength,
-      };
+      return { name, fieldStore, onChange: handleChange, onBlur: handleBlur, required, maxLength };
     },
-    [schemaMeta, getFieldStore, shouldValidateField, rhfSetValue, trigger, setValue]
+    [schemaMeta, getFieldStore, shouldValidateField, rhfSetValue, trigger, form]
   );
 
   const handleSubmit = useCallback(
@@ -342,7 +337,7 @@ export function useAppForm<
         const formRoot =
           e?.currentTarget instanceof HTMLElement ? e.currentTarget : undefined;
 
-        const submitHandler = form.handleSubmit(
+        await form.handleSubmit(
           async (data) => {
             isSubmittingRef.current = true;
             setIsSubmitting(true);
@@ -351,15 +346,11 @@ export function useAppForm<
               setIsSubmitting(false);
             });
           },
-          (validationErrors) => {
-            scrollToFirstInvalidField(Object.keys(validationErrors), formRoot);
-            if (onInvalid) {
-              onInvalid(validationErrors);
-            }
+          (errors) => {
+            scrollToFirstInvalidField(Object.keys(errors), formRoot);
+            onInvalid?.(errors);
           }
-        );
-
-        await submitHandler(e);
+        )(e);
       };
     },
     [form]
@@ -373,9 +364,7 @@ export function useAppForm<
   );
 
   const useFieldValue = useCallback(
-    function useFieldValue<K extends Path<TValues>>(
-      name: K
-    ): PathValue<TValues, K> {
+    function useFieldValue<K extends Path<TValues>>(name: K): PathValue<TValues, K> {
       return useFormFieldValue(getFieldStore(name));
     },
     [getFieldStore]

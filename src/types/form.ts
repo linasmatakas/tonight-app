@@ -7,6 +7,7 @@ import type {
   PathValue,
   FieldErrors,
   UseFormReturn,
+  SetValueConfig,
 } from 'react-hook-form';
 import type { z } from 'zod';
 import { LabelVariant, LabelSize, LabelAsTag } from './ui';
@@ -288,6 +289,18 @@ export interface GetFieldOptions<TValue> {
 }
 
 /**
+ * Equality comparator overrides used by `useFormSync` when reconciling external values.
+ */
+export interface UseFormSyncOptions<TValues extends FieldValues> {
+  isEqual?: {
+    [K in Path<TValues>]?: (
+      liveValue: PathValue<TValues, K>,
+      externalValue: PathValue<TValues, K>
+    ) => boolean;
+  };
+}
+
+/**
  * Configuration options for `useAppForm`.
  */
 export interface UseAppFormOptions<
@@ -296,6 +309,8 @@ export interface UseAppFormOptions<
   schema: z.ZodType<TValues, FieldValues>;
   defaultValues: DefaultValues<NoInfer<TValues>>;
   disabled?: boolean;
+  /** Synchronous change listener invoked whenever user edits or cascading resets mutate fields. */
+  onValuesChange?: (changedValues: Partial<TValues>, allValues: TValues) => void;
 }
 
 /**
@@ -369,7 +384,11 @@ export interface UseAppFormReturn<TValues extends FieldValues> {
    * conditional `shouldValidate` (validates immediately only if the field was already touched,
    * currently has an error, or the form was already submitted).
    */
-  setValue: UseFormReturn<TValues>['setValue'];
+  setValue: <K extends Path<TValues>>(
+    name: K,
+    value: PathValue<TValues, K>,
+    options?: SetValueConfig
+  ) => void;
   /**
    * Batch-resets dependent fields when a controlling field changes (e.g., inside `onCustomChange`).
    * Updates their values, marks the form dirty, clears their `touched` history, and clears any

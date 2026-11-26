@@ -1,28 +1,24 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   useNavigate,
   useRouterState,
   useSearch,
 } from '@tanstack/react-router';
 import { getCategoriesForScope } from '#shared/data/categories';
-import type { FeedSearchParams } from '#shared/schemas/routes';
+import type {
+  FeedFilterFormValues,
+  FeedSearchParams,
+} from '#shared/schemas/routes';
 import { getStorageItem, setStorageItem } from '#shared/services/storageService';
 import {
   ALL_FILTER,
   type CategoryFilter,
   FeedSortOrder,
+  FeedViewMode,
   ScopeFilter,
   StorageKey,
 } from '#shared/types';
 import { buildCleanFeedSearch } from '../utils/activityRoutes';
-
-export interface FeedFiltersPatch {
-  scope?: ScopeFilter;
-  selectedCategory?: CategoryFilter;
-  sortOrder?: FeedSortOrder;
-  searchQuery?: string;
-  includePast?: boolean;
-}
 
 function resolveInitialCategory(
   search: FeedSearchParams,
@@ -44,7 +40,7 @@ function resolveInitialCategory(
 }
 
 /**
- * Router-backed feed filter hook using TanStack Router search params as the
+ * Router-backed feed query hook using TanStack Router search params as the
  * single source of truth, with `localStorage` fallback for fresh `/` visits.
  */
 export function useFeedFilters() {
@@ -54,79 +50,47 @@ export function useFeedFilters() {
 
   const scope =
     search.scope ?? getStorageItem(StorageKey.FILTER_SCOPE) ?? ScopeFilter.CITY;
-  const selectedCategory = resolveInitialCategory(search, scope);
-  const sortOrder = search.sort ?? FeedSortOrder.TRENDING;
-  const searchQuery = search.q ?? '';
-  const includePast = Boolean(search.past);
+  const category = resolveInitialCategory(search, scope);
+  const sort = search.sort ?? FeedSortOrder.TRENDING;
+  const q = search.q ?? '';
+  const past = Boolean(search.past);
+  const view = search.view ?? FeedViewMode.GRID;
+
+  const filters: FeedFilterFormValues = useMemo(
+    () => ({ scope, category, sort, q, past, view }),
+    [scope, category, sort, q, past, view]
+  );
 
   const updateFilters = useCallback(
-    (patch: FeedFiltersPatch) => {
+    (patch: Partial<FeedFilterFormValues>) => {
       if (patch.scope !== undefined) {
         setStorageItem(StorageKey.FILTER_SCOPE, patch.scope);
       }
-      if (patch.selectedCategory !== undefined) {
-        setStorageItem(StorageKey.FILTER_CATEGORY, patch.selectedCategory);
+      if (patch.category !== undefined) {
+        setStorageItem(StorageKey.FILTER_CATEGORY, patch.category);
       }
 
       void navigate({
         to: pathname,
         search: buildCleanFeedSearch({
-          scope: patch.scope ?? scope,
-          selectedCategory: patch.selectedCategory ?? selectedCategory,
-          sortOrder: patch.sortOrder ?? sortOrder,
-          searchQuery: patch.searchQuery ?? searchQuery,
-          includePast: patch.includePast ?? includePast,
+          ...filters,
+          ...patch,
         }),
         replace: true,
       });
     },
-    [
-      scope,
-      selectedCategory,
-      sortOrder,
-      searchQuery,
-      includePast,
-      navigate,
-      pathname,
-    ]
+    [filters, navigate, pathname]
   );
 
   const setScope = useCallback(
     (nextScope: ScopeFilter) => updateFilters({ scope: nextScope }),
     [updateFilters]
   );
-  const setSelectedCategory = useCallback(
-    (nextCategory: CategoryFilter) =>
-      updateFilters({ selectedCategory: nextCategory }),
-    [updateFilters]
-  );
-  const setSortOrder = useCallback(
-    (nextSortOrder: FeedSortOrder) =>
-      updateFilters({ sortOrder: nextSortOrder }),
-    [updateFilters]
-  );
-  const setSearchQuery = useCallback(
-    (nextSearchQuery: string) =>
-      updateFilters({ searchQuery: nextSearchQuery }),
-    [updateFilters]
-  );
-  const setIncludePast = useCallback(
-    (nextIncludePast: boolean) =>
-      updateFilters({ includePast: nextIncludePast }),
-    [updateFilters]
-  );
 
   return {
-    scope,
-    selectedCategory,
-    sortOrder,
-    searchQuery,
-    includePast,
+    ...filters,
+    filters,
     updateFilters,
     setScope,
-    setSelectedCategory,
-    setSortOrder,
-    setSearchQuery,
-    setIncludePast,
   };
 }

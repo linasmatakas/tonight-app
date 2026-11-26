@@ -189,6 +189,16 @@ export function toCategoryOption(cat: CategoryMeta): CategoryOption {
 }
 
 /**
+ * Data-first "All Ideas" option prepended in category filter bars.
+ */
+export const ALL_CATEGORY_FILTER_OPTION: CategoryOption<AllFilter> = {
+  value: ALL_FILTER,
+  icon: '✨',
+  label: 'All Ideas',
+  accentColor: 'border-accent-line bg-accent-surface text-accent-content font-semibold',
+};
+
+/**
  * Returns selectable category options for the selected scope.
  */
 export function getCategoryOptionsForScope(scope?: ScopeFilter | PlanScope): CategoryOption[] {

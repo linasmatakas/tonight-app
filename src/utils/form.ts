@@ -61,4 +61,3 @@ export function extractEventValue<TValue>(
   }
   return valOrEvent as TValue;
 }
-

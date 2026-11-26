@@ -3,9 +3,12 @@ import {
   ALL_FILTER,
   CityCategory,
   FeedSortOrder,
+  FeedViewMode,
   HomeCategory,
   ScopeFilter,
 } from '#shared/types';
+
+const FEED_QUERY_MAX_LENGTH = 100;
 
 const categoryFilterSchema = z.union([
   z.literal(ALL_FILTER),
@@ -27,8 +30,24 @@ export const feedSearchSchema = z.object({
   scope: z.nativeEnum(ScopeFilter).optional().catch(undefined),
   category: categoryFilterSchema.optional().catch(undefined),
   sort: z.nativeEnum(FeedSortOrder).optional().catch(undefined),
-  q: z.string().trim().max(100).optional().catch(undefined),
+  q: z.string().trim().max(FEED_QUERY_MAX_LENGTH).optional().catch(undefined),
   past: optionalBooleanParamSchema,
+  view: z.nativeEnum(FeedViewMode).optional().catch(undefined),
 });
 
 export type FeedSearchParams = z.infer<typeof feedSearchSchema>;
+
+/**
+ * Form validation schema backing the unified feed filter toolbar (`useAppForm`).
+ * Keeps raw `q` untrimmed during live input while enforcing the shared maxLength bound.
+ */
+export const feedFilterFormSchema = z.object({
+  scope: z.nativeEnum(ScopeFilter),
+  category: categoryFilterSchema,
+  sort: z.nativeEnum(FeedSortOrder),
+  q: z.string().max(FEED_QUERY_MAX_LENGTH),
+  past: z.boolean(),
+  view: z.nativeEnum(FeedViewMode),
+});
+
+export type FeedFilterFormValues = z.infer<typeof feedFilterFormSchema>;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Home, Building2, Clock } from 'lucide-react';
+import { Sparkles, Clock } from 'lucide-react';
 import { useAppForm } from '#shared/hooks/ui';
 import { useAuth } from '#domains/auth';
 import { useActivityActions } from './useActivityActions';
@@ -40,31 +40,25 @@ import {
   Stack,
   Icon,
 } from '#shared/ui';
+import { PLAN_SCOPE_OPTIONS } from './scopeOptions';
 import { MatchingPlanNotice } from './MatchingPlanNotice';
 import { HomeNookPicker } from './HomeNookPicker';
 import { PlanIdentityAttribution } from './PlanIdentityAttribution';
 
 const ADD_ACTIVITY_FORM_ID = 'add-activity-form';
 
-const VIBE_OPTIONS = ACTIVITY_VIBES.map((v) => ({
-  value: v,
-  label: <span className="capitalize">{v}</span>,
-}));
+const VIBE_LABELS: Record<ActivityVibe, string> = {
+  [ActivityVibe.CHILL]: 'Chill',
+  [ActivityVibe.SOCIAL]: 'Social',
+  [ActivityVibe.ENERGETIC]: 'Energetic',
+  [ActivityVibe.ROMANTIC]: 'Romantic',
+  [ActivityVibe.SOLO]: 'Solo',
+};
 
-const SCOPE_OPTIONS = [
-  {
-    value: PlanScope.HOME,
-    label: 'At Home',
-    icon: <Icon icon={Home} size={IconSize.MD} tone={IconTone.WARNING} />,
-    accentColor: 'border-warning-line bg-warning-surface ring-1 ring-warning-line text-warning-content',
-  },
-  {
-    value: PlanScope.CITY,
-    label: 'In the City',
-    icon: <Icon icon={Building2} size={IconSize.MD} tone={IconTone.ACCENT} />,
-    accentColor: 'border-accent-line bg-accent-surface ring-1 ring-accent-line text-accent-content',
-  },
-];
+const VIBE_OPTIONS: SelectableOption<ActivityVibe>[] = ACTIVITY_VIBES.map((value) => ({
+  value,
+  label: VIBE_LABELS[value],
+}));
 
 const CATEGORY_OPTIONS_BY_SCOPE: Record<PlanScope, SelectableOption<ActivityCategory>[]> = {
   [PlanScope.HOME]: getCategoryOptionsForScope(PlanScope.HOME),
@@ -77,9 +71,9 @@ const TIME_SLOT_OPTIONS: SelectOption<TimeSlot>[] = [
     label: 'Anytime / Flexible',
     sublabel: 'No specific time',
   },
-  ...TIME_SLOT_PRESETS.filter((t) => t !== TimeSlot.ANYTIME).map((t) => ({
-    value: t,
-    label: t,
+  ...TIME_SLOT_PRESETS.filter((t) => t !== TimeSlot.ANYTIME).map((value) => ({
+    value,
+    label: value,
   })),
 ];
 
@@ -196,7 +190,7 @@ export function AddActivityModal({
           }
           variant={SelectableItemVariant.TILE}
           columns={2}
-          options={SCOPE_OPTIONS}
+          options={PLAN_SCOPE_OPTIONS}
         />
 
         {/* Category Select Grid */}

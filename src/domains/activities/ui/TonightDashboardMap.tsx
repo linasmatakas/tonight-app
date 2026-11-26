@@ -5,18 +5,17 @@ import { useModal } from '#shared/store/ui';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
-import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, CategoryFilter, SelectableItemVariant, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, CardVariant, DividerTone, DotSize, DotTone, LayoutAlign, IconSize, IconTone } from '#shared/types';
+import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, CardVariant, DividerTone, DotSize, DotTone, LayoutAlign, IconSize, IconTone } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { CATEGORIES } from '#shared/data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import { createNocturnalMap } from '#shared/utils/maps';
 import { MapInteractionOverlays, useSelectedCity } from '#domains/places';
-import { Badge, Button, Card, Divider, Dot, SelectableGroup, IconButton, Stack, Row, Icon } from '#shared/ui';
+import { Badge, Button, Card, Divider, Dot, IconButton, Stack, Row, Icon } from '#shared/ui';
 import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
 
 interface TonightDashboardMapProps {
   activities: Activity[];
-  onSwitchToCards?: () => void;
 }
 
 export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
@@ -30,7 +29,6 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const mapInstanceRef = useRef<L.Map>(undefined);
   const markersLayerRef = useRef<L.LayerGroup>(undefined);
 
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState<CategoryFilter>(ALL_FILTER);
   const [selectedActivity, setSelectedActivity] = useState<Activity>();
   const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === ScopeFilter.HOME);
 
@@ -38,10 +36,6 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
     containerRef: mapContainerRef,
     mapRef: mapInstanceRef,
   });
-
-  const actionChangeCategoryFilter = (cat: CategoryFilter) => {
-    setActiveCategoryFilter(cat);
-  };
 
   const actionToggleHomeTray = () => {
     setShowHomeTray((prev) => !prev);
@@ -83,25 +77,15 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const mappableActivities = activities.filter((act) => {
     if (act.scope === PlanScope.HOME) {return false;}
 
-    const isCity =
+    return (
       scope === ScopeFilter.WORLDWIDE ||
       (act.city ?? '').toLowerCase() === selectedCity.city.toLowerCase() ||
-      selectedCity.city.toLowerCase() === ALL_FILTER;
-    if (!isCity) {return false;}
-    if (activeCategoryFilter !== ALL_FILTER) {
-      return act.category === activeCategoryFilter;
-    }
-    return true;
+      selectedCity.city.toLowerCase() === ALL_FILTER
+    );
   });
 
   // At-Home plans (Staying in, no travel or coordinates required)
-  const atHomeActivities = activities.filter((act) => {
-    if (act.scope !== PlanScope.HOME) {return false;}
-    if (activeCategoryFilter !== ALL_FILTER) {
-      return act.category === activeCategoryFilter;
-    }
-    return true;
-  });
+  const atHomeActivities = activities.filter((act) => act.scope === PlanScope.HOME);
 
   // Assign deterministic coordinates to activities if not explicitly provided
   const getCoordinatesForActivity = useCallback((act: Activity, index: number): [number, number] => {
@@ -205,7 +189,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
 
   return (
     <Card variant={CardVariant.SUBTLE} className="overflow-hidden border-line-default shadow-2xl">
-      {/* Category Filter Pills on Map Top */}
+      {/* Map Header */}
       <div className="p-3 sm:p-card bg-surface-secondary border-b border-line-subtle flex flex-wrap items-center justify-between gap-2 z-10 relative">
         <Row wrap sm>
           <Icon icon={Compass} size={IconSize.MD} tone={IconTone.ACCENT} />
@@ -230,26 +214,6 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
             </Badge>
           )}
         </Row>
-
-        {/* Quick Category Filter Bar via SelectableGroup */}
-        <SelectableGroup<CategoryFilter>
-          variant={SelectableItemVariant.CHIP}
-          options={[
-            {
-              value: ALL_FILTER,
-              label: 'All Categories',
-            },
-            ...Object.values(CATEGORIES).map((c) => ({
-              value: c.id,
-              icon: <span>{c.emoji}</span>,
-              label: c.name.split(' ')[0],
-              accentColor: `${c.accentColor} font-semibold ring-1 ring-line-strong`,
-            })),
-          ]}
-          value={activeCategoryFilter}
-          onChange={actionChangeCategoryFilter}
-          gridClassName="flex items-center gap-1.5 overflow-x-auto scrollbar-hidden max-w-full pb-1 sm:pb-0"
-        />
       </div>
 
       {/* Main Leaflet Map Stage */}

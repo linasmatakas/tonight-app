@@ -368,7 +368,7 @@ describe('Design System Health & Architecture Guardian', () => {
       expect(homeRoute?.domainKey).toBe('activities');
       expect(homeRoute?.componentFile).toBe('MainFeed.tsx');
       expect(homeRoute?.searchParamKeys).toEqual(
-        expect.arrayContaining(['scope', 'category', 'sort', 'q', 'past'])
+        expect.arrayContaining(['scope', 'category', 'sort', 'q', 'past', 'view'])
       );
       expect(activityRoute?.presentation).toBe(RoutePresentation.MODAL);
       expect(activityRoute?.domainKey).toBe('activities');

@@ -40,9 +40,9 @@ export interface ActivitiesFeedFilterInput {
   city: string;
   region: string;
   category: CategoryFilter;
-  sortOrder: FeedSortOrder;
-  searchQuery: string;
-  includePast: boolean;
+  sort: FeedSortOrder;
+  q: string;
+  past: boolean;
 }
 
 function useFeedQueryKey(
@@ -50,7 +50,7 @@ function useFeedQueryKey(
   userDate: string,
   filters: ActivitiesFeedFilterInput
 ) {
-  const trimmedSearch = filters.searchQuery.trim() || undefined;
+  const trimmedSearch = filters.q.trim() || undefined;
   return useMemo(
     () =>
       buildActivitiesFeedQueryKey(viewerKey, {
@@ -58,10 +58,10 @@ function useFeedQueryKey(
         city: filters.city,
         region: filters.region,
         category: filters.category,
-        sort: filters.sortOrder,
+        sort: filters.sort,
         userDate,
         q: trimmedSearch,
-        includePast: Boolean(filters.includePast),
+        includePast: Boolean(filters.past),
       }),
     [
       viewerKey,
@@ -69,10 +69,10 @@ function useFeedQueryKey(
       filters.city,
       filters.region,
       filters.category,
-      filters.sortOrder,
+      filters.sort,
       userDate,
       trimmedSearch,
-      filters.includePast,
+      filters.past,
     ]
   );
 }
@@ -92,7 +92,7 @@ export function useActivitiesFeed({
   filters,
 }: UseActivitiesFeedParams) {
   const userDate = getUserTonightDate();
-  const trimmedSearch = filters.searchQuery.trim() || undefined;
+  const trimmedSearch = filters.q.trim() || undefined;
   const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters);
 
   const feedQuery = useQuery<GetActivitiesResponse>({
@@ -105,10 +105,10 @@ export function useActivitiesFeed({
           city: filters.city,
           region: filters.region,
           category: filters.category,
-          sort: filters.sortOrder,
+          sort: filters.sort,
           userDate,
           q: trimmedSearch,
-          includePast: filters.includePast ? true : undefined,
+          includePast: filters.past ? true : undefined,
         },
         ACTIVITIES_FEED_CANCEL_GROUP
       );

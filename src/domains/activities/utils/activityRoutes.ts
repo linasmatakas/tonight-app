@@ -2,6 +2,7 @@ import {
   ALL_FILTER,
   type CategoryFilter,
   FeedSortOrder,
+  FeedViewMode,
   ScopeFilter,
 } from '#shared/types';
 
@@ -14,10 +15,11 @@ export type ActivitiesRoutePath =
 
 export interface FeedFilterUrlInput {
   scope: ScopeFilter;
-  selectedCategory: CategoryFilter;
-  sortOrder: FeedSortOrder;
-  searchQuery: string;
-  includePast: boolean;
+  category: CategoryFilter;
+  sort: FeedSortOrder;
+  q: string;
+  past: boolean;
+  view: FeedViewMode;
 }
 
 export interface CleanFeedSearch {
@@ -26,6 +28,7 @@ export interface CleanFeedSearch {
   sort?: FeedSortOrder;
   q?: string;
   past?: boolean;
+  view?: FeedViewMode;
 }
 
 /**
@@ -50,12 +53,13 @@ export function buildActivityShareUrl(id: number | string): string {
  * Normalizes feed filter state into clean URL search params by omitting default values.
  */
 export function buildCleanFeedSearch(input: FeedFilterUrlInput): CleanFeedSearch {
-  const trimmedQuery = input.searchQuery.trim();
+  const trimmedQuery = input.q.trim();
   return {
     scope: input.scope !== ScopeFilter.CITY ? input.scope : undefined,
-    category: input.selectedCategory !== ALL_FILTER ? input.selectedCategory : undefined,
-    sort: input.sortOrder !== FeedSortOrder.TRENDING ? input.sortOrder : undefined,
+    category: input.category !== ALL_FILTER ? input.category : undefined,
+    sort: input.sort !== FeedSortOrder.TRENDING ? input.sort : undefined,
     q: trimmedQuery.length > 0 ? trimmedQuery : undefined,
-    past: input.includePast ? true : undefined,
+    past: input.past ? true : undefined,
+    view: input.view !== FeedViewMode.GRID ? input.view : undefined,
   };
 }

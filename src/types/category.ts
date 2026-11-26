@@ -56,8 +56,8 @@ export interface CategoryMeta {
   accentColor: string; // Tailwind color classes
 }
 
-export interface CategoryOption {
-  value: ActivityCategory;
+export interface CategoryOption<TValue extends string = ActivityCategory> {
+  value: TValue;
   icon: string;
   label: string;
   accentColor: string;

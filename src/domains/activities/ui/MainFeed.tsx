@@ -1,4 +1,4 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense } from 'react';
 import { Outlet, useRouteContext } from '@tanstack/react-router';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
@@ -13,10 +13,8 @@ import { ActivityCardSkeleton } from './ActivityCardSkeleton';
 import {
   Button,
   Card,
-  SegmentedControl,
   Badge,
   EmptyState,
-  SelectableItem,
   Skeleton,
   Stack,
   Row,
@@ -33,20 +31,16 @@ import {
   ScopeFilter,
   PlanScope,
   ToastVariant,
-  SelectableItemVariant,
   ButtonVariant,
   ButtonSize,
   CardVariant,
-  SegmentedControlRole,
   BadgeVariant,
   BadgeSize,
-  SelectableItemRole,
-  SegmentedControlSize,
   IconSize,
   IconTone,
 } from '#shared/types';
 import { stringToDate } from '#shared/utils/date';
-import { Moon, Plus, LayoutGrid, Map as MapIcon, Play, Clock, History, UserPlus, Sparkles } from 'lucide-react';
+import { Moon, Plus, Play, UserPlus, Sparkles } from 'lucide-react';
 
 interface MainFeedProps {
   onReplayIntro?: () => void;
@@ -60,14 +54,12 @@ export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {
 
   const { activities, loading, activeTonightDate } = useActivitiesFeedView();
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
-  const { scope, includePast, setIncludePast } = useFeedFilters();
+  const { scope, view } = useFeedFilters();
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const triggerToast = useToast((s) => s.triggerToast);
   const isGuest = !user;
-
-  const [feedViewMode, setFeedViewMode] = useState<FeedViewMode>(FeedViewMode.GRID);
 
   const actionOpenSuggestions = () => {
     openModal(ModalType.SUGGESTIONS, { initialScope: scope });
@@ -85,14 +77,6 @@ export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {
     openModal(ModalType.ADD_ACTIVITY, {
       scope: scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
     });
-  };
-
-  const actionToggleIncludePast = () => {
-    setIncludePast(!includePast);
-  };
-
-  const actionChangeFeedViewMode = (val: FeedViewMode) => {
-    setFeedViewMode(val);
   };
 
   return (
@@ -170,73 +154,12 @@ export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {
       {/* 3 Activities per day Slot Bar */}
       <TonightSlotsBar />
 
-      {/* Scope (City / Region / Worldwide) & Categories Filter */}
-      <ScopeFilterBar />
-
-      {/* Activities Feed */}
+      {/* Unified Filters & Activities Feed */}
       <section>
         <Stack lg>
-          <Row wrap between md>
-            <Row wrap sm>
-              <h2 className="text-subheading font-bold text-content-primary sm:text-heading">
-                {scope === ScopeFilter.HOME
-                  ? '🏡 At Home & Staying In Tonight'
-                  : scope === ScopeFilter.CITY
-                  ? `Happening in ${selectedCity.city}`
-                  : 'Worldwide Tonight Feed'}
-              </h2>
-              <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
-                {activities.length} ideas
-              </Badge>
+          <ScopeFilterBar activitiesCount={activities.length} />
 
-              {/* 6:00 AM Cutoff indicator & archive toggle */}
-              <Row sm>
-                <Badge
-                  variant={BadgeVariant.MUTED}
-                  size={BadgeSize.SM}
-                  leftIcon={<Icon icon={Clock} size={IconSize.XS} tone={IconTone.ACCENT} />}
-                  title="Tonight plans stay live until 6:00 AM the next morning, then automatically archive"
-                >
-                  Cutoff 6:00 AM
-                </Badge>
-
-                <SelectableItem
-                  role={SelectableItemRole.BUTTON}
-                  variant={SelectableItemVariant.CHIP}
-                  isSelected={includePast}
-                  onClick={actionToggleIncludePast}
-                  icon={<Icon icon={History} size={IconSize.XS} />}
-                  label={includePast ? 'Showing Past' : 'Include past night'}
-                  title={includePast ? 'Hide past archived plans' : 'Show past plans'}
-                  className="rounded-full py-0.5 text-micro"
-                  accentColor="bg-warning-surface border-warning-line text-warning-content hover:border-warning-fill"
-                />
-              </Row>
-            </Row>
-
-            {/* View Switcher: Cards vs Tonight Map */}
-            <SegmentedControl<FeedViewMode>
-              size={SegmentedControlSize.SM}
-              value={feedViewMode}
-              onChange={actionChangeFeedViewMode}
-              role={SegmentedControlRole.TABLIST}
-              aria-label="Feed display view"
-              options={[
-                {
-                  value: FeedViewMode.GRID,
-                  label: 'Cards',
-                  icon: <Icon icon={LayoutGrid} size={IconSize.SM} />,
-                },
-                {
-                  value: FeedViewMode.MAP,
-                  label: 'Tonight Map',
-                  icon: <Icon icon={MapIcon} size={IconSize.SM} tone={IconTone.WARNING} />,
-                },
-              ]}
-            />
-          </Row>
-
-          {feedViewMode === FeedViewMode.MAP ? (
+          {view === FeedViewMode.MAP ? (
             <Suspense fallback={<Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />}>
               <TonightDashboardMap activities={activities} />
             </Suspense>
