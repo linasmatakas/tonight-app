@@ -10,3 +10,4 @@ vitest-results.json
 .env*
 !.env.example
 .aistudio/
+.idea/
