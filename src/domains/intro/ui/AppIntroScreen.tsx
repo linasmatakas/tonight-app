@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Button, Dot, Icon } from '#shared/ui';
+import { Button } from '#shared/ui/Button';
+import { Dot } from '#shared/ui/Dot';
+import { Icon } from '#shared/ui/Icon';
 import { ButtonSize, ButtonVariant, DotSize, DotTone, IconSize, IconTone } from '#shared/types';
 import { cn } from '#shared/utils/classNames';
 import { CityGirlFrame } from './CityGirlFrame';
