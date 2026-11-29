@@ -70,7 +70,9 @@
   --spacing-section: 1.5rem;    /* 24px — vertical gap between major page sections */
   --spacing-card: 1rem;         /* 16px — default card & toast padding */
   --spacing-modal: 1rem;        /* 16px -> 24px sm: dialog container padding */
-  --spacing-form: 1rem;         /* 16px — vertical gap between form fields */
+  --spacing-form: 1rem;                  /* 16px — vertical gap between form fields */
+  --spacing-field-label: 0.5rem;         /* 8px — vertical gap between label and control */
+  --spacing-field-feedback: 0.25rem;     /* 4px — vertical gap between control and hint/error */
   --spacing-control-x: 0.875rem;         /* 14px — standard control horizontal padding */
 
   /* Semantic Sizing -> h-* */

@@ -37,7 +37,7 @@ export function FormFieldWrapper({
   hasError,
   maxLength,
   currentLength,
-  wrapperClassName = 'flex flex-col gap-1',
+  wrapperClassName,
   layout = FormFieldLayout.VERTICAL,
   children,
 }: FormFieldWrapperProps): React.ReactElement {
@@ -89,7 +89,7 @@ export function FormFieldWrapper({
   return (
     <div
       {...{ [JsDomAttr.FIELD]: name }}
-      className={cn('scroll-my-3', wrapperClassName)}
+      className={cn('flex flex-col gap-field-feedback scroll-my-3', wrapperClassName)}
     >
       {isHorizontal ? (
         <Row between md>
@@ -103,8 +103,14 @@ export function FormFieldWrapper({
         </Row>
       ) : (
         <>
-          {headerNode}
-          {children}
+          {headerNode ? (
+            <div className="flex flex-col gap-field-label">
+              {headerNode}
+              {children}
+            </div>
+          ) : (
+            children
+          )}
           {hintNode}
         </>
       )}

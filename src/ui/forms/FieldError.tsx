@@ -23,7 +23,7 @@ export function FieldError({
       role="alert"
       aria-live="polite"
       className={cn(
-        'mt-1.5 flex items-center gap-1.5 text-body-small text-danger-content font-medium transition-all duration-micro ease-decelerate',
+        'flex items-center gap-1.5 text-body-small text-danger-content font-medium transition-all duration-micro ease-decelerate',
         className
       )}
     >

@@ -69,15 +69,15 @@ export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactEleme
             </div>
 
             {/* Simulated Input Field 1 */}
-            <Stack xs>
+            <div className="flex flex-col gap-field-label">
               <Skeleton className="h-3 w-20 rounded-compact" />
               <div className="flex items-center h-control rounded-control bg-surface-secondary border border-line-default px-3">
                 <Skeleton className="h-2.5 w-32 rounded-compact" />
               </div>
-            </Stack>
+            </div>
 
             {/* Simulated Input Field 2 (Text area / card block) */}
-            <Stack xs>
+            <div className="flex flex-col gap-field-label">
               <Skeleton className="h-3 w-28 rounded-compact" />
               <div className="h-24 rounded-control bg-surface-secondary border border-line-default p-3">
                 <Stack sm>
@@ -86,7 +86,7 @@ export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactEleme
                   <Skeleton className="h-2.5 w-1/2 rounded-compact" />
                 </Stack>
               </div>
-            </Stack>
+            </div>
 
             {/* Simulated Chips / Pills Row */}
             <Row wrap sm>

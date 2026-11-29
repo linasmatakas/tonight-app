@@ -239,7 +239,7 @@ export function AddActivityModal({
         )}
 
         {/* Time Slot & Vibe Selector */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-form">
           {/* Time Slot Selector via Select primitive */}
           <Select<TimeSlot>
             {...form.getField('timeSlot')}
