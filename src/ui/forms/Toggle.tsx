@@ -76,7 +76,7 @@ export function Toggle(props: ToggleProps): React.ReactElement {
         disabled={disabled}
         onClick={actionToggle}
         className={cn(
-          'flex items-center gap-1.5 px-3 py-1.5 rounded-compact border text-body-small font-semibold cursor-pointer transition shrink-0',
+          'flex items-center gap-1.5 px-3 py-1.5 rounded-compact border text-body-small font-semibold cursor-pointer transition shrink-0 focus-ring',
           isChecked
             ? 'border-accent-line bg-accent-surface text-accent-content'
             : 'border-line-strong bg-surface-tertiary text-content-muted',

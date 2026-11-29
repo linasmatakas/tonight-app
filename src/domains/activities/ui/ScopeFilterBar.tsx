@@ -196,7 +196,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
               aria-label="Activity scope filter"
               options={scopeOptions}
               size={SegmentedControlSize.SM}
-              className="overflow-x-auto scrollbar-hidden"
+              className="max-w-full overflow-x-auto scrollbar-hidden"
             />
 
             {activeScope === ScopeFilter.CITY && (
@@ -245,61 +245,54 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
           </div>
         </div>
 
-        {/* Category Pills Scroller / Wrap with More button */}
-        <div
-          className={cn(
-            'pb-1 pt-0.5',
-            !showAllCategories && 'overflow-x-auto scrollbar-hidden'
-          )}
-        >
-          <Row wrap={showAllCategories} sm>
-            <SelectableGroup<CategoryFilter>
-              {...form.getField('category')}
-              variant={SelectableItemVariant.CHIP}
-              options={categoryOptions}
-              wrapperClassName="contents"
-              gridClassName="contents"
-            />
+        {/* Category Pills with More button */}
+        <Row wrap sm>
+          <SelectableGroup<CategoryFilter>
+            {...form.getField('category')}
+            variant={SelectableItemVariant.CHIP}
+            options={categoryOptions}
+            wrapperClassName="contents"
+            gridClassName="contents"
+          />
 
-            {hasMoreCategories && (
-              <Button
-                variant={ButtonVariant.SECONDARY}
-                size={ButtonSize.XS}
-                pill
-                onClick={actionToggleShowAllCategories}
-                rightIcon={
-                  <Icon
-                    icon={ChevronDown}
-                    size={IconSize.XS}
-                    tone={IconTone.MUTED}
-                    className={cn(
-                      'transition-transform duration-200',
-                      isExpanded && 'rotate-180'
-                    )}
-                  />
-                }
-                title={
-                  isExpanded ? 'Show fewer categories' : 'Show all categories'
-                }
-                className={cn(
-                  'shrink-0',
-                  !isExpanded && 'border-dashed bg-transparent'
-                )}
-              >
-                {isExpanded ? (
-                  <span>Less</span>
-                ) : (
-                  <>
-                    <span>More</span>
-                    <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
-                      +{currentCategories.length - INITIAL_VISIBLE_CATEGORY_COUNT}
-                    </Badge>
-                  </>
-                )}
-              </Button>
-            )}
-          </Row>
-        </div>
+          {hasMoreCategories && (
+            <Button
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.XS}
+              pill
+              onClick={actionToggleShowAllCategories}
+              rightIcon={
+                <Icon
+                  icon={ChevronDown}
+                  size={IconSize.XS}
+                  tone={IconTone.MUTED}
+                  className={cn(
+                    'transition-transform duration-200',
+                    isExpanded && 'rotate-180'
+                  )}
+                />
+              }
+              title={
+                isExpanded ? 'Show fewer categories' : 'Show all categories'
+              }
+              className={cn(
+                'shrink-0',
+                !isExpanded && 'border-dashed bg-transparent'
+              )}
+            >
+              {isExpanded ? (
+                <span>Less</span>
+              ) : (
+                <>
+                  <span>More</span>
+                  <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
+                    +{currentCategories.length - INITIAL_VISIBLE_CATEGORY_COUNT}
+                  </Badge>
+                </>
+              )}
+            </Button>
+          )}
+        </Row>
 
         {/* Clean Divider */}
         <Divider />

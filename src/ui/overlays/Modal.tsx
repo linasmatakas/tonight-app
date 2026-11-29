@@ -301,7 +301,6 @@ export function Modal({
             className={cn(
               'pointer-events-auto relative z-10 w-full modal-surface-bounds flex flex-col rounded-surface border border-line-subtle bg-surface-primary shadow-2xl text-content-primary overflow-hidden outline-none',
               sizeClasses[maxWidth],
-              !noPadding && 'p-modal',
               className
             )}
           >
@@ -309,8 +308,7 @@ export function Modal({
             {(title || subtitle || icon || showCloseButton) && (
               <div
                 className={cn(
-                  'pb-3 border-b border-line-subtle shrink-0',
-                  noPadding && 'p-modal',
+                  'p-modal border-b border-line-subtle shrink-0',
                   headerClassName
                 )}
               >
@@ -371,7 +369,8 @@ export function Modal({
                 className={cn(
                   'flex-1 min-h-0',
                   scrollable ? 'overflow-y-auto scrollbar-hidden' : 'overflow-hidden',
-                  !noPadding && 'pt-4',
+                  !noPadding && 'p-modal',
+                  scrollable && !noPadding && 'scroll-py-modal',
                   bodyClassName
                 )}
               >
@@ -404,8 +403,7 @@ export function Modal({
             {footer && (
               <div
                 className={cn(
-                  'pt-3 border-t border-line-subtle shrink-0',
-                  noPadding ? 'p-modal' : 'mt-4',
+                  'p-modal border-t border-line-subtle shrink-0',
                   footerClassName
                 )}
               >

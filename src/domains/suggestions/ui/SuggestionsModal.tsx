@@ -242,7 +242,6 @@ export function SuggestionsModal({
             ]}
             value={selectedMood}
             onChange={actionSelectMood}
-            gridClassName="flex items-center gap-1.5 overflow-x-auto scrollbar-hidden pb-1"
           />
 
           <Row sm className="shrink-0">

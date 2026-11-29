@@ -178,6 +178,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
               disabled,
               compact,
               interactiveHover: true,
+              focusWithinVisible: true,
             }),
             'flex items-center justify-between gap-2 px-control-x shadow-sm cursor-pointer text-left select-none',
             disabled && 'pointer-events-none',

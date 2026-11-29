@@ -146,7 +146,7 @@ export function SegmentedControl<T extends string = string>(
               onClick={actionSelectOption(option.value)}
               onKeyDown={listenKeyDown}
               className={cn(
-                'relative flex items-center justify-center transition-all',
+                'relative flex items-center justify-center transition-all focus-ring',
                 styles.item,
                 isSelected
                   ? 'bg-accent-fill text-white shadow-sm shadow-accent-fill/25'

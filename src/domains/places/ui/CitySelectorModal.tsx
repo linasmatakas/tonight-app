@@ -94,7 +94,7 @@ export function CitySelectorModal({
         <div
           role="radiogroup"
           aria-label={searchQuery.trim() ? 'Autocompleted city results' : 'Popular cities'}
-          className="max-h-64 overflow-y-auto pr-1"
+          className="max-h-64 overflow-y-auto p-1 scroll-py-1"
         >
           <Stack xs>
             {autocompleteResults.length === 0 && !isLoading ? (
