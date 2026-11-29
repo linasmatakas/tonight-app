@@ -1,9 +1,7 @@
 import React, { useState, useLayoutEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion } from 'motion/react';
 import { Label } from './Label';
 import { LabelAsTag, LabelVariant, LabelSize } from '#shared/types';
-import { getDirectionalPanelMotionConfig } from '#shared/utils/animations';
 import { cn } from '#shared/utils/classNames';
 
 export interface DropdownListboxProps {
@@ -11,8 +9,7 @@ export interface DropdownListboxProps {
   listboxId: string;
   isOpen: boolean;
   panelRef?: React.RefObject<HTMLDivElement | undefined>;
-  anchorRef?: React.RefObject<HTMLElement | undefined>;
-  usePortal?: boolean;
+  anchorRef: React.RefObject<HTMLElement | undefined>;
   ariaLabel?: string;
   ariaLabelledBy?: string;
   headerLabel?: string;
@@ -37,8 +34,7 @@ export interface DropdownOptionItemProps {
 /**
  * Shared floating popover container for dropdown menus (Autocomplete, Select).
  * Supports rendering on a separate DOM layer (React portal into document.body)
- * with fixed viewport positioning to break completely out of modal overflow restraints.
- * Leverages Motion for directional entrance animations (sliding down when below, sliding up when above)
+ * with fixed viewport positioning to break completely out of modal overflow restraints,
  * and leaves position coordinates un-animated for zero-lag, instant scroll tracking.
  */
 export function DropdownListbox({
@@ -46,7 +42,6 @@ export function DropdownListbox({
   isOpen,
   panelRef,
   anchorRef,
-  usePortal = true,
   ariaLabel,
   ariaLabelledBy,
   headerLabel,
@@ -64,32 +59,26 @@ export function DropdownListbox({
 
   const lockedPlacementRef = useRef<'top' | 'bottom'>('bottom');
 
-  const getPositionCoords = useCallback(
-    (lockPlacement = false) => {
-      if (!anchorRef?.current) {
-        return undefined;
-      }
-      const rect = anchorRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const spaceAbove = rect.top;
-      const estimatedHeight = 260;
+  const getPositionCoords = useCallback(() => {
+    if (!anchorRef.current) {
+      return undefined;
+    }
+    const rect = anchorRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    const estimatedHeight = 260;
 
-      const placement = lockPlacement
-        ? lockedPlacementRef.current
-        : spaceBelow < estimatedHeight && spaceAbove > spaceBelow
-        ? 'top'
-        : 'bottom';
+    const placement: 'top' | 'bottom' =
+      spaceBelow < estimatedHeight && spaceAbove > spaceBelow ? 'top' : 'bottom';
 
-      return {
-        top: placement === 'bottom' ? rect.bottom + 6 : undefined,
-        bottom: placement === 'top' ? window.innerHeight - rect.top + 6 : undefined,
-        left: rect.left,
-        width: rect.width,
-        placement,
-      };
-    },
-    [anchorRef]
-  );
+    return {
+      top: placement === 'bottom' ? rect.bottom + 6 : undefined,
+      bottom: placement === 'top' ? window.innerHeight - rect.top + 6 : undefined,
+      left: rect.left,
+      width: rect.width,
+      placement,
+    };
+  }, [anchorRef]);
 
   // Directly update DOM element style on scroll to eliminate React state latency and post-scroll movement
   const updatePosition = useCallback(() => {
@@ -113,12 +102,12 @@ export function DropdownListbox({
 
   // Synchronously compute initial position on mount / open and update on scroll/resize
   useLayoutEffect(() => {
-    if (!isOpen || !usePortal) {
+    if (!isOpen) {
       setCoords(undefined);
       return;
     }
 
-    const initialCoords = getPositionCoords(false);
+    const initialCoords = getPositionCoords();
     if (initialCoords) {
       lockedPlacementRef.current = initialCoords.placement;
       setCoords(initialCoords);
@@ -131,48 +120,45 @@ export function DropdownListbox({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
     };
-  }, [isOpen, usePortal, getPositionCoords, updatePosition]);
+  }, [isOpen, getPositionCoords, updatePosition]);
 
-  if (!isOpen) {
+  const setPanelRef = useCallback<React.RefCallback<HTMLDivElement>>(
+    (el) => {
+      if (panelRef) {
+        (panelRef as React.MutableRefObject<HTMLDivElement | undefined>).current =
+          el ?? undefined;
+      }
+    },
+    [panelRef]
+  );
+
+  // Wait for useLayoutEffect to measure anchorRef before painting the portal
+  if (!isOpen || !coords) {
     return undefined;
   }
 
-  // Prevent flash of unpositioned content before coords calculation
-  if (usePortal && !coords) {
-    return undefined;
-  }
-
-  const placement = coords?.placement ?? 'bottom';
-  const motionConfig = getDirectionalPanelMotionConfig(placement);
+  const placement = coords.placement;
+  const hasChildren = React.Children.toArray(children).length > 0;
 
   const content = (
-    <motion.div
+    <div
       id={listboxId}
-      ref={(el) => {
-        if (panelRef) {
-          (panelRef as React.MutableRefObject<HTMLDivElement | undefined>).current = el || undefined;
-        }
-      }}
+      ref={setPanelRef}
       role="listbox"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      initial={motionConfig.initial}
-      animate={motionConfig.animate}
-      transition={motionConfig.transition}
-      style={
-        usePortal && coords
-          ? {
-              top: coords.top !== undefined ? `${coords.top}px` : undefined,
-              bottom: coords.bottom !== undefined ? `${coords.bottom}px` : undefined,
-              left: `${coords.left}px`,
-              width: `${coords.width}px`,
-              transformOrigin: placement === 'top' ? 'bottom center' : 'top center',
-            }
-          : undefined
-      }
+      style={{
+        position: 'fixed',
+        zIndex: 'var(--z-dropdown)',
+        top: coords.top !== undefined ? `${coords.top}px` : undefined,
+        bottom: coords.bottom !== undefined ? `${coords.bottom}px` : undefined,
+        left: `${coords.left}px`,
+        width: `${coords.width}px`,
+        transformOrigin: placement === 'top' ? 'bottom center' : 'top center',
+      }}
       className={cn(
-        usePortal ? 'fixed z-dropdown' : 'absolute top-full left-0 right-0 mt-1.5',
-        'max-h-72 overflow-y-auto rounded-surface border border-line-default bg-surface-primary p-1.5 shadow-2xl',
+        'fixed z-dropdown max-h-72 overflow-y-auto rounded-surface border border-line-default bg-surface-primary p-1.5 shadow-2xl',
+        placement === 'top' ? 'animate-panel-enter-up' : 'animate-panel-enter-down',
         className
       )}
     >
@@ -187,15 +173,15 @@ export function DropdownListbox({
         </Label>
       )}
 
-      {children || (
-        emptyStateMessage && (
-          <div className="p-3 text-center text-body-muted">{emptyStateMessage}</div>
-        )
-      )}
-    </motion.div>
+      {hasChildren
+        ? children
+        : emptyStateMessage && (
+            <div className="p-3 text-center text-body-muted">{emptyStateMessage}</div>
+          )}
+    </div>
   );
 
-  if (usePortal && typeof document !== 'undefined') {
+  if (typeof document !== 'undefined') {
     return createPortal(content, document.body);
   }
 

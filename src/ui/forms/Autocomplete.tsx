@@ -125,19 +125,24 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     selectOnSpace: false,
   });
 
+  const setContainerRef = useCallback<React.RefCallback<HTMLDivElement>>(
+    (el) => {
+      containerRef.current = el ?? undefined;
+    },
+    [containerRef]
+  );
+
   const listboxId = `${id}-listbox`;
 
-  const actionFocusInput = () => {
-    if (!disabled) {
+  const actionOpenListbox = () => {
+    if (!disabled && !isOpen) {
       setIsOpen(true);
     }
   };
 
   const actionChangeInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     onInputChange(e.target.value);
-    if (!isOpen && !disabled) {
-      setIsOpen(true);
-    }
+    actionOpenListbox();
   };
 
   const actionClearInput = () => {
@@ -157,9 +162,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
   return (
     <FormFieldWrapper {...wrapperProps}>
       <div
-        ref={(el) => {
-          containerRef.current = el ?? undefined;
-        }}
+        ref={setContainerRef}
         className={cn('relative w-full', className)}
       >
         <div
@@ -193,7 +196,8 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             aria-activedescendant={activeDescendantId}
             aria-autocomplete="list"
             value={value}
-            onFocus={actionFocusInput}
+            onFocus={actionOpenListbox}
+            onClick={actionOpenListbox}
             onChange={actionChangeInput}
             onKeyDown={listenKeyDown}
             placeholder={placeholder}
@@ -227,7 +231,6 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
           isOpen={isOpen}
           panelRef={panelRef}
           anchorRef={containerRef}
-          usePortal={true}
           ariaLabel={ariaLabel || (wrapperProps.label ? `${wrapperProps.label} suggestions` : 'Suggestions')}
           ariaLabelledBy={ariaLabelledBy || (!ariaLabel && wrapperProps.label ? wrapperProps.labelId : undefined)}
           headerLabel={headerLabel}

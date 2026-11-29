@@ -229,6 +229,7 @@ export function useDropdownListbox({
         break;
       case 'Escape':
         e.preventDefault();
+        e.stopPropagation();
         setIsOpen(false);
         e.currentTarget.blur();
         break;

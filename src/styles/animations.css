@@ -1,0 +1,41 @@
+/* ============================================================================
+ * Shared Keyframe Animations
+ * Consumes duration and easing tokens defined in ./theme.css.
+ * ========================================================================== */
+
+@keyframes panel-enter-down {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes panel-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@utility animate-panel-enter-down {
+  animation: panel-enter-down var(--duration-panel) var(--ease-decelerate);
+}
+
+@utility animate-panel-enter-up {
+  animation: panel-enter-up var(--duration-panel) var(--ease-decelerate);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel-enter-down,
+  .animate-panel-enter-up {
+    animation: none;
+  }
+}

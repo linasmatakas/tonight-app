@@ -31,24 +31,3 @@ export const ANIMATION_EASING = {
   /** Rapid acceleration curve for dismissals and exits */
   ACCELERATE: [0.4, 0, 1, 1] as [number, number, number, number],
 } as const;
-
-/**
- * Generic Motion configuration for directional floating panels (Select, Autocomplete, Popovers).
- * Expands visibly from scale 0.8 with placement-aware directional slide.
- */
-export const getDirectionalPanelMotionConfig = (placement: 'top' | 'bottom') => ({
-  initial: {
-    opacity: 0,
-    y: placement === 'top' ? 14 : -14,
-    scale: ANIMATION_SCALE.ACCENT, // 0.8 start point
-  },
-  animate: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-  },
-  transition: {
-    duration: ANIMATION_DURATION.PANEL, // 0.225s
-    ease: ANIMATION_EASING.DECELERATE,
-  },
-});

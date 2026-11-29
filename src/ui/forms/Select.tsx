@@ -116,6 +116,13 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
     initialSelectedIndex: selectedIndex >= 0 ? selectedIndex : 0,
   });
 
+  const setContainerRef = useCallback<React.RefCallback<HTMLDivElement>>(
+    (el) => {
+      containerRef.current = el ?? undefined;
+    },
+    [containerRef]
+  );
+
   const listboxId = `${id}-listbox`;
 
   const actionToggleOpen = () => {
@@ -146,9 +153,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
   return (
     <FormFieldWrapper {...wrapperProps}>
       <div
-        ref={(el) => {
-          containerRef.current = el ?? undefined;
-        }}
+        ref={setContainerRef}
         className={cn('relative w-full', className)}
       >
         <button
@@ -227,7 +232,6 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
           isOpen={isOpen}
           panelRef={panelRef}
           anchorRef={containerRef}
-          usePortal={true}
           ariaLabel={ariaLabel || (wrapperProps.label ? `${wrapperProps.label} options` : 'Options')}
           ariaLabelledBy={ariaLabelledBy || (!ariaLabel && wrapperProps.label ? wrapperProps.labelId : undefined)}
           headerLabel={headerLabel}
