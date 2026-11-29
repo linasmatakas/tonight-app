@@ -1,7 +1,9 @@
-import React, { useState, useLayoutEffect, useCallback, useRef } from 'react';
+import React, { useState, useLayoutEffect, useCallback, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, AnimatePresence } from 'motion/react';
 import { Label } from './Label';
 import { LabelAsTag, LabelVariant, LabelSize } from '#shared/types';
+import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
 import { cn } from '#shared/utils/classNames';
 
 export interface DropdownListboxProps {
@@ -58,6 +60,11 @@ export function DropdownListbox({
   } | undefined>(undefined);
 
   const lockedPlacementRef = useRef<'top' | 'bottom'>('bottom');
+  const isOpenRef = useRef(isOpen);
+
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
 
   const getPositionCoords = useCallback(() => {
     if (!anchorRef.current) {
@@ -103,9 +110,11 @@ export function DropdownListbox({
   // Synchronously compute initial position on mount / open and update on scroll/resize
   useLayoutEffect(() => {
     if (!isOpen) {
-      setCoords(undefined);
+      panelRef?.current?.removeAttribute('role');
       return;
     }
+
+    panelRef?.current?.setAttribute('role', 'listbox');
 
     const initialCoords = getPositionCoords();
     if (initialCoords) {
@@ -120,7 +129,13 @@ export function DropdownListbox({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
     };
-  }, [isOpen, getPositionCoords, updatePosition]);
+  }, [isOpen, getPositionCoords, updatePosition, panelRef]);
+
+  const actionExitComplete = useCallback(() => {
+    if (!isOpenRef.current) {
+      setCoords(undefined);
+    }
+  }, []);
 
   const setPanelRef = useCallback<React.RefCallback<HTMLDivElement>>(
     (el) => {
@@ -133,52 +148,72 @@ export function DropdownListbox({
   );
 
   // Wait for useLayoutEffect to measure anchorRef before painting the portal
-  if (!isOpen || !coords) {
+  if (!coords) {
     return undefined;
   }
 
   const placement = coords.placement;
   const hasChildren = React.Children.toArray(children).length > 0;
+  const enterOffsetY = placement === 'top' ? 14 : -14;
+  const exitOffsetY = placement === 'top' ? 10 : -10;
 
   const content = (
-    <div
-      id={listboxId}
-      ref={setPanelRef}
-      role="listbox"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy}
-      style={{
-        position: 'fixed',
-        zIndex: 'var(--z-dropdown)',
-        top: coords.top !== undefined ? `${coords.top}px` : undefined,
-        bottom: coords.bottom !== undefined ? `${coords.bottom}px` : undefined,
-        left: `${coords.left}px`,
-        width: `${coords.width}px`,
-        transformOrigin: placement === 'top' ? 'bottom center' : 'top center',
-      }}
-      className={cn(
-        'fixed z-dropdown max-h-72 overflow-y-auto rounded-surface border border-line-default bg-surface-primary p-1.5 shadow-2xl',
-        placement === 'top' ? 'animate-panel-enter-up' : 'animate-panel-enter-down',
-        className
-      )}
-    >
-      {headerLabel && (
-        <Label
-          as={LabelAsTag.DIV}
-          variant={LabelVariant.UPPERCASE_MUTED}
-          size={LabelSize.TWO_XS}
-          className="px-2.5 py-1.5 border-b border-line-subtle mb-1"
-        >
-          <span>{headerLabel}</span>
-        </Label>
-      )}
-
-      {hasChildren
-        ? children
-        : emptyStateMessage && (
-            <div className="p-3 text-center text-body-muted">{emptyStateMessage}</div>
+    <AnimatePresence onExitComplete={actionExitComplete}>
+      {isOpen && (
+        <motion.div
+          key={listboxId}
+          id={listboxId}
+          ref={setPanelRef}
+          role="listbox"
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          initial={{ opacity: 0, scale: ANIMATION_SCALE.ACCENT, y: enterOffsetY }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            transition: { duration: ANIMATION_DURATION.PANEL, ease: ANIMATION_EASING.DECELERATE },
+          }}
+          exit={{
+            opacity: 0,
+            scale: ANIMATION_SCALE.ACCENT,
+            y: exitOffsetY,
+            pointerEvents: 'none',
+            transition: { duration: ANIMATION_DURATION.MICRO, ease: ANIMATION_EASING.ACCELERATE },
+          }}
+          style={{
+            position: 'fixed',
+            zIndex: 'var(--z-dropdown)',
+            top: coords.top !== undefined ? `${coords.top}px` : undefined,
+            bottom: coords.bottom !== undefined ? `${coords.bottom}px` : undefined,
+            left: `${coords.left}px`,
+            width: `${coords.width}px`,
+            transformOrigin: placement === 'top' ? 'bottom center' : 'top center',
+          }}
+          className={cn(
+            'fixed z-dropdown max-h-72 overflow-y-auto rounded-surface border border-line-default bg-surface-primary p-1.5 shadow-2xl',
+            className
           )}
-    </div>
+        >
+          {headerLabel && (
+            <Label
+              as={LabelAsTag.DIV}
+              variant={LabelVariant.UPPERCASE_MUTED}
+              size={LabelSize.TWO_XS}
+              className="px-2.5 py-1.5 border-b border-line-subtle mb-1"
+            >
+              <span>{headerLabel}</span>
+            </Label>
+          )}
+
+          {hasChildren
+            ? children
+            : emptyStateMessage && (
+                <div className="p-3 text-center text-body-muted">{emptyStateMessage}</div>
+              )}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 
   if (typeof document !== 'undefined') {

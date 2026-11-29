@@ -7,10 +7,6 @@ export function ToastContainer() {
   const toasts = useToast((s) => s.toasts);
   const actionDismissToast = useToast((s) => s.dismissToast);
 
-  if (toasts.length === 0) {
-    return undefined;
-  }
-
   return (
     <aside
       aria-label="In-app notifications"
