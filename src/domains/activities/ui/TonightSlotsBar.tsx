@@ -20,10 +20,6 @@ export function TonightSlotsBar() {
 
   const slots = [0, 1, 2];
 
-  const actionOpenSuggestions = () => {
-    openModal(ModalType.SUGGESTIONS, { initialScope: scope });
-  };
-
   const actionOpenVenueMap = (activity: (typeof myTonightActivities)[number]) => () => {
     if (!activity.venueOrPlace) {return;}
     openModal(ModalType.VENUE_MAP, {
@@ -72,32 +68,18 @@ export function TonightSlotsBar() {
             </Stack>
           </Row>
 
-          <Row sm>
-            {mySlotsUsed < maxSlots && (
-              <Button
-                variant={ButtonVariant.WARNING_SOFT}
-                size={ButtonSize.XS}
-                leftIcon={<Icon icon={Sparkles} size={IconSize.XS} tone={IconTone.WARNING} />}
-                onClick={actionOpenSuggestions}
-                title="Get ideas to fill your itinerary"
-              >
-                Ideas
-              </Button>
-            )}
-
-            <Tooltip content={mySlotsUsed >= maxSlots ? 'All 3 slots filled for tonight' : `${maxSlots - mySlotsUsed} slots remaining`}>
-              <Badge
-                variant={mySlotsUsed >= maxSlots ? BadgeVariant.SUCCESS : BadgeVariant.DEFAULT}
-                size={BadgeSize.SM}
-                dot={mySlotsUsed >= maxSlots}
-                leftIcon={mySlotsUsed >= maxSlots ? <Icon icon={CheckCircle} size={IconSize.XS} tone={IconTone.SUCCESS} /> : undefined}
-              >
-                <span className="font-semibold text-content-primary">{mySlotsUsed}</span>
-                <span className="text-content-muted mx-0.5">/</span>
-                <span>{maxSlots} slots</span>
-              </Badge>
-            </Tooltip>
-          </Row>
+          <Tooltip content={mySlotsUsed >= maxSlots ? 'All 3 slots filled for tonight' : `${maxSlots - mySlotsUsed} slots remaining`}>
+            <Badge
+              variant={mySlotsUsed >= maxSlots ? BadgeVariant.SUCCESS : BadgeVariant.DEFAULT}
+              size={BadgeSize.SM}
+              dot={mySlotsUsed >= maxSlots}
+              leftIcon={mySlotsUsed >= maxSlots ? <Icon icon={CheckCircle} size={IconSize.XS} tone={IconTone.SUCCESS} /> : undefined}
+            >
+              <span className="font-semibold text-content-primary">{mySlotsUsed}</span>
+              <span className="text-content-muted mx-0.5">/</span>
+              <span>{maxSlots} slots</span>
+            </Badge>
+          </Tooltip>
         </Row>
 
         {/* 3 Slots Grid */}

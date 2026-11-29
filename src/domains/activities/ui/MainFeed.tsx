@@ -116,16 +116,6 @@ export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {
 
           {/* Quick Actions & Stats */}
           <Row wrap sm>
-            <Button
-              variant={ButtonVariant.WARNING_SOFT}
-              size={ButtonSize.MD}
-              leftIcon={<Icon icon={Sparkles} size={IconSize.MD} tone={IconTone.WARNING} />}
-              onClick={actionOpenSuggestions}
-              title="Browse curated & AI ideas for tonite"
-            >
-              Need Ideas?
-            </Button>
-
             {isGuest ? (
               <Button
                 variant={ButtonVariant.PRIMARY}
