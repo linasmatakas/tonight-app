@@ -267,7 +267,7 @@ export function Modal({
       {isOpen && (
         <div
           id={id ? `${id}-overlay` : undefined}
-          className="fixed inset-0 z-modal flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain touch-auto scrollbar-hidden pointer-events-none"
+          className="modal-overlay-frame"
         >
           {/* Backdrop (rendered only when not provided by shared ModalContainer) */}
           {shouldRenderBackdrop && (
@@ -299,7 +299,7 @@ export function Modal({
             exit={{ opacity: 0, scale: ANIMATION_SCALE.SURFACE, y: 16 }}
             transition={{ duration: ANIMATION_DURATION.OVERLAY, ease: ANIMATION_EASING.DECELERATE }}
             className={cn(
-              'pointer-events-auto relative z-10 w-full max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col rounded-surface border border-line-subtle bg-surface-primary shadow-2xl text-content-primary overflow-hidden outline-none',
+              'pointer-events-auto relative z-10 w-full modal-surface-bounds flex flex-col rounded-surface border border-line-subtle bg-surface-primary shadow-2xl text-content-primary overflow-hidden outline-none',
               sizeClasses[maxWidth],
               !noPadding && 'p-modal',
               className

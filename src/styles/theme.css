@@ -93,6 +93,7 @@
   --z-tooltip: 110;
   --scrollbar-compensation: 0px; /* Updated dynamically while modal scroll lock is active */
   --toast-offset-right: 1rem;
+  --modal-offset-top: clamp(50px, calc(20dvh - 70px), 100px); /* 50px on <=600px height -> 100px on >=850px height */
 }
 
 /* Responsive overrides for @theme spacing tokens and runtime offsets */
@@ -152,4 +153,20 @@
 
 @utility z-tooltip {
   z-index: var(--z-tooltip);
+}
+
+/* Shared modal overlay alignment & max-height bounds (centered on mobile, static top on >=640px) */
+@utility modal-overlay-frame {
+  @apply fixed inset-0 z-modal flex items-center justify-center p-3 overflow-y-auto overscroll-contain touch-auto scrollbar-hidden pointer-events-none;
+  @media (min-width: 640px) {
+    align-items: flex-start;
+    padding: var(--modal-offset-top) 1.5rem 1.5rem;
+  }
+}
+
+@utility modal-surface-bounds {
+  max-height: calc(100dvh - 2rem);
+  @media (min-width: 640px) {
+    max-height: calc(100dvh - var(--modal-offset-top) - 1.5rem);
+  }
 }

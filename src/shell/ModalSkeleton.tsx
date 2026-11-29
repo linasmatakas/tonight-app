@@ -16,7 +16,7 @@ export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactEleme
       aria-modal="true"
       aria-busy="true"
       aria-label="Loading dialog"
-      className="fixed inset-0 z-modal flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain touch-auto scrollbar-hidden pointer-events-none"
+      className="modal-overlay-frame"
     >
       {/* Skeleton Card Dialog:
           Taller profile (min-h-[500px]) with consistent border colors matching real modals.
@@ -26,7 +26,7 @@ export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactEleme
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: ANIMATION_SCALE.SURFACE, y: 16 }}
         transition={{ duration: ANIMATION_DURATION.OVERLAY, ease: ANIMATION_EASING.DECELERATE }}
-        className="pointer-events-auto relative z-10 w-full max-w-lg min-h-[500px] sm:min-h-[530px] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3.5rem)] flex flex-col justify-between rounded-surface border border-line-subtle bg-surface-primary shadow-2xl shadow-accent-surface p-modal overflow-hidden"
+        className="pointer-events-auto relative z-10 w-full max-w-lg min-h-[min(500px,calc(100dvh-2rem))] sm:min-h-[min(530px,calc(100dvh-var(--modal-offset-top)-1.5rem))] modal-surface-bounds flex flex-col justify-between rounded-surface border border-line-subtle bg-surface-primary shadow-2xl shadow-accent-surface p-modal overflow-hidden"
       >
         {/* Ambient Top Accent Shimmer */}
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-accent-line via-accent-surface to-warning-line" />
