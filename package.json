@@ -22,16 +22,18 @@
     "#storybook/*": "./src/stories/*"
   },
   "scripts": {
-    "dev": "tsx server.ts",
-    "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
-    "storybook": "storybook dev -p 6006 --no-open",
-    "build-storybook": "storybook build -o storybook-static",
+    "dev:app": "tsx server.ts",
+    "dev:storybook": "storybook dev -p 6006 --no-open",
+    "dev:all": "concurrently -k -n app,storybook \"bun run dev:app\" \"bun run dev:storybook\"",
+    "prod:build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "prod:build-storybook": "storybook build -o storybook-static",
+    "prod:start": "node dist/server.cjs",
+    "lint:eslint": "eslint .",
+    "lint:tsc": "tsc --noEmit",
+    "lint:all": "bun run lint:eslint && bun run lint:tsc",
+    "lint:fix": "eslint . --fix",
     "test": "vitest run",
-    "start": "node dist/server.cjs",
-    "preview": "vite preview",
-    "clean": "rm -rf dist storybook-static server.js src/stories/overview/vitest-results.json",
-    "lint": "eslint . && tsc --noEmit",
-    "lint:fix": "eslint . --fix"
+    "util:clean-artifacts": "rm -rf dist storybook-static server.js src/stories/overview/vitest-results.json"
   },
   "dependencies": {
     "@google/genai": "2.4.0",
@@ -73,6 +75,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/web-push": "3.6.4",
+    "concurrently": "10.0.7",
     "esbuild": "0.25.0",
     "eslint": "9.20.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
