@@ -23,3 +23,4 @@ All modifications, refactors, and implementations must satisfy these non-negotia
 - **Services Trigger**: Read [docs/SERVICES.md](./docs/SERVICES.md) whenever creating, modifying, or refactoring service modules or subsystem boundaries.
 - **Forms Trigger**: Read [docs/FORMS.md](./docs/FORMS.md) whenever creating, modifying, or refactoring forms, validation schemas, or form UI controls.
 - **Styling Trigger**: Read [docs/STYLING.md](./docs/STYLING.md) whenever creating or modifying theme tokens, CSS files, UI primitives, or component Tailwind styling.
+- **Container Verification Trigger**: Read [docs/LINUX_SANDBOX_VERIFICATION.md](./docs/LINUX_SANDBOX_VERIFICATION.md) whenever running lint, tests, or builds inside a Linux container over a Windows-mounted workspace.

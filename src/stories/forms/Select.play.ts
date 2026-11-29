@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from '@storybook/test';
+import { expect, userEvent, waitFor, within } from '@storybook/test';
 import type { StoryPlayContext } from '../storybookDocs';
 
 export async function playSelect({ canvasElement, step }: StoryPlayContext): Promise<void> {
@@ -11,7 +11,7 @@ export async function playSelect({ canvasElement, step }: StoryPlayContext): Pro
     await expect(combobox).toHaveAttribute('aria-expanded', 'true');
     const bodyScope = within(document.body);
     const listbox = await bodyScope.findByRole('listbox');
-    await expect(listbox).toBeVisible();
+    await waitFor(() => expect(listbox).toBeVisible());
     await userEvent.keyboard('{Escape}');
     await expect(combobox).toHaveAttribute('aria-expanded', 'false');
     await expect(bodyScope.queryByRole('listbox')).not.toBeInTheDocument();
