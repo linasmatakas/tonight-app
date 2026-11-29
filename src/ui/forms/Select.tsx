@@ -40,6 +40,8 @@ export interface SelectProps<T extends string = string>
    * @default false
    */
   allowClear?: boolean;
+  /** Uses compact height (`h-control-compact`, 32px) for inline toolbars and dense panels. */
+  compact?: boolean;
   /** Additional Tailwind utility classes applied to the combobox trigger button. */
   buttonClassName?: string;
   /** Additional Tailwind utility classes applied to the portaled dropdown listbox. */
@@ -66,6 +68,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
     emptyStateMessage = 'No options available.',
     leftIcon,
     allowClear = false,
+    compact = false,
     buttonClassName = '',
     dropdownClassName = '',
     className = '',
@@ -173,9 +176,10 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
               hasError: wrapperProps.hasError,
               isActive: isOpen,
               disabled,
+              compact,
               interactiveHover: true,
             }),
-            'flex items-center justify-between gap-2 px-control-x py-control-y shadow-sm cursor-pointer text-left select-none',
+            'flex items-center justify-between gap-2 px-control-x shadow-sm cursor-pointer text-left select-none',
             disabled && 'pointer-events-none',
             buttonClassName
           )}
@@ -187,7 +191,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
             )}
 
             {selectedOption ? (
-              <div className="flex items-center gap-1.5 truncate">
+              <div className="flex items-center gap-1.5 min-w-0 truncate">
                 <span className="truncate text-content-primary font-medium">
                   {selectedOption.label}
                 </span>

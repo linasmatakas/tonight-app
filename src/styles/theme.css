@@ -71,8 +71,11 @@
   --spacing-card: 1rem;         /* 16px — default card & toast padding */
   --spacing-modal: 1rem;        /* 16px -> 24px sm: dialog container padding */
   --spacing-form: 1rem;         /* 16px — vertical gap between form fields */
-  --spacing-control-x: 0.875rem;/* 14px — standard control horizontal padding */
-  --spacing-control-y: 0.625rem;/* 10px — standard control vertical padding */
+  --spacing-control-x: 0.875rem;         /* 14px — standard control horizontal padding */
+
+  /* Semantic Sizing -> h-* */
+  --height-control: 2.5rem;              /* 40px — standard form control height */
+  --height-control-compact: 2rem;        /* 32px — compact form control height */
 
   /* Semantic Radii -> rounded-* */
   --radius-compact: 0.5rem;    /* 8px — chips, toggles, compact controls, tooltips */

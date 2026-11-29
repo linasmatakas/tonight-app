@@ -71,7 +71,7 @@ export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactEleme
             {/* Simulated Input Field 1 */}
             <Stack xs>
               <Skeleton className="h-3 w-20 rounded-compact" />
-              <div className="flex items-center h-10 rounded-control bg-surface-secondary border border-line-default px-3">
+              <div className="flex items-center h-control rounded-control bg-surface-secondary border border-line-default px-3">
                 <Skeleton className="h-2.5 w-32 rounded-compact" />
               </div>
             </Stack>

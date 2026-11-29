@@ -4,12 +4,13 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const customTwMerge = extendTailwindMerge({
   extend: {
     theme: {
-      spacing: ['tight', 'inline', 'field', 'form', 'section', 'card', 'modal'],
+      spacing: ['tight', 'inline', 'field', 'form', 'section', 'card', 'modal', 'control-x'],
       radius: ['tooltip', 'control', 'surface'],
       text: ['nano', 'micro', 'caption', 'body-small', 'body', 'subtitle', 'title'],
       'font-weight': ['body', 'label', 'emphasis', 'heading'],
     },
     classGroups: {
+      h: [{ h: ['control', 'control-compact'] }],
       z: [{ z: ['modal', 'dropdown', 'tooltip'] }],
     },
   },

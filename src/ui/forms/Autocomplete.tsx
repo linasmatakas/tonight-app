@@ -51,6 +51,8 @@ export interface AutocompleteProps<T> extends FormFieldControlProps<string, unkn
   isOpen?: boolean;
   /** Callback fired when the suggestion listbox opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /** Uses compact height (`h-control-compact`, 32px) for inline toolbars and dense panels. */
+  compact?: boolean;
   /** Additional Tailwind utility classes applied to the inner `<input>` element. */
   inputClassName?: string;
   /** Additional Tailwind utility classes applied to the input border container. */
@@ -85,6 +87,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     rightElement,
     isOpen: externalIsOpen,
     onOpenChange,
+    compact = false,
     inputClassName,
     innerClassName,
     className = '',
@@ -171,9 +174,10 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
               hasError: wrapperProps.hasError,
               isActive: isOpen,
               disabled,
+              compact,
               interactiveHover: true,
             }),
-            'flex items-center gap-1.5 px-control-x py-control-y shadow-sm',
+            'flex items-center gap-1.5 px-control-x shadow-sm',
             disabled && 'pointer-events-none',
             innerClassName
           )}
@@ -202,18 +206,28 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             onKeyDown={listenKeyDown}
             placeholder={placeholder}
             className={cn(
-              'w-full min-w-0 flex-1 bg-transparent text-body-small text-content-primary placeholder:text-content-placeholder focus:outline-none truncate',
+              'h-full w-full min-w-0 flex-1 bg-transparent py-0 text-body-small text-content-primary placeholder:text-content-placeholder focus:outline-none truncate',
               inputClassName
             )}
           />
 
           {isLoading ? (
-            <Icon icon={Loader2} size={IconSize.SM} tone={IconTone.ACCENT} spin />
+            <span
+              className={cn(
+                'inline-flex items-center justify-center shrink-0',
+                compact ? 'h-6 w-6' : 'h-7 w-7'
+              )}
+            >
+              <Icon icon={Loader2} size={IconSize.SM} tone={IconTone.ACCENT} spin />
+            </span>
           ) : isOpen && value ? (
             <button
               type="button"
               onClick={actionClearInput}
-              className="inline-flex items-center justify-center text-content-muted hover:text-content-secondary cursor-pointer transition shrink-0"
+              className={cn(
+                'inline-flex items-center justify-center rounded-compact text-content-muted hover:text-content-secondary hover:bg-surface-tertiary cursor-pointer transition shrink-0',
+                compact ? 'h-6 w-6' : 'h-7 w-7'
+              )}
               aria-label="Clear search input"
             >
               <Icon icon={X} size={IconSize.SM} />

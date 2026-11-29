@@ -23,7 +23,7 @@ export interface InputFieldProps
   leftElement?: React.ReactNode;
   /** Optional action button, badge, or icon positioned inside the trailing edge of the input. */
   rightElement?: React.ReactNode;
-  /** Uses compact vertical padding (`py-1.5`) for inline toolbars and dense panels. */
+  /** Uses compact height (`h-control-compact`, 32px) for inline toolbars and dense panels. */
   compact?: boolean;
 }
 
@@ -61,10 +61,10 @@ export function InputField(props: InputFieldProps): React.ReactElement {
             getControlSurfaceClasses({
               hasError: wrapperProps.hasError,
               disabled: inputProps.disabled,
+              compact,
               focusWithinVisible: true,
             }),
-            'placeholder:text-content-placeholder focus:outline-none',
-            compact ? 'py-1.5' : 'py-control-y',
+            'py-0 placeholder:text-content-placeholder focus:outline-none',
             leftElement ? 'pl-9' : 'pl-control-x',
             rightElement ? 'pr-10' : 'pr-control-x',
             className

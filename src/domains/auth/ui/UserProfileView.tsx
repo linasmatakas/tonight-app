@@ -292,7 +292,7 @@ export function UserProfileView({
                 onClick={actionRerollAlias}
                 title="Generate a guaranteed conflict-free random nocturnal alias"
                 leftIcon={<Icon icon={RefreshCw} size={IconSize.SM} />}
-                className="shrink-0 h-[38px]"
+                className="shrink-0 h-control"
               >
                 Reroll
               </Button>
