@@ -20,14 +20,16 @@ import {
   buildMyTonightQueryKey,
   matchesFeedQueryFilters,
   prependActivityToFeed,
-  prependActivityToItinerary,
   removeActivityFromItinerary,
+  swapItinerarySlots,
+  upsertActivityInItinerary,
   type ActivitiesFeedQueryFilters,
 } from '../utils/activityCache';
 import {
   ActivityMutationErrorCode,
   type AddActivityResult,
   type DeleteActivityResult,
+  type MoveSlotResult,
 } from '../utils/activityFeedback';
 
 const ACTIVITIES_MY_TONIGHT_CANCEL_GROUP = 'activities:my-tonight';
@@ -76,6 +78,11 @@ export function useTonightItinerary() {
   const myTonightActivities = useMemo(
     () => (isAuthenticated ? myTonightQuery.data?.activities ?? [] : []),
     [isAuthenticated, myTonightQuery.data?.activities]
+  );
+
+  const slotActivities = useMemo(
+    () => [1, 2, 3].map((slot) => myTonightActivities.find((a) => a.slot === slot)),
+    [myTonightActivities]
   );
 
   const refreshActivities = useCallback(async () => {
@@ -140,7 +147,11 @@ export function useTonightItinerary() {
 
       queryClient.setQueryData<GetMyTonightActivitiesResponse>(
         buildMyTonightQueryKey(viewerKey, currentDate),
-        (prev) => prependActivityToItinerary(prev, created)
+        (prev) =>
+          upsertActivityInItinerary(prev, {
+            ...created,
+            slot: created.slot ?? payload.slot,
+          })
       );
 
       void queryClient.invalidateQueries({ queryKey: ACTIVITIES_QUERY_ROOT });
@@ -168,36 +179,96 @@ export function useTonightItinerary() {
         };
       }
 
-      if (pendingDeleteIdsRef.current.has(id)) {
-        return { ok: true, keptForOthers: false };
+      const delRes = await activitiesApi.deleteActivity(id);
+      if (!delRes.ok) {
+        return {
+          ok: false,
+          code: ActivityMutationErrorCode.REQUEST_FAILED,
+          error: extractErrorMessage(delRes.error, 'Failed to remove plan'),
+        };
       }
 
-      pendingDeleteIdsRef.current.add(id);
-      try {
-        const delRes = await activitiesApi.deleteActivity(id);
-        if (!delRes.ok) {
-          return {
-            ok: false,
-            code: ActivityMutationErrorCode.REQUEST_FAILED,
-            error: extractErrorMessage(delRes.error, 'Failed to remove plan'),
-          };
+      queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+        myTonightQueryKey,
+        (prev) => (prev ? removeActivityFromItinerary(prev, id) : prev)
+      );
+      await refreshActivities();
+
+      return { ok: true, keptForOthers: Boolean(delRes.data.keptForOthers) };
+    },
+    onSettled: (_data, _error, id) => {
+      pendingDeleteIdsRef.current.delete(id);
+    },
+  });
+
+  const isMovingSlotRef = useRef(false);
+
+  const moveSlotMutation = useMutation({
+    mutationFn: async ({
+      fromSlot,
+      toSlot,
+    }: {
+      fromSlot: number;
+      toSlot: number;
+    }): Promise<MoveSlotResult> => {
+      if (!token || !user) {
+        return {
+          ok: false,
+          code: ActivityMutationErrorCode.AUTH_REQUIRED,
+          error: 'Only registered accounts can manage plans.',
+        };
+      }
+
+      if (fromSlot === toSlot) {
+        return { ok: true };
+      }
+
+      const currentDate = getUserTonightDate();
+      const targetKey = buildMyTonightQueryKey(viewerKey, currentDate);
+      const previousData =
+        queryClient.getQueryData<GetMyTonightActivitiesResponse>(targetKey);
+
+      queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+        targetKey,
+        (prev) => swapItinerarySlots(prev, fromSlot, toSlot)
+      );
+
+      const moveRes = await activitiesApi.moveTonightSlot({
+        fromSlot,
+        toSlot,
+        userDate: currentDate,
+      });
+
+      if (!moveRes.ok) {
+        if (previousData) {
+          queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+            targetKey,
+            previousData
+          );
+        } else {
+          await queryClient.invalidateQueries({ queryKey: targetKey });
         }
-
-        queryClient.setQueryData<GetMyTonightActivitiesResponse>(
-          myTonightQueryKey,
-          (prev) => (prev ? removeActivityFromItinerary(prev, id) : prev)
-        );
-        await refreshActivities();
-
-        return { ok: true, keptForOthers: Boolean(delRes.data.keptForOthers) };
-      } finally {
-        pendingDeleteIdsRef.current.delete(id);
+        return {
+          ok: false,
+          code: ActivityMutationErrorCode.REQUEST_FAILED,
+          error: extractErrorMessage(moveRes.error, 'Failed to reorder plan'),
+        };
       }
+
+      queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+        targetKey,
+        moveRes.data
+      );
+      return { ok: true };
+    },
+    onSettled: () => {
+      isMovingSlotRef.current = false;
     },
   });
 
   const { mutateAsync: runAddMutation } = addActivityMutation;
   const { mutateAsync: runDeleteMutation } = deleteActivityMutation;
+  const { mutateAsync: runMoveSlotMutation } = moveSlotMutation;
 
   const addActivity = useCallback(
     (payload: AddActivityRequest): Promise<AddActivityResult> =>
@@ -206,8 +277,25 @@ export function useTonightItinerary() {
   );
 
   const deleteActivity = useCallback(
-    (id: number): Promise<DeleteActivityResult> => runDeleteMutation(id),
+    (id: number): Promise<DeleteActivityResult> => {
+      if (pendingDeleteIdsRef.current.has(id)) {
+        return Promise.resolve({ ok: true, keptForOthers: false });
+      }
+      pendingDeleteIdsRef.current.add(id);
+      return runDeleteMutation(id);
+    },
     [runDeleteMutation]
+  );
+
+  const moveSlot = useCallback(
+    (fromSlot: number, toSlot: number): Promise<MoveSlotResult> => {
+      if (isMovingSlotRef.current) {
+        return Promise.resolve({ ok: true });
+      }
+      isMovingSlotRef.current = true;
+      return runMoveSlotMutation({ fromSlot, toSlot });
+    },
+    [runMoveSlotMutation]
   );
 
   const mySlotsUsed = myTonightActivities.length;
@@ -224,7 +312,12 @@ export function useTonightItinerary() {
 
   return {
     myTonightActivities,
+    slotActivities,
     loading: authLoading || (isAuthenticated && myTonightQuery.isPending),
+    isMovingSlot: moveSlotMutation.isPending,
+    deletingActivityId: deleteActivityMutation.isPending
+      ? deleteActivityMutation.variables
+      : undefined,
     slots,
     mySlotsUsed,
     mySlotsRemaining,
@@ -232,5 +325,6 @@ export function useTonightItinerary() {
     refreshActivities,
     addActivity,
     deleteActivity,
+    moveSlot,
   };
 }

@@ -1,6 +1,10 @@
 import { api } from '#shared/services/apiClient';
 import { activitiesContracts } from '#shared/schemas/activities';
-import { FetchActivitiesParams, AddActivityRequest } from '#shared/types';
+import {
+  FetchActivitiesParams,
+  AddActivityRequest,
+  MoveTonightSlotRequest,
+} from '#shared/types';
 
 export const activitiesApi = {
   getActivities: (params: FetchActivitiesParams, cancelGroup?: string) =>
@@ -13,6 +17,11 @@ export const activitiesApi = {
     api.call(activitiesContracts.getMyTonightActivities, {
       query: { userDate },
       cancelGroup,
+    }),
+
+  moveTonightSlot: (payload: MoveTonightSlotRequest) =>
+    api.call(activitiesContracts.moveTonightSlot, {
+      body: payload,
     }),
 
   getActivityById: (id: number) =>

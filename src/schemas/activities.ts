@@ -11,6 +11,7 @@ import {
   GetActivityByIdResponse,
   GetMyTonightActivitiesResponse,
   HomeCategory,
+  MoveTonightSlotRequest,
   PlanScope,
   ScopeFilter,
   TimeSlot,
@@ -61,6 +62,8 @@ export const createActivityFormSchema = createActivityCommonSchema
   })
   .refine(validateScopeCategory, scopeCategoryError);
 
+const tonightSlotSchema = z.number().int().min(1).max(3);
+
 export const addActivityRequestSchema = createActivityCommonSchema
   .extend({
     description: z
@@ -74,6 +77,7 @@ export const addActivityRequestSchema = createActivityCommonSchema
     region: z.string().trim().max(80).optional(),
     country: z.string().trim().max(80).optional(),
     date: z.string().optional(),
+    slot: tonightSlotSchema.optional(),
   })
   .refine(validateScopeCategory, scopeCategoryError);
 
@@ -100,6 +104,7 @@ export const activitySchema = z.object({
   createdAt: z.coerce.date(),
   date: z.string(),
   isExpired: z.boolean().optional(),
+  slot: tonightSlotSchema.optional(),
 }) satisfies z.ZodType<Activity>;
 
 export const getActivitiesQuerySchema = z.object({
@@ -131,6 +136,12 @@ export const getMyTonightActivitiesResponseSchema = z.object({
   activities: z.array(activitySchema),
 }) satisfies z.ZodType<GetMyTonightActivitiesResponse>;
 
+export const moveTonightSlotRequestSchema = z.object({
+  fromSlot: tonightSlotSchema,
+  toSlot: tonightSlotSchema,
+  userDate: z.string().optional(),
+}) satisfies z.ZodType<MoveTonightSlotRequest>;
+
 export const addActivityResponseSchema = z.object({
   activity: activitySchema,
   currentCount: z.number().optional(),
@@ -153,6 +164,7 @@ export const togglePlusOneResponseSchema = z.object({
   hasPlusOned: z.boolean(),
   plusOnesCount: z.number(),
   inMyTonight: z.boolean().optional(),
+  slot: tonightSlotSchema.optional(),
   currentCount: z.number().optional(),
   remaining: z.number().optional(),
 }) satisfies z.ZodType<TogglePlusOneResponse>;
@@ -177,6 +189,11 @@ export const activitiesContracts = createContractGroup(
     getMyTonightActivities: r.get('/my-tonight', "Get user's personal 3 locked-in activities for tonight", {
       auth: ContractAuthLevel.REQUIRED,
       query: getMyTonightActivitiesQuerySchema,
+      response: getMyTonightActivitiesResponseSchema,
+    }),
+    moveTonightSlot: r.put('/my-tonight/slots', 'Move or swap a locked-in activity between tonight slots', {
+      auth: ContractAuthLevel.REQUIRED,
+      body: moveTonightSlotRequestSchema,
       response: getMyTonightActivitiesResponseSchema,
     }),
     getActivityById: r.get('/:id', 'Get a single activity by ID for direct link views', {

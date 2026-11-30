@@ -24,6 +24,7 @@ export interface MatchingPlanNoticeProps {
   titleStore: FormFieldStore<string>;
   venueStore: FormFieldStore<string | undefined>;
   scope: PlanScope;
+  targetSlot?: number;
   disabled?: boolean;
   onAdoptingChange?: (adopting: boolean) => void;
   onAdoptSuccess: () => void;
@@ -34,6 +35,7 @@ export function MatchingPlanNotice({
   titleStore,
   venueStore,
   scope,
+  targetSlot,
   disabled = false,
   onAdoptingChange,
   onAdoptSuccess,
@@ -85,7 +87,7 @@ export function MatchingPlanNotice({
     onError(undefined);
     setIsAdopting(true);
     onAdoptingChange?.(true);
-    const res = await runAdoptIdea(matchingPlan);
+    const res = await runAdoptIdea(matchingPlan, targetSlot);
     setIsAdopting(false);
     onAdoptingChange?.(false);
 

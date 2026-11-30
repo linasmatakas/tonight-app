@@ -23,8 +23,8 @@ import {
   buildActivitiesFeedQueryKey,
   buildActivityDetailQueryKey,
   buildMyTonightQueryKey,
-  prependActivityToItinerary,
   removeActivityFromItinerary,
+  upsertActivityInItinerary,
   type ViewerKey,
 } from '../utils/activityCache';
 import {
@@ -206,10 +206,6 @@ export function useActivityFeedMutations({
         ? Boolean(targetActivity.hasPlusOned)
         : false;
 
-      if (pendingPlusOneIdsRef.current.has(id)) {
-        return { ok: true, joined: wasPlusOned };
-      }
-
       if (!wasPlusOned && myTonightActivities.length >= MAX_TONIGHT_SLOTS) {
         return {
           ok: false,
@@ -218,74 +214,78 @@ export function useActivityFeedMutations({
         };
       }
 
-      pendingPlusOneIdsRef.current.add(id);
-      try {
-        const currentDate = getUserTonightDate();
+      const currentDate = getUserTonightDate();
 
-        queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
-          applyOptimisticPlusOneToFeed(prev, id, wasPlusOned)
+      queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
+        applyOptimisticPlusOneToFeed(prev, id, wasPlusOned)
+      );
+      queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
+        prev
+          ? {
+              ...prev,
+              hasPlusOned: !wasPlusOned,
+              plusOnesCount: wasPlusOned
+                ? Math.max(0, prev.plusOnesCount - 1)
+                : prev.plusOnesCount + 1,
+            }
+          : prev
+      );
+
+      if (targetActivity) {
+        queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+          myTonightQueryKey,
+          (prev) =>
+            !wasPlusOned
+              ? upsertActivityInItinerary(prev, {
+                  ...targetActivity,
+                  hasPlusOned: true,
+                })
+              : removeActivityFromItinerary(prev, id)
         );
-        queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
-          prev
-            ? {
-                ...prev,
-                hasPlusOned: !wasPlusOned,
-                plusOnesCount: wasPlusOned
-                  ? Math.max(0, prev.plusOnesCount - 1)
-                  : prev.plusOnesCount + 1,
-              }
-            : prev
-        );
-
-        if (targetActivity) {
-          queryClient.setQueryData<GetMyTonightActivitiesResponse>(
-            myTonightQueryKey,
-            (prev) =>
-              !wasPlusOned
-                ? prependActivityToItinerary(prev, {
-                    ...targetActivity,
-                    hasPlusOned: true,
-                  })
-                : removeActivityFromItinerary(prev, id)
-          );
-        }
-
-        const plusRes = await activitiesApi.togglePlusOne(id, currentDate);
-
-        if (!plusRes.ok) {
-          await refreshActivities();
-          await queryClient.invalidateQueries({ queryKey: detailQueryKey });
-          return {
-            ok: false,
-            code: ActivityMutationErrorCode.REQUEST_FAILED,
-            error: extractErrorMessage(plusRes.error, 'Failed to update plan'),
-          };
-        }
-
-        const { plusOnesCount, hasPlusOned } = plusRes.data;
-        queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
-          applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned)
-        );
-        queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
-          prev
-            ? {
-                ...prev,
-                plusOnesCount,
-                hasPlusOned,
-              }
-            : prev
-        );
-        await queryClient.invalidateQueries({ queryKey: myTonightQueryKey });
-
-        return { ok: true, joined: hasPlusOned };
-      } finally {
-        pendingPlusOneIdsRef.current.delete(id);
       }
+
+      const plusRes = await activitiesApi.togglePlusOne(id, currentDate);
+
+      if (!plusRes.ok) {
+        await refreshActivities();
+        await queryClient.invalidateQueries({ queryKey: detailQueryKey });
+        return {
+          ok: false,
+          code: ActivityMutationErrorCode.REQUEST_FAILED,
+          error: extractErrorMessage(plusRes.error, 'Failed to update plan'),
+        };
+      }
+
+      const { plusOnesCount, hasPlusOned } = plusRes.data;
+      queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
+        applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned)
+      );
+      queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
+        prev
+          ? {
+              ...prev,
+              plusOnesCount,
+              hasPlusOned,
+            }
+          : prev
+      );
+      await queryClient.invalidateQueries({ queryKey: myTonightQueryKey });
+
+      return { ok: true, joined: hasPlusOned };
+    },
+    onSettled: (_data, _error, id) => {
+      pendingPlusOneIdsRef.current.delete(id);
     },
   });
 
   const adoptIdeaMutation = useMutation({
-    mutationFn: async (activity: Activity): Promise<AddActivityResult> => {
+    mutationFn: async ({
+      activity,
+      slot,
+    }: {
+      activity: Activity;
+      slot?: number;
+    }): Promise<AddActivityResult> => {
       if (!token || !user) {
         return {
           ok: false,
@@ -329,6 +329,7 @@ export function useActivityFeedMutations({
         vibe: activity.vibe,
         city: activity.city,
         region: activity.region,
+        slot,
       });
     },
   });
@@ -337,12 +338,32 @@ export function useActivityFeedMutations({
   const { mutateAsync: runAdoptIdea } = adoptIdeaMutation;
 
   const togglePlusOne = useCallback(
-    (id: number): Promise<TogglePlusOneResult> => runPlusOne(id),
-    [runPlusOne]
+    (id: number): Promise<TogglePlusOneResult> => {
+      if (pendingPlusOneIdsRef.current.has(id)) {
+        const cachedFeed =
+          queryClient.getQueryData<GetActivitiesResponse>(feedQueryKey)
+            ?.activities ?? [];
+        const cachedDetail = queryClient.getQueryData<Activity>(
+          buildActivityDetailQueryKey(viewerKey, id)
+        );
+        const targetActivity =
+          cachedFeed.find((act) => act.id === id) ??
+          myTonightActivities.find((act) => act.id === id) ??
+          cachedDetail;
+        return Promise.resolve({
+          ok: true,
+          joined: Boolean(targetActivity?.hasPlusOned),
+        });
+      }
+      pendingPlusOneIdsRef.current.add(id);
+      return runPlusOne(id);
+    },
+    [feedQueryKey, myTonightActivities, queryClient, runPlusOne, viewerKey]
   );
 
   const adoptIdea = useCallback(
-    (activity: Activity): Promise<AddActivityResult> => runAdoptIdea(activity),
+    (activity: Activity, slot?: number): Promise<AddActivityResult> =>
+      runAdoptIdea({ activity, slot }),
     [runAdoptIdea]
   );
 

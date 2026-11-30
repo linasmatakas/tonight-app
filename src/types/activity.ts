@@ -74,6 +74,7 @@ export interface Activity {
   createdAt: Date;
   date: string; // YYYY-MM-DD
   isExpired?: boolean; // True if concluded past 6:00 AM cutoff
+  slot?: number; // Assigned itinerary slot (1..3) when returned in user's tonight itinerary
 }
 
 export interface AddModalInitialData {
@@ -83,6 +84,7 @@ export interface AddModalInitialData {
   venueAddress?: string;
   coords?: Coordinates;
   scope?: PlanScope;
+  slot?: number;
 }
 
 export interface AddActivityRequest {
@@ -100,6 +102,13 @@ export interface AddActivityRequest {
   region?: string;
   useAlias?: boolean;
   date?: string;
+  slot?: number;
+}
+
+export interface MoveTonightSlotRequest {
+  fromSlot: number;
+  toSlot: number;
+  userDate?: string;
 }
 
 export interface TonightCutoffRemaining {
@@ -146,6 +155,7 @@ export interface TogglePlusOneResponse {
   hasPlusOned: boolean;
   plusOnesCount: number;
   inMyTonight?: boolean;
+  slot?: number;
   currentCount?: number;
   remaining?: number;
 }

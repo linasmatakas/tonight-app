@@ -46,6 +46,14 @@ export type DeleteActivityResult =
       error: string;
     };
 
+export type MoveSlotResult =
+  | { ok: true; code?: undefined; error?: undefined }
+  | {
+      ok: false;
+      code: ActivityMutationErrorCode;
+      error: string;
+    };
+
 export interface ActivityMutationFeedback {
   toast?: {
     title: string;
@@ -236,6 +244,33 @@ export function resolveDeleteActivityFeedback(
   return {
     toast: {
       title: 'Could not remove plan',
+      message: res.error,
+      variant: ToastVariant.ERROR,
+    },
+  };
+}
+
+export function resolveMoveSlotFeedback(
+  res: MoveSlotResult
+): ActivityMutationFeedback {
+  if (res.ok) {
+    return {};
+  }
+
+  if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
+    return {
+      authPromptReason: AuthPromptReason.GENERAL,
+      toast: {
+        title: 'Registration Required 🛡️',
+        message: res.error,
+        variant: ToastVariant.WARNING,
+      },
+    };
+  }
+
+  return {
+    toast: {
+      title: 'Could not reorder plan',
       message: res.error,
       variant: ToastVariant.ERROR,
     },

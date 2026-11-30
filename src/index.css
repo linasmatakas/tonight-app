@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../data";
+@source not "../build-metrics";
 @import "./styles/theme.css";
 @import "./styles/animations.css";
 @import "./styles/map.css";

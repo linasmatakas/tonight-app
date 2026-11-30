@@ -14,6 +14,8 @@ import {
   BaseModalProps,
   Coordinates,
   ModalMaxWidth,
+  BadgeVariant,
+  BadgeSize,
   ButtonVariant,
   ButtonSize,
   SelectableItemVariant,
@@ -27,6 +29,7 @@ import { createActivityFormSchema } from '#shared/schemas/activities';
 import { buildAddActivityRequest } from '../utils/activityForm';
 import { VenuePickerWithMap, useSelectedCity } from '#domains/places';
 import {
+  Badge,
   Modal,
   InputField,
   Button,
@@ -93,6 +96,7 @@ export function AddActivityModal({
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);
 
   const initialScope = payload?.scope ?? PlanScope.CITY;
+  const targetSlot = payload?.slot;
 
   const form = useAppForm({
     schema: createActivityFormSchema,
@@ -126,7 +130,10 @@ export function AddActivityModal({
   const actionSubmit = form.handleSubmit(async (data) => {
     setErrorMsg(undefined);
 
-    const res = await runAddActivity(buildAddActivityRequest(data, selectedCity));
+    const res = await runAddActivity({
+      ...buildAddActivityRequest(data, selectedCity),
+      slot: targetSlot,
+    });
 
     if (res.ok) {
       onClose();
@@ -157,6 +164,13 @@ export function AddActivityModal({
       maxWidth={ModalMaxWidth.LG}
       icon={<Icon icon={Sparkles} size={IconSize.LG} />}
       title="What are you doing tonight?"
+      badge={
+        targetSlot ? (
+          <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
+            Slot #{targetSlot}
+          </Badge>
+        ) : undefined
+      }
       footer={
         <Row justify={LayoutJustify.END} fullWidth>
           <Button
@@ -217,6 +231,7 @@ export function AddActivityModal({
             titleStore={form.getFieldStore('title')}
             venueStore={form.getFieldStore('venueOrPlace')}
             scope={scope}
+            targetSlot={targetSlot}
             disabled={isDisabled}
             onAdoptingChange={actionAdoptingChange}
             onAdoptSuccess={onClose}

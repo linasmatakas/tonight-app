@@ -27,6 +27,7 @@ export const db: DbSchema = {
   activities: [],
   users: [],
   plusOnes: {},
+  userSlots: {},
   tokens: {},
   passwords: {},
   verificationCodes: {},
@@ -58,6 +59,10 @@ export function loadDb(): void {
           }))
         : [];
       db.plusOnes = parsed.plusOnes || {};
+      db.userSlots =
+        parsed.userSlots && typeof parsed.userSlots === 'object'
+          ? parsed.userSlots
+          : {};
       db.tokens = parsed.tokens || {};
       db.passwords = parsed.passwords || {};
       db.verificationCodes = parsed.verificationCodes || {};
@@ -79,6 +84,7 @@ export function saveDb(): void {
       activities: db.activities,
       users: db.users,
       plusOnes: db.plusOnes,
+      userSlots: db.userSlots,
       passwords: db.passwords,
     };
     fs.writeFileSync(DB_FILE, JSON.stringify(persistentData, undefined, 2), 'utf-8');

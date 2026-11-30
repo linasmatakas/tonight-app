@@ -1,5 +1,17 @@
 import React from 'react';
-import { Plus, Trash2, Clock, MapPin, Sparkles, CheckCircle, Flame, Home, Lock } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  Clock,
+  MapPin,
+  Sparkles,
+  CheckCircle,
+  Flame,
+  Home,
+  Lock,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useFeedFilters } from './useFeedFilters';
@@ -8,11 +20,11 @@ import { useActivityActions } from './useActivityActions';
 import { getCategoryMeta } from '#shared/data/categories';
 import { AuthPromptReason, ModalType, PlanScope, ScopeFilter, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize, CardVariant, IconSize, IconTone } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
-import { Badge, Tooltip, Button, Card, Divider, Stack, Row, Icon } from '#shared/ui';
+import { Badge, Tooltip, Button, IconButton, Card, Divider, Stack, Row, Icon } from '#shared/ui';
 
 export function TonightSlotsBar() {
-  const { myTonightActivities, mySlotsUsed, maxSlots } = useTonightItinerary();
-  const { runDeleteActivity } = useActivityActions();
+  const { slotActivities, mySlotsUsed, maxSlots } = useTonightItinerary();
+  const { runDeleteActivity, runMoveSlot, isMovingSlot } = useActivityActions();
   const { scope } = useFeedFilters();
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
@@ -20,7 +32,7 @@ export function TonightSlotsBar() {
 
   const slots = [0, 1, 2];
 
-  const actionOpenVenueMap = (activity: (typeof myTonightActivities)[number]) => () => {
+  const actionOpenVenueMap = (activity: NonNullable<(typeof slotActivities)[number]>) => () => {
     if (!activity.venueOrPlace) {return;}
     openModal(ModalType.VENUE_MAP, {
       venue: activity.venueOrPlace,
@@ -38,12 +50,17 @@ export function TonightSlotsBar() {
     await runDeleteActivity(activityId);
   };
 
-  const actionClickEmptySlot = () => {
+  const actionMoveSlot = (fromSlot: number, toSlot: number) => async () => {
+    await runMoveSlot(fromSlot, toSlot);
+  };
+
+  const actionClickEmptySlot = (slotNumber: number) => () => {
     if (isGuest) {
       openModal(ModalType.AUTH, AuthPromptReason.CREATE);
     } else if (mySlotsUsed < maxSlots) {
       openModal(ModalType.ADD_ACTIVITY, {
         scope: scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
+        slot: slotNumber,
       });
     }
   };
@@ -85,7 +102,8 @@ export function TonightSlotsBar() {
         {/* 3 Slots Grid */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {slots.map((index) => {
-            const activity = myTonightActivities[index];
+            const activity = slotActivities[index];
+            const slotNumber = index + 1;
 
             if (activity) {
               const catMeta = getCategoryMeta(activity.category, activity.scope);
@@ -106,7 +124,29 @@ export function TonightSlotsBar() {
                       >
                         {catMeta.name}
                       </Badge>
-                      <span className="text-micro font-semibold text-accent-content">Slot {index + 1}</span>
+                      <Row xs>
+                        <span className="text-micro font-semibold text-accent-content">Slot {slotNumber}</span>
+                        <IconButton
+                          icon={<Icon icon={ChevronLeft} size={IconSize.XS} />}
+                          aria-label={`Move plan from Slot ${slotNumber} to Slot ${slotNumber - 1}`}
+                          title={`Move to Slot ${slotNumber - 1}`}
+                          size={ButtonSize.XS}
+                          variant={ButtonVariant.GHOST}
+                          disabled={index === 0 || isMovingSlot}
+                          onClick={actionMoveSlot(slotNumber, slotNumber - 1)}
+                          className="h-6 w-6 p-0.5"
+                        />
+                        <IconButton
+                          icon={<Icon icon={ChevronRight} size={IconSize.XS} />}
+                          aria-label={`Move plan from Slot ${slotNumber} to Slot ${slotNumber + 1}`}
+                          title={`Move to Slot ${slotNumber + 1}`}
+                          size={ButtonSize.XS}
+                          variant={ButtonVariant.GHOST}
+                          disabled={index === maxSlots - 1 || isMovingSlot}
+                          onClick={actionMoveSlot(slotNumber, slotNumber + 1)}
+                          className="h-6 w-6 p-0.5"
+                        />
+                      </Row>
                     </Row>
 
                     <h3 className="line-clamp-2 text-body-small font-semibold text-content-primary sm:text-body">
@@ -183,14 +223,14 @@ export function TonightSlotsBar() {
                 key={`empty-${index}`}
                 variant={CardVariant.DASHED}
                 compact
-                onClick={actionClickEmptySlot}
+                onClick={actionClickEmptySlot(slotNumber)}
                 className="group flex min-h-[125px] flex-col items-center justify-center gap-1.5 text-center"
               >
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-secondary text-content-muted group-hover:bg-accent-surface group-hover:text-accent-content transition-colors">
                   {isGuest ? <Icon icon={Lock} size={IconSize.MD} /> : <Icon icon={Plus} size={IconSize.MD} />}
                 </div>
                 <span className="text-body-strong transition-colors block text-center">
-                  Plan Slot #{index + 1}
+                  Plan Slot #{slotNumber}
                 </span>
                 <span className="text-caption group-hover:text-content-secondary transition-colors block text-center">
                   {isGuest ? 'Sign in to add plans' : 'Tap to add what you’re doing'}

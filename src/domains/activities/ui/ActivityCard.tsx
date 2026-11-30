@@ -61,13 +61,14 @@ export function ActivityCard({
   onDeleted,
 }: ActivityCardProps) {
   const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
-  const { runTogglePlusOne, runDeleteActivity } = useActivityActions();
+  const { runTogglePlusOne, runDeleteActivity, deletingActivityId } =
+    useActivityActions();
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
   const user = useAuth((s) => s.user);
   const [animatingPlus, setAnimatingPlus] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const deleting = deletingActivityId === activity.id;
 
   const isDetail = mode === ActivityCardMode.DETAIL;
   const isDoingThis =
@@ -131,17 +132,9 @@ export function ActivityCard({
   };
 
   const actionDeleteActivity = async () => {
-    if (deleting) {
-      return;
-    }
-    setDeleting(true);
-    try {
-      const res = await runDeleteActivity(activity.id);
-      if (res.ok) {
-        onDeleted?.();
-      }
-    } finally {
-      setDeleting(false);
+    const res = await runDeleteActivity(activity.id);
+    if (res.ok) {
+      onDeleted?.();
     }
   };
 

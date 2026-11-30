@@ -170,27 +170,115 @@ bindContractRoute(
   });
 });
 
+const TONIGHT_SLOTS = [1, 2, 3] as const;
+
+const getSlotKey = (userId: number, userDate: string) => `${userId}:${userDate}`;
+
+function assignUserSlot(
+  userId: number,
+  userDate: string,
+  activityId: number,
+  preferredSlot?: number
+): number | undefined {
+  const key = getSlotKey(userId, userDate);
+  const map = (db.userSlots[key] ??= {});
+  const existing = TONIGHT_SLOTS.find((s) => map[String(s)] === activityId);
+  if (existing !== undefined) {
+    return existing;
+  }
+  const target =
+    preferredSlot !== undefined && !map[String(preferredSlot)]
+      ? preferredSlot
+      : TONIGHT_SLOTS.find((s) => !map[String(s)]);
+  if (target !== undefined) {
+    map[String(target)] = activityId;
+  }
+  return target;
+}
+
+function clearUserSlot(userId: number, userDate: string, activityId: number): void {
+  const key = getSlotKey(userId, userDate);
+  const map = db.userSlots[key];
+  if (!map) {
+    return;
+  }
+  for (const s of Object.keys(map)) {
+    if (map[s] === activityId) {
+      delete map[s];
+    }
+  }
+  if (Object.keys(map).length === 0) {
+    delete db.userSlots[key];
+  }
+}
+
+function clearActivitySlots(userDate: string, activityId: number): void {
+  const suffix = `:${userDate}`;
+  for (const key of Object.keys(db.userSlots)) {
+    if (key.endsWith(suffix)) {
+      const userId = Number(key.slice(0, key.indexOf(':')));
+      clearUserSlot(userId, userDate, activityId);
+    }
+  }
+}
+
+function getFormattedTonightActivities(
+  userId: number,
+  userDate: string,
+  referenceDate: Date
+) {
+  const map = db.userSlots[getSlotKey(userId, userDate)] ?? {};
+  return TONIGHT_SLOTS.flatMap((slot) => {
+    const act = db.activities.find((a) => a.id === map[String(slot)] && a.date === userDate);
+    if (!act) {
+      return [];
+    }
+    return [{ ...formatActivityResponse(act, userId, referenceDate), hasPlusOned: true, slot }];
+  });
+}
+
 // Get user's personal 3 activities for tonight
 bindContractRoute(
   activityRouter,
   activitiesContracts.getMyTonightActivities,
   (_req, res, { query: queryParams, user }) => {
-
     const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
     const referenceDate = stringToDate(userTonightDate, true);
-    const myActivities = getUserTodayActivities(user.id, userTonightDate).map((act) => {
-      const formatted = formatActivityResponse(act, user.id, referenceDate);
-      return {
-        ...formatted,
-        hasPlusOned: true,
-      };
-    });
+    const activities = getFormattedTonightActivities(user.id, userTonightDate, referenceDate);
 
     res.json({
-      activities: myActivities,
-      count: myActivities.length,
-      remaining: Math.max(0, 3 - myActivities.length),
+      activities,
+      count: activities.length,
+      remaining: Math.max(0, 3 - activities.length),
       maxDaily: 3,
+    });
+  }
+);
+
+// Move or swap a locked-in activity between tonight slots
+bindContractRoute(
+  activityRouter,
+  activitiesContracts.moveTonightSlot,
+  (_req, res, { body: parsedBody, user }) => {
+    const userTonightDate = parsedBody.userDate || getUserTonightDate();
+    const referenceDate = stringToDate(userTonightDate, true);
+    const { fromSlot, toSlot } = parsedBody;
+    const map = db.userSlots[getSlotKey(user.id, userTonightDate)];
+
+    if (map && fromSlot !== toSlot && map[String(fromSlot)] !== undefined) {
+      const fromId = map[String(fromSlot)];
+      const toId = map[String(toSlot)];
+      map[String(toSlot)] = fromId;
+      if (toId !== undefined) {
+        map[String(fromSlot)] = toId;
+      } else {
+        delete map[String(fromSlot)];
+      }
+      saveDb();
+    }
+
+    res.json({
+      activities: getFormattedTonightActivities(user.id, userTonightDate, referenceDate),
     });
   }
 );
@@ -261,6 +349,7 @@ bindContractRoute(
     const isAlreadyDoing = userPlusOnes.includes(user.id) || existingActivity.userId === user.id;
 
     if (isAlreadyDoing) {
+      const slot = assignUserSlot(user.id, userTonightDate, existingActivity.id);
       const formattedExisting = formatActivityResponse(
         existingActivity,
         user.id,
@@ -270,6 +359,7 @@ bindContractRoute(
         activity: {
           ...formattedExisting,
           hasPlusOned: true,
+          slot,
         },
         message: 'This activity is already locked in your tonight itinerary!',
         currentCount: userActivities.length,
@@ -290,6 +380,7 @@ bindContractRoute(
     }
     db.plusOnes[actIdStr].push(user.id);
     existingActivity.plusOnesCount += 1;
+    const slot = assignUserSlot(user.id, userTonightDate, existingActivity.id, parsedBody.slot);
     saveDb();
 
     const formattedJoined = formatActivityResponse(
@@ -302,6 +393,7 @@ bindContractRoute(
       activity: {
         ...formattedJoined,
         hasPlusOned: true,
+        slot,
       },
       message: 'Joined plan! +1 added to your tonight itinerary.',
       currentCount: userActivities.length + 1,
@@ -355,6 +447,7 @@ bindContractRoute(
 
   db.activities.unshift(newActivity);
   db.plusOnes[String(newId)] = [user.id];
+  const slot = assignUserSlot(user.id, userTonightDate, newId, parsedBody.slot);
   saveDb();
 
   const formattedCreated = formatActivityResponse(
@@ -368,6 +461,7 @@ bindContractRoute(
       ...formattedCreated,
       hasPlusOned: true,
       isAuthor: true,
+      slot,
     },
     currentCount: userActivities.length + 1,
     remaining: Math.max(0, 3 - (userActivities.length + 1)),
@@ -409,6 +503,7 @@ bindContractRoute(
   const userIndex = db.plusOnes[actIdStr].indexOf(user.id);
   const userActivities = getUserTodayActivities(user.id, userTonightDate);
   let hasPlusOned: boolean;
+  let assignedSlot: number | undefined;
 
   if (userIndex >= 0) {
     // Leave plan / remove +1
@@ -417,6 +512,7 @@ bindContractRoute(
     if (currentPlanners.length > 0) {
       db.plusOnes[actIdStr] = currentPlanners;
       activity.plusOnesCount = currentPlanners.length;
+      clearUserSlot(user.id, activity.date, activity.id);
 
       if (activity.userId === user.id) {
         const nextAuthorId = currentPlanners[0];
@@ -442,6 +538,7 @@ bindContractRoute(
         db.activities.splice(actIdx, 1);
       }
       delete db.plusOnes[actIdStr];
+      clearActivitySlots(activity.date, activity.id);
     }
     hasPlusOned = false;
   } else {
@@ -456,6 +553,7 @@ bindContractRoute(
 
     db.plusOnes[actIdStr].push(user.id);
     activity.plusOnesCount = db.plusOnes[actIdStr].length;
+    assignedSlot = assignUserSlot(user.id, activity.date, activity.id);
     hasPlusOned = true;
   }
 
@@ -468,6 +566,7 @@ bindContractRoute(
     plusOnesCount: activity.plusOnesCount,
     hasPlusOned,
     inMyTonight: hasPlusOned,
+    ...(assignedSlot !== undefined ? { slot: assignedSlot } : {}),
     currentCount: updatedUserActivities.length,
     remaining: Math.max(0, 3 - updatedUserActivities.length),
   });
@@ -523,6 +622,7 @@ bindContractRoute(
       }
     }
 
+    clearUserSlot(user.id, activity.date, activity.id);
     saveDb();
     return res.json({
       freedSlot: true,
@@ -532,6 +632,7 @@ bindContractRoute(
   } else {
     db.activities.splice(index, 1);
     delete db.plusOnes[actIdStr];
+    clearActivitySlots(activity.date, activity.id);
     saveDb();
     return res.json({
       deletedId: activity.id,

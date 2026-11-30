@@ -115,27 +115,47 @@ export function prependActivityToFeed(
   };
 }
 
-export function prependActivityToItinerary(
+const TONIGHT_SLOTS = [1, 2, 3] as const;
+
+export function upsertActivityInItinerary(
   prev: GetMyTonightActivitiesResponse | undefined,
   activity: Activity
 ): GetMyTonightActivitiesResponse {
-  const previousActivities = prev?.activities ?? [];
-  return {
-    activities: [
-      activity,
-      ...previousActivities.filter((item) => item.id !== activity.id),
-    ],
-  };
+  const others = (prev?.activities ?? []).filter((item) => item.id !== activity.id);
+  const usedSlots = new Set(others.map((item) => item.slot));
+  const slot = activity.slot ?? TONIGHT_SLOTS.find((s) => !usedSlots.has(s));
+  const next = [...others, { ...activity, slot }].sort(
+    (a, b) => (a.slot ?? MAX_TONIGHT_SLOTS) - (b.slot ?? MAX_TONIGHT_SLOTS)
+  );
+  return { activities: next };
 }
 
 export function removeActivityFromItinerary(
   prev: GetMyTonightActivitiesResponse | undefined,
   activityId: number
 ): GetMyTonightActivitiesResponse {
-  const previousActivities = prev?.activities ?? [];
   return {
-    activities: previousActivities.filter((item) => item.id !== activityId),
+    activities: (prev?.activities ?? []).filter((item) => item.id !== activityId),
   };
+}
+
+export function swapItinerarySlots(
+  prev: GetMyTonightActivitiesResponse | undefined,
+  fromSlot: number,
+  toSlot: number
+): GetMyTonightActivitiesResponse {
+  const activities = (prev?.activities ?? [])
+    .map((item) => {
+      if (item.slot === fromSlot) {
+        return { ...item, slot: toSlot };
+      }
+      if (item.slot === toSlot) {
+        return { ...item, slot: fromSlot };
+      }
+      return item;
+    })
+    .sort((a, b) => (a.slot ?? MAX_TONIGHT_SLOTS) - (b.slot ?? MAX_TONIGHT_SLOTS));
+  return { activities };
 }
 
 export function applyOptimisticPlusOneToFeed(

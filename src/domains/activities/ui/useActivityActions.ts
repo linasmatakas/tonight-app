@@ -20,10 +20,12 @@ import {
   resolveAddActivityFeedback,
   resolveAdoptIdeaFeedback,
   resolveDeleteActivityFeedback,
+  resolveMoveSlotFeedback,
   resolveTogglePlusOneFeedback,
   type ActivityMutationFeedback,
   type AddActivityResult,
   type DeleteActivityResult,
+  type MoveSlotResult,
   type TogglePlusOneResult,
 } from '../utils/activityFeedback';
 
@@ -75,6 +77,9 @@ export function useActivityActions() {
     myTonightActivities,
     addActivity,
     deleteActivity,
+    moveSlot,
+    isMovingSlot,
+    deletingActivityId,
     refreshActivities,
   } = useTonightItinerary();
   const { togglePlusOne, adoptIdea } = useActivityFeedMutations({
@@ -131,8 +136,8 @@ export function useActivityActions() {
   );
 
   const runAdoptIdea = useCallback(
-    async (activity: Activity): Promise<AddActivityResult> => {
-      const res = await adoptIdea(activity);
+    async (activity: Activity, slot?: number): Promise<AddActivityResult> => {
+      const res = await adoptIdea(activity, slot);
       if (res.ok) {
         syncScopeWithPlan(res.activity.scope ?? activity.scope);
       }
@@ -160,10 +165,22 @@ export function useActivityActions() {
     [deleteActivity, dispatchFeedback]
   );
 
+  const runMoveSlot = useCallback(
+    async (fromSlot: number, toSlot: number): Promise<MoveSlotResult> => {
+      const res = await moveSlot(fromSlot, toSlot);
+      dispatchFeedback(resolveMoveSlotFeedback(res));
+      return res;
+    },
+    [moveSlot, dispatchFeedback]
+  );
+
   return {
     runAddActivity,
     runAdoptIdea,
     runTogglePlusOne,
     runDeleteActivity,
+    runMoveSlot,
+    isMovingSlot,
+    deletingActivityId,
   };
 }
