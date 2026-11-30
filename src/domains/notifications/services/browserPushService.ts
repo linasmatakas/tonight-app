@@ -1,4 +1,5 @@
 import { SubscribeWebPushResult } from '#shared/types';
+import { toErrorMessage, tryAsync } from '#shared/utils/result';
 import { notificationsApi } from './notificationsApi';
 
 export const SERVICE_WORKER_TIMEOUT_MS = 6000;
@@ -24,16 +25,13 @@ export const getReadyServiceWorker = async (
   const timeoutPromise = new Promise<undefined>((resolve) => {
     timerId = setTimeout(() => resolve(undefined), timeoutMs);
   });
-  try {
-    const ready = await Promise.race([navigator.serviceWorker.ready, timeoutPromise]);
-    return ready;
-  } catch {
-    return undefined;
-  } finally {
-    if (timerId !== undefined) {
-      clearTimeout(timerId);
-    }
+  const readyRes = await tryAsync(() =>
+    Promise.race([navigator.serviceWorker.ready, timeoutPromise])
+  );
+  if (timerId !== undefined) {
+    clearTimeout(timerId);
   }
+  return readyRes.ok ? readyRes.data : undefined;
 };
 
 /**
@@ -43,11 +41,10 @@ export const registerNotificationServiceWorker = async (): Promise<ServiceWorker
   if (!supportsServiceWorker()) {
     return undefined;
   }
-  try {
-    return await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-  } catch {
-    return undefined;
-  }
+  const regRes = await tryAsync(() =>
+    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+  );
+  return regRes.ok ? regRes.data : undefined;
 };
 
 /**
@@ -122,39 +119,43 @@ export const subscribeToWebPush = async (): Promise<SubscribeWebPushResult> => {
     };
   }
 
-  try {
-    const convertedVapidKey = urlBase64ToUint8Array(vapidRes.data.publicKey);
-    const newSub = await readyReg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: convertedVapidKey,
-    });
+  const subRes = await tryAsync(
+    async () => {
+      const convertedVapidKey = urlBase64ToUint8Array(vapidRes.data.publicKey);
+      return await readyReg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: convertedVapidKey,
+      });
+    },
+    (error) => toErrorMessage(error, 'Web push subscription failed.')
+  );
 
-    const subJson = newSub.toJSON();
-    if (subJson.endpoint && subJson.keys?.p256dh && subJson.keys?.auth) {
-      return {
-        ok: true,
-        subscription: {
-          endpoint: subJson.endpoint,
-          expirationTime: subJson.expirationTime || undefined,
-          keys: {
-            p256dh: subJson.keys.p256dh,
-            auth: subJson.keys.auth,
-          },
-        },
-      };
-    }
-
+  if (!subRes.ok) {
     return {
       ok: false,
-      error: 'Browser generated an incomplete push subscription format.',
-    };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Web push subscription failed.';
-    return {
-      ok: false,
-      error: message,
+      error: subRes.error,
     };
   }
+
+  const subJson = subRes.data.toJSON();
+  if (subJson.endpoint && subJson.keys?.p256dh && subJson.keys?.auth) {
+    return {
+      ok: true,
+      subscription: {
+        endpoint: subJson.endpoint,
+        expirationTime: subJson.expirationTime || undefined,
+        keys: {
+          p256dh: subJson.keys.p256dh,
+          auth: subJson.keys.auth,
+        },
+      },
+    };
+  }
+
+  return {
+    ok: false,
+    error: 'Browser generated an incomplete push subscription format.',
+  };
 };
 
 /**
@@ -164,7 +165,7 @@ export const unsubscribeFromWebPush = async (): Promise<boolean> => {
   if (!supportsServiceWorker() || !('PushManager' in window)) {
     return false;
   }
-  try {
+  const unsubRes = await tryAsync(async () => {
     const readyReg = await getReadyServiceWorker();
     if (!readyReg || !readyReg.pushManager) {
       return false;
@@ -174,7 +175,6 @@ export const unsubscribeFromWebPush = async (): Promise<boolean> => {
       return await sub.unsubscribe();
     }
     return true;
-  } catch {
-    return false;
-  }
+  });
+  return unsubRes.ok ? unsubRes.data : false;
 };

@@ -13,6 +13,7 @@ import type { z } from 'zod';
 import type { AnyApiEndpointContract } from '#shared/schemas/contractDsl';
 import { getStorageItem } from './storageService';
 import { StorageKey, HttpResult, ApiErrorShape, ApiErrorPayload, QueryParams } from '#shared/types';
+import { err, ok, toErrorMessage, tryAsync } from '#shared/utils/result';
 
 export const DEFAULT_REQUEST_TIMEOUT_MS = 20000;
 
@@ -183,7 +184,7 @@ const apiRequest = async <T, EData = unknown>(
     headers['Authorization'] = `Bearer ${authToken}`;
   }
 
-  try {
+  const fetchRes = await tryAsync(async () => {
     let requestBody: BodyInit | undefined;
     if (body !== undefined) {
       if (
@@ -217,76 +218,66 @@ const apiRequest = async <T, EData = unknown>(
       data = text ? { message: text } : {};
     }
 
-    if (!response.ok) {
-      const errorPayload = data as { error?: string; message?: string } | undefined;
-      const errorMessage =
-        errorPayload?.error ||
-        errorPayload?.message ||
-        `Request failed with status ${response.status} (${response.statusText})`;
-      return {
-        data: undefined,
-        error: new ApiError<EData>(errorMessage, response.status, data as EData),
-        ok: false,
-      };
-    }
+    return { response, data };
+  });
 
-    const parsed = schema.safeParse(data);
-    if (!parsed.success) {
-      const validationMsg = parsed.error.issues
-        .map((i) => `${i.path.map(String).join('.')}: ${i.message}`)
-        .join('; ');
-      return {
-        data: undefined,
-        error: new ApiError<EData>(
-          `Response validation failed: ${validationMsg}`,
-          response.status,
-          undefined,
-          false,
-          false,
-          parsed.error.issues
-        ),
-        ok: false,
-      };
-    }
-
-    return {
-      data: parsed.data,
-      ok: true,
-    };
-  } catch (err: unknown) {
-    if (didTimeout) {
-      return {
-        data: undefined,
-        error: new ApiError<EData>(`Request timed out after ${timeoutMs}ms`, 408, undefined, true, true),
-        ok: false,
-      };
-    }
-    if (
-      (err instanceof DOMException && err.name === 'AbortError') ||
-      (effectiveSignal && effectiveSignal.aborted)
-    ) {
-      return {
-        data: undefined,
-        error: new ApiError<EData>('Request was aborted by caller', 499, undefined, true, false),
-        ok: false,
-      };
-    }
-    const message = err instanceof Error ? err.message : 'Network request failed';
-    return {
-      data: undefined,
-      error: new ApiError<EData>(message, 0),
-      ok: false,
-    };
-  } finally {
-    if (timeoutTimer !== undefined) {
-      clearTimeout(timeoutTimer);
-    }
-    if (cancelGroup && internalController) {
-      if (activeControllersByGroup.get(cancelGroup) === internalController) {
-        activeControllersByGroup.delete(cancelGroup);
-      }
+  if (timeoutTimer !== undefined) {
+    clearTimeout(timeoutTimer);
+  }
+  if (cancelGroup && internalController) {
+    if (activeControllersByGroup.get(cancelGroup) === internalController) {
+      activeControllersByGroup.delete(cancelGroup);
     }
   }
+
+  if (!fetchRes.ok) {
+    if (didTimeout) {
+      return err(
+        new ApiError<EData>(`Request timed out after ${timeoutMs}ms`, 408, undefined, true, true)
+      );
+    }
+    if (
+      (fetchRes.error instanceof DOMException && fetchRes.error.name === 'AbortError') ||
+      (effectiveSignal && effectiveSignal.aborted)
+    ) {
+      return err(
+        new ApiError<EData>('Request was aborted by caller', 499, undefined, true, false)
+      );
+    }
+    return err(
+      new ApiError<EData>(toErrorMessage(fetchRes.error, 'Network request failed'), 0)
+    );
+  }
+
+  const { response, data } = fetchRes.data;
+
+  if (!response.ok) {
+    const errorPayload = data as { error?: string; message?: string } | undefined;
+    const errorMessage =
+      errorPayload?.error ||
+      errorPayload?.message ||
+      `Request failed with status ${response.status} (${response.statusText})`;
+    return err(new ApiError<EData>(errorMessage, response.status, data as EData));
+  }
+
+  const parsed = schema.safeParse(data);
+  if (!parsed.success) {
+    const validationMsg = parsed.error.issues
+      .map((i) => `${i.path.map(String).join('.')}: ${i.message}`)
+      .join('; ');
+    return err(
+      new ApiError<EData>(
+        `Response validation failed: ${validationMsg}`,
+        response.status,
+        undefined,
+        false,
+        false,
+        parsed.error.issues
+      )
+    );
+  }
+
+  return ok(parsed.data);
 };
 
 type InferOrFallback<TSchema, TFallback> =

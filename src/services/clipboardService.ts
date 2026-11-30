@@ -1,3 +1,5 @@
+import { tryAsync } from '#shared/utils/result';
+
 export enum ClipboardErrorReason {
   UNAVAILABLE = 'unavailable',
   DENIED = 'denied',
@@ -21,10 +23,8 @@ export async function copyTextToClipboard(
     return { ok: false, reason: ClipboardErrorReason.UNAVAILABLE };
   }
 
-  try {
-    await navigator.clipboard.writeText(text);
-    return { ok: true };
-  } catch {
-    return { ok: false, reason: ClipboardErrorReason.DENIED };
-  }
+  const res = await tryAsync(() => navigator.clipboard.writeText(text));
+  return res.ok
+    ? { ok: true }
+    : { ok: false, reason: ClipboardErrorReason.DENIED };
 }

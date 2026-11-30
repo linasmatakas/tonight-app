@@ -1,4 +1,5 @@
 import { StorageKey, StorageValueMap } from '#shared/types';
+import { trySync } from '#shared/utils/result';
 
 /**
  * Checks whether the browser's localStorage API is available in the current context.
@@ -15,20 +16,14 @@ export const getStorageItem = <K extends StorageKey>(key: K): StorageValueMap[K]
   if (!isStorageAvailable()) {
     return undefined;
   }
-  try {
-    const item = localStorage.getItem(key);
-    if (item === null || item === undefined) {
-      return undefined;
-    }
-    try {
-      return JSON.parse(item) as StorageValueMap[K];
-    } catch {
-      // Graceful fallback for legacy unquoted string values
-      return item as unknown as StorageValueMap[K];
-    }
-  } catch {
+  const readRes = trySync(() => localStorage.getItem(key));
+  if (!readRes.ok || readRes.data === null || readRes.data === undefined) {
     return undefined;
   }
+  const parsedRes = trySync(() => JSON.parse(readRes.data as string) as StorageValueMap[K]);
+  return parsedRes.ok
+    ? parsedRes.data
+    : (readRes.data as unknown as StorageValueMap[K]);
 };
 
 /**
@@ -39,11 +34,8 @@ export const setStorageItem = <K extends StorageKey>(key: K, value: StorageValue
   if (!isStorageAvailable()) {
     return;
   }
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage quota or access errors in restricted browsing contexts
-  }
+  // Ignore storage quota or access errors in restricted browsing contexts
+  trySync(() => localStorage.setItem(key, JSON.stringify(value)));
 };
 
 /**
@@ -53,9 +45,6 @@ export const removeStorageItem = <K extends StorageKey>(key: K): void => {
   if (!isStorageAvailable()) {
     return;
   }
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // Ignore storage access errors in restricted browsing contexts
-  }
+  // Ignore storage access errors in restricted browsing contexts
+  trySync(() => localStorage.removeItem(key));
 };

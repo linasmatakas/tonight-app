@@ -2,6 +2,7 @@ import {
   NotificationPermissionState,
   BrowserNotificationResult,
 } from '#shared/types';
+import { toErrorMessage, tryAsync, trySync } from '#shared/utils/result';
 import {
   getReadyServiceWorker,
   supportsServiceWorker,
@@ -45,13 +46,14 @@ export const requestBrowserNotificationPermission = async (): Promise<BrowserNot
     return { ok: false, error: 'Web notifications not supported in this browser environment' };
   }
 
-  try {
-    const rawPermission = await Notification.requestPermission();
-    return { ok: true, permission: mapBrowserPermission(rawPermission) };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Notification permission request failed';
-    return { ok: false, error: message };
+  const res = await tryAsync(
+    () => Notification.requestPermission(),
+    (error) => toErrorMessage(error, 'Notification permission request failed')
+  );
+  if (!res.ok) {
+    return { ok: false, error: res.error };
   }
+  return { ok: true, permission: mapBrowserPermission(res.data) };
 };
 
 /**
@@ -67,21 +69,19 @@ export const showBrowserNotification = async (
   }
 
   if (supportsServiceWorker()) {
-    try {
+    const swRes = await tryAsync(async () => {
       const registration = await getReadyServiceWorker(3000);
       if (registration && 'showNotification' in registration) {
         await registration.showNotification(title, options);
         return true;
       }
-    } catch {
-      // Fall through to standard Notification
+      return false;
+    });
+    if (swRes.ok && swRes.data) {
+      return true;
     }
   }
 
-  try {
-    new Notification(title, options);
-    return true;
-  } catch {
-    return false;
-  }
+  const directRes = trySync(() => new Notification(title, options));
+  return directRes.ok;
 };
