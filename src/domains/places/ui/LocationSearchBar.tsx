@@ -44,7 +44,7 @@ export function LocationSearchBar() {
 
   return (
     <Autocomplete<CityOption>
-      className="w-full sm:w-[320px] md:w-[360px] lg:w-[380px] max-w-full shrink-0"
+      className="w-full sm:w-[320px] lg:w-[380px] max-w-full shrink-0"
       options={suggestions}
       value={isOpen ? inputValue : selectedCity.displayName}
       onInputChange={actionInputChange}

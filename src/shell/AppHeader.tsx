@@ -42,12 +42,12 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-header w-full bg-surface-primary/90 backdrop-blur-md">
-      <div className="mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-4 gap-y-2 max-w-7xl px-page-x py-2 sm:py-3">
+      <div className="mx-auto flex flex-wrap sm:flex-nowrap md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-between gap-x-2 sm:gap-x-4 gap-y-2 max-w-7xl px-page-x py-2 sm:py-3">
         {/* Brand */}
         <Link
           to={AppRoutePath.HOME}
           search={true}
-          className="shrink-0 min-w-0 order-1 select-none focus-ring rounded-control"
+          className="shrink-0 min-w-0 order-1 md:justify-self-start select-none focus-ring rounded-control"
         >
           <Row sm className="min-w-0">
             <div className="relative flex h-control aspect-square items-center justify-center rounded-control border border-accent-fill bg-accent-surface neon-glow-dual shrink-0">
@@ -64,12 +64,12 @@ export function AppHeader() {
         </Link>
 
         {/* Location Search */}
-        <Row center className="w-full sm:w-auto shrink-0 order-3 sm:order-2">
+        <Row center className="w-full sm:w-auto shrink-0 order-3 sm:order-2 md:justify-self-center">
           <LocationSearchBar />
         </Row>
 
         {/* Right Actions */}
-        <Row sm className="shrink-0 order-2 sm:order-3">
+        <Row sm className="shrink-0 order-2 sm:order-3 md:justify-self-end">
           {/* Notification Button */}
           <Tooltip placement={TooltipPlacement.BOTTOM} content={notificationLabel}>
             <IconButton
