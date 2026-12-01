@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Moon, RotateCcw } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
+import { matchesBreakpoint } from '#shared/hooks/ui';
 import { useAuth } from '#domains/auth';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import {
   AuthPromptReason,
+  Breakpoint,
   ModalType,
   PlanScope,
   ScopeFilter,
@@ -169,10 +171,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
     if (moved) {
       const swapped = slotActivities[toSlot - 1];
       const delta = toSlot - fromSlot;
-      const isStacked =
-        typeof window !== 'undefined' &&
-        typeof window.matchMedia === 'function' &&
-        !window.matchMedia('(min-width: 640px)').matches;
+      const isStacked = !matchesBreakpoint(Breakpoint.SM);
       setLastMove({
         movedId: moved.id,
         swappedId: swapped?.id,
