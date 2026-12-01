@@ -21,3 +21,9 @@ Use this workflow when executing lint, tests, or production builds inside a Linu
    bun run lint:all && bun run test && bun run prod:build
    ```
 3. **Never copy generated artifacts back**: Keep `/home/agent/runner/node_modules`, `dist/`, and `vitest-results.json` isolated from the mounted repo unless explicitly requested.
+
+## Headless Runtime Verification
+When verifying live app flows or APIs end-to-end:
+- **Run from `/home/agent/runner`**: Start the server against the runner copy so test mutations never dirty `data/tonight_db.json` in the mounted workspace.
+- **Headless, no screenshots by default**: Assert behavior via HTTP/API responses, DOM/accessibility queries, network status codes, and `console.error`/`pageerror` listeners; capture screenshots only when visual layout review is explicitly requested.
+- **Zero unexpected errors & clean teardown**: Treat unexpected `console.error`, uncaught page errors, or unexpected 4xx/5xx responses as failures, and stop background servers when done.

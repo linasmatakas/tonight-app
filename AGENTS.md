@@ -19,4 +19,4 @@ Before editing or executing in any matching scope, you **MUST** read and follow 
 - **Forms, Zod form schemas, or `src/ui/forms/**`**: [docs/FORMS.md](./docs/FORMS.md).
 - **Theme tokens, CSS, `#shared/ui` primitives, or component styling/markup**: [docs/STYLING.md](./docs/STYLING.md).
 - **Deferred bugs / issue tracking**: Log open bugs in [docs/ISSUES_LOG_ACTIVE.md](./docs/ISSUES_LOG_ACTIVE.md); move fixed entries to [docs/ISSUES_LOG_RESOLVED.md](./docs/ISSUES_LOG_RESOLVED.md).
-- **Running lint, tests, or builds in a Linux container over a Windows-mounted workspace**: [docs/LINUX_SANDBOX_VERIFICATION.md](./docs/LINUX_SANDBOX_VERIFICATION.md).
+- **Running lint, tests, builds, or live runtime verification in a Linux container over a Windows-mounted workspace**: [docs/LINUX_SANDBOX_VERIFICATION.md](./docs/LINUX_SANDBOX_VERIFICATION.md).
