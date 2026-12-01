@@ -1,23 +1,19 @@
 import React, { Suspense } from 'react';
-import { Outlet, useRouteContext } from '@tanstack/react-router';
+import { Outlet } from '@tanstack/react-router';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivitiesFeedView } from './useActivityActions';
-import { TonightSlotsBar } from './TonightSlotsBar';
+import { TonightItineraryHero } from './TonightItineraryHero';
 import { ScopeFilterBar } from './ScopeFilterBar';
 import { ActivityCard } from './ActivityCard';
 import { ActivityCardSkeleton } from './ActivityCardSkeleton';
 import {
-  Button,
-  Card,
-  Badge,
   EmptyState,
   Skeleton,
   Stack,
-  Row,
   Icon,
 } from '#shared/ui';
 
@@ -31,27 +27,12 @@ import {
   ScopeFilter,
   PlanScope,
   ToastVariant,
-  ButtonVariant,
-  ButtonSize,
-  CardVariant,
-  BadgeVariant,
-  BadgeSize,
   IconSize,
   IconTone,
 } from '#shared/types';
-import { stringToDate } from '#shared/utils/date';
-import { AlertTriangle, Moon, Plus, Play, RotateCcw, UserPlus, Sparkles } from 'lucide-react';
+import { AlertTriangle, Moon, Plus, RotateCcw, Sparkles } from 'lucide-react';
 
-interface MainFeedProps {
-  onReplayIntro?: () => void;
-}
-
-export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {}) {
-  const routeContext = useRouteContext({
-    strict: false,
-  });
-  const onReplayIntro = onReplayIntroProp ?? routeContext.onReplayIntro;
-
+export function MainFeed() {
   const { activities, loading, loadError, refetch, activeTonightDate } = useActivitiesFeedView();
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
   const { scope, view } = useFeedFilters();
@@ -85,68 +66,8 @@ export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {
 
   return (
     <Stack section>
-      {/* Evening Hero Banner */}
-      <Card variant={CardVariant.SUBTLE} className="p-5 sm:p-7 shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <Stack xs>
-            <Row wrap sm>
-              <Badge
-                variant={BadgeVariant.ACCENT}
-                size={BadgeSize.SM}
-                leftIcon={<Icon icon={Moon} size={IconSize.SM} tone={IconTone.WARNING} />}
-              >
-                Tonight • {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
-              </Badge>
-
-              {onReplayIntro && (
-                <Button
-                  variant={ButtonVariant.SECONDARY}
-                  size={ButtonSize.XS}
-                  onClick={onReplayIntro}
-                  title="View Intro Art Frames Again"
-                  leftIcon={<Icon icon={Play} size={IconSize.XS} tone={IconTone.ACCENT} className="fill-accent-content" />}
-                >
-                  Watch Intro
-                </Button>
-              )}
-            </Row>
-            <h1 className="text-display font-bold tracking-tight sm:text-hero text-content-primary">
-              What are you doing tonight?
-            </h1>
-            <p className="text-body-small sm:text-body text-content-muted max-w-xl">
-              Add up to 3 evening plans anonymously, explore what others are doing, and +1 the ideas that catch your vibe.
-            </p>
-          </Stack>
-
-          {/* Quick Actions & Stats */}
-          <Row wrap sm>
-            {isGuest ? (
-              <Button
-                variant={ButtonVariant.PRIMARY}
-                size={ButtonSize.MD}
-                disabled={mySlotsUsed >= maxSlots}
-                leftIcon={<Icon icon={UserPlus} size={IconSize.MD} />}
-                onClick={actionOpenAuthCreate}
-              >
-                Register to Add Plan
-              </Button>
-            ) : (
-              <Button
-                variant={ButtonVariant.PRIMARY}
-                size={ButtonSize.MD}
-                disabled={mySlotsUsed >= maxSlots}
-                leftIcon={<Icon icon={Plus} size={IconSize.MD} />}
-                onClick={actionOpenAddActivity}
-              >
-                {mySlotsUsed >= maxSlots ? '3/3 Plans Locked In' : 'Add What You’re Doing'}
-              </Button>
-            )}
-          </Row>
-        </div>
-      </Card>
-
-      {/* 3 Activities per day Slot Bar */}
-      <TonightSlotsBar />
+      {/* Unified Tonight Itinerary & Hero Section */}
+      <TonightItineraryHero activeTonightDate={activeTonightDate} />
 
       {/* Unified Filters & Activities Feed */}
       <section>

@@ -1,0 +1,311 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Moon, RotateCcw } from 'lucide-react';
+import { useModal } from '#shared/store/ui';
+import { useAuth } from '#domains/auth';
+import { useFeedFilters } from './useFeedFilters';
+import { useTonightItinerary } from '../store/useTonightItinerary';
+import { useActivityActions } from './useActivityActions';
+import {
+  AuthPromptReason,
+  ModalType,
+  PlanScope,
+  ScopeFilter,
+  ButtonVariant,
+  ButtonSize,
+  BadgeVariant,
+  BadgeSize,
+  CardVariant,
+  IconSize,
+  IconTone,
+  NoticeVariant,
+} from '#shared/types';
+import { ANIMATION_DURATION, ANIMATION_EASING } from '#shared/utils/animations';
+import { stringToDate } from '#shared/utils/date';
+import { Badge, Button, Card, Notice, Stack, Row, Icon } from '#shared/ui';
+import { EmptySlotCard, FilledSlotCard } from './TonightSlotCard';
+
+const SLOT_TRANSITION = {
+  duration: ANIMATION_DURATION.OVERLAY,
+  ease: ANIMATION_EASING.DECELERATE,
+};
+
+const NEW_SLOT_ENTER_DELAY = 0.18;
+const SLIDE_OFFSET_FORWARD = 'calc(-100% - 0.75rem)';
+const SLIDE_OFFSET_BACKWARD = 'calc(100% + 0.75rem)';
+
+enum MoveDirection {
+  PREVIOUS = 'previous',
+  NEXT = 'next',
+}
+
+enum MoveAxis {
+  X = 'x',
+  Y = 'y',
+}
+
+interface LastSlotMove {
+  movedId: number;
+  swappedId?: number;
+  fromSlot: number;
+  toSlot: number;
+  delta: number;
+  axis: MoveAxis;
+}
+
+interface SlotCardAnimationContext {
+  slideFromX?: string;
+  slideFromY?: string;
+  isMoveExit: boolean;
+  skipEnter: boolean;
+}
+
+const slotCardVariants = {
+  initial: (ctx: SlotCardAnimationContext) => {
+    if (ctx.slideFromX || ctx.slideFromY) {
+      return {
+        opacity: 1,
+        scale: 1,
+        x: ctx.slideFromX ?? 0,
+        y: ctx.slideFromY ?? 0,
+      };
+    }
+    if (ctx.skipEnter) {
+      return { opacity: 1, scale: 1, x: 0, y: 0 };
+    }
+    return { opacity: 0, scale: 1.06, x: 0, y: 0 };
+  },
+  animate: (ctx: SlotCardAnimationContext) => ({
+    opacity: 1,
+    scale: 1,
+    x: 0,
+    y: 0,
+    transition:
+      ctx.slideFromX || ctx.slideFromY
+        ? SLOT_TRANSITION
+        : ctx.skipEnter
+          ? { duration: 0 }
+          : { ...SLOT_TRANSITION, delay: NEW_SLOT_ENTER_DELAY },
+  }),
+  exit: (ctx: SlotCardAnimationContext) =>
+    ctx.isMoveExit
+      ? { opacity: 0, transition: { duration: 0 } }
+      : { opacity: 0, scale: 0.92, transition: SLOT_TRANSITION },
+};
+
+interface TonightItineraryHeroProps {
+  activeTonightDate: string;
+}
+
+export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHeroProps) {
+  const { slotActivities, loading, mySlotsUsed, maxSlots, loadError, refetch } = useTonightItinerary();
+  const { runDeleteActivity, runMoveSlot, isMovingSlot } = useActivityActions();
+  const { scope } = useFeedFilters();
+  const openModal = useModal((s) => s.openModal);
+  const user = useAuth((s) => s.user);
+  const isGuest = !user;
+
+  const slots = Array.from({ length: maxSlots }, (_, i) => i);
+  const [lastMove, setLastMove] = useState<LastSlotMove | undefined>(undefined);
+  const [hasHydrated, setHasHydrated] = useState(!loading);
+  const pendingFocusRef = useRef<{ activityId: number; direction: MoveDirection } | undefined>(undefined);
+  const moveButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    setHasHydrated(!loading);
+  }, [loading]);
+
+  useEffect(() => {
+    const pending = pendingFocusRef.current;
+    if (pending) {
+      pendingFocusRef.current = undefined;
+      const primary = moveButtonRefs.current[`${pending.activityId}-${pending.direction}`];
+      const fallbackDir =
+        pending.direction === MoveDirection.PREVIOUS ? MoveDirection.NEXT : MoveDirection.PREVIOUS;
+      const fallback = moveButtonRefs.current[`${pending.activityId}-${fallbackDir}`];
+      if (primary && !primary.disabled) {
+        primary.focus();
+      } else if (fallback && !fallback.disabled) {
+        fallback.focus();
+      }
+    }
+  }, [slotActivities]);
+
+  const setMoveButtonRef =
+    (activityId: number, direction: MoveDirection) =>
+    (el: HTMLButtonElement | null) => {
+      const key = `${activityId}-${direction}`;
+      if (el) {
+        moveButtonRefs.current[key] = el;
+      } else {
+        delete moveButtonRefs.current[key];
+      }
+    };
+
+  const actionOpenVenueMap = (activity: NonNullable<(typeof slotActivities)[number]>) => () => {
+    if (!activity.venueOrPlace) {return;}
+    openModal(ModalType.VENUE_MAP, {
+      venue: activity.venueOrPlace,
+      city: activity.city ?? '',
+      activityTitle: activity.title,
+      lat: activity.lat,
+      lng: activity.lng,
+      address: activity.venueAddress,
+      category: activity.category,
+      canPlanHere: mySlotsUsed < maxSlots,
+    });
+  };
+
+  const actionDeleteSlotActivity = (activityId: number) => async () => {
+    setLastMove(undefined);
+    pendingFocusRef.current = undefined;
+    await runDeleteActivity(activityId);
+  };
+
+  const actionMoveSlot = (fromSlot: number, toSlot: number) => async () => {
+    if (isMovingSlot) {return;}
+    const moved = slotActivities[fromSlot - 1];
+    if (moved) {
+      const swapped = slotActivities[toSlot - 1];
+      const delta = toSlot - fromSlot;
+      const isStacked =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        !window.matchMedia('(min-width: 640px)').matches;
+      setLastMove({
+        movedId: moved.id,
+        swappedId: swapped?.id,
+        fromSlot,
+        toSlot,
+        delta,
+        axis: isStacked ? MoveAxis.Y : MoveAxis.X,
+      });
+      pendingFocusRef.current = {
+        activityId: moved.id,
+        direction: delta > 0 ? MoveDirection.NEXT : MoveDirection.PREVIOUS,
+      };
+    }
+    await runMoveSlot(fromSlot, toSlot);
+    setLastMove(undefined);
+  };
+
+  const actionRetryItinerary = () => {
+    void refetch();
+  };
+
+  const actionClickEmptySlot = (slotNumber: number) => () => {
+    if (isGuest) {
+      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+    } else if (mySlotsUsed < maxSlots) {
+      openModal(ModalType.ADD_ACTIVITY, {
+        scope: scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
+        slot: slotNumber,
+      });
+    }
+  };
+
+  return (
+    <Card variant={CardVariant.SUBTLE} className="rounded-t-none border-t-0 p-5 sm:p-7 shadow-xl">
+      <Stack lg>
+        <Stack xs>
+          <Row wrap md>
+            <h1 className="text-display font-bold tracking-tight sm:text-hero text-content-primary">
+              Your Tonight Itinerary
+            </h1>
+            <Badge
+              variant={BadgeVariant.ACCENT}
+              size={BadgeSize.SM}
+              leftIcon={<Icon icon={Moon} size={IconSize.SM} tone={IconTone.WARNING} />}
+            >
+              Tonight • {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+            </Badge>
+          </Row>
+          <p className="text-body-small sm:text-body text-content-muted max-w-xl">
+            Line up to 3 evening plans, explore what’s happening, and +1 ideas that catch your vibe.
+          </p>
+        </Stack>
+
+        {/* 3 Slots Grid */}
+        {loadError ? (
+          <Notice variant={NoticeVariant.DANGER} title="Couldn’t load your tonight itinerary">
+            <Row between wrap sm>
+              <span>{loadError}</span>
+              <Button
+                variant={ButtonVariant.SECONDARY}
+                size={ButtonSize.XS}
+                leftIcon={<Icon icon={RotateCcw} size={IconSize.XS} />}
+                onClick={actionRetryItinerary}
+              >
+                Retry
+              </Button>
+            </Row>
+          </Notice>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {slots.map((index) => {
+              const activity = slotActivities[index];
+              const slotNumber = index + 1;
+              const slideOffset =
+                activity && lastMove
+                  ? activity.id === lastMove.movedId
+                    ? lastMove.delta > 0
+                      ? SLIDE_OFFSET_FORWARD
+                      : SLIDE_OFFSET_BACKWARD
+                    : activity.id === lastMove.swappedId
+                      ? lastMove.delta > 0
+                        ? SLIDE_OFFSET_BACKWARD
+                        : SLIDE_OFFSET_FORWARD
+                      : undefined
+                  : undefined;
+              const animationContext: SlotCardAnimationContext = {
+                slideFromX: lastMove?.axis === MoveAxis.X ? slideOffset : undefined,
+                slideFromY: lastMove?.axis === MoveAxis.Y ? slideOffset : undefined,
+                isMoveExit: Boolean(
+                  lastMove && (lastMove.fromSlot === slotNumber || lastMove.toSlot === slotNumber)
+                ),
+                skipEnter: !hasHydrated,
+              };
+
+              return (
+                <div key={slotNumber} className="relative min-h-[125px]">
+                  <EmptySlotCard
+                    isGuest={isGuest}
+                    isOccupied={Boolean(activity)}
+                    onClick={actionClickEmptySlot(slotNumber)}
+                  />
+
+                  <AnimatePresence mode="popLayout" initial={false} custom={animationContext}>
+                    {activity && (
+                      <motion.div
+                        key={activity.id}
+                        custom={animationContext}
+                        variants={slotCardVariants}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        className="relative z-10 h-full"
+                      >
+                        <FilledSlotCard
+                          activity={activity}
+                          canMovePrevious={index > 0}
+                          canMoveNext={index < maxSlots - 1}
+                          isMovingSlot={isMovingSlot}
+                          previousButtonRef={setMoveButtonRef(activity.id, MoveDirection.PREVIOUS)}
+                          nextButtonRef={setMoveButtonRef(activity.id, MoveDirection.NEXT)}
+                          onMovePrevious={actionMoveSlot(slotNumber, slotNumber - 1)}
+                          onMoveNext={actionMoveSlot(slotNumber, slotNumber + 1)}
+                          onOpenVenueMap={actionOpenVenueMap(activity)}
+                          onDelete={actionDeleteSlotActivity(activity.id)}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Stack>
+    </Card>
+  );
+}

@@ -20,10 +20,6 @@ export default function App() {
     setShowIntro(false);
   }, []);
 
-  const actionReplayIntro = useCallback(() => {
-    setShowIntro(true);
-  }, []);
-
   const actionMarkWorkspaceReady = useCallback(() => {
     setIsWorkspaceReady(true);
   }, []);
@@ -44,10 +40,7 @@ export default function App() {
         aria-hidden={showIntro}
       >
         <Suspense fallback={<div className="min-h-screen bg-app-surface" />}>
-          <AppWorkspace
-            onReplayIntro={actionReplayIntro}
-            onReady={actionMarkWorkspaceReady}
-          />
+          <AppWorkspace onReady={actionMarkWorkspaceReady} />
         </Suspense>
       </div>
     </AppErrorBoundary>

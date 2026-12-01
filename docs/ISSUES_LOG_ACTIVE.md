@@ -13,3 +13,14 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `subscribeAuthIdentity` in `src/shell/AppWorkspace.tsx` calls `appQueryClient.invalidateQueries()` synchronously when auth identity changes on logout, before React re-renders `useTonightItinerary` with `enabled: !authLoading && isAuthenticated` (`false`). TanStack Query therefore refetches the still-mounted protected `/my-tonight` query without a bearer token.
 - **Suggested Fix**:
   - Cancel/remove protected user queries (e.g. `my-tonight`) on logout before invalidating public feed queries, or defer invalidation / guard `queryFn` when unauthenticated.
+
+## FEAT-001: Add Undo Action Button to Activity Delete Toast
+- **Severity**: Enhancement
+- **Area**: Activities / Toasts (`src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/utils/activityFeedback.ts`)
+- **Behavior**:
+  - Deleting or freeing a plan from the tonight itinerary shows an info toast (`Plan deleted` / `Slot freed`) with no way to undo an accidental removal.
+- **Expected**:
+  - The delete confirmation toast includes an **Undo** action button (using existing `ToastOptions.action`) that restores the removed plan into its previous slot (re-creating or re-joining when `keptForOthers` is `true`, or deferring server deletion until the toast expires).
+- **Notes**:
+  - `ToastOptions.action` (`{ label, onClick }`) is already supported in `src/types/toast.ts` and `src/ui/overlays/Toast.tsx`; `dispatchFeedback` in `useActivityActions.ts` needs to forward `action` options to `triggerToast`.
+  - Handle edge cases: slot already occupied before undo is clicked, repeated clicks on Undo, and restoring `keptForOthers` plans (re-toggle `+1`) vs. owner-deleted plans (restore full activity fields + original slot).

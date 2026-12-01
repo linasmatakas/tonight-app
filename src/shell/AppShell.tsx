@@ -20,7 +20,7 @@ export function AppShell({ children }: AppShellProps) {
 
       <AppHeader />
 
-      <main className="relative mx-auto w-full max-w-7xl flex-1 px-page-x py-6 sm:py-8 flex flex-col gap-section">
+      <main className="relative mx-auto w-full max-w-7xl flex-1 px-page-x pb-6 sm:pb-8 flex flex-col gap-section">
         {children}
       </main>
 
