@@ -45,6 +45,22 @@
   }
 }
 
+@keyframes neon-flicker {
+  0%,
+  92%,
+  94.5%,
+  96.5%,
+  100% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.72;
+  }
+  95.2% {
+    opacity: 0.86;
+  }
+}
+
 @utility animate-intro-fade-in {
   animation: intro-fade-in 250ms ease-out backwards;
 }
@@ -61,11 +77,16 @@
   animation: intro-button-enter 250ms ease-out backwards;
 }
 
+@utility animate-neon-flicker {
+  animation: neon-flicker 11s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-intro-fade-in,
   .animate-intro-frame-enter,
   .animate-intro-pill-enter,
-  .animate-intro-button-enter {
+  .animate-intro-button-enter,
+  .animate-neon-flicker {
     animation: none;
   }
 }

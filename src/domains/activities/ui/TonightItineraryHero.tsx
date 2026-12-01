@@ -208,7 +208,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
   return (
     <Card
       variant={CardVariant.SUBTLE}
-      className="rounded-t-none border-t-0 border-accent-line p-5 sm:p-7 neon-glow-accent-sm"
+      className="rounded-t-none border-t-0 border-transparent p-5 sm:p-7 neon-border-dual"
     >
       <Stack lg>
         <Stack xs>
@@ -219,11 +219,12 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
             <Badge
               variant={BadgeVariant.ACCENT}
               size={BadgeSize.SM}
+              compact
               leftIcon={<Icon icon={Moon} size={IconSize.SM} tone={IconTone.ACCENT} />}
-              className="neon-glow-dual border-accent-fill"
+              className="neon-glow-dual border-accent-fill uppercase tracking-wider"
             >
               <span>Tonight •</span>{' '}
-              <span className="text-accent-secondary-content">
+              <span className="text-accent-secondary-content neon-text-secondary">
                 {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', {
                   weekday: 'long',
                   month: 'short',

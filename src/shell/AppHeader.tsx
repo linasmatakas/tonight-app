@@ -41,7 +41,7 @@ export function AppHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-header w-full border-b border-accent-line bg-surface-primary/90 backdrop-blur-md">
+    <header className="sticky top-0 z-header w-full bg-surface-primary/90 backdrop-blur-md">
       <div className="mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-4 gap-y-2 max-w-7xl px-page-x py-2 sm:py-3">
         {/* Brand */}
         <Link
@@ -56,7 +56,7 @@ export function AppHeader() {
             <div className="min-w-0 h-control py-0.5 flex flex-col justify-center md:justify-between">
               <span className="font-display text-heading sm:text-display font-bold tracking-tight leading-none flex items-center">
                 <span className="text-accent-content neon-text-accent">to</span>
-                <span className="text-accent-secondary-content neon-text-secondary">nite</span>
+                <span className="text-accent-secondary-content neon-text-secondary animate-neon-flicker">nite</span>
               </span>
               <p className="hidden text-caption uppercase tracking-wider leading-none md:block">Plans & moves</p>
             </div>
@@ -112,6 +112,7 @@ export function AppHeader() {
           </Tooltip>
         </Row>
       </div>
+      <div aria-hidden="true" className="w-full neon-hairline" />
     </header>
   );
 }

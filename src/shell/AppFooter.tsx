@@ -7,7 +7,8 @@ import { NeonStreetArt, PalmCoveArt } from './FooterNeonArt';
 export function AppFooter() {
   return (
     <footer className="relative mx-auto w-full max-w-7xl px-page-x text-body-muted">
-      <div className="flex flex-col items-center justify-between gap-6 border-t border-line-subtle pt-10 pb-10 sm:pt-12 sm:pb-12 md:flex-row md:items-end">
+      <div aria-hidden="true" className="w-full neon-hairline" />
+      <div className="flex flex-col items-center justify-between gap-6 pt-10 pb-10 sm:pt-12 sm:pb-12 md:flex-row md:items-end">
         {/* Left: Cinematic Neon Street (aligns with header left edge) */}
         <div className="hidden md:flex items-end">
           <NeonStreetArt />

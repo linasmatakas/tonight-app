@@ -32,13 +32,13 @@ export function Card({
   ...props
 }: CardProps): React.ReactElement {
   const variantStyles: Record<CardVariant, string> = {
-    [CardVariant.DEFAULT]: 'border border-line-default bg-surface-secondary shadow-lg',
+    [CardVariant.DEFAULT]: 'border border-line-default bg-surface-secondary neon-surface-sheen',
     [CardVariant.SUBTLE]: 'border border-line-subtle bg-surface-primary shadow-sm',
     [CardVariant.ACCENT]: 'border border-accent-fill bg-accent-surface neon-glow-accent',
     [CardVariant.HIGHLIGHT]:
       'border-2 border-accent-secondary-fill bg-surface-secondary ring-1 ring-accent-secondary-line neon-glow-secondary',
     [CardVariant.INTERACTIVE]:
-      'border border-line-default bg-surface-secondary shadow-md hover:border-accent-fill hover:bg-surface-tertiary hover:neon-glow-accent-sm transition-all duration-micro ease-decelerate cursor-pointer',
+      'border border-line-default bg-surface-secondary neon-surface-sheen hover:border-accent-fill hover:bg-surface-tertiary hover:neon-glow-accent-sm transition-all duration-micro ease-decelerate cursor-pointer',
     [CardVariant.DASHED]:
       'border-2 border-dashed border-line-strong bg-surface-primary hover:border-accent-fill hover:bg-surface-secondary hover:neon-glow-accent-sm transition-all duration-micro ease-decelerate cursor-pointer focus-ring',
   };
