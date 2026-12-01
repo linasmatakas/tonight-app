@@ -170,7 +170,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
     mappableActivities.forEach((act, idx) => {
       const [mLat, mLng] = getCoordinatesForActivity(act, idx);
       const catMeta = CATEGORIES[act.category];
-      const isDoing = act.hasPlusOned;
+      const isDoing = !act.isExpired && act.hasPlusOned;
 
       const borderClass = isDoing ? 'border-success-line' : 'border-accent-line';
       const pinColor = isDoing ? 'bg-success-fill' : 'bg-accent-fill';

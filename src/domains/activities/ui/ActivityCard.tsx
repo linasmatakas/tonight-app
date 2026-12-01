@@ -48,8 +48,9 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
 
   const isDetail = mode === ActivityCardMode.DETAIL;
   const isDoingThis =
-    !!activity.hasPlusOned ||
-    myTonightActivities.some((a) => a.id === activity.id || a.title.toLowerCase() === activity.title.toLowerCase());
+    !activity.isExpired &&
+    (!!activity.hasPlusOned ||
+      myTonightActivities.some((a) => a.id === activity.id || a.title.toLowerCase() === activity.title.toLowerCase()));
 
   const isHome = activity.scope === PlanScope.HOME;
   const catMeta = getCategoryMeta(activity.category, activity.scope);
