@@ -32,6 +32,13 @@
   text-shadow: 0 0 10px rgba(253, 14, 174, 0.78), 0 0 22px rgba(253, 14, 174, 0.38);
 }
 
+@utility neon-art-glow {
+  filter:
+    drop-shadow(0 0 4px rgba(15, 230, 255, 0.68))
+    drop-shadow(0 0 12px rgba(15, 230, 255, 0.36))
+    drop-shadow(0 0 20px rgba(253, 14, 174, 0.34));
+}
+
 /* Wet reflective dark asphalt base sheen & fine aggregate grain */
 @utility bg-wet-asphalt {
   background-color: var(--color-app-surface);

@@ -24,3 +24,13 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - `ToastOptions.action` (`{ label, onClick }`) is already supported in `src/types/toast.ts` and `src/ui/overlays/Toast.tsx`; `dispatchFeedback` in `useActivityActions.ts` needs to forward `action` options to `triggerToast`.
   - Handle edge cases: slot already occupied before undo is clicked, repeated clicks on Undo, and restoring `keptForOthers` plans (re-toggle `+1`) vs. owner-deleted plans (restore full activity fields + original slot).
+
+## REFACTOR-001: Centralize Mobile Breakpoint Detection for Conditional Rendering
+- **Severity**: Enhancement
+- **Area**: Shared UI / Responsive (`src/hooks/`, `src/shell/AppFooter.tsx`, and any responsive components duplicating DOM with CSS hide/show)
+- **Behavior**:
+  - Responsive components that change layout structure between mobile and desktop (e.g., `AppFooter` rendering `NeonStreetArt` and `PalmCoveArt` twice with `hidden md:flex` and `md:hidden`) duplicate DOM nodes and rely on CSS hiding instead of conditional rendering.
+- **Expected**:
+  - Provide a single shared breakpoint/mobile-mode hook (e.g., `useIsMobile` / `useBreakpoint` backed by `window.matchMedia` aligned to Tailwind breakpoints) so components needing JS-aware mobile state or distinct mobile/desktop markup can conditionally render a single DOM tree rather than duplicating and hiding elements.
+- **Notes**:
+  - Keep pure CSS layout shifts (`flex-col md:flex-row`, spacing, grid columns) in Tailwind; use the shared hook when layout requires distinct JSX trees, avoiding duplicate SVG/DOM trees or when JS logic depends on mobile mode.
