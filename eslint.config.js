@@ -5,17 +5,12 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import unusedImports from 'eslint-plugin-unused-imports';
+import stylistic from '@stylistic/eslint-plugin';
 import { strictInteractionsPlugin } from './eslint-rules/strict-interactions.js';
 
 export default tseslint.config(
   {
-    ignores: [
-      'dist/**',
-      'storybook-static/**',
-      'node_modules/**',
-      'public/**',
-      '**/vitest-results.json',
-    ],
+    ignores: ['dist/**', 'storybook-static/**', 'node_modules/**', 'public/**', '**/vitest-results.json'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -26,6 +21,7 @@ export default tseslint.config(
       'react-refresh': reactRefresh,
       'jsx-a11y': jsxA11y,
       'unused-imports': unusedImports,
+      '@stylistic': stylistic,
       'strict-interactions': strictInteractionsPlugin,
     },
     languageOptions: {
@@ -43,10 +39,7 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-hooks/set-state-in-effect': 'off', // In React 19 / RC experimental rule; disabled for standard effect patterns
-      'react-refresh/only-export-components': [
-        'warn',
-        { allowConstantExport: true },
-      ],
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       ...jsxA11y.configs.recommended.rules,
 
       // Core Best Practices
@@ -75,6 +68,29 @@ export default tseslint.config(
 
       // Strict Public Action Methods & Event Handling Standards
       'strict-interactions/enforce-action-methods': 'error',
+
+      // Strict Review-Friendly Formatting (Prettier-aligned, minimal-diff commits)
+      '@stylistic/comma-dangle': ['error', 'always-multiline'],
+      '@stylistic/semi': ['error', 'always'],
+      '@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
+      '@stylistic/list-style': [
+        'error',
+        {
+          overrides: {
+            '()': 'off',
+            '<>': 'off',
+            '{}': {
+              singleLine: { spacing: 'always' },
+            },
+            '[]': {
+              singleLine: { spacing: 'never' },
+            },
+          },
+        },
+      ],
+      '@stylistic/eol-last': ['error', 'always'],
+      '@stylistic/no-trailing-spaces': 'error',
+      '@stylistic/no-multiple-empty-lines': ['error', { max: 1, maxEOF: 0 }],
 
       // Domain Barrel Encapsulation (App Shell mounts ui/* directly and consumes store/widgets via #domains/<domain>)
       'no-restricted-imports': [
@@ -146,8 +162,14 @@ export default tseslint.config(
         'error',
         {
           paths: [
-            { name: '#shell', message: 'Import leaf modules directly to keep AppWorkspace lazy-split.' },
-            { name: '#shared/ui', message: 'Import leaf primitives directly to keep the initial bundle lean.' },
+            {
+              name: '#shell',
+              message: 'Import leaf modules directly to keep AppWorkspace lazy-split.',
+            },
+            {
+              name: '#shared/ui',
+              message: 'Import leaf primitives directly to keep the initial bundle lean.',
+            },
           ],
         },
       ],
@@ -158,5 +180,5 @@ export default tseslint.config(
     rules: {
       'react-refresh/only-export-components': 'off',
     },
-  }
+  },
 );

@@ -1,0 +1,10 @@
+dist/
+storybook-static/
+node_modules/
+public/
+data/
+build-metrics/*.json
+bun.lock
+*.md
+*.html
+src/stories/overview/vitest-results.json
