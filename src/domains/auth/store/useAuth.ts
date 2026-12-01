@@ -217,23 +217,31 @@ function ensureAuthInitialized(): Promise<void> {
   return initPromise;
 }
 
+interface AuthIdentityChange {
+  /** True when the active account changed (login, logout, account switch); false for in-place profile/alias updates. */
+  accountChanged: boolean;
+}
+
 /**
  * Subscribes to settled auth identity changes (login, logout, display/alias updates)
- * so app-level caches can invalidate once rather than per mounted hook instance.
+ * so app-level caches can react once rather than per mounted hook instance.
  */
-export function subscribeAuthIdentity(listener: () => void): () => void {
+export function subscribeAuthIdentity(listener: (change: AuthIdentityChange) => void): () => void {
   const initialState = useAuthStore.getState();
   let lastSettledSignature = initialState.loading ? undefined : getAuthIdentitySignature(initialState.user);
+  let lastSettledUserId = initialState.loading ? undefined : initialState.user?.id;
 
   return useAuthStore.subscribe((state) => {
     if (state.loading) {
       return;
     }
     const nextSignature = getAuthIdentitySignature(state.user);
+    const nextUserId = state.user?.id;
     if (lastSettledSignature !== undefined && lastSettledSignature !== nextSignature) {
-      listener();
+      listener({ accountChanged: lastSettledUserId !== nextUserId });
     }
     lastSettledSignature = nextSignature;
+    lastSettledUserId = nextUserId;
   });
 }
 

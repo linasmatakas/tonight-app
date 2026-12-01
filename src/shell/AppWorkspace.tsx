@@ -17,7 +17,12 @@ export default function AppWorkspace({ onReady }: AppWorkspaceProps) {
   }, [onReady]);
 
   useEffect(() => {
-    return subscribeAuthIdentity(() => {
+    return subscribeAuthIdentity(({ accountChanged }) => {
+      if (accountChanged) {
+        void appQueryClient.cancelQueries();
+        appQueryClient.removeQueries();
+        return;
+      }
       void appQueryClient.invalidateQueries();
     });
   }, []);
