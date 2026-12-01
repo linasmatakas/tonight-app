@@ -1,5 +1,5 @@
 {
-  "name": "react-example",
+  "name": "tonight-app",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -15,6 +15,7 @@
     "#shared/services/*": "./src/services/*",
     "#shared/store/ui": "./src/store/ui/index.ts",
     "#shared/hooks/ui": "./src/hooks/ui/index.ts",
+    "#shared/hooks/*": "./src/hooks/*",
     "#shared/data/*": "./src/data/*",
     "#shared/schemas/*": "./src/schemas/*",
     "#domains/*": "./src/domains/*",
@@ -33,7 +34,7 @@
     "lint:all": "bun run lint:eslint && bun run lint:tsc",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
-    "util:clean-artifacts": "rm -rf dist storybook-static server.js src/stories/overview/vitest-results.json"
+    "util:clean-artifacts": "rm -rf dist storybook-static src/stories/overview/vitest-results.json"
   },
   "dependencies": {
     "@google/genai": "2.4.0",
