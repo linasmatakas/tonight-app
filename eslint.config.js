@@ -138,6 +138,22 @@ export default tseslint.config(
     },
   },
   {
+    // Lean Initial Bundle Guard: prevent eagerly loaded entry/intro files from importing
+    // heavy barrels (#shell, #shared/ui) before AppWorkspace lazy-loads.
+    files: ['src/main.tsx', 'src/App.tsx', 'src/shell/AppErrorBoundary.tsx', 'src/domains/intro/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: '#shell', message: 'Import leaf modules directly to keep AppWorkspace lazy-split.' },
+            { name: '#shared/ui', message: 'Import leaf primitives directly to keep the initial bundle lean.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/stories/**/*.{ts,tsx}', '.storybook/**/*.{ts,tsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',

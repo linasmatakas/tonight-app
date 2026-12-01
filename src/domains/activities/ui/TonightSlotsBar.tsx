@@ -11,6 +11,7 @@ import {
   Lock,
   ChevronLeft,
   ChevronRight,
+  RotateCcw,
 } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
@@ -18,12 +19,12 @@ import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import { getCategoryMeta } from '#shared/data/categories';
-import { AuthPromptReason, ModalType, PlanScope, ScopeFilter, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize, CardVariant, IconSize, IconTone } from '#shared/types';
+import { AuthPromptReason, ModalType, PlanScope, ScopeFilter, ButtonVariant, ButtonSize, BadgeVariant, BadgeSize, CardVariant, IconSize, IconTone, NoticeVariant } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
-import { Badge, Tooltip, Button, IconButton, Card, Divider, Stack, Row, Icon } from '#shared/ui';
+import { Badge, Tooltip, Button, IconButton, Card, Divider, Notice, Stack, Row, Icon } from '#shared/ui';
 
 export function TonightSlotsBar() {
-  const { slotActivities, mySlotsUsed, maxSlots } = useTonightItinerary();
+  const { slotActivities, mySlotsUsed, maxSlots, loadError, refetch } = useTonightItinerary();
   const { runDeleteActivity, runMoveSlot, isMovingSlot } = useActivityActions();
   const { scope } = useFeedFilters();
   const openModal = useModal((s) => s.openModal);
@@ -52,6 +53,10 @@ export function TonightSlotsBar() {
 
   const actionMoveSlot = (fromSlot: number, toSlot: number) => async () => {
     await runMoveSlot(fromSlot, toSlot);
+  };
+
+  const actionRetryItinerary = () => {
+    void refetch();
   };
 
   const actionClickEmptySlot = (slotNumber: number) => () => {
@@ -100,6 +105,21 @@ export function TonightSlotsBar() {
         </Row>
 
         {/* 3 Slots Grid */}
+        {loadError ? (
+          <Notice variant={NoticeVariant.DANGER} title="Couldn’t load your tonight itinerary">
+            <Row between wrap sm>
+              <span>{loadError}</span>
+              <Button
+                variant={ButtonVariant.SECONDARY}
+                size={ButtonSize.XS}
+                leftIcon={<Icon icon={RotateCcw} size={IconSize.XS} />}
+                onClick={actionRetryItinerary}
+              >
+                Retry
+              </Button>
+            </Row>
+          </Notice>
+        ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {slots.map((index) => {
             const activity = slotActivities[index];
@@ -239,6 +259,7 @@ export function TonightSlotsBar() {
             );
           })}
         </div>
+        )}
       </Stack>
     </Card>
   );

@@ -40,7 +40,7 @@ import {
   IconTone,
 } from '#shared/types';
 import { stringToDate } from '#shared/utils/date';
-import { Moon, Plus, Play, UserPlus, Sparkles } from 'lucide-react';
+import { AlertTriangle, Moon, Plus, Play, RotateCcw, UserPlus, Sparkles } from 'lucide-react';
 
 interface MainFeedProps {
   onReplayIntro?: () => void;
@@ -52,7 +52,7 @@ export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {
   });
   const onReplayIntro = onReplayIntroProp ?? routeContext.onReplayIntro;
 
-  const { activities, loading, activeTonightDate } = useActivitiesFeedView();
+  const { activities, loading, loadError, refetch, activeTonightDate } = useActivitiesFeedView();
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
   const { scope, view } = useFeedFilters();
   const selectedCity = useSelectedCity((s) => s.selectedCity);
@@ -67,6 +67,10 @@ export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {
 
   const actionOpenAuthCreate = () => {
     openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+  };
+
+  const actionRetryFeed = () => {
+    void refetch();
   };
 
   const actionOpenAddActivity = () => {
@@ -159,6 +163,17 @@ export function MainFeed({ onReplayIntro: onReplayIntroProp }: MainFeedProps = {
                 <ActivityCardSkeleton key={i} />
               ))}
             </div>
+          ) : loadError ? (
+            <EmptyState
+              icon={<Icon icon={AlertTriangle} size={IconSize.XL} tone={IconTone.DANGER} />}
+              title="Couldn’t load tonight’s plans"
+              description={loadError}
+              action={{
+                label: 'Try Again',
+                icon: <Icon icon={RotateCcw} size={IconSize.SM} />,
+                onClick: actionRetryFeed,
+              }}
+            />
           ) : activities.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {activities.map((activity) => (

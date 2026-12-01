@@ -1,5 +1,6 @@
 import React, { Suspense, useCallback, useState } from 'react';
 import { AppIntroScreen } from '#domains/intro/ui/AppIntroScreen';
+import { AppErrorBoundary } from './shell/AppErrorBoundary';
 import { AppRoutePath } from '#shared/types';
 
 const AppWorkspace = React.lazy(() => import('./shell/AppWorkspace'));
@@ -28,7 +29,7 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    <AppErrorBoundary>
       {/* App Intro / Loading Screen with 4 Drawn Frames */}
       {showIntro && (
         <AppIntroScreen
@@ -49,6 +50,6 @@ export default function App() {
           />
         </Suspense>
       </div>
-    </>
+    </AppErrorBoundary>
   );
 }

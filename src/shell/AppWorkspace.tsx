@@ -1,18 +1,9 @@
 import React, { useEffect, useMemo } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { subscribeAuthIdentity } from '#domains/auth';
+import { appQueryClient } from './queryClient';
 import { createAppRouter } from './router';
-
-const appQueryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: false,
-      staleTime: 30_000,
-    },
-  },
-});
 
 interface AppWorkspaceProps {
   onReplayIntro: () => void;

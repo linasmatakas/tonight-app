@@ -14,6 +14,7 @@ import {
   getTimeUntilLocalCutoff,
   getUserTonightDate,
 } from '#shared/utils/tonightCycle';
+import { resolveLoadError } from '#shared/utils/queryError';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
 import {
@@ -126,6 +127,11 @@ export function useActivitiesFeed({
   );
 
   const loading = authLoading || feedQuery.isPending;
+  const loadError = resolveLoadError(
+    feedQuery,
+    'Could not load tonight’s plans.',
+    !authLoading
+  );
   const activeTonightDate = feedQuery.data?.activeTonightDate ?? userDate;
   const cutoffHoursRemaining =
     typeof feedQuery.data?.cutoffHoursRemaining === 'number'
@@ -135,6 +141,8 @@ export function useActivitiesFeed({
   return {
     activities,
     loading,
+    loadError,
+    refetch: feedQuery.refetch,
     activeTonightDate,
     cutoffHoursRemaining,
   };

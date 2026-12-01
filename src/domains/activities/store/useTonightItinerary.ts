@@ -10,6 +10,7 @@ import {
   GetMyTonightActivitiesResponse,
 } from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
+import { resolveLoadError } from '#shared/utils/queryError';
 import { activitiesApi } from '../services/activitiesApi';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { useAuth } from '#domains/auth';
@@ -310,10 +311,18 @@ export function useTonightItinerary() {
     [mySlotsUsed, maxSlots, mySlotsRemaining]
   );
 
+  const loadError = resolveLoadError(
+    myTonightQuery,
+    'Could not load your tonight itinerary.',
+    isAuthenticated
+  );
+
   return {
     myTonightActivities,
     slotActivities,
     loading: authLoading || (isAuthenticated && myTonightQuery.isPending),
+    loadError,
+    refetch: myTonightQuery.refetch,
     isMovingSlot: moveSlotMutation.isPending,
     deletingActivityId: deleteActivityMutation.isPending
       ? deleteActivityMutation.variables
