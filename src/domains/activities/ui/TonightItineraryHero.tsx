@@ -205,19 +205,23 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
   };
 
   return (
-    <Card variant={CardVariant.SUBTLE} className="rounded-t-none border-t-0 p-5 sm:p-7 shadow-xl">
+    <Card variant={CardVariant.SUBTLE} className="rounded-t-none border-t-0 border-accent-line p-5 sm:p-7 neon-glow-accent-sm">
       <Stack lg>
         <Stack xs>
           <Row wrap md>
-            <h1 className="text-display font-bold tracking-tight sm:text-hero text-content-primary">
+            <h1 className="font-display text-display font-bold tracking-tight sm:text-hero text-content-primary neon-text-accent">
               Your Tonight Itinerary
             </h1>
             <Badge
               variant={BadgeVariant.ACCENT}
               size={BadgeSize.SM}
-              leftIcon={<Icon icon={Moon} size={IconSize.SM} tone={IconTone.WARNING} />}
+              leftIcon={<Icon icon={Moon} size={IconSize.SM} tone={IconTone.ACCENT} />}
+              className="neon-glow-dual border-accent-fill"
             >
-              Tonight • {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+              <span>Tonight •</span>{' '}
+              <span className="text-accent-secondary-content">
+                {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+              </span>
             </Badge>
           </Row>
           <p className="text-body-small sm:text-body text-content-muted max-w-xl">

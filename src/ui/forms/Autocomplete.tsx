@@ -180,7 +180,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             wrapperProps.hasError
               ? 'has-[input:focus-visible]:border-danger-fill has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-danger-line'
               : !isOpen &&
-                  'has-[input:focus-visible]:border-line-focus has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-line-focus',
+                  'has-[input:focus]:border-line-focus has-[input:focus]:focus-ring-active',
             'flex items-center gap-1.5 px-control-x shadow-sm',
             disabled && 'pointer-events-none',
             innerClassName

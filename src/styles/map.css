@@ -8,7 +8,7 @@
 
 /* Dark mode filter applied strictly to standard OpenStreetMap raster tiles (requires zero API keys, no watermarks) */
 .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+  filter: invert(100%) hue-rotate(192deg) brightness(84%) contrast(106%) saturate(125%);
 }
 
 .leaflet-control-zoom a {
@@ -23,7 +23,7 @@
 }
 
 .leaflet-control-attribution {
-  background-color: rgba(9, 9, 11, 0.75) !important;
+  background-color: rgba(4, 6, 12, 0.88) !important;
   color: var(--color-content-muted) !important;
   font-size: var(--text-micro) !important;
 }
@@ -36,9 +36,9 @@
 .leaflet-popup-content-wrapper {
   background: var(--color-surface-secondary) !important;
   color: var(--color-content-primary) !important;
-  border: 1px solid var(--color-line-strong) !important;
+  border: 1px solid var(--color-accent-line) !important;
   border-radius: var(--radius-surface) !important;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.7) !important;
+  box-shadow: 0 0 14px rgba(15, 230, 255, 0.2), 0 20px 25px -5px rgba(0, 0, 0, 0.75) !important;
   padding: 0 !important;
   overflow: hidden !important;
 }
@@ -82,8 +82,8 @@
   height: 32px;
   background-color: var(--color-accent-fill);
   border-radius: 9999px;
-  border: 2px solid #ffffff;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+  border: 2px solid var(--color-content-primary);
+  box-shadow: 0 0 12px rgba(15, 230, 255, 0.4), 0 10px 15px -3px rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;

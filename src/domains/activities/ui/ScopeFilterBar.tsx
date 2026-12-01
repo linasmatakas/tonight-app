@@ -217,7 +217,6 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
               type="text"
               aria-label="Search plans, venues, vibes"
               placeholder="Search plans, venues, vibes..."
-              compact
               leftElement={
                 <Icon icon={Search} size={IconSize.MD} tone={IconTone.MUTED} />
               }
@@ -312,7 +311,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
                 variant={BadgeVariant.MUTED}
                 size={BadgeSize.SM}
                 leftIcon={
-                  <Icon icon={Clock} size={IconSize.XS} tone={IconTone.ACCENT} />
+                  <Icon icon={Clock} size={IconSize.XS} tone={IconTone.WARNING} />
                 }
                 title="Tonight plans stay live until 6:00 AM the next morning, then automatically archive"
               >

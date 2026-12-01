@@ -225,6 +225,7 @@ export enum IconTone {
   SECONDARY = 'secondary',
   MUTED = 'muted',
   ACCENT = 'accent',
+  ACCENT_SECONDARY = 'accent-secondary',
   SUCCESS = 'success',
   WARNING = 'warning',
   DANGER = 'danger',

@@ -1,0 +1,59 @@
+/* ============================================================================
+ * Taipei Neon Alley Atmosphere & Light Emission Utilities
+ * Neon tube glows, text bloom, and wet reflective dark asphalt surfaces.
+ * ========================================================================== */
+
+/* Light emission & tube bloom utilities */
+@utility neon-glow-accent {
+  box-shadow: 0 0 12px rgba(15, 230, 255, 0.4), 0 0 28px rgba(15, 230, 255, 0.16);
+}
+
+@utility neon-glow-accent-strong {
+  box-shadow: 0 0 18px rgba(15, 230, 255, 0.75), 0 0 38px rgba(15, 230, 255, 0.36);
+}
+
+@utility neon-glow-accent-sm {
+  box-shadow: 0 0 10px rgba(15, 230, 255, 0.3), inset 0 0 10px rgba(15, 230, 255, 0.1);
+}
+
+@utility neon-glow-secondary {
+  box-shadow: 0 0 12px rgba(253, 14, 174, 0.42), 0 0 28px rgba(253, 14, 174, 0.18);
+}
+
+@utility neon-glow-dual {
+  box-shadow: -4px 0 14px rgba(15, 230, 255, 0.42), 4px 0 14px rgba(253, 14, 174, 0.42);
+}
+
+@utility neon-text-accent {
+  text-shadow: 0 0 10px rgba(15, 230, 255, 0.72), 0 0 22px rgba(15, 230, 255, 0.32);
+}
+
+@utility neon-text-secondary {
+  text-shadow: 0 0 10px rgba(253, 14, 174, 0.78), 0 0 22px rgba(253, 14, 174, 0.38);
+}
+
+/* Wet reflective dark asphalt base sheen & fine aggregate grain */
+@utility bg-wet-asphalt {
+  background-color: var(--color-app-surface);
+  background-image:
+    linear-gradient(
+      125deg,
+      transparent 18%,
+      rgba(210, 228, 255, 0.02) 31%,
+      transparent 43%,
+      rgba(15, 230, 255, 0.018) 57%,
+      transparent 69%,
+      rgba(253, 14, 174, 0.015) 82%,
+      transparent 94%
+    ),
+    radial-gradient(ellipse 85% 45% at 50% 0%, rgba(15, 230, 255, 0.036), transparent 70%),
+    radial-gradient(ellipse 80% 42% at 50% 100%, rgba(253, 14, 174, 0.028), transparent 70%);
+  background-attachment: fixed;
+}
+
+@utility asphalt-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23a)' opacity='0.52'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+}

@@ -31,11 +31,11 @@ export function getControlSurfaceClasses({
         ? 'border-danger-line bg-danger-surface focus-visible:border-danger-fill focus-visible:ring-2 focus-visible:ring-danger-line'
         : 'border-danger-line bg-danger-surface'
       : isActive
-      ? 'border-line-focus ring-2 ring-accent-line bg-surface-secondary'
+      ? 'border-line-focus focus-ring-active bg-surface-secondary'
       : cn(
           'border-line-default',
-          interactiveHover && 'hover:border-line-strong hover:bg-surface-secondary',
-          focusWithinVisible && 'focus-visible:border-line-focus focus-ring'
+          interactiveHover && 'hover:border-accent-line hover:bg-surface-secondary',
+          focusWithinVisible && 'focus-ring-control'
         ),
     disabled && 'opacity-50 cursor-not-allowed',
     className

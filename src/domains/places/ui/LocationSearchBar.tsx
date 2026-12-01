@@ -81,7 +81,7 @@ export function LocationSearchBar() {
             <Row sm className="min-w-0">
               <div
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-compact ${
-                  isHighlighted ? 'bg-accent-fill text-white' : 'bg-surface-primary text-content-muted'
+                  isHighlighted ? 'bg-accent-fill text-content-on-accent' : 'bg-surface-primary text-content-muted'
                 }`}
               >
                 <Icon icon={MapPin} size={IconSize.XS} />

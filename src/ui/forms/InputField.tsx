@@ -62,6 +62,7 @@ export function InputField(props: InputFieldProps): React.ReactElement {
               hasError: wrapperProps.hasError,
               disabled: inputProps.disabled,
               compact,
+              interactiveHover: true,
               focusWithinVisible: true,
             }),
             'py-0 placeholder:text-content-placeholder focus:outline-none',

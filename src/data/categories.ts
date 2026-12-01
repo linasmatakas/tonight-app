@@ -26,7 +26,7 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     iconName: 'Utensils',
     emoji: '🍜',
     tagline: 'Midnight ramen, secret supper clubs, taco runs, bakeries',
-    accentColor: 'text-rose-500 bg-rose-500/10 border-rose-500/30',
+    accentColor: 'text-rose-300 bg-rose-500/15 border-rose-400/50',
   },
   [CityCategory.NIGHTLIFE]: {
     id: CityCategory.NIGHTLIFE,
@@ -34,7 +34,7 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     iconName: 'Wine',
     emoji: '🍸',
     tagline: 'Speakeasies, rooftop cocktails, craft taprooms, vinyl lounges',
-    accentColor: 'text-violet-500 bg-violet-500/10 border-violet-500/30',
+    accentColor: 'text-violet-300 bg-violet-500/15 border-violet-400/50',
   },
   [CityCategory.MUSIC]: {
     id: CityCategory.MUSIC,
@@ -42,7 +42,7 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     iconName: 'Music',
     emoji: '🎷',
     tagline: 'Underground jazz, indie rock, DJ sets, electronic beats',
-    accentColor: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/30',
+    accentColor: 'text-cyan-300 bg-cyan-500/15 border-cyan-400/50',
   },
   [CityCategory.MOVIES]: {
     id: CityCategory.MOVIES,
@@ -50,7 +50,7 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     iconName: 'Film',
     emoji: '🎬',
     tagline: '70mm IMAX, indie cinema, 35mm film revivals, open-air screenings',
-    accentColor: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
+    accentColor: 'text-amber-300 bg-amber-500/15 border-amber-400/50',
   },
   [CityCategory.OUTDOORS]: {
     id: CityCategory.OUTDOORS,
@@ -58,7 +58,7 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     iconName: 'Sparkles',
     emoji: '🌌',
     tagline: 'Stargazing points, waterfront walks, scenic night skylines',
-    accentColor: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30',
+    accentColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/50',
   },
   [CityCategory.CULTURE]: {
     id: CityCategory.CULTURE,
@@ -66,7 +66,7 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     iconName: 'Palette',
     emoji: '🎨',
     tagline: 'Museum late nights, comedy cellars, gallery walks, poetry slams',
-    accentColor: 'text-blue-500 bg-blue-500/10 border-blue-500/30',
+    accentColor: 'text-sky-300 bg-sky-500/15 border-sky-400/50',
   },
   [CityCategory.GAMING]: {
     id: CityCategory.GAMING,
@@ -74,7 +74,7 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
     iconName: 'Gamepad2',
     emoji: '🕹️',
     tagline: 'Retro arcades, board game cafes, pinball parlors, esports bars',
-    accentColor: 'text-fuchsia-500 bg-fuchsia-500/10 border-fuchsia-500/30',
+    accentColor: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/50',
   },
 };
 
@@ -89,7 +89,7 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     iconName: 'Home',
     emoji: '🛋️',
     tagline: 'Reading nooks, hot baths, tea rituals, quiet downtime',
-    accentColor: 'text-orange-500 bg-orange-500/10 border-orange-500/30',
+    accentColor: 'text-orange-300 bg-orange-500/15 border-orange-400/50',
   },
   [CityCategory.MOVIES]: {
     id: CityCategory.MOVIES,
@@ -97,7 +97,7 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     iconName: 'Film',
     emoji: '🎬',
     tagline: 'Blanket fort marathons, anime binge, docuseries, streaming',
-    accentColor: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
+    accentColor: 'text-amber-300 bg-amber-500/15 border-amber-400/50',
   },
   [HomeCategory.COOKING]: {
     id: HomeCategory.COOKING,
@@ -105,7 +105,7 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     iconName: 'Utensils',
     emoji: '🍳',
     tagline: 'Handmade pasta, skillet pizza, late-night ramen, comfort baking',
-    accentColor: 'text-rose-500 bg-rose-500/10 border-rose-500/30',
+    accentColor: 'text-rose-300 bg-rose-500/15 border-rose-400/50',
   },
   [CityCategory.GAMING]: {
     id: CityCategory.GAMING,
@@ -113,7 +113,7 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     iconName: 'Gamepad2',
     emoji: '🎮',
     tagline: 'Co-op games, tabletop campaigns, cozy Switch sessions',
-    accentColor: 'text-fuchsia-500 bg-fuchsia-500/10 border-fuchsia-500/30',
+    accentColor: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/50',
   },
   [CityCategory.MUSIC]: {
     id: CityCategory.MUSIC,
@@ -121,7 +121,7 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     iconName: 'Music',
     emoji: '🎧',
     tagline: 'Vinyl in the dark, lofi chillhop, acoustic jams, podcasts',
-    accentColor: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/30',
+    accentColor: 'text-cyan-300 bg-cyan-500/15 border-cyan-400/50',
   },
   [HomeCategory.CREATIVE]: {
     id: HomeCategory.CREATIVE,
@@ -129,7 +129,7 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     iconName: 'Palette',
     emoji: '🎨',
     tagline: 'Watercolor painting, Lego building, creative writing, journaling',
-    accentColor: 'text-blue-500 bg-blue-500/10 border-blue-500/30',
+    accentColor: 'text-sky-300 bg-sky-500/15 border-sky-400/50',
   },
   // Backward compatibility alias for 'cozy'
   [HomeCategory.COZY]: {
@@ -138,7 +138,7 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
     iconName: 'Home',
     emoji: '🛋️',
     tagline: 'Reading nooks, hot baths, tea rituals, quiet downtime',
-    accentColor: 'text-orange-500 bg-orange-500/10 border-orange-500/30',
+    accentColor: 'text-orange-300 bg-orange-500/15 border-orange-400/50',
   },
 };
 
@@ -195,7 +195,7 @@ export const ALL_CATEGORY_FILTER_OPTION: CategoryOption<AllFilter> = {
   value: ALL_FILTER,
   icon: '✨',
   label: 'All Ideas',
-  accentColor: 'border-accent-line bg-accent-surface text-accent-content font-semibold',
+  accentColor: 'border-accent-fill bg-accent-surface text-accent-content neon-glow-accent-sm font-semibold',
 };
 
 /**

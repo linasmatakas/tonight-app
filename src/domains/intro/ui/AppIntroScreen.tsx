@@ -151,9 +151,9 @@ export function AppIntroScreen({
     >
       {/* Ambient background glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-violet-600/15 blur-[150px] rounded-full" />
-        <div className="absolute bottom-10 left-10 w-[400px] h-[400px] bg-cyan-600/10 blur-[130px] rounded-full" />
-        <div className="absolute top-10 right-10 w-[450px] h-[450px] bg-amber-500/10 blur-[140px] rounded-full" />
+        <div className="absolute top-1/4 left-1/3 -translate-x-1/2 w-[700px] h-[500px] bg-accent-fill/18 blur-[150px] rounded-full" />
+        <div className="absolute bottom-10 left-10 w-[440px] h-[440px] bg-accent-secondary-fill/16 blur-[135px] rounded-full" />
+        <div className="absolute top-10 right-10 w-[480px] h-[480px] bg-accent-secondary-fill/14 blur-[140px] rounded-full" />
       </div>
 
       {/* Main Frames Grid / Rows Container */}

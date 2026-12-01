@@ -13,50 +13,60 @@
   --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
 
   /* Neutral Surface Hierarchy (outer shell inward) -> bg-app-surface, bg-surface-* */
-  --color-app-surface: #050508;          /* Outer page canvas */
-  --color-surface-primary: #09090b;      /* Primary content canvas */
-  --color-surface-secondary: #18181b;    /* Raised containers, panels, controls */
-  --color-surface-tertiary: #27272a;     /* Inset items and hover states inside raised containers */
+  --color-app-surface: #000000;          /* Outer pure-black wet-asphalt canvas */
+  --color-surface-primary: #04060c;      /* Primary content canvas */
+  --color-surface-secondary: #080c17;    /* Raised containers, panels, controls */
+  --color-surface-tertiary: #0f1629;     /* Inset items and hover states inside raised containers */
 
   /* Overlays (translucent scrims) -> bg-modal-overlay */
-  --color-modal-overlay: rgba(0, 0, 0, 0.8);
+  --color-modal-overlay: rgba(3, 5, 10, 0.85);
 
   /* Text & Icon Content -> text-content-* */
-  --color-content-primary: #f4f4f5;      /* Headings and primary values */
-  --color-content-secondary: #d4d4d8;    /* Body text and standard labels */
-  --color-content-muted: #a1a1aa;        /* Helper copy, metadata, secondary icons */
-  --color-content-placeholder: #71717a;  /* Empty input and select placeholder text */
+  --color-content-primary: #f1f5ff;      /* Headings and primary values */
+  --color-content-secondary: #c8d4eb;    /* Body text and standard labels */
+  --color-content-muted: #8b9ec2;        /* Helper copy, metadata, secondary icons */
+  --color-content-placeholder: #5f7299;  /* Empty input and select placeholder text */
+  --color-content-on-accent: #03050a;    /* High-contrast dark ink on vivid neon accent fills */
 
   /* Borders & Focus Rings -> border-line-*, ring-line-focus */
-  --color-line-subtle: #212124;          /* Low-contrast dividers and hairline edges */
-  --color-line-default: #27272a;         /* Standard container and control borders */
-  --color-line-strong: #3f3f46;          /* Emphasized or interactive hover borders */
-  --color-line-focus: #8b5cf6;           /* Keyboard and active control focus border/ring */
+  --color-line-subtle: #131c33;          /* Low-contrast dividers and hairline edges */
+  --color-line-default: #1c2847;         /* Standard container and control borders */
+  --color-line-strong: #2d4070;          /* Emphasized or interactive hover borders */
+  --color-line-focus: #fd0eae;           /* Keyboard and active control focus border/ring */
 
   /* Accent & Status -> -fill (vivid controls/indicators), -surface (tinted bg), -content (text/icons), -line (borders), *-hover (slot-scoped) */
-  --color-accent-fill: #7c3aed;
-  --color-accent-surface: #22163b;
-  --color-accent-content: #c4b5fd;
-  --color-accent-line: #432e73;
-  --color-accent-fill-hover: #8b5cf6;
-  --color-accent-surface-hover: #2e1d52;
+  --color-accent-fill: #0fe6ff;
+  --color-accent-surface: #072030;
+  --color-accent-content: #5cf0ff;
+  --color-accent-line: #0c6e8a;
+  --color-accent-fill-hover: #7af5ff;
+  --color-accent-surface-hover: #0a2d42;
 
-  --color-danger-fill: #f43f5e;
-  --color-danger-surface: #261016;
-  --color-danger-content: #fb7185;
-  --color-danger-line: #7f2435;
+  /* Secondary Primary (Taipei Neon Pink) -> co-primary signage & highlight role */
+  --color-accent-secondary-fill: #fd0eae;
+  --color-accent-secondary-surface: #2a0721;
+  --color-accent-secondary-content: #ff5cc8;
+  --color-accent-secondary-line: #8f0f66;
+  --color-accent-secondary-fill-hover: #ff3bc0;
+  --color-accent-secondary-surface-hover: #3d0b30;
 
-  --color-success-fill: #10b981;
-  --color-success-surface: #0f2920;
-  --color-success-content: #34d399;
-  --color-success-line: #164b39;
+  --color-danger-fill: #ff3b30;
+  --color-danger-surface: #2d121a;
+  --color-danger-content: #ff6b63;
+  --color-danger-line: #7a232e;
 
-  --color-warning-fill: #f59e0b;
-  --color-warning-surface: #2b1e0d;
-  --color-warning-content: #fbbf24;
-  --color-warning-line: #5e3f12;
+  --color-success-fill: #1ce858;
+  --color-success-surface: #0b2920;
+  --color-success-content: #4df582;
+  --color-success-line: #155c3c;
 
-  /* Typography Scale -> text-* */
+  --color-warning-fill: #ff9f1c;
+  --color-warning-surface: #2c200e;
+  --color-warning-content: #ffcf4d;
+  --color-warning-line: #6b4914;
+
+  /* Typography Scale -> text-*, font-display */
+  --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
   --text-micro: 0.625rem;      /* 10px — fine print, compact badges, hints */
   --text-body-small: 0.75rem;  /* 12px — secondary copy, helpers, controls, inputs */
   --text-body: 0.875rem;       /* 14px — primary body copy, default controls */
@@ -131,6 +141,22 @@
 /* Shared accessible keyboard focus ring */
 @utility focus-ring {
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus;
+  &:focus-visible {
+    box-shadow: 0 0 0 1px rgba(253, 14, 174, 0.9), 0 0 14px rgba(253, 14, 174, 0.55);
+  }
+}
+
+/* Unified solid pink focus ring for active/focused form controls (InputField, Autocomplete, Select) */
+@utility focus-ring-active {
+  @apply outline-none ring-2 ring-line-focus;
+  box-shadow: 0 0 0 1px rgba(253, 14, 174, 0.9), 0 0 14px rgba(253, 14, 174, 0.55);
+}
+
+@utility focus-ring-control {
+  @apply focus:outline-none focus:border-line-focus focus:ring-2 focus:ring-line-focus;
+  &:focus {
+    box-shadow: 0 0 0 1px rgba(253, 14, 174, 0.9), 0 0 14px rgba(253, 14, 174, 0.55);
+  }
 }
 
 @utility z-header {

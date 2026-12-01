@@ -95,8 +95,8 @@ export function SelectableItem({
             'inline-flex shrink-0 items-center gap-1.5 rounded-compact border px-2.5 py-1 text-body-small font-medium transition select-none focus-ring',
             disabledClasses,
             isSelected
-              ? accentColor || 'border-transparent bg-accent-fill text-white shadow-sm shadow-accent-fill/25 font-semibold'
-              : 'border-line-default bg-surface-secondary text-content-muted hover:border-line-strong hover:text-content-secondary',
+              ? accentColor || 'border-accent-fill bg-accent-surface text-accent-content neon-glow-accent-sm font-semibold'
+              : 'border-line-default bg-surface-secondary text-content-muted hover:border-accent-line hover:text-content-primary',
             className
           )}
         >

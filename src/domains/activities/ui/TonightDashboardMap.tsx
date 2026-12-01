@@ -287,7 +287,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
                   </div>
                 ) : (
                   <Button
-                    variant={selectedActivity.hasPlusOned ? ButtonVariant.SECONDARY : ButtonVariant.GRADIENT}
+                    variant={selectedActivity.hasPlusOned ? ButtonVariant.SECONDARY : ButtonVariant.PRIMARY}
                     size={ButtonSize.SM}
                     onClick={actionTogglePlusOne(selectedActivity.id)}
                     disabled={!selectedActivity.hasPlusOned && mySlotsUsed >= maxSlots}
@@ -303,9 +303,9 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
                       </>
                     ) : (
                       <>
-                        <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-white/25 text-white text-micro font-extrabold">+1</span>
+                        <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-app-surface text-accent-content text-micro font-extrabold">+1</span>
                         <span>I'm in</span>
-                        <span className="font-mono text-micro font-bold bg-white/25 px-1.5 py-0.5 rounded-full">
+                        <span className="font-mono text-micro font-bold bg-app-surface px-1.5 py-0.5 rounded-full text-accent-content">
                           {selectedActivity.plusOnesCount}
                         </span>
                       </>

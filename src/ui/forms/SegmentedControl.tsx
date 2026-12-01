@@ -52,8 +52,8 @@ const sizeStyles: Record<
     item: 'py-1 px-2 gap-1 rounded-compact',
   },
   [SegmentedControlSize.SM]: {
-    container: 'p-1 rounded-control text-body-small',
-    item: 'py-1.5 px-3 gap-1.5 rounded-compact font-medium',
+    container: 'h-control p-1 rounded-control text-body-small',
+    item: 'h-full px-3 gap-1.5 rounded-compact font-medium',
   },
   [SegmentedControlSize.MD]: {
     container: 'p-1.5 rounded-control text-body-small sm:text-body',
@@ -149,8 +149,8 @@ export function SegmentedControl<T extends string = string>(
                 'relative flex items-center justify-center transition-all focus-ring',
                 styles.item,
                 isSelected
-                  ? 'bg-accent-fill text-white shadow-sm shadow-accent-fill/25'
-                  : 'text-content-muted hover:text-content-secondary hover:bg-surface-tertiary',
+                  ? 'border border-accent-fill bg-accent-surface text-accent-content neon-glow-accent-sm font-semibold'
+                  : 'border border-transparent text-content-muted hover:text-content-primary hover:bg-surface-tertiary',
                 isOptionDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
               )}
             >

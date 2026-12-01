@@ -4,15 +4,13 @@ import { Moon, Bell } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { LocationSearchBar } from '#domains/places/ui/LocationSearchBar';
-import { Button, Dot, Icon, IconButton, Avatar, Tooltip, Badge, Row } from '#shared/ui';
+import { Button, Dot, Icon, IconButton, Avatar, Tooltip, Row } from '#shared/ui';
 import {
   AppRoutePath,
   AuthPromptReason,
   ModalType,
   ButtonVariant,
   ButtonSize,
-  BadgeVariant,
-  BadgeSize,
   DotSize,
   DotTone,
   TooltipPlacement,
@@ -45,29 +43,24 @@ export function AppHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-header w-full border-b border-line-subtle bg-surface-primary/90 backdrop-blur-md">
+    <header className="sticky top-0 z-header w-full border-b border-accent-line bg-surface-primary/90 backdrop-blur-md">
       <div className="mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-4 gap-y-2 max-w-7xl px-page-x py-2 sm:py-3">
         {/* Brand */}
         <Link
           to={AppRoutePath.HOME}
           search={true}
-          className="shrink-0 min-w-0 order-1 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-line rounded-control"
+          className="shrink-0 min-w-0 order-1 select-none focus-ring rounded-control"
         >
           <Row sm className="min-w-0">
-            <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control border border-accent-line bg-accent-surface shrink-0">
-              <Icon icon={Moon} size={IconSize.MD} tone={IconTone.ACCENT} className="fill-accent-surface" />
-              <Dot size={DotSize.MD} tone={DotTone.SUCCESS} className="absolute -top-1 -right-1" />
+            <div className="relative flex h-control aspect-square items-center justify-center rounded-control border border-accent-fill bg-accent-surface neon-glow-dual shrink-0">
+              <Icon icon={Moon} size={IconSize.MD} tone={IconTone.ACCENT} className="fill-accent-secondary-surface" />
             </div>
-            <div className="min-w-0">
-              <Row xs>
-                <span className="text-heading sm:text-display font-bold tracking-tight text-content-primary flex items-center">
-                  to<span className="bg-gradient-to-r from-accent-content via-fuchsia-400 to-warning-content bg-clip-text text-transparent">nite</span>
-                </span>
-                <Badge variant={BadgeVariant.SUCCESS} size={BadgeSize.XS}>
-                  LIVE
-                </Badge>
-              </Row>
-              <p className="hidden text-caption uppercase tracking-wider md:block">Plans & moves</p>
+            <div className="min-w-0 h-control py-0.5 flex flex-col justify-center md:justify-between">
+              <span className="font-display text-heading sm:text-display font-bold tracking-tight leading-none flex items-center">
+                <span className="text-accent-content neon-text-accent">to</span>
+                <span className="text-accent-secondary-content neon-text-secondary">nite</span>
+              </span>
+              <p className="hidden text-caption uppercase tracking-wider leading-none md:block">Plans & moves</p>
             </div>
           </Row>
         </Link>
@@ -86,7 +79,7 @@ export function AppHeader() {
               size={ButtonSize.SM}
               aria-label={notificationLabel}
               onClick={actionOpenNotifications}
-              className="relative sm:h-9 sm:w-9"
+              className="relative h-control w-auto aspect-square p-0 rounded-control"
               icon={
                 <>
                   <Icon icon={Bell} size={IconSize.SM} className="sm:h-4 sm:w-4" />
@@ -94,7 +87,7 @@ export function AppHeader() {
                     <Dot
                       size={DotSize.SM}
                       tone={DotTone.WARNING}
-                      className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5"
+                      className="absolute top-1.5 right-1.5"
                     />
                   )}
                 </>
@@ -108,7 +101,7 @@ export function AppHeader() {
               variant={ButtonVariant.SECONDARY}
               size={ButtonSize.SM}
               onClick={actionOpenAuth}
-              className="py-1 pr-2.5 pl-1 sm:pr-3 sm:pl-1.5"
+              className="h-control py-0 pr-2.5 pl-1.5 sm:pr-3 sm:pl-2"
             >
               <Avatar
                 name={userDisplayName}

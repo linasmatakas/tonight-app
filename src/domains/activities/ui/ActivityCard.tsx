@@ -186,7 +186,7 @@ export function ActivityCard({
                 to={ActivitiesRoutePath.DETAIL}
                 params={{ activityId: String(activity.id) }}
                 search={true}
-                className="hover:text-accent-content transition-colors focus-visible:outline-none focus-visible:underline"
+                className="rounded-compact hover:text-accent-content transition-colors focus-visible:outline-none focus-visible:text-accent-secondary-content focus-visible:neon-text-secondary focus-visible:underline focus-visible:decoration-line-focus focus-visible:underline-offset-4"
               >
                 {activity.title}
               </Link>
@@ -336,7 +336,7 @@ export function ActivityCard({
               </Badge>
             ) : (
               <Button
-                variant={isDoingThis ? ButtonVariant.GRADIENT : ButtonVariant.ACCENT_SOFT}
+                variant={isDoingThis ? ButtonVariant.PRIMARY : ButtonVariant.ACCENT_SOFT}
                 size={ButtonSize.SM}
                 pill
                 onClick={actionPlusOneClick}
@@ -353,11 +353,11 @@ export function ActivityCard({
               >
                 {isDoingThis ? (
                   <>
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-white shadow-sm">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-app-surface text-accent-content shadow-sm">
                       <Icon icon={Check} size={IconSize.XS} className="stroke-[2.5]" />
                     </span>
                     <span className="tracking-tight">I'm in</span>
-                    <span className="font-mono text-micro font-bold bg-white/25 px-1.5 py-0.5 rounded-full text-white">
+                    <span className="font-mono text-micro font-bold bg-app-surface px-1.5 py-0.5 rounded-full text-accent-content">
                       {activity.plusOnesCount}
                     </span>
                   </>
@@ -365,14 +365,14 @@ export function ActivityCard({
                   <>
                     <span
                       className={cn(
-                        'flex h-5 w-5 items-center justify-center rounded-full bg-accent-surface text-accent-content font-extrabold group-hover:bg-white group-hover:text-accent-fill text-micro transition-all',
+                        'flex h-5 w-5 items-center justify-center rounded-full bg-accent-surface text-accent-content font-extrabold group-hover:bg-accent-fill group-hover:text-content-on-accent text-micro transition-all',
                         animatingPlus && 'scale-125'
                       )}
                     >
                       +1
                     </span>
                     <span className="tracking-tight">I'm in</span>
-                    <span className="font-mono text-micro font-bold rounded-full bg-surface-primary border border-line-default text-content-secondary group-hover:border-accent-line group-hover:text-white px-1.5 py-0.5 transition">
+                    <span className="font-mono text-micro font-bold rounded-full bg-surface-primary border border-line-default text-content-secondary group-hover:border-accent-line group-hover:text-content-primary px-1.5 py-0.5 transition">
                       {activity.plusOnesCount}
                     </span>
                   </>

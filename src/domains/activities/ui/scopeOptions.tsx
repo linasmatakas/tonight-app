@@ -124,14 +124,14 @@ interface FilterSegmentData<TValue extends string> {
 }
 
 const FEED_SORT_DATA: readonly FilterSegmentData<FeedSortOrder>[] = [
-  { value: FeedSortOrder.TRENDING, label: 'Trending', icon: TrendingUp, tone: IconTone.WARNING },
+  { value: FeedSortOrder.TRENDING, label: 'Trending', icon: TrendingUp, tone: IconTone.ACCENT_SECONDARY },
   { value: FeedSortOrder.NEWEST, label: 'Newest', icon: Sparkles, tone: IconTone.ACCENT },
   { value: FeedSortOrder.TIME_SLOT, label: 'Time', icon: Clock, tone: IconTone.ACCENT },
 ];
 
 const FEED_VIEW_DATA: readonly FilterSegmentData<FeedViewMode>[] = [
-  { value: FeedViewMode.GRID, label: 'Cards', icon: LayoutGrid },
-  { value: FeedViewMode.MAP, label: 'Tonight Map', icon: MapIcon, tone: IconTone.WARNING },
+  { value: FeedViewMode.GRID, label: 'Cards', icon: LayoutGrid, tone: IconTone.ACCENT },
+  { value: FeedViewMode.MAP, label: 'Tonight Map', icon: MapIcon, tone: IconTone.ACCENT_SECONDARY },
 ];
 
 function mapSegmentOptions<TValue extends string>(

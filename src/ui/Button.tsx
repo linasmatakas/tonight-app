@@ -53,13 +53,13 @@ export type ButtonProps = ButtonAsButtonProps | ButtonAsAnchorProps;
 
 const variantStyles: Record<ButtonVariant, string> = {
   [ButtonVariant.PRIMARY]:
-    'bg-accent-fill text-white hover:bg-accent-fill-hover border border-accent-line shadow-sm shadow-accent-fill/25 active:scale-[0.98]',
+    'bg-accent-fill text-content-on-accent hover:bg-accent-fill-hover hover:border-accent-fill-hover border border-accent-fill neon-glow-accent hover:neon-glow-accent-strong active:scale-[0.98]',
   [ButtonVariant.SECONDARY]:
-    'bg-surface-secondary text-content-secondary hover:bg-surface-tertiary hover:text-content-primary border border-line-default active:scale-[0.98]',
+    'bg-surface-secondary text-content-secondary hover:bg-surface-tertiary hover:text-content-primary border border-line-default hover:border-accent-line active:scale-[0.98]',
   [ButtonVariant.GHOST]:
     'bg-transparent text-content-muted hover:bg-surface-tertiary hover:text-content-primary border border-transparent active:scale-[0.98]',
   [ButtonVariant.ACCENT_SOFT]:
-    'bg-accent-surface text-accent-content border border-accent-line hover:bg-accent-surface-hover active:scale-[0.98]',
+    'bg-accent-surface text-accent-content border border-accent-line hover:border-accent-fill hover:bg-accent-surface-hover hover:neon-glow-accent-sm active:scale-[0.98]',
   [ButtonVariant.WARNING_SOFT]:
     'bg-warning-surface text-warning-content border border-warning-line hover:border-warning-fill active:scale-[0.98]',
   [ButtonVariant.DANGER]:
@@ -69,7 +69,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   [ButtonVariant.LINK]:
     'bg-transparent text-accent-content hover:text-content-primary border-transparent underline underline-offset-4',
   [ButtonVariant.GRADIENT]:
-    'bg-gradient-to-r from-accent-fill via-indigo-600 to-fuchsia-600 text-white hover:opacity-95 shadow-lg shadow-accent-fill/25 active:scale-[0.98]',
+    'bg-gradient-to-r from-accent-fill via-accent-secondary-fill to-accent-secondary-fill-hover text-content-on-accent hover:opacity-95 neon-glow-dual active:scale-[0.98]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

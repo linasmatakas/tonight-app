@@ -41,6 +41,7 @@ const iconToneClasses: Record<IconTone, string> = {
   [IconTone.SECONDARY]: 'text-content-secondary',
   [IconTone.MUTED]: 'text-content-muted',
   [IconTone.ACCENT]: 'text-accent-content',
+  [IconTone.ACCENT_SECONDARY]: 'text-accent-secondary-content',
   [IconTone.SUCCESS]: 'text-success-content',
   [IconTone.WARNING]: 'text-warning-content',
   [IconTone.DANGER]: 'text-danger-content',
