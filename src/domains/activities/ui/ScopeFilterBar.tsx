@@ -229,14 +229,14 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
                 />
               }
               title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
-              className={cn('shrink-0', !isExpanded && 'border-dashed bg-transparent')}
+              className={cn('h-7 py-0 shrink-0', !isExpanded && 'border-dashed bg-transparent')}
             >
               {isExpanded ? (
                 <span>Less</span>
               ) : (
                 <>
                   <span>More</span>
-                  <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
+                  <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS} className="h-4 py-0 leading-none">
                     +{currentCategories.length - INITIAL_VISIBLE_CATEGORY_COUNT}
                   </Badge>
                 </>
