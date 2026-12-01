@@ -110,7 +110,6 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
     setIsLockingId(item.id);
     const res = await addActivity({
       title: item.title,
-      description: item.description,
       category: item.category,
       scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
       venueOrPlace: item.venueOrPlace,

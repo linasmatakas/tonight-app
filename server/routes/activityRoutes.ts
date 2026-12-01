@@ -38,7 +38,6 @@ function formatActivityResponse(act: StoredActivity, currentUserId: number | und
   return {
     id: act.id,
     title: act.title,
-    ...(act.description !== undefined ? { description: act.description } : {}),
     category: act.category,
     ...(act.venueOrPlace !== undefined ? { venueOrPlace: act.venueOrPlace } : {}),
     ...(act.venueAddress !== undefined ? { venueAddress: act.venueAddress } : {}),
@@ -122,7 +121,6 @@ bindContractRoute(activityRouter, activitiesContracts.getActivities, (_req, res,
     filtered = filtered.filter(
       (act) =>
         act.title.toLowerCase().includes(q) ||
-        (act.description && act.description.toLowerCase().includes(q)) ||
         (act.venueOrPlace && act.venueOrPlace.toLowerCase().includes(q)) ||
         (act.city && act.city.toLowerCase().includes(q)),
     );
@@ -288,7 +286,6 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, (_req, res, {
   const userActivities = getUserTodayActivities(user.id, userTonightDate);
   const {
     title,
-    description,
     category,
     scope: activityScope = PlanScope.CITY,
     venueOrPlace,
@@ -388,7 +385,6 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, (_req, res, {
     id: newId,
     userId: user.id,
     title: cleanTitle,
-    description: description?.trim() || undefined,
     category: validatedCategory,
     venueOrPlace: venueOrPlace?.trim() || undefined,
     venueAddress: isHome ? undefined : venueAddress?.trim() || undefined,
@@ -547,6 +543,14 @@ bindContractRoute(activityRouter, activitiesContracts.deleteActivity, (_req, res
   }
 
   const activity = db.activities[index];
+  const referenceDate = stringToDate(getUserTonightDate(), true);
+  if (isActivityExpired(stringToDate(activity.date, true), referenceDate)) {
+    return res.status(400).json({
+      error: 'Past plans can no longer be deleted.',
+      code: 'ACTIVITY_EXPIRED',
+    });
+  }
+
   const actIdStr = String(activity.id);
 
   // Planners list

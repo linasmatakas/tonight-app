@@ -54,7 +54,6 @@ const tonightSlotSchema = z.number().int().min(1).max(3);
 
 export const addActivityRequestSchema = createActivityCommonSchema
   .extend({
-    description: z.string().trim().max(500, { message: 'Description cannot exceed 500 characters' }).optional(),
     lat: z.number().min(-90).max(90).optional(),
     lng: z.number().min(-180).max(180).optional(),
     city: z.string().trim().max(80).optional(),
@@ -68,7 +67,6 @@ export const addActivityRequestSchema = createActivityCommonSchema
 export const activitySchema = z.object({
   id: z.number(),
   title: z.string(),
-  description: z.string().optional(),
   category: activityCategorySchema,
   venueOrPlace: z.string().optional(),
   venueAddress: z.string().optional(),
@@ -201,6 +199,6 @@ export const activitiesContracts = createContractGroup(ContractDomain.ACTIVITIES
     auth: ContractAuthLevel.REQUIRED,
     params: deleteActivityParamsSchema,
     response: deleteActivityResponseSchema,
-    errorStatusCodes: [403, 404],
+    errorStatusCodes: [400, 403, 404],
   }),
 }));

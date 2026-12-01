@@ -4,7 +4,6 @@ export interface StoredActivity {
   id: number;
   userId: number;
   title: string;
-  description?: string;
   category: ActivityCategory;
   venueOrPlace?: string;
   venueAddress?: string;

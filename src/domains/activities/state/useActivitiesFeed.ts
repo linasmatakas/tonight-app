@@ -280,7 +280,6 @@ export function useActivityFeedMutations({
 
       return await addActivity({
         title: activity.title,
-        description: activity.description,
         category: activity.category,
         scope: activity.scope,
         venueOrPlace: activity.venueOrPlace,

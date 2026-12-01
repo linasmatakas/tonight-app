@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { MapPin, Clock, Trash2, Check, Share2, Home, Users } from 'lucide-react';
+import { MapPin, Clock, Check, Share2, Home, Users } from 'lucide-react';
 import {
   Activity,
   ActivityCardMode,
@@ -34,19 +34,17 @@ import { cn } from '#shared/utils/classNames';
 export interface ActivityCardProps {
   activity: Activity;
   mode?: ActivityCardMode;
-  onDeleted?: () => void;
   key?: React.Key;
 }
 
-export function ActivityCard({ activity, mode = ActivityCardMode.CARD, onDeleted }: ActivityCardProps) {
+export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: ActivityCardProps) {
   const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
-  const { runTogglePlusOne, runDeleteActivity, deletingActivityId } = useActivityActions();
+  const { runTogglePlusOne } = useActivityActions();
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
   const user = useAuth((s) => s.user);
   const [animatingPlus, setAnimatingPlus] = useState(false);
   const [copied, setCopied] = useState(false);
-  const deleting = deletingActivityId === activity.id;
 
   const isDetail = mode === ActivityCardMode.DETAIL;
   const isDoingThis =
@@ -97,28 +95,16 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD, onDeleted
     });
   };
 
-  const actionDeleteActivity = async () => {
-    const res = await runDeleteActivity(activity.id);
-    if (res.ok) {
-      onDeleted?.();
-    }
-  };
-
   const content = (
     <Stack lg between className="h-full">
       <Stack md>
         {/* Header: Category & Community Status */}
         <Row between sm>
-          {/* Category Pill & Your Post badge */}
+          {/* Category Pill */}
           <Row wrap xs>
             <Badge size={BadgeSize.SM} leftIcon={<span>{catMeta.emoji}</span>} className={catMeta.accentColor}>
               {catMeta.name}
             </Badge>
-            {isMine && (
-              <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS} dot>
-                Your Plan
-              </Badge>
-            )}
           </Row>
 
           {/* Time Ago & Vibe */}
@@ -134,29 +120,21 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD, onDeleted
           </Row>
         </Row>
 
-        {/* Title & Description */}
-        <Stack xs>
-          <h3 className="text-subheading font-semibold tracking-tight text-content-primary sm:text-heading">
-            {isDetail ? (
-              activity.title
-            ) : (
-              <Link
-                to={ActivitiesRoutePath.DETAIL}
-                params={{ activityId: String(activity.id) }}
-                search={true}
-                className="rounded-compact hover:text-accent-content transition-colors focus-visible:outline-none focus-visible:text-accent-secondary-content focus-visible:neon-text-secondary focus-visible:underline focus-visible:decoration-line-focus focus-visible:underline-offset-4"
-              >
-                {activity.title}
-              </Link>
-            )}
-          </h3>
-
-          {activity.description && (
-            <p className={cn('text-body-muted leading-relaxed', isDetail ? 'whitespace-pre-wrap' : 'line-clamp-2')}>
-              {activity.description}
-            </p>
+        {/* Title */}
+        <h3 className="text-subheading font-semibold tracking-tight text-content-primary sm:text-heading">
+          {isDetail ? (
+            activity.title
+          ) : (
+            <Link
+              to={ActivitiesRoutePath.DETAIL}
+              params={{ activityId: String(activity.id) }}
+              search={true}
+              className="rounded-compact hover:text-accent-content transition-colors focus-visible:outline-none focus-visible:text-accent-secondary-content focus-visible:neon-text-secondary focus-visible:underline focus-visible:decoration-line-focus focus-visible:underline-offset-4"
+            >
+              {activity.title}
+            </Link>
           )}
-        </Stack>
+        </h3>
 
         {/* Venue location & map link, City & Time details */}
         <Row wrap sm>
@@ -240,23 +218,6 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD, onDeleted
 
           {/* Action Buttons */}
           <Row sm className="shrink-0">
-            {/* Delete button for author */}
-            {isMine && (
-              <IconButton
-                variant={ButtonVariant.DANGER_GHOST}
-                size={ButtonSize.SM}
-                disabled={deleting}
-                onClick={actionDeleteActivity}
-                aria-label={activity.plusOnesCount > 1 ? 'Leave plan' : 'Delete plan'}
-                title={
-                  activity.plusOnesCount > 1
-                    ? 'Leave plan & free your slot (remains active for others)'
-                    : 'Delete plan from tonight feed'
-                }
-                icon={<Icon icon={Trash2} size={IconSize.SM} />}
-              />
-            )}
-
             {/* Share button */}
             <IconButton
               variant={ButtonVariant.SECONDARY}

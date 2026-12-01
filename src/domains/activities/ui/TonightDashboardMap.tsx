@@ -292,10 +292,6 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
                 />
               </Row>
 
-              {selectedActivity.description && (
-                <p className="text-body-muted line-clamp-2">{selectedActivity.description}</p>
-              )}
-
               <Divider tone={DividerTone.DEFAULT} decorative />
 
               {/* Actions: +1 I'm in (Active) or count badge (Expired), and Google Maps (for non-home) */}

@@ -54,7 +54,6 @@ export interface AnonymousAuthor {
 export interface Activity {
   id: number;
   title: string;
-  description?: string;
   category: ActivityCategory;
   venueOrPlace?: string;
   venueAddress?: string;
@@ -89,7 +88,6 @@ export interface AddModalInitialData {
 
 export interface AddActivityRequest {
   title: string;
-  description?: string;
   category: ActivityCategory;
   scope?: PlanScope;
   venueOrPlace?: string;

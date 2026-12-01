@@ -75,7 +75,7 @@ export function ActivityDetailModal({
           }}
         />
       ) : (
-        <ActivityCard activity={activity} mode={ActivityCardMode.DETAIL} onDeleted={onClose} />
+        <ActivityCard activity={activity} mode={ActivityCardMode.DETAIL} />
       )}
     </Modal>
   );
