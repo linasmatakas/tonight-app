@@ -13,8 +13,7 @@ import { playNotice } from './Notice.play';
 const noticeVariants: DocVariantItem[] = [
   {
     title: 'Semantic Callout Variants',
-    description:
-      'Four semantic status tones driven by `@theme` surface, border, and text tokens.',
+    description: 'Four semantic status tones driven by `@theme` surface, border, and text tokens.',
     render: () => (
       <SnippetBox>
         <Stack md>
@@ -36,8 +35,7 @@ const noticeVariants: DocVariantItem[] = [
   },
   {
     title: 'Compact Inline Size & Custom Icon',
-    description:
-      'Use `compact` inside forms and cards or pass a custom leading `icon` for domain callouts.',
+    description: 'Use `compact` inside forms and cards or pass a custom leading `icon` for domain callouts.',
     render: () => (
       <SnippetBox>
         <Stack md>

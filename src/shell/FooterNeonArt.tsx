@@ -9,7 +9,16 @@ export function NeonStreetArt() {
       className="h-[78px] w-40 sm:h-[94px] sm:w-[184px] shrink-0 neon-art-glow"
     >
       {/* Distant open horizon at the vanishing point */}
-      <line x1="78" y1="54" x2="106" y2="54" stroke="var(--color-accent-secondary-fill)" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+      <line
+        x1="78"
+        y1="54"
+        x2="106"
+        y2="54"
+        stroke="var(--color-accent-secondary-fill)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
 
       {/* Left far-deep building near vanishing point (Warm Amber) */}
       <path
@@ -31,8 +40,24 @@ export function NeonStreetArt() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <line x1="58" y1="35" x2="67" y2="35" stroke="var(--color-accent-secondary-fill)" strokeWidth="1.3" strokeLinecap="round" />
-      <line x1="58" y1="41" x2="65" y2="41" stroke="var(--color-warning-fill)" strokeWidth="1.3" strokeLinecap="round" />
+      <line
+        x1="58"
+        y1="35"
+        x2="67"
+        y2="35"
+        stroke="var(--color-accent-secondary-fill)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <line
+        x1="58"
+        y1="41"
+        x2="65"
+        y2="41"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
 
       {/* Left mid-front low wide shopfront stepping onto curb (Warm Amber) */}
       <path
@@ -53,7 +78,15 @@ export function NeonStreetArt() {
         stroke="var(--color-accent-content)"
         strokeWidth="0.9"
       />
-      <line x1="39" y1="63" x2="51" y2="63" stroke="var(--color-warning-content)" strokeWidth="1.3" strokeLinecap="round" />
+      <line
+        x1="39"
+        y1="63"
+        x2="51"
+        y2="63"
+        stroke="var(--color-warning-content)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
 
       {/* Left foreground tall slender tower hugging front curb (Hot Pink) */}
       <path
@@ -66,7 +99,15 @@ export function NeonStreetArt() {
       />
       <line x1="13" y1="22" x2="27" y2="22" stroke="var(--color-accent-fill)" strokeWidth="1.4" strokeLinecap="round" />
       <line x1="13" y1="29" x2="27" y2="29" stroke="var(--color-accent-fill)" strokeWidth="1.4" strokeLinecap="round" />
-      <line x1="13" y1="36" x2="22" y2="36" stroke="var(--color-warning-fill)" strokeWidth="1.4" strokeLinecap="round" />
+      <line
+        x1="13"
+        y1="36"
+        x2="22"
+        y2="36"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
       {/* Small filled projecting hot-pink sign in open sky */}
       <line x1="36" y1="26" x2="40" y2="26" stroke="var(--color-accent-secondary-fill)" strokeWidth="1.3" />
       <line x1="36" y1="34" x2="40" y2="34" stroke="var(--color-accent-secondary-fill)" strokeWidth="1.3" />
@@ -80,8 +121,24 @@ export function NeonStreetArt() {
         stroke="var(--color-accent-secondary-content)"
         strokeWidth="0.9"
       />
-      <line x1="43" y1="27.5" x2="45.5" y2="27.5" stroke="var(--color-app-surface)" strokeWidth="1.3" strokeLinecap="round" />
-      <line x1="43" y1="32" x2="45.5" y2="32" stroke="var(--color-app-surface)" strokeWidth="1.3" strokeLinecap="round" />
+      <line
+        x1="43"
+        y1="27.5"
+        x2="45.5"
+        y2="27.5"
+        stroke="var(--color-app-surface)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <line
+        x1="43"
+        y1="32"
+        x2="45.5"
+        y2="32"
+        stroke="var(--color-app-surface)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
 
       {/* Right far-deep building near vanishing point (Hot Pink) */}
       <path
@@ -103,8 +160,24 @@ export function NeonStreetArt() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <line x1="117" y1="29" x2="126" y2="29" stroke="var(--color-accent-secondary-fill)" strokeWidth="1.3" strokeLinecap="round" />
-      <line x1="117" y1="36" x2="126" y2="36" stroke="var(--color-warning-fill)" strokeWidth="1.3" strokeLinecap="round" />
+      <line
+        x1="117"
+        y1="29"
+        x2="126"
+        y2="29"
+        stroke="var(--color-accent-secondary-fill)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <line
+        x1="117"
+        y1="36"
+        x2="126"
+        y2="36"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
       {/* Small filled projecting warm-amber sign in open sky */}
       <line x1="107" y1="29" x2="111" y2="29" stroke="var(--color-warning-fill)" strokeWidth="1.3" />
       <line x1="107" y1="36" x2="111" y2="36" stroke="var(--color-warning-fill)" strokeWidth="1.3" />
@@ -118,8 +191,24 @@ export function NeonStreetArt() {
         stroke="var(--color-warning-content)"
         strokeWidth="0.9"
       />
-      <line x1="101.8" y1="30.5" x2="104.2" y2="30.5" stroke="var(--color-app-surface)" strokeWidth="1.2" strokeLinecap="round" />
-      <line x1="101.8" y1="34.5" x2="104.2" y2="34.5" stroke="var(--color-app-surface)" strokeWidth="1.2" strokeLinecap="round" />
+      <line
+        x1="101.8"
+        y1="30.5"
+        x2="104.2"
+        y2="30.5"
+        stroke="var(--color-app-surface)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <line
+        x1="101.8"
+        y1="34.5"
+        x2="104.2"
+        y2="34.5"
+        stroke="var(--color-app-surface)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
 
       {/* Right mid-front medium building stepping onto curb (Hot Pink) */}
       <path
@@ -140,7 +229,15 @@ export function NeonStreetArt() {
         stroke="var(--color-accent-content)"
         strokeWidth="0.9"
       />
-      <line x1="132" y1="55" x2="144" y2="55" stroke="var(--color-warning-fill)" strokeWidth="1.3" strokeLinecap="round" />
+      <line
+        x1="132"
+        y1="55"
+        x2="144"
+        y2="55"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
 
       {/* Right foreground tall-medium corner building hugging front curb (Warm Amber) */}
       <path
@@ -151,8 +248,24 @@ export function NeonStreetArt() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <line x1="156" y1="28" x2="170" y2="28" stroke="var(--color-accent-content)" strokeWidth="1.4" strokeLinecap="round" />
-      <line x1="156" y1="35" x2="167" y2="35" stroke="var(--color-accent-secondary-fill)" strokeWidth="1.4" strokeLinecap="round" />
+      <line
+        x1="156"
+        y1="28"
+        x2="170"
+        y2="28"
+        stroke="var(--color-accent-content)"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <line
+        x1="156"
+        y1="35"
+        x2="167"
+        y2="35"
+        stroke="var(--color-accent-secondary-fill)"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
       <rect
         x="156"
         y="43"
@@ -166,13 +279,56 @@ export function NeonStreetArt() {
 
       {/* Long cinematic perspective neon road receding to open horizon */}
       <line x1="84" y1="54" x2="26" y2="92" stroke="var(--color-accent-fill)" strokeWidth="1.7" strokeLinecap="round" />
-      <line x1="100" y1="54" x2="158" y2="92" stroke="var(--color-accent-fill)" strokeWidth="1.7" strokeLinecap="round" />
+      <line
+        x1="100"
+        y1="54"
+        x2="158"
+        y2="92"
+        stroke="var(--color-accent-fill)"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
 
       {/* 4 receding warm-amber center-lane dashes */}
-      <line x1="92" y1="91" x2="92" y2="83" stroke="var(--color-warning-fill)" strokeWidth="1.9" strokeLinecap="round" />
-      <line x1="92" y1="78" x2="92" y2="72" stroke="var(--color-warning-fill)" strokeWidth="1.6" strokeLinecap="round" opacity="0.92" />
-      <line x1="92" y1="68" x2="92" y2="63.5" stroke="var(--color-warning-fill)" strokeWidth="1.3" strokeLinecap="round" opacity="0.8" />
-      <line x1="92" y1="60.5" x2="92" y2="57.5" stroke="var(--color-warning-fill)" strokeWidth="1.1" strokeLinecap="round" opacity="0.65" />
+      <line
+        x1="92"
+        y1="91"
+        x2="92"
+        y2="83"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <line
+        x1="92"
+        y1="78"
+        x2="92"
+        y2="72"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.92"
+      />
+      <line
+        x1="92"
+        y1="68"
+        x2="92"
+        y2="63.5"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        opacity="0.8"
+      />
+      <line
+        x1="92"
+        y1="60.5"
+        x2="92"
+        y2="57.5"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        opacity="0.65"
+      />
     </svg>
   );
 }
@@ -276,15 +432,37 @@ export function PalmCoveArt() {
       />
 
       {/* Warm amber cove horizon & water reflection */}
-      <path
-        d="M2 66 Q92 61 182 66"
-        stroke="var(--color-warning-fill)"
-        strokeWidth="1.6"
+      <path d="M2 66 Q92 61 182 66" stroke="var(--color-warning-fill)" strokeWidth="1.6" strokeLinecap="round" />
+      <line
+        x1="24"
+        y1="71.5"
+        x2="82"
+        y2="71.5"
+        stroke="var(--color-accent-fill)"
+        strokeWidth="1.2"
         strokeLinecap="round"
+        opacity="0.55"
       />
-      <line x1="24" y1="71.5" x2="82" y2="71.5" stroke="var(--color-accent-fill)" strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />
-      <line x1="98" y1="71.5" x2="158" y2="71.5" stroke="var(--color-accent-secondary-fill)" strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />
-      <line x1="56" y1="75.5" x2="126" y2="75.5" stroke="var(--color-warning-fill)" strokeWidth="1.1" strokeLinecap="round" opacity="0.4" />
+      <line
+        x1="98"
+        y1="71.5"
+        x2="158"
+        y2="71.5"
+        stroke="var(--color-accent-secondary-fill)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+      <line
+        x1="56"
+        y1="75.5"
+        x2="126"
+        y2="75.5"
+        stroke="var(--color-warning-fill)"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        opacity="0.4"
+      />
     </svg>
   );
 }

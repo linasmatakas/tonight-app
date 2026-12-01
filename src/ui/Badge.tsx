@@ -81,7 +81,7 @@ export function Badge({
         Boolean(rest.onClick) && 'cursor-pointer',
         variantStyles[variant],
         sizeStyles[size],
-        className
+        className,
       )}
     >
       {dot && (
@@ -91,12 +91,12 @@ export function Badge({
             variant === BadgeVariant.SUCCESS
               ? DotTone.SUCCESS
               : variant === BadgeVariant.WARNING
-              ? DotTone.WARNING
-              : variant === BadgeVariant.DANGER
-              ? DotTone.DANGER
-              : variant === BadgeVariant.ACCENT
-              ? DotTone.ACCENT
-              : DotTone.MUTED
+                ? DotTone.WARNING
+                : variant === BadgeVariant.DANGER
+                  ? DotTone.DANGER
+                  : variant === BadgeVariant.ACCENT
+                    ? DotTone.ACCENT
+                    : DotTone.MUTED
           }
           className={dotColor}
         />

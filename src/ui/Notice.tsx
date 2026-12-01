@@ -55,7 +55,7 @@ export function Notice({
         'border leading-relaxed',
         compact ? 'rounded-compact p-2.5 text-body-small' : 'rounded-control p-3.5 text-body-small',
         variantClasses[variant],
-        className
+        className,
       )}
     >
       <Row align={LayoutAlign.START} gap={compact ? LayoutGap.SM : LayoutGap.MD}>

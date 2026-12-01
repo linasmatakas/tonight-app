@@ -36,8 +36,7 @@ export function ModalContainer() {
     const originalHtmlOverflow = document.documentElement.style.overflow;
     const originalHtmlOverflowY = document.documentElement.style.overflowY;
     const originalBodyPaddingRight = document.body.style.paddingRight;
-    const scrollBarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
+    const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
 
     document.documentElement.style.overflow = 'hidden';
     document.documentElement.style.overflowY = 'hidden';
@@ -45,10 +44,7 @@ export function ModalContainer() {
     document.body.style.overflowY = 'hidden';
     document.documentElement.classList.add('modal-open');
     document.body.classList.add('modal-open');
-    document.documentElement.style.setProperty(
-      '--scrollbar-compensation',
-      `${scrollBarWidth}px`
-    );
+    document.documentElement.style.setProperty('--scrollbar-compensation', `${scrollBarWidth}px`);
 
     if (scrollBarWidth > 0) {
       document.body.style.paddingRight = `${scrollBarWidth}px`;
@@ -97,18 +93,14 @@ export function ModalContainer() {
       </AnimatePresence>
 
       {/* 2. Dialog Card: Swaps from tall skeleton to resolved modal on top of the shared backdrop */}
-      <Suspense
-        fallback={
-          isOpen ? <ModalSkeleton onClose={actionClose} /> : undefined
-        }
-      >
+      <Suspense fallback={isOpen ? <ModalSkeleton onClose={actionClose} /> : undefined}>
         {currentModal.renderWith((type, payload) =>
           MODAL_REGISTRY[type]({
             isOpen,
             onClose: actionClose,
             onExitComplete: actionExitComplete,
             payload,
-          })
+          }),
         )}
       </Suspense>
     </ModalBackdropProvider>

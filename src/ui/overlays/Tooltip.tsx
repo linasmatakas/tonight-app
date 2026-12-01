@@ -19,10 +19,7 @@ export interface TooltipProps {
 }
 
 type ResolvedTooltipPlacement =
-  | TooltipPlacement.TOP
-  | TooltipPlacement.BOTTOM
-  | TooltipPlacement.LEFT
-  | TooltipPlacement.RIGHT;
+  TooltipPlacement.TOP | TooltipPlacement.BOTTOM | TooltipPlacement.LEFT | TooltipPlacement.RIGHT;
 
 const computePlacement = (
   placement: TooltipPlacement | undefined,
@@ -31,7 +28,7 @@ const computePlacement = (
   viewportWidth: number,
   viewportHeight: number,
   padding: number,
-  gap: number
+  gap: number,
 ): ResolvedTooltipPlacement => {
   if (!placement || placement === TooltipPlacement.AUTO) {
     const spaceAbove = triggerRect.top;
@@ -58,13 +55,19 @@ const computePlacement = (
   if (explicitPlacement === TooltipPlacement.TOP && triggerRect.top - tooltipRect.height - gap < padding) {
     return TooltipPlacement.BOTTOM;
   }
-  if (explicitPlacement === TooltipPlacement.BOTTOM && triggerRect.bottom + tooltipRect.height + gap > viewportHeight - padding) {
+  if (
+    explicitPlacement === TooltipPlacement.BOTTOM &&
+    triggerRect.bottom + tooltipRect.height + gap > viewportHeight - padding
+  ) {
     return TooltipPlacement.TOP;
   }
   if (explicitPlacement === TooltipPlacement.LEFT && triggerRect.left - tooltipRect.width - gap < padding) {
     return TooltipPlacement.RIGHT;
   }
-  if (explicitPlacement === TooltipPlacement.RIGHT && triggerRect.right + tooltipRect.width + gap > viewportWidth - padding) {
+  if (
+    explicitPlacement === TooltipPlacement.RIGHT &&
+    triggerRect.right + tooltipRect.width + gap > viewportWidth - padding
+  ) {
     return TooltipPlacement.LEFT;
   }
 
@@ -93,7 +96,9 @@ export function Tooltip({
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const updatePosition = useCallback(() => {
-    if (!containerRef.current || !tooltipRef.current) {return;}
+    if (!containerRef.current || !tooltipRef.current) {
+      return;
+    }
 
     const triggerRect = containerRef.current.getBoundingClientRect();
     const tooltipRect = tooltipRef.current.getBoundingClientRect();
@@ -110,7 +115,7 @@ export function Tooltip({
       viewportWidth,
       viewportHeight,
       padding,
-      gap
+      gap,
     );
 
     setEffectivePlacement(targetPlacement);
@@ -156,7 +161,9 @@ export function Tooltip({
   }, [isVisible, updatePosition]);
 
   useEffect(() => {
-    if (!isVisible) {return;}
+    if (!isVisible) {
+      return;
+    }
 
     const listenScrollOrResize = () => {
       updatePosition();
@@ -193,7 +200,9 @@ export function Tooltip({
   }, []);
 
   const actionMouseEnter = () => {
-    if (disabled || !content) {return;}
+    if (disabled || !content) {
+      return;
+    }
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
@@ -217,10 +226,14 @@ export function Tooltip({
   }
 
   const arrowClasses = {
-    [TooltipPlacement.TOP]: 'top-full left-1/2 -translate-x-1/2 border-t-line-default border-x-transparent border-b-transparent',
-    [TooltipPlacement.BOTTOM]: 'bottom-full left-1/2 -translate-x-1/2 border-b-line-default border-x-transparent border-t-transparent',
-    [TooltipPlacement.LEFT]: 'left-full top-1/2 -translate-y-1/2 border-l-line-default border-y-transparent border-r-transparent',
-    [TooltipPlacement.RIGHT]: 'right-full top-1/2 -translate-y-1/2 border-r-line-default border-y-transparent border-l-transparent',
+    [TooltipPlacement.TOP]:
+      'top-full left-1/2 -translate-x-1/2 border-t-line-default border-x-transparent border-b-transparent',
+    [TooltipPlacement.BOTTOM]:
+      'bottom-full left-1/2 -translate-x-1/2 border-b-line-default border-x-transparent border-t-transparent',
+    [TooltipPlacement.LEFT]:
+      'left-full top-1/2 -translate-y-1/2 border-l-line-default border-y-transparent border-r-transparent',
+    [TooltipPlacement.RIGHT]:
+      'right-full top-1/2 -translate-y-1/2 border-r-line-default border-y-transparent border-l-transparent',
   }[effectivePlacement];
 
   const originClasses = {
@@ -255,7 +268,7 @@ export function Tooltip({
         'z-tooltip pointer-events-none whitespace-nowrap rounded-compact border border-line-default bg-surface-secondary px-2.5 py-1 text-body-small font-medium text-content-secondary shadow-xl shadow-app-surface/50 transition-[opacity,transform] duration-micro ease-decelerate',
         originClasses,
         coords ? 'opacity-100 scale-100' : 'opacity-0 scale-80',
-        className
+        className,
       )}
     >
       {content}
@@ -283,8 +296,8 @@ export function Tooltip({
       onBlur={actionMouseLeave}
     >
       {triggerElement}
-      {tooltipElement && (typeof document !== 'undefined' ? createPortal(tooltipElement, document.body) : tooltipElement)}
+      {tooltipElement &&
+        (typeof document !== 'undefined' ? createPortal(tooltipElement, document.body) : tooltipElement)}
     </div>
   );
 }
-

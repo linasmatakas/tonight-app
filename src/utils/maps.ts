@@ -19,10 +19,7 @@ export const addStandardTileLayer = (map: L.Map): L.TileLayer => {
   }).addTo(map);
 };
 
-export const createNocturnalMap = (
-  container: HTMLElement,
-  options?: L.MapOptions
-): L.Map => {
+export const createNocturnalMap = (container: HTMLElement, options?: L.MapOptions): L.Map => {
   const map = L.map(container, {
     zoomControl: false,
     attributionControl: true,
@@ -75,7 +72,7 @@ export const createVenuePopupHtml = (title: string, subtitle?: string): string =
 export const createOrUpdateVenueMarker = (
   map: L.Map,
   existingMarker: L.Marker | undefined,
-  options: VenueMarkerOptions
+  options: VenueMarkerOptions,
 ): L.Marker => {
   if (existingMarker) {
     existingMarker.remove();

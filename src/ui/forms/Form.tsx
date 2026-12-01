@@ -19,17 +19,9 @@ export interface FormProps extends React.FormHTMLAttributes<HTMLFormElement> {
  *   never intercept submission before `form.handleSubmit` runs Zod validation and smooth error scrolling.
  * - Provides consistent vertical rhythm (`flex flex-col gap-form`) driven by `--spacing-form`.
  */
-export function Form({
-  className,
-  children,
-  ...restProps
-}: FormProps): React.ReactElement {
+export function Form({ className, children, ...restProps }: FormProps): React.ReactElement {
   return (
-    <form
-      {...restProps}
-      noValidate
-      className={cn('flex flex-col gap-form', className)}
-    >
+    <form {...restProps} noValidate className={cn('flex flex-col gap-form', className)}>
       {children}
     </form>
   );

@@ -31,13 +31,13 @@ export function getControlSurfaceClasses({
         ? 'border-danger-line bg-danger-surface focus-visible:border-danger-fill focus-visible:ring-2 focus-visible:ring-danger-line'
         : 'border-danger-line bg-danger-surface'
       : isActive
-      ? 'border-line-focus focus-ring-active bg-surface-secondary'
-      : cn(
-          'border-line-default',
-          interactiveHover && 'hover:border-accent-line hover:bg-surface-secondary',
-          focusWithinVisible && 'focus-ring-control'
-        ),
+        ? 'border-line-focus focus-ring-active bg-surface-secondary'
+        : cn(
+            'border-line-default',
+            interactiveHover && 'hover:border-accent-line hover:bg-surface-secondary',
+            focusWithinVisible && 'focus-ring-control',
+          ),
     disabled && 'opacity-50 cursor-not-allowed',
-    className
+    className,
   );
 }

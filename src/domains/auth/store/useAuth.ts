@@ -10,11 +10,7 @@ import {
 } from '#shared/types';
 import { authApi } from '../services/authApi';
 import { resolveAuthError } from '../utils/authErrors';
-import {
-  getStorageItem,
-  setStorageItem,
-  removeStorageItem,
-} from '#shared/services/storageService';
+import { getStorageItem, setStorageItem, removeStorageItem } from '#shared/services/storageService';
 
 const AUTH_ME_CANCEL_GROUP = 'auth:me';
 
@@ -41,18 +37,14 @@ export type SendVerificationCodeResult =
     };
 
 export type RegenerateAliasResult =
-  | { ok: true; alias: string; error?: undefined }
-  | { ok: false; alias?: undefined; error: string };
+  { ok: true; alias: string; error?: undefined } | { ok: false; alias?: undefined; error: string };
 
 export interface AuthStoreState {
   user?: User;
   token?: string;
   loading: boolean;
   loginWithEmail: (email: string, password?: string) => Promise<AuthActionResult>;
-  sendVerificationCode: (
-    email: string,
-    purpose?: VerificationPurpose
-  ) => Promise<SendVerificationCodeResult>;
+  sendVerificationCode: (email: string, purpose?: VerificationPurpose) => Promise<SendVerificationCodeResult>;
   registerWithEmail: (data: RegisterRequestPayload) => Promise<AuthActionResult>;
   updateProfile: (data: UpdateProfilePayload) => Promise<AuthActionResult>;
   syncUser: (user: User) => void;
@@ -74,10 +66,7 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
   token: getStorageItem(StorageKey.AUTH_TOKEN) || undefined,
   loading: true,
 
-  loginWithEmail: async (
-    email: string,
-    password?: string
-  ): Promise<AuthActionResult> => {
+  loginWithEmail: async (email: string, password?: string): Promise<AuthActionResult> => {
     set({ loading: true });
     const res = await authApi.loginWithEmail(email, password);
 
@@ -96,15 +85,12 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
 
   sendVerificationCode: async (
     email: string,
-    purpose: VerificationPurpose = VerificationPurpose.REGISTER
+    purpose: VerificationPurpose = VerificationPurpose.REGISTER,
   ): Promise<SendVerificationCodeResult> => {
     const res = await authApi.sendVerificationCode(email, purpose);
 
     if (!res.ok) {
-      const resolved = resolveAuthError(
-        res.error,
-        'Network error sending verification code'
-      );
+      const resolved = resolveAuthError(res.error, 'Network error sending verification code');
       return {
         ok: false,
         error: resolved.message,
@@ -120,9 +106,7 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
     };
   },
 
-  registerWithEmail: async (
-    payload: RegisterRequestPayload
-  ): Promise<AuthActionResult> => {
+  registerWithEmail: async (payload: RegisterRequestPayload): Promise<AuthActionResult> => {
     set({ loading: true });
     const res = await authApi.registerWithEmail({
       ...payload,
@@ -142,9 +126,7 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
     return { ok: true, user: res.data.user };
   },
 
-  updateProfile: async (
-    data: UpdateProfilePayload
-  ): Promise<AuthActionResult> => {
+  updateProfile: async (data: UpdateProfilePayload): Promise<AuthActionResult> => {
     const { token, user } = get();
     if (!token || !user) {
       return {
@@ -156,10 +138,7 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
 
     const res = await authApi.updateProfile(data);
     if (!res.ok) {
-      const resolved = resolveAuthError(
-        res.error,
-        'Network error updating profile'
-      );
+      const resolved = resolveAuthError(res.error, 'Network error updating profile');
       return { ok: false, error: resolved.message, field: resolved.field };
     }
 
@@ -193,9 +172,7 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
     }
     const nextAlias = res.data.alias;
     set((state) => ({
-      user: state.user
-        ? { ...state.user, anonymousAlias: nextAlias }
-        : undefined,
+      user: state.user ? { ...state.user, anonymousAlias: nextAlias } : undefined,
     }));
     return { ok: true, alias: nextAlias };
   },
@@ -246,19 +223,14 @@ function ensureAuthInitialized(): Promise<void> {
  */
 export function subscribeAuthIdentity(listener: () => void): () => void {
   const initialState = useAuthStore.getState();
-  let lastSettledSignature = initialState.loading
-    ? undefined
-    : getAuthIdentitySignature(initialState.user);
+  let lastSettledSignature = initialState.loading ? undefined : getAuthIdentitySignature(initialState.user);
 
   return useAuthStore.subscribe((state) => {
     if (state.loading) {
       return;
     }
     const nextSignature = getAuthIdentitySignature(state.user);
-    if (
-      lastSettledSignature !== undefined &&
-      lastSettledSignature !== nextSignature
-    ) {
+    if (lastSettledSignature !== undefined && lastSettledSignature !== nextSignature) {
       listener();
     }
     lastSettledSignature = nextSignature;
@@ -274,7 +246,5 @@ export function useAuth<T>(selector?: (state: AuthStoreState) => T) {
     void ensureAuthInitialized();
   }, []);
 
-  return useAuthStore(
-    (selector ?? identitySelector) as (state: AuthStoreState) => T
-  );
+  return useAuthStore((selector ?? identitySelector) as (state: AuthStoreState) => T);
 }

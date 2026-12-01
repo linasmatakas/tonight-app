@@ -34,9 +34,7 @@ export const OverviewHeader: React.FC<OverviewHeaderProps> = ({
         <div className="flex flex-wrap items-center justify-start gap-x-3 gap-y-1 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
             {icon}
-            <h1 className="m-0 text-sm font-bold tracking-tight text-white whitespace-nowrap">
-              {title}
-            </h1>
+            <h1 className="m-0 text-sm font-bold tracking-tight text-white whitespace-nowrap">{title}</h1>
           </div>
 
           {metrics && metrics.length > 0 ? (
@@ -65,11 +63,7 @@ export const OverviewHeader: React.FC<OverviewHeaderProps> = ({
         {rightContent}
       </div>
 
-      {children ? (
-        <div className="mt-2 border-t border-zinc-800/80 pt-2">
-          {children}
-        </div>
-      ) : undefined}
+      {children ? <div className="mt-2 border-t border-zinc-800/80 pt-2">{children}</div> : undefined}
     </header>
   );
 };

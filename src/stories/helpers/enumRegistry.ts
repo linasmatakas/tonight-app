@@ -26,7 +26,7 @@ for (const [exportName, exportVal] of Object.entries(SharedTypes)) {
     !Array.isArray(exportVal)
   ) {
     const entries = Object.entries(exportVal as Record<string, unknown>).filter(
-      (e): e is [string, string] => typeof e[1] === 'string'
+      (e): e is [string, string] => typeof e[1] === 'string',
     );
     if (entries.length > 0) {
       const signature = getEnumSignature(entries.map(([, val]) => val));
@@ -46,18 +46,13 @@ for (const [exportName, exportVal] of Object.entries(SharedTypes)) {
   }
 }
 
-export function resolveSharedEnum(
-  values: readonly unknown[],
-  hintPropName?: string
-): SharedEnumInfo | undefined {
+export function resolveSharedEnum(values: readonly unknown[], hintPropName?: string): SharedEnumInfo | undefined {
   const signature = getEnumSignature(values);
   if (COLLIDING_ENUM_SIGNATURES.has(signature)) {
     if (hintPropName) {
       const normalizedHint = hintPropName.toLowerCase();
       const matched = ALL_SHARED_ENUMS.find(
-        (info) =>
-          info.signature === signature &&
-          info.name.toLowerCase().includes(normalizedHint)
+        (info) => info.signature === signature && info.name.toLowerCase().includes(normalizedHint),
       );
       if (matched) {
         return matched;

@@ -1,8 +1,5 @@
 import type { z } from 'zod';
-import type {
-  BoundaryRuleName,
-  ViolationSeverity,
-} from '#storybook/overview/dependencyGraphTypes';
+import type { BoundaryRuleName, ViolationSeverity } from '#storybook/overview/dependencyGraphTypes';
 
 export interface BoundaryRuleFromMatcher {
   readonly path?: string | readonly string[];
@@ -48,10 +45,7 @@ export enum ClassificationRuleKind {
   FILE = 'file',
 }
 
-export type ClassificationRule<
-  TCategory extends string = string,
-  TTier extends number = number,
-> =
+export type ClassificationRule<TCategory extends string = string, TTier extends number = number> =
   | {
       kind: ClassificationRuleKind.SINGLETON;
       exactFiles?: readonly string[];
@@ -101,10 +95,7 @@ export type ClassificationRule<
       tier: TTier;
     };
 
-export interface DependencyGraphConfig<
-  TCategory extends string = string,
-  TTier extends number = number,
-> {
+export interface DependencyGraphConfig<TCategory extends string = string, TTier extends number = number> {
   entryRoots: string[];
   trackedPrefixes: readonly string[];
   trackedExactFiles: readonly string[];
@@ -131,7 +122,7 @@ export interface SharedEnumDescriptor {
 
 export type SharedEnumResolver = (
   enumValues: readonly unknown[],
-  propertyHint?: string
+  propertyHint?: string,
 ) => SharedEnumDescriptor | undefined;
 
 export interface EndpointContractDefinition<
@@ -164,10 +155,7 @@ export interface ApiContractsExtractorConfig<
   TStatus extends string = string,
   TAuth extends string = string,
 > {
-  contracts: Record<
-    string,
-    Record<string, EndpointContractDefinition<TDomain, TMethod, TAuth> | string>
-  >;
+  contracts: Record<string, Record<string, EndpointContractDefinition<TDomain, TMethod, TAuth> | string>>;
   contractGroupSuffix: string;
   schemas: Record<string, unknown>;
   resolveEnum: SharedEnumResolver;
@@ -176,9 +164,7 @@ export interface ApiContractsExtractorConfig<
   clientApiDir: string;
   clientApiCaller: string;
   ignoredClientParams: readonly string[];
-  inferErrorCodes: (
-    contract: EndpointContractDefinition<TDomain, TMethod, TAuth>
-  ) => number[];
+  inferErrorCodes: (contract: EndpointContractDefinition<TDomain, TMethod, TAuth>) => number[];
   classifyFallbackDomain: (routePath: string) => TDomain;
   domainLabels: Partial<Record<TDomain, string>>;
   errorStatusMeta: Record<number, ContractErrorStatusMeta>;
@@ -187,4 +173,3 @@ export interface ApiContractsExtractorConfig<
     methods: Record<TMethod, number>;
   };
 }
-

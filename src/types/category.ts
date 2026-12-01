@@ -12,11 +12,7 @@ export enum PlanScope {
   CITY = 'city',
 }
 
-export const SCOPE_FILTERS = [
-  ScopeFilter.HOME,
-  ScopeFilter.CITY,
-  ScopeFilter.WORLDWIDE,
-] as const;
+export const SCOPE_FILTERS = [ScopeFilter.HOME, ScopeFilter.CITY, ScopeFilter.WORLDWIDE] as const;
 
 // Matching categories for City & Worldwide (strictly public/external, no at-home categories)
 export enum CityCategory {

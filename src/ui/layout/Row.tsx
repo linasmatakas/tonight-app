@@ -67,11 +67,10 @@ export function Row({
         layoutAlignClasses[align],
         resolvedJustify !== LayoutJustify.START && layoutJustifyClasses[resolvedJustify],
         fullWidth && 'w-full',
-        className
+        className,
       )}
     >
       {children}
     </div>
   );
 }
-

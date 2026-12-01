@@ -16,8 +16,7 @@ export interface SelectOption<T extends string = string> {
   disabled?: boolean;
 }
 
-export interface SelectProps<T extends string = string>
-  extends FormFieldControlProps<T, T | undefined> {
+export interface SelectProps<T extends string = string> extends FormFieldControlProps<T, T | undefined> {
   ref?: React.Ref<HTMLButtonElement>;
   /** Selectable option items rendered inside the portaled listbox menu. */
   options: SelectOption<T>[];
@@ -74,22 +73,12 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
     className = '',
   } = restProps;
 
-  const {
-    id,
-    'aria-label': ariaLabel,
-    'aria-labelledby': ariaLabelledBy,
-  } = controlProps;
+  const { id, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy } = controlProps;
 
-  const selectedIndex = useMemo(
-    () => options.findIndex((opt) => opt.value === value),
-    [options, value]
-  );
+  const selectedIndex = useMemo(() => options.findIndex((opt) => opt.value === value), [options, value]);
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
 
-  const isOptionDisabled = useCallback(
-    (index: number) => Boolean(options[index]?.disabled),
-    [options]
-  );
+  const isOptionDisabled = useCallback((index: number) => Boolean(options[index]?.disabled), [options]);
 
   const handleSelectIndex = (index: number) => {
     const selected = options[index];
@@ -123,7 +112,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
     (el) => {
       containerRef.current = el ?? undefined;
     },
-    [containerRef]
+    [containerRef],
   );
 
   const listboxId = `${id}-listbox`;
@@ -145,20 +134,14 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
     actionSelectIndex(index);
   };
 
-  const activeDescendantId =
-    isOpen && options.length > 0
-      ? `${id}-option-${safeHighlightedIndex}`
-      : undefined;
+  const activeDescendantId = isOpen && options.length > 0 ? `${id}-option-${safeHighlightedIndex}` : undefined;
 
   const canClear = Boolean(allowClear && value !== undefined && !disabled);
   const leadingIcon = selectedOption?.icon ?? leftIcon;
 
   return (
     <FormFieldWrapper {...wrapperProps}>
-      <div
-        ref={setContainerRef}
-        className={cn('relative w-full', className)}
-      >
+      <div ref={setContainerRef} className={cn('relative w-full', className)}>
         <button
           {...controlProps}
           ref={ref}
@@ -182,7 +165,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
             }),
             'flex items-center justify-between gap-2 px-control-x shadow-sm cursor-pointer text-left select-none',
             disabled && 'pointer-events-none',
-            buttonClassName
+            buttonClassName,
           )}
         >
           {/* Left Content Slot */}
@@ -193,13 +176,9 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
 
             {selectedOption ? (
               <div className="flex items-center gap-1.5 min-w-0 truncate">
-                <span className="truncate text-content-primary font-medium">
-                  {selectedOption.label}
-                </span>
+                <span className="truncate text-content-primary font-medium">{selectedOption.label}</span>
                 {selectedOption.sublabel && (
-                  <span className="hidden sm:inline text-caption truncate">
-                    ({selectedOption.sublabel})
-                  </span>
+                  <span className="hidden sm:inline text-caption truncate">({selectedOption.sublabel})</span>
                 )}
               </div>
             ) : (
@@ -262,28 +241,24 @@ export function Select<T extends string = string>(props: SelectProps<T>): React.
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1 truncate">
                   {option.icon && (
-                    <span className="inline-flex items-center justify-center shrink-0 text-content-muted">{option.icon}</span>
+                    <span className="inline-flex items-center justify-center shrink-0 text-content-muted">
+                      {option.icon}
+                    </span>
                   )}
                   <div className="flex flex-col min-w-0 truncate">
                     <span
                       className={cn(
                         'truncate',
-                        isSelected ? 'text-accent-content font-semibold' : 'text-content-secondary font-medium'
+                        isSelected ? 'text-accent-content font-semibold' : 'text-content-secondary font-medium',
                       )}
                     >
                       {option.label}
                     </span>
-                    {option.sublabel && (
-                      <span className="text-caption truncate">
-                        {option.sublabel}
-                      </span>
-                    )}
+                    {option.sublabel && <span className="text-caption truncate">{option.sublabel}</span>}
                   </div>
                 </div>
 
-                {isSelected && (
-                  <Icon icon={Check} size={IconSize.SM} tone={IconTone.ACCENT} />
-                )}
+                {isSelected && <Icon icon={Check} size={IconSize.SM} tone={IconTone.ACCENT} />}
               </DropdownOptionItem>
             );
           })}

@@ -17,18 +17,7 @@ import {
   type FormFieldStore,
 } from '#shared/types';
 import { registerUserSchema } from '#shared/schemas/auth';
-import {
-  Form,
-  Icon,
-  InputField,
-  Button,
-  IconButton,
-  Toggle,
-  FormErrorBanner,
-  Notice,
-  Row,
-  Stack,
-} from '#shared/ui';
+import { Form, Icon, InputField, Button, IconButton, Toggle, FormErrorBanner, Notice, Row, Stack } from '#shared/ui';
 import { PasswordStrengthChecklist } from './PasswordStrengthChecklist';
 
 interface SendVerificationCodeRowProps {
@@ -64,10 +53,10 @@ function SendVerificationCodeRow({
         {sendingCode
           ? 'Sending...'
           : resendCooldown > 0
-          ? `Resend in ${resendCooldown}s`
-          : codeSent
-          ? 'Resend Code'
-          : 'Send Verification Code'}
+            ? `Resend in ${resendCooldown}s`
+            : codeSent
+              ? 'Resend Code'
+              : 'Send Verification Code'}
       </Button>
     </Row>
   );
@@ -79,11 +68,7 @@ export interface RegisterFormProps {
   onSubmittingChange?: (submitting: boolean) => void;
 }
 
-export function RegisterForm({
-  onSuccess,
-  formId,
-  onSubmittingChange,
-}: RegisterFormProps) {
+export function RegisterForm({ onSuccess, formId, onSubmittingChange }: RegisterFormProps) {
   const registerWithEmail = useAuth((s) => s.registerWithEmail);
   const sendVerificationCode = useAuth((s) => s.sendVerificationCode);
   const triggerToast = useToast((s) => s.triggerToast);
@@ -117,7 +102,9 @@ export function RegisterForm({
 
   // 60-second cooldown timer countdown
   useEffect(() => {
-    if (resendCooldown <= 0) {return;}
+    if (resendCooldown <= 0) {
+      return;
+    }
     const interval = setInterval(() => {
       setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
@@ -148,12 +135,9 @@ export function RegisterForm({
       if (res.deliveryWarning) {
         setDeliveryNotice(res.deliveryWarning);
       }
-      triggerToast(
-        'Verification code sent! ✉️',
-        `Check ${cleanEmail} for your 6-digit code`,
-        ToastVariant.INFO,
-        { duration: TOAST_TIMING.PERSISTENT_NOTICE }
-      );
+      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, ToastVariant.INFO, {
+        duration: TOAST_TIMING.PERSISTENT_NOTICE,
+      });
     }
     setSendingCode(false);
   };
@@ -232,11 +216,7 @@ export function RegisterForm({
           className="font-mono tracking-widest text-center"
         />
         {deliveryNotice && (
-          <Notice
-            variant={NoticeVariant.WARNING}
-            title="Email Delivery Note"
-            compact
-          >
+          <Notice variant={NoticeVariant.WARNING} title="Email Delivery Note" compact>
             {deliveryNotice}
           </Notice>
         )}

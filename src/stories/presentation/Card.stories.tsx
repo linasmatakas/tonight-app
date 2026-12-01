@@ -17,11 +17,7 @@ const InteractiveClickableCardDemo: React.FC = () => {
 
   return (
     <SnippetBox>
-      <Card
-        variant={CardVariant.INTERACTIVE}
-        onClick={actionCardClick}
-        className="p-4 max-w-md space-y-2 select-none"
-      >
+      <Card variant={CardVariant.INTERACTIVE} onClick={actionCardClick} className="p-4 max-w-md space-y-2 select-none">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold text-zinc-100">Clickable Interactive Surface</p>
           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-violet-500/20 text-violet-300">
@@ -29,9 +25,9 @@ const InteractiveClickableCardDemo: React.FC = () => {
           </span>
         </div>
         <p className="text-xs text-zinc-400">
-          Click or press <kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">Enter</kbd>{' '}
-          / <kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">Space</kbd> to trigger.
-          Automatically equips WAI-ARIA <code>role="button"</code> and <code>tabIndex={0}</code>.
+          Click or press <kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">Enter</kbd> /{' '}
+          <kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">Space</kbd> to trigger. Automatically equips
+          WAI-ARIA <code>role="button"</code> and <code>tabIndex={0}</code>.
         </p>
       </Card>
     </SnippetBox>

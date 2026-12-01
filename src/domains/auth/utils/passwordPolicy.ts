@@ -11,11 +11,7 @@
  * 3. Prevention of common weak passwords / repetitive patterns
  */
 
-import {
-  PasswordStrengthLabel,
-  PasswordRuleCheck,
-  PasswordValidationResult,
-} from '#shared/types';
+import { PasswordStrengthLabel, PasswordRuleCheck, PasswordValidationResult } from '#shared/types';
 
 const STRENGTH_LABELS_BY_SCORE: Record<number, PasswordStrengthLabel> = {
   0: PasswordStrengthLabel.TOO_WEAK,
@@ -59,14 +55,8 @@ export const evaluatePassword = (password: string): PasswordValidationResult => 
   ];
 
   const metCount = rules.filter((r) => r.met).length;
-  const score =
-    trimmed.length === 0
-      ? 0
-      : metCount === 4 && trimmed.length >= 12
-        ? 4
-        : Math.min(metCount, 3);
-  const strengthLabel =
-    STRENGTH_LABELS_BY_SCORE[score] ?? PasswordStrengthLabel.TOO_WEAK;
+  const score = trimmed.length === 0 ? 0 : metCount === 4 && trimmed.length >= 12 ? 4 : Math.min(metCount, 3);
+  const strengthLabel = STRENGTH_LABELS_BY_SCORE[score] ?? PasswordStrengthLabel.TOO_WEAK;
 
   let errorMessage: string | undefined;
   if (!trimmed) {

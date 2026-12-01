@@ -39,7 +39,7 @@ interface SourceLocation {
 function collectTsFiles(
   absDir: string,
   relDir: string,
-  excludeIndex = false
+  excludeIndex = false,
 ): Array<{ absPath: string; relPath: string }> {
   if (!fs.existsSync(absDir)) {
     return [];
@@ -50,11 +50,7 @@ function collectTsFiles(
     const relPath = `${relDir}/${entry.name}`;
     if (entry.isDirectory()) {
       files.push(...collectTsFiles(absPath, relPath, excludeIndex));
-    } else if (
-      entry.isFile() &&
-      entry.name.endsWith('.ts') &&
-      (!excludeIndex || entry.name !== 'index.ts')
-    ) {
+    } else if (entry.isFile() && entry.name.endsWith('.ts') && (!excludeIndex || entry.name !== 'index.ts')) {
       files.push({ absPath, relPath });
     }
   }
@@ -72,7 +68,7 @@ function unwrapExpression(expr: ts.Expression | undefined): ts.Expression | unde
 function resolveContractRefExpression(
   expr: ts.Expression | undefined,
   contractGroups: ReadonlySet<string>,
-  groupSuffix: string
+  groupSuffix: string,
 ): string | undefined {
   const target = unwrapExpression(expr);
   if (!target || !ts.isPropertyAccessExpression(target)) {
@@ -96,7 +92,7 @@ function indexContractRefsInDir(
   relDir: string,
   calleeName: string,
   contractGroups: ReadonlySet<string>,
-  groupSuffix: string
+  groupSuffix: string,
 ): Map<string, SourceLocation> {
   const map = new Map<string, SourceLocation>();
   if (contractGroups.size === 0) {
@@ -110,7 +106,7 @@ function indexContractRefsInDir(
       path.basename(absPath),
       fs.readFileSync(absPath, 'utf-8'),
       ts.ScriptTarget.Latest,
-      true
+      true,
     );
 
     const visit = (node: ts.Node): void => {
@@ -121,9 +117,7 @@ function indexContractRefsInDir(
             ts.isPropertyAccessExpression(callee) &&
             callee.expression.getText(sf) === calleeRoot &&
             callee.name.text === calleeMethod
-          : callee !== undefined &&
-            ts.isIdentifier(callee) &&
-            callee.text === calleeRoot;
+          : callee !== undefined && ts.isIdentifier(callee) && callee.text === calleeRoot;
 
         if (matchesCallee) {
           for (const arg of node.arguments) {
@@ -153,7 +147,7 @@ function collectClientApiFnCalls(
   relPath: string,
   config: ProjectApiContractsConfig,
   contractGroups: ReadonlySet<string>,
-  results: DiscoveredClientCall[]
+  results: DiscoveredClientCall[],
 ): void {
   const [callerRoot, callerMethod] = config.clientApiCaller.split('.');
 
@@ -170,7 +164,7 @@ function collectClientApiFnCalls(
         const contractRefKey = resolveContractRefExpression(
           child.arguments[0],
           contractGroups,
-          config.contractGroupSuffix
+          config.contractGroupSuffix,
         );
         if (contractRefKey) {
           results.push({
@@ -218,21 +212,17 @@ function collectClientApiFnCalls(
 function scanClientApiCalls(
   rootDir: string,
   config: ProjectApiContractsConfig,
-  contractGroups: ReadonlySet<string>
+  contractGroups: ReadonlySet<string>,
 ): DiscoveredClientCall[] {
   const results: DiscoveredClientCall[] = [];
-  const files = collectTsFiles(
-    path.join(rootDir, config.clientApiDir),
-    config.clientApiDir,
-    true
-  );
+  const files = collectTsFiles(path.join(rootDir, config.clientApiDir), config.clientApiDir, true);
 
   for (const { absPath, relPath } of files) {
     const sf = ts.createSourceFile(
       path.basename(absPath),
       fs.readFileSync(absPath, 'utf-8'),
       ts.ScriptTarget.Latest,
-      true
+      true,
     );
     const serviceBase = path.basename(absPath, '.ts');
 
@@ -257,7 +247,7 @@ function scanClientApiCalls(
           relPath,
           config,
           contractGroups,
-          results
+          results,
         );
         return;
       }
@@ -277,7 +267,7 @@ function scanClientApiCalls(
           relPath,
           config,
           contractGroups,
-          results
+          results,
         );
         return;
       }
@@ -296,7 +286,7 @@ function scanClientApiCalls(
  */
 export async function buildApiContractsPayload(
   rootDir: string,
-  config: ProjectApiContractsConfig
+  config: ProjectApiContractsConfig,
 ): Promise<ApiContractsPayload> {
   const namingIndex = buildZodSchemaNamingIndex(config.schemas);
   const contractGroups = new Set(Object.keys(config.contracts));
@@ -305,7 +295,7 @@ export async function buildApiContractsPayload(
     config.serverRoutesDir,
     config.serverRouteBinder,
     contractGroups,
-    config.contractGroupSuffix
+    config.contractGroupSuffix,
   );
   const endpointById = new Map<string, ApiEndpointContractItem>();
   const endpointByKey = new Map<string, ApiEndpointContractItem>();
@@ -333,24 +323,14 @@ export async function buildApiContractsPayload(
         if (!schema) {
           continue;
         }
-        requestFields.push(
-          ...extractZodFields(schema, nestedModels, false, namingIndex, config.resolveEnum, source)
-        );
+        requestFields.push(...extractZodFields(schema, nestedModels, false, namingIndex, config.resolveEnum, source));
         const schemaName = namingIndex.getSchemaName(schema);
         requestSchemas.push({ source, schemaName, isInline: !schemaName });
       }
 
-      const responseFields = extractZodFields(
-        contract.response,
-        nestedModels,
-        true,
-        namingIndex,
-        config.resolveEnum
-      );
+      const responseFields = extractZodFields(contract.response, nestedModels, true, namingIndex, config.resolveEnum);
       const successCodes =
-        contract.successStatusCodes && contract.successStatusCodes.length > 0
-          ? contract.successStatusCodes
-          : [200];
+        contract.successStatusCodes && contract.successStatusCodes.length > 0 ? contract.successStatusCodes : [200];
 
       const item: ApiEndpointContractItem = {
         id,
@@ -363,14 +343,9 @@ export async function buildApiContractsPayload(
           line: location?.line,
           description: contract.description,
           authPolicy: contract.auth,
-          validationMode:
-            requestSchemas.length > 0
-              ? ServerValidationMode.ZOD_SCHEMA
-              : ServerValidationMode.NO_INPUT,
+          validationMode: requestSchemas.length > 0 ? ServerValidationMode.ZOD_SCHEMA : ServerValidationMode.NO_INPUT,
           requestSchemas,
-          responseZodSchemaName: contract.response
-            ? namingIndex.getSchemaName(contract.response)
-            : undefined,
+          responseZodSchemaName: contract.response ? namingIndex.getSchemaName(contract.response) : undefined,
           requestFields,
           responses: contract.response
             ? successCodes.map((statusCode) => ({ statusCode, fields: responseFields }))
@@ -387,9 +362,7 @@ export async function buildApiContractsPayload(
   }
 
   for (const discovered of scanClientApiCalls(rootDir, config, contractGroups)) {
-    const contracted = discovered.contractRefKey
-      ? endpointByKey.get(discovered.contractRefKey)
-      : undefined;
+    const contracted = discovered.contractRefKey ? endpointByKey.get(discovered.contractRefKey) : undefined;
 
     if (contracted?.server) {
       contracted.clientCalls.push({
@@ -409,10 +382,7 @@ export async function buildApiContractsPayload(
     if (existing?.server) {
       const serverSchema = existing.server.responseZodSchemaName;
       const clientSchema = discovered.info.zodSchemaName;
-      if (
-        (serverSchema && clientSchema !== serverSchema) ||
-        (!serverSchema && Boolean(clientSchema))
-      ) {
+      if ((serverSchema && clientSchema !== serverSchema) || (!serverSchema && Boolean(clientSchema))) {
         discovered.info.hasSchemaDrift = true;
         discovered.info.schemaDriftReason = `Client validates with ${clientSchema ?? 'no schema'}, server contracts ${serverSchema ?? 'no response schema'}`;
       }
@@ -439,7 +409,7 @@ export async function buildApiContractsPayload(
       a.domain.localeCompare(b.domain) ||
       statuses[a.status] - statuses[b.status] ||
       methods[a.method] - methods[b.method] ||
-      a.path.localeCompare(b.path)
+      a.path.localeCompare(b.path),
   );
 
   return {
@@ -450,9 +420,7 @@ export async function buildApiContractsPayload(
       serverOnlyCount: endpoints.filter((e) => e.status === ContractAlignmentStatus.SERVER_ONLY).length,
       clientMismatchCount: endpoints.filter((e) => e.status === ContractAlignmentStatus.CLIENT_MISMATCH).length,
       schemaDriftCount: endpoints.filter((e) => e.status === ContractAlignmentStatus.SCHEMA_DRIFT).length,
-      authProtectedCount: endpoints.filter(
-        (e) => e.server?.authPolicy === EndpointAuthPolicy.REQUIRED
-      ).length,
+      authProtectedCount: endpoints.filter((e) => e.server?.authPolicy === EndpointAuthPolicy.REQUIRED).length,
     },
     meta: {
       domainLabels: config.domainLabels,

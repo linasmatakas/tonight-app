@@ -5,10 +5,7 @@ import { createServer as createViteServer } from 'vite';
 
 import { registerApiRoutes } from './server/registerApiRoutes';
 import { storybookRouter } from './server/routes/storybookRoutes';
-import {
-  startNotificationScheduler,
-  stopNotificationScheduler,
-} from './server/services/notificationScheduler';
+import { startNotificationScheduler, stopNotificationScheduler } from './server/services/notificationScheduler';
 
 dotenv.config();
 
@@ -26,9 +23,7 @@ async function startServer() {
   app.use('/storybook', storybookRouter);
 
   // Vite Middleware (development) vs Static Assets (production)
-  let viteServerPromise:
-    | Promise<Awaited<ReturnType<typeof createViteServer>>>
-    | undefined;
+  let viteServerPromise: Promise<Awaited<ReturnType<typeof createViteServer>>> | undefined;
   if (process.env.NODE_ENV !== 'production') {
     const vitePromise = createViteServer({
       server: { middlewareMode: true },

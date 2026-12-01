@@ -150,7 +150,5 @@ export function getCityMetadata(cityName: string): CityMetadata | undefined {
   if (!cityName) {
     return undefined;
   }
-  return Object.values(SUPPORTED_CITIES_REGISTRY).find(
-    (c) => c.city.toLowerCase() === cityName.trim().toLowerCase()
-  );
+  return Object.values(SUPPORTED_CITIES_REGISTRY).find((c) => c.city.toLowerCase() === cityName.trim().toLowerCase());
 }

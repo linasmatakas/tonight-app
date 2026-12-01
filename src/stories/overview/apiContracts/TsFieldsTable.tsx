@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  TypeModelKind,
-  type ExpandedTypeModel,
-  type TsPropertyField,
-} from '#storybook/overview/apiContractsTypes';
+import { TypeModelKind, type ExpandedTypeModel, type TsPropertyField } from '#storybook/overview/apiContractsTypes';
 import { getModelElementId } from './apiContractsUiUtils';
 
 function TypeExpressionCell({
@@ -68,11 +64,7 @@ export function TsFieldsTable({
   onJumpToModel?: (modelName: string) => void;
 }): React.ReactElement {
   if (fields.length === 0) {
-    return (
-      <div className="px-4 py-5 font-mono text-xs text-zinc-500">
-        {emptyLabel}
-      </div>
-    );
+    return <div className="px-4 py-5 font-mono text-xs text-zinc-500">{emptyLabel}</div>;
   }
 
   return (
@@ -80,23 +72,14 @@ export function TsFieldsTable({
       <table className="w-full text-left font-mono text-xs">
         <thead>
           <tr className="border-b border-zinc-800/80 font-sans text-[11px] text-zinc-400">
-            <th className="px-4 py-2 font-medium">
-              {isEnumModel ? 'Enum Member' : 'Field'}
-            </th>
-            <th className="px-4 py-2 font-medium">
-              {isEnumModel ? 'Literal Value' : 'TypeScript Type'}
-            </th>
-            {showSourceColumn ? (
-              <th className="px-4 py-2 font-medium">Source</th>
-            ) : undefined}
+            <th className="px-4 py-2 font-medium">{isEnumModel ? 'Enum Member' : 'Field'}</th>
+            <th className="px-4 py-2 font-medium">{isEnumModel ? 'Literal Value' : 'TypeScript Type'}</th>
+            {showSourceColumn ? <th className="px-4 py-2 font-medium">Source</th> : undefined}
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-800/50">
           {fields.map((f) => (
-            <tr
-              key={`${f.source ?? 'res'}-${f.name}`}
-              className="hover:bg-zinc-900/50"
-            >
+            <tr key={`${f.source ?? 'res'}-${f.name}`} className="hover:bg-zinc-900/50">
               <td className="whitespace-nowrap px-4 py-2 text-zinc-100">
                 <span>{f.name}</span>
                 {isEnumModel ? undefined : f.optional ? (
@@ -109,17 +92,11 @@ export function TsFieldsTable({
                 {isEnumModel ? (
                   <span className="text-amber-300/90">{f.tsType}</span>
                 ) : (
-                  <TypeExpressionCell
-                    tsType={f.tsType}
-                    knownModels={knownModels}
-                    onJumpToModel={onJumpToModel}
-                  />
+                  <TypeExpressionCell tsType={f.tsType} knownModels={knownModels} onJumpToModel={onJumpToModel} />
                 )}
               </td>
               {showSourceColumn ? (
-                <td className="whitespace-nowrap px-4 py-2 text-zinc-400">
-                  {f.source ? `req.${f.source}` : '—'}
-                </td>
+                <td className="whitespace-nowrap px-4 py-2 text-zinc-400">{f.source ? `req.${f.source}` : '—'}</td>
               ) : undefined}
             </tr>
           ))}
@@ -156,16 +133,10 @@ export function TypeModelCard({
     >
       <div
         className={`flex items-center justify-between border-b px-4 py-2.5 ${
-          isEnum
-            ? 'border-amber-500/20 bg-amber-500/5'
-            : 'border-violet-500/20 bg-violet-500/5'
+          isEnum ? 'border-amber-500/20 bg-amber-500/5' : 'border-violet-500/20 bg-violet-500/5'
         }`}
       >
-        <span
-          className={`font-mono text-xs font-semibold ${
-            isEnum ? 'text-amber-300' : 'text-violet-300'
-          }`}
-        >
+        <span className={`font-mono text-xs font-semibold ${isEnum ? 'text-amber-300' : 'text-violet-300'}`}>
           {isEnum ? `enum ${model.name}` : `interface ${model.name}`}
         </span>
         <span className="font-mono text-[11px] tabular-nums text-zinc-400">

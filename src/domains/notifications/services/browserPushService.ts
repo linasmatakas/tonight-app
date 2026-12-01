@@ -16,7 +16,7 @@ export const supportsServiceWorker = (): boolean => {
  * to prevent hanging forever in unsupported or blocked contexts.
  */
 export const getReadyServiceWorker = async (
-  timeoutMs: number = SERVICE_WORKER_TIMEOUT_MS
+  timeoutMs: number = SERVICE_WORKER_TIMEOUT_MS,
 ): Promise<ServiceWorkerRegistration | undefined> => {
   if (!supportsServiceWorker()) {
     return undefined;
@@ -25,9 +25,7 @@ export const getReadyServiceWorker = async (
   const timeoutPromise = new Promise<undefined>((resolve) => {
     timerId = setTimeout(() => resolve(undefined), timeoutMs);
   });
-  const readyRes = await tryAsync(() =>
-    Promise.race([navigator.serviceWorker.ready, timeoutPromise])
-  );
+  const readyRes = await tryAsync(() => Promise.race([navigator.serviceWorker.ready, timeoutPromise]));
   if (timerId !== undefined) {
     clearTimeout(timerId);
   }
@@ -41,9 +39,7 @@ export const registerNotificationServiceWorker = async (): Promise<ServiceWorker
   if (!supportsServiceWorker()) {
     return undefined;
   }
-  const regRes = await tryAsync(() =>
-    navigator.serviceWorker.register('/sw.js', { scope: '/' })
-  );
+  const regRes = await tryAsync(() => navigator.serviceWorker.register('/sw.js', { scope: '/' }));
   return regRes.ok ? regRes.data : undefined;
 };
 
@@ -127,7 +123,7 @@ export const subscribeToWebPush = async (): Promise<SubscribeWebPushResult> => {
         applicationServerKey: convertedVapidKey,
       });
     },
-    (error) => toErrorMessage(error, 'Web push subscription failed.')
+    (error) => toErrorMessage(error, 'Web push subscription failed.'),
   );
 
   if (!subRes.ok) {

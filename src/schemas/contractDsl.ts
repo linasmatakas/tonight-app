@@ -70,9 +70,7 @@ export interface ApiEndpointContract<TSpec extends EndpointSpec = EndpointSpec> 
   readonly routePath: string;
   readonly path: string;
   readonly description: string;
-  readonly auth: 'auth' extends keyof TSpec
-    ? Exclude<TSpec['auth'], undefined>
-    : ContractAuthLevel.PUBLIC;
+  readonly auth: 'auth' extends keyof TSpec ? Exclude<TSpec['auth'], undefined> : ContractAuthLevel.PUBLIC;
   readonly params?: SpecField<TSpec, 'params'>;
   readonly query?: SpecField<TSpec, 'query'>;
   readonly body?: SpecField<TSpec, 'body'>;
@@ -92,7 +90,7 @@ function makeEndpoint<const TSpec extends EndpointSpec = EmptySpec>(
   method: ContractHttpMethod,
   routePath: string,
   description: string,
-  spec?: TSpec
+  spec?: TSpec,
 ): ApiEndpointContract<TSpec>;
 function makeEndpoint(
   domain: ContractDomain,
@@ -100,7 +98,7 @@ function makeEndpoint(
   method: ContractHttpMethod,
   routePath: string,
   description: string,
-  spec?: EndpointSpec
+  spec?: EndpointSpec,
 ): AnyApiEndpointContract {
   return {
     domain,
@@ -125,24 +123,24 @@ export function createContractGroup<T extends Record<string, AnyApiEndpointContr
     get: <const TSpec extends EndpointSpec & NoBody = EmptySpec>(
       routePath: string,
       description: string,
-      spec?: TSpec
+      spec?: TSpec,
     ) => ApiEndpointContract<TSpec>;
     post: <const TSpec extends EndpointSpec = EmptySpec>(
       routePath: string,
       description: string,
-      spec?: TSpec
+      spec?: TSpec,
     ) => ApiEndpointContract<TSpec>;
     put: <const TSpec extends EndpointSpec & NoQuery = EmptySpec>(
       routePath: string,
       description: string,
-      spec?: TSpec
+      spec?: TSpec,
     ) => ApiEndpointContract<TSpec>;
     del: <const TSpec extends EndpointSpec & NoQuery & NoBody = EmptySpec>(
       routePath: string,
       description: string,
-      spec?: TSpec
+      spec?: TSpec,
     ) => ApiEndpointContract<TSpec>;
-  }) => T
+  }) => T,
 ): T & { readonly mountPath: string } {
   const group = build({
     get: (routePath, description, spec) =>

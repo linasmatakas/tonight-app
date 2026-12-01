@@ -1,22 +1,14 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Row, Badge, Button, type RowProps } from '#shared/ui';
-import {
-  LayoutGap,
-  LayoutAlign,
-  LayoutJustify,
-  BadgeVariant,
-  ButtonVariant,
-  ButtonSize,
-} from '#shared/types';
+import { LayoutGap, LayoutAlign, LayoutJustify, BadgeVariant, ButtonVariant, ButtonSize } from '#shared/types';
 import { SnippetBox, type DocVariantItem } from '../storybookDocs';
 import { playRow } from './Row.play';
 
 const rowVariants: DocVariantItem[] = [
   {
     title: 'Header Split & Wrapping Tag Groups',
-    description:
-      'Pairs boolean gap shorthands (`sm`, `md`) with `between` and `wrap` for clean action rows.',
+    description: 'Pairs boolean gap shorthands (`sm`, `md`) with `between` and `wrap` for clean action rows.',
     render: () => (
       <SnippetBox className="space-y-4">
         <Row between md fullWidth>

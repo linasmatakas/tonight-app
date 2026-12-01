@@ -11,9 +11,7 @@ export interface SelectedCityState {
 function resolveInitialCity(): CityOption {
   const saved = getStorageItem(StorageKey.SELECTED_CITY);
   if (saved) {
-    const matched = POPULAR_CITIES.find(
-      (c) => c.city.toLowerCase() === saved.city.toLowerCase()
-    );
+    const matched = POPULAR_CITIES.find((c) => c.city.toLowerCase() === saved.city.toLowerCase());
     return matched ?? saved;
   }
   return POPULAR_CITIES[0];

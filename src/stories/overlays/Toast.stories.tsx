@@ -85,12 +85,7 @@ const ToastTriggerDemo: React.FC<ToastPlaygroundProps> = ({
   );
 };
 
-const ToastDocsVariantItem: React.FC<ToastPlaygroundProps> = ({
-  variant,
-  message,
-  subtext,
-  actionLabel,
-}) => {
+const ToastDocsVariantItem: React.FC<ToastPlaygroundProps> = ({ variant, message, subtext, actionLabel }) => {
   const triggerToast = useToast((s) => s.triggerToast);
 
   const actionFire = () => {
@@ -230,12 +225,9 @@ const renderPlaygroundCode = (args: Record<string, unknown>): string => {
   const message = String(args.message ?? playgroundArgs.message);
   const subtext = args.subtext ? String(args.subtext) : undefined;
   const actionLabel = args.actionLabel ? String(args.actionLabel) : undefined;
-  const variantKey =
-    Object.entries(ToastVariant).find(([, v]) => v === variant)?.[0] ?? 'SUCCESS';
+  const variantKey = Object.entries(ToastVariant).find(([, v]) => v === variant)?.[0] ?? 'SUCCESS';
 
-  const actionSnippet = actionLabel
-    ? `,\n  { action: { label: '${actionLabel}', onClick: actionOpenPlan } }`
-    : '';
+  const actionSnippet = actionLabel ? `,\n  { action: { label: '${actionLabel}', onClick: actionOpenPlan } }` : '';
 
   return `const triggerToast = useToast((s) => s.triggerToast);
 

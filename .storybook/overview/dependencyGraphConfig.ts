@@ -1,21 +1,12 @@
-import {
-  DependencyTier,
-  SrcLayerCategory,
-} from '#storybook/overview/dependencyGraphTypes';
+import { DependencyTier, SrcLayerCategory } from '#storybook/overview/dependencyGraphTypes';
 import { DEPENDENCY_BOUNDARY_RULES } from './dependencyBoundaryRules';
-import {
-  ClassificationRuleKind,
-  type DependencyGraphConfig,
-} from './dependencyGraph/types';
+import { ClassificationRuleKind, type DependencyGraphConfig } from './dependencyGraph/types';
 
 /**
  * Project-specific scan, classification, and architectural boundary rules
  * consumed by the generic dependency graph plugin.
  */
-export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
-  SrcLayerCategory,
-  DependencyTier
-> = {
+export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<SrcLayerCategory, DependencyTier> = {
   entryRoots: ['src', 'server.ts', 'server'],
   trackedPrefixes: ['src/', 'server/'],
   trackedExactFiles: ['server.ts'],
@@ -207,21 +198,11 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<
     allFeatures: (count) => `Used by ${count} features`,
     allUi: (count) => `Used by ${count} UI items`,
     allOrchestration: (count) => `Used by ${count} stores/hooks`,
-    orchestrationCategories: [
-      SrcLayerCategory.STORE,
-      SrcLayerCategory.STATE,
-      SrcLayerCategory.HOOKS,
-    ],
+    orchestrationCategories: [SrcLayerCategory.STORE, SrcLayerCategory.STATE, SrcLayerCategory.HOOKS],
   },
   cruiseOptions: {
     validate: true,
-    exclude: [
-      '^src/stories/',
-      '\\.test\\.',
-      '\\.play\\.',
-      '\\.stories\\.',
-      '\\.d\\.ts$',
-    ],
+    exclude: ['^src/stories/', '\\.test\\.', '\\.play\\.', '\\.stories\\.', '\\.d\\.ts$'],
     doNotFollow: {
       path: 'node_modules',
     },

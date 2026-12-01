@@ -41,8 +41,7 @@ const actionNoopClick = () => undefined;
 const selectableItemVariants: DocVariantItem[] = [
   {
     title: 'Card & Tile Geometries (TILE, CARD)',
-    description:
-      'Compare full-width horizontal `TILE` with metadata badge and vertical multi-column `CARD` layout.',
+    description: 'Compare full-width horizontal `TILE` with metadata badge and vertical multi-column `CARD` layout.',
     render: () => (
       <SnippetBox className="space-y-4 max-w-lg">
         <SelectableItem
@@ -97,8 +96,7 @@ const selectableItemVariants: DocVariantItem[] = [
   },
   {
     title: 'Disabled State',
-    description:
-      'Locked non-interactive state with muted opacity preventing click selection and key focus.',
+    description: 'Locked non-interactive state with muted opacity preventing click selection and key focus.',
     render: () => (
       <SnippetBox className="max-w-xs">
         <SelectableItem

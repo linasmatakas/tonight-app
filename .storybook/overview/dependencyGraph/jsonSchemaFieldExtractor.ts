@@ -26,9 +26,7 @@ export interface ZodSchemaNamingIndex {
   getModelName: (schema: unknown) => string | undefined;
 }
 
-export function buildZodSchemaNamingIndex(
-  schemasModule: Record<string, unknown>
-): ZodSchemaNamingIndex {
+export function buildZodSchemaNamingIndex(schemasModule: Record<string, unknown>): ZodSchemaNamingIndex {
   const schemaNames = new Map<unknown, string>();
   const modelNames = new Map<unknown, string>();
 
@@ -45,9 +43,7 @@ export function buildZodSchemaNamingIndex(
 }
 
 function toPascalModelName(propName: string, isArrayItem = false): string {
-  const base = propName
-    .replace(/[-_](\w)/g, (_, c: string) => c.toUpperCase())
-    .replace(/^\w/, (c) => c.toUpperCase());
+  const base = propName.replace(/[-_](\w)/g, (_, c: string) => c.toUpperCase()).replace(/^\w/, (c) => c.toUpperCase());
   return isArrayItem ? `${base}Item` : base;
 }
 
@@ -61,7 +57,7 @@ function registerNestedModel(
   kind: TypeModelKind,
   isDirect: boolean,
   parentName: string | undefined,
-  buildFields: () => TsPropertyField[]
+  buildFields: () => TsPropertyField[],
 ): string {
   const tier =
     kind === TypeModelKind.INTERFACE
@@ -113,7 +109,7 @@ function formatJsonSchemaType(
   models: Map<string, ExpandedTypeModel>,
   isDirect: boolean,
   resolveEnum: SharedEnumResolver,
-  parentName?: string
+  parentName?: string,
 ): string {
   if (!node) {
     return 'unknown';
@@ -121,18 +117,12 @@ function formatJsonSchemaType(
   if (Array.isArray(node.enum) && node.enum.length > 0) {
     const matchedEnum = resolveEnum(node.enum, propName);
     if (matchedEnum) {
-      return registerNestedModel(
-        models,
-        matchedEnum.name,
-        TypeModelKind.ENUM,
-        isDirect,
-        parentName,
-        () =>
-          matchedEnum.entries.map(([key, val]) => ({
-            name: key,
-            tsType: JSON.stringify(val),
-            optional: false,
-          }))
+      return registerNestedModel(models, matchedEnum.name, TypeModelKind.ENUM, isDirect, parentName, () =>
+        matchedEnum.entries.map(([key, val]) => ({
+          name: key,
+          tsType: JSON.stringify(val),
+          optional: false,
+        })),
       );
     }
     return node.enum.map((v) => JSON.stringify(v)).join(' | ');
@@ -149,7 +139,7 @@ function formatJsonSchemaType(
     if (items?.properties) {
       const name = items.title || toPascalModelName(propName, true);
       return `${registerNestedModel(models, name, TypeModelKind.INTERFACE, isDirect, parentName, () =>
-        extractObjectNodeFields(items, models, false, resolveEnum, undefined, name)
+        extractObjectNodeFields(items, models, false, resolveEnum, undefined, name),
       )}[]`;
     }
     return `${formatJsonSchemaType(items, propName, models, isDirect, resolveEnum, parentName)}[]`;
@@ -157,14 +147,10 @@ function formatJsonSchemaType(
   if (node.type === 'object' && node.properties) {
     const name = node.title || toPascalModelName(propName, false);
     return registerNestedModel(models, name, TypeModelKind.INTERFACE, isDirect, parentName, () =>
-      extractObjectNodeFields(node, models, false, resolveEnum, undefined, name)
+      extractObjectNodeFields(node, models, false, resolveEnum, undefined, name),
     );
   }
-  if (
-    node.type === 'object' &&
-    node.additionalProperties &&
-    typeof node.additionalProperties === 'object'
-  ) {
+  if (node.type === 'object' && node.additionalProperties && typeof node.additionalProperties === 'object') {
     return `Record<string, ${formatJsonSchemaType(node.additionalProperties, propName, models, isDirect, resolveEnum, parentName)}>`;
   }
   if (Array.isArray(node.type)) {
@@ -179,7 +165,7 @@ function extractObjectNodeFields(
   isDirect: boolean,
   resolveEnum: SharedEnumResolver,
   source?: RequestFieldSource,
-  parentName?: string
+  parentName?: string,
 ): TsPropertyField[] {
   const required = new Set(node.required ?? []);
   return Object.entries(node.properties ?? {}).map(([name, prop]) => ({
@@ -199,7 +185,7 @@ export function extractZodFields(
   isDirect: boolean,
   namingIndex: ZodSchemaNamingIndex,
   resolveEnum: SharedEnumResolver,
-  source?: RequestFieldSource
+  source?: RequestFieldSource,
 ): TsPropertyField[] {
   if (!schema) {
     return [];

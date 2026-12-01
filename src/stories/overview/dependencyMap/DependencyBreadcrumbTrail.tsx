@@ -11,9 +11,7 @@ export interface DependencyBreadcrumbTrailProps {
   actionClearTrail: () => void;
 }
 
-export const DependencyBreadcrumbTrail: React.FC<
-  DependencyBreadcrumbTrailProps
-> = ({
+export const DependencyBreadcrumbTrail: React.FC<DependencyBreadcrumbTrailProps> = ({
   trail,
   nodeById,
   selectedNodeId,
@@ -46,9 +44,7 @@ export const DependencyBreadcrumbTrail: React.FC<
 
           return (
             <div key={`${nodeId}-${idx}`} className="flex shrink-0 items-center gap-1">
-              {idx > 0 ? (
-                <ChevronRight className="h-3 w-3 shrink-0 text-zinc-600" />
-              ) : undefined}
+              {idx > 0 ? <ChevronRight className="h-3 w-3 shrink-0 text-zinc-600" /> : undefined}
 
               {isCurrent ? (
                 <span
@@ -56,14 +52,9 @@ export const DependencyBreadcrumbTrail: React.FC<
                   className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-blue-500/70 bg-blue-950/80 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white shadow-sm ring-1 ring-blue-500/40 select-none"
                 >
                   {getNodeIcon(node, 'h-3 w-3 shrink-0')}
-                  <span className="max-w-[130px] truncate sm:max-w-[180px]">
-                    {node.label}
-                  </span>
+                  <span className="max-w-[130px] truncate sm:max-w-[180px]">{node.label}</span>
                   {isLast ? (
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse"
-                    />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
                   ) : undefined}
                 </span>
               ) : (
@@ -74,9 +65,7 @@ export const DependencyBreadcrumbTrail: React.FC<
                   title={`Jump back to ${node.label}`}
                 >
                   {getNodeIcon(node, 'h-3 w-3 shrink-0')}
-                  <span className="max-w-[130px] truncate sm:max-w-[180px]">
-                    {node.label}
-                  </span>
+                  <span className="max-w-[130px] truncate sm:max-w-[180px]">{node.label}</span>
                 </button>
               )}
             </div>

@@ -15,8 +15,10 @@ import { DependencyTier } from '#storybook/overview/dependencyGraphTypes';
 const REGISTERED_ROUTES = getRegisteredRouteSummaries(srcGraph.routes);
 
 function SrcDependencyMapDashboard(): React.ReactElement {
-  const { graph, view, selection, actions, scrollViewportRef, boardRef } =
-    useDependencyMapState(srcGraph, REGISTERED_ROUTES);
+  const { graph, view, selection, actions, scrollViewportRef, boardRef } = useDependencyMapState(
+    srcGraph,
+    REGISTERED_ROUTES,
+  );
 
   const rightTierColumns: Array<{
     tier: DependencyTier;
@@ -37,12 +39,7 @@ function SrcDependencyMapDashboard(): React.ReactElement {
         view={view}
         actions={actions}
       >
-        <DependencyInspectorDrawer
-          nodeById={graph.nodeById}
-          view={view}
-          selection={selection}
-          actions={actions}
-        />
+        <DependencyInspectorDrawer nodeById={graph.nodeById} view={view} selection={selection} actions={actions} />
       </DependencyMapHeader>
 
       <div

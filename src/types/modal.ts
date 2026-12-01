@@ -69,9 +69,7 @@ export interface ModalPayloadMap {
 
 export interface ActiveModalState {
   readonly type: ModalType;
-  readonly renderWith: <R>(
-    renderModal: <K extends ModalType>(type: K, payload?: ModalPayloadMap[K]) => R
-  ) => R;
+  readonly renderWith: <R>(renderModal: <K extends ModalType>(type: K, payload?: ModalPayloadMap[K]) => R) => R;
 }
 
 export type ActiveModal = ActiveModalState | undefined;

@@ -1,22 +1,11 @@
 import React, { useLayoutEffect, useState } from 'react';
-import {
-  Title,
-  Subtitle,
-  Description,
-  Source,
-  useOf,
-} from '@storybook/blocks';
+import { Title, Subtitle, Description, Source, useOf } from '@storybook/blocks';
 import { addons } from 'storybook/internal/preview-api';
 import { SNIPPET_RENDERED } from 'storybook/internal/docs-tools';
 import { ThemeProvider, themes, typography } from '@storybook/theming';
 import { Code2 } from 'lucide-react';
 import { ToastContainer } from '#shell';
-import {
-  applyEnumLabels,
-  extractVariantCode,
-  type DocVariantItem,
-  type StoryArgTypes,
-} from '#storybook/storybookDocs';
+import { applyEnumLabels, extractVariantCode, type DocVariantItem, type StoryArgTypes } from '#storybook/storybookDocs';
 
 const darkThemeWithTypography = {
   ...themes.dark,

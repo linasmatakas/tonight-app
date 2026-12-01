@@ -14,22 +14,14 @@ import {
 import { toActivityCategory } from '#shared/schemas/common';
 import { activitiesContracts } from '#shared/schemas/activities';
 import { getTimeSlotSortOrder } from '../utils/timeSlot';
-import {
-  getUserTonightDate,
-  isActivityExpired,
-  getTimeUntilLocalCutoff,
-} from '#shared/utils/tonightCycle';
+import { getUserTonightDate, isActivityExpired, getTimeUntilLocalCutoff } from '#shared/utils/tonightCycle';
 import { stringToDate } from '#shared/utils/date';
 import { bindContractRoute } from '../middleware/contractMiddleware';
 
 export const activityRouter = Router();
 
 // Helper: format activity for client responses without leaking private userId and preserving optional properties
-function formatActivityResponse(
-  act: StoredActivity,
-  currentUserId: number | undefined,
-  referenceDate: Date
-) {
+function formatActivityResponse(act: StoredActivity, currentUserId: number | undefined, referenceDate: Date) {
   const userPlusOnes = db.plusOnes[String(act.id)] || [];
   const hasPlusOned = currentUserId !== undefined ? userPlusOnes.includes(currentUserId) : false;
   const isAuthor = currentUserId !== undefined ? act.userId === currentUserId : false;
@@ -77,27 +69,22 @@ function formatActivityResponse(
 export function getUserTodayActivities(userId: number, userDate?: string): StoredActivity[] {
   const activeTonightDate = userDate || getUserTonightDate();
   return db.activities.filter(
-    (a) =>
-      a.date === activeTonightDate &&
-      (a.userId === userId || (db.plusOnes[String(a.id)] || []).includes(userId))
+    (a) => a.date === activeTonightDate && (a.userId === userId || (db.plusOnes[String(a.id)] || []).includes(userId)),
   );
 }
 
 // Get Activities with scope (city | region | worldwide | home) & category & sort filters
-bindContractRoute(
-  activityRouter,
-  activitiesContracts.getActivities,
-  (_req, res, { query: queryParams, user }) => {
-    const currentUserId = user?.id;
+bindContractRoute(activityRouter, activitiesContracts.getActivities, (_req, res, { query: queryParams, user }) => {
+  const currentUserId = user?.id;
 
-    const scope = queryParams.scope || ScopeFilter.WORLDWIDE;
-    const city = queryParams.city || '';
-    const category = queryParams.category || 'all';
-    const sort = queryParams.sort || FeedSortOrder.TRENDING;
-    const q = (queryParams.q || '').trim().toLowerCase();
-    const includePast = queryParams.includePast === true || queryParams.includePast === 'true';
-    const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
-    const referenceDate = stringToDate(userTonightDate, true);
+  const scope = queryParams.scope || ScopeFilter.WORLDWIDE;
+  const city = queryParams.city || '';
+  const category = queryParams.category || 'all';
+  const sort = queryParams.sort || FeedSortOrder.TRENDING;
+  const q = (queryParams.q || '').trim().toLowerCase();
+  const includePast = queryParams.includePast === true || queryParams.includePast === 'true';
+  const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
+  const referenceDate = stringToDate(userTonightDate, true);
 
   let filtered = [...db.activities];
 
@@ -137,7 +124,7 @@ bindContractRoute(
         act.title.toLowerCase().includes(q) ||
         (act.description && act.description.toLowerCase().includes(q)) ||
         (act.venueOrPlace && act.venueOrPlace.toLowerCase().includes(q)) ||
-        (act.city && act.city.toLowerCase().includes(q))
+        (act.city && act.city.toLowerCase().includes(q)),
     );
   }
 
@@ -146,7 +133,9 @@ bindContractRoute(
     filtered.sort((a, b) => {
       const orderA = getTimeSlotSortOrder(a.timeSlot);
       const orderB = getTimeSlotSortOrder(b.timeSlot);
-      if (orderA !== orderB) {return orderA - orderB;}
+      if (orderA !== orderB) {
+        return orderA - orderB;
+      }
       return b.plusOnesCount - a.plusOnesCount;
     });
   } else if (sort === FeedSortOrder.TRENDING) {
@@ -157,9 +146,7 @@ bindContractRoute(
 
   // Anonymize & enrich response:
   // Never expose author's private email or user ID.
-  const responseData = filtered.map((act) =>
-    formatActivityResponse(act, currentUserId, referenceDate)
-  );
+  const responseData = filtered.map((act) => formatActivityResponse(act, currentUserId, referenceDate));
 
   const cutoffInfo = getTimeUntilLocalCutoff();
 
@@ -178,7 +165,7 @@ function assignUserSlot(
   userId: number,
   userDate: string,
   activityId: number,
-  preferredSlot?: number
+  preferredSlot?: number,
 ): number | undefined {
   const key = getSlotKey(userId, userDate);
   const map = (db.userSlots[key] ??= {});
@@ -222,11 +209,7 @@ function clearActivitySlots(userDate: string, activityId: number): void {
   }
 }
 
-function getFormattedTonightActivities(
-  userId: number,
-  userDate: string,
-  referenceDate: Date
-) {
+function getFormattedTonightActivities(userId: number, userDate: string, referenceDate: Date) {
   const map = db.userSlots[getSlotKey(userId, userDate)] ?? {};
   return TONIGHT_SLOTS.flatMap((slot) => {
     const act = db.activities.find((a) => a.id === map[String(slot)] && a.date === userDate);
@@ -252,84 +235,73 @@ bindContractRoute(
       remaining: Math.max(0, 3 - activities.length),
       maxDaily: 3,
     });
-  }
+  },
 );
 
 // Move or swap a locked-in activity between tonight slots
-bindContractRoute(
-  activityRouter,
-  activitiesContracts.moveTonightSlot,
-  (_req, res, { body: parsedBody, user }) => {
-    const userTonightDate = parsedBody.userDate || getUserTonightDate();
-    const referenceDate = stringToDate(userTonightDate, true);
-    const { fromSlot, toSlot } = parsedBody;
-    const map = db.userSlots[getSlotKey(user.id, userTonightDate)];
+bindContractRoute(activityRouter, activitiesContracts.moveTonightSlot, (_req, res, { body: parsedBody, user }) => {
+  const userTonightDate = parsedBody.userDate || getUserTonightDate();
+  const referenceDate = stringToDate(userTonightDate, true);
+  const { fromSlot, toSlot } = parsedBody;
+  const map = db.userSlots[getSlotKey(user.id, userTonightDate)];
 
-    if (map && fromSlot !== toSlot && map[String(fromSlot)] !== undefined) {
-      const fromId = map[String(fromSlot)];
-      const toId = map[String(toSlot)];
-      map[String(toSlot)] = fromId;
-      if (toId !== undefined) {
-        map[String(fromSlot)] = toId;
-      } else {
-        delete map[String(fromSlot)];
-      }
-      saveDb();
+  if (map && fromSlot !== toSlot && map[String(fromSlot)] !== undefined) {
+    const fromId = map[String(fromSlot)];
+    const toId = map[String(toSlot)];
+    map[String(toSlot)] = fromId;
+    if (toId !== undefined) {
+      map[String(fromSlot)] = toId;
+    } else {
+      delete map[String(fromSlot)];
     }
-
-    res.json({
-      activities: getFormattedTonightActivities(user.id, userTonightDate, referenceDate),
-    });
+    saveDb();
   }
-);
+
+  res.json({
+    activities: getFormattedTonightActivities(user.id, userTonightDate, referenceDate),
+  });
+});
 
 // Get a single activity by ID for direct link views
-bindContractRoute(
-  activityRouter,
-  activitiesContracts.getActivityById,
-  (_req, res, { params, user }) => {
-    const activityId = Number(params.id);
-    if (!Number.isInteger(activityId) || activityId <= 0) {
-      return res.status(404).json({ error: 'Activity not found' });
-    }
-
-    const found = db.activities.find((a) => a.id === activityId);
-    if (!found) {
-      return res.status(404).json({ error: 'Activity not found' });
-    }
-
-    const referenceDate = stringToDate(getUserTonightDate(), true);
-    res.json({
-      activity: formatActivityResponse(found, user?.id, referenceDate),
-    });
+bindContractRoute(activityRouter, activitiesContracts.getActivityById, (_req, res, { params, user }) => {
+  const activityId = Number(params.id);
+  if (!Number.isInteger(activityId) || activityId <= 0) {
+    return res.status(404).json({ error: 'Activity not found' });
   }
-);
+
+  const found = db.activities.find((a) => a.id === activityId);
+  if (!found) {
+    return res.status(404).json({ error: 'Activity not found' });
+  }
+
+  const referenceDate = stringToDate(getUserTonightDate(), true);
+  res.json({
+    activity: formatActivityResponse(found, user?.id, referenceDate),
+  });
+});
 
 // Create an activity (ENFORCES 3 ACTIVITIES PER DAY PER USER & LINKS TRENDING IDEAS)
-bindContractRoute(
-  activityRouter,
-  activitiesContracts.addActivity,
-  (_req, res, { body: parsedBody, user }) => {
-    const userTonightDate = parsedBody.date || getUserTonightDate();
-    const today = userTonightDate;
-    const referenceDate = stringToDate(userTonightDate, true);
-    const userActivities = getUserTodayActivities(user.id, userTonightDate);
-    const {
-      title,
-      description,
-      category,
-      scope: activityScope = PlanScope.CITY,
-      venueOrPlace,
-      venueAddress,
-      lat,
-      lng,
-      city,
-      region,
-      country,
-      timeSlot,
-      vibe,
-      useAlias,
-    } = parsedBody;
+bindContractRoute(activityRouter, activitiesContracts.addActivity, (_req, res, { body: parsedBody, user }) => {
+  const userTonightDate = parsedBody.date || getUserTonightDate();
+  const today = userTonightDate;
+  const referenceDate = stringToDate(userTonightDate, true);
+  const userActivities = getUserTodayActivities(user.id, userTonightDate);
+  const {
+    title,
+    description,
+    category,
+    scope: activityScope = PlanScope.CITY,
+    venueOrPlace,
+    venueAddress,
+    lat,
+    lng,
+    city,
+    region,
+    country,
+    timeSlot,
+    vibe,
+    useAlias,
+  } = parsedBody;
 
   const cleanTitle = title.trim();
   const normalizedTitle = cleanTitle.toLowerCase();
@@ -340,7 +312,7 @@ bindContractRoute(
     (a) =>
       a.date === today &&
       (targetCity ? a.city?.toLowerCase() === targetCity : !a.city) &&
-      a.title.trim().toLowerCase() === normalizedTitle
+      a.title.trim().toLowerCase() === normalizedTitle,
   );
 
   if (existingActivity) {
@@ -350,11 +322,7 @@ bindContractRoute(
 
     if (isAlreadyDoing) {
       const slot = assignUserSlot(user.id, userTonightDate, existingActivity.id);
-      const formattedExisting = formatActivityResponse(
-        existingActivity,
-        user.id,
-        referenceDate
-      );
+      const formattedExisting = formatActivityResponse(existingActivity, user.id, referenceDate);
       return res.status(200).json({
         activity: {
           ...formattedExisting,
@@ -369,7 +337,8 @@ bindContractRoute(
 
     if (userActivities.length >= 3) {
       return res.status(400).json({
-        error: 'Daily limit reached: You can only lock in up to 3 activities for tonight! Free up a slot to do this too.',
+        error:
+          'Daily limit reached: You can only lock in up to 3 activities for tonight! Free up a slot to do this too.',
         code: 'LIMIT_REACHED',
         maxDaily: 3,
       });
@@ -383,11 +352,7 @@ bindContractRoute(
     const slot = assignUserSlot(user.id, userTonightDate, existingActivity.id, parsedBody.slot);
     saveDb();
 
-    const formattedJoined = formatActivityResponse(
-      existingActivity,
-      user.id,
-      referenceDate
-    );
+    const formattedJoined = formatActivityResponse(existingActivity, user.id, referenceDate);
 
     return res.status(200).json({
       activity: {
@@ -404,7 +369,8 @@ bindContractRoute(
   // Check daily 3 plans limit
   if (userActivities.length >= 3) {
     return res.status(400).json({
-      error: 'Daily limit reached: You can only lock in up to 3 activities for tonight! Remove one of your current plans to make room.',
+      error:
+        'Daily limit reached: You can only lock in up to 3 activities for tonight! Remove one of your current plans to make room.',
       code: 'LIMIT_REACHED',
       maxDaily: 3,
     });
@@ -413,7 +379,7 @@ bindContractRoute(
   const validatedCategory = toActivityCategory(category, CityCategory.DINING);
   const isHome = activityScope === PlanScope.HOME;
 
-  const useAliasForPost = useAlias !== undefined ? Boolean(useAlias) : (user.useAlias !== false);
+  const useAliasForPost = useAlias !== undefined ? Boolean(useAlias) : user.useAlias !== false;
   const authorDisplayName = user.displayName || user.email.split('@')[0];
   const postAlias = user.anonymousAlias || 'Anonymous Night Owl';
   const newId = getNextActivityId();
@@ -425,14 +391,17 @@ bindContractRoute(
     description: description?.trim() || undefined,
     category: validatedCategory,
     venueOrPlace: venueOrPlace?.trim() || undefined,
-    venueAddress: isHome ? undefined : (venueAddress?.trim() || undefined),
-    lat: isHome ? undefined : (typeof lat === 'number' ? lat : undefined),
-    lng: isHome ? undefined : (typeof lng === 'number' ? lng : undefined),
-    city: isHome ? undefined : (city?.trim() || undefined),
-    region: isHome ? undefined : (region?.trim() || undefined),
-    country: isHome ? undefined : (country?.trim() || undefined),
+    venueAddress: isHome ? undefined : venueAddress?.trim() || undefined,
+    lat: isHome ? undefined : typeof lat === 'number' ? lat : undefined,
+    lng: isHome ? undefined : typeof lng === 'number' ? lng : undefined,
+    city: isHome ? undefined : city?.trim() || undefined,
+    region: isHome ? undefined : region?.trim() || undefined,
+    country: isHome ? undefined : country?.trim() || undefined,
     scope: activityScope,
-    timeSlot: timeSlot && timeSlot.trim() !== TimeSlot.ANYTIME && timeSlot.trim() !== '' ? (timeSlot.trim() as TimeSlot) : undefined,
+    timeSlot:
+      timeSlot && timeSlot.trim() !== TimeSlot.ANYTIME && timeSlot.trim() !== ''
+        ? (timeSlot.trim() as TimeSlot)
+        : undefined,
     vibe: vibe as ActivityVibe | undefined,
     plusOnesCount: 1,
     usedAlias: useAliasForPost,
@@ -450,11 +419,7 @@ bindContractRoute(
   const slot = assignUserSlot(user.id, userTonightDate, newId, parsedBody.slot);
   saveDb();
 
-  const formattedCreated = formatActivityResponse(
-    newActivity,
-    user.id,
-    referenceDate
-  );
+  const formattedCreated = formatActivityResponse(newActivity, user.id, referenceDate);
 
   res.status(201).json({
     activity: {
@@ -473,111 +438,108 @@ bindContractRoute(
   activityRouter,
   activitiesContracts.togglePlusOne,
   (_req, res, { params: { id }, body: parsedBody, user }) => {
-  const numericId = parseInt(id, 10);
-  const activity = db.activities.find((a) => a.id === numericId || String(a.id) === String(id));
-  if (!activity) {
-    return res.status(404).json({ error: 'Activity not found' });
-  }
-
-  const actIdStr = String(activity.id);
-  if (!db.plusOnes[actIdStr]) {
-    db.plusOnes[actIdStr] = [];
-  }
-
-  // Ensure author is recognized in planners list
-  if (activity.userId && !db.plusOnes[actIdStr].includes(activity.userId)) {
-    db.plusOnes[actIdStr].unshift(activity.userId);
-  }
-
-  const userTonightDate = parsedBody.userDate || getUserTonightDate();
-  const referenceDate = stringToDate(userTonightDate, true);
-
-  const isExpired = isActivityExpired(stringToDate(activity.date, true), referenceDate);
-  if (isExpired) {
-    return res.status(400).json({
-      error: 'This activity has ended and can no longer be joined.',
-      code: 'ACTIVITY_EXPIRED',
-    });
-  }
-
-  const userIndex = db.plusOnes[actIdStr].indexOf(user.id);
-  const userActivities = getUserTodayActivities(user.id, userTonightDate);
-  let hasPlusOned: boolean;
-  let assignedSlot: number | undefined;
-
-  if (userIndex >= 0) {
-    // Leave plan / remove +1
-    const currentPlanners = db.plusOnes[actIdStr].filter((uid) => uid !== user.id);
-
-    if (currentPlanners.length > 0) {
-      db.plusOnes[actIdStr] = currentPlanners;
-      activity.plusOnesCount = currentPlanners.length;
-      clearUserSlot(user.id, activity.date, activity.id);
-
-      if (activity.userId === user.id) {
-        const nextAuthorId = currentPlanners[0];
-        activity.userId = nextAuthorId;
-        const nextAuthorUser = db.users.find((u) => u.id === nextAuthorId);
-        if (nextAuthorUser) {
-          const useAlias = nextAuthorUser.useAlias !== false;
-          activity.usedAlias = useAlias;
-          const authorDisplay = useAlias
-            ? (nextAuthorUser.anonymousAlias || 'Anonymous Night Owl')
-            : (nextAuthorUser.displayName || nextAuthorUser.email.split('@')[0]);
-          activity.anonymousAuthor = {
-            alias: authorDisplay,
-            avatarColor: nextAuthorUser.avatarColor || AvatarColor.VIOLET,
-            badgeIcon: activity.anonymousAuthor?.badgeIcon || 'Sparkles',
-          };
-        }
-      }
-    } else {
-      // Nobody else left: delete activity
-      const actIdx = db.activities.findIndex((a) => a.id === activity.id);
-      if (actIdx >= 0) {
-        db.activities.splice(actIdx, 1);
-      }
-      delete db.plusOnes[actIdStr];
-      clearActivitySlots(activity.date, activity.id);
+    const numericId = parseInt(id, 10);
+    const activity = db.activities.find((a) => a.id === numericId || String(a.id) === String(id));
+    if (!activity) {
+      return res.status(404).json({ error: 'Activity not found' });
     }
-    hasPlusOned = false;
-  } else {
-    // Add +1
-    if (userActivities.length >= 3) {
+
+    const actIdStr = String(activity.id);
+    if (!db.plusOnes[actIdStr]) {
+      db.plusOnes[actIdStr] = [];
+    }
+
+    // Ensure author is recognized in planners list
+    if (activity.userId && !db.plusOnes[actIdStr].includes(activity.userId)) {
+      db.plusOnes[actIdStr].unshift(activity.userId);
+    }
+
+    const userTonightDate = parsedBody.userDate || getUserTonightDate();
+    const referenceDate = stringToDate(userTonightDate, true);
+
+    const isExpired = isActivityExpired(stringToDate(activity.date, true), referenceDate);
+    if (isExpired) {
       return res.status(400).json({
-        error: 'All 3 slots for tonight are locked in! Free up a slot in your itinerary if you want to do this too.',
-        code: 'LIMIT_REACHED',
-        maxDaily: 3,
+        error: 'This activity has ended and can no longer be joined.',
+        code: 'ACTIVITY_EXPIRED',
       });
     }
 
-    db.plusOnes[actIdStr].push(user.id);
-    activity.plusOnesCount = db.plusOnes[actIdStr].length;
-    assignedSlot = assignUserSlot(user.id, activity.date, activity.id);
-    hasPlusOned = true;
-  }
+    const userIndex = db.plusOnes[actIdStr].indexOf(user.id);
+    const userActivities = getUserTodayActivities(user.id, userTonightDate);
+    let hasPlusOned: boolean;
+    let assignedSlot: number | undefined;
 
-  saveDb();
+    if (userIndex >= 0) {
+      // Leave plan / remove +1
+      const currentPlanners = db.plusOnes[actIdStr].filter((uid) => uid !== user.id);
 
-  const updatedUserActivities = getUserTodayActivities(user.id, userTonightDate);
+      if (currentPlanners.length > 0) {
+        db.plusOnes[actIdStr] = currentPlanners;
+        activity.plusOnesCount = currentPlanners.length;
+        clearUserSlot(user.id, activity.date, activity.id);
 
-  res.json({
-    id: activity.id,
-    plusOnesCount: activity.plusOnesCount,
-    hasPlusOned,
-    inMyTonight: hasPlusOned,
-    ...(assignedSlot !== undefined ? { slot: assignedSlot } : {}),
-    currentCount: updatedUserActivities.length,
-    remaining: Math.max(0, 3 - updatedUserActivities.length),
-  });
-});
+        if (activity.userId === user.id) {
+          const nextAuthorId = currentPlanners[0];
+          activity.userId = nextAuthorId;
+          const nextAuthorUser = db.users.find((u) => u.id === nextAuthorId);
+          if (nextAuthorUser) {
+            const useAlias = nextAuthorUser.useAlias !== false;
+            activity.usedAlias = useAlias;
+            const authorDisplay = useAlias
+              ? nextAuthorUser.anonymousAlias || 'Anonymous Night Owl'
+              : nextAuthorUser.displayName || nextAuthorUser.email.split('@')[0];
+            activity.anonymousAuthor = {
+              alias: authorDisplay,
+              avatarColor: nextAuthorUser.avatarColor || AvatarColor.VIOLET,
+              badgeIcon: activity.anonymousAuthor?.badgeIcon || 'Sparkles',
+            };
+          }
+        }
+      } else {
+        // Nobody else left: delete activity
+        const actIdx = db.activities.findIndex((a) => a.id === activity.id);
+        if (actIdx >= 0) {
+          db.activities.splice(actIdx, 1);
+        }
+        delete db.plusOnes[actIdStr];
+        clearActivitySlots(activity.date, activity.id);
+      }
+      hasPlusOned = false;
+    } else {
+      // Add +1
+      if (userActivities.length >= 3) {
+        return res.status(400).json({
+          error: 'All 3 slots for tonight are locked in! Free up a slot in your itinerary if you want to do this too.',
+          code: 'LIMIT_REACHED',
+          maxDaily: 3,
+        });
+      }
+
+      db.plusOnes[actIdStr].push(user.id);
+      activity.plusOnesCount = db.plusOnes[actIdStr].length;
+      assignedSlot = assignUserSlot(user.id, activity.date, activity.id);
+      hasPlusOned = true;
+    }
+
+    saveDb();
+
+    const updatedUserActivities = getUserTodayActivities(user.id, userTonightDate);
+
+    res.json({
+      id: activity.id,
+      plusOnesCount: activity.plusOnesCount,
+      hasPlusOned,
+      inMyTonight: hasPlusOned,
+      ...(assignedSlot !== undefined ? { slot: assignedSlot } : {}),
+      currentCount: updatedUserActivities.length,
+      remaining: Math.max(0, 3 - updatedUserActivities.length),
+    });
+  },
+);
 
 // Delete or Free Slot
-bindContractRoute(
-  activityRouter,
-  activitiesContracts.deleteActivity,
-  (_req, res, { params: { id }, user }) => {
-
+bindContractRoute(activityRouter, activitiesContracts.deleteActivity, (_req, res, { params: { id }, user }) => {
   const numericId = parseInt(id, 10);
   const index = db.activities.findIndex((a) => a.id === numericId || String(a.id) === String(id));
   if (index < 0) {
@@ -612,8 +574,8 @@ bindContractRoute(
         const useAlias = nextAuthorUser.useAlias !== false;
         activity.usedAlias = useAlias;
         const authorDisplay = useAlias
-          ? (nextAuthorUser.anonymousAlias || 'Anonymous Night Owl')
-          : (nextAuthorUser.displayName || nextAuthorUser.email.split('@')[0]);
+          ? nextAuthorUser.anonymousAlias || 'Anonymous Night Owl'
+          : nextAuthorUser.displayName || nextAuthorUser.email.split('@')[0];
         activity.anonymousAuthor = {
           alias: authorDisplay,
           avatarColor: nextAuthorUser.avatarColor || AvatarColor.VIOLET,

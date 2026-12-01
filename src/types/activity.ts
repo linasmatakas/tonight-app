@@ -166,4 +166,3 @@ export interface DeleteActivityResponse {
   deletedId?: number;
   remainingCount?: number;
 }
-

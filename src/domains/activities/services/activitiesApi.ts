@@ -1,10 +1,6 @@
 import { api } from '#shared/services/apiClient';
 import { activitiesContracts } from '#shared/schemas/activities';
-import {
-  FetchActivitiesParams,
-  AddActivityRequest,
-  MoveTonightSlotRequest,
-} from '#shared/types';
+import { FetchActivitiesParams, AddActivityRequest, MoveTonightSlotRequest } from '#shared/types';
 
 export const activitiesApi = {
   getActivities: (params: FetchActivitiesParams, cancelGroup?: string) =>

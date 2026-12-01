@@ -3,7 +3,15 @@ import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAppForm } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
-import { AuthFormField, ButtonSize, ButtonVariant, IconSize, IconTone, ToastVariant, LabelVariant } from '#shared/types';
+import {
+  AuthFormField,
+  ButtonSize,
+  ButtonVariant,
+  IconSize,
+  IconTone,
+  ToastVariant,
+  LabelVariant,
+} from '#shared/types';
 import { loginUserSchema } from '#shared/schemas/auth';
 import { Form, Icon, IconButton, InputField, FormErrorBanner } from '#shared/ui';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
@@ -14,11 +22,7 @@ export interface LoginFormProps {
   onSubmittingChange?: (submitting: boolean) => void;
 }
 
-export function LoginForm({
-  onSuccess,
-  formId,
-  onSubmittingChange,
-}: LoginFormProps) {
+export function LoginForm({ onSuccess, formId, onSubmittingChange }: LoginFormProps) {
   const loginWithEmail = useAuth((s) => s.loginWithEmail);
   const triggerToast = useToast((s) => s.triggerToast);
 
@@ -91,10 +95,7 @@ export function LoginForm({
   return (
     <Form id={formId} onSubmit={actionSubmit}>
       {/* Quick Test Users Autofill Pills */}
-      <QuickTestUsersSwitcher
-        onSelectUser={actionSelectTestUser}
-        disabled={isDisabled}
-      />
+      <QuickTestUsersSwitcher onSelectUser={actionSelectTestUser} disabled={isDisabled} />
 
       {/* Email Field with direct spread */}
       <InputField

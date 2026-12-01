@@ -10,15 +10,10 @@ import { TonightItineraryHero } from './TonightItineraryHero';
 import { ScopeFilterBar } from './ScopeFilterBar';
 import { ActivityCard } from './ActivityCard';
 import { ActivityCardSkeleton } from './ActivityCardSkeleton';
-import {
-  EmptyState,
-  Skeleton,
-  Stack,
-  Icon,
-} from '#shared/ui';
+import { EmptyState, Skeleton, Stack, Icon } from '#shared/ui';
 
 const TonightDashboardMap = React.lazy(() =>
-  import('./TonightDashboardMap').then((m) => ({ default: m.TonightDashboardMap }))
+  import('./TonightDashboardMap').then((m) => ({ default: m.TonightDashboardMap })),
 );
 import {
   FeedViewMode,

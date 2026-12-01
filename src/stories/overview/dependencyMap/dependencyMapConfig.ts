@@ -120,8 +120,7 @@ export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
   [DependencyTier.ORCHESTRATION]: {
     columnTitle: '2. Client State & Services',
     tierBadge: 'border-orange-500/40 bg-orange-950/50 text-orange-300',
-    columnSurface:
-      'rounded-xl border border-orange-500/15 bg-orange-950/10 p-3.5',
+    columnSurface: 'rounded-xl border border-orange-500/15 bg-orange-950/10 p-3.5',
     columnDivider: 'border-orange-500/20',
     columnHeader: 'text-orange-400',
     groupTitle: 'text-orange-300',
@@ -132,8 +131,7 @@ export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
   [DependencyTier.BUILDING_BLOCKS]: {
     columnTitle: '3. Shared UI System',
     tierBadge: 'border-fuchsia-500/40 bg-fuchsia-950/50 text-fuchsia-300',
-    columnSurface:
-      'rounded-xl border border-fuchsia-500/15 bg-fuchsia-950/10 p-3.5',
+    columnSurface: 'rounded-xl border border-fuchsia-500/15 bg-fuchsia-950/10 p-3.5',
     columnDivider: 'border-fuchsia-500/20',
     columnHeader: 'text-fuchsia-400',
     groupTitle: 'text-fuchsia-300',
@@ -144,8 +142,7 @@ export const TIER_THEMES: Record<DependencyTier, TierTheme> = {
   [DependencyTier.CONTRACTS_AND_DATA]: {
     columnTitle: '4. Shared Foundations & Contracts',
     tierBadge: 'border-violet-500/40 bg-violet-950/50 text-violet-300',
-    columnSurface:
-      'rounded-xl border border-violet-500/15 bg-violet-950/10 p-3.5',
+    columnSurface: 'rounded-xl border border-violet-500/15 bg-violet-950/10 p-3.5',
     columnDivider: 'border-violet-500/20',
     columnHeader: 'text-violet-400',
     groupTitle: 'text-violet-300',
@@ -203,10 +200,7 @@ export interface BoundaryRuleCategoryMeta {
   order: number;
 }
 
-export const BOUNDARY_RULE_CATEGORY_META: Record<
-  BoundaryRuleName,
-  BoundaryRuleCategoryMeta
-> = {
+export const BOUNDARY_RULE_CATEGORY_META: Record<BoundaryRuleName, BoundaryRuleCategoryMeta> = {
   [BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT]: {
     scope: 'Col 1 → Col 2/3 → Col 4',
     order: 1,

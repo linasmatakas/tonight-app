@@ -32,4 +32,3 @@ export interface VenueMarkerOptions extends Coordinates {
   title: string;
   subtitle?: string;
 }
-

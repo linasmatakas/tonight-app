@@ -24,11 +24,7 @@ export interface UseCityAutocompleteParams {
 /**
  * Private TanStack Query hook for debounced, race-safe city autocomplete.
  */
-export function useCityAutocomplete({
-  query,
-  enabled,
-  debounceMs = 180,
-}: UseCityAutocompleteParams) {
+export function useCityAutocomplete({ query, enabled, debounceMs = 180 }: UseCityAutocompleteParams) {
   const trimmed = query.trim();
   const debouncedQuery = useDebouncedValue(trimmed, debounceMs);
   const shouldFetch = enabled && debouncedQuery.length > 0;
@@ -38,10 +34,7 @@ export function useCityAutocomplete({
     enabled: shouldFetch,
     staleTime: 60_000,
     queryFn: async () => {
-      const res = await placesApi.autocompleteCities(
-        debouncedQuery,
-        CITY_AUTOCOMPLETE_CANCEL_GROUP
-      );
+      const res = await placesApi.autocompleteCities(debouncedQuery, CITY_AUTOCOMPLETE_CANCEL_GROUP);
       if (!res.ok) {
         throw res.error;
       }
@@ -74,13 +67,7 @@ export interface UseVenueSearchParams {
 /**
  * Private TanStack Query hook for debounced, race-safe venue search.
  */
-export function useVenueSearch({
-  query,
-  city,
-  center,
-  enabled = true,
-  debounceMs = 280,
-}: UseVenueSearchParams): {
+export function useVenueSearch({ query, city, center, enabled = true, debounceMs = 280 }: UseVenueSearchParams): {
   results: PlaceSearchResult[];
   source: PlaceSource | undefined;
   isLoading: boolean;
@@ -101,12 +88,7 @@ export function useVenueSearch({
     enabled: shouldFetch,
     staleTime: 60_000,
     queryFn: async () => {
-      const res = await placesApi.searchPlaces(
-        debouncedQuery,
-        city,
-        center,
-        VENUE_SEARCH_CANCEL_GROUP
-      );
+      const res = await placesApi.searchPlaces(debouncedQuery, city, center, VENUE_SEARCH_CANCEL_GROUP);
       if (!res.ok) {
         throw res.error;
       }
@@ -121,7 +103,7 @@ export function useVenueSearch({
     source:
       !enabled || trimmed.length < 2
         ? undefined
-        : searchQuery.data?.source ?? (searchQuery.data ? PlaceSource.GOOGLE : undefined),
+        : (searchQuery.data?.source ?? (searchQuery.data ? PlaceSource.GOOGLE : undefined)),
     isLoading: isDebouncing || (shouldFetch && searchQuery.isFetching),
   };
 }
@@ -130,11 +112,7 @@ export function useVenueSearch({
  * Private TanStack Query mutation hook for reverse-geocoding dropped map pins.
  */
 export function useReverseGeocode() {
-  const { mutateAsync, isPending } = useMutation<
-    ApiResult<ReverseGeocodeResponse>,
-    Error,
-    Coordinates
-  >({
+  const { mutateAsync, isPending } = useMutation<ApiResult<ReverseGeocodeResponse>, Error, Coordinates>({
     mutationFn: ({ lat, lng }) => placesApi.reverseGeocode(lat, lng),
   });
 

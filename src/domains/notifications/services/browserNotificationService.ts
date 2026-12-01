@@ -1,12 +1,6 @@
-import {
-  NotificationPermissionState,
-  BrowserNotificationResult,
-} from '#shared/types';
+import { NotificationPermissionState, BrowserNotificationResult } from '#shared/types';
 import { toErrorMessage, tryAsync, trySync } from '#shared/utils/result';
-import {
-  getReadyServiceWorker,
-  supportsServiceWorker,
-} from './browserPushService';
+import { getReadyServiceWorker, supportsServiceWorker } from './browserPushService';
 
 /**
  * Checks if the runtime environment supports the Web Notifications API.
@@ -48,7 +42,7 @@ export const requestBrowserNotificationPermission = async (): Promise<BrowserNot
 
   const res = await tryAsync(
     () => Notification.requestPermission(),
-    (error) => toErrorMessage(error, 'Notification permission request failed')
+    (error) => toErrorMessage(error, 'Notification permission request failed'),
   );
   if (!res.ok) {
     return { ok: false, error: res.error };
@@ -60,10 +54,7 @@ export const requestBrowserNotificationPermission = async (): Promise<BrowserNot
  * Triggers a browser notification via Service Worker registration when available,
  * falling back to new Notification() for standard browser execution.
  */
-export const showBrowserNotification = async (
-  title: string,
-  options?: NotificationOptions
-): Promise<boolean> => {
+export const showBrowserNotification = async (title: string, options?: NotificationOptions): Promise<boolean> => {
   if (!supportsNotification() || getNotificationPermission() !== NotificationPermissionState.GRANTED) {
     return false;
   }

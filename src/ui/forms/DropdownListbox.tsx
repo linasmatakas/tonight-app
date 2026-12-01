@@ -51,13 +51,16 @@ export function DropdownListbox({
   className = '',
   children,
 }: DropdownListboxProps): React.ReactElement | undefined {
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    placement: 'top' | 'bottom';
-  } | undefined>(undefined);
+  const [coords, setCoords] = useState<
+    | {
+        top?: number;
+        bottom?: number;
+        left: number;
+        width: number;
+        placement: 'top' | 'bottom';
+      }
+    | undefined
+  >(undefined);
 
   const lockedPlacementRef = useRef<'top' | 'bottom'>('bottom');
   const isOpenRef = useRef(isOpen);
@@ -75,8 +78,7 @@ export function DropdownListbox({
     const spaceAbove = rect.top;
     const estimatedHeight = 260;
 
-    const placement: 'top' | 'bottom' =
-      spaceBelow < estimatedHeight && spaceAbove > spaceBelow ? 'top' : 'bottom';
+    const placement: 'top' | 'bottom' = spaceBelow < estimatedHeight && spaceAbove > spaceBelow ? 'top' : 'bottom';
 
     return {
       top: placement === 'bottom' ? rect.bottom + 6 : undefined,
@@ -140,11 +142,10 @@ export function DropdownListbox({
   const setPanelRef = useCallback<React.RefCallback<HTMLDivElement>>(
     (el) => {
       if (panelRef) {
-        (panelRef as React.MutableRefObject<HTMLDivElement | undefined>).current =
-          el ?? undefined;
+        (panelRef as React.MutableRefObject<HTMLDivElement | undefined>).current = el ?? undefined;
       }
     },
-    [panelRef]
+    [panelRef],
   );
 
   // Wait for useLayoutEffect to measure anchorRef before painting the portal
@@ -192,7 +193,7 @@ export function DropdownListbox({
           }}
           className={cn(
             'fixed z-dropdown max-h-72 overflow-y-auto rounded-surface border border-line-default bg-surface-primary p-1.5 shadow-2xl',
-            className
+            className,
           )}
         >
           {headerLabel && (
@@ -208,9 +209,7 @@ export function DropdownListbox({
 
           {hasChildren
             ? children
-            : emptyStateMessage && (
-                <div className="p-3 text-center text-body-muted">{emptyStateMessage}</div>
-              )}
+            : emptyStateMessage && <div className="p-3 text-center text-body-muted">{emptyStateMessage}</div>}
         </motion.div>
       )}
     </AnimatePresence>
@@ -253,10 +252,10 @@ export function DropdownOptionItem({
         isHighlighted
           ? 'bg-accent-surface text-content-primary border border-accent-line'
           : isSelected
-          ? 'bg-surface-secondary text-accent-content'
-          : 'text-content-secondary hover:bg-surface-secondary',
+            ? 'bg-surface-secondary text-accent-content'
+            : 'text-content-secondary hover:bg-surface-secondary',
         disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
-        className
+        className,
       )}
     >
       {children}

@@ -1,19 +1,15 @@
 /// <reference types="vite/client" />
 import type { StoryArgTypes } from './types';
 
-const RAW_STORY_SOURCES = import.meta.glob<string>(
-  '../{presentation,forms,overlays}/*.stories.tsx',
-  {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-  }
-);
+const RAW_STORY_SOURCES = import.meta.glob<string>('../{presentation,forms,overlays}/*.stories.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 const SNIPPET_BOX_REGEX = /<SnippetBox[^>]*>([\s\S]*?)<\/SnippetBox>/;
 
-const FORM_CONTROL_TAG_REGEX =
-  /(?=<(?:InputField|Select|Autocomplete|SegmentedControl|SelectableGroup|Toggle)\b)/;
+const FORM_CONTROL_TAG_REGEX = /(?=<(?:InputField|Select|Autocomplete|SegmentedControl|SelectableGroup|Toggle)\b)/;
 
 const AUTO_WIRED_GET_FIELD_LINE_REGEX =
   /\n\s*(?:name|value|required|maxLength|onChange|onBlur)(?:=(?:"[^"]*"|'[^']*'|\{[^}]*\}))?(?=\s*\n|\s*\/>)/g;
@@ -31,11 +27,7 @@ export function formatFormFieldSnippet(source: string, fallbackFieldName = 'fiel
   return source
     .split(FORM_CONTROL_TAG_REGEX)
     .map((segment) => {
-      if (
-        !/^<(?:InputField|Select|Autocomplete|SegmentedControl|SelectableGroup|Toggle)\b/.test(
-          segment
-        )
-      ) {
+      if (!/^<(?:InputField|Select|Autocomplete|SegmentedControl|SelectableGroup|Toggle)\b/.test(segment)) {
         return segment;
       }
       const nameMatch = segment.match(/\bname=["']([^"']+)["']/);
@@ -49,10 +41,7 @@ export function formatFormFieldSnippet(source: string, fallbackFieldName = 'fiel
         .replace(AUTO_WIRED_GET_FIELD_INLINE_REGEX, '');
 
       if (/^<[A-Z]\w*\n(\s+)/.test(cleaned)) {
-        return cleaned.replace(
-          /^(<[A-Z]\w*)\n(\s+)/,
-          `$1\n$2{...form.getField('${fieldName}')}\n$2`
-        );
+        return cleaned.replace(/^(<[A-Z]\w*)\n(\s+)/, `$1\n$2{...form.getField('${fieldName}')}\n$2`);
       }
       return cleaned.replace(/^(<[A-Z]\w*)(\s+|\s*\/>)/, `$1 {...form.getField('${fieldName}')}$2`);
     })
@@ -72,14 +61,10 @@ export function extractVariantCode(variantTitle: string): string | undefined {
 
     const afterTitle = rawSource.slice(titleIdx + variantTitle.length);
     const nextBoundaryMatch = NEXT_VARIANT_BOUNDARY_REGEX.exec(afterTitle);
-    const variantBlock = nextBoundaryMatch
-      ? afterTitle.slice(0, nextBoundaryMatch.index)
-      : afterTitle;
+    const variantBlock = nextBoundaryMatch ? afterTitle.slice(0, nextBoundaryMatch.index) : afterTitle;
 
     const helperMatch = variantBlock.match(/render:\s*\(\)\s*=>\s*<([A-Z]\w+)\s*\/>/);
-    const targetBlock = helperMatch
-      ? rawSource.slice(rawSource.indexOf(`const ${helperMatch[1]}`))
-      : variantBlock;
+    const targetBlock = helperMatch ? rawSource.slice(rawSource.indexOf(`const ${helperMatch[1]}`)) : variantBlock;
 
     const match = targetBlock.match(SNIPPET_BOX_REGEX);
     if (match?.[1]) {
@@ -104,7 +89,5 @@ export function applyEnumLabels(source: string, argTypes?: StoryArgTypes): strin
     const enumLabel = typeof ctrl === 'object' ? ctrl.labels?.[val] : undefined;
     return enumLabel ? `${prop}={${enumLabel}}` : match;
   });
-  return 'fieldStore' in argTypes
-    ? formatFormFieldSnippet(withEnums, 'field')
-    : withEnums;
+  return 'fieldStore' in argTypes ? formatFormFieldSnippet(withEnums, 'field') : withEnums;
 }

@@ -1,9 +1,6 @@
 import React from 'react';
 import { CornerDownRight, Route } from 'lucide-react';
-import {
-  RoutePresentation,
-  type AppRouteSummary,
-} from '#storybook/overview/dependencyGraphTypes';
+import { RoutePresentation, type AppRouteSummary } from '#storybook/overview/dependencyGraphTypes';
 import type { DependencyMapActions } from './useDependencyMapState';
 
 export interface DomainRoutesStripProps {
@@ -17,12 +14,7 @@ export interface DomainRoutesStripProps {
  * Lightweight inline domain routing strip rendered inside a domain's Col 1 box
  * when Routes mode is enabled. Driven directly by TanStack Router + AST extraction.
  */
-export const DomainRoutesStrip: React.FC<DomainRoutesStripProps> = ({
-  domainKey,
-  routes,
-  selectedNodeId,
-  actions,
-}) => {
+export const DomainRoutesStrip: React.FC<DomainRoutesStripProps> = ({ domainKey, routes, selectedNodeId, actions }) => {
   if (routes.length === 0) {
     return undefined;
   }
@@ -34,9 +26,7 @@ export const DomainRoutesStrip: React.FC<DomainRoutesStripProps> = ({
           <Route className="h-3 w-3 shrink-0 text-sky-400" />
           <span>Routes</span>
         </span>
-        <code className="font-mono text-[10px] text-sky-400/70">
-          (domains/{domainKey}/ui/routes.ts)
-        </code>
+        <code className="font-mono text-[10px] text-sky-400/70">(domains/{domainKey}/ui/routes.ts)</code>
       </div>
 
       <div className="space-y-1.5">
@@ -63,13 +53,9 @@ export const DomainRoutesStrip: React.FC<DomainRoutesStripProps> = ({
             >
               <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1 min-w-0">
-                  {route.parentPath && (
-                    <CornerDownRight className="h-3 w-3 shrink-0 text-fuchsia-400/80" />
-                  )}
+                  {route.parentPath && <CornerDownRight className="h-3 w-3 shrink-0 text-fuchsia-400/80" />}
                   <code
-                    className={`font-mono text-[11px] font-semibold ${
-                      isModal ? 'text-fuchsia-200' : 'text-sky-200'
-                    }`}
+                    className={`font-mono text-[11px] font-semibold ${isModal ? 'text-fuchsia-200' : 'text-sky-200'}`}
                   >
                     {route.fullPath}
                   </code>
@@ -88,10 +74,7 @@ export const DomainRoutesStrip: React.FC<DomainRoutesStripProps> = ({
                   <span className="text-zinc-500">→</span>
                   <span>{route.componentFile}</span>
                   {route.isLazy && (
-                    <span
-                      title="Lazy-loaded route component"
-                      className="text-amber-300"
-                    >
+                    <span title="Lazy-loaded route component" className="text-amber-300">
                       ⚡
                     </span>
                   )}

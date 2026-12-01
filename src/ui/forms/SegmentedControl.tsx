@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  SegmentedControlSize,
-  SegmentedControlRole,
-  LabelAsTag,
-  type FormFieldControlProps,
-} from '#shared/types';
+import { SegmentedControlSize, SegmentedControlRole, LabelAsTag, type FormFieldControlProps } from '#shared/types';
 import { useFormFieldProps, useRovingOptionSelect } from '#shared/hooks/ui';
 import { cn } from '#shared/utils/classNames';
 import { FormFieldWrapper } from './FormFieldWrapper';
@@ -18,8 +13,7 @@ export interface SegmentedControlOption<T extends string = string> {
   ariaControls?: string;
 }
 
-export interface SegmentedControlProps<T extends string = string>
-  extends FormFieldControlProps<T> {
+export interface SegmentedControlProps<T extends string = string> extends FormFieldControlProps<T> {
   ref?: React.Ref<HTMLDivElement>;
   /** Mutually exclusive segment options to render. */
   options: SegmentedControlOption<T>[];
@@ -69,9 +63,7 @@ const sizeStyles: Record<
  * Mutually exclusive segmented option selector supporting radiogroup or tablist semantics,
  * roving tabIndex keyboard navigation, and customizable size scales.
  */
-export function SegmentedControl<T extends string = string>(
-  props: SegmentedControlProps<T>
-): React.ReactElement {
+export function SegmentedControl<T extends string = string>(props: SegmentedControlProps<T>): React.ReactElement {
   const { wrapperProps, controlProps, restProps } = useFormFieldProps({
     ...props,
     labelAs: props.labelAs || LabelAsTag.SPAN,
@@ -118,12 +110,10 @@ export function SegmentedControl<T extends string = string>(
         className={cn(
           fullWidth ? 'w-full grid grid-flow-col auto-cols-fr' : 'inline-flex items-center',
           'bg-surface-secondary border select-none',
-          wrapperProps.hasError
-            ? 'border-danger-line ring-1 ring-danger-line'
-            : 'border-line-default',
+          wrapperProps.hasError ? 'border-danger-line ring-1 ring-danger-line' : 'border-line-default',
           styles.container,
           disabled && 'opacity-50 pointer-events-none',
-          className
+          className,
         )}
       >
         {options.map((option, index) => {
@@ -151,7 +141,7 @@ export function SegmentedControl<T extends string = string>(
                 isSelected
                   ? 'border border-accent-fill bg-accent-surface text-accent-content neon-glow-accent-sm font-semibold'
                   : 'border border-transparent text-content-muted hover:text-content-primary hover:bg-surface-tertiary',
-                isOptionDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
+                isOptionDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
               )}
             >
               {option.icon && <span className="shrink-0 inline-flex items-center">{option.icon}</span>}

@@ -4,11 +4,7 @@
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
     "module": "ESNext",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     "strictNullChecks": true,
     "moduleResolution": "bundler",
@@ -17,66 +13,24 @@
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
-      "#shared/ui": [
-        "./src/ui/index.ts"
-      ],
-      "#shared/ui/*": [
-        "./src/ui/*",
-        "./src/ui/*/index.ts"
-      ],
-      "#shared/types": [
-        "./src/types/index.ts"
-      ],
-      "#shared/utils/*": [
-        "./src/utils/*",
-        "./src/utils/*/index.ts"
-      ],
-      "#shared/services/*": [
-        "./src/services/*",
-        "./src/services/*/index.ts"
-      ],
-      "#shared/store/ui": [
-        "./src/store/ui/index.ts"
-      ],
-      "#shared/store/*": [
-        "./src/store/*",
-        "./src/store/*/index.ts"
-      ],
-      "#shared/hooks/ui": [
-        "./src/hooks/ui/index.ts"
-      ],
-      "#shared/hooks/*": [
-        "./src/hooks/*",
-        "./src/hooks/*/index.ts"
-      ],
-      "#shared/data/*": [
-        "./src/data/*"
-      ],
-      "#shared/schemas/*": [
-        "./src/schemas/*"
-      ],
-      "#domains/*": [
-        "./src/domains/*",
-        "./src/domains/*/index.ts"
-      ],
-      "#shell": [
-        "./src/shell/index.ts"
-      ],
-      "#storybook/*": [
-        "./src/stories/*",
-        "./src/stories/*/index.ts"
-      ],
-      "@/*": [
-        "./*"
-      ]
+      "#shared/ui": ["./src/ui/index.ts"],
+      "#shared/ui/*": ["./src/ui/*", "./src/ui/*/index.ts"],
+      "#shared/types": ["./src/types/index.ts"],
+      "#shared/utils/*": ["./src/utils/*", "./src/utils/*/index.ts"],
+      "#shared/services/*": ["./src/services/*", "./src/services/*/index.ts"],
+      "#shared/store/ui": ["./src/store/ui/index.ts"],
+      "#shared/store/*": ["./src/store/*", "./src/store/*/index.ts"],
+      "#shared/hooks/ui": ["./src/hooks/ui/index.ts"],
+      "#shared/hooks/*": ["./src/hooks/*", "./src/hooks/*/index.ts"],
+      "#shared/data/*": ["./src/data/*"],
+      "#shared/schemas/*": ["./src/schemas/*"],
+      "#domains/*": ["./src/domains/*", "./src/domains/*/index.ts"],
+      "#shell": ["./src/shell/index.ts"],
+      "#storybook/*": ["./src/stories/*", "./src/stories/*/index.ts"],
+      "@/*": ["./*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": [
-    "dist",
-    "storybook-static",
-    "node_modules",
-    "src/stories/overview/vitest-results.json"
-  ]
+  "exclude": ["dist", "storybook-static", "node_modules", "src/stories/overview/vitest-results.json"]
 }

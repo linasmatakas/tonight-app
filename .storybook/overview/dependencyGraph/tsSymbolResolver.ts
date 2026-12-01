@@ -1,18 +1,8 @@
 import path from 'node:path';
 import ts from 'typescript';
-import type {
-  DependencyTier,
-  SrcLayerCategory,
-} from '#storybook/overview/dependencyGraphTypes';
-import {
-  extractAppRoutesFromProgram,
-  type RawExtractedRoute,
-} from './routeExtractor';
-import {
-  isBarrelFile,
-  isBootstrapOrStyleFile,
-  isTrackedGraphSource,
-} from './sourceClassifier';
+import type { DependencyTier, SrcLayerCategory } from '#storybook/overview/dependencyGraphTypes';
+import { extractAppRoutesFromProgram, type RawExtractedRoute } from './routeExtractor';
+import { isBarrelFile, isBootstrapOrStyleFile, isTrackedGraphSource } from './sourceClassifier';
 import type { DependencyGraphConfig } from './types';
 
 export interface TsResolvedDependency {
@@ -32,8 +22,7 @@ export interface TsGraphContext {
   extractedRoutes: RawExtractedRoute[];
 }
 
-const toPosixRel = (rootDir: string, filePath: string): string =>
-  path.relative(rootDir, filePath).replace(/\\/g, '/');
+const toPosixRel = (rootDir: string, filePath: string): string => path.relative(rootDir, filePath).replace(/\\/g, '/');
 
 /**
  * Creates one shared TypeScript `ts.Program` to collect all tracked modules,
@@ -42,26 +31,17 @@ const toPosixRel = (rootDir: string, filePath: string): string =>
  */
 export function buildTsGraphContext(
   rootDir: string,
-  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>,
 ): TsGraphContext {
   const configPath = path.join(rootDir, 'tsconfig.json');
   const readResult = ts.readConfigFile(configPath, ts.sys.readFile);
-  const parsedConfig = ts.parseJsonConfigFileContent(
-    readResult.config,
-    ts.sys,
-    rootDir
-  );
+  const parsedConfig = ts.parseJsonConfigFileContent(readResult.config, ts.sys, rootDir);
 
-  const excludeRegexes = (config.cruiseOptions.exclude ?? []).map(
-    (pattern) => new RegExp(pattern)
-  );
+  const excludeRegexes = (config.cruiseOptions.exclude ?? []).map((pattern) => new RegExp(pattern));
   const isIncludedSource = (relPath: string): boolean =>
-    isTrackedGraphSource(relPath, config) &&
-    !excludeRegexes.some((rx) => rx.test(relPath));
+    isTrackedGraphSource(relPath, config) && !excludeRegexes.some((rx) => rx.test(relPath));
 
-  const trackedRootNames = parsedConfig.fileNames.filter((absPath) =>
-    isIncludedSource(toPosixRel(rootDir, absPath))
-  );
+  const trackedRootNames = parsedConfig.fileNames.filter((absPath) => isIncludedSource(toPosixRel(rootDir, absPath)));
 
   const options: ts.CompilerOptions = {
     ...parsedConfig.options,
@@ -77,40 +57,23 @@ export function buildTsGraphContext(
     return moduleLiterals.map((lit) => {
       const name = lit.text;
       if (name.startsWith('.') && name.endsWith('.css')) {
-        const relCss = path.posix.normalize(
-          path.posix.join(path.posix.dirname(relContaining), name)
-        );
-        if (
-          isIncludedSource(relCss) &&
-          ts.sys.fileExists(path.join(rootDir, relCss))
-        ) {
+        const relCss = path.posix.normalize(path.posix.join(path.posix.dirname(relContaining), name));
+        if (isIncludedSource(relCss) && ts.sys.fileExists(path.join(rootDir, relCss))) {
           resolvedByContainingAndSpec.set(`${relContaining}\0${name}`, relCss);
         }
         return { resolvedModule: undefined };
       }
 
-      if (
-        !name.startsWith('.') &&
-        !name.startsWith('#') &&
-        !name.startsWith('@/')
-      ) {
+      if (!name.startsWith('.') && !name.startsWith('#') && !name.startsWith('@/')) {
         return { resolvedModule: undefined };
       }
 
-      const resolved = ts.resolveModuleName(
-        name,
-        containingFile,
-        options,
-        host
-      );
+      const resolved = ts.resolveModuleName(name, containingFile, options, host);
       const targetFile = resolved.resolvedModule?.resolvedFileName;
       if (targetFile) {
         const relTarget = toPosixRel(rootDir, targetFile);
         if (isIncludedSource(relTarget)) {
-          resolvedByContainingAndSpec.set(
-            `${relContaining}\0${name}`,
-            relTarget
-          );
+          resolvedByContainingAndSpec.set(`${relContaining}\0${name}`, relTarget);
         }
       }
       return resolved;
@@ -141,11 +104,7 @@ export function buildTsGraphContext(
         continue;
       }
       const declFile = toPosixRel(rootDir, decl.getSourceFile().fileName);
-      if (
-        isIncludedSource(declFile) &&
-        !isBarrelFile(declFile, config) &&
-        !isBootstrapOrStyleFile(declFile, config)
-      ) {
+      if (isIncludedSource(declFile) && !isBarrelFile(declFile, config) && !isBootstrapOrStyleFile(declFile, config)) {
         targets.add(declFile);
       }
     }
@@ -162,9 +121,7 @@ export function buildTsGraphContext(
 
     const depMap = new Map<string, boolean>();
     const addModuleSpecifier = (specifier: string, isDynamic: boolean) => {
-      const resolved = resolvedByContainingAndSpec.get(
-        `${relSource}\0${specifier}`
-      );
+      const resolved = resolvedByContainingAndSpec.get(`${relSource}\0${specifier}`);
       if (!resolved || resolved === relSource) {
         return;
       }
@@ -174,25 +131,17 @@ export function buildTsGraphContext(
       }
     };
 
-    const isGraphedSource =
-      !isBarrelFile(relSource, config) &&
-      !isBootstrapOrStyleFile(relSource, config);
+    const isGraphedSource = !isBarrelFile(relSource, config) && !isBootstrapOrStyleFile(relSource, config);
     const targets = new Set<string>();
 
     if (isGraphedSource) {
       const trimmed = sourceFile.text.trimEnd();
-      sourceLinesByFile.set(
-        relSource,
-        trimmed ? trimmed.split(/\r?\n/).length : 0
-      );
+      sourceLinesByFile.set(relSource, trimmed ? trimmed.split(/\r?\n/).length : 0);
     }
 
     ts.forEachChild(sourceFile, (node) => {
       if (ts.isImportDeclaration(node)) {
-        if (
-          node.moduleSpecifier &&
-          ts.isStringLiteralLike(node.moduleSpecifier)
-        ) {
+        if (node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
           addModuleSpecifier(node.moduleSpecifier.text, false);
         }
         if (isGraphedSource && node.importClause) {
@@ -210,11 +159,7 @@ export function buildTsGraphContext(
             }
           }
         }
-      } else if (
-        ts.isExportDeclaration(node) &&
-        node.moduleSpecifier &&
-        ts.isStringLiteralLike(node.moduleSpecifier)
-      ) {
+      } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
         addModuleSpecifier(node.moduleSpecifier.text, false);
       }
     });
@@ -247,12 +192,7 @@ export function buildTsGraphContext(
     }
   }
 
-  const extractedRoutes = extractAppRoutesFromProgram(
-    rootDir,
-    program,
-    checker,
-    resolvedByContainingAndSpec
-  );
+  const extractedRoutes = extractAppRoutesFromProgram(rootDir, program, checker, resolvedByContainingAndSpec);
 
   return {
     modulesBySource,

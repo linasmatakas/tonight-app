@@ -120,8 +120,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
     if (pending) {
       pendingFocusRef.current = undefined;
       const primary = moveButtonRefs.current[`${pending.activityId}-${pending.direction}`];
-      const fallbackDir =
-        pending.direction === MoveDirection.PREVIOUS ? MoveDirection.NEXT : MoveDirection.PREVIOUS;
+      const fallbackDir = pending.direction === MoveDirection.PREVIOUS ? MoveDirection.NEXT : MoveDirection.PREVIOUS;
       const fallback = moveButtonRefs.current[`${pending.activityId}-${fallbackDir}`];
       if (primary && !primary.disabled) {
         primary.focus();
@@ -131,19 +130,19 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
     }
   }, [slotActivities]);
 
-  const setMoveButtonRef =
-    (activityId: number, direction: MoveDirection) =>
-    (el: HTMLButtonElement | null) => {
-      const key = `${activityId}-${direction}`;
-      if (el) {
-        moveButtonRefs.current[key] = el;
-      } else {
-        delete moveButtonRefs.current[key];
-      }
-    };
+  const setMoveButtonRef = (activityId: number, direction: MoveDirection) => (el: HTMLButtonElement | null) => {
+    const key = `${activityId}-${direction}`;
+    if (el) {
+      moveButtonRefs.current[key] = el;
+    } else {
+      delete moveButtonRefs.current[key];
+    }
+  };
 
   const actionOpenVenueMap = (activity: NonNullable<(typeof slotActivities)[number]>) => () => {
-    if (!activity.venueOrPlace) {return;}
+    if (!activity.venueOrPlace) {
+      return;
+    }
     openModal(ModalType.VENUE_MAP, {
       venue: activity.venueOrPlace,
       city: activity.city ?? '',
@@ -163,7 +162,9 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
   };
 
   const actionMoveSlot = (fromSlot: number, toSlot: number) => async () => {
-    if (isMovingSlot) {return;}
+    if (isMovingSlot) {
+      return;
+    }
     const moved = slotActivities[fromSlot - 1];
     if (moved) {
       const swapped = slotActivities[toSlot - 1];
@@ -205,7 +206,10 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
   };
 
   return (
-    <Card variant={CardVariant.SUBTLE} className="rounded-t-none border-t-0 border-accent-line p-5 sm:p-7 neon-glow-accent-sm">
+    <Card
+      variant={CardVariant.SUBTLE}
+      className="rounded-t-none border-t-0 border-accent-line p-5 sm:p-7 neon-glow-accent-sm"
+    >
       <Stack lg>
         <Stack xs>
           <Row wrap md>
@@ -220,7 +224,11 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
             >
               <span>Tonight •</span>{' '}
               <span className="text-accent-secondary-content">
-                {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+                {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', {
+                  weekday: 'long',
+                  month: 'short',
+                  day: 'numeric',
+                })}
               </span>
             </Badge>
           </Row>
@@ -264,9 +272,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
               const animationContext: SlotCardAnimationContext = {
                 slideFromX: lastMove?.axis === MoveAxis.X ? slideOffset : undefined,
                 slideFromY: lastMove?.axis === MoveAxis.Y ? slideOffset : undefined,
-                isMoveExit: Boolean(
-                  lastMove && (lastMove.fromSlot === slotNumber || lastMove.toSlot === slotNumber)
-                ),
+                isMoveExit: Boolean(lastMove && (lastMove.fromSlot === slotNumber || lastMove.toSlot === slotNumber)),
                 skipEnter: !hasHydrated,
               };
 

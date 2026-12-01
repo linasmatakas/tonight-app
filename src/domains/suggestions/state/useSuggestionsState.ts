@@ -1,38 +1,23 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import {
-  ActivityVibe,
-  CityCategory,
-  HomeCategory,
-  ScopeFilter,
-  SuggestionItem,
-} from '#shared/types';
+import { ActivityVibe, CityCategory, HomeCategory, ScopeFilter, SuggestionItem } from '#shared/types';
 import { getSuggestionsForScope } from '#shared/data/categories';
 import { suggestionsApi } from '../services/suggestionsApi';
-import {
-  DecisiveMood,
-  filterSuggestionsByMood,
-} from '../utils/suggestionFilters';
+import { DecisiveMood, filterSuggestionsByMood } from '../utils/suggestionFilters';
 
 export type GenerateAiOutcome = 'ai' | 'fallback';
 
 export function useSuggestionsState(initialScope: ScopeFilter, city: string) {
   const [modalScope, setModalScope] = useState<ScopeFilter>(initialScope);
-  const [selectedMood, setSelectedMood] = useState<DecisiveMood>(
-    DecisiveMood.ALL
-  );
+  const [selectedMood, setSelectedMood] = useState<DecisiveMood>(DecisiveMood.ALL);
   const [aiSuggestions, setAiSuggestions] = useState<SuggestionItem[]>([]);
   const [hasAiRun, setHasAiRun] = useState<boolean>(false);
   const [highlightedId, setHighlightedId] = useState<string>();
 
-  const curatedPool = useMemo(
-    () => getSuggestionsForScope(modalScope),
-    [modalScope]
-  );
+  const curatedPool = useMemo(() => getSuggestionsForScope(modalScope), [modalScope]);
 
   const filteredSuggestions = useMemo(() => {
-    const rawList =
-      hasAiRun && aiSuggestions.length > 0 ? aiSuggestions : curatedPool;
+    const rawList = hasAiRun && aiSuggestions.length > 0 ? aiSuggestions : curatedPool;
     return filterSuggestionsByMood(rawList, selectedMood);
   }, [hasAiRun, aiSuggestions, curatedPool, selectedMood]);
 
@@ -40,16 +25,10 @@ export function useSuggestionsState(initialScope: ScopeFilter, city: string) {
     mutationFn: async (): Promise<GenerateAiOutcome> => {
       setHighlightedId(undefined);
       const res = await suggestionsApi.generateAiSuggestions({
-        category:
-          selectedMood === DecisiveMood.COZY
-            ? HomeCategory.COZY
-            : CityCategory.MOVIES,
+        category: selectedMood === DecisiveMood.COZY ? HomeCategory.COZY : CityCategory.MOVIES,
         city,
         scope: modalScope,
-        vibe:
-          selectedMood === DecisiveMood.NIGHTLIFE
-            ? ActivityVibe.ENERGETIC
-            : ActivityVibe.CHILL,
+        vibe: selectedMood === DecisiveMood.NIGHTLIFE ? ActivityVibe.ENERGETIC : ActivityVibe.CHILL,
       });
 
       if (res.ok && res.data.suggestions && res.data.suggestions.length > 0) {
@@ -66,10 +45,7 @@ export function useSuggestionsState(initialScope: ScopeFilter, city: string) {
 
   const { mutateAsync: runGenerateAi } = generateAiMutation;
 
-  const generateAi = useCallback(
-    (): Promise<GenerateAiOutcome> => runGenerateAi(),
-    [runGenerateAi]
-  );
+  const generateAi = useCallback((): Promise<GenerateAiOutcome> => runGenerateAi(), [runGenerateAi]);
 
   const pickRandomSuggestion = useCallback((): SuggestionItem | undefined => {
     if (filteredSuggestions.length === 0) {

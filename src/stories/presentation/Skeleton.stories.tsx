@@ -31,8 +31,7 @@ const skeletonVariants: DocVariantItem[] = [
   },
   {
     title: 'Shape Geometries (ROUNDED, CIRCULAR, TEXT, RECTANGULAR)',
-    description:
-      'Four geometric primitives for matching avatars, typography lines, and media containers.',
+    description: 'Four geometric primitives for matching avatars, typography lines, and media containers.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-6">
         <Skeleton variant={SkeletonVariant.ROUNDED} width={140} height={64} />

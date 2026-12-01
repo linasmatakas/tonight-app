@@ -5,8 +5,7 @@
  */
 
 export type Result<T, E = unknown> =
-  | { ok: true; data: T; error?: undefined }
-  | { ok: false; data?: undefined; error: E };
+  { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: E };
 
 export const ok = <T>(data: T): Result<T, never> => ({
   ok: true,
@@ -23,7 +22,7 @@ export const toErrorMessage = (error: unknown, fallback: string): string =>
 
 export const trySync = <T, E = unknown>(
   fn: () => T,
-  mapError: (error: unknown) => E = (error) => error as E
+  mapError: (error: unknown) => E = (error) => error as E,
 ): Result<T, E> => {
   try {
     return ok(fn());
@@ -34,7 +33,7 @@ export const trySync = <T, E = unknown>(
 
 export const tryAsync = async <T, E = unknown>(
   fn: () => Promise<T>,
-  mapError: (error: unknown) => E = (error) => error as E
+  mapError: (error: unknown) => E = (error) => error as E,
 ): Promise<Result<T, E>> => {
   try {
     return ok(await fn());

@@ -1,12 +1,6 @@
 import React from 'react';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
-import {
-  LabelAsTag,
-  FormFieldLayout,
-  IconSize,
-  IconTone,
-  type FormFieldControlProps,
-} from '#shared/types';
+import { LabelAsTag, FormFieldLayout, IconSize, IconTone, type FormFieldControlProps } from '#shared/types';
 import { useFormFieldProps } from '#shared/hooks/ui';
 import { cn } from '#shared/utils/classNames';
 import { Icon } from '../Icon';
@@ -62,7 +56,7 @@ export function Toggle(props: ToggleProps): React.ReactElement {
       wrapperClassName={cn(
         'rounded-control border border-line-default bg-surface-secondary p-3.5',
         disabled && 'opacity-50 cursor-not-allowed',
-        wrapperProps.wrapperClassName
+        wrapperProps.wrapperClassName,
       )}
     >
       <button
@@ -81,7 +75,7 @@ export function Toggle(props: ToggleProps): React.ReactElement {
             ? 'border-accent-line bg-accent-surface text-accent-content'
             : 'border-line-strong bg-surface-tertiary text-content-muted',
           disabled && 'cursor-not-allowed',
-          className
+          className,
         )}
       >
         {isChecked ? (
@@ -99,4 +93,3 @@ export function Toggle(props: ToggleProps): React.ReactElement {
     </FormFieldWrapper>
   );
 }
-

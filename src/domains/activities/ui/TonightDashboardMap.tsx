@@ -5,7 +5,24 @@ import { useModal } from '#shared/store/ui';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
-import { Activity, ModalType, ScopeFilter, PlanScope, ALL_FILTER, BadgeVariant, BadgeSize, ButtonVariant, ButtonSize, CardVariant, DividerTone, DotSize, DotTone, LayoutAlign, IconSize, IconTone } from '#shared/types';
+import {
+  Activity,
+  ModalType,
+  ScopeFilter,
+  PlanScope,
+  ALL_FILTER,
+  BadgeVariant,
+  BadgeSize,
+  ButtonVariant,
+  ButtonSize,
+  CardVariant,
+  DividerTone,
+  DotSize,
+  DotTone,
+  LayoutAlign,
+  IconSize,
+  IconTone,
+} from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { CATEGORIES } from '#shared/data/categories';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
@@ -69,13 +86,16 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   }, [scope]);
 
   // City center - dynamic from selected city coordinates or curated fallback
-  const cityCenter = (selectedCity.lat && selectedCity.lng)
-    ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
-    : (CITY_COORDINATES[selectedCity.city] || { lat: 40.7128, lng: -74.006, zoom: 12 });
+  const cityCenter =
+    selectedCity.lat && selectedCity.lng
+      ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
+      : CITY_COORDINATES[selectedCity.city] || { lat: 40.7128, lng: -74.006, zoom: 12 };
 
   // Physical Map Pins: Exclude ANY at-home plan (Home has no actual location on the map)
   const mappableActivities = activities.filter((act) => {
-    if (act.scope === PlanScope.HOME) {return false;}
+    if (act.scope === PlanScope.HOME) {
+      return false;
+    }
 
     return (
       scope === ScopeFilter.WORLDWIDE ||
@@ -88,30 +108,35 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const atHomeActivities = activities.filter((act) => act.scope === PlanScope.HOME);
 
   // Assign deterministic coordinates to activities if not explicitly provided
-  const getCoordinatesForActivity = useCallback((act: Activity, index: number): [number, number] => {
-    if (act.lat && act.lng) {
-      return [act.lat, act.lng];
-    }
-
-    // Try finding matching curated venue
-    if (act.venueOrPlace) {
-      const matched = findMatchingVenue(act.venueOrPlace, act.city ?? '');
-      if (matched) {
-        return [matched.lat, matched.lng];
+  const getCoordinatesForActivity = useCallback(
+    (act: Activity, index: number): [number, number] => {
+      if (act.lat && act.lng) {
+        return [act.lat, act.lng];
       }
-    }
 
-    // Spread slightly around city center using index angle
-    const angle = (index * 137.5 * Math.PI) / 180;
-    const radius = 0.012 + (index % 4) * 0.008; // ~1-3 km
-    const latOffset = Math.sin(angle) * radius;
-    const lngOffset = Math.cos(angle) * radius * 1.3;
-    return [cityCenter.lat + latOffset, cityCenter.lng + lngOffset];
-  }, [cityCenter.lat, cityCenter.lng]);
+      // Try finding matching curated venue
+      if (act.venueOrPlace) {
+        const matched = findMatchingVenue(act.venueOrPlace, act.city ?? '');
+        if (matched) {
+          return [matched.lat, matched.lng];
+        }
+      }
+
+      // Spread slightly around city center using index angle
+      const angle = (index * 137.5 * Math.PI) / 180;
+      const radius = 0.012 + (index % 4) * 0.008; // ~1-3 km
+      const latOffset = Math.sin(angle) * radius;
+      const lngOffset = Math.cos(angle) * radius * 1.3;
+      return [cityCenter.lat + latOffset, cityCenter.lng + lngOffset];
+    },
+    [cityCenter.lat, cityCenter.lng],
+  );
 
   // Initialize Map
   useEffect(() => {
-    if (!mapContainerRef.current) {return;}
+    if (!mapContainerRef.current) {
+      return;
+    }
 
     if (!mapInstanceRef.current) {
       const map = createNocturnalMap(mapContainerRef.current, {
@@ -133,10 +158,11 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
     return () => clearTimeout(timer);
   }, [selectedCity.city, selectedCity.region, cityCenter.lat, cityCenter.lng, cityCenter.zoom]);
 
-
   // Render markers ONLY for mappable physical activities (NEVER for Home)
   useEffect(() => {
-    if (!mapInstanceRef.current || !markersLayerRef.current) {return;}
+    if (!mapInstanceRef.current || !markersLayerRef.current) {
+      return;
+    }
 
     const markersGroup = markersLayerRef.current;
     markersGroup.clearLayers();
@@ -282,7 +308,9 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
                     <Row center sm>
                       <Icon icon={Users} size={IconSize.SM} tone={IconTone.MUTED} />
                       <span>Joined:</span>
-                      <span className="font-mono font-semibold text-content-primary">{selectedActivity.plusOnesCount}</span>
+                      <span className="font-mono font-semibold text-content-primary">
+                        {selectedActivity.plusOnesCount}
+                      </span>
                     </Row>
                   </div>
                 ) : (
@@ -303,7 +331,9 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
                       </>
                     ) : (
                       <>
-                        <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-app-surface text-accent-content text-micro font-extrabold">+1</span>
+                        <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-app-surface text-accent-content text-micro font-extrabold">
+                          +1
+                        </span>
                         <span>I'm in</span>
                         <span className="font-mono text-micro font-bold bg-app-surface px-1.5 py-0.5 rounded-full text-accent-content">
                           {selectedActivity.plusOnesCount}

@@ -42,8 +42,8 @@ export function CharacterCount({
     current >= dangerThreshold
       ? 'text-danger-content font-semibold'
       : current >= warnThreshold
-      ? 'text-warning-content'
-      : 'text-content-muted';
+        ? 'text-warning-content'
+        : 'text-content-muted';
 
   return (
     <span

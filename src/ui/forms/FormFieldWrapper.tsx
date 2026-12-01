@@ -3,12 +3,7 @@ import { Label } from './Label';
 import { FieldError } from './FieldError';
 import { CharacterCount } from './CharacterCount';
 import { Row } from '../layout/Row';
-import {
-  LabelAsTag,
-  FormFieldLayout,
-  JsDomAttr,
-  type BaseFormFieldWrapperProps,
-} from '#shared/types';
+import { LabelAsTag, FormFieldLayout, JsDomAttr, type BaseFormFieldWrapperProps } from '#shared/types';
 import { cn } from '#shared/utils/classNames';
 
 export interface FormFieldWrapperProps extends BaseFormFieldWrapperProps {
@@ -78,10 +73,7 @@ export function FormFieldWrapper({
 
   const hintNode =
     hint && !hasError ? (
-      <p
-        id={hintId}
-        className={cn('text-body-muted leading-relaxed', isHorizontal && 'mt-0.5')}
-      >
+      <p id={hintId} className={cn('text-body-muted leading-relaxed', isHorizontal && 'mt-0.5')}>
         {hint}
       </p>
     ) : undefined;
@@ -115,12 +107,7 @@ export function FormFieldWrapper({
         </>
       )}
 
-      {hasError && (
-        <FieldError
-          id={errorId}
-          error={error}
-        />
-      )}
+      {hasError && <FieldError id={errorId} error={error} />}
     </div>
   );
 }

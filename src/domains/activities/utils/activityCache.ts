@@ -29,10 +29,7 @@ export function buildActivitiesFeedPrefixKey(viewerKey: ViewerKey) {
   return ['activities', 'feed', viewerKey] as const;
 }
 
-export function buildActivitiesFeedQueryKey(
-  viewerKey: ViewerKey,
-  filters: ActivitiesFeedQueryFilters
-) {
+export function buildActivitiesFeedQueryKey(viewerKey: ViewerKey, filters: ActivitiesFeedQueryFilters) {
   return [
     ...buildActivitiesFeedPrefixKey(viewerKey),
     {
@@ -56,17 +53,11 @@ export function buildActivityDetailPrefixKey(viewerKey: ViewerKey) {
   return ['activities', 'detail', viewerKey] as const;
 }
 
-export function buildActivityDetailQueryKey(
-  viewerKey: ViewerKey,
-  activityId: number
-) {
+export function buildActivityDetailQueryKey(viewerKey: ViewerKey, activityId: number) {
   return [...buildActivityDetailPrefixKey(viewerKey), activityId] as const;
 }
 
-export function matchesFeedQueryFilters(
-  activity: Activity,
-  filters: ActivitiesFeedQueryFilters | undefined
-): boolean {
+export function matchesFeedQueryFilters(activity: Activity, filters: ActivitiesFeedQueryFilters | undefined): boolean {
   if (!filters) {
     return false;
   }
@@ -83,10 +74,7 @@ export function matchesFeedQueryFilters(
   ) {
     return false;
   }
-  if (
-    filters.category !== ALL_FILTER &&
-    activity.category !== filters.category
-  ) {
+  if (filters.category !== ALL_FILTER && activity.category !== filters.category) {
     return false;
   }
   if (filters.q) {
@@ -101,17 +89,14 @@ export function matchesFeedQueryFilters(
 
 export function prependActivityToFeed(
   prev: GetActivitiesResponse | undefined,
-  created: Activity
+  created: Activity,
 ): GetActivitiesResponse | undefined {
   if (!prev) {
     return prev;
   }
   return {
     ...prev,
-    activities: [
-      created,
-      ...prev.activities.filter((activity) => activity.id !== created.id),
-    ],
+    activities: [created, ...prev.activities.filter((activity) => activity.id !== created.id)],
   };
 }
 
@@ -119,20 +104,20 @@ const TONIGHT_SLOTS = [1, 2, 3] as const;
 
 export function upsertActivityInItinerary(
   prev: GetMyTonightActivitiesResponse | undefined,
-  activity: Activity
+  activity: Activity,
 ): GetMyTonightActivitiesResponse {
   const others = (prev?.activities ?? []).filter((item) => item.id !== activity.id);
   const usedSlots = new Set(others.map((item) => item.slot));
   const slot = activity.slot ?? TONIGHT_SLOTS.find((s) => !usedSlots.has(s));
   const next = [...others, { ...activity, slot }].sort(
-    (a, b) => (a.slot ?? MAX_TONIGHT_SLOTS) - (b.slot ?? MAX_TONIGHT_SLOTS)
+    (a, b) => (a.slot ?? MAX_TONIGHT_SLOTS) - (b.slot ?? MAX_TONIGHT_SLOTS),
   );
   return { activities: next };
 }
 
 export function removeActivityFromItinerary(
   prev: GetMyTonightActivitiesResponse | undefined,
-  activityId: number
+  activityId: number,
 ): GetMyTonightActivitiesResponse {
   return {
     activities: (prev?.activities ?? []).filter((item) => item.id !== activityId),
@@ -142,7 +127,7 @@ export function removeActivityFromItinerary(
 export function swapItinerarySlots(
   prev: GetMyTonightActivitiesResponse | undefined,
   fromSlot: number,
-  toSlot: number
+  toSlot: number,
 ): GetMyTonightActivitiesResponse {
   const activities = (prev?.activities ?? [])
     .map((item) => {
@@ -161,7 +146,7 @@ export function swapItinerarySlots(
 export function applyOptimisticPlusOneToFeed(
   prev: GetActivitiesResponse | undefined,
   activityId: number,
-  wasPlusOned: boolean
+  wasPlusOned: boolean,
 ): GetActivitiesResponse | undefined {
   if (!prev) {
     return prev;
@@ -173,11 +158,9 @@ export function applyOptimisticPlusOneToFeed(
         ? {
             ...activity,
             hasPlusOned: !wasPlusOned,
-            plusOnesCount: wasPlusOned
-              ? Math.max(0, activity.plusOnesCount - 1)
-              : activity.plusOnesCount + 1,
+            plusOnesCount: wasPlusOned ? Math.max(0, activity.plusOnesCount - 1) : activity.plusOnesCount + 1,
           }
-        : activity
+        : activity,
     ),
   };
 }
@@ -186,7 +169,7 @@ export function applyServerPlusOneToFeed(
   prev: GetActivitiesResponse | undefined,
   activityId: number,
   plusOnesCount: number,
-  hasPlusOned: boolean
+  hasPlusOned: boolean,
 ): GetActivitiesResponse | undefined {
   if (!prev) {
     return prev;
@@ -200,7 +183,7 @@ export function applyServerPlusOneToFeed(
             plusOnesCount,
             hasPlusOned,
           }
-        : activity
+        : activity,
     ),
   };
 }

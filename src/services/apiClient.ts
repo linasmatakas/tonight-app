@@ -30,7 +30,7 @@ export class ApiError<TData = ApiErrorPayload> extends Error implements ApiError
     data?: TData,
     isAborted = false,
     isTimeout = false,
-    validationIssues?: readonly { path: readonly PropertyKey[]; message: string }[]
+    validationIssues?: readonly { path: readonly PropertyKey[]; message: string }[],
   ) {
     super(message);
     this.name = 'ApiError';
@@ -102,7 +102,7 @@ export const getStoredToken = (): string | undefined => {
  */
 const apiRequest = async <T, EData = unknown>(
   endpoint: string,
-  options: RequestOptions<T, EData>
+  options: RequestOptions<T, EData>,
 ): Promise<ApiResult<T, EData>> => {
   const {
     params,
@@ -232,21 +232,15 @@ const apiRequest = async <T, EData = unknown>(
 
   if (!fetchRes.ok) {
     if (didTimeout) {
-      return err(
-        new ApiError<EData>(`Request timed out after ${timeoutMs}ms`, 408, undefined, true, true)
-      );
+      return err(new ApiError<EData>(`Request timed out after ${timeoutMs}ms`, 408, undefined, true, true));
     }
     if (
       (fetchRes.error instanceof DOMException && fetchRes.error.name === 'AbortError') ||
       (effectiveSignal && effectiveSignal.aborted)
     ) {
-      return err(
-        new ApiError<EData>('Request was aborted by caller', 499, undefined, true, false)
-      );
+      return err(new ApiError<EData>('Request was aborted by caller', 499, undefined, true, false));
     }
-    return err(
-      new ApiError<EData>(toErrorMessage(fetchRes.error, 'Network request failed'), 0)
-    );
+    return err(new ApiError<EData>(toErrorMessage(fetchRes.error, 'Network request failed'), 0));
   }
 
   const { response, data } = fetchRes.data;
@@ -262,9 +256,7 @@ const apiRequest = async <T, EData = unknown>(
 
   const parsed = schema.safeParse(data);
   if (!parsed.success) {
-    const validationMsg = parsed.error.issues
-      .map((i) => `${i.path.map(String).join('.')}: ${i.message}`)
-      .join('; ');
+    const validationMsg = parsed.error.issues.map((i) => `${i.path.map(String).join('.')}: ${i.message}`).join('; ');
     return err(
       new ApiError<EData>(
         `Response validation failed: ${validationMsg}`,
@@ -272,20 +264,19 @@ const apiRequest = async <T, EData = unknown>(
         undefined,
         false,
         false,
-        parsed.error.issues
-      )
+        parsed.error.issues,
+      ),
     );
   }
 
   return ok(parsed.data);
 };
 
-type InferOrFallback<TSchema, TFallback> =
-  [Exclude<TSchema, undefined>] extends [never]
-    ? TFallback
-    : TSchema extends z.ZodType
-      ? TSchema
-      : never;
+type InferOrFallback<TSchema, TFallback> = [Exclude<TSchema, undefined>] extends [never]
+  ? TFallback
+  : TSchema extends z.ZodType
+    ? TSchema
+    : never;
 
 type ContractResponse<TContract extends AnyApiEndpointContract> =
   InferOrFallback<TContract['response'], never> extends infer S
@@ -354,7 +345,7 @@ type RequiresCallOptions<TContract extends AnyApiEndpointContract> =
 
 function resolveContractUrl(
   templatePath: string,
-  pathParams?: Record<string, string | number>
+  pathParams?: Record<string, string | number>,
 ): { url: string; missingParam?: string } {
   let missingParam: string | undefined;
   const url = templatePath.replace(/:([A-Za-z0-9_]+)/g, (_full, key: string) => {
@@ -399,17 +390,12 @@ export const api = {
     if (resolvedUrl.missingParam !== undefined) {
       return Promise.resolve({
         data: undefined,
-        error: new ApiError<EData>(
-          `Missing required route parameter: ${resolvedUrl.missingParam}`,
-          400
-        ),
+        error: new ApiError<EData>(`Missing required route parameter: ${resolvedUrl.missingParam}`, 400),
         ok: false,
       });
     }
 
-    const schema = (contract.response ?? FALLBACK_PASSTHROUGH_SCHEMA) as SchemaValidator<
-      ContractResponse<TContract>
-    >;
+    const schema = (contract.response ?? FALLBACK_PASSTHROUGH_SCHEMA) as SchemaValidator<ContractResponse<TContract>>;
     return apiRequest<ContractResponse<TContract>, EData>(resolvedUrl.url, {
       method: contract.method,
       params: options?.query,

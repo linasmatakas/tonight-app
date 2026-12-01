@@ -14,10 +14,7 @@ import {
 import type { SrcDependencyGraphPayload } from '#storybook/overview/dependencyGraphTypes';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';
 import { OverviewFilterButton } from '#storybook/overview/overviewUi';
-import type {
-  DependencyMapActions,
-  DependencyMapViewState,
-} from './useDependencyMapState';
+import type { DependencyMapActions, DependencyMapViewState } from './useDependencyMapState';
 
 export interface DependencyMapHeaderProps {
   summary: SrcDependencyGraphPayload['summary'];
@@ -48,19 +45,12 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
         {summary.totalSrcFiles} files
         {view.showLoc ? ` (${summary.totalLoc.toLocaleString()} LOC)` : ''}
       </span>,
-      <span
-        key="single-caller"
-        className="font-semibold text-yellow-300 whitespace-nowrap"
-      >
+      <span key="single-caller" className="font-semibold text-yellow-300 whitespace-nowrap">
         {activeSingleCallerCount} single-caller items
       </span>,
       <span
         key="unused"
-        className={`whitespace-nowrap ${
-          summary.unusedCount === 0
-            ? 'text-zinc-400'
-            : 'font-semibold text-rose-400'
-        }`}
+        className={`whitespace-nowrap ${summary.unusedCount === 0 ? 'text-zinc-400' : 'font-semibold text-rose-400'}`}
       >
         {summary.unusedCount} unused
       </span>,
@@ -127,9 +117,7 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
           onClick={actions.actionToggleShowRoutes}
         >
           <Route className="h-3.5 w-3.5 text-sky-400" />
-          <span>
-            {view.showRoutes ? `Routes: On (${routeCount})` : `Routes: Off (${routeCount})`}
-          </span>
+          <span>{view.showRoutes ? `Routes: On (${routeCount})` : `Routes: Off (${routeCount})`}</span>
         </OverviewFilterButton>
 
         <OverviewFilterButton active={view.showLoc} onClick={actions.actionToggleShowLoc}>
@@ -152,9 +140,7 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
 
         <div
           className={`flex items-center gap-1.5 ${
-            hasSelectedNode
-              ? 'opacity-100 pointer-events-auto'
-              : 'opacity-30 pointer-events-none select-none'
+            hasSelectedNode ? 'opacity-100 pointer-events-auto' : 'opacity-30 pointer-events-none select-none'
           }`}
         >
           <OverviewFilterButton
@@ -186,11 +172,7 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
             )}
           </OverviewFilterButton>
 
-          <OverviewFilterButton
-            active={false}
-            disabled={!hasSelectedNode}
-            onClick={actions.actionClearSelection}
-          >
+          <OverviewFilterButton active={false} disabled={!hasSelectedNode} onClick={actions.actionClearSelection}>
             <RotateCcw className="h-3 w-3" />
             <span>Reset</span>
           </OverviewFilterButton>

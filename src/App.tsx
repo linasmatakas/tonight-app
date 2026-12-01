@@ -27,12 +27,7 @@ export default function App() {
   return (
     <AppErrorBoundary>
       {/* App Intro / Loading Screen with 4 Drawn Frames */}
-      {showIntro && (
-        <AppIntroScreen
-          onComplete={actionCompleteIntro}
-          isAppReady={isWorkspaceReady}
-        />
-      )}
+      {showIntro && <AppIntroScreen onComplete={actionCompleteIntro} isAppReady={isWorkspaceReady} />}
 
       {/* Main application workspace downloads and initializes during the intro animation */}
       <div

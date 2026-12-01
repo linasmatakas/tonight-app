@@ -1,22 +1,9 @@
 import React from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { Compass } from 'lucide-react';
-import {
-  ActivityCardMode,
-  AppRoutePath,
-  IconSize,
-  IconTone,
-  ModalMaxWidth,
-} from '#shared/types';
+import { ActivityCardMode, AppRoutePath, IconSize, IconTone, ModalMaxWidth } from '#shared/types';
 import { useAuth } from '#domains/auth';
-import {
-  EmptyState,
-  Icon,
-  Modal,
-  Row,
-  Skeleton,
-  Stack,
-} from '#shared/ui';
+import { EmptyState, Icon, Modal, Row, Skeleton, Stack } from '#shared/ui';
 import { useActivityDetail } from '../state/useActivityDetail';
 import { ActivityCard } from './ActivityCard';
 
@@ -88,11 +75,7 @@ export function ActivityDetailModal({
           }}
         />
       ) : (
-        <ActivityCard
-          activity={activity}
-          mode={ActivityCardMode.DETAIL}
-          onDeleted={onClose}
-        />
+        <ActivityCard activity={activity} mode={ActivityCardMode.DETAIL} onDeleted={onClose} />
       )}
     </Modal>
   );

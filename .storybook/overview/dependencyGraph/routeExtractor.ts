@@ -23,23 +23,14 @@ interface ParsedRoute {
   readonly searchParamKeys?: readonly string[];
 }
 
-const toPosixRel = (rootDir: string, filePath: string): string =>
-  path.relative(rootDir, filePath).replace(/\\/g, '/');
+const toPosixRel = (rootDir: string, filePath: string): string => path.relative(rootDir, filePath).replace(/\\/g, '/');
 
-const resolveAliasedSymbol = (
-  checker: ts.TypeChecker,
-  node: ts.Node
-): ts.Symbol | undefined => {
+const resolveAliasedSymbol = (checker: ts.TypeChecker, node: ts.Node): ts.Symbol | undefined => {
   const sym = checker.getSymbolAtLocation(node);
-  return sym && (sym.flags & ts.SymbolFlags.Alias) !== 0
-    ? checker.getAliasedSymbol(sym)
-    : sym;
+  return sym && (sym.flags & ts.SymbolFlags.Alias) !== 0 ? checker.getAliasedSymbol(sym) : sym;
 };
 
-const resolveStringLiteral = (
-  checker: ts.TypeChecker,
-  expr: ts.Expression | undefined
-): string | undefined => {
+const resolveStringLiteral = (checker: ts.TypeChecker, expr: ts.Expression | undefined): string | undefined => {
   if (!expr) {
     return undefined;
   }
@@ -47,25 +38,16 @@ const resolveStringLiteral = (
   return type.isStringLiteral() ? type.value : undefined;
 };
 
-const getProp = (
-  obj: ts.ObjectLiteralExpression,
-  name: string
-): ts.Expression | undefined => {
+const getProp = (obj: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined => {
   for (const prop of obj.properties) {
-    if (
-      ts.isPropertyAssignment(prop) &&
-      ts.isIdentifier(prop.name) &&
-      prop.name.text === name
-    ) {
+    if (ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name) && prop.name.text === name) {
       return prop.initializer;
     }
   }
   return undefined;
 };
 
-const getReturnedIdentifier = (
-  expr: ts.Expression | undefined
-): string | undefined => {
+const getReturnedIdentifier = (expr: ts.Expression | undefined): string | undefined => {
   if (!expr || (!ts.isArrowFunction(expr) && !ts.isFunctionExpression(expr))) {
     return undefined;
   }
@@ -74,11 +56,7 @@ const getReturnedIdentifier = (
   }
   if (ts.isBlock(expr.body)) {
     for (const stmt of expr.body.statements) {
-      if (
-        ts.isReturnStatement(stmt) &&
-        stmt.expression &&
-        ts.isIdentifier(stmt.expression)
-      ) {
+      if (ts.isReturnStatement(stmt) && stmt.expression && ts.isIdentifier(stmt.expression)) {
         return stmt.expression.text;
       }
     }
@@ -86,9 +64,7 @@ const getReturnedIdentifier = (
   return undefined;
 };
 
-const findDynamicImportSpecifier = (
-  expr: ts.Expression
-): string | undefined => {
+const findDynamicImportSpecifier = (expr: ts.Expression): string | undefined => {
   let spec: string | undefined;
   const visit = (node: ts.Node) => {
     if (spec) {
@@ -111,7 +87,7 @@ const findDynamicImportSpecifier = (
 
 const extractSearchParamKeys = (
   checker: ts.TypeChecker,
-  expr: ts.Expression | undefined
+  expr: ts.Expression | undefined,
 ): readonly string[] | undefined => {
   if (!expr) {
     return undefined;
@@ -156,17 +132,13 @@ export function extractAppRoutesFromProgram(
   rootDir: string,
   program: ts.Program,
   checker: ts.TypeChecker,
-  resolvedByContainingAndSpec: ReadonlyMap<string, string>
+  resolvedByContainingAndSpec: ReadonlyMap<string, string>,
 ): RawExtractedRoute[] {
   const results: RawExtractedRoute[] = [];
 
   for (const sourceFile of program.getSourceFiles()) {
     const relSource = toPosixRel(rootDir, sourceFile.fileName);
-    if (
-      sourceFile.isDeclarationFile ||
-      !relSource.startsWith('src/') ||
-      !sourceFile.text.includes('createRoute')
-    ) {
+    if (sourceFile.isDeclarationFile || !relSource.startsWith('src/') || !sourceFile.text.includes('createRoute')) {
       continue;
     }
 
@@ -206,19 +178,14 @@ export function extractAppRoutesFromProgram(
           componentExpr.arguments[0]
         ) {
           const spec = findDynamicImportSpecifier(componentExpr.arguments[0]);
-          componentFilePath = spec
-            ? resolvedByContainingAndSpec.get(`${relSource}\0${spec}`)
-            : undefined;
+          componentFilePath = spec ? resolvedByContainingAndSpec.get(`${relSource}\0${spec}`) : undefined;
           if (componentFilePath) {
             isLazy = true;
             const exportArg = componentExpr.arguments[1];
             componentName =
               exportArg && ts.isStringLiteralLike(exportArg)
                 ? exportArg.text
-                : path.posix.basename(
-                    componentFilePath,
-                    path.posix.extname(componentFilePath)
-                  );
+                : path.posix.basename(componentFilePath, path.posix.extname(componentFilePath));
           }
         }
 
@@ -229,10 +196,7 @@ export function extractAppRoutesFromProgram(
           componentName,
           componentFilePath,
           isLazy,
-          searchParamKeys: extractSearchParamKeys(
-            checker,
-            getProp(opts, 'validateSearch')
-          ),
+          searchParamKeys: extractSearchParamKeys(checker, getProp(opts, 'validateSearch')),
         };
 
         if (varName) {
@@ -260,18 +224,13 @@ export function extractAppRoutesFromProgram(
 
       const parentPath = isLayoutIndex
         ? undefined
-        : parent?.path ??
+        : (parent?.path ??
           (parent?.varName &&
-          parsedRoutes.some(
-            (r) => r !== entry && r.parentVarName === parent.varName && r.path === '/'
-          )
+          parsedRoutes.some((r) => r !== entry && r.parentVarName === parent.varName && r.path === '/')
             ? '/'
-            : undefined);
+            : undefined));
 
-      const isModal =
-        Boolean(parentPath) ||
-        effectiveName.endsWith('Modal') ||
-        effectiveName.endsWith('Dialog');
+      const isModal = Boolean(parentPath) || effectiveName.endsWith('Modal') || effectiveName.endsWith('Dialog');
 
       results.push({
         fullPath: entry.path,
@@ -282,9 +241,7 @@ export function extractAppRoutesFromProgram(
         isLazy: entry.isLazy,
         presentation: isModal ? RoutePresentation.MODAL : RoutePresentation.PAGE,
         // Only the layout's index route inherits layout validateSearch params; child modal routes keep only their own
-        searchParamKeys:
-          entry.searchParamKeys ??
-          (isLayoutIndex ? parent?.searchParamKeys : undefined),
+        searchParamKeys: entry.searchParamKeys ?? (isLayoutIndex ? parent?.searchParamKeys : undefined),
       });
     }
   }

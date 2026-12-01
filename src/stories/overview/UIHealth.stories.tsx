@@ -47,8 +47,7 @@ const EMPTY_VITEST_REPORT: VitestReportData = {
   testResults: [],
 };
 
-const report: VitestReportData =
-  Object.values(VITEST_REPORT_MODULES)[0] ?? EMPTY_VITEST_REPORT;
+const report: VitestReportData = Object.values(VITEST_REPORT_MODULES)[0] ?? EMPTY_VITEST_REPORT;
 
 /**
  * Dynamically discovers all public React primitives exported from `#shared/ui`.
@@ -70,9 +69,7 @@ const verifiedPlaySuitesCount = report.testResults
  */
 function UIHealthDashboard(): React.ReactElement {
   const assertions = report.testResults.flatMap((suite) => suite.assertionResults);
-  const totalDurationMs = Math.round(
-    assertions.reduce((acc, item) => acc + (item.duration ?? 0), 0)
-  );
+  const totalDurationMs = Math.round(assertions.reduce((acc, item) => acc + (item.duration ?? 0), 0));
 
   const groupedSections = new Map<string, VitestAssertionResult[]>();
   for (const assertion of assertions) {
@@ -102,17 +99,13 @@ function UIHealthDashboard(): React.ReactElement {
           </div>
           <p className="mt-1 text-xs text-zinc-400 m-0">
             Unified Vitest runner executing all Storybook{' '}
-            <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-violet-300">*.play.ts</code>{' '}
-            suites, unit assertions, and dynamic barrel architecture checks.
+            <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-violet-300">*.play.ts</code> suites, unit
+            assertions, and dynamic barrel architecture checks.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <Badge
-            variant={report.success ? BadgeVariant.SUCCESS : BadgeVariant.DANGER}
-            size={BadgeSize.MD}
-            dot
-          >
+          <Badge variant={report.success ? BadgeVariant.SUCCESS : BadgeVariant.DANGER} size={BadgeSize.MD} dot>
             {report.success ? 'All Systems Healthy' : `${report.numFailedTests} Failing`}
           </Badge>
           <span className="text-[11px] text-zinc-400">Last run: {formattedTimestamp}</span>
@@ -154,9 +147,7 @@ function UIHealthDashboard(): React.ReactElement {
           <div className="mt-2 text-2xl font-bold text-white">
             {verifiedPlaySuitesCount} / {discoveredPrimitives.length}
           </div>
-          <div className="mt-1 text-[11px] text-emerald-400">
-            100% 1:1 Story &amp; Play parity
-          </div>
+          <div className="mt-1 text-[11px] text-emerald-400">100% 1:1 Story &amp; Play parity</div>
         </Card>
 
         <Card variant={CardVariant.DEFAULT} className="p-4">
@@ -165,9 +156,7 @@ function UIHealthDashboard(): React.ReactElement {
             <Clock className="h-4 w-4 text-amber-400" />
           </div>
           <div className="mt-2 text-2xl font-bold text-white">{totalDurationMs} ms</div>
-          <div className="mt-1 text-[11px] text-zinc-400">
-            Single-runner execution time
-          </div>
+          <div className="mt-1 text-[11px] text-zinc-400">Single-runner execution time</div>
         </Card>
       </div>
 
@@ -180,14 +169,9 @@ function UIHealthDashboard(): React.ReactElement {
             <Card key={sectionTitle} variant={CardVariant.DEFAULT} className="overflow-hidden p-0">
               <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-900/70 px-4 py-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-xs font-bold tracking-wide text-zinc-100">
-                    {sectionTitle}
-                  </span>
+                  <span className="text-xs font-bold tracking-wide text-zinc-100">{sectionTitle}</span>
                 </div>
-                <Badge
-                  variant={allPassed ? BadgeVariant.SUCCESS : BadgeVariant.DANGER}
-                  size={BadgeSize.SM}
-                >
+                <Badge variant={allPassed ? BadgeVariant.SUCCESS : BadgeVariant.DANGER} size={BadgeSize.SM}>
                   {passedCount} / {sectionAssertions.length} Passed
                 </Badge>
               </div>
@@ -196,8 +180,7 @@ function UIHealthDashboard(): React.ReactElement {
                 {sectionAssertions.map((assertion) => {
                   const isPassed = assertion.status === 'passed';
                   const subGroup = assertion.ancestorTitles.slice(1).join(' › ');
-                  const durationLabel =
-                    assertion.duration !== undefined ? `${Math.round(assertion.duration)} ms` : '—';
+                  const durationLabel = assertion.duration !== undefined ? `${Math.round(assertion.duration)} ms` : '—';
 
                   return (
                     <div
@@ -219,9 +202,7 @@ function UIHealthDashboard(): React.ReactElement {
                           <span className="text-zinc-200">{assertion.title}</span>
                         </div>
                       </div>
-                      <span className="shrink-0 font-mono text-[11px] text-zinc-400">
-                        {durationLabel}
-                      </span>
+                      <span className="shrink-0 font-mono text-[11px] text-zinc-400">{durationLabel}</span>
                     </div>
                   );
                 })}

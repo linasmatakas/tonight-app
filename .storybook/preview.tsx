@@ -1,10 +1,7 @@
 import React from 'react';
 import type { Preview, Decorator } from '@storybook/react';
 import { themes } from 'storybook/internal/theming';
-import {
-  CustomDocsPage,
-  PlaygroundCodeWrapper,
-} from './docsPage';
+import { CustomDocsPage, PlaygroundCodeWrapper } from './docsPage';
 import { ToastContainer } from '#shell';
 import { enhanceUiArgTypes } from './argTypesEnhancer';
 import '../src/index.css';
@@ -22,17 +19,12 @@ const withPlaygroundCode: Decorator = (Story, context) => {
   }
 
   const transformFn = context.parameters?.docs?.source?.transform as
-    | ((code: string, ctx: { args: Record<string, unknown> }) => string)
-    | undefined;
+    ((code: string, ctx: { args: Record<string, unknown> }) => string) | undefined;
 
   const customCode = transformFn ? transformFn('', { args: context.args }) : undefined;
 
   return (
-    <PlaygroundCodeWrapper
-      storyId={context.id}
-      argTypes={context.argTypes}
-      customCode={customCode}
-    >
+    <PlaygroundCodeWrapper storyId={context.id} argTypes={context.argTypes} customCode={customCode}>
       <Story />
     </PlaygroundCodeWrapper>
   );
@@ -69,13 +61,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: [
-          'Overview',
-          ['Dependency Map', 'API Contracts', 'UI Health'],
-          'Presentation',
-          'Forms',
-          'Overlays',
-        ],
+        order: ['Overview', ['Dependency Map', 'API Contracts', 'UI Health'], 'Presentation', 'Forms', 'Overlays'],
       },
     },
   },

@@ -27,11 +27,7 @@ export function getOrCreateVapidKeys(): VapidKeys {
       const parsed = JSON.parse(raw);
       if (parsed.publicKey && parsed.privateKey) {
         cachedKeys = parsed;
-        webpush.setVapidDetails(
-          'mailto:notifications@tonight.app',
-          cachedKeys!.publicKey,
-          cachedKeys!.privateKey
-        );
+        webpush.setVapidDetails('mailto:notifications@tonight.app', cachedKeys!.publicKey, cachedKeys!.privateKey);
         return cachedKeys!;
       }
     }
@@ -55,11 +51,7 @@ export function getOrCreateVapidKeys(): VapidKeys {
     console.error('Failed to persist vapid.json to disk:', err);
   }
 
-  webpush.setVapidDetails(
-    'mailto:notifications@tonight.app',
-    cachedKeys.publicKey,
-    cachedKeys.privateKey
-  );
+  webpush.setVapidDetails('mailto:notifications@tonight.app', cachedKeys.publicKey, cachedKeys.privateKey);
 
   return cachedKeys;
 }
@@ -92,7 +84,7 @@ export interface PushPayload {
  */
 export async function sendWebPushNotification(
   subscription: WebPushSubscription,
-  payload: PushPayload
+  payload: PushPayload,
 ): Promise<{ success: boolean; shouldUnsubscribe?: boolean; error?: string }> {
   try {
     const pushSubscription = {
@@ -112,7 +104,7 @@ export async function sendWebPushNotification(
         badge: payload.badge || '/favicon.ico',
         tag: payload.tag || 'tonight-reminder',
         data: payload.data || { url: '/' },
-      })
+      }),
     );
 
     return { success: true };

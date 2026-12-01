@@ -1,11 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import {
-  Activity,
-  AddActivityRequest,
-  ModalType,
-  PlanScope,
-  ScopeFilter,
-} from '#shared/types';
+import { Activity, AddActivityRequest, ModalType, PlanScope, ScopeFilter } from '#shared/types';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
@@ -43,7 +37,7 @@ function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
       q,
       past: Boolean(past),
     }),
-    [scope, selectedCity.city, selectedCity.region, category, sort, q, past]
+    [scope, selectedCity.city, selectedCity.region, category, sort, q, past],
   );
 }
 
@@ -97,14 +91,11 @@ export function useActivityActions() {
     (targetScope: PlanScope | undefined) => {
       if (targetScope === PlanScope.HOME && scope !== ScopeFilter.HOME) {
         setScope(ScopeFilter.HOME);
-      } else if (
-        targetScope === PlanScope.CITY &&
-        scope === ScopeFilter.HOME
-      ) {
+      } else if (targetScope === PlanScope.CITY && scope === ScopeFilter.HOME) {
         setScope(ScopeFilter.CITY);
       }
     },
-    [scope, setScope]
+    [scope, setScope],
   );
 
   const dispatchFeedback = useCallback(
@@ -113,14 +104,10 @@ export function useActivityActions() {
         openModal(ModalType.AUTH, feedback.authPromptReason);
       }
       if (feedback.toast) {
-        triggerToast(
-          feedback.toast.title,
-          feedback.toast.message,
-          feedback.toast.variant
-        );
+        triggerToast(feedback.toast.title, feedback.toast.message, feedback.toast.variant);
       }
     },
-    [openModal, triggerToast]
+    [openModal, triggerToast],
   );
 
   const runAddActivity = useCallback(
@@ -132,7 +119,7 @@ export function useActivityActions() {
       dispatchFeedback(resolveAddActivityFeedback(res));
       return res;
     },
-    [addActivity, syncScopeWithPlan, dispatchFeedback]
+    [addActivity, syncScopeWithPlan, dispatchFeedback],
   );
 
   const runAdoptIdea = useCallback(
@@ -144,7 +131,7 @@ export function useActivityActions() {
       dispatchFeedback(resolveAdoptIdeaFeedback(res));
       return res;
     },
-    [adoptIdea, syncScopeWithPlan, dispatchFeedback]
+    [adoptIdea, syncScopeWithPlan, dispatchFeedback],
   );
 
   const runTogglePlusOne = useCallback(
@@ -153,7 +140,7 @@ export function useActivityActions() {
       dispatchFeedback(resolveTogglePlusOneFeedback(res));
       return res;
     },
-    [togglePlusOne, dispatchFeedback]
+    [togglePlusOne, dispatchFeedback],
   );
 
   const runDeleteActivity = useCallback(
@@ -162,7 +149,7 @@ export function useActivityActions() {
       dispatchFeedback(resolveDeleteActivityFeedback(res));
       return res;
     },
-    [deleteActivity, dispatchFeedback]
+    [deleteActivity, dispatchFeedback],
   );
 
   const runMoveSlot = useCallback(
@@ -171,7 +158,7 @@ export function useActivityActions() {
       dispatchFeedback(resolveMoveSlotFeedback(res));
       return res;
     },
-    [moveSlot, dispatchFeedback]
+    [moveSlot, dispatchFeedback],
   );
 
   return {

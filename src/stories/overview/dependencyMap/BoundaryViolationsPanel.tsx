@@ -19,9 +19,7 @@ export interface BoundaryViolationsPanelProps {
   actionSelectNode: (nodeId: string) => () => void;
 }
 
-export const BoundaryViolationsPanel: React.FC<
-  BoundaryViolationsPanelProps
-> = ({
+export const BoundaryViolationsPanel: React.FC<BoundaryViolationsPanelProps> = ({
   showRulesModal,
   violations,
   rules,
@@ -61,9 +59,7 @@ export const BoundaryViolationsPanel: React.FC<
           <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 text-rose-400" />
-              <span className="text-xs font-bold text-white">
-                Architectural Boundary Violations &amp; Rules
-              </span>
+              <span className="text-xs font-bold text-white">Architectural Boundary Violations &amp; Rules</span>
               <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
                 {rules.length} live rules · {groupedRules.length} categories
               </span>
@@ -85,17 +81,14 @@ export const BoundaryViolationsPanel: React.FC<
               </div>
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {violations.map((v, idx) => {
-                  const isCircular =
-                    v.ruleName === BoundaryRuleName.NO_CIRCULAR_DEPENDENCY;
+                  const isCircular = v.ruleName === BoundaryRuleName.NO_CIRCULAR_DEPENDENCY;
                   return (
                     <div
                       key={`${v.ruleName}-${idx}`}
                       className="rounded border border-rose-500/35 bg-rose-950/25 p-2.5 font-mono text-[11px] text-rose-200 space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-bold text-rose-400">
-                          [{v.ruleName}]
-                        </span>
+                        <span className="font-bold text-rose-400">[{v.ruleName}]</span>
                         {isCircular ? (
                           <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
                             🔄 Cycle Loop
@@ -104,14 +97,11 @@ export const BoundaryViolationsPanel: React.FC<
                       </div>
 
                       <div className="text-zinc-200">
-                        {v.fromPath} <span className="text-rose-400">→</span>{' '}
-                        {v.toPath}
+                        {v.fromPath} <span className="text-rose-400">→</span> {v.toPath}
                       </div>
 
                       {v.comment ? (
-                        <p className="m-0 font-sans text-[11px] leading-snug text-rose-200/85">
-                          {v.comment}
-                        </p>
+                        <p className="m-0 font-sans text-[11px] leading-snug text-rose-200/85">{v.comment}</p>
                       ) : undefined}
 
                       {v.hint ? (
@@ -128,18 +118,11 @@ export const BoundaryViolationsPanel: React.FC<
 
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
             {groupedRules.map((group) => (
-              <div
-                key={group.ruleName}
-                className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-3 space-y-2"
-              >
+              <div key={group.ruleName} className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2 border-b border-zinc-800/80 pb-1.5">
-                  <code className="font-mono text-[11px] font-semibold text-white">
-                    {group.ruleName}
-                  </code>
+                  <code className="font-mono text-[11px] font-semibold text-white">{group.ruleName}</code>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="font-mono text-[10px] text-zinc-400">
-                      {group.scope}
-                    </span>
+                    <span className="font-mono text-[10px] text-zinc-400">{group.scope}</span>
                     <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
                       {group.items.length}
                     </span>
@@ -156,14 +139,11 @@ export const BoundaryViolationsPanel: React.FC<
         </div>
       ) : undefined}
 
-      {sourceAudit.unusedNodeIds.length > 0 ||
-      sourceAudit.unclassifiedSrcFiles.length > 0 ? (
+      {sourceAudit.unusedNodeIds.length > 0 || sourceAudit.unclassifiedSrcFiles.length > 0 ? (
         <div className="rounded-xl border border-yellow-500/40 bg-yellow-950/20 p-3 space-y-1.5">
           {sourceAudit.unusedNodeIds.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 text-xs text-rose-200">
-              <span className="font-semibold text-rose-400">
-                Unused Modules in src/ (0 callers):
-              </span>
+              <span className="font-semibold text-rose-400">Unused Modules in src/ (0 callers):</span>
               {sourceAudit.unusedNodeIds.map((id) => {
                 const unusedNode = nodeById.get(id);
                 if (!unusedNode) {
@@ -185,9 +165,7 @@ export const BoundaryViolationsPanel: React.FC<
 
           {sourceAudit.unclassifiedSrcFiles.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 text-xs text-yellow-200">
-              <span className="font-semibold text-yellow-300">
-                Unclassified src/ Folders:
-              </span>
+              <span className="font-semibold text-yellow-300">Unclassified src/ Folders:</span>
               {sourceAudit.unclassifiedSrcFiles.map((item) => (
                 <code
                   key={item.filePath}

@@ -2,13 +2,33 @@ import { User, AvatarColor } from '#shared/types';
 
 // Fun nocturnal anonymous aliases for random generator
 export const ADJECTIVES = [
-  'Neon', 'Midnight', 'Velvet', 'Silent', 'Lunar', 'Cosmic',
-  'Electric', 'Golden', 'Twilight', 'Echo', 'Nocturne', 'Starlit'
+  'Neon',
+  'Midnight',
+  'Velvet',
+  'Silent',
+  'Lunar',
+  'Cosmic',
+  'Electric',
+  'Golden',
+  'Twilight',
+  'Echo',
+  'Nocturne',
+  'Starlit',
 ];
 
 export const NOUNS = [
-  'Wanderer', 'Stargazer', 'Nomad', 'Cinephile', 'Gourmet', 'Flâneur',
-  'Drifter', 'Voyager', 'Owl', 'Dreamer', 'Mixologist', 'Explorer'
+  'Wanderer',
+  'Stargazer',
+  'Nomad',
+  'Cinephile',
+  'Gourmet',
+  'Flâneur',
+  'Drifter',
+  'Voyager',
+  'Owl',
+  'Dreamer',
+  'Mixologist',
+  'Explorer',
 ];
 
 export const AVATAR_COLORS: AvatarColor[] = [
@@ -27,13 +47,17 @@ export function checkNameConflict(
   proposedName: string,
   _field: 'alias' | 'displayName',
   users: User[],
-  currentUserId?: number
+  currentUserId?: number,
 ): { conflict: boolean; message?: string } {
   const clean = proposedName.trim().toLowerCase();
-  if (!clean) {return { conflict: false };}
+  if (!clean) {
+    return { conflict: false };
+  }
 
   for (const u of users) {
-    if (currentUserId !== undefined && u.id === currentUserId) {continue;}
+    if (currentUserId !== undefined && u.id === currentUserId) {
+      continue;
+    }
 
     const otherAlias = (u.anonymousAlias || '').trim().toLowerCase();
     const otherDisplay = (u.displayName || '').trim().toLowerCase();
@@ -60,7 +84,7 @@ export function checkNameConflict(
 
 export function generateUniqueAnonymousAlias(
   users: User[],
-  excludeUserId?: number
+  excludeUserId?: number,
 ): { alias: string; avatarColor: AvatarColor } {
   const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
   const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];

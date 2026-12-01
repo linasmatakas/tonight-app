@@ -1,7 +1,4 @@
-import {
-  BoundaryRuleName,
-  ViolationSeverity,
-} from '#storybook/overview/dependencyGraphTypes';
+import { BoundaryRuleName, ViolationSeverity } from '#storybook/overview/dependencyGraphTypes';
 import type {
   BoundaryForbiddenRule,
   BoundaryRuleFromMatcher,
@@ -9,20 +6,12 @@ import type {
   BoundaryRuleToMatcher,
 } from './dependencyGraph/types';
 
-const srcPaths = (...folders: string[]): string[] =>
-  folders.map((folder) => `^src/${folder}/`);
+const srcPaths = (...folders: string[]): string[] => folders.map((folder) => `^src/${folder}/`);
 
-const APP_SHELL_PATHS = [
-  '^src/App\\.tsx$',
-  ...srcPaths('shell'),
-];
+const APP_SHELL_PATHS = ['^src/App\\.tsx$', ...srcPaths('shell')];
 const SHARED_COL2_STORE_PATH = '^src/store/(?!ui/)';
 const SHARED_COL2_HOOK_PATH = '^src/hooks/(?!ui/)';
-const SHARED_COL2_PATHS = [
-  SHARED_COL2_STORE_PATH,
-  SHARED_COL2_HOOK_PATH,
-  ...srcPaths('services'),
-];
+const SHARED_COL2_PATHS = [SHARED_COL2_STORE_PATH, SHARED_COL2_HOOK_PATH, ...srcPaths('services')];
 const COL3_UI_PATHS = srcPaths('store/ui', 'ui', 'hooks/ui');
 const SERVER_PATHS = ['^server\\.ts$', '^server/'];
 const BARREL_FILE_PATTERN = '(^|/)index\\.tsx?$';
@@ -48,19 +37,14 @@ function forbiddenRule(
   comment: string,
   from: BoundaryRuleFromMatcher,
   to: BoundaryRuleToMatcher,
-  options?: RuleOptions
+  options?: RuleOptions,
 ): BoundaryForbiddenRule {
   const resolvedFrom: BoundaryRuleFromMatcher = options?.includeBarrels
     ? from
     : {
         ...from,
         pathNot: from.pathNot
-          ? [
-              ...(typeof from.pathNot === 'string'
-                ? [from.pathNot]
-                : from.pathNot),
-              BARREL_FILE_PATTERN,
-            ]
+          ? [...(typeof from.pathNot === 'string' ? [from.pathNot] : from.pathNot), BARREL_FILE_PATTERN]
           : BARREL_FILE_PATTERN,
       };
 
@@ -91,7 +75,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       {
         includeBarrels: true,
         hint: 'Extract shared interfaces into src/types/ (Col 4) to break the import cycle.',
-      }
+      },
     ),
     forbiddenRule(
       BoundaryRuleName.NO_CIRCULAR_DEPENDENCY,
@@ -101,7 +85,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       {
         includeBarrels: true,
         hint: 'Domains must form a one-way hierarchy. Move shared state or types down to src/types/ or a lower-level domain so neither domain depends back on the other.',
-      }
+      },
     ),
 
     // 1. Cross-Column Law: Strictly Left → Right (Col 1 → Col 2 → Col 4; Col 1 → Col 3 → Col 4)
@@ -112,45 +96,34 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       {
         path: [...APP_SHELL_PATHS, ...srcPaths('domains'), ...COL3_UI_PATHS],
       },
-      { hint: HINT_LAYER_FLOW }
+      { hint: HINT_LAYER_FLOW },
     ),
     forbiddenRule(
       BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
       'Domain Column 2 (Store, State, Services & Utils) must stay headless and never import Column 1 (App Shell, Domain UI, Widgets) or Column 3 Shared UI System (UI Stores, UI Components, UI Hooks).',
       { path: '^src/domains/[^/]+/(store|state|services|utils)/' },
       {
-        path: [
-          ...APP_SHELL_PATHS,
-          '^src/domains/[^/]+/(ui|widgets)/',
-          ...COL3_UI_PATHS,
-        ],
+        path: [...APP_SHELL_PATHS, '^src/domains/[^/]+/(ui|widgets)/', ...COL3_UI_PATHS],
       },
-      { hint: HINT_LAYER_FLOW }
+      { hint: HINT_LAYER_FLOW },
     ),
     forbiddenRule(
       BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
       'Column 3 (Shared UI System: UI Stores, UI Components & UI Hooks) must never import Column 1 or Column 2.',
       { path: COL3_UI_PATHS },
       {
-        path: [
-          ...APP_SHELL_PATHS,
-          ...srcPaths('domains'),
-          ...SHARED_COL2_PATHS,
-        ],
+        path: [...APP_SHELL_PATHS, ...srcPaths('domains'), ...SHARED_COL2_PATHS],
       },
-      { hint: HINT_LAYER_FLOW }
+      { hint: HINT_LAYER_FLOW },
     ),
     forbiddenRule(
       BoundaryRuleName.TIER_FLOW_LEFT_TO_RIGHT,
       'Column 4 (Schemas, Utils, Data & Types) must never import Columns 1, 2, or 3.',
       { path: srcPaths('schemas', 'utils', 'data', 'types') },
       {
-        path: [
-          '^src/App\\.tsx$',
-          ...srcPaths('shell', 'ui', 'domains', 'store', 'hooks', 'services'),
-        ],
+        path: ['^src/App\\.tsx$', ...srcPaths('shell', 'ui', 'domains', 'store', 'hooks', 'services')],
       },
-      { hint: HINT_LAYER_FLOW }
+      { hint: HINT_LAYER_FLOW },
     ),
 
     // 2. Intra-Column Law: Strictly Top → Bottom within each column
@@ -159,7 +132,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       'Column 1 (App Shell → Domain UI → Domain Widgets): Domain UI must not import App Shell.',
       { path: '^src/domains/[^/]+/ui/' },
       { path: APP_SHELL_PATHS },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
@@ -168,34 +141,30 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       { path: [...APP_SHELL_PATHS, '^src/domains/[^/]+/ui/'] },
       {
         hint: 'Domain Widgets sit below Domain UI and App Shell. Pass data or callbacks into this widget via props instead of importing Domain UI views.',
-      }
+      },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 2 (Store → State → Shared Hooks → Services → Domain Utils): Private Domain State must not import Domain Shared Store.',
       { path: '^src/domains/[^/]+/state/' },
       { path: '^src/domains/[^/]+/store/' },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 2 (Store → State → Shared Hooks → Services → Domain Utils): Shared Headless Hooks must not import Shared Headless Stores.',
       { path: SHARED_COL2_HOOK_PATH },
       { path: SHARED_COL2_STORE_PATH },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 2 (Store → State → Shared Hooks → Services → Domain Utils): Domain Services must not import Store, Private State, or Shared Headless Hooks.',
       { path: '^src/domains/[^/]+/services/' },
       {
-        path: [
-          '^src/domains/[^/]+/(store|state)/',
-          SHARED_COL2_STORE_PATH,
-          SHARED_COL2_HOOK_PATH,
-        ],
+        path: ['^src/domains/[^/]+/(store|state)/', SHARED_COL2_STORE_PATH, SHARED_COL2_HOOK_PATH],
       },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
@@ -209,14 +178,14 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
           ...srcPaths('services'),
         ],
       },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 2 (Store → State → Shared Hooks → Services → Domain Utils): Shared Client Services (src/services/*) must not import Shared Headless Stores or Hooks.',
       { path: srcPaths('services') },
       { path: [SHARED_COL2_STORE_PATH, SHARED_COL2_HOOK_PATH] },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
@@ -225,7 +194,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       { path: srcPaths('ui', 'hooks/ui') },
       {
         hint: 'Keep UI stores pure Zustand state without JSX or UI hook coupling. Render UI components in App Shell or Domain UI.',
-      }
+      },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
@@ -234,35 +203,35 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       { path: srcPaths('store/ui') },
       {
         hint: 'Keep shared UI components pure and Storybook-isolated. Wire modal/toast store state in App Shell or Domain UI instead.',
-      }
+      },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 3 (UI Stores | Shared UI Components → UI Hooks): UI Hooks must not import UI Stores or Shared UI components.',
       { path: srcPaths('hooks/ui') },
       { path: srcPaths('store/ui', 'ui') },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 4 (Schemas → Utils → Data → Types): Shared Utilities must not import Validation Schemas.',
       { path: srcPaths('utils') },
       { path: srcPaths('schemas') },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 4 (Schemas → Utils → Data → Types): Static Datasets must not import Schemas or Utilities.',
       { path: srcPaths('data') },
       { path: srcPaths('schemas', 'utils') },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
     forbiddenRule(
       BoundaryRuleName.SECTION_FLOW_TOP_TO_BOTTOM,
       'Column 4 (Schemas → Utils → Data → Types): TypeScript Contracts must not import Schemas, Utilities, or Datasets.',
       { path: srcPaths('types') },
       { path: srcPaths('schemas', 'utils', 'data') },
-      { hint: HINT_SECTION_ORDER }
+      { hint: HINT_SECTION_ORDER },
     ),
 
     // 3. Domain Barrel & Encapsulation Isolation
@@ -273,14 +242,14 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       { path: '^src/domains/[^/]+/(state|services|utils)/' },
       {
         hint: 'Keep state/, services/, and utils/ private to their domain; mount ui/* directly from App Shell and consume store/ or widgets/ via #domains/<domain>.',
-      }
+      },
     ),
     forbiddenRule(
       BoundaryRuleName.FEATURE_SLICE_ISOLATION,
       'App Shell barrel enforcement: App Shell must consume domain store/ and widgets/ via the domain barrel (#domains/<domain>) rather than subfolder paths.',
       { path: APP_SHELL_PATHS },
       { path: '^src/domains/[^/]+/(store|widgets)/' },
-      { directImportOnly: true, hint: HINT_PUBLIC_BARREL }
+      { directImportOnly: true, hint: HINT_PUBLIC_BARREL },
     ),
     forbiddenRule(
       BoundaryRuleName.FEATURE_SLICE_ISOLATION,
@@ -294,7 +263,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
         directImportOnly: true,
         includeBarrels: true,
         hint: 'A domain index.ts may only re-export its own store/ and widgets/. Mount ui/* directly from App Shell instead.',
-      }
+      },
     ),
     forbiddenRule(
       BoundaryRuleName.FEATURE_SLICE_ISOLATION,
@@ -307,7 +276,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       {
         includeBarrels: true,
         hint: 'Keep ui/, state/, services/, and utils/ private to their domain, or promote reusable logic to Col 3 (src/ui/) or Col 4 (src/utils/, src/types/).',
-      }
+      },
     ),
     forbiddenRule(
       BoundaryRuleName.FEATURE_SLICE_ISOLATION,
@@ -321,7 +290,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
         directImportOnly: true,
         includeBarrels: true,
         hint: HINT_PUBLIC_BARREL,
-      }
+      },
     ),
     forbiddenRule(
       BoundaryRuleName.FEATURE_SLICE_ISOLATION,
@@ -334,7 +303,7 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       {
         includeBarrels: true,
         hint: 'Domain Widgets cannot import anything from another domain. Promote shared UI to src/ui/ (Col 3) or pure helpers/types to src/utils/ / src/types/ (Col 4).',
-      }
+      },
     ),
 
     // 4. Node.js ↔ Browser Runtime Isolation
@@ -343,19 +312,16 @@ export const DEPENDENCY_BOUNDARY_RULES: BoundaryRuleSet = {
       'Backend server modules may only import shared contracts, schemas, data, and pure utilities from src/ — never React components, domains, stores, hooks, or client services.',
       { path: SERVER_PATHS },
       {
-        path: [
-          '^src/App\\.tsx$',
-          ...srcPaths('shell', 'ui', 'domains', 'store', 'hooks', 'services'),
-        ],
+        path: ['^src/App\\.tsx$', ...srcPaths('shell', 'ui', 'domains', 'store', 'hooks', 'services')],
       },
-      { includeBarrels: true, hint: HINT_RUNTIME_ISOLATION }
+      { includeBarrels: true, hint: HINT_RUNTIME_ISOLATION },
     ),
     forbiddenRule(
       BoundaryRuleName.CLIENT_NO_SERVER_IMPORTS,
       'Client src/ modules must never directly import backend server modules.',
       { path: '^src/' },
       { path: SERVER_PATHS },
-      { includeBarrels: true, hint: HINT_RUNTIME_ISOLATION }
+      { includeBarrels: true, hint: HINT_RUNTIME_ISOLATION },
     ),
   ],
 };

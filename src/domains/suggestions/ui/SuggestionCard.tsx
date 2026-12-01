@@ -53,109 +53,97 @@ export function SuggestionCard({
   };
 
   return (
-    <Card
-      id={id}
-      variant={isHighlighted ? CardVariant.HIGHLIGHT : CardVariant.SUBTLE}
-      padded
-    >
+    <Card id={id} variant={isHighlighted ? CardVariant.HIGHLIGHT : CardVariant.SUBTLE} padded>
       <Stack lg between className="h-full">
         <Stack sm>
-        {/* Category & Badge */}
-        <Row between xs>
-          <Badge
-            variant={BadgeVariant.DEFAULT}
-            size={BadgeSize.XS}
-            leftIcon={<span>{catMeta.emoji}</span>}
-          >
-            {catMeta.name}
-          </Badge>
+          {/* Category & Badge */}
+          <Row between xs>
+            <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS} leftIcon={<span>{catMeta.emoji}</span>}>
+              {catMeta.name}
+            </Badge>
 
-          <Row xs>
-            {isHighlighted && (
-              <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
-                Picked 🎲
-              </Badge>
-            )}
-            {suggestion.badge && !isHighlighted && (
-              <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
-                {suggestion.badge}
-              </Badge>
-            )}
+            <Row xs>
+              {isHighlighted && (
+                <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
+                  Picked 🎲
+                </Badge>
+              )}
+              {suggestion.badge && !isHighlighted && (
+                <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
+                  {suggestion.badge}
+                </Badge>
+              )}
+            </Row>
           </Row>
-        </Row>
 
-        {/* Title & Description */}
-        <Stack xs>
-          <h3 className="text-body font-bold text-content-primary tracking-tight line-clamp-1">
-            {suggestion.title}
-          </h3>
-          <p className="text-body-muted leading-relaxed line-clamp-2">
-            {suggestion.description}
-          </p>
+          {/* Title & Description */}
+          <Stack xs>
+            <h3 className="text-body font-bold text-content-primary tracking-tight line-clamp-1">{suggestion.title}</h3>
+            <p className="text-body-muted leading-relaxed line-clamp-2">{suggestion.description}</p>
+          </Stack>
+
+          {/* Venue or Location */}
+          {suggestion.venueOrPlace && (
+            <Row xs className="min-w-0">
+              {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME ? (
+                <Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />
+              ) : scope === ScopeFilter.WORLDWIDE ? (
+                <Icon icon={Globe} size={IconSize.XS} tone={IconTone.ACCENT} />
+              ) : (
+                <Icon icon={MapPin} size={IconSize.XS} tone={IconTone.DANGER} />
+              )}
+              <span className="text-caption truncate">
+                {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME
+                  ? getHomeSpaceDisplay(suggestion.venueOrPlace)
+                  : suggestion.venueOrPlace}
+              </span>
+            </Row>
+          )}
         </Stack>
 
-        {/* Venue or Location */}
-        {suggestion.venueOrPlace && (
-          <Row xs className="min-w-0">
-            {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME ? (
-              <Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />
-            ) : scope === ScopeFilter.WORLDWIDE ? (
-              <Icon icon={Globe} size={IconSize.XS} tone={IconTone.ACCENT} />
-            ) : (
-              <Icon icon={MapPin} size={IconSize.XS} tone={IconTone.DANGER} />
-            )}
-            <span className="text-caption truncate">
-              {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME
-                ? getHomeSpaceDisplay(suggestion.venueOrPlace)
-                : suggestion.venueOrPlace}
-            </span>
-          </Row>
-        )}
-      </Stack>
+        {/* Footer Actions */}
+        <Stack md>
+          <Divider decorative />
+          <Row between sm>
+            <Label as={LabelAsTag.SPAN} variant={LabelVariant.UPPERCASE_MUTED} size={LabelSize.TWO_XS}>
+              {suggestion.vibe}
+            </Label>
 
-      {/* Footer Actions */}
-      <Stack md>
-        <Divider decorative />
-        <Row between sm>
-          <Label as={LabelAsTag.SPAN} variant={LabelVariant.UPPERCASE_MUTED} size={LabelSize.TWO_XS}>
-            {suggestion.vibe}
-          </Label>
+            <Row xs>
+              {alreadyInPlan ? (
+                <Row xs>
+                  <Icon icon={Check} size={IconSize.SM} tone={IconTone.SUCCESS} />
+                  <span className="text-body-small font-semibold text-success-content">In Itinerary</span>
+                </Row>
+              ) : (
+                <>
+                  {onCustomize && (
+                    <IconButton
+                      icon={<Icon icon={Edit3} size={IconSize.SM} />}
+                      aria-label="Customize notes or time before adding"
+                      title="Customize notes or time before adding"
+                      variant={ButtonVariant.GHOST}
+                      size={ButtonSize.XS}
+                      disabled={isLocking || isDisabled}
+                      onClick={actionCustomize}
+                    />
+                  )}
 
-          <Row xs>
-            {alreadyInPlan ? (
-              <Row xs>
-                <Icon icon={Check} size={IconSize.SM} tone={IconTone.SUCCESS} />
-                <span className="text-body-small font-semibold text-success-content">In Itinerary</span>
-              </Row>
-            ) : (
-              <>
-                {onCustomize && (
-                  <IconButton
-                    icon={<Icon icon={Edit3} size={IconSize.SM} />}
-                    aria-label="Customize notes or time before adding"
-                    title="Customize notes or time before adding"
-                    variant={ButtonVariant.GHOST}
+                  <Button
+                    variant={ButtonVariant.PRIMARY}
                     size={ButtonSize.XS}
                     disabled={isLocking || isDisabled}
-                    onClick={actionCustomize}
-                  />
-                )}
-
-                <Button
-                  variant={ButtonVariant.PRIMARY}
-                  size={ButtonSize.XS}
-                  disabled={isLocking || isDisabled}
-                  isLoading={isLocking}
-                  leftIcon={<Icon icon={Plus} size={IconSize.SM} />}
-                  onClick={actionLockIn}
-                >
-                  Lock In
-                </Button>
-              </>
-            )}
+                    isLoading={isLocking}
+                    leftIcon={<Icon icon={Plus} size={IconSize.SM} />}
+                    onClick={actionLockIn}
+                  >
+                    Lock In
+                  </Button>
+                </>
+              )}
+            </Row>
           </Row>
-        </Row>
-      </Stack>
+        </Stack>
       </Stack>
     </Card>
   );

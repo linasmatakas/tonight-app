@@ -21,18 +21,13 @@ import {
   type SrcGraphNode,
 } from '#storybook/overview/dependencyGraphTypes';
 import { evaluateEdgeViolations } from './boundaryEvaluator';
-import {
-  classifySourceFile,
-  isBarrelFile,
-  isBootstrapOrStyleFile,
-  isTrackedGraphSource,
-} from './sourceClassifier';
+import { classifySourceFile, isBarrelFile, isBootstrapOrStyleFile, isTrackedGraphSource } from './sourceClassifier';
 import { buildTsGraphContext } from './tsSymbolResolver';
 import type { BoundaryForbiddenRule, DependencyGraphConfig } from './types';
 
 function computeNodeScopeHealth(
   nodeMap: Map<string, SrcGraphNode>,
-  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>,
 ): {
   singleCallerCount: number;
   unusedCount: number;
@@ -48,21 +43,12 @@ function computeNodeScopeHealth(
     node.usedByIds.sort();
     node.memberFiles.sort();
 
-    const directCallers = node.usedByIds
-      .map((id) => nodeMap.get(id))
-      .filter((n): n is SrcGraphNode => n !== undefined);
+    const directCallers = node.usedByIds.map((id) => nodeMap.get(id)).filter((n): n is SrcGraphNode => n !== undefined);
 
-    const directFeatureCallers = directCallers.filter(
-      (c) => c.category === SrcLayerCategory.FEATURES
-    );
-    node.usedByFeatureLabels = directFeatureCallers
-      .map((c) => c.shortName)
-      .sort();
+    const directFeatureCallers = directCallers.filter((c) => c.category === SrcLayerCategory.FEATURES);
+    node.usedByFeatureLabels = directFeatureCallers.map((c) => c.shortName).sort();
 
-    if (
-      node.tier === DependencyTier.CONSUMERS &&
-      node.category !== SrcLayerCategory.WIDGETS
-    ) {
+    if (node.tier === DependencyTier.CONSUMERS && node.category !== SrcLayerCategory.WIDGETS) {
       node.scopeStatus = ScopeHealthStatus.CONSUMER;
       node.scopeBadgeLabel = 'Consumer';
       continue;
@@ -82,24 +68,16 @@ function computeNodeScopeHealth(
     } else {
       node.scopeStatus = ScopeHealthStatus.SHARED;
 
-      const allFeatures = directCallers.every(
-        (c) => c.category === SrcLayerCategory.FEATURES
-      );
-      const allUi = directCallers.every(
-        (c) => c.category === SrcLayerCategory.UI
-      );
-      const allOrchestration = directCallers.every((c) =>
-        scopeLabels.orchestrationCategories.includes(c.category)
-      );
+      const allFeatures = directCallers.every((c) => c.category === SrcLayerCategory.FEATURES);
+      const allUi = directCallers.every((c) => c.category === SrcLayerCategory.UI);
+      const allOrchestration = directCallers.every((c) => scopeLabels.orchestrationCategories.includes(c.category));
 
       if (allFeatures) {
         node.scopeBadgeLabel = scopeLabels.allFeatures(directCallers.length);
       } else if (allUi) {
         node.scopeBadgeLabel = scopeLabels.allUi(directCallers.length);
       } else if (allOrchestration) {
-        node.scopeBadgeLabel = scopeLabels.allOrchestration(
-          directCallers.length
-        );
+        node.scopeBadgeLabel = scopeLabels.allOrchestration(directCallers.length);
       } else if (directFeatureCallers.length > 0) {
         const otherCount = directCallers.length - directFeatureCallers.length;
         node.scopeBadgeLabel =
@@ -124,14 +102,12 @@ function computeNodeScopeHealth(
  */
 export async function buildSrcDependencyGraph(
   rootDir: string,
-  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>,
 ): Promise<SrcDependencyGraphPayload> {
-  const {
-    modulesBySource,
-    resolvedTargetsBySource,
-    sourceLinesByFile,
-    extractedRoutes,
-  } = buildTsGraphContext(rootDir, config);
+  const { modulesBySource, resolvedTargetsBySource, sourceLinesByFile, extractedRoutes } = buildTsGraphContext(
+    rootDir,
+    config,
+  );
 
   const nodeMap = new Map<string, SrcGraphNode>();
   const fileToNodeId = new Map<string, string>();
@@ -199,14 +175,8 @@ export async function buildSrcDependencyGraph(
         dependsOnIds: [],
         usedByIds: [],
         usedByFeatureLabels: [],
-        scopeStatus:
-          meta.tier === DependencyTier.CONSUMERS
-            ? ScopeHealthStatus.CONSUMER
-            : ScopeHealthStatus.UNUSED,
-        scopeBadgeLabel:
-          meta.tier === DependencyTier.CONSUMERS
-            ? 'Consumer'
-            : 'Unused (0 callers)',
+        scopeStatus: meta.tier === DependencyTier.CONSUMERS ? ScopeHealthStatus.CONSUMER : ScopeHealthStatus.UNUSED,
+        scopeBadgeLabel: meta.tier === DependencyTier.CONSUMERS ? 'Consumer' : 'Unused (0 callers)',
         violationCount: 0,
         isDynamicImport: false,
       });
@@ -221,11 +191,7 @@ export async function buildSrcDependencyGraph(
   }> = [];
   const recordedViolationKeys = new Set<string>();
 
-  const recordViolation = (
-    rule: BoundaryForbiddenRule,
-    from: string,
-    to: string
-  ) => {
+  const recordViolation = (rule: BoundaryForbiddenRule, from: string, to: string) => {
     const key = `${rule.name}:${from}->${to}`;
     if (!recordedViolationKeys.has(key)) {
       recordedViolationKeys.add(key);
@@ -238,7 +204,7 @@ export async function buildSrcDependencyGraph(
     toNodeId: string,
     isViolation: boolean,
     ruleName?: BoundaryRuleName,
-    isDynamic?: boolean
+    isDynamic?: boolean,
   ) => {
     if (fromNodeId === toNodeId) {
       return;
@@ -268,22 +234,12 @@ export async function buildSrcDependencyGraph(
   const ruleSet = config.cruiseOptions.ruleSet;
 
   for (const [sourcePath, mod] of modulesBySource.entries()) {
-    const isNonGraphedSource =
-      isBarrelFile(sourcePath, config) ||
-      isBootstrapOrStyleFile(sourcePath, config);
-    const fromNodeId = isNonGraphedSource
-      ? undefined
-      : fileToNodeId.get(sourcePath);
+    const isNonGraphedSource = isBarrelFile(sourcePath, config) || isBootstrapOrStyleFile(sourcePath, config);
+    const fromNodeId = isNonGraphedSource ? undefined : fileToNodeId.get(sourcePath);
 
     if (!fromNodeId) {
       for (const dep of mod.dependencies) {
-        for (const rule of evaluateEdgeViolations(
-          sourcePath,
-          dep.resolved,
-          ruleSet,
-          modulesBySource,
-          true
-        )) {
+        for (const rule of evaluateEdgeViolations(sourcePath, dep.resolved, ruleSet, modulesBySource, true)) {
           recordViolation(rule, sourcePath, dep.resolved);
         }
       }
@@ -295,43 +251,23 @@ export async function buildSrcDependencyGraph(
       for (const targetFile of tsTargets) {
         const toNodeId = fileToNodeId.get(targetFile);
         if (toNodeId) {
-          const targetViolations = evaluateEdgeViolations(
-            sourcePath,
-            targetFile,
-            ruleSet,
-            modulesBySource,
-            false
-          );
+          const targetViolations = evaluateEdgeViolations(sourcePath, targetFile, ruleSet, modulesBySource, false);
           for (const rule of targetViolations) {
             recordViolation(rule, sourcePath, targetFile);
           }
-          registerNodeEdge(
-            fromNodeId,
-            toNodeId,
-            targetViolations.length > 0,
-            targetViolations[0]?.name
-          );
+          registerNodeEdge(fromNodeId, toNodeId, targetViolations.length > 0, targetViolations[0]?.name);
         }
       }
     }
 
     for (const dep of mod.dependencies) {
       const targetPath = dep.resolved;
-      const violatedRules = evaluateEdgeViolations(
-        sourcePath,
-        targetPath,
-        ruleSet,
-        modulesBySource,
-        true
-      );
+      const violatedRules = evaluateEdgeViolations(sourcePath, targetPath, ruleSet, modulesBySource, true);
       for (const rule of violatedRules) {
         recordViolation(rule, sourcePath, targetPath);
       }
 
-      if (
-        !isTrackedGraphSource(targetPath, config) ||
-        isBootstrapOrStyleFile(targetPath, config)
-      ) {
+      if (!isTrackedGraphSource(targetPath, config) || isBootstrapOrStyleFile(targetPath, config)) {
         continue;
       }
 
@@ -354,13 +290,7 @@ export async function buildSrcDependencyGraph(
       if (!isBarrelFile(targetPath, config)) {
         const toNodeId = fileToNodeId.get(targetPath);
         if (toNodeId) {
-          registerNodeEdge(
-            fromNodeId,
-            toNodeId,
-            isViolation,
-            ruleName,
-            isDynamic
-          );
+          registerNodeEdge(fromNodeId, toNodeId, isViolation, ruleName, isDynamic);
         }
       } else if (isViolation) {
         const barrelMod = modulesBySource.get(targetPath);
@@ -368,13 +298,7 @@ export async function buildSrcDependencyGraph(
           if (tsTargets?.has(barrelDep.resolved)) {
             const toNodeId = fileToNodeId.get(barrelDep.resolved);
             if (toNodeId) {
-              registerNodeEdge(
-                fromNodeId,
-                toNodeId,
-                true,
-                ruleName,
-                isDynamic
-              );
+              registerNodeEdge(fromNodeId, toNodeId, true, ruleName, isDynamic);
             }
           }
         }
@@ -404,20 +328,13 @@ export async function buildSrcDependencyGraph(
 
   for (const node of nodeMap.values()) {
     if (node.dynamicFiles && node.dynamicFiles.length > 0) {
-      node.dynamicLoc = node.dynamicFiles.reduce(
-        (sum, filePath) => sum + (node.fileLoc[filePath] ?? 0),
-        0
-      );
+      node.dynamicLoc = node.dynamicFiles.reduce((sum, filePath) => sum + (node.fileLoc[filePath] ?? 0), 0);
     }
   }
 
-  const { singleCallerCount, unusedCount, unusedNodeIds } =
-    computeNodeScopeHealth(nodeMap, config);
+  const { singleCallerCount, unusedCount, unusedNodeIds } = computeNodeScopeHealth(nodeMap, config);
 
-  const resolveViolationNodeId = (
-    rawPath: string,
-    companionFromPath?: string
-  ): string | undefined => {
+  const resolveViolationNodeId = (rawPath: string, companionFromPath?: string): string | undefined => {
     const direct = fileToNodeId.get(rawPath);
     if (direct) {
       return direct;
@@ -454,14 +371,8 @@ export async function buildSrcDependencyGraph(
     if (a.tier !== b.tier) {
       return a.tier - b.tier;
     }
-    if (
-      config.categorySortOrder[a.category] !==
-      config.categorySortOrder[b.category]
-    ) {
-      return (
-        config.categorySortOrder[a.category] -
-        config.categorySortOrder[b.category]
-      );
+    if (config.categorySortOrder[a.category] !== config.categorySortOrder[b.category]) {
+      return config.categorySortOrder[a.category] - config.categorySortOrder[b.category];
     }
     return a.label.localeCompare(b.label);
   });
@@ -478,9 +389,7 @@ export async function buildSrcDependencyGraph(
       if (!targetNodeId) {
         return undefined;
       }
-      const domainMatch = /^src\/domains\/([^/]+)\//.exec(
-        route.componentFilePath
-      );
+      const domainMatch = /^src\/domains\/([^/]+)\//.exec(route.componentFilePath);
       const domainKey = domainMatch?.[1] ?? 'shell';
       return {
         ...route,

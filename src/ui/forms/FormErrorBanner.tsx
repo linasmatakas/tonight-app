@@ -15,10 +15,7 @@ export interface FormErrorBannerProps {
  * Top-level form alert banner (`role="alert"`, `aria-live="polite"`)
  * for surfacing server-side, authentication, or rate-limit errors.
  */
-export function FormErrorBanner({
-  message,
-  className,
-}: FormErrorBannerProps): React.ReactElement | undefined {
+export function FormErrorBanner({ message, className }: FormErrorBannerProps): React.ReactElement | undefined {
   if (!message) {
     return undefined;
   }
@@ -29,7 +26,7 @@ export function FormErrorBanner({
       aria-live="polite"
       className={cn(
         'rounded-control border border-danger-line bg-danger-surface p-2.5 text-body-small text-danger-content flex items-center gap-2',
-        className
+        className,
       )}
     >
       <Icon icon={ShieldAlert} size={IconSize.MD} tone={IconTone.DANGER} />
@@ -37,4 +34,3 @@ export function FormErrorBanner({
     </div>
   );
 }
-

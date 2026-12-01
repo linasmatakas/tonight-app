@@ -28,18 +28,11 @@ import {
   formatReminderTime,
   NOTIFICATION_TITLE_EVENING,
 } from '#shared/utils/notificationMessage';
-import {
-  NotificationToggleOutcome,
-  useNotificationSettings,
-} from '../state/useNotificationSettings';
+import { NotificationToggleOutcome, useNotificationSettings } from '../state/useNotificationSettings';
 
 export type NotificationModalProps = BaseModalProps<NotificationModalPayload>;
 
-export function NotificationModal({
-  isOpen,
-  onClose,
-  onExitComplete,
-}: NotificationModalProps) {
+export function NotificationModal({ isOpen, onClose, onExitComplete }: NotificationModalProps) {
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
@@ -75,7 +68,7 @@ export function NotificationModal({
       triggerToast(
         'Account Required',
         'Please sign in or register to enable evening push reminders.',
-        ToastVariant.INFO
+        ToastVariant.INFO,
       );
       return;
     }
@@ -86,7 +79,7 @@ export function NotificationModal({
         'Notifications Blocked',
         'Notifications are blocked in your browser settings. Please allow notifications for this site to turn on reminders.',
         ToastVariant.WARNING,
-        { duration: TOAST_TIMING.PERSISTENT_NOTICE }
+        { duration: TOAST_TIMING.PERSISTENT_NOTICE },
       );
     } else if (outcome === NotificationToggleOutcome.GRANTED) {
       triggerToast('Browser alerts allowed', 'Evening reminders will alert on this device.', ToastVariant.SUCCESS);
@@ -117,7 +110,7 @@ export function NotificationModal({
       triggerToast(
         'Test sent',
         'Notification processed on server. Allow browser notifications to see desktop alerts.',
-        ToastVariant.INFO
+        ToastVariant.INFO,
       );
     }
   };
@@ -126,7 +119,11 @@ export function NotificationModal({
     if (isGuest) {
       onClose();
       openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-      triggerToast('Account Required', 'Please sign in or register to save notification preferences.', ToastVariant.INFO);
+      triggerToast(
+        'Account Required',
+        'Please sign in or register to save notification preferences.',
+        ToastVariant.INFO,
+      );
       return;
     }
 
@@ -142,14 +139,14 @@ export function NotificationModal({
         isEnabled
           ? `Evening reminders set for ${formattedReminderTime} (${freqLabel}).`
           : 'Evening reminders disabled on your profile.',
-        ToastVariant.SUCCESS
+        ToastVariant.SUCCESS,
       );
       onClose();
     } else {
       triggerToast(
         'Failed to save settings',
         res.error || 'Please check your connection and try again.',
-        ToastVariant.ERROR
+        ToastVariant.ERROR,
       );
     }
   };
@@ -194,11 +191,7 @@ export function NotificationModal({
           </Button>
 
           {isGuest ? (
-            <Button
-              variant={ButtonVariant.PRIMARY}
-              size={ButtonSize.SM}
-              onClick={actionSignInToEnable}
-            >
+            <Button variant={ButtonVariant.PRIMARY} size={ButtonSize.SM} onClick={actionSignInToEnable}>
               Sign In to Enable
             </Button>
           ) : (
@@ -264,7 +257,7 @@ export function NotificationModal({
                       ? permissionState === NotificationPermissionState.GRANTED
                         ? 'System browser alerts will trigger at your chosen check-in time.'
                         : `Reminders scheduled on server. (Browser permission: ${permissionState})`
-                      : 'Turn on to get reminders when tonight\'s activities go live.'}
+                      : "Turn on to get reminders when tonight's activities go live."}
                   </p>
                 </Stack>
               </Row>
@@ -284,7 +277,7 @@ export function NotificationModal({
           lg
           className={cn(
             'transition-opacity duration-panel ease-decelerate',
-            (isGuest || !isEnabled) && 'opacity-40 pointer-events-none select-none'
+            (isGuest || !isEnabled) && 'opacity-40 pointer-events-none select-none',
           )}
         >
           <Stack sm>
@@ -298,9 +291,24 @@ export function NotificationModal({
               variant={SelectableItemVariant.CARD}
               gridClassName="grid grid-cols-3 gap-2"
               options={[
-                { value: NotificationTime.KICKOFF_1800, icon: '🌆', label: '6:00 PM', sublabel: 'Kickoff' },
-                { value: NotificationTime.PRIME_2000, icon: '🌙', label: '8:00 PM', sublabel: 'Prime Vibe' },
-                { value: NotificationTime.LATE_2200, icon: '🚀', label: '10:00 PM', sublabel: 'Late Night' },
+                {
+                  value: NotificationTime.KICKOFF_1800,
+                  icon: '🌆',
+                  label: '6:00 PM',
+                  sublabel: 'Kickoff',
+                },
+                {
+                  value: NotificationTime.PRIME_2000,
+                  icon: '🌙',
+                  label: '8:00 PM',
+                  sublabel: 'Prime Vibe',
+                },
+                {
+                  value: NotificationTime.LATE_2200,
+                  icon: '🚀',
+                  label: '10:00 PM',
+                  sublabel: 'Late Night',
+                },
               ]}
               value={selectedNotificationTime}
               onChange={actionSelectReminderTime}
@@ -330,8 +338,16 @@ export function NotificationModal({
             variant={SelectableItemVariant.TILE}
             gridClassName="grid grid-cols-2 gap-2"
             options={[
-              { value: NotificationFrequency.DAILY, label: 'Every Evening', sublabel: '7 days a week' },
-              { value: NotificationFrequency.WEEKENDS, label: 'Fri & Sat Nights Only', sublabel: 'Weekend moves only' },
+              {
+                value: NotificationFrequency.DAILY,
+                label: 'Every Evening',
+                sublabel: '7 days a week',
+              },
+              {
+                value: NotificationFrequency.WEEKENDS,
+                label: 'Fri & Sat Nights Only',
+                sublabel: 'Weekend moves only',
+              },
             ]}
             value={frequency}
             onChange={actionSelectFrequency}
@@ -364,9 +380,7 @@ export function NotificationModal({
                   <Divider decorative />
 
                   <Stack xs>
-                    <div className="text-body-strong">
-                      {NOTIFICATION_TITLE_EVENING}
-                    </div>
+                    <div className="text-body-strong">{NOTIFICATION_TITLE_EVENING}</div>
                     <p className="text-body-small text-content-secondary leading-relaxed">
                       {buildEveningReminderBody({ time: reminderTime, city: selectedCity.city })}
                     </p>

@@ -10,10 +10,7 @@ import {
   ScopeFilter,
   User,
 } from '#shared/types';
-import {
-  getTimeUntilLocalCutoff,
-  getUserTonightDate,
-} from '#shared/utils/tonightCycle';
+import { getTimeUntilLocalCutoff, getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
@@ -28,11 +25,7 @@ import {
   upsertActivityInItinerary,
   type ViewerKey,
 } from '../utils/activityCache';
-import {
-  ActivityMutationErrorCode,
-  type AddActivityResult,
-  type TogglePlusOneResult,
-} from '../utils/activityFeedback';
+import { ActivityMutationErrorCode, type AddActivityResult, type TogglePlusOneResult } from '../utils/activityFeedback';
 
 const ACTIVITIES_FEED_CANCEL_GROUP = 'activities:feed';
 
@@ -46,11 +39,7 @@ export interface ActivitiesFeedFilterInput {
   past: boolean;
 }
 
-function useFeedQueryKey(
-  viewerKey: ViewerKey,
-  userDate: string,
-  filters: ActivitiesFeedFilterInput
-) {
+function useFeedQueryKey(viewerKey: ViewerKey, userDate: string, filters: ActivitiesFeedFilterInput) {
   const trimmedSearch = filters.q.trim() || undefined;
   return useMemo(
     () =>
@@ -74,7 +63,7 @@ function useFeedQueryKey(
       userDate,
       trimmedSearch,
       filters.past,
-    ]
+    ],
   );
 }
 
@@ -87,11 +76,7 @@ export interface UseActivitiesFeedParams {
 /**
  * Private domain state hook owning the filtered city/home activities feed query.
  */
-export function useActivitiesFeed({
-  viewerKey,
-  authLoading,
-  filters,
-}: UseActivitiesFeedParams) {
+export function useActivitiesFeed({ viewerKey, authLoading, filters }: UseActivitiesFeedParams) {
   const userDate = getUserTonightDate();
   const trimmedSearch = filters.q.trim() || undefined;
   const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters);
@@ -111,7 +96,7 @@ export function useActivitiesFeed({
           q: trimmedSearch,
           includePast: filters.past ? true : undefined,
         },
-        ACTIVITIES_FEED_CANCEL_GROUP
+        ACTIVITIES_FEED_CANCEL_GROUP,
       );
 
       if (!res.ok) {
@@ -121,17 +106,10 @@ export function useActivitiesFeed({
     },
   });
 
-  const activities = useMemo(
-    () => feedQuery.data?.activities ?? [],
-    [feedQuery.data?.activities]
-  );
+  const activities = useMemo(() => feedQuery.data?.activities ?? [], [feedQuery.data?.activities]);
 
   const loading = authLoading || feedQuery.isPending;
-  const loadError = resolveLoadError(
-    feedQuery,
-    'Could not load tonight’s plans.',
-    !authLoading
-  );
+  const loadError = resolveLoadError(feedQuery, 'Could not load tonight’s plans.', !authLoading);
   const activeTonightDate = feedQuery.data?.activeTonightDate ?? userDate;
   const cutoffHoursRemaining =
     typeof feedQuery.data?.cutoffHoursRemaining === 'number'
@@ -175,10 +153,7 @@ export function useActivityFeedMutations({
   const viewerKey = user?.id ?? 'guest';
 
   const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters);
-  const myTonightQueryKey = useMemo(
-    () => buildMyTonightQueryKey(viewerKey, userDate),
-    [viewerKey, userDate]
-  );
+  const myTonightQueryKey = useMemo(() => buildMyTonightQueryKey(viewerKey, userDate), [viewerKey, userDate]);
 
   const pendingPlusOneIdsRef = useRef<Set<number>>(new Set());
 
@@ -193,14 +168,10 @@ export function useActivityFeedMutations({
       }
 
       const detailQueryKey = buildActivityDetailQueryKey(viewerKey, id);
-      const cachedFeed =
-        queryClient.getQueryData<GetActivitiesResponse>(feedQueryKey)
-          ?.activities ?? [];
+      const cachedFeed = queryClient.getQueryData<GetActivitiesResponse>(feedQueryKey)?.activities ?? [];
       const cachedDetail = queryClient.getQueryData<Activity>(detailQueryKey);
       const targetActivity =
-        cachedFeed.find((act) => act.id === id) ??
-        myTonightActivities.find((act) => act.id === id) ??
-        cachedDetail;
+        cachedFeed.find((act) => act.id === id) ?? myTonightActivities.find((act) => act.id === id) ?? cachedDetail;
 
       if (targetActivity?.isExpired) {
         return {
@@ -210,9 +181,7 @@ export function useActivityFeedMutations({
         };
       }
 
-      const wasPlusOned = targetActivity
-        ? Boolean(targetActivity.hasPlusOned)
-        : false;
+      const wasPlusOned = targetActivity ? Boolean(targetActivity.hasPlusOned) : false;
 
       if (!wasPlusOned && myTonightActivities.length >= MAX_TONIGHT_SLOTS) {
         return {
@@ -225,30 +194,26 @@ export function useActivityFeedMutations({
       const currentDate = getUserTonightDate();
 
       queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
-        applyOptimisticPlusOneToFeed(prev, id, wasPlusOned)
+        applyOptimisticPlusOneToFeed(prev, id, wasPlusOned),
       );
       queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
         prev
           ? {
               ...prev,
               hasPlusOned: !wasPlusOned,
-              plusOnesCount: wasPlusOned
-                ? Math.max(0, prev.plusOnesCount - 1)
-                : prev.plusOnesCount + 1,
+              plusOnesCount: wasPlusOned ? Math.max(0, prev.plusOnesCount - 1) : prev.plusOnesCount + 1,
             }
-          : prev
+          : prev,
       );
 
       if (targetActivity) {
-        queryClient.setQueryData<GetMyTonightActivitiesResponse>(
-          myTonightQueryKey,
-          (prev) =>
-            !wasPlusOned
-              ? upsertActivityInItinerary(prev, {
-                  ...targetActivity,
-                  hasPlusOned: true,
-                })
-              : removeActivityFromItinerary(prev, id)
+        queryClient.setQueryData<GetMyTonightActivitiesResponse>(myTonightQueryKey, (prev) =>
+          !wasPlusOned
+            ? upsertActivityInItinerary(prev, {
+                ...targetActivity,
+                hasPlusOned: true,
+              })
+            : removeActivityFromItinerary(prev, id),
         );
       }
 
@@ -266,7 +231,7 @@ export function useActivityFeedMutations({
 
       const { plusOnesCount, hasPlusOned } = plusRes.data;
       queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
-        applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned)
+        applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned),
       );
       queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
         prev
@@ -275,7 +240,7 @@ export function useActivityFeedMutations({
               plusOnesCount,
               hasPlusOned,
             }
-          : prev
+          : prev,
       );
       await queryClient.invalidateQueries({ queryKey: myTonightQueryKey });
 
@@ -287,19 +252,12 @@ export function useActivityFeedMutations({
   });
 
   const adoptIdeaMutation = useMutation({
-    mutationFn: async ({
-      activity,
-      slot,
-    }: {
-      activity: Activity;
-      slot?: number;
-    }): Promise<AddActivityResult> => {
+    mutationFn: async ({ activity, slot }: { activity: Activity; slot?: number }): Promise<AddActivityResult> => {
       if (!token || !user) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,
-          error:
-            'To prevent spam, only registered accounts can adopt and post plans.',
+          error: 'To prevent spam, only registered accounts can adopt and post plans.',
         };
       }
 
@@ -312,11 +270,7 @@ export function useActivityFeedMutations({
         };
       }
 
-      if (
-        myTonightActivities.some(
-          (a) => a.title.toLowerCase() === activity.title.toLowerCase()
-        )
-      ) {
+      if (myTonightActivities.some((a) => a.title.toLowerCase() === activity.title.toLowerCase())) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.ALREADY_IN_PLANS,
@@ -348,16 +302,10 @@ export function useActivityFeedMutations({
   const togglePlusOne = useCallback(
     (id: number): Promise<TogglePlusOneResult> => {
       if (pendingPlusOneIdsRef.current.has(id)) {
-        const cachedFeed =
-          queryClient.getQueryData<GetActivitiesResponse>(feedQueryKey)
-            ?.activities ?? [];
-        const cachedDetail = queryClient.getQueryData<Activity>(
-          buildActivityDetailQueryKey(viewerKey, id)
-        );
+        const cachedFeed = queryClient.getQueryData<GetActivitiesResponse>(feedQueryKey)?.activities ?? [];
+        const cachedDetail = queryClient.getQueryData<Activity>(buildActivityDetailQueryKey(viewerKey, id));
         const targetActivity =
-          cachedFeed.find((act) => act.id === id) ??
-          myTonightActivities.find((act) => act.id === id) ??
-          cachedDetail;
+          cachedFeed.find((act) => act.id === id) ?? myTonightActivities.find((act) => act.id === id) ?? cachedDetail;
         return Promise.resolve({
           ok: true,
           joined: Boolean(targetActivity?.hasPlusOned),
@@ -366,13 +314,12 @@ export function useActivityFeedMutations({
       pendingPlusOneIdsRef.current.add(id);
       return runPlusOne(id);
     },
-    [feedQueryKey, myTonightActivities, queryClient, runPlusOne, viewerKey]
+    [feedQueryKey, myTonightActivities, queryClient, runPlusOne, viewerKey],
   );
 
   const adoptIdea = useCallback(
-    (activity: Activity, slot?: number): Promise<AddActivityResult> =>
-      runAdoptIdea({ activity, slot }),
-    [runAdoptIdea]
+    (activity: Activity, slot?: number): Promise<AddActivityResult> => runAdoptIdea({ activity, slot }),
+    [runAdoptIdea],
   );
 
   return {

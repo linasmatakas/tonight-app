@@ -1,26 +1,24 @@
 import { Router } from 'express';
 import { randomInt } from 'crypto';
 import { db, saveDb, getNextUserId } from '../db';
-import {
-  hashPassword,
-  verifyPassword,
-  createSession,
-  invalidateSession,
-} from '../auth';
+import { hashPassword, verifyPassword, createSession, invalidateSession } from '../auth';
 import { generateUniqueAnonymousAlias, checkNameConflict } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
-import { User, NotificationPreferences, NotificationPermissionState, NotificationTime, NotificationFrequency } from '#shared/types';
+import {
+  User,
+  NotificationPreferences,
+  NotificationPermissionState,
+  NotificationTime,
+  NotificationFrequency,
+} from '#shared/types';
 import { authContracts } from '#shared/schemas/auth';
 import { bindContractRoute } from '../middleware/contractMiddleware';
 
 export const authRouter = Router();
 
 // Send 6-digit Email Verification Code
-bindContractRoute(
-  authRouter,
-  authContracts.sendVerificationCode,
-  async (_req, res, { body: { email, purpose } }) => {
-    const cleanEmail = (email || '').trim().toLowerCase();
+bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, res, { body: { email, purpose } }) => {
+  const cleanEmail = (email || '').trim().toLowerCase();
 
   if (purpose === 'register') {
     const existing = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
@@ -103,112 +101,111 @@ bindContractRoute(
   async (_req, res, { body: { email, password, verificationCode, displayName, alias, useAlias } }) => {
     const cleanEmail = (email || '').trim().toLowerCase();
 
-  const existing = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
-  if (existing) {
-    return res.status(400).json({ error: 'An account with this email already exists. Please sign in.' });
-  }
+    const existing = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
+    if (existing) {
+      return res.status(400).json({ error: 'An account with this email already exists. Please sign in.' });
+    }
 
-  // Validate verification code
-  const record = db.verificationCodes ? db.verificationCodes[cleanEmail] : undefined;
-  if (!record) {
-    return res.status(400).json({
-      error: 'Please request a verification code first.',
-      code: 'VERIFICATION_REQUIRED',
-    });
-  }
-
-  if (Date.now() > record.expiresAt) {
-    delete db.verificationCodes[cleanEmail];
-    return res.status(400).json({
-      error: 'Verification code has expired. Please request a new code.',
-      code: 'VERIFICATION_EXPIRED',
-    });
-  }
-
-  const inputCode = String(verificationCode || '').trim();
-  if (inputCode !== record.code) {
-    record.attempts = (record.attempts || 0) + 1;
-    if (record.attempts >= 5) {
-      delete db.verificationCodes[cleanEmail];
+    // Validate verification code
+    const record = db.verificationCodes ? db.verificationCodes[cleanEmail] : undefined;
+    if (!record) {
       return res.status(400).json({
-        error: 'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
-        code: 'VERIFICATION_LOCKED',
+        error: 'Please request a verification code first.',
+        code: 'VERIFICATION_REQUIRED',
       });
     }
-    const remaining = 5 - record.attempts;
-    return res.status(400).json({
-      error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
-      code: 'VERIFICATION_INVALID',
-    });
-  }
 
-  // Validate Display Name if provided
-  let cleanDisplayName = (displayName || '').trim();
-  if (cleanDisplayName) {
-    if (cleanDisplayName.length < 2 || cleanDisplayName.length > 30) {
-      return res.status(400).json({ error: 'Display name must be between 2 and 30 characters' });
+    if (Date.now() > record.expiresAt) {
+      delete db.verificationCodes[cleanEmail];
+      return res.status(400).json({
+        error: 'Verification code has expired. Please request a new code.',
+        code: 'VERIFICATION_EXPIRED',
+      });
     }
-    const dispConflict = checkNameConflict(cleanDisplayName, 'displayName', db.users);
-    if (dispConflict.conflict) {
-      return res.status(400).json({ error: dispConflict.message });
+
+    const inputCode = String(verificationCode || '').trim();
+    if (inputCode !== record.code) {
+      record.attempts = (record.attempts || 0) + 1;
+      if (record.attempts >= 5) {
+        delete db.verificationCodes[cleanEmail];
+        return res.status(400).json({
+          error:
+            'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
+          code: 'VERIFICATION_LOCKED',
+        });
+      }
+      const remaining = 5 - record.attempts;
+      return res.status(400).json({
+        error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
+        code: 'VERIFICATION_INVALID',
+      });
     }
-  } else {
-    const prefix = cleanEmail.split('@')[0];
-    const candidate = prefix.charAt(0).toUpperCase() + prefix.slice(1);
-    if (!checkNameConflict(candidate, 'displayName', db.users).conflict) {
-      cleanDisplayName = candidate;
+
+    // Validate Display Name if provided
+    let cleanDisplayName = (displayName || '').trim();
+    if (cleanDisplayName) {
+      if (cleanDisplayName.length < 2 || cleanDisplayName.length > 30) {
+        return res.status(400).json({ error: 'Display name must be between 2 and 30 characters' });
+      }
+      const dispConflict = checkNameConflict(cleanDisplayName, 'displayName', db.users);
+      if (dispConflict.conflict) {
+        return res.status(400).json({ error: dispConflict.message });
+      }
+    } else {
+      const prefix = cleanEmail.split('@')[0];
+      const candidate = prefix.charAt(0).toUpperCase() + prefix.slice(1);
+      if (!checkNameConflict(candidate, 'displayName', db.users).conflict) {
+        cleanDisplayName = candidate;
+      }
     }
-  }
 
-  // Validate Alias if provided, otherwise generate guaranteed unique alias
-  let chosenAlias = (alias || '').trim();
-  const fallback = generateUniqueAnonymousAlias(db.users);
-  if (chosenAlias) {
-    const aliasConflict = checkNameConflict(chosenAlias, 'alias', db.users);
-    if (aliasConflict.conflict) {
-      return res.status(400).json({ error: aliasConflict.message });
+    // Validate Alias if provided, otherwise generate guaranteed unique alias
+    let chosenAlias = (alias || '').trim();
+    const fallback = generateUniqueAnonymousAlias(db.users);
+    if (chosenAlias) {
+      const aliasConflict = checkNameConflict(chosenAlias, 'alias', db.users);
+      if (aliasConflict.conflict) {
+        return res.status(400).json({ error: aliasConflict.message });
+      }
+    } else {
+      chosenAlias = fallback.alias;
     }
-  } else {
-    chosenAlias = fallback.alias;
-  }
 
-  const nextId = getNextUserId();
+    const nextId = getNextUserId();
 
-  const newUser: User = {
-    id: nextId,
-    email: cleanEmail,
-    displayName: cleanDisplayName || undefined,
-    anonymousAlias: chosenAlias,
-    useAlias: useAlias !== undefined ? Boolean(useAlias) : true,
-    isGuest: false,
-    isEmailVerified: true,
-    avatarColor: fallback.avatarColor,
-    city: 'New York',
-    createdAt: new Date(),
-    notificationsEnabled: false,
-  };
+    const newUser: User = {
+      id: nextId,
+      email: cleanEmail,
+      displayName: cleanDisplayName || undefined,
+      anonymousAlias: chosenAlias,
+      useAlias: useAlias !== undefined ? Boolean(useAlias) : true,
+      isGuest: false,
+      isEmailVerified: true,
+      avatarColor: fallback.avatarColor,
+      city: 'New York',
+      createdAt: new Date(),
+      notificationsEnabled: false,
+    };
 
-  const hashedPassword = await hashPassword(password);
+    const hashedPassword = await hashPassword(password);
 
-  db.users.push(newUser);
-  db.passwords = db.passwords || {};
-  db.passwords[String(newUser.id)] = hashedPassword;
-  delete db.verificationCodes[cleanEmail];
-  saveDb();
+    db.users.push(newUser);
+    db.passwords = db.passwords || {};
+    db.passwords[String(newUser.id)] = hashedPassword;
+    delete db.verificationCodes[cleanEmail];
+    saveDb();
 
-  const token = createSession(newUser.id);
+    const token = createSession(newUser.id);
 
-  res.json({ user: newUser, token });
-});
+    res.json({ user: newUser, token });
+  },
+);
 
 // Login with Email strictly (Requires Password Verification, Secured with Bcrypt & Cryptographic Sessions)
-bindContractRoute(
-  authRouter,
-  authContracts.loginWithEmail,
-  async (_req, res, { body: { email, password } }) => {
-    const input = (email || '').trim().toLowerCase();
+bindContractRoute(authRouter, authContracts.loginWithEmail, async (_req, res, { body: { email, password } }) => {
+  const input = (email || '').trim().toLowerCase();
 
-    const user = db.users.find((u) => u.email.toLowerCase() === input);
+  const user = db.users.find((u) => u.email.toLowerCase() === input);
   if (!user) {
     return res.status(404).json({
       error: 'No account found for this email address. Please create an account.',
@@ -231,165 +228,164 @@ bindContractRoute(
 });
 
 // Logout & invalidate session token
-bindContractRoute(
-  authRouter,
-  authContracts.logout,
-  (req, res) => {
-    const authHeader = req.headers.authorization;
-    if (authHeader) {
-      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-      if (token) {
-        invalidateSession(token);
-      }
+bindContractRoute(authRouter, authContracts.logout, (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader) {
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (token) {
+      invalidateSession(token);
     }
-    res.json({});
   }
-);
+  res.json({});
+});
 
 // List Test Accounts (For developer testing and quick-switching)
-bindContractRoute(
-  authRouter,
-  authContracts.getTestUsers,
-  (_req, res) => {
-    const testUsers = db.users.filter((u) => u.email.startsWith('test-user-'));
-    const testUsersList = testUsers.map((u) => {
-      const plans = db.activities.filter((a) => a.userId === u.id);
-      return {
-        id: u.id,
-        email: u.email,
-        password: 'password1',
-        displayName: u.displayName,
-        alias: u.anonymousAlias,
-        useAlias: u.useAlias,
-        avatarColor: u.avatarColor,
-        city: u.city || 'New York',
-        plansCount: plans.length,
-        plans: plans.map((p) => ({ id: p.id, title: p.title, timeSlot: p.timeSlot, usedAlias: p.usedAlias })),
-      };
-    });
-    res.json({ testUsers: testUsersList });
-  }
-);
+bindContractRoute(authRouter, authContracts.getTestUsers, (_req, res) => {
+  const testUsers = db.users.filter((u) => u.email.startsWith('test-user-'));
+  const testUsersList = testUsers.map((u) => {
+    const plans = db.activities.filter((a) => a.userId === u.id);
+    return {
+      id: u.id,
+      email: u.email,
+      password: 'password1',
+      displayName: u.displayName,
+      alias: u.anonymousAlias,
+      useAlias: u.useAlias,
+      avatarColor: u.avatarColor,
+      city: u.city || 'New York',
+      plansCount: plans.length,
+      plans: plans.map((p) => ({
+        id: p.id,
+        title: p.title,
+        timeSlot: p.timeSlot,
+        usedAlias: p.usedAlias,
+      })),
+    };
+  });
+  res.json({ testUsers: testUsersList });
+});
 
 // Get Current Authenticated User
-bindContractRoute(
-  authRouter,
-  authContracts.getCurrentUser,
-  (_req, res, { user }) => {
-    res.json({ user });
-  }
-);
+bindContractRoute(authRouter, authContracts.getCurrentUser, (_req, res, { user }) => {
+  res.json({ user });
+});
 
 // Update User Profile
 bindContractRoute(
   authRouter,
   authContracts.updateProfile,
   (_req, res, { user, body: { displayName, anonymousAlias, useAlias, avatarColor, city } }) => {
+    if (displayName !== undefined) {
+      const cleanDisplay = String(displayName).trim();
+      if (cleanDisplay.length > 0) {
+        if (cleanDisplay.length < 2 || cleanDisplay.length > 30) {
+          return res.status(400).json({ error: 'Display name must be between 2 and 30 characters.' });
+        }
+        const conflict = checkNameConflict(cleanDisplay, 'displayName', db.users, user.id);
+        if (conflict.conflict) {
+          return res.status(400).json({ error: conflict.message });
+        }
+        user.displayName = cleanDisplay;
 
-  if (displayName !== undefined) {
-    const cleanDisplay = String(displayName).trim();
-    if (cleanDisplay.length > 0) {
-      if (cleanDisplay.length < 2 || cleanDisplay.length > 30) {
-        return res.status(400).json({ error: 'Display name must be between 2 and 30 characters.' });
+        for (const act of db.activities) {
+          if (act.userId === user.id && act.usedAlias === false) {
+            if (!act.anonymousAuthor) {
+              act.anonymousAuthor = {
+                alias: cleanDisplay,
+                avatarColor: user.avatarColor,
+                badgeIcon: 'Sparkles',
+              };
+            } else {
+              act.anonymousAuthor.alias = cleanDisplay;
+            }
+          }
+        }
+      } else {
+        delete user.displayName;
       }
-      const conflict = checkNameConflict(cleanDisplay, 'displayName', db.users, user.id);
+    }
+
+    if (anonymousAlias !== undefined) {
+      const cleanAlias = String(anonymousAlias).trim();
+      if (cleanAlias.length < 2 || cleanAlias.length > 30) {
+        return res.status(400).json({ error: 'Alias must be between 2 and 30 characters.' });
+      }
+      const conflict = checkNameConflict(cleanAlias, 'alias', db.users, user.id);
       if (conflict.conflict) {
         return res.status(400).json({ error: conflict.message });
       }
-      user.displayName = cleanDisplay;
-
-      for (const act of db.activities) {
-        if (act.userId === user.id && act.usedAlias === false) {
-          if (!act.anonymousAuthor) {
-            act.anonymousAuthor = { alias: cleanDisplay, avatarColor: user.avatarColor, badgeIcon: 'Sparkles' };
-          } else {
-            act.anonymousAuthor.alias = cleanDisplay;
-          }
-        }
-      }
-    } else {
-      delete user.displayName;
+      user.anonymousAlias = cleanAlias;
     }
-  }
 
-  if (anonymousAlias !== undefined) {
-    const cleanAlias = String(anonymousAlias).trim();
-    if (cleanAlias.length < 2 || cleanAlias.length > 30) {
-      return res.status(400).json({ error: 'Alias must be between 2 and 30 characters.' });
+    if (useAlias !== undefined) {
+      user.useAlias = Boolean(useAlias);
     }
-    const conflict = checkNameConflict(cleanAlias, 'alias', db.users, user.id);
-    if (conflict.conflict) {
-      return res.status(400).json({ error: conflict.message });
-    }
-    user.anonymousAlias = cleanAlias;
-  }
 
-  if (useAlias !== undefined) {
-    user.useAlias = Boolean(useAlias);
-  }
-
-  if (avatarColor) {
-    user.avatarColor = avatarColor;
-  }
-
-  if (city) {
-    user.city = String(city).trim();
-  }
-
-  saveDb();
-  res.json({ user });
-});
-
-// Regenerate Anonymous Persona
-bindContractRoute(
-  authRouter,
-  authContracts.regenerateAlias,
-  (_req, res, { user }) => {
-    const { alias, avatarColor } = generateUniqueAnonymousAlias(db.users, user.id);
-    user.anonymousAlias = alias;
-    if (!user.avatarColor) {
+    if (avatarColor) {
       user.avatarColor = avatarColor;
     }
-    saveDb();
 
-    res.json({ user, alias });
-  }
+    if (city) {
+      user.city = String(city).trim();
+    }
+
+    saveDb();
+    res.json({ user });
+  },
 );
+
+// Regenerate Anonymous Persona
+bindContractRoute(authRouter, authContracts.regenerateAlias, (_req, res, { user }) => {
+  const { alias, avatarColor } = generateUniqueAnonymousAlias(db.users, user.id);
+  user.anonymousAlias = alias;
+  if (!user.avatarColor) {
+    user.avatarColor = avatarColor;
+  }
+  saveDb();
+
+  res.json({ user, alias });
+});
 
 // Update Notification Preferences
 bindContractRoute(
   authRouter,
   authContracts.updateNotifications,
   (_req, res, { user, body: { enabled, time, frequency, browserPermission, timezone, pushSubscription } }) => {
+    if (enabled === false) {
+      user.notificationsEnabled = false;
+      delete user.notificationSettings;
+      saveDb();
+      return res.json({ user, notificationsEnabled: false });
+    }
 
-  if (enabled === false) {
-    user.notificationsEnabled = false;
-    delete user.notificationSettings;
+    const isTimeChanged = Boolean(user.notificationSettings && time && time !== user.notificationSettings.time);
+    const isToggledOn = !user.notificationsEnabled;
+    const shouldResetHistory = isTimeChanged || isToggledOn;
+
+    const newPreferences: NotificationPreferences = {
+      time: time || user.notificationSettings?.time || NotificationTime.KICKOFF_1800,
+      frequency:
+        (frequency as NotificationPreferences['frequency']) ||
+        user.notificationSettings?.frequency ||
+        NotificationFrequency.DAILY,
+      browserPermission:
+        (browserPermission as NotificationPreferences['browserPermission']) ||
+        user.notificationSettings?.browserPermission ||
+        NotificationPermissionState.DEFAULT,
+      timezone: timezone || 'UTC',
+      pushSubscription: pushSubscription !== undefined ? pushSubscription : user.notificationSettings?.pushSubscription,
+      lastNotifiedDate: shouldResetHistory ? undefined : user.notificationSettings?.lastNotifiedDate,
+      lastNotifiedSlot: shouldResetHistory ? undefined : user.notificationSettings?.lastNotifiedSlot,
+    };
+
+    user.notificationsEnabled = true;
+    user.notificationSettings = newPreferences;
     saveDb();
-    return res.json({ user, notificationsEnabled: false });
-  }
 
-  const isTimeChanged = Boolean(user.notificationSettings && time && time !== user.notificationSettings.time);
-  const isToggledOn = !user.notificationsEnabled;
-  const shouldResetHistory = isTimeChanged || isToggledOn;
-
-  const newPreferences: NotificationPreferences = {
-    time: time || user.notificationSettings?.time || NotificationTime.KICKOFF_1800,
-    frequency: (frequency as NotificationPreferences['frequency']) || user.notificationSettings?.frequency || NotificationFrequency.DAILY,
-    browserPermission: (browserPermission as NotificationPreferences['browserPermission']) || user.notificationSettings?.browserPermission || NotificationPermissionState.DEFAULT,
-    timezone: timezone || 'UTC',
-    pushSubscription: pushSubscription !== undefined ? pushSubscription : user.notificationSettings?.pushSubscription,
-    lastNotifiedDate: shouldResetHistory ? undefined : user.notificationSettings?.lastNotifiedDate,
-    lastNotifiedSlot: shouldResetHistory ? undefined : user.notificationSettings?.lastNotifiedSlot,
-  };
-
-  user.notificationsEnabled = true;
-  user.notificationSettings = newPreferences;
-  saveDb();
-
-  res.json({
-    user,
-    notificationsEnabled: true,
-    notificationSettings: user.notificationSettings,
-  });
-});
+    res.json({
+      user,
+      notificationsEnabled: true,
+      notificationSettings: user.notificationSettings,
+    });
+  },
+);

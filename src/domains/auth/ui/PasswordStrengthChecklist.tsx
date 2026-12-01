@@ -19,16 +19,28 @@ export function PasswordStrengthChecklist({ passwordStore }: PasswordStrengthChe
   const passwordEval = evaluatePassword(password);
 
   const getStrengthTextColor = (score: number) => {
-    if (score <= 1) {return 'text-danger-content';}
-    if (score === 2) {return 'text-warning-content';}
-    if (score === 3) {return 'text-success-content';}
+    if (score <= 1) {
+      return 'text-danger-content';
+    }
+    if (score === 2) {
+      return 'text-warning-content';
+    }
+    if (score === 3) {
+      return 'text-success-content';
+    }
     return 'text-accent-content';
   };
 
   const getStepBarColor = (score: number) => {
-    if (score <= 1) {return 'bg-danger-fill';}
-    if (score === 2) {return 'bg-warning-fill';}
-    if (score === 3) {return 'bg-success-fill';}
+    if (score <= 1) {
+      return 'bg-danger-fill';
+    }
+    if (score === 2) {
+      return 'bg-warning-fill';
+    }
+    if (score === 3) {
+      return 'bg-success-fill';
+    }
     return 'bg-accent-fill';
   };
 
@@ -69,7 +81,7 @@ export function PasswordStrengthChecklist({ passwordStore }: PasswordStrengthChe
               <span
                 className={cn(
                   'transition-colors',
-                  rule.met ? 'text-success-content font-medium' : 'text-content-muted'
+                  rule.met ? 'text-success-content font-medium' : 'text-content-muted',
                 )}
               >
                 {rule.label}
@@ -80,5 +92,4 @@ export function PasswordStrengthChecklist({ passwordStore }: PasswordStrengthChe
       </Stack>
     </Card>
   );
-};
-
+}

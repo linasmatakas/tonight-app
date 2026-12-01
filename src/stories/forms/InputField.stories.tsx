@@ -2,11 +2,7 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { MapPin, Sparkles } from 'lucide-react';
 import { InputField, type InputFieldProps } from '#shared/ui';
-import {
-  SnippetBox,
-  useStorybookForm,
-  type DocVariantItem,
-} from '../storybookDocs';
+import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';
 import { playInputField } from './InputField.play';
 
 // ============================================================================
@@ -65,7 +61,7 @@ const inputFieldVariants: DocVariantItem[] = [
   {
     title: 'Character Limit & Live Counter (maxLength)',
     description:
-      'Derived from the Zod schema (`z.string().max(35)`) via `form.getField(\'field\')`. The live countdown appears automatically once input reaches ≥80% of `maxLength`.',
+      "Derived from the Zod schema (`z.string().max(35)`) via `form.getField('field')`. The live countdown appears automatically once input reaches ≥80% of `maxLength`.",
     render: () => (
       <SnippetBox className="max-w-md">
         <InteractiveInputFieldPreview
@@ -95,8 +91,7 @@ const inputFieldVariants: DocVariantItem[] = [
   },
   {
     title: 'Disabled State',
-    description:
-      'Non-interactive locked presentation preventing user focus and input editing.',
+    description: 'Non-interactive locked presentation preventing user focus and input editing.',
     render: () => (
       <SnippetBox className="max-w-md">
         <InteractiveInputFieldPreview
@@ -147,4 +142,3 @@ export const Playground: Story = {
   args: playgroundArgs,
   play: playInputField,
 };
-

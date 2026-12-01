@@ -21,9 +21,7 @@ export const getStorageItem = <K extends StorageKey>(key: K): StorageValueMap[K]
     return undefined;
   }
   const parsedRes = trySync(() => JSON.parse(readRes.data as string) as StorageValueMap[K]);
-  return parsedRes.ok
-    ? parsedRes.data
-    : (readRes.data as unknown as StorageValueMap[K]);
+  return parsedRes.ok ? parsedRes.data : (readRes.data as unknown as StorageValueMap[K]);
 };
 
 /**

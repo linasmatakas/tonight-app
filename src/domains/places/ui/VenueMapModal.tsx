@@ -1,19 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
-import {
-  MapPin,
-  ExternalLink,
-  Navigation,
-  Copy,
-  Check,
-  Sparkles,
-  Star,
-} from 'lucide-react';
+import { MapPin, ExternalLink, Navigation, Copy, Check, Sparkles, Star } from 'lucide-react';
 import { useMapWheelZoom } from '#shared/hooks/ui';
-import {
-  ClipboardErrorReason,
-  copyTextToClipboard,
-} from '#shared/services/clipboardService';
+import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '../store/useSelectedCity';
@@ -96,13 +85,11 @@ export function VenueMapModal({
   const cityCenter =
     selectedCity.city.toLowerCase() === city.toLowerCase() && selectedCity.lat && selectedCity.lng
       ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
-      : (CITY_COORDINATES[city] || { lat: 40.7128, lng: -74.006, zoom: 12 });
+      : CITY_COORDINATES[city] || { lat: 40.7128, lng: -74.006, zoom: 12 };
 
-  const hasExplicitCoords =
-    lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng);
+  const hasExplicitCoords = lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng);
   const matchedCurated = venue ? findMatchingVenue(venue, city) : undefined;
-  const needsGeocodeLookup =
-    isOpen && !hasExplicitCoords && !matchedCurated && venue.trim().length > 1;
+  const needsGeocodeLookup = isOpen && !hasExplicitCoords && !matchedCurated && venue.trim().length > 1;
 
   const { results: geocodedResults } = useVenueSearch({
     query: venue,
@@ -141,7 +128,9 @@ export function VenueMapModal({
 
   // Initialize or update Leaflet Map
   useEffect(() => {
-    if (!isOpen || !mapContainerRef.current) {return;}
+    if (!isOpen || !mapContainerRef.current) {
+      return;
+    }
 
     if (!mapInstanceRef.current) {
       const map = createNocturnalMap(mapContainerRef.current, {
@@ -181,7 +170,6 @@ export function VenueMapModal({
     };
   }, []);
 
-
   const actionCopyAddress = async () => {
     const result = await copyTextToClipboard(fullSearchQuery);
     if (result.ok) {
@@ -192,11 +180,7 @@ export function VenueMapModal({
     }
 
     if (result.reason === ClipboardErrorReason.UNAVAILABLE) {
-      triggerToast(
-        'Clipboard unavailable',
-        'Your browser does not allow clipboard copying',
-        ToastVariant.WARNING
-      );
+      triggerToast('Clipboard unavailable', 'Your browser does not allow clipboard copying', ToastVariant.WARNING);
       return;
     }
 
@@ -336,12 +320,8 @@ export function VenueMapModal({
           </Badge>
         </div>
 
-        <MapInteractionOverlays
-          showScrollZoomHint={showScrollZoomHint}
-          tipPositionClassName="bottom-3 left-3"
-        />
+        <MapInteractionOverlays showScrollZoomHint={showScrollZoomHint} tipPositionClassName="bottom-3 left-3" />
       </div>
     </Modal>
   );
 }
-

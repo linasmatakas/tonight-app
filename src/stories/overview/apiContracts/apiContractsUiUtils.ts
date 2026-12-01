@@ -42,24 +42,17 @@ const HTTP_STATUS_LABELS: Record<number, string> = {
 
 export function formatDomainLabel(
   domain: ApiEndpointDomain,
-  domainLabels?: Partial<Record<ApiEndpointDomain, string>>
+  domainLabels?: Partial<Record<ApiEndpointDomain, string>>,
 ): string {
-  return (
-    domainLabels?.[domain] ??
-    domain.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-  );
+  return domainLabels?.[domain] ?? domain.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export function getModelElementId(modelName: string): string {
   return `api-contract-model-${modelName}`;
 }
 
-export function formatRequestSchemasSummary(
-  schemas: RequestSchemaRef[]
-): string {
-  return schemas
-    .map((s) => s.schemaName ?? `inline (${s.source})`)
-    .join(' + ');
+export function formatRequestSchemasSummary(schemas: RequestSchemaRef[]): string {
+  return schemas.map((s) => s.schemaName ?? `inline (${s.source})`).join(' + ');
 }
 
 export function getHttpStatusLabel(code: number): string {

@@ -9,11 +9,8 @@ import { RawSuggestionItem } from '../types';
 export const suggestionRouter = Router();
 
 // AI evening activity suggestions generator via Gemini Flash
-bindContractRoute(
-  suggestionRouter,
-  suggestionsContracts.generateAiSuggestions,
-  async (_req, res, { body }) => {
-    const { category, city, vibe, scope } = body;
+bindContractRoute(suggestionRouter, suggestionsContracts.generateAiSuggestions, async (_req, res, { body }) => {
+  const { category, city, vibe, scope } = body;
 
   const targetScope = scope || 'city';
   const targetCategory = category || 'movies';
@@ -63,11 +60,20 @@ Keep descriptions concise, engaging, and under 120 characters.`;
               type: Type.OBJECT,
               properties: {
                 title: { type: Type.STRING, description: 'Snappy title of activity' },
-                venueOrPlace: { type: Type.STRING, description: 'Venue, place, theater, or home spot' },
+                venueOrPlace: {
+                  type: Type.STRING,
+                  description: 'Venue, place, theater, or home spot',
+                },
                 type: { type: Type.STRING, description: 'movie, place, or activity' },
-                vibe: { type: Type.STRING, description: 'chill, social, energetic, romantic, or solo' },
+                vibe: {
+                  type: Type.STRING,
+                  description: 'chill, social, energetic, romantic, or solo',
+                },
                 description: { type: Type.STRING, description: 'Why it is great for tonight' },
-                badge: { type: Type.STRING, description: 'Short badge like Trending, Local Pick, or Hidden Gem' },
+                badge: {
+                  type: Type.STRING,
+                  description: 'Short badge like Trending, Local Pick, or Hidden Gem',
+                },
               },
               required: ['title', 'venueOrPlace', 'type', 'vibe', 'description'],
             },
@@ -99,12 +105,9 @@ Keep descriptions concise, engaging, and under 120 characters.`;
 });
 
 // Trending stats
-bindContractRoute(
-  suggestionRouter,
-  suggestionsContracts.getSuggestionStats,
-  (_req, res, { query }) => {
-    const city = query.city?.trim() || undefined;
-    const region = query.region?.trim() || undefined;
+bindContractRoute(suggestionRouter, suggestionsContracts.getSuggestionStats, (_req, res, { query }) => {
+  const city = query.city?.trim() || undefined;
+  const region = query.region?.trim() || undefined;
 
   const cityCount = city
     ? db.activities.filter((a) => a.city && a.city.toLowerCase() === city.toLowerCase()).length
@@ -113,16 +116,15 @@ bindContractRoute(
     ? db.activities.filter(
         (a) =>
           (a.region && a.region.toLowerCase() === region.toLowerCase()) ||
-          (city && a.city && a.city.toLowerCase() === city.toLowerCase())
+          (city && a.city && a.city.toLowerCase() === city.toLowerCase()),
       ).length
     : cityCount;
   const worldwideCount = db.activities.length;
 
-    res.json({
-      cityCount,
-      regionCount,
-      worldwideCount,
-      trendingMood: 'Chill & Social',
-    });
-  }
-);
+  res.json({
+    cityCount,
+    regionCount,
+    worldwideCount,
+    trendingMood: 'Chill & Social',
+  });
+});

@@ -2,11 +2,7 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Globe } from 'lucide-react';
 import { Select, type SelectOption, type SelectProps } from '#shared/ui';
-import {
-  SnippetBox,
-  useStorybookForm,
-  type DocVariantItem,
-} from '../storybookDocs';
+import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';
 import { playSelect } from './Select.play';
 
 // ============================================================================
@@ -25,13 +21,7 @@ const InteractiveSelectPreview: React.FC<Partial<SelectProps<string>>> = (args) 
     requiredMessage: 'Please choose a city for your plan.',
   });
 
-  return (
-    <Select
-      {...form.getField('field')}
-      {...controlProps}
-      options={controlProps.options ?? cityOptions}
-    />
-  );
+  return <Select {...form.getField('field')} {...controlProps} options={controlProps.options ?? cityOptions} />;
 };
 InteractiveSelectPreview.displayName = 'Select';
 
@@ -62,8 +52,7 @@ const selectVariants: DocVariantItem[] = [
   },
   {
     title: 'Validation Error State',
-    description:
-      'Unselected required state showing validation error message announced via `role="alert"`.',
+    description: 'Unselected required state showing validation error message announced via `role="alert"`.',
     render: () => (
       <SnippetBox className="max-w-sm">
         <InteractiveSelectPreview
@@ -79,8 +68,7 @@ const selectVariants: DocVariantItem[] = [
   },
   {
     title: 'Disabled State',
-    description:
-      'Locked non-interactive dropdown preventing user selection and menu expansion.',
+    description: 'Locked non-interactive dropdown preventing user selection and menu expansion.',
     render: () => (
       <SnippetBox className="max-w-sm">
         <InteractiveSelectPreview
@@ -135,4 +123,3 @@ export const Playground: Story = {
   args: playgroundArgs,
   play: playSelect,
 };
-

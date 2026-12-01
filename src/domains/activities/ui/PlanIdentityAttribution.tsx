@@ -19,10 +19,7 @@ export interface PlanIdentityAttributionProps extends FormFieldBindingProps<bool
 export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): React.ReactElement {
   const { controlProps, restProps } = useFormFieldProps(props);
   const { user, name, value: postWithAlias = true, disabled, onChange } = restProps;
-  const authorName =
-    (postWithAlias
-      ? user?.anonymousAlias
-      : (user?.displayName || user?.email?.split('@')[0])) || 'A';
+  const authorName = (postWithAlias ? user?.anonymousAlias : user?.displayName || user?.email?.split('@')[0]) || 'A';
 
   const actionToggleAlias = () => {
     if (!disabled) {
@@ -44,13 +41,10 @@ export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): Re
             <Row xs wrap>
               <span className="text-body-strong truncate">
                 {postWithAlias
-                  ? (user?.anonymousAlias || 'Anonymous Owl')
-                  : (user?.displayName || user?.email?.split('@')[0] || 'Member')}
+                  ? user?.anonymousAlias || 'Anonymous Owl'
+                  : user?.displayName || user?.email?.split('@')[0] || 'Member'}
               </span>
-              <Badge
-                variant={postWithAlias ? BadgeVariant.ACCENT : BadgeVariant.SUCCESS}
-                size={BadgeSize.XS}
-              >
+              <Badge variant={postWithAlias ? BadgeVariant.ACCENT : BadgeVariant.SUCCESS} size={BadgeSize.XS}>
                 {postWithAlias ? 'Alias Active' : 'Display Name'}
               </Badge>
             </Row>
@@ -76,9 +70,7 @@ export function PlanIdentityAttribution(props: PlanIdentityAttributionProps): Re
           onClick={actionToggleAlias}
           className="shrink-0"
           title={
-            postWithAlias
-              ? 'Click to turn off alias and post with display name'
-              : 'Click to use your anonymous alias'
+            postWithAlias ? 'Click to turn off alias and post with display name' : 'Click to use your anonymous alias'
           }
         >
           {postWithAlias ? 'Turn Off Alias' : 'Use Alias'}

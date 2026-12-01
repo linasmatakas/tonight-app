@@ -5,13 +5,7 @@ import { Card } from '#shared/ui/Card';
 import { Icon } from '#shared/ui/Icon';
 import { Row } from '#shared/ui/layout/Row';
 import { Stack } from '#shared/ui/layout/Stack';
-import {
-  ButtonSize,
-  ButtonVariant,
-  CardVariant,
-  IconSize,
-  IconTone,
-} from '#shared/types';
+import { ButtonSize, ButtonVariant, CardVariant, IconSize, IconTone } from '#shared/types';
 
 interface AppErrorBoundaryProps {
   children: React.ReactNode;
@@ -28,10 +22,7 @@ interface AppErrorBoundaryState {
  * Uses direct leaf `#shared/ui/*` imports to avoid pulling the full UI barrel
  * into the initial bundle.
  */
-export class AppErrorBoundary extends React.Component<
-  AppErrorBoundaryProps,
-  AppErrorBoundaryState
-> {
+export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, AppErrorBoundaryState> {
   public state: AppErrorBoundaryState = {
     hasError: false,
     errorMessage: undefined,
@@ -39,9 +30,7 @@ export class AppErrorBoundary extends React.Component<
 
   public static getDerivedStateFromError(error: unknown): AppErrorBoundaryState {
     const message =
-      error instanceof Error && error.message
-        ? error.message
-        : 'An unexpected error interrupted the page.';
+      error instanceof Error && error.message ? error.message : 'An unexpected error interrupted the page.';
     return {
       hasError: true,
       errorMessage: message,
@@ -72,9 +61,7 @@ export class AppErrorBoundary extends React.Component<
             </span>
 
             <Stack xs>
-              <h1 className="text-heading font-bold text-content-primary">
-                Something went wrong
-              </h1>
+              <h1 className="text-heading font-bold text-content-primary">Something went wrong</h1>
               <p className="text-body-small text-content-muted">
                 {this.state.errorMessage || 'An unexpected error interrupted the page.'}
               </p>

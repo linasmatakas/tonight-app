@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  LabelVariant,
-  LabelSize,
-  LabelAsTag,
-} from '#shared/types';
+import { LabelVariant, LabelSize, LabelAsTag } from '#shared/types';
 import { cn } from '#shared/utils/classNames';
 
 export interface LabelProps extends React.HTMLAttributes<HTMLElement> {
@@ -64,7 +60,7 @@ export function Label({
     baseDisplay,
     sizeClasses[size] || sizeClasses[LabelSize.XS],
     variantClasses[variant] || variantClasses[LabelVariant.UPPERCASE],
-    className
+    className,
   );
 
   // If rendered as non-label, strip htmlFor to satisfy HTML semantics

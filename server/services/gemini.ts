@@ -4,7 +4,9 @@ let geminiClient: GoogleGenAI | undefined;
 
 export function getGeminiClient(): GoogleGenAI | undefined {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {return undefined;}
+  if (!apiKey) {
+    return undefined;
+  }
   if (!geminiClient) {
     geminiClient = new GoogleGenAI({
       apiKey,

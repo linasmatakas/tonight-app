@@ -5,17 +5,11 @@
  * using typed contracts and HTTP status codes.
  */
 
-import {
-  AuthFormField,
-  AuthErrorCode,
-  AuthDomainError,
-  AuthErrorPayload,
-  ApiErrorShape,
-} from '#shared/types';
+import { AuthFormField, AuthErrorCode, AuthDomainError, AuthErrorPayload, ApiErrorShape } from '#shared/types';
 
 export const resolveAuthError = (
   error: ApiErrorShape<AuthErrorPayload> | ApiErrorShape | Error | string,
-  fallbackMessage = 'Authentication failed'
+  fallbackMessage = 'Authentication failed',
 ): AuthDomainError => {
   if (typeof error === 'string') {
     return { field: AuthFormField.GENERAL, message: error || fallbackMessage };
@@ -44,7 +38,12 @@ export const resolveAuthError = (
   // 2. Structured error codes from verification and auth controllers
   if (payload?.code) {
     if (payload.code === AuthErrorCode.CODE_EXPIRED || payload.code === 'VERIFICATION_EXPIRED') {
-      return { field: AuthFormField.CODE, message, code: AuthErrorCode.CODE_EXPIRED, requiresVerification: true };
+      return {
+        field: AuthFormField.CODE,
+        message,
+        code: AuthErrorCode.CODE_EXPIRED,
+        requiresVerification: true,
+      };
     }
     if (
       payload.code === AuthErrorCode.INVALID_CODE ||
@@ -52,10 +51,20 @@ export const resolveAuthError = (
       payload.code === 'VERIFICATION_LOCKED' ||
       payload.code === 'VERIFICATION_NOT_FOUND'
     ) {
-      return { field: AuthFormField.CODE, message, code: AuthErrorCode.INVALID_CODE, requiresVerification: true };
+      return {
+        field: AuthFormField.CODE,
+        message,
+        code: AuthErrorCode.INVALID_CODE,
+        requiresVerification: true,
+      };
     }
     if (payload.code === AuthErrorCode.EMAIL_VERIFICATION_REQUIRED || payload.code === 'VERIFICATION_REQUIRED') {
-      return { field: AuthFormField.CODE, message, code: AuthErrorCode.EMAIL_VERIFICATION_REQUIRED, requiresVerification: true };
+      return {
+        field: AuthFormField.CODE,
+        message,
+        code: AuthErrorCode.EMAIL_VERIFICATION_REQUIRED,
+        requiresVerification: true,
+      };
     }
     if (payload.code === AuthErrorCode.USER_EXISTS) {
       return { field: AuthFormField.EMAIL, message, code: AuthErrorCode.USER_EXISTS };

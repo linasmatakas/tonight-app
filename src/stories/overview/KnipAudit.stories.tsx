@@ -13,7 +13,7 @@ function KnipAuditDashboard(): React.ReactElement {
         hour: '2-digit',
         minute: '2-digit',
       }),
-    [generatedAt]
+    [generatedAt],
   );
 
   return (
@@ -25,18 +25,14 @@ function KnipAuditDashboard(): React.ReactElement {
           <span
             key="total"
             className={`whitespace-nowrap tabular-nums ${
-              rows.length === 0
-                ? 'font-semibold text-emerald-400'
-                : 'font-semibold text-amber-400'
+              rows.length === 0 ? 'font-semibold text-emerald-400' : 'font-semibold text-amber-400'
             }`}
           >
             {rows.length} findings
           </span>,
         ]}
         rightContent={
-          <span className="font-mono text-[11px] tabular-nums text-zinc-400">
-            Scanned {generatedTimeLabel}
-          </span>
+          <span className="font-mono text-[11px] tabular-nums text-zinc-400">Scanned {generatedTimeLabel}</span>
         }
       />
 
@@ -62,22 +58,11 @@ function KnipAuditDashboard(): React.ReactElement {
               </thead>
               <tbody className="divide-y divide-zinc-800/70">
                 {rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="transition-colors hover:bg-zinc-900/60"
-                  >
-                    <td className="px-4 py-2.5 font-mono whitespace-nowrap text-amber-300">
-                      {row.type}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-zinc-300">
-                      {row.file}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono font-medium text-zinc-100">
-                      {row.symbol}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-400">
-                      {row.line ?? '—'}
-                    </td>
+                  <tr key={row.id} className="transition-colors hover:bg-zinc-900/60">
+                    <td className="px-4 py-2.5 font-mono whitespace-nowrap text-amber-300">{row.type}</td>
+                    <td className="px-4 py-2.5 font-mono text-zinc-300">{row.file}</td>
+                    <td className="px-4 py-2.5 font-mono font-medium text-zinc-100">{row.symbol}</td>
+                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-400">{row.line ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>

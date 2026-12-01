@@ -66,13 +66,7 @@ export function Icon({
       aria-label={label}
       aria-hidden={label ? undefined : true}
       {...rest}
-      className={cn(
-        'shrink-0',
-        iconSizeClasses[size],
-        iconToneClasses[tone],
-        spin && 'animate-spin',
-        className
-      )}
+      className={cn('shrink-0', iconSizeClasses[size], iconToneClasses[tone], spin && 'animate-spin', className)}
     />
   );
 }

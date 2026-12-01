@@ -3,10 +3,7 @@ import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
 import { useFormFieldValue } from '#shared/hooks/ui';
 import { useSelectedCity } from '#domains/places';
 import { useTonightItinerary } from '../store/useTonightItinerary';
-import {
-  useActivitiesFeedView,
-  useActivityActions,
-} from './useActivityActions';
+import { useActivitiesFeedView, useActivityActions } from './useActivityActions';
 import { usePlanMatching } from '../state/usePlanMatching';
 import {
   PlanScope,
@@ -51,10 +48,7 @@ export function MatchingPlanNotice({
   const [isAdopting, setIsAdopting] = useState(false);
   const [dismissedMatchId, setDismissedMatchId] = useState<number | undefined>(undefined);
 
-  const excludedTonightIds = useMemo(
-    () => myTonightActivities.map((m) => m.id),
-    [myTonightActivities]
-  );
+  const excludedTonightIds = useMemo(() => myTonightActivities.map((m) => m.id), [myTonightActivities]);
 
   const { matchingPlan } = usePlanMatching({
     title,
@@ -175,10 +169,12 @@ export function MatchingPlanNotice({
             <>Someone staying in tonight already proposed this idea! </>
           ) : (
             <>
-              Someone in <strong className="text-content-primary">{matchingPlan.city}</strong> already proposed this idea!{' '}
+              Someone in <strong className="text-content-primary">{matchingPlan.city}</strong> already proposed this
+              idea!{' '}
             </>
           )}
-          You can <strong className="text-warning-content">+1 join their plan</strong> or continue creating your own separate one:
+          You can <strong className="text-warning-content">+1 join their plan</strong> or continue creating your own
+          separate one:
         </p>
 
         <Row wrap sm>

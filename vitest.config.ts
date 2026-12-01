@@ -18,5 +18,5 @@ export default mergeConfig(
         json: 'src/stories/overview/vitest-results.json',
       },
     },
-  })
+  }),
 );

@@ -210,13 +210,13 @@ export function getCategoryOptionsForScope(scope?: ScopeFilter | PlanScope): Cat
  */
 export function isCategoryValidForScope(
   category: unknown,
-  scope: ScopeFilter | PlanScope
+  scope: ScopeFilter | PlanScope,
 ): category is ActivityCategory {
   if (typeof category !== 'string') {
     return false;
   }
   return getCategoriesForScope(scope).some(
-    (cat) => cat.id === category || (scope === PlanScope.HOME && category === HomeCategory.COZY)
+    (cat) => cat.id === category || (scope === PlanScope.HOME && category === HomeCategory.COZY),
   );
 }
 
@@ -226,7 +226,7 @@ export function isCategoryValidForScope(
  */
 export function resolveCategoryForScope(
   category: unknown,
-  scope: ScopeFilter | PlanScope
+  scope: ScopeFilter | PlanScope,
 ): ActivityCategory {
   const categories = getCategoriesForScope(scope);
   if (typeof category === 'string' && categories.some((cat) => cat.id === category)) {
@@ -980,7 +980,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
 export function getSuggestionsForScope(
   scope: ScopeFilter,
   category?: ActivityCategory | AllFilter,
-  typeFilter?: SuggestionType | AllFilter
+  typeFilter?: SuggestionType | AllFilter,
 ): SuggestionItem[] {
   let pool: SuggestionItem[];
   if (scope === ScopeFilter.HOME) {

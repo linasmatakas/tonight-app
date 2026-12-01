@@ -4,13 +4,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { transformSync } from 'esbuild';
 import type { Plugin, Rollup } from 'vite';
-import type {
-  ByteStats,
-  ChunkGraphNode,
-  JsPartStat,
-  LazyChunkStats,
-  PartTiming,
-} from './types';
+import type { ByteStats, ChunkGraphNode, JsPartStat, LazyChunkStats, PartTiming } from './types';
 
 interface TimestampedEntry {
   timestamp: string;
@@ -59,7 +53,9 @@ function computeBuildTag(): string {
       .filter((e) => e.isFile() && e.name !== 'vitest-results.json')
       .map((e) => fs.statSync(path.join(e.parentPath, e.name)).mtimeMs);
   });
-  return Math.trunc(Math.max(0, ...mtimes)).toString(36).slice(-7);
+  return Math.trunc(Math.max(0, ...mtimes))
+    .toString(36)
+    .slice(-7);
 }
 
 function dirBytes(dir: string): number {
@@ -68,19 +64,14 @@ function dirBytes(dir: string): number {
   }
   return fs
     .readdirSync(dir, { recursive: true, withFileTypes: true })
-    .reduce(
-      (sum, e) =>
-        e.isFile() ? sum + fs.statSync(path.join(e.parentPath, e.name)).size : sum,
-      0
-    );
+    .reduce((sum, e) => (e.isFile() ? sum + fs.statSync(path.join(e.parentPath, e.name)).size : sum), 0);
 }
 
 function bufStats(content: string | Uint8Array | undefined): ByteStats | undefined {
   if (content === undefined) {
     return undefined;
   }
-  const buf =
-    typeof content === 'string' ? Buffer.from(content, 'utf8') : Buffer.from(content);
+  const buf = typeof content === 'string' ? Buffer.from(content, 'utf8') : Buffer.from(content);
   return { bytes: buf.length, gzipBytes: gzipSync(buf).length };
 }
 
@@ -158,9 +149,7 @@ function summarizeMainJsParts(mainChunk: Rollup.OutputChunk): JsPartStat[] | und
   }
 
   const top = measured.slice(0, MAX_MAIN_JS_PARTS);
-  const restSnippets = measured
-    .slice(MAX_MAIN_JS_PARTS)
-    .flatMap((item) => groupedSnippets.get(item.label) ?? []);
+  const restSnippets = measured.slice(MAX_MAIN_JS_PARTS).flatMap((item) => groupedSnippets.get(item.label) ?? []);
 
   if (restSnippets.length > 0) {
     top.push({ label: 'other', ...measureGroupCode(restSnippets) });
@@ -255,11 +244,7 @@ function syncHistory(fileName: string, newEntry?: TimestampedEntry): void {
   const lines = entries.map((entry) => `  ${JSON.stringify(entry)}`);
   const serialized = lines.length > 0 ? `[\n${lines.join(',\n')}\n]\n` : '[]\n';
 
-  for (const dir of [
-    METRICS_DIR,
-    CACHE_DIR,
-    ...(fs.existsSync(STORYBOOK_OUT_DIR) ? [STORYBOOK_OUT_DIR] : []),
-  ]) {
+  for (const dir of [METRICS_DIR, CACHE_DIR, ...(fs.existsSync(STORYBOOK_OUT_DIR) ? [STORYBOOK_OUT_DIR] : [])]) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, fileName), serialized, 'utf8');
   }

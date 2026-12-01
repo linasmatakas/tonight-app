@@ -27,4 +27,4 @@ export function AuthSpamWarningBanner({ reason }: AuthSpamWarningBannerProps) {
       </p>
     </Notice>
   );
-};
+}

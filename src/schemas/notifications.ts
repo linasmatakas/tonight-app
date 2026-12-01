@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  GeneratedNotificationPayload,
-  TestNotificationResponse,
-  VapidPublicKeyResponse,
-} from '#shared/types';
+import { GeneratedNotificationPayload, TestNotificationResponse, VapidPublicKeyResponse } from '#shared/types';
 import { pushSubscriptionSchema } from './common';
 import { ContractDomain, createContractGroup } from './contractDsl';
 
@@ -54,23 +50,19 @@ export const checkNotificationsNowResponseSchema = z.object({
   status: getSchedulerStatusResponseSchema,
 });
 
-export const notificationsContracts = createContractGroup(
-  ContractDomain.NOTIFICATIONS,
-  '/api/notifications',
-  (r) => ({
-    getVapidPublicKey: r.get('/vapid-public-key', 'Retrieve server VAPID public key for browser push subscription', {
-      response: getVapidPublicKeyResponseSchema,
-    }),
-    sendTestNotification: r.post('/test', 'Push notification test simulation & direct web-push trigger', {
-      body: sendTestNotificationRequestSchema,
-      response: sendTestNotificationResponseSchema,
-    }),
-    getSchedulerStatus: r.get('/status', 'Diagnostic status of background timezone-aware reminder scheduler', {
-      response: getSchedulerStatusResponseSchema,
-    }),
-    checkNotificationsNow: r.post('/check-now', 'Force scheduler check for custom time matching', {
-      body: checkNotificationsNowRequestSchema,
-      response: checkNotificationsNowResponseSchema,
-    }),
-  })
-);
+export const notificationsContracts = createContractGroup(ContractDomain.NOTIFICATIONS, '/api/notifications', (r) => ({
+  getVapidPublicKey: r.get('/vapid-public-key', 'Retrieve server VAPID public key for browser push subscription', {
+    response: getVapidPublicKeyResponseSchema,
+  }),
+  sendTestNotification: r.post('/test', 'Push notification test simulation & direct web-push trigger', {
+    body: sendTestNotificationRequestSchema,
+    response: sendTestNotificationResponseSchema,
+  }),
+  getSchedulerStatus: r.get('/status', 'Diagnostic status of background timezone-aware reminder scheduler', {
+    response: getSchedulerStatusResponseSchema,
+  }),
+  checkNotificationsNow: r.post('/check-now', 'Force scheduler check for custom time matching', {
+    body: checkNotificationsNowRequestSchema,
+    response: checkNotificationsNowResponseSchema,
+  }),
+}));

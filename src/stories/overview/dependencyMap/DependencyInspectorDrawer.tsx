@@ -1,14 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  FolderGit2,
-  GripHorizontal,
-} from 'lucide-react';
-import {
-  RoutePresentation,
-  type AppRouteSummary,
-} from '#storybook/overview/dependencyGraphTypes';
+import { ArrowLeft, ArrowRight, FolderGit2, GripHorizontal } from 'lucide-react';
+import { RoutePresentation, type AppRouteSummary } from '#storybook/overview/dependencyGraphTypes';
 import {
   ScopeHealthStatus,
   type SrcGraphNode,
@@ -17,11 +9,7 @@ import {
 import { OverviewAlertBanner } from '#storybook/overview/overviewUi';
 import { CATEGORY_META, TIER_THEMES } from './dependencyMapConfig';
 import { getNodeIcon } from './nodeIcons';
-import type {
-  DependencyMapActions,
-  DependencyMapSelection,
-  DependencyMapViewState,
-} from './useDependencyMapState';
+import type { DependencyMapActions, DependencyMapSelection, DependencyMapViewState } from './useDependencyMapState';
 
 interface NeighborColumnProps {
   direction: 'used-by' | 'depends-on';
@@ -84,9 +72,7 @@ const NeighborColumn: React.FC<NeighborColumnProps> = ({
             onClick={actionSelectNode(neighbor.id)}
             title={rule ? `Violates rule: ${rule}` : undefined}
             className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[11px] cursor-pointer ${
-              rule
-                ? 'border-rose-500/60 bg-rose-950/50 text-rose-200 hover:border-rose-400'
-                : directBadgeStyle
+              rule ? 'border-rose-500/60 bg-rose-950/50 text-rose-200 hover:border-rose-400' : directBadgeStyle
             }`}
           >
             {getNodeIcon(neighbor, 'h-3 w-3 shrink-0')}
@@ -103,20 +89,14 @@ const NeighborColumn: React.FC<NeighborColumnProps> = ({
   return (
     <div
       className={`flex min-h-0 min-w-[200px] flex-col ${
-        isIncoming
-          ? 'border-b border-zinc-800 pb-2.5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-3'
-          : ''
+        isIncoming ? 'border-b border-zinc-800 pb-2.5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-3' : ''
       } ${flexWeightClass}`}
     >
       <div
         className={`flex shrink-0 items-center justify-between gap-2 pb-1.5 text-[11px] font-semibold ${headerColor}`}
       >
         <div className="flex items-center gap-1.5">
-          {isIncoming ? (
-            <ArrowLeft className="h-3.5 w-3.5" />
-          ) : (
-            <ArrowRight className="h-3.5 w-3.5" />
-          )}
+          {isIncoming ? <ArrowLeft className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
           <span>{heading}</span>
         </div>
         {headerBadge}
@@ -133,9 +113,7 @@ const NeighborColumn: React.FC<NeighborColumnProps> = ({
                   isIncoming ? 'text-emerald-400/80' : 'text-cyan-400/80'
                 }`}
               >
-                {isIncoming
-                  ? `Direct Callers (${directIds.length})`
-                  : `Direct Dependencies (${directIds.length})`}
+                {isIncoming ? `Direct Callers (${directIds.length})` : `Direct Dependencies (${directIds.length})`}
               </div>
               {renderDirectButtons(directIds)}
             </div>
@@ -168,9 +146,7 @@ const NeighborColumn: React.FC<NeighborColumnProps> = ({
                       }
                       className={`inline-flex items-center gap-1.5 rounded border border-dashed px-2 py-0.5 font-mono text-[11px] cursor-pointer ${transitiveBadgeStyle}`}
                     >
-                      <span className={`font-semibold ${transitiveHopColor}`}>
-                        +{hopDistance - 1}h
-                      </span>
+                      <span className={`font-semibold ${transitiveHopColor}`}>+{hopDistance - 1}h</span>
                       {getNodeIcon(neighbor, 'h-3 w-3 shrink-0')}
                       <span>
                         {arrowSymbol} {neighbor.label}
@@ -196,9 +172,12 @@ export interface DependencyInspectorDrawerProps {
   actions: DependencyMapActions;
 }
 
-export const DependencyInspectorDrawer: React.FC<
-  DependencyInspectorDrawerProps
-> = ({ nodeById, view, selection, actions }) => {
+export const DependencyInspectorDrawer: React.FC<DependencyInspectorDrawerProps> = ({
+  nodeById,
+  view,
+  selection,
+  actions,
+}) => {
   const { showLoc, showTransitive, inspectorHeight, routesByNodeId } = view;
   const {
     selectedNode,
@@ -241,7 +220,7 @@ export const DependencyInspectorDrawer: React.FC<
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
     },
-    [inspectorHeight, actionSetInspectorHeight]
+    [inspectorHeight, actionSetInspectorHeight],
   );
 
   const actionResetHeight = useCallback(() => {
@@ -250,10 +229,7 @@ export const DependencyInspectorDrawer: React.FC<
 
   return (
     <>
-      <div
-        style={{ height: `${inspectorHeight}px` }}
-        className="flex flex-col gap-3 lg:flex-row overflow-hidden"
-      >
+      <div style={{ height: `${inspectorHeight}px` }} className="flex flex-col gap-3 lg:flex-row overflow-hidden">
         {selectedNode ? (
           <>
             <div
@@ -266,26 +242,19 @@ export const DependencyInspectorDrawer: React.FC<
                       TIER_THEMES[selectedNode.tier].tierBadge
                     }`}
                   >
-                    Col {selectedNode.tier} ·{' '}
-                    {CATEGORY_META[selectedNode.category].title}
+                    Col {selectedNode.tier} · {CATEGORY_META[selectedNode.category].title}
                   </span>
                   {getNodeIcon(selectedNode, 'h-3.5 w-3.5 shrink-0')}
-                  <span className="truncate font-mono text-xs font-bold text-white">
-                    {selectedNode.label}
-                  </span>
+                  <span className="truncate font-mono text-xs font-bold text-white">{selectedNode.label}</span>
                   {showLoc ? (
-                    <span className="shrink-0 font-mono text-[11px] text-zinc-400">
-                      ({selectedNode.totalLoc} LOC)
-                    </span>
+                    <span className="shrink-0 font-mono text-[11px] text-zinc-400">({selectedNode.totalLoc} LOC)</span>
                   ) : undefined}
 
                   {selectedNode.isDynamicImport ? (
                     <span className="shrink-0 rounded border border-amber-500/40 bg-amber-950/40 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-amber-300">
                       ⚡{' '}
-                      {selectedNode.dynamicFiles &&
-                      selectedNode.dynamicFiles.length > 0
-                        ? selectedNode.dynamicFiles.length ===
-                          selectedNode.memberFiles.length
+                      {selectedNode.dynamicFiles && selectedNode.dynamicFiles.length > 0
+                        ? selectedNode.dynamicFiles.length === selectedNode.memberFiles.length
                           ? `Lazy Chunk (${selectedNode.dynamicFiles.length} file${selectedNode.dynamicFiles.length > 1 ? 's' : ''}${showLoc && selectedNode.dynamicLoc ? ` · ${selectedNode.dynamicLoc}L` : ''})`
                           : `Lazy Split (${selectedNode.dynamicFiles.length}/${selectedNode.memberFiles.length} files${showLoc && selectedNode.dynamicLoc ? ` · ${selectedNode.dynamicLoc}L` : ''})`
                         : 'Dynamic Import'}
@@ -307,12 +276,10 @@ export const DependencyInspectorDrawer: React.FC<
                 <div className="flex flex-wrap gap-1">
                   {selectedFileInfo.fileEntries.map((entry) => {
                     const nodeRoutes = routesByNodeId.get(selectedNode.id);
-                    const matchedRoute: AppRouteSummary | undefined =
-                      nodeRoutes?.find(
-                        (r) => r.componentFile === entry.shortName
-                      );
-                    const isModalRoute =
-                      matchedRoute?.presentation === RoutePresentation.MODAL;
+                    const matchedRoute: AppRouteSummary | undefined = nodeRoutes?.find(
+                      (r) => r.componentFile === entry.shortName,
+                    );
+                    const isModalRoute = matchedRoute?.presentation === RoutePresentation.MODAL;
 
                     return (
                       <code
@@ -328,28 +295,16 @@ export const DependencyInspectorDrawer: React.FC<
                         }`}
                       >
                         {matchedRoute ? (
-                          <span
-                            className={`mr-1 font-semibold ${
-                              isModalRoute ? 'text-fuchsia-300' : 'text-sky-300'
-                            }`}
-                          >
+                          <span className={`mr-1 font-semibold ${isModalRoute ? 'text-fuchsia-300' : 'text-sky-300'}`}>
                             {matchedRoute.fullPath} →
                           </span>
                         ) : undefined}
                         {entry.isDynamic ? (
-                          <span className="mr-1 font-semibold text-amber-400">
-                            ⚡ lazy
-                          </span>
+                          <span className="mr-1 font-semibold text-amber-400">⚡ lazy</span>
                         ) : undefined}
                         {entry.shortName}
                         {showLoc ? (
-                          <span
-                            className={
-                              entry.isDynamic
-                                ? 'ml-1 text-amber-400/80'
-                                : 'ml-1 text-zinc-400'
-                            }
-                          >
+                          <span className={entry.isDynamic ? 'ml-1 text-amber-400/80' : 'ml-1 text-zinc-400'}>
                             · {entry.loc}L
                           </span>
                         ) : undefined}
@@ -361,22 +316,15 @@ export const DependencyInspectorDrawer: React.FC<
                 {selectedNodeViolations.length > 0 ? (
                   <div className="space-y-1 pt-0.5">
                     {selectedNodeViolations.map((v, idx) => (
-                      <OverviewAlertBanner
-                        key={`${v.ruleName}-${idx}`}
-                        className="px-2 py-1 font-mono text-[11px]"
-                      >
+                      <OverviewAlertBanner key={`${v.ruleName}-${idx}`} className="px-2 py-1 font-mono text-[11px]">
                         <div>
-                          <span className="font-bold text-rose-300">
-                            [{v.ruleName}]
-                          </span>{' '}
+                          <span className="font-bold text-rose-300">[{v.ruleName}]</span>{' '}
                           <span className="text-rose-200/90">
                             {v.fromPath} → {v.toPath}
                           </span>
                         </div>
                         {v.comment ? (
-                          <div className="mt-0.5 font-sans text-[10px] text-rose-200/80">
-                            {v.comment}
-                          </div>
+                          <div className="mt-0.5 font-sans text-[10px] text-rose-200/80">{v.comment}</div>
                         ) : undefined}
                       </OverviewAlertBanner>
                     ))}
@@ -424,9 +372,8 @@ export const DependencyInspectorDrawer: React.FC<
           </>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs text-zinc-500">
-            Click any card below to inspect its member files, upstream callers
-            (Used By), downstream dependencies (Depends On), and any boundary
-            violations.
+            Click any card below to inspect its member files, upstream callers (Used By), downstream dependencies
+            (Depends On), and any boundary violations.
           </div>
         )}
       </div>

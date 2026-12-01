@@ -102,79 +102,74 @@ export function Button({
   disabled = false,
   ...rest
 }: ButtonProps): React.ReactElement {
-
-    const baseClasses = cn(
-      'inline-flex items-center justify-center font-medium transition-all select-none focus-ring',
-      variantStyles[variant],
-      variant === ButtonVariant.LINK
-        ? cn(
-            'p-0 h-auto rounded-compact font-medium',
-            size === ButtonSize.XS && 'text-micro',
-            size === ButtonSize.SM && 'text-body-small'
-          )
-        : compact
+  const baseClasses = cn(
+    'inline-flex items-center justify-center font-medium transition-all select-none focus-ring',
+    variantStyles[variant],
+    variant === ButtonVariant.LINK
+      ? cn(
+          'p-0 h-auto rounded-compact font-medium',
+          size === ButtonSize.XS && 'text-micro',
+          size === ButtonSize.SM && 'text-body-small',
+        )
+      : compact
         ? 'px-2 py-0.5 text-micro font-medium rounded-compact gap-1'
         : sizeStyles[size],
-      pill && 'rounded-full',
-      fullWidth && 'w-full',
-      disabled || isLoading ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer',
-      className
-    );
+    pill && 'rounded-full',
+    fullWidth && 'w-full',
+    disabled || isLoading ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer',
+    className,
+  );
 
-    const content = (
-      <>
-        {isLoading ? (
-          <Icon icon={Loader2} size={IconSize.MD} spin />
-        ) : (
-          leftIcon && <span className="shrink-0 inline-flex items-center">{leftIcon}</span>
-        )}
-        {children !== undefined && (
-          truncate ? <span className="truncate">{children}</span> : children
-        )}
-        {!isLoading && rightIcon && (
-          <span className="shrink-0 inline-flex items-center">{rightIcon}</span>
-        )}
-      </>
-    );
+  const content = (
+    <>
+      {isLoading ? (
+        <Icon icon={Loader2} size={IconSize.MD} spin />
+      ) : (
+        leftIcon && <span className="shrink-0 inline-flex items-center">{leftIcon}</span>
+      )}
+      {children !== undefined && (truncate ? <span className="truncate">{children}</span> : children)}
+      {!isLoading && rightIcon && <span className="shrink-0 inline-flex items-center">{rightIcon}</span>}
+    </>
+  );
 
-    // Render semantic anchor tag when href or as={ButtonAsTag.A} is provided
-    if (as === ButtonAsTag.A || href !== undefined) {
-      const anchorProps = rest as React.AnchorHTMLAttributes<HTMLAnchorElement>;
-      const actionAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-        if (disabled || isLoading) {
-          e.preventDefault();
-          return;
-        }
-        anchorProps.onClick?.(e);
-      };
+  // Render semantic anchor tag when href or as={ButtonAsTag.A} is provided
+  if (as === ButtonAsTag.A || href !== undefined) {
+    const anchorProps = rest as React.AnchorHTMLAttributes<HTMLAnchorElement>;
+    const actionAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (disabled || isLoading) {
+        e.preventDefault();
+        return;
+      }
+      anchorProps.onClick?.(e);
+    };
 
-      return (
-        <a
-          {...anchorProps}
-          ref={ref as React.Ref<HTMLAnchorElement>}
-          href={disabled || isLoading ? undefined : href}
-          aria-disabled={disabled || isLoading ? 'true' : undefined}
-          tabIndex={disabled || isLoading ? -1 : anchorProps.tabIndex}
-          onClick={actionAnchorClick}
-          className={baseClasses}
-        >
-          {content}
-        </a>
-      );
-    }
-
-    // Default semantic button element
-    const buttonProps = rest as React.ButtonHTMLAttributes<HTMLButtonElement>;
     return (
-      <button
-        {...buttonProps}
-        ref={ref as React.Ref<HTMLButtonElement>}
-        type={buttonProps.type || 'button'}
-        disabled={disabled || isLoading}
-        aria-busy={isLoading ? 'true' : undefined}
+      <a
+        {...anchorProps}
+        ref={ref as React.Ref<HTMLAnchorElement>}
+        href={disabled || isLoading ? undefined : href}
+        aria-disabled={disabled || isLoading ? 'true' : undefined}
+        tabIndex={disabled || isLoading ? -1 : anchorProps.tabIndex}
+        onClick={actionAnchorClick}
         className={baseClasses}
       >
         {content}
-      </button>
+      </a>
     );
+  }
+
+  // Default semantic button element
+  const buttonProps = rest as React.ButtonHTMLAttributes<HTMLButtonElement>;
+  return (
+    <button
+      {...buttonProps}
+      ref={ref as React.Ref<HTMLButtonElement>}
+      type={buttonProps.type || 'button'}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading ? 'true' : undefined}
+      className={baseClasses}
+    >
+      {content}
+    </button>
+  );
 }

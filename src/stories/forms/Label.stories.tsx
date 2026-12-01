@@ -13,8 +13,7 @@ import { playLabel } from './Label.play';
 const labelVariants: DocVariantItem[] = [
   {
     title: 'Typography Variants (UPPERCASE, UPPERCASE_MUTED, MUTED, SECONDARY)',
-    description:
-      'Compare tracked uppercase section headers with muted and secondary field labels.',
+    description: 'Compare tracked uppercase section headers with muted and secondary field labels.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-6">
         <Label variant={LabelVariant.UPPERCASE} size={LabelSize.XS}>
@@ -34,14 +33,10 @@ const labelVariants: DocVariantItem[] = [
   },
   {
     title: 'Icon-Accented Label (UPPERCASE_MUTED)',
-    description:
-      'Pairs a leading 12px indicator icon with tracked uppercase typography for featured sections.',
+    description: 'Pairs a leading 12px indicator icon with tracked uppercase typography for featured sections.',
     render: () => (
       <SnippetBox>
-        <Label
-          variant={LabelVariant.UPPERCASE_MUTED}
-          icon={<Sparkles className="h-3 w-3 text-accent-content" />}
-        >
+        <Label variant={LabelVariant.UPPERCASE_MUTED} icon={<Sparkles className="h-3 w-3 text-accent-content" />}>
           Curated Vibe Filter
         </Label>
       </SnippetBox>
@@ -49,8 +44,7 @@ const labelVariants: DocVariantItem[] = [
   },
   {
     title: 'Optional Field Indicator (optional)',
-    description:
-      'Appends an accessible, muted `(Optional)` annotation suffix without manual string formatting.',
+    description: 'Appends an accessible, muted `(Optional)` annotation suffix without manual string formatting.',
     render: () => (
       <SnippetBox>
         <Label variant={LabelVariant.SECONDARY} size={LabelSize.SM} optional>

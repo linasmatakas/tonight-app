@@ -1,50 +1,32 @@
 import { api } from '#shared/services/apiClient';
 import { authContracts } from '#shared/schemas/auth';
-import {
-  VerificationPurpose,
-  RegisterRequestPayload,
-  UpdateProfilePayload,
-  AuthErrorPayload,
-} from '#shared/types';
+import { VerificationPurpose, RegisterRequestPayload, UpdateProfilePayload, AuthErrorPayload } from '#shared/types';
 
 export const authApi = {
   getCurrentUser: (cancelGroup?: string) =>
-    api.call<typeof authContracts.getCurrentUser, AuthErrorPayload>(
-      authContracts.getCurrentUser,
-      { cancelGroup }
-    ),
+    api.call<typeof authContracts.getCurrentUser, AuthErrorPayload>(authContracts.getCurrentUser, {
+      cancelGroup,
+    }),
 
   loginWithEmail: (email: string, password?: string) =>
-    api.call<typeof authContracts.loginWithEmail, AuthErrorPayload>(
-      authContracts.loginWithEmail,
-      {
-        body: { email, password: password ?? '' },
-      }
-    ),
+    api.call<typeof authContracts.loginWithEmail, AuthErrorPayload>(authContracts.loginWithEmail, {
+      body: { email, password: password ?? '' },
+    }),
 
   registerWithEmail: (data: RegisterRequestPayload) =>
-    api.call<typeof authContracts.registerWithEmail, AuthErrorPayload>(
-      authContracts.registerWithEmail,
-      { body: data }
-    ),
+    api.call<typeof authContracts.registerWithEmail, AuthErrorPayload>(authContracts.registerWithEmail, { body: data }),
 
   sendVerificationCode: (email: string, purpose?: VerificationPurpose) =>
-    api.call<typeof authContracts.sendVerificationCode, AuthErrorPayload>(
-      authContracts.sendVerificationCode,
-      {
-        body: { email, purpose },
-      }
-    ),
+    api.call<typeof authContracts.sendVerificationCode, AuthErrorPayload>(authContracts.sendVerificationCode, {
+      body: { email, purpose },
+    }),
 
   updateProfile: (data: UpdateProfilePayload) =>
-    api.call<typeof authContracts.updateProfile, AuthErrorPayload>(
-      authContracts.updateProfile,
-      { body: data }
-    ),
+    api.call<typeof authContracts.updateProfile, AuthErrorPayload>(authContracts.updateProfile, {
+      body: data,
+    }),
 
-  regenerateAlias: () =>
-    api.call(authContracts.regenerateAlias),
+  regenerateAlias: () => api.call(authContracts.regenerateAlias),
 
-  logout: () =>
-    api.call(authContracts.logout),
+  logout: () => api.call(authContracts.logout),
 };

@@ -1,9 +1,6 @@
 import type { FieldValues, Path } from 'react-hook-form';
 import type { z } from 'zod';
-import {
-  type FormChangeEventLike,
-  type SchemaFieldMeta,
-} from '#shared/types';
+import { type FormChangeEventLike, type SchemaFieldMeta } from '#shared/types';
 
 interface JsonSchemaProperty {
   type?: string;
@@ -22,7 +19,7 @@ interface JsonSchemaObject {
  * using Zod v4's native `toJSONSchema()` generator.
  */
 export function extractSchemaMetadata<TSchema extends z.ZodType<FieldValues>>(
-  schema: TSchema
+  schema: TSchema,
 ): Partial<Record<Path<z.output<TSchema>>, SchemaFieldMeta>> {
   type TValues = z.output<TSchema>;
   const json = schema.toJSONSchema({ unrepresentable: 'any' }) as JsonSchemaObject;
@@ -45,9 +42,7 @@ export function extractSchemaMetadata<TSchema extends z.ZodType<FieldValues>>(
 /**
  * Normalizes a direct value or DOM/synthetic input change event into the underlying field value.
  */
-export function extractEventValue<TValue>(
-  valOrEvent: TValue | FormChangeEventLike
-): TValue {
+export function extractEventValue<TValue>(valOrEvent: TValue | FormChangeEventLike): TValue {
   if (
     valOrEvent &&
     typeof valOrEvent === 'object' &&

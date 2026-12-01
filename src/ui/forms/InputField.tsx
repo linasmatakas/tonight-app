@@ -6,10 +6,8 @@ import { FormFieldWrapper } from './FormFieldWrapper';
 import { getControlSurfaceClasses } from './controlSurfaceClasses';
 
 export interface InputFieldProps
-  extends Omit<
-      React.InputHTMLAttributes<HTMLInputElement>,
-      keyof FormFieldControlProps | 'size'
-    >,
+  extends
+    Omit<React.InputHTMLAttributes<HTMLInputElement>, keyof FormFieldControlProps | 'size'>,
     FormFieldControlProps<string | number | readonly string[], React.ChangeEvent<HTMLInputElement>> {
   ref?: React.Ref<HTMLInputElement>;
   /** Muted placeholder text displayed when the input value is empty. */
@@ -33,15 +31,7 @@ export interface InputFieldProps
  */
 export function InputField(props: InputFieldProps): React.ReactElement {
   const { wrapperProps, controlProps, restProps } = useFormFieldProps(props);
-  const {
-    ref,
-    leftElement,
-    rightElement,
-    compact = false,
-    className,
-    type = 'text',
-    ...inputProps
-  } = restProps;
+  const { ref, leftElement, rightElement, compact = false, className, type = 'text', ...inputProps } = restProps;
 
   return (
     <FormFieldWrapper {...wrapperProps}>
@@ -68,14 +58,12 @@ export function InputField(props: InputFieldProps): React.ReactElement {
             'py-0 placeholder:text-content-placeholder focus:outline-none',
             leftElement ? 'pl-9' : 'pl-control-x',
             rightElement ? 'pr-10' : 'pr-control-x',
-            className
+            className,
           )}
         />
 
         {rightElement && (
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center">
-            {rightElement}
-          </div>
+          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center">{rightElement}</div>
         )}
       </div>
     </FormFieldWrapper>

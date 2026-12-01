@@ -26,7 +26,7 @@ export interface ActivityFormValues {
  */
 export const buildAddActivityRequest = (
   data: ActivityFormValues,
-  selectedCity: Pick<CityOption, 'city' | 'region'>
+  selectedCity: Pick<CityOption, 'city' | 'region'>,
 ): AddActivityRequest => {
   const isHome = data.scope === PlanScope.HOME;
   return {
@@ -34,13 +34,10 @@ export const buildAddActivityRequest = (
     category: data.category as ActivityCategory,
     scope: data.scope,
     venueOrPlace: data.venueOrPlace || undefined,
-    venueAddress: isHome ? undefined : (data.venueAddress || undefined),
+    venueAddress: isHome ? undefined : data.venueAddress || undefined,
     lat: isHome ? undefined : data.coords?.lat,
     lng: isHome ? undefined : data.coords?.lng,
-    timeSlot:
-      data.timeSlot && data.timeSlot !== TimeSlot.ANYTIME
-        ? data.timeSlot
-        : undefined,
+    timeSlot: data.timeSlot && data.timeSlot !== TimeSlot.ANYTIME ? data.timeSlot : undefined,
     vibe: data.vibe,
     useAlias: data.useAlias,
     city: selectedCity.city,

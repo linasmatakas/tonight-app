@@ -23,12 +23,7 @@ import { Modal, InputField, Label, SelectableItem, Badge, Stack, Row, Icon } fro
 
 export type CitySelectorModalProps = BaseModalProps<CitySelectorPayload>;
 
-export function CitySelectorModal({
-  isOpen,
-  onClose,
-  payload,
-  onExitComplete,
-}: CitySelectorModalProps) {
+export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: CitySelectorModalProps) {
   const triggerToast = useToast((s) => s.triggerToast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const setSelectedCity = useSelectedCity((s) => s.setSelectedCity);
@@ -73,11 +68,7 @@ export function CitySelectorModal({
           onChange={actionChangeSearch}
           placeholder="Type city name (e.g. Austin, Paris, Tokyo)..."
           leftElement={<Icon icon={Search} size={IconSize.MD} tone={IconTone.MUTED} />}
-          rightElement={
-            isLoading ? (
-              <Icon icon={Loader2} size={IconSize.MD} tone={IconTone.ACCENT} spin />
-            ) : undefined
-          }
+          rightElement={isLoading ? <Icon icon={Loader2} size={IconSize.MD} tone={IconTone.ACCENT} spin /> : undefined}
         />
 
         {/* Section Header */}
@@ -117,11 +108,7 @@ export function CitySelectorModal({
                     isSelected={isSelected}
                     onClick={actionSelectCity(c)}
                     icon={
-                      <Icon
-                        icon={MapPin}
-                        size={IconSize.SM}
-                        tone={isSelected ? IconTone.ACCENT : IconTone.MUTED}
-                      />
+                      <Icon icon={MapPin} size={IconSize.SM} tone={isSelected ? IconTone.ACCENT : IconTone.MUTED} />
                     }
                     label={
                       <Row sm>

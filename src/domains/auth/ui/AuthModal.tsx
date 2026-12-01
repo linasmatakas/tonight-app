@@ -25,12 +25,7 @@ enum AuthFormId {
 
 export type AuthModalProps = BaseModalProps<AuthPromptReason>;
 
-export function AuthModal({
-  isOpen,
-  onClose,
-  payload,
-  onExitComplete,
-}: AuthModalProps) {
+export function AuthModal({ isOpen, onClose, payload, onExitComplete }: AuthModalProps) {
   const user = useAuth((s) => s.user);
 
   // Track sub-component busy and dirty states to disable modal close / save button
@@ -99,8 +94,8 @@ export function AuthModal({
           ? mode === AuthModalMode.REGISTER
             ? 'Create Account'
             : mode === AuthModalMode.LOGIN
-            ? 'Sign In to Tonight'
-            : 'Sign In or Register'
+              ? 'Sign In to Tonight'
+              : 'Sign In or Register'
           : 'Account & Identity Settings'
       }
       subtitle={
@@ -145,11 +140,7 @@ export function AuthModal({
               disabled={isBusy}
               isLoading={isBusy}
             >
-              {isBusy
-                ? 'Please wait...'
-                : mode === AuthModalMode.LOGIN
-                ? 'Sign In'
-                : 'Verify & Create Account'}
+              {isBusy ? 'Please wait...' : mode === AuthModalMode.LOGIN ? 'Sign In' : 'Verify & Create Account'}
             </Button>
           </Row>
         )
@@ -167,9 +158,7 @@ export function AuthModal({
         /* Guest / Unauthenticated Flow */
         <Stack md>
           {/* Action-Specific Anti-Spam Warning Banner */}
-          {isGuest && payload && (
-            <AuthSpamWarningBanner reason={payload} />
-          )}
+          {isGuest && payload && <AuthSpamWarningBanner reason={payload} />}
 
           {/* Mode Segmented Control */}
           {isGuest && (
@@ -188,20 +177,12 @@ export function AuthModal({
 
           {/* Login or Register Form */}
           {mode === AuthModalMode.LOGIN ? (
-            <LoginForm
-              formId={AuthFormId.ACCOUNT}
-              onSuccess={actionClose}
-              onSubmittingChange={listenBusyChange}
-            />
+            <LoginForm formId={AuthFormId.ACCOUNT} onSuccess={actionClose} onSubmittingChange={listenBusyChange} />
           ) : (
-            <RegisterForm
-              formId={AuthFormId.ACCOUNT}
-              onSuccess={actionClose}
-              onSubmittingChange={listenBusyChange}
-            />
+            <RegisterForm formId={AuthFormId.ACCOUNT} onSuccess={actionClose} onSubmittingChange={listenBusyChange} />
           )}
         </Stack>
       )}
     </Modal>
   );
-};
+}

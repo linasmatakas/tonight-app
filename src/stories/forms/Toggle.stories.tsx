@@ -1,11 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Toggle, type ToggleProps } from '#shared/ui';
-import {
-  SnippetBox,
-  useStorybookForm,
-  type DocVariantItem,
-} from '../storybookDocs';
+import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';
 import { playToggle } from './Toggle.play';
 
 // ============================================================================
@@ -43,8 +39,7 @@ const toggleVariants: DocVariantItem[] = [
   },
   {
     title: 'Custom Track Badges (activeText / inactiveText)',
-    description:
-      'Replaces default ON/OFF indicator pills with custom domain labels such as `AUTO` / `MANUAL`.',
+    description: 'Replaces default ON/OFF indicator pills with custom domain labels such as `AUTO` / `MANUAL`.',
     render: () => (
       <SnippetBox className="max-w-md">
         <InteractiveTogglePreview
@@ -59,8 +54,7 @@ const toggleVariants: DocVariantItem[] = [
   },
   {
     title: 'Accessible Switch Without Visible Header (aria-label)',
-    description:
-      'Compact toggle using `aria-label` when a visible header label is omitted.',
+    description: 'Compact toggle using `aria-label` when a visible header label is omitted.',
     render: () => (
       <SnippetBox className="max-w-md">
         <InteractiveTogglePreview
@@ -73,8 +67,7 @@ const toggleVariants: DocVariantItem[] = [
   },
   {
     title: 'Disabled State',
-    description:
-      'Locked non-interactive toggle preventing state changes across form submissions.',
+    description: 'Locked non-interactive toggle preventing state changes across form submissions.',
     render: () => (
       <SnippetBox className="max-w-md">
         <InteractiveTogglePreview
@@ -117,4 +110,3 @@ export const Playground: Story = {
   args: playgroundArgs,
   play: playToggle,
 };
-

@@ -1,4 +1,4 @@
-@import "leaflet/dist/leaflet.css";
+@import 'leaflet/dist/leaflet.css';
 
 /* Leaflet Dark Theme & Nocturnal Polish */
 .leaflet-container {
@@ -38,7 +38,9 @@
   color: var(--color-content-primary) !important;
   border: 1px solid var(--color-accent-line) !important;
   border-radius: var(--radius-surface) !important;
-  box-shadow: 0 0 14px rgba(15, 230, 255, 0.2), 0 20px 25px -5px rgba(0, 0, 0, 0.75) !important;
+  box-shadow:
+    0 0 14px rgba(15, 230, 255, 0.2),
+    0 20px 25px -5px rgba(0, 0, 0, 0.75) !important;
   padding: 0 !important;
   overflow: hidden !important;
 }
@@ -83,7 +85,9 @@
   background-color: var(--color-accent-fill);
   border-radius: 9999px;
   border: 2px solid var(--color-content-primary);
-  box-shadow: 0 0 12px rgba(15, 230, 255, 0.4), 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 12px rgba(15, 230, 255, 0.4),
+    0 10px 15px -3px rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;

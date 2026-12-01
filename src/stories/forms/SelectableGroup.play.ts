@@ -1,10 +1,7 @@
 import { expect, userEvent, within } from '@storybook/test';
 import type { StoryPlayContext } from '../storybookDocs';
 
-export async function playSelectableGroup({
-  canvasElement,
-  step,
-}: StoryPlayContext): Promise<void> {
+export async function playSelectableGroup({ canvasElement, step }: StoryPlayContext): Promise<void> {
   const canvas = within(canvasElement);
   await step('Renders WAI-ARIA radiogroup and updates selected radio item', async () => {
     const radiogroup = canvas.getByRole('radiogroup', { name: /activity category/i });

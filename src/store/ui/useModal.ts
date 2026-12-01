@@ -1,17 +1,10 @@
 import { create } from 'zustand';
-import {
-  ActiveModal,
-  ModalPayloadMap,
-  ModalType,
-} from '#shared/types';
+import { ActiveModal, ModalPayloadMap, ModalType } from '#shared/types';
 
 export interface ModalStoreState {
   isDialogOpen: boolean;
   activeModal?: ActiveModal;
-  openModal: <T extends ModalType>(
-    type: T,
-    payload?: ModalPayloadMap[T]
-  ) => void;
+  openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => void;
   closeModal: () => void;
   notifyExitComplete: () => void;
 }

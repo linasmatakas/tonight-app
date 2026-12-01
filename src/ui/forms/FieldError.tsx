@@ -10,12 +10,10 @@ export interface FieldErrorProps {
   className?: string;
 }
 
-export function FieldError({
-  id,
-  error,
-  className,
-}: FieldErrorProps): React.ReactElement | undefined {
-  if (!error) {return undefined;}
+export function FieldError({ id, error, className }: FieldErrorProps): React.ReactElement | undefined {
+  if (!error) {
+    return undefined;
+  }
 
   return (
     <div
@@ -24,7 +22,7 @@ export function FieldError({
       aria-live="polite"
       className={cn(
         'flex items-center gap-1.5 text-body-small text-danger-content font-medium transition-all duration-micro ease-decelerate',
-        className
+        className,
       )}
     >
       <Icon icon={AlertCircle} size={IconSize.SM} tone={IconTone.DANGER} />

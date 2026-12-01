@@ -36,15 +36,11 @@ export const getUserTonightDate = (date: Date = new Date()): string => {
   return dateToString(d);
 };
 
-
 /**
  * Checks whether an activity has passed its 6:00 AM cutoff according to the user's time.
  * Strictly accepts Date objects for strict type safety.
  */
-export const isActivityExpired = (
-  activityDate: Date,
-  userTonight: Date = new Date()
-): boolean => {
+export const isActivityExpired = (activityDate: Date, userTonight: Date = new Date()): boolean => {
   const actTonightDate = getUserTonightDate(activityDate);
   const userTonightDate = getUserTonightDate(userTonight);
   return actTonightDate < userTonightDate;

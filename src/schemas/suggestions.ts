@@ -45,17 +45,13 @@ export const getSuggestionStatsResponseSchema = z.object({
   trendingMood: z.string(),
 });
 
-export const suggestionsContracts = createContractGroup(
-  ContractDomain.SUGGESTIONS,
-  '/api/suggestions',
-  (r) => ({
-    generateAiSuggestions: r.post('/generate', 'AI evening activity suggestions generator via Gemini Flash', {
-      body: generateAiSuggestionsRequestSchema,
-      response: generateAiSuggestionsResponseSchema,
-    }),
-    getSuggestionStats: r.get('/stats', 'Aggregate city, region, and worldwide activity counts', {
-      query: getSuggestionStatsQuerySchema,
-      response: getSuggestionStatsResponseSchema,
-    }),
-  })
-);
+export const suggestionsContracts = createContractGroup(ContractDomain.SUGGESTIONS, '/api/suggestions', (r) => ({
+  generateAiSuggestions: r.post('/generate', 'AI evening activity suggestions generator via Gemini Flash', {
+    body: generateAiSuggestionsRequestSchema,
+    response: generateAiSuggestionsResponseSchema,
+  }),
+  getSuggestionStats: r.get('/stats', 'Aggregate city, region, and worldwide activity counts', {
+    query: getSuggestionStatsQuerySchema,
+    response: getSuggestionStatsResponseSchema,
+  }),
+}));

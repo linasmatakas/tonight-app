@@ -52,8 +52,8 @@ const InteractiveModalPreview: React.FC<Partial<ModalProps>> = (args) => {
         }
       >
         <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-          You are joining the 9:30 PM listening session at Bar Trench in Ebisu. Focus is trapped
-          inside this dialog while open and restored to the trigger button when dismissed.
+          You are joining the 9:30 PM listening session at Bar Trench in Ebisu. Focus is trapped inside this dialog
+          while open and restored to the trigger button when dismissed.
         </p>
       </Modal>
     </div>
@@ -136,8 +136,8 @@ const playgroundArgs: Partial<ModalProps> = {
   ),
   children: (
     <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-      You are joining the 9:30 PM listening session at Bar Trench in Ebisu. Focus is trapped
-      inside this dialog while open and restored to the trigger button when dismissed.
+      You are joining the 9:30 PM listening session at Bar Trench in Ebisu. Focus is trapped inside this dialog while
+      open and restored to the trigger button when dismissed.
     </p>
   ),
 };

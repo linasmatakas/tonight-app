@@ -29,17 +29,13 @@ export function VenueMapCanvas({
 
       {/* Map Header / Location Indicator Badge */}
       <div className="absolute top-2 left-2 z-10 bg-surface-secondary/90 backdrop-blur-md px-2.5 py-1 rounded-compact border border-line-strong text-micro text-content-primary flex items-center gap-1.5 shadow-md max-w-[80%] truncate">
-        <Dot
-          size={DotSize.SM}
-          tone={isReverseGeocoding ? DotTone.WARNING : DotTone.SUCCESS}
-          pulse
-        />
+        <Dot size={DotSize.SM} tone={isReverseGeocoding ? DotTone.WARNING : DotTone.SUCCESS} pulse />
         <span className="truncate">
           {isReverseGeocoding
             ? 'Finding street address...'
             : query
-            ? `${query} (${city})`
-            : `Click map to pin a spot in ${city}`}
+              ? `${query} (${city})`
+              : `Click map to pin a spot in ${city}`}
         </span>
       </div>
 

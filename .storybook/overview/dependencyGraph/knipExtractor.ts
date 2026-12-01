@@ -31,9 +31,7 @@ function toKnipRow(rootDir: string, issue: Issue): KnipRow | undefined {
 /**
  * Runs Knip in-process with incremental caching and flattens active issues into table rows.
  */
-export async function buildKnipAuditPayload(
-  rootDir: string
-): Promise<KnipAuditPayload> {
+export async function buildKnipAuditPayload(rootDir: string): Promise<KnipAuditPayload> {
   const generatedAt = new Date().toISOString();
 
   try {
@@ -47,9 +45,7 @@ export async function buildKnipAuditPayload(
     const { issues } = session.getResults();
     const rows: KnipRow[] = [];
 
-    for (const [issueType, isEnabled] of Object.entries(
-      options.includedIssueTypes
-    )) {
+    for (const [issueType, isEnabled] of Object.entries(options.includedIssueTypes)) {
       if (!isEnabled) {
         continue;
       }
@@ -69,7 +65,7 @@ export async function buildKnipAuditPayload(
         a.type.localeCompare(b.type) ||
         a.file.localeCompare(b.file) ||
         (a.line ?? 0) - (b.line ?? 0) ||
-        a.symbol.localeCompare(b.symbol)
+        a.symbol.localeCompare(b.symbol),
     );
 
     return { generatedAt, rows };
@@ -77,8 +73,7 @@ export async function buildKnipAuditPayload(
     return {
       generatedAt,
       rows: [],
-      errorMessage:
-        error instanceof Error ? error.message : 'Unknown error running Knip',
+      errorMessage: error instanceof Error ? error.message : 'Unknown error running Knip',
     };
   }
 }

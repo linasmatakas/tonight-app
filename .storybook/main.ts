@@ -32,11 +32,7 @@ const config: StorybookConfig = {
     autodocs: 'tag',
   },
   viteFinal: async (viteConfig, { configType }) => {
-    viteConfig.plugins = [
-      ...(viteConfig.plugins ?? []),
-      projectOverviewPlugin(),
-      storybookMetricsPlugin(),
-    ];
+    viteConfig.plugins = [...(viteConfig.plugins ?? []), projectOverviewPlugin(), storybookMetricsPlugin()];
     viteConfig.server = {
       ...viteConfig.server,
       allowedHosts: true,

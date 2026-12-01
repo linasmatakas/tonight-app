@@ -19,10 +19,7 @@ export interface UseToastProgressResult {
  * Encapsulates the 60fps countdown progress bar, reading pause/resume,
  * 2-second rewind interaction, and background tab visibility lifecycle.
  */
-export const useToastProgress = ({
-  duration,
-  onExpire,
-}: UseToastProgressOptions): UseToastProgressResult => {
+export const useToastProgress = ({ duration, onExpire }: UseToastProgressOptions): UseToastProgressResult => {
   const [isPaused, setIsPaused] = useState(false);
   const progressBarRef = useRef<HTMLDivElement | undefined>(undefined);
 
@@ -83,7 +80,7 @@ export const useToastProgress = ({
         onExpireRef.current();
       }, durationMs);
     },
-    [] // stable: depends only on onExpireRef
+    [], // stable: depends only on onExpireRef
   );
 
   // Initial countdown timer and animation setup - runs ONCE per toast lifecycle (or if duration changes)
@@ -155,8 +152,7 @@ export const useToastProgress = ({
     remainingTimeRef.current = newRemaining;
 
     const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (progressBarRef.current) {
       const targetFraction = Math.max(0, Math.min(1, newRemaining / duration));

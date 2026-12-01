@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  SelectableItemVariant,
-  SelectableItemRole,
-  LabelAsTag,
-  type FormFieldControlProps,
-} from '#shared/types';
+import { SelectableItemVariant, SelectableItemRole, LabelAsTag, type FormFieldControlProps } from '#shared/types';
 import { useFormFieldProps, useRovingOptionSelect } from '#shared/hooks/ui';
 import { cn } from '#shared/utils/classNames';
 import { FormFieldWrapper } from './FormFieldWrapper';
@@ -29,8 +24,7 @@ const COLUMNS_GRID_CLASSES: Record<SelectableGroupColumns, string> = {
   4: 'grid grid-cols-4 gap-1.5',
 };
 
-export interface BaseSelectableGroupProps<T extends string = string>
-  extends FormFieldControlProps<T, T | undefined> {
+export interface BaseSelectableGroupProps<T extends string = string> extends FormFieldControlProps<T, T | undefined> {
   ref?: React.Ref<HTMLDivElement>;
   /** Option items rendered inside the `role="radiogroup"` container. */
   options: SelectableOption<T>[];
@@ -79,9 +73,7 @@ export type SelectableGroupProps<T extends string = string> = Omit<
  * Single-select option group (`role="radiogroup"`) supporting chip, card, and tile layouts,
  * roving tabIndex keyboard navigation, and optional deselect behavior.
  */
-export function SelectableGroup<T extends string = string>(
-  props: SelectableGroupProps<T>
-): React.ReactElement {
+export function SelectableGroup<T extends string = string>(props: SelectableGroupProps<T>): React.ReactElement {
   const { wrapperProps, controlProps, restProps } = useFormFieldProps<
     BaseSelectableGroupProps<T> & {
       onChange?: (value: T | undefined) => void;
@@ -115,10 +107,10 @@ export function SelectableGroup<T extends string = string>(
   const defaultGridClass = columns
     ? COLUMNS_GRID_CLASSES[columns]
     : variant === SelectableItemVariant.CHIP
-    ? 'flex flex-wrap gap-1.5'
-    : variant === SelectableItemVariant.TILE
-    ? 'grid gap-2'
-    : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+      ? 'flex flex-wrap gap-1.5'
+      : variant === SelectableItemVariant.TILE
+        ? 'grid gap-2'
+        : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
 
   const actionSelect = (optionValue: T) => () => {
     if (disabled) {
@@ -138,11 +130,7 @@ export function SelectableGroup<T extends string = string>(
         ref={ref}
         role="radiogroup"
         aria-disabled={disabled}
-        className={cn(
-          gridClassName || defaultGridClass,
-          disabled && 'opacity-50 pointer-events-none',
-          className
-        )}
+        className={cn(gridClassName || defaultGridClass, disabled && 'opacity-50 pointer-events-none', className)}
       >
         {options.map((option, index) => {
           const isSelected = option.value === value;

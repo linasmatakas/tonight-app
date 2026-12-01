@@ -27,5 +27,4 @@ export interface ApiErrorShape<TData = ApiErrorPayload> {
 }
 
 export type HttpResult<T, E = ApiErrorShape> =
-  | { data: T; error?: undefined; ok: true }
-  | { data?: undefined; error: E; ok: false };
+  { data: T; error?: undefined; ok: true } | { data?: undefined; error: E; ok: false };

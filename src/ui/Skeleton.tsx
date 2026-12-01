@@ -38,11 +38,7 @@ export function Skeleton({
     <div
       {...rest}
       aria-hidden="true"
-      className={cn(
-        'animate-pulse bg-surface-tertiary border border-line-default',
-        variantStyles[variant],
-        className
-      )}
+      className={cn('animate-pulse bg-surface-tertiary border border-line-default', variantStyles[variant], className)}
       style={{
         ...style,
         width: typeof width === 'number' ? `${width}px` : width,

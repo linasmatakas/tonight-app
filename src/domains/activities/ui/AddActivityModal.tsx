@@ -82,12 +82,7 @@ const TIME_SLOT_OPTIONS: SelectOption<TimeSlot>[] = [
 
 export type AddActivityModalProps = BaseModalProps<AddModalInitialData>;
 
-export function AddActivityModal({
-  isOpen,
-  onClose,
-  payload,
-  onExitComplete,
-}: AddActivityModalProps) {
+export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: AddActivityModalProps) {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { runAddActivity } = useActivityActions();
   const user = useAuth((s) => s.user);
@@ -197,11 +192,7 @@ export function AddActivityModal({
           })}
           label="Where is this happening?"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
-          labelExtra={
-            <span className="text-caption font-medium">
-              {selectedCity.city}
-            </span>
-          }
+          labelExtra={<span className="text-caption font-medium">{selectedCity.city}</span>}
           variant={SelectableItemVariant.TILE}
           columns={2}
           options={PLAN_SCOPE_OPTIONS}
@@ -241,9 +232,7 @@ export function AddActivityModal({
 
         {/* Venue Autocomplete or Home Nook */}
         {scope === PlanScope.HOME ? (
-          <HomeNookPicker
-            {...form.getField('venueOrPlace')}
-          />
+          <HomeNookPicker {...form.getField('venueOrPlace')} />
         ) : (
           <VenuePickerWithMap
             {...form.getField('venueOrPlace')}
@@ -275,10 +264,7 @@ export function AddActivityModal({
         </div>
 
         {/* Posting Identity & Alias Toggle */}
-        <PlanIdentityAttribution
-          {...form.getField('useAlias')}
-          user={user}
-        />
+        <PlanIdentityAttribution {...form.getField('useAlias')} user={user} />
       </Form>
     </Modal>
   );

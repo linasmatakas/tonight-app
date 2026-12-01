@@ -22,11 +22,13 @@ export const appQueryClient = new QueryClient({
       // Only toast when a background refetch fails while stale data remains visible;
       // initial load failures render inline error + retry states via `resolveLoadError`.
       if (isBackgroundQueryError(query.state.data)) {
-        useToast.getState().triggerToast(
-          'Could not refresh data',
-          extractErrorMessage(error, 'Please try again in a moment.'),
-          ToastVariant.ERROR
-        );
+        useToast
+          .getState()
+          .triggerToast(
+            'Could not refresh data',
+            extractErrorMessage(error, 'Please try again in a moment.'),
+            ToastVariant.ERROR,
+          );
       }
     },
   }),
@@ -35,11 +37,13 @@ export const appQueryClient = new QueryClient({
       if (isAbortedRequestError(error)) {
         return;
       }
-      useToast.getState().triggerToast(
-        'Something went wrong',
-        extractErrorMessage(error, 'An unexpected error occurred. Please try again.'),
-        ToastVariant.ERROR
-      );
+      useToast
+        .getState()
+        .triggerToast(
+          'Something went wrong',
+          extractErrorMessage(error, 'An unexpected error occurred. Please try again.'),
+          ToastVariant.ERROR,
+        );
     },
   }),
   defaultOptions: {

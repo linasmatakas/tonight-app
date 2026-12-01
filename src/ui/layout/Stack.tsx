@@ -64,11 +64,10 @@ export function Stack({
         layoutAlignClasses[resolvedAlign],
         resolvedJustify !== LayoutJustify.START && layoutJustifyClasses[resolvedJustify],
         fullWidth && 'w-full',
-        className
+        className,
       )}
     >
       {children}
     </div>
   );
 }
-

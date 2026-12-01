@@ -5,37 +5,49 @@
 
 /* Light emission & tube bloom utilities */
 @utility neon-glow-accent {
-  box-shadow: 0 0 12px rgba(15, 230, 255, 0.4), 0 0 28px rgba(15, 230, 255, 0.16);
+  box-shadow:
+    0 0 12px rgba(15, 230, 255, 0.4),
+    0 0 28px rgba(15, 230, 255, 0.16);
 }
 
 @utility neon-glow-accent-strong {
-  box-shadow: 0 0 18px rgba(15, 230, 255, 0.75), 0 0 38px rgba(15, 230, 255, 0.36);
+  box-shadow:
+    0 0 18px rgba(15, 230, 255, 0.75),
+    0 0 38px rgba(15, 230, 255, 0.36);
 }
 
 @utility neon-glow-accent-sm {
-  box-shadow: 0 0 10px rgba(15, 230, 255, 0.3), inset 0 0 10px rgba(15, 230, 255, 0.1);
+  box-shadow:
+    0 0 10px rgba(15, 230, 255, 0.3),
+    inset 0 0 10px rgba(15, 230, 255, 0.1);
 }
 
 @utility neon-glow-secondary {
-  box-shadow: 0 0 12px rgba(253, 14, 174, 0.42), 0 0 28px rgba(253, 14, 174, 0.18);
+  box-shadow:
+    0 0 12px rgba(253, 14, 174, 0.42),
+    0 0 28px rgba(253, 14, 174, 0.18);
 }
 
 @utility neon-glow-dual {
-  box-shadow: -4px 0 14px rgba(15, 230, 255, 0.42), 4px 0 14px rgba(253, 14, 174, 0.42);
+  box-shadow:
+    -4px 0 14px rgba(15, 230, 255, 0.42),
+    4px 0 14px rgba(253, 14, 174, 0.42);
 }
 
 @utility neon-text-accent {
-  text-shadow: 0 0 10px rgba(15, 230, 255, 0.72), 0 0 22px rgba(15, 230, 255, 0.32);
+  text-shadow:
+    0 0 10px rgba(15, 230, 255, 0.72),
+    0 0 22px rgba(15, 230, 255, 0.32);
 }
 
 @utility neon-text-secondary {
-  text-shadow: 0 0 10px rgba(253, 14, 174, 0.78), 0 0 22px rgba(253, 14, 174, 0.38);
+  text-shadow:
+    0 0 10px rgba(253, 14, 174, 0.78),
+    0 0 22px rgba(253, 14, 174, 0.38);
 }
 
 @utility neon-art-glow {
-  filter:
-    drop-shadow(0 0 4px rgba(15, 230, 255, 0.68))
-    drop-shadow(0 0 12px rgba(15, 230, 255, 0.36))
+  filter: drop-shadow(0 0 4px rgba(15, 230, 255, 0.68)) drop-shadow(0 0 12px rgba(15, 230, 255, 0.36))
     drop-shadow(0 0 20px rgba(253, 14, 174, 0.34));
 }
 

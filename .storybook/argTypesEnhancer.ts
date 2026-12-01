@@ -1,8 +1,4 @@
-import type {
-  ArgTypesEnhancer,
-  StrictArgTypes,
-  StrictInputType,
-} from 'storybook/internal/types';
+import type { ArgTypesEnhancer, StrictArgTypes, StrictInputType } from 'storybook/internal/types';
 import { ENUM_BY_NAME } from '#storybook/helpers/enumRegistry';
 
 const AUTO_WIRED_FORM_PROPS = new Set([
@@ -71,9 +67,7 @@ export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
     }
 
     const categoryPatch =
-      isFormControl && AUTO_WIRED_FORM_PROPS.has(propName)
-        ? { category: 'Auto-wired via ...form.getField()' }
-        : {};
+      isFormControl && AUTO_WIRED_FORM_PROPS.has(propName) ? { category: 'Auto-wired via ...form.getField()' } : {};
 
     if (isFormControl && NON_INTERACTIVE_FORM_PROPS.has(propName)) {
       argType.control = false;
@@ -108,9 +102,7 @@ export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
         argType.options = entries.map(([, val]) => val);
         argType.control = {
           type: 'select',
-          labels: Object.fromEntries(
-            entries.map(([key, val]) => [val, `${cleanTypeSummary}.${key}`])
-          ),
+          labels: Object.fromEntries(entries.map(([key, val]) => [val, `${cleanTypeSummary}.${key}`])),
         };
       }
 
@@ -156,4 +148,3 @@ export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
 
   return enhanced;
 };
-

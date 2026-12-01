@@ -1,11 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import {
-  NotificationFrequency,
-  NotificationPermissionState,
-  NotificationTime,
-  User,
-} from '#shared/types';
+import { NotificationFrequency, NotificationPermissionState, NotificationTime, User } from '#shared/types';
 import { notificationsApi } from '../services/notificationsApi';
 import {
   getNotificationPermission,
@@ -13,10 +8,7 @@ import {
   showBrowserNotification,
   supportsNotification,
 } from '../services/browserNotificationService';
-import {
-  subscribeToWebPush,
-  unsubscribeFromWebPush,
-} from '../services/browserPushService';
+import { subscribeToWebPush, unsubscribeFromWebPush } from '../services/browserPushService';
 
 export enum NotificationToggleOutcome {
   DISABLED = 'disabled',
@@ -45,24 +37,18 @@ export interface UseNotificationSettingsParams {
   onUserUpdated: (user: User) => void;
 }
 
-export function useNotificationSettings({
-  user,
-  city,
-  onUserUpdated,
-}: UseNotificationSettingsParams) {
+export function useNotificationSettings({ user, city, onUserUpdated }: UseNotificationSettingsParams) {
   const isGuest = !user;
   const accountEnabled = !isGuest && (user?.notificationsEnabled ?? false);
-  const accountTime =
-    user?.notificationSettings?.time || NotificationTime.KICKOFF_1800;
-  const accountFrequency =
-    user?.notificationSettings?.frequency || NotificationFrequency.DAILY;
+  const accountTime = user?.notificationSettings?.time || NotificationTime.KICKOFF_1800;
+  const accountFrequency = user?.notificationSettings?.frequency || NotificationFrequency.DAILY;
 
   const [isEnabled, setIsEnabled] = useState<boolean>(accountEnabled);
   const [reminderTime, setReminderTime] = useState<string>(accountTime);
-  const [frequency, setFrequency] =
-    useState<NotificationFrequency>(accountFrequency);
-  const [permissionState, setPermissionState] =
-    useState<NotificationPermissionState>(() => getNotificationPermission());
+  const [frequency, setFrequency] = useState<NotificationFrequency>(accountFrequency);
+  const [permissionState, setPermissionState] = useState<NotificationPermissionState>(() =>
+    getNotificationPermission(),
+  );
 
   // Sync local form state when user hydrates asynchronously or switches accounts
   useEffect(() => {
@@ -71,8 +57,7 @@ export function useNotificationSettings({
     setFrequency(accountFrequency);
   }, [user?.id, accountEnabled, accountTime, accountFrequency]);
 
-  const clientTimezone =
-    Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const clientTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
   const selectedNotificationTime: NotificationTime | undefined =
     reminderTime === NotificationTime.KICKOFF_1800 ||
@@ -81,43 +66,39 @@ export function useNotificationSettings({
       ? reminderTime
       : undefined;
 
-  const toggleNotifications =
-    useCallback(async (): Promise<NotificationToggleOutcome> => {
-      if (isEnabled) {
+  const toggleNotifications = useCallback(async (): Promise<NotificationToggleOutcome> => {
+    if (isEnabled) {
+      setIsEnabled(false);
+      return NotificationToggleOutcome.DISABLED;
+    }
+
+    if (supportsNotification()) {
+      const res = await requestBrowserNotificationPermission();
+      const perm = res.permission ?? getNotificationPermission();
+      setPermissionState(perm);
+
+      if (perm === NotificationPermissionState.DENIED) {
         setIsEnabled(false);
-        return NotificationToggleOutcome.DISABLED;
+        return NotificationToggleOutcome.DENIED;
       }
-
-      if (supportsNotification()) {
-        const res = await requestBrowserNotificationPermission();
-        const perm = res.permission ?? getNotificationPermission();
-        setPermissionState(perm);
-
-        if (perm === NotificationPermissionState.DENIED) {
-          setIsEnabled(false);
-          return NotificationToggleOutcome.DENIED;
-        }
-        if (perm === NotificationPermissionState.GRANTED) {
-          setIsEnabled(true);
-          return NotificationToggleOutcome.GRANTED;
-        }
-        setIsEnabled(false);
-        return NotificationToggleOutcome.DISMISSED;
+      if (perm === NotificationPermissionState.GRANTED) {
+        setIsEnabled(true);
+        return NotificationToggleOutcome.GRANTED;
       }
+      setIsEnabled(false);
+      return NotificationToggleOutcome.DISMISSED;
+    }
 
-      setIsEnabled(true);
-      return NotificationToggleOutcome.ENABLED_WITHOUT_BROWSER_API;
-    }, [isEnabled]);
+    setIsEnabled(true);
+    return NotificationToggleOutcome.ENABLED_WITHOUT_BROWSER_API;
+  }, [isEnabled]);
 
   const sendTestMutation = useMutation({
     mutationFn: async (): Promise<SendTestNotificationOutcome> => {
       let pushWarning: string | undefined;
       let currentSub = user?.notificationSettings?.pushSubscription;
 
-      if (
-        permissionState === NotificationPermissionState.GRANTED &&
-        !currentSub
-      ) {
+      if (permissionState === NotificationPermissionState.GRANTED && !currentSub) {
         const subRes = await subscribeToWebPush();
         if (subRes.ok && subRes.subscription) {
           currentSub = subRes.subscription;
@@ -162,10 +143,7 @@ export function useNotificationSettings({
       let pushWarning: string | undefined;
       let currentSub = user.notificationSettings?.pushSubscription;
 
-      if (
-        isEnabled &&
-        permissionState === NotificationPermissionState.GRANTED
-      ) {
+      if (isEnabled && permissionState === NotificationPermissionState.GRANTED) {
         const subRes = await subscribeToWebPush();
         if (subRes.ok && subRes.subscription) {
           currentSub = subRes.subscription;
@@ -198,15 +176,9 @@ export function useNotificationSettings({
   const { mutateAsync: runSendTest } = sendTestMutation;
   const { mutateAsync: runSave } = saveMutation;
 
-  const sendTestPush = useCallback(
-    (): Promise<SendTestNotificationOutcome> => runSendTest(),
-    [runSendTest]
-  );
+  const sendTestPush = useCallback((): Promise<SendTestNotificationOutcome> => runSendTest(), [runSendTest]);
 
-  const saveSettings = useCallback(
-    (): Promise<SaveNotificationSettingsOutcome> => runSave(),
-    [runSave]
-  );
+  const saveSettings = useCallback((): Promise<SaveNotificationSettingsOutcome> => runSave(), [runSave]);
 
   return {
     isEnabled,

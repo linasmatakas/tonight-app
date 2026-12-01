@@ -1,17 +1,9 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type {
-  Activity,
-  GetActivitiesResponse,
-  GetMyTonightActivitiesResponse,
-} from '#shared/types';
+import type { Activity, GetActivitiesResponse, GetMyTonightActivitiesResponse } from '#shared/types';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
-import {
-  buildActivitiesFeedPrefixKey,
-  buildActivityDetailQueryKey,
-  type ViewerKey,
-} from '../utils/activityCache';
+import { buildActivitiesFeedPrefixKey, buildActivityDetailQueryKey, type ViewerKey } from '../utils/activityCache';
 
 export interface UseActivityDetailParams {
   activityId: number;
@@ -23,18 +15,11 @@ export interface UseActivityDetailParams {
  * Private domain state hook loading a single activity by ID for deep links,
  * seeded instantaneously from any already-fetched feed or itinerary cache.
  */
-export function useActivityDetail({
-  activityId,
-  viewerKey,
-  authLoading,
-}: UseActivityDetailParams) {
+export function useActivityDetail({ activityId, viewerKey, authLoading }: UseActivityDetailParams) {
   const queryClient = useQueryClient();
   const isValidId = Number.isInteger(activityId) && activityId > 0;
 
-  const detailQueryKey = useMemo(
-    () => buildActivityDetailQueryKey(viewerKey, activityId),
-    [viewerKey, activityId]
-  );
+  const detailQueryKey = useMemo(() => buildActivityDetailQueryKey(viewerKey, activityId), [viewerKey, activityId]);
 
   const query = useQuery<Activity>({
     queryKey: detailQueryKey,
@@ -54,14 +39,11 @@ export function useActivityDetail({
         }
       }
 
-      const cachedItineraries =
-        queryClient.getQueriesData<GetMyTonightActivitiesResponse>({
-          queryKey: ['activities', 'my-tonight', viewerKey],
-        });
+      const cachedItineraries = queryClient.getQueriesData<GetMyTonightActivitiesResponse>({
+        queryKey: ['activities', 'my-tonight', viewerKey],
+      });
       for (const [, itineraryData] of cachedItineraries) {
-        const match = itineraryData?.activities.find(
-          (item) => item.id === activityId
-        );
+        const match = itineraryData?.activities.find((item) => item.id === activityId);
         if (match) {
           return match;
         }
@@ -84,7 +66,6 @@ export function useActivityDetail({
     loading: isValidId && (authLoading || query.isPending),
     isInvalidId: !isValidId,
     isNotFound: !isValidId || query.isError,
-    errorMessage:
-      query.error instanceof Error ? query.error.message : undefined,
+    errorMessage: query.error instanceof Error ? query.error.message : undefined,
   };
 }

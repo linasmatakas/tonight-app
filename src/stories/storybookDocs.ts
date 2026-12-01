@@ -8,8 +8,4 @@ export type {
 } from './helpers/types';
 export { SnippetBox, type SnippetBoxProps } from './helpers/SnippetBox';
 export { useStorybookForm } from './helpers/useStorybookForm';
-export {
-  formatFormFieldSnippet,
-  extractVariantCode,
-  applyEnumLabels,
-} from './helpers/codeExtractor';
+export { formatFormFieldSnippet, extractVariantCode, applyEnumLabels } from './helpers/codeExtractor';

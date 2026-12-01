@@ -1,12 +1,5 @@
 import type React from 'react';
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BoundaryRuleName,
   DependencyTier,
@@ -81,24 +74,17 @@ export interface DependencyMapActions {
   actionToggleHideUnconnected: () => void;
   actionToggleShowTransitive: () => void;
   actionToggleRulesModal: () => void;
-  registerNodeRef: (
-    nodeId: string
-  ) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
-  registerRouteRef: (
-    routePath: string
-  ) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
+  registerNodeRef: (nodeId: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
+  registerRouteRef: (routePath: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
 }
 
 export function useDependencyMapState(
   graphPayload: SrcDependencyGraphPayload,
-  registeredRoutes: readonly AppRouteSummary[] = []
+  registeredRoutes: readonly AppRouteSummary[] = [],
 ) {
   const { nodes, edges, violations, rules, sourceAudit, summary } = graphPayload;
 
-  const nodeById = useMemo(
-    () => new Map(nodes.map((node) => [node.id, node])),
-    [nodes]
-  );
+  const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
 
   const routesByNodeId = useMemo(() => {
     const map = new Map<string, AppRouteSummary[]>();
@@ -127,26 +113,16 @@ export function useDependencyMapState(
   }, [registeredRoutes]);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | undefined>(
-    DEPENDENCY_MAP_DEFAULTS.defaultSelectedNodeId
+    DEPENDENCY_MAP_DEFAULTS.defaultSelectedNodeId,
   );
-  const [showTypesAndData, setShowTypesAndData] = useState<boolean>(
-    DEPENDENCY_MAP_DEFAULTS.defaultShowTypesAndData
-  );
-  const [showLoc, setShowLoc] = useState<boolean>(
-    DEPENDENCY_MAP_DEFAULTS.defaultShowLoc
-  );
-  const [showRoutes, setShowRoutes] = useState<boolean>(
-    DEPENDENCY_MAP_DEFAULTS.defaultShowRoutes
-  );
-  const [hideUnconnected, setHideUnconnected] = useState<boolean>(
-    DEPENDENCY_MAP_DEFAULTS.defaultHideUnconnected
-  );
+  const [showTypesAndData, setShowTypesAndData] = useState<boolean>(DEPENDENCY_MAP_DEFAULTS.defaultShowTypesAndData);
+  const [showLoc, setShowLoc] = useState<boolean>(DEPENDENCY_MAP_DEFAULTS.defaultShowLoc);
+  const [showRoutes, setShowRoutes] = useState<boolean>(DEPENDENCY_MAP_DEFAULTS.defaultShowRoutes);
+  const [hideUnconnected, setHideUnconnected] = useState<boolean>(DEPENDENCY_MAP_DEFAULTS.defaultHideUnconnected);
   const [showTransitive, setShowTransitive] = useState<boolean>(
-    DEPENDENCY_MAP_DEFAULTS.defaultShowTransitiveBlastRadius
+    DEPENDENCY_MAP_DEFAULTS.defaultShowTransitiveBlastRadius,
   );
-  const [showRulesModal, setShowRulesModal] = useState<boolean>(
-    DEPENDENCY_MAP_DEFAULTS.defaultShowRulesModal
-  );
+  const [showRulesModal, setShowRulesModal] = useState<boolean>(DEPENDENCY_MAP_DEFAULTS.defaultShowRulesModal);
   const [inspectorHeight, setInspectorHeight] = useState<number>(112);
   const [navigationTrail, setNavigationTrail] = useState<string[]>([]);
   const [svgLines, setSvgLines] = useState<SvgCurveLine[]>([]);
@@ -157,49 +133,33 @@ export function useDependencyMapState(
   const nodeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const routeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  const typesAndDataCount = useMemo(
-    () => nodes.filter((n) => isTypesOrDataCategory(n.category)).length,
-    [nodes]
-  );
+  const typesAndDataCount = useMemo(() => nodes.filter((n) => isTypesOrDataCategory(n.category)).length, [nodes]);
 
   const activeSingleCallerCount = useMemo(
     () =>
       nodes.filter(
         (n) =>
-          (showTypesAndData || !isTypesOrDataCategory(n.category)) &&
-          n.scopeStatus === ScopeHealthStatus.SINGLE_CALLER
+          (showTypesAndData || !isTypesOrDataCategory(n.category)) && n.scopeStatus === ScopeHealthStatus.SINGLE_CALLER,
       ).length,
-    [nodes, showTypesAndData]
+    [nodes, showTypesAndData],
   );
 
-  const selectedNode = selectedNodeId
-    ? nodeById.get(selectedNodeId)
-    : undefined;
+  const selectedNode = selectedNodeId ? nodeById.get(selectedNodeId) : undefined;
 
   const callerImpactMap = useMemo(
     () =>
       selectedNode
-        ? computeHopDistances(
-            selectedNode.usedByIds,
-            nodeById,
-            (n) => n.usedByIds,
-            selectedNode.id
-          )
+        ? computeHopDistances(selectedNode.usedByIds, nodeById, (n) => n.usedByIds, selectedNode.id)
         : new Map<string, number>(),
-    [selectedNode, nodeById]
+    [selectedNode, nodeById],
   );
 
   const dependsImpactMap = useMemo(
     () =>
       selectedNode
-        ? computeHopDistances(
-            selectedNode.dependsOnIds,
-            nodeById,
-            (n) => n.dependsOnIds,
-            selectedNode.id
-          )
+        ? computeHopDistances(selectedNode.dependsOnIds, nodeById, (n) => n.dependsOnIds, selectedNode.id)
         : new Map<string, number>(),
-    [selectedNode, nodeById]
+    [selectedNode, nodeById],
   );
 
   const callerNeighbors = useMemo(
@@ -213,7 +173,7 @@ export function useDependencyMapState(
             showTransitive,
           })
         : { direct: [], transitive: [], activeIds: [] },
-    [selectedNode, callerImpactMap, nodeById, showTypesAndData, showTransitive]
+    [selectedNode, callerImpactMap, nodeById, showTypesAndData, showTransitive],
   );
 
   const dependsNeighbors = useMemo(
@@ -227,17 +187,11 @@ export function useDependencyMapState(
             showTransitive,
           })
         : { direct: [], transitive: [], activeIds: [] },
-    [selectedNode, dependsImpactMap, nodeById, showTypesAndData, showTransitive]
+    [selectedNode, dependsImpactMap, nodeById, showTypesAndData, showTransitive],
   );
 
-  const usedBySet = useMemo(
-    () => new Set(callerNeighbors.activeIds),
-    [callerNeighbors.activeIds]
-  );
-  const dependsOnSet = useMemo(
-    () => new Set(dependsNeighbors.activeIds),
-    [dependsNeighbors.activeIds]
-  );
+  const usedBySet = useMemo(() => new Set(callerNeighbors.activeIds), [callerNeighbors.activeIds]);
+  const dependsOnSet = useMemo(() => new Set(dependsNeighbors.activeIds), [dependsNeighbors.activeIds]);
 
   const violationRuleByNeighborId = useMemo(() => {
     const map = new Map<string, string>();
@@ -249,15 +203,9 @@ export function useDependencyMapState(
         continue;
       }
       if (edge.fromId === selectedNode.id) {
-        map.set(
-          edge.toId,
-          edge.ruleName ?? BoundaryRuleName.NO_CIRCULAR_DEPENDENCY
-        );
+        map.set(edge.toId, edge.ruleName ?? BoundaryRuleName.NO_CIRCULAR_DEPENDENCY);
       } else if (edge.toId === selectedNode.id) {
-        map.set(
-          edge.fromId,
-          edge.ruleName ?? BoundaryRuleName.NO_CIRCULAR_DEPENDENCY
-        );
+        map.set(edge.fromId, edge.ruleName ?? BoundaryRuleName.NO_CIRCULAR_DEPENDENCY);
       }
     }
     return map;
@@ -267,10 +215,7 @@ export function useDependencyMapState(
     if (!selectedNode) {
       return [];
     }
-    return violations.filter(
-      (v) =>
-        v.fromNodeId === selectedNode.id || v.toNodeId === selectedNode.id
-    );
+    return violations.filter((v) => v.fromNodeId === selectedNode.id || v.toNodeId === selectedNode.id);
   }, [selectedNode, violations]);
 
   const groupsByTier = useMemo(() => {
@@ -279,46 +224,22 @@ export function useDependencyMapState(
         return false;
       }
       if (hideUnconnected && selectedNode) {
-        return (
-          node.id === selectedNode.id ||
-          usedBySet.has(node.id) ||
-          dependsOnSet.has(node.id)
-        );
+        return node.id === selectedNode.id || usedBySet.has(node.id) || dependsOnSet.has(node.id);
       }
       return true;
     };
 
-    const visibleTier1 = nodes.filter(
-      (n) => n.tier === DependencyTier.CONSUMERS && isVisible(n)
-    );
-    const visibleTier2 = nodes.filter(
-      (n) => n.tier === DependencyTier.ORCHESTRATION && isVisible(n)
-    );
-    const visibleTier3 = nodes.filter(
-      (n) => n.tier === DependencyTier.BUILDING_BLOCKS && isVisible(n)
-    );
-    const visibleTier4 = nodes.filter(
-      (n) => n.tier === DependencyTier.CONTRACTS_AND_DATA && isVisible(n)
-    );
+    const visibleTier1 = nodes.filter((n) => n.tier === DependencyTier.CONSUMERS && isVisible(n));
+    const visibleTier2 = nodes.filter((n) => n.tier === DependencyTier.ORCHESTRATION && isVisible(n));
+    const visibleTier3 = nodes.filter((n) => n.tier === DependencyTier.BUILDING_BLOCKS && isVisible(n));
+    const visibleTier4 = nodes.filter((n) => n.tier === DependencyTier.CONTRACTS_AND_DATA && isVisible(n));
 
     return {
       tier3: groupByCategory(visibleTier3),
       tier4: groupByCategory(visibleTier4),
-      leftZone: partitionLeftZoneGroups(
-        [...visibleTier1, ...visibleTier2],
-        nodes,
-        edges
-      ),
+      leftZone: partitionLeftZoneGroups([...visibleTier1, ...visibleTier2], nodes, edges),
     };
-  }, [
-    nodes,
-    edges,
-    showTypesAndData,
-    hideUnconnected,
-    selectedNode,
-    usedBySet,
-    dependsOnSet,
-  ]);
+  }, [nodes, edges, showTypesAndData, hideUnconnected, selectedNode, usedBySet, dependsOnSet]);
 
   const recomputeConnectorLines = useCallback(() => {
     const container = boardRef.current;
@@ -333,7 +254,7 @@ export function useDependencyMapState(
         nodeElementRefs: nodeElementRefs.current,
         selectedNode,
         showTypesAndData,
-      })
+      }),
     );
     setRouteSvgLines(
       computeRouteArrowLines({
@@ -342,20 +263,13 @@ export function useDependencyMapState(
         nodeElementRefs: nodeElementRefs.current,
         routeElementRefs: routeElementRefs.current,
         showRoutes,
-      })
+      }),
     );
   }, [edges, nodeById, selectedNode, showTypesAndData, registeredRoutes, showRoutes]);
 
   useLayoutEffect(() => {
     recomputeConnectorLines();
-  }, [
-    recomputeConnectorLines,
-    groupsByTier,
-    showLoc,
-    showRoutes,
-    showRulesModal,
-    inspectorHeight,
-  ]);
+  }, [recomputeConnectorLines, groupsByTier, showLoc, showRoutes, showRulesModal, inspectorHeight]);
 
   useEffect(() => {
     window.addEventListener('resize', recomputeConnectorLines);
@@ -379,11 +293,7 @@ export function useDependencyMapState(
             const isRelated =
               usedBySet.has(nodeId) ||
               dependsOnSet.has(nodeId) ||
-              edges.some(
-                (e) =>
-                  (e.fromId === prev && e.toId === nodeId) ||
-                  (e.fromId === nodeId && e.toId === prev)
-              );
+              edges.some((e) => (e.fromId === prev && e.toId === nodeId) || (e.fromId === nodeId && e.toId === prev));
             if (isRelated) {
               return [...currTrail, nodeId];
             }
@@ -393,7 +303,7 @@ export function useDependencyMapState(
         return nodeId;
       });
     },
-    [usedBySet, dependsOnSet, edges]
+    [usedBySet, dependsOnSet, edges],
   );
 
   const actionClearSelection = useCallback(() => {
@@ -447,43 +357,36 @@ export function useDependencyMapState(
   }, []);
 
   const registerNodeRef = useCallback(
-    (nodeId: string) =>
-      (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => {
-        if (element) {
-          nodeElementRefs.current.set(nodeId, element);
-        } else {
-          nodeElementRefs.current.delete(nodeId);
-        }
-      },
-    []
+    (nodeId: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => {
+      if (element) {
+        nodeElementRefs.current.set(nodeId, element);
+      } else {
+        nodeElementRefs.current.delete(nodeId);
+      }
+    },
+    [],
   );
 
   const registerRouteRef = useCallback(
-    (routePath: string) =>
-      (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => {
-        if (element) {
-          routeElementRefs.current.set(routePath, element);
-        } else {
-          routeElementRefs.current.delete(routePath);
-        }
-      },
-    []
+    (routePath: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => {
+      if (element) {
+        routeElementRefs.current.set(routePath, element);
+      } else {
+        routeElementRefs.current.delete(routePath);
+      }
+    },
+    [],
   );
 
   const selectedFileInfo = useMemo(
-    () =>
-      selectedNode
-        ? extractFolderPrefixAndFiles(selectedNode)
-        : { folderPrefix: '', fileEntries: [] },
-    [selectedNode]
+    () => (selectedNode ? extractFolderPrefixAndFiles(selectedNode) : { folderPrefix: '', fileEntries: [] }),
+    [selectedNode],
   );
 
   const inspectorFlexWeights = useMemo(
     () =>
       computeInspectorFlexWeights({
-        fileAndViolationWeight:
-          selectedFileInfo.fileEntries.length +
-          selectedNodeViolations.length * 2,
+        fileAndViolationWeight: selectedFileInfo.fileEntries.length + selectedNodeViolations.length * 2,
         usedByCount: callerNeighbors.activeIds.length,
         dependsOnCount: dependsNeighbors.activeIds.length,
       }),
@@ -492,7 +395,7 @@ export function useDependencyMapState(
       selectedNodeViolations.length,
       callerNeighbors.activeIds.length,
       dependsNeighbors.activeIds.length,
-    ]
+    ],
   );
 
   const view: DependencyMapViewState = {

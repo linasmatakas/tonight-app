@@ -17,26 +17,10 @@ const iconButtonVariants: DocVariantItem[] = [
       'Semantic color treatments (`SECONDARY`, `GHOST`, `PRIMARY`, `DANGER`) with standardized touch target hitboxes.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-3">
-        <IconButton
-          icon={<Bell className="h-4 w-4" />}
-          aria-label="Notifications"
-          variant={ButtonVariant.SECONDARY}
-        />
-        <IconButton
-          icon={<Settings className="h-4 w-4" />}
-          aria-label="Preferences"
-          variant={ButtonVariant.GHOST}
-        />
-        <IconButton
-          icon={<Bell className="h-4 w-4" />}
-          aria-label="Enable alerts"
-          variant={ButtonVariant.PRIMARY}
-        />
-        <IconButton
-          icon={<Trash2 className="h-4 w-4" />}
-          aria-label="Delete activity"
-          variant={ButtonVariant.DANGER}
-        />
+        <IconButton icon={<Bell className="h-4 w-4" />} aria-label="Notifications" variant={ButtonVariant.SECONDARY} />
+        <IconButton icon={<Settings className="h-4 w-4" />} aria-label="Preferences" variant={ButtonVariant.GHOST} />
+        <IconButton icon={<Bell className="h-4 w-4" />} aria-label="Enable alerts" variant={ButtonVariant.PRIMARY} />
+        <IconButton icon={<Trash2 className="h-4 w-4" />} aria-label="Delete activity" variant={ButtonVariant.DANGER} />
       </SnippetBox>
     ),
   },
@@ -68,8 +52,7 @@ const iconButtonVariants: DocVariantItem[] = [
   },
   {
     title: 'Size Scale (XS – LG)',
-    description:
-      'Square aspect-ratio dimensions from compact 28px (`XS`) to 48px (`LG`) touch targets.',
+    description: 'Square aspect-ratio dimensions from compact 28px (`XS`) to 48px (`LG`) touch targets.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-3">
         <IconButton

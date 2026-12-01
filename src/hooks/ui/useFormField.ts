@@ -22,15 +22,8 @@ const getUndefinedSnapshot = (): undefined => undefined;
  * - In a parent form: prefer `const val = form.useFieldValue('fieldName');`
  */
 export function useFormFieldValue<TValue>(fieldStore: FormFieldStore<TValue>): TValue {
-  const getValueSnapshot = useCallback(
-    () => fieldStore.getSnapshot().value,
-    [fieldStore]
-  );
-  return useSyncExternalStore(
-    fieldStore.subscribe,
-    getValueSnapshot,
-    getValueSnapshot
-  );
+  const getValueSnapshot = useCallback(() => fieldStore.getSnapshot().value, [fieldStore]);
+  return useSyncExternalStore(fieldStore.subscribe, getValueSnapshot, getValueSnapshot);
 }
 
 /**
@@ -38,9 +31,7 @@ export function useFormFieldValue<TValue>(fieldStore: FormFieldStore<TValue>): T
  * Subscribes to `props.fieldStore` via `useSyncExternalStore`, auto-generates accessibility IDs,
  * and partitions props into `{ wrapperProps, controlProps, restProps }`.
  */
-export function useFormFieldProps<T extends UseFormFieldPropsInput<T['value']>>(
-  props: T
-): UseFormFieldPropsResult<T> {
+export function useFormFieldProps<T extends UseFormFieldPropsInput<T['value']>>(props: T): UseFormFieldPropsResult<T> {
   const autoId = useId();
   const {
     fieldStore,
@@ -86,20 +77,13 @@ export function useFormFieldProps<T extends UseFormFieldPropsInput<T['value']>>(
   const labelId = explicitLabelId || (label ? `${id}-label` : undefined);
 
   const resolvedRequired = rest.required ?? explicitAriaRequired;
-  const resolvedLabelOptional =
-    labelOptional ?? (resolvedRequired === false ? true : undefined);
+  const resolvedLabelOptional = labelOptional ?? (resolvedRequired === false ? true : undefined);
   const isNonNativeLabel = Boolean(labelAs && labelAs !== LabelAsTag.LABEL);
-  const autoDescribedBy = [
-    hasError ? errorId : undefined,
-    hint && hintId ? hintId : undefined,
-  ]
+  const autoDescribedBy = [hasError ? errorId : undefined, hint && hintId ? hintId : undefined]
     .filter(Boolean)
     .join(' ');
 
-  const currentLength =
-    rest.maxLength !== undefined && typeof value === 'string'
-      ? value.length
-      : undefined;
+  const currentLength = rest.maxLength !== undefined && typeof value === 'string' ? value.length : undefined;
 
   const wrapperProps: BaseFormFieldWrapperProps = {
     id,
@@ -125,8 +109,7 @@ export function useFormFieldProps<T extends UseFormFieldPropsInput<T['value']>>(
     id,
     onBlur,
     'aria-label': explicitAriaLabel || undefined,
-    'aria-labelledby':
-      explicitAriaLabelledBy || (isNonNativeLabel && label ? labelId : undefined),
+    'aria-labelledby': explicitAriaLabelledBy || (isNonNativeLabel && label ? labelId : undefined),
     'aria-required': explicitAriaRequired ?? (resolvedRequired ? true : undefined),
     'aria-invalid': explicitAriaInvalid ?? (hasError ? true : undefined),
     'aria-describedby': explicitAriaDescribedBy || autoDescribedBy || undefined,
@@ -144,5 +127,3 @@ export function useFormFieldProps<T extends UseFormFieldPropsInput<T['value']>>(
     } as Omit<T, ConsumedFormFieldProps>,
   };
 }
-
-

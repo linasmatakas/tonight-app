@@ -44,16 +44,9 @@ export function Dot({
 }: DotProps): React.ReactElement {
   if (ping) {
     return (
-      <span
-        aria-hidden="true"
-        {...rest}
-        className={cn('relative inline-flex shrink-0', sizeClasses[size], className)}
-      >
+      <span aria-hidden="true" {...rest} className={cn('relative inline-flex shrink-0', sizeClasses[size], className)}>
         <span
-          className={cn(
-            'animate-ping absolute inline-flex h-full w-full rounded-full opacity-60',
-            toneClasses[tone]
-          )}
+          className={cn('animate-ping absolute inline-flex h-full w-full rounded-full opacity-60', toneClasses[tone])}
         />
         <span className={cn('relative inline-flex rounded-full h-full w-full', toneClasses[tone])} />
       </span>
@@ -69,7 +62,7 @@ export function Dot({
         sizeClasses[size],
         toneClasses[tone],
         pulse && 'animate-pulse',
-        className
+        className,
       )}
     />
   );

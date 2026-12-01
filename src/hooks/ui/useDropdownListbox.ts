@@ -57,7 +57,7 @@ export function useDropdownListbox({
         setInternalIsOpen(open);
       }
     },
-    [onOpenChange]
+    [onOpenChange],
   );
 
   const [highlightedIndex, setHighlightedIndex] = useState(initialSelectedIndex);
@@ -104,15 +104,14 @@ export function useDropdownListbox({
         return currentIndex > 0 ? currentIndex - 1 : optionsCount - 1;
       }
       for (let offset = 1; offset <= optionsCount; offset++) {
-        const candidate =
-          (((currentIndex + step * offset) % optionsCount) + optionsCount) % optionsCount;
+        const candidate = (((currentIndex + step * offset) % optionsCount) + optionsCount) % optionsCount;
         if (!isOptionDisabled(candidate)) {
           return candidate;
         }
       }
       return currentIndex;
     },
-    [optionsCount, isOptionDisabled]
+    [optionsCount, isOptionDisabled],
   );
 
   // Reset or align highlighted index when options change or dropdown opens
@@ -122,16 +121,11 @@ export function useDropdownListbox({
         initialSelectedIndex >= 0 &&
         initialSelectedIndex < optionsCount &&
         (!isOptionDisabled || !isOptionDisabled(initialSelectedIndex));
-      setHighlightedIndex(
-        isInitialValid ? initialSelectedIndex : findFirstEnabledIndex()
-      );
+      setHighlightedIndex(isInitialValid ? initialSelectedIndex : findFirstEnabledIndex());
     }
   }, [isOpen, initialSelectedIndex, optionsCount, isOptionDisabled, findFirstEnabledIndex]);
 
-  const safeHighlightedIndex =
-    optionsCount > 0
-      ? Math.min(Math.max(0, highlightedIndex), optionsCount - 1)
-      : 0;
+  const safeHighlightedIndex = optionsCount > 0 ? Math.min(Math.max(0, highlightedIndex), optionsCount - 1) : 0;
 
   // Handle click outside container and portaled panel to close popover when open
   useEffect(() => {
@@ -175,7 +169,7 @@ export function useDropdownListbox({
         setIsOpen(false);
       }
     },
-    [disabled, isOptionDisabled, onSelectIndex, optionsCount, closeOnSelect, setIsOpen]
+    [disabled, isOptionDisabled, onSelectIndex, optionsCount, closeOnSelect, setIsOpen],
   );
 
   const actionHoverIndex = useCallback(
@@ -184,7 +178,7 @@ export function useDropdownListbox({
         setHighlightedIndex(idx);
       }
     },
-    [isOptionDisabled]
+    [isOptionDisabled],
   );
 
   const listenKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {

@@ -25,7 +25,9 @@ export const passwordSchema = z
   .regex(/[A-Z]/, { message: 'Password must contain at least one uppercase letter' })
   .regex(/[a-z]/, { message: 'Password must contain at least one lowercase letter' })
   .regex(/[0-9]/, { message: 'Password must contain at least one number' })
-  .regex(/[^A-Za-z0-9]/, { message: 'Password must contain at least one special character (!@#$%^&*)' });
+  .regex(/[^A-Za-z0-9]/, {
+    message: 'Password must contain at least one special character (!@#$%^&*)',
+  });
 
 export const loginUserSchema = z.object({
   email: z.string().trim().email({ message: 'Please enter a valid email address' }),
@@ -42,11 +44,7 @@ export const registerUserSchema = z.object({
 });
 
 export const updateProfileSchema = z.object({
-  displayName: z
-    .string()
-    .max(30, { message: 'Display name cannot exceed 30 characters' })
-    .optional()
-    .or(z.literal('')),
+  displayName: z.string().max(30, { message: 'Display name cannot exceed 30 characters' }).optional().or(z.literal('')),
   anonymousAlias: z
     .string()
     .trim()
@@ -66,10 +64,7 @@ export const updateProfileRequestSchema = z.object({
 });
 
 export const sendVerificationCodeRequestSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .email({ message: 'Please enter a valid email address (e.g. user@example.com)' }),
+  email: z.string().trim().email({ message: 'Please enter a valid email address (e.g. user@example.com)' }),
   purpose: z.nativeEnum(VerificationPurpose).optional(),
 });
 
@@ -85,21 +80,18 @@ const baseUpdateNotificationsSchema = z.object({
   pushSubscription: pushSubscriptionSchema.optional(),
 });
 
-export const updateNotificationsRequestSchema: z.ZodType<UpdateNotificationsPayload> = z.preprocess(
-  (val) => {
-    if (
-      val &&
-      typeof val === 'object' &&
-      'notificationSettings' in val &&
-      typeof (val as Record<string, unknown>).notificationSettings === 'object' &&
-      (val as Record<string, unknown>).notificationSettings !== undefined
-    ) {
-      return (val as Record<string, unknown>).notificationSettings;
-    }
-    return val;
-  },
-  baseUpdateNotificationsSchema
-);
+export const updateNotificationsRequestSchema: z.ZodType<UpdateNotificationsPayload> = z.preprocess((val) => {
+  if (
+    val &&
+    typeof val === 'object' &&
+    'notificationSettings' in val &&
+    typeof (val as Record<string, unknown>).notificationSettings === 'object' &&
+    (val as Record<string, unknown>).notificationSettings !== undefined
+  ) {
+    return (val as Record<string, unknown>).notificationSettings;
+  }
+  return val;
+}, baseUpdateNotificationsSchema);
 
 export const notificationPreferencesSchema = z.object({
   time: z.string(),
@@ -178,7 +170,7 @@ export const testUserSummarySchema = z.object({
       title: z.string(),
       timeSlot: z.nativeEnum(TimeSlot).optional(),
       usedAlias: z.boolean().optional(),
-    })
+    }),
   ),
 });
 

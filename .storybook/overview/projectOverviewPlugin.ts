@@ -20,14 +20,11 @@ const RESOLVED_VIRTUAL_CONTRACTS_ID = '\0' + VIRTUAL_CONTRACTS_ID;
 const VIRTUAL_KNIP_ID = 'virtual:knip-report';
 const RESOLVED_VIRTUAL_KNIP_ID = '\0' + VIRTUAL_KNIP_ID;
 
-const CONTRACTS_CLI_PATH =
-  '.storybook/overview/dependencyGraph/extractContractsCli.ts';
+const CONTRACTS_CLI_PATH = '.storybook/overview/dependencyGraph/extractContractsCli.ts';
 const CONTRACTS_RELOAD_SUBSTRINGS = ['/src/schemas/', '/src/types/'] as const;
 const SOURCE_WATCH_SUBSTRINGS = ['/server/', '/src/'] as const;
 
-async function extractFreshContractsSubprocess(
-  rootDir: string
-): Promise<string> {
+async function extractFreshContractsSubprocess(rootDir: string): Promise<string> {
   const cliPath = path.join(rootDir, CONTRACTS_CLI_PATH);
   const tsxBin = path.join(rootDir, 'node_modules/.bin/tsx');
   const { stdout } = await execFileAsync(tsxBin, [cliPath], {
@@ -37,10 +34,7 @@ async function extractFreshContractsSubprocess(
   return stdout;
 }
 
-function invalidateVirtualModule(
-  server: ViteDevServer,
-  resolvedId: string
-): void {
+function invalidateVirtualModule(server: ViteDevServer, resolvedId: string): void {
   const mod = server.moduleGraph.getModuleById(resolvedId);
   if (mod) {
     server.moduleGraph.invalidateModule(mod);
@@ -60,10 +54,7 @@ export function projectOverviewPlugin(): Plugin {
   let isStorybookBuild = false;
   let needsFreshContractsReload = false;
 
-  const timedModule = (
-    key: string,
-    computeSerialized: () => Promise<string>
-  ): Promise<string> => {
+  const timedModule = (key: string, computeSerialized: () => Promise<string>): Promise<string> => {
     startTimer(key);
     return computeSerialized().then((serialized) => {
       stopTimer(key, Buffer.byteLength(serialized, 'utf8'));
@@ -74,9 +65,7 @@ export function projectOverviewPlugin(): Plugin {
   const getGraphModule = (): Promise<string> => {
     if (!graphModulePromise) {
       graphModulePromise = timedModule('dependencyGraph', async () =>
-        JSON.stringify(
-          await buildSrcDependencyGraph(process.cwd(), DEPENDENCY_GRAPH_CONFIG)
-        )
+        JSON.stringify(await buildSrcDependencyGraph(process.cwd(), DEPENDENCY_GRAPH_CONFIG)),
       );
     }
     return graphModulePromise;
@@ -89,9 +78,7 @@ export function projectOverviewPlugin(): Plugin {
           needsFreshContractsReload = false;
           return extractFreshContractsSubprocess(process.cwd());
         }
-        return JSON.stringify(
-          await buildApiContractsPayload(process.cwd(), API_CONTRACTS_CONFIG)
-        );
+        return JSON.stringify(await buildApiContractsPayload(process.cwd(), API_CONTRACTS_CONFIG));
       });
     }
     return contractsModulePromise;
@@ -100,7 +87,7 @@ export function projectOverviewPlugin(): Plugin {
   const getKnipModule = (): Promise<string> => {
     if (!knipModulePromise) {
       knipModulePromise = timedModule('knipReport', async () =>
-        JSON.stringify(await buildKnipAuditPayload(process.cwd()))
+        JSON.stringify(await buildKnipAuditPayload(process.cwd())),
       );
     }
     return knipModulePromise;
@@ -142,15 +129,12 @@ export function projectOverviewPlugin(): Plugin {
     },
     handleHotUpdate({ file, server }) {
       const normalized = file.split(path.sep).join('/');
-      const needsContractsSubprocessReload = CONTRACTS_RELOAD_SUBSTRINGS.some(
-        (segment) => normalized.includes(segment)
+      const needsContractsSubprocessReload = CONTRACTS_RELOAD_SUBSTRINGS.some((segment) =>
+        normalized.includes(segment),
       );
-      const isKnipConfigChange =
-        normalized.endsWith('/package.json') ||
-        normalized.endsWith('/knip.json');
+      const isKnipConfigChange = normalized.endsWith('/package.json') || normalized.endsWith('/knip.json');
       const isRelevantSource =
-        needsContractsSubprocessReload ||
-        SOURCE_WATCH_SUBSTRINGS.some((segment) => normalized.includes(segment));
+        needsContractsSubprocessReload || SOURCE_WATCH_SUBSTRINGS.some((segment) => normalized.includes(segment));
 
       if (isRelevantSource || isKnipConfigChange) {
         knipModulePromise = undefined;

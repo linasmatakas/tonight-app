@@ -10,7 +10,7 @@ import type { UseAppFormReturn, UseFormSyncOptions } from '#shared/types';
 export function useFormSync<TValues extends FieldValues>(
   form: Pick<UseAppFormReturn<TValues>, 'getValue' | 'setValue'>,
   externalValues: Partial<TValues>,
-  options?: UseFormSyncOptions<TValues>
+  options?: UseFormSyncOptions<TValues>,
 ): void {
   const prevExternalRef = useRef<Partial<TValues>>({ ...externalValues });
   const isEqualRef = useRef(options?.isEqual);

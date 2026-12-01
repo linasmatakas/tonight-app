@@ -1,8 +1,4 @@
-import {
-  Activity,
-  AuthPromptReason,
-  ToastVariant,
-} from '#shared/types';
+import { Activity, AuthPromptReason, ToastVariant } from '#shared/types';
 
 export enum ActivityMutationErrorCode {
   AUTH_REQUIRED = 'auth_required',
@@ -63,9 +59,7 @@ export interface ActivityMutationFeedback {
   authPromptReason?: AuthPromptReason;
 }
 
-export function resolveAddActivityFeedback(
-  res: AddActivityResult
-): ActivityMutationFeedback {
+export function resolveAddActivityFeedback(res: AddActivityResult): ActivityMutationFeedback {
   if (res.ok) {
     return {
       toast: {
@@ -100,9 +94,7 @@ export function resolveAddActivityFeedback(
   return {};
 }
 
-export function resolveAdoptIdeaFeedback(
-  res: AddActivityResult
-): ActivityMutationFeedback {
+export function resolveAdoptIdeaFeedback(res: AddActivityResult): ActivityMutationFeedback {
   if (res.ok) {
     return {
       toast: {
@@ -147,9 +139,7 @@ export function resolveAdoptIdeaFeedback(
   return {};
 }
 
-export function resolveTogglePlusOneFeedback(
-  res: TogglePlusOneResult
-): ActivityMutationFeedback {
+export function resolveTogglePlusOneFeedback(res: TogglePlusOneResult): ActivityMutationFeedback {
   if (res.ok) {
     return res.joined
       ? {
@@ -208,16 +198,13 @@ export function resolveTogglePlusOneFeedback(
   };
 }
 
-export function resolveDeleteActivityFeedback(
-  res: DeleteActivityResult
-): ActivityMutationFeedback {
+export function resolveDeleteActivityFeedback(res: DeleteActivityResult): ActivityMutationFeedback {
   if (res.ok) {
     return res.keptForOthers
       ? {
           toast: {
             title: 'Slot freed 🌙',
-            message:
-              'You left this plan. It remains active for the other planners.',
+            message: 'You left this plan. It remains active for the other planners.',
             variant: ToastVariant.INFO,
           },
         }
@@ -250,9 +237,7 @@ export function resolveDeleteActivityFeedback(
   };
 }
 
-export function resolveMoveSlotFeedback(
-  res: MoveSlotResult
-): ActivityMutationFeedback {
+export function resolveMoveSlotFeedback(res: MoveSlotResult): ActivityMutationFeedback {
   if (res.ok) {
     return {};
   }

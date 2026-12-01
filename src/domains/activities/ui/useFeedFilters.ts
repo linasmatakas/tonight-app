@@ -1,29 +1,12 @@
 import { useCallback, useMemo } from 'react';
-import {
-  useNavigate,
-  useRouterState,
-  useSearch,
-} from '@tanstack/react-router';
+import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router';
 import { getCategoriesForScope } from '#shared/data/categories';
-import type {
-  FeedFilterFormValues,
-  FeedSearchParams,
-} from '#shared/schemas/routes';
+import type { FeedFilterFormValues, FeedSearchParams } from '#shared/schemas/routes';
 import { getStorageItem, setStorageItem } from '#shared/services/storageService';
-import {
-  ALL_FILTER,
-  type CategoryFilter,
-  FeedSortOrder,
-  FeedViewMode,
-  ScopeFilter,
-  StorageKey,
-} from '#shared/types';
+import { ALL_FILTER, type CategoryFilter, FeedSortOrder, FeedViewMode, ScopeFilter, StorageKey } from '#shared/types';
 import { buildCleanFeedSearch } from '../utils/activityRoutes';
 
-function resolveInitialCategory(
-  search: FeedSearchParams,
-  scope: ScopeFilter
-): CategoryFilter {
+function resolveInitialCategory(search: FeedSearchParams, scope: ScopeFilter): CategoryFilter {
   if (search.category !== undefined) {
     return search.category;
   }
@@ -34,9 +17,7 @@ function resolveInitialCategory(
   if (!stored || stored === ALL_FILTER) {
     return ALL_FILTER;
   }
-  return getCategoriesForScope(scope).some((c) => c.id === stored)
-    ? stored
-    : ALL_FILTER;
+  return getCategoriesForScope(scope).some((c) => c.id === stored) ? stored : ALL_FILTER;
 }
 
 /**
@@ -48,8 +29,7 @@ export function useFeedFilters() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  const scope =
-    search.scope ?? getStorageItem(StorageKey.FILTER_SCOPE) ?? ScopeFilter.CITY;
+  const scope = search.scope ?? getStorageItem(StorageKey.FILTER_SCOPE) ?? ScopeFilter.CITY;
   const category = resolveInitialCategory(search, scope);
   const sort = search.sort ?? FeedSortOrder.TRENDING;
   const q = search.q ?? '';
@@ -58,7 +38,7 @@ export function useFeedFilters() {
 
   const filters: FeedFilterFormValues = useMemo(
     () => ({ scope, category, sort, q, past, view }),
-    [scope, category, sort, q, past, view]
+    [scope, category, sort, q, past, view],
   );
 
   const updateFilters = useCallback(
@@ -79,13 +59,10 @@ export function useFeedFilters() {
         replace: true,
       });
     },
-    [filters, navigate, pathname]
+    [filters, navigate, pathname],
   );
 
-  const setScope = useCallback(
-    (nextScope: ScopeFilter) => updateFilters({ scope: nextScope }),
-    [updateFilters]
-  );
+  const setScope = useCallback((nextScope: ScopeFilter) => updateFilters({ scope: nextScope }), [updateFilters]);
 
   return {
     ...filters,

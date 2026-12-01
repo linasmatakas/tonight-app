@@ -1,15 +1,8 @@
 import React from 'react';
-import {
-  ScopeHealthStatus,
-  type SrcGraphNode,
-} from '#storybook/overview/dependencyGraphTypes';
+import { ScopeHealthStatus, type SrcGraphNode } from '#storybook/overview/dependencyGraphTypes';
 import { isTypesOrDataCategory } from './dependencyMapUtils';
 import { getNodeIcon } from './nodeIcons';
-import type {
-  DependencyMapActions,
-  DependencyMapSelection,
-  DependencyMapViewState,
-} from './useDependencyMapState';
+import type { DependencyMapActions, DependencyMapSelection, DependencyMapViewState } from './useDependencyMapState';
 
 export interface DependencyNodeCardProps {
   node: SrcGraphNode;
@@ -19,22 +12,10 @@ export interface DependencyNodeCardProps {
   actions: DependencyMapActions;
 }
 
-export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
-  node,
-  nodeById,
-  view,
-  selection,
-  actions,
-}) => {
+export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({ node, nodeById, view, selection, actions }) => {
   const { showTypesAndData, showLoc } = view;
-  const {
-    selectedNode,
-    usedBySet,
-    dependsOnSet,
-    callerImpactMap,
-    dependsImpactMap,
-    violationRuleByNeighborId,
-  } = selection;
+  const { selectedNode, usedBySet, dependsOnSet, callerImpactMap, dependsImpactMap, violationRuleByNeighborId } =
+    selection;
 
   const isSelected = selectedNode?.id === node.id;
   const isUsedBy = usedBySet.has(node.id);
@@ -45,27 +26,20 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
   const depHop = dependsImpactMap.get(node.id);
   const isTransitiveDep = depHop !== undefined && depHop > 1;
 
-  const isDimmed =
-    selectedNode !== undefined && !isSelected && !isUsedBy && !isDependsOn;
+  const isDimmed = selectedNode !== undefined && !isSelected && !isUsedBy && !isDependsOn;
 
-  let cardStyle =
-    'border-zinc-800/90 bg-zinc-900/90 hover:border-zinc-700 hover:bg-zinc-900';
+  let cardStyle = 'border-zinc-800/90 bg-zinc-900/90 hover:border-zinc-700 hover:bg-zinc-900';
 
   if (isSelected) {
-    cardStyle =
-      'border-white bg-zinc-800/95 ring-2 ring-white/25 shadow-lg shadow-black/50';
+    cardStyle = 'border-white bg-zinc-800/95 ring-2 ring-white/25 shadow-lg shadow-black/50';
   } else if (violationRule) {
-    cardStyle =
-      'border-rose-500/80 bg-rose-950/35 ring-1 ring-rose-500/35 shadow-md';
+    cardStyle = 'border-rose-500/80 bg-rose-950/35 ring-1 ring-rose-500/35 shadow-md';
   } else if (isTransitiveCaller) {
-    cardStyle =
-      'border-teal-500/50 border-dashed bg-teal-950/20 ring-1 ring-teal-500/20';
+    cardStyle = 'border-teal-500/50 border-dashed bg-teal-950/20 ring-1 ring-teal-500/20';
   } else if (isUsedBy) {
-    cardStyle =
-      'border-emerald-500/75 bg-emerald-950/30 ring-1 ring-emerald-500/25';
+    cardStyle = 'border-emerald-500/75 bg-emerald-950/30 ring-1 ring-emerald-500/25';
   } else if (isTransitiveDep) {
-    cardStyle =
-      'border-cyan-500/50 border-dashed bg-cyan-950/20 ring-1 ring-cyan-500/20';
+    cardStyle = 'border-cyan-500/50 border-dashed bg-cyan-950/20 ring-1 ring-cyan-500/20';
   } else if (isDependsOn) {
     cardStyle = 'border-cyan-400/75 bg-cyan-950/30 ring-1 ring-cyan-400/25';
   } else if (node.violationCount > 0) {
@@ -97,9 +71,7 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
       <div className="flex min-h-[1.25rem] items-center justify-between gap-1.5 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
           {getNodeIcon(node, 'h-3.5 w-3.5 shrink-0')}
-          <span className="truncate font-mono text-xs font-semibold text-zinc-100">
-            {node.label}
-          </span>
+          <span className="truncate font-mono text-xs font-semibold text-zinc-100">{node.label}</span>
         </div>
 
         {isSelected ? (
@@ -118,40 +90,28 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
             ← +{callerHop - 1}h
           </span>
         ) : isUsedBy ? (
-          <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-emerald-400">
-            ← Caller
-          </span>
+          <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-emerald-400">← Caller</span>
         ) : isTransitiveDep ? (
           <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-cyan-300">
             → +{depHop - 1}h
           </span>
         ) : isDependsOn ? (
-          <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-cyan-300">
-            → Dep
-          </span>
+          <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-cyan-300">→ Dep</span>
         ) : undefined}
       </div>
 
       {/* Row 2+: Sublabel, Metrics, Dynamic Import Chunks & Scope Badges (wraps flexibly) */}
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-zinc-400">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-          <span className="font-mono text-[11px] text-zinc-500">
-            {node.sublabel}
-          </span>
-          {showLoc ? (
-            <span className="font-mono text-[11px] text-zinc-300">
-              · {node.totalLoc} LOC
-            </span>
-          ) : undefined}
+          <span className="font-mono text-[11px] text-zinc-500">{node.sublabel}</span>
+          {showLoc ? <span className="font-mono text-[11px] text-zinc-300">· {node.totalLoc} LOC</span> : undefined}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums">
           {node.isDynamicImport ? (
             <span className="shrink-0 rounded border border-amber-500/40 bg-amber-950/40 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
               ⚡{' '}
-              {showLoc && node.dynamicLoc
-                ? `lazy (${dynamicCount}f · ${node.dynamicLoc}L)`
-                : `lazy (${dynamicCount}f)`}
+              {showLoc && node.dynamicLoc ? `lazy (${dynamicCount}f · ${node.dynamicLoc}L)` : `lazy (${dynamicCount}f)`}
             </span>
           ) : undefined}
 
@@ -169,9 +129,7 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
           ) : node.scopeStatus === ScopeHealthStatus.SHARED ? (
             <span className="text-emerald-400">{node.scopeBadgeLabel}</span>
           ) : (
-            <span className="font-semibold text-rose-400">
-              {node.scopeBadgeLabel}
-            </span>
+            <span className="font-semibold text-rose-400">{node.scopeBadgeLabel}</span>
           )}
         </div>
       </div>

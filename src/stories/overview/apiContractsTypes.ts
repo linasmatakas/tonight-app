@@ -4,11 +4,7 @@ export {
   ContractDomain as ApiEndpointDomain,
 } from '#shared/schemas/contractDsl';
 
-import {
-  ContractHttpMethod,
-  ContractAuthLevel,
-  ContractDomain,
-} from '#shared/schemas/contractDsl';
+import { ContractHttpMethod, ContractAuthLevel, ContractDomain } from '#shared/schemas/contractDsl';
 
 export enum ContractAlignmentStatus {
   MATCHED = 'matched',

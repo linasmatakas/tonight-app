@@ -45,10 +45,7 @@ const INTRO_FRAMES = [
   },
 ] as const;
 
-export function AppIntroScreen({
-  onComplete,
-  isAppReady = true,
-}: AppIntroScreenProps) {
+export function AppIntroScreen({ onComplete, isAppReady = true }: AppIntroScreenProps) {
   const [isExiting, setIsExiting] = useState(false);
   const [isQuickSkipping, setIsQuickSkipping] = useState(false);
   const [minDurationElapsed, setMinDurationElapsed] = useState(false);
@@ -144,9 +141,7 @@ export function AppIntroScreen({
     <div
       className={cn(
         'fixed inset-0 z-overlay flex flex-col bg-surface-primary text-content-primary overflow-hidden select-none touch-none overscroll-none transition-[translate,scale,transform,opacity] duration-150 ease-out motion-reduce:transition-none',
-        isQuickSkipping && isExiting
-          ? 'opacity-0 scale-[0.985]'
-          : 'animate-intro-fade-in opacity-100 scale-100'
+        isQuickSkipping && isExiting ? 'opacity-0 scale-[0.985]' : 'animate-intro-fade-in opacity-100 scale-100',
       )}
     >
       {/* Ambient background glow */}
@@ -160,16 +155,16 @@ export function AppIntroScreen({
       {/* On desktop: 2x2 grid filling screen while strictly preserving 16:9 image aspect ratio */}
       {/* On mobile: 4 rows filling 100% of vertical height with 0 horizontal padding */}
       <div className="relative z-10 flex-1 w-full h-full p-0 md:p-3 lg:p-4 flex items-center justify-center">
-        <div
-          className="w-full h-full md:h-auto max-w-none md:max-w-[calc((100vh-2.5rem)*16/9)] md:max-h-[calc(100vh-2.5rem)] md:aspect-video grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-0 md:gap-3 lg:gap-4 items-center justify-center"
-        >
+        <div className="w-full h-full md:h-auto max-w-none md:max-w-[calc((100vh-2.5rem)*16/9)] md:max-h-[calc(100vh-2.5rem)] md:aspect-video grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-0 md:gap-3 lg:gap-4 items-center justify-center">
           {INTRO_FRAMES.map(({ id, Component, enterDelayMs, exitClass }) => (
             <div
               key={id}
               style={!isFrameExiting && enterDelayMs > 0 ? { animationDelay: `${enterDelayMs}ms` } : undefined}
               className={cn(
                 'h-[25vh] md:h-full md:w-full md:aspect-video transition-[translate,scale,transform,opacity] motion-reduce:transition-none',
-                isFrameExiting ? exitClass : 'animate-intro-frame-enter opacity-100 scale-100 translate-x-0 translate-y-0'
+                isFrameExiting
+                  ? exitClass
+                  : 'animate-intro-frame-enter opacity-100 scale-100 translate-x-0 translate-y-0',
               )}
             >
               <Component />
@@ -186,7 +181,7 @@ export function AppIntroScreen({
             isQuickSkipping ? 'duration-[150ms]' : 'duration-[400ms]',
             isExiting
               ? 'opacity-0 translate-y-[15px] scale-95'
-              : 'animate-intro-pill-enter opacity-100 translate-y-0 scale-100'
+              : 'animate-intro-pill-enter opacity-100 translate-y-0 scale-100',
           )}
         >
           <div className="flex items-center gap-2 rounded-full border border-line-strong bg-app-surface/90 px-4 py-1.5 text-body-small font-medium text-content-secondary backdrop-blur-md shadow-xl">
@@ -202,9 +197,7 @@ export function AppIntroScreen({
           className={cn(
             'absolute top-3 right-3 z-30 pointer-events-auto transition-[translate,scale,transform,opacity] ease-out motion-reduce:transition-none',
             isQuickSkipping ? 'duration-[120ms]' : 'duration-[250ms]',
-            isExiting
-              ? 'opacity-0 scale-[0.85]'
-              : 'animate-intro-button-enter opacity-100 scale-100'
+            isExiting ? 'opacity-0 scale-[0.85]' : 'animate-intro-button-enter opacity-100 scale-100',
           )}
         >
           <Button

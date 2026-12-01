@@ -2,16 +2,9 @@ import React, { useMemo, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Server } from 'lucide-react';
 import apiContracts from 'virtual:api-contracts';
-import {
-  ApiEndpointDomain,
-  TypeModelKind,
-  type ApiEndpointContractItem,
-} from '#storybook/overview/apiContractsTypes';
+import { ApiEndpointDomain, TypeModelKind, type ApiEndpointContractItem } from '#storybook/overview/apiContractsTypes';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';
-import {
-  distributeModelsIntoColumns,
-  getModelElementId,
-} from './apiContracts/apiContractsUiUtils';
+import { distributeModelsIntoColumns, getModelElementId } from './apiContracts/apiContractsUiUtils';
 import { EndpointInspector } from './apiContracts/EndpointInspector';
 import { EndpointListPane } from './apiContracts/EndpointListPane';
 
@@ -19,14 +12,9 @@ function ApiContractsDashboard(): React.ReactElement {
   const { endpoints, summary, meta } = apiContracts;
 
   const [selectedId, setSelectedId] = useState<string>(
-    () =>
-      endpoints.find((e) => e.clientCalls.length > 0)?.id ??
-      endpoints[0]?.id ??
-      ''
+    () => endpoints.find((e) => e.clientCalls.length > 0)?.id ?? endpoints[0]?.id ?? '',
   );
-  const [highlightedModel, setHighlightedModel] = useState<string | undefined>(
-    undefined
-  );
+  const [highlightedModel, setHighlightedModel] = useState<string | undefined>(undefined);
 
   const groupedByDomain = useMemo(() => {
     const groups = new Map<ApiEndpointDomain, ApiEndpointContractItem[]>();
@@ -40,7 +28,7 @@ function ApiContractsDashboard(): React.ReactElement {
 
   const selectedEndpoint = useMemo(
     () => endpoints.find((ep) => ep.id === selectedId) ?? endpoints[0],
-    [endpoints, selectedId]
+    [endpoints, selectedId],
   );
 
   const knownModelsMap = useMemo(() => {
@@ -53,13 +41,12 @@ function ApiContractsDashboard(): React.ReactElement {
 
   const { leftModels, rightModels } = useMemo(
     () => distributeModelsIntoColumns(selectedEndpoint?.nestedModels ?? []),
-    [selectedEndpoint]
+    [selectedEndpoint],
   );
 
   const placeErrorsOnRight = useMemo(() => {
     const reqCount = selectedEndpoint?.server?.requestFields.length ?? 0;
-    const resCount =
-      selectedEndpoint?.server?.responses[0]?.fields.length ?? 0;
+    const resCount = selectedEndpoint?.server?.responses[0]?.fields.length ?? 0;
     return reqCount > resCount;
   }, [selectedEndpoint]);
 
@@ -82,30 +69,19 @@ function ApiContractsDashboard(): React.ReactElement {
         icon={<Server className="h-4 w-4 text-lime-400 shrink-0" />}
         title="API Contracts & Endpoint Alignment"
         metrics={[
-          <span
-            key="endpoints"
-            className="text-zinc-300 whitespace-nowrap tabular-nums"
-          >
+          <span key="endpoints" className="text-zinc-300 whitespace-nowrap tabular-nums">
             {summary.totalEndpoints} endpoints
           </span>,
-          <span
-            key="matched"
-            className="font-semibold text-indigo-400 whitespace-nowrap tabular-nums"
-          >
+          <span key="matched" className="font-semibold text-indigo-400 whitespace-nowrap tabular-nums">
             {summary.matchedCount} matched
           </span>,
-          <span
-            key="server-only"
-            className="text-zinc-400 whitespace-nowrap tabular-nums"
-          >
+          <span key="server-only" className="text-zinc-400 whitespace-nowrap tabular-nums">
             {summary.serverOnlyCount} server-only
           </span>,
           <span
             key="unmatched"
             className={`whitespace-nowrap tabular-nums ${
-              summary.clientMismatchCount === 0
-                ? 'text-zinc-400'
-                : 'font-semibold text-rose-400'
+              summary.clientMismatchCount === 0 ? 'text-zinc-400' : 'font-semibold text-rose-400'
             }`}
           >
             {summary.clientMismatchCount} unmatched client calls
@@ -113,9 +89,7 @@ function ApiContractsDashboard(): React.ReactElement {
           <span
             key="schema-drift"
             className={`whitespace-nowrap tabular-nums ${
-              summary.schemaDriftCount === 0
-                ? 'text-zinc-400'
-                : 'font-semibold text-rose-400'
+              summary.schemaDriftCount === 0 ? 'text-zinc-400' : 'font-semibold text-rose-400'
             }`}
           >
             {summary.schemaDriftCount} schema drift

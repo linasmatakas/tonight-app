@@ -1,12 +1,4 @@
-import React, {
-  createContext,
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-  useId,
-  useContext,
-} from 'react';
+import React, { createContext, useEffect, useRef, useState, useCallback, useId, useContext } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from '../IconButton';
@@ -33,16 +25,8 @@ const ModalBackdropContext = createContext<boolean>(false);
  * across lazy `<Suspense>` transitions so nested `<Modal>` instances suppress
  * their own standalone backdrop.
  */
-export function ModalBackdropProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}): React.ReactElement {
-  return (
-    <ModalBackdropContext.Provider value={true}>
-      {children}
-    </ModalBackdropContext.Provider>
-  );
+export function ModalBackdropProvider({ children }: { children: React.ReactNode }): React.ReactElement {
+  return <ModalBackdropContext.Provider value={true}>{children}</ModalBackdropContext.Provider>;
 }
 
 export interface ModalProps {
@@ -157,7 +141,9 @@ export function Modal({
 
   const listenScrollCheck = useCallback(() => {
     const el = scrollContainerRef.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     const hasScrollableContent = el.scrollHeight > el.clientHeight + 4;
     setCanScrollUp(hasScrollableContent && el.scrollTop > 8);
     setCanScrollDown(hasScrollableContent && el.scrollTop + el.clientHeight < el.scrollHeight - 8);
@@ -165,11 +151,15 @@ export function Modal({
 
   // Check scroll on open & content resize
   useEffect(() => {
-    if (!isOpen || !scrollable) {return;}
+    if (!isOpen || !scrollable) {
+      return;
+    }
     const timer = setTimeout(listenScrollCheck, 50);
 
     const el = scrollContainerRef.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
 
     const resizeObserver = new ResizeObserver(() => {
       listenScrollCheck();
@@ -184,7 +174,9 @@ export function Modal({
 
   // Focus preservation & trapping + ESC handling (runs ONLY on modal open/close transitions)
   useEffect(() => {
-    if (!isOpen) {return;}
+    if (!isOpen) {
+      return;
+    }
 
     // Capture the element that was focused BEFORE the modal opened
     const activeEl = document.activeElement;
@@ -206,7 +198,7 @@ export function Modal({
       // Trap focus
       if (e.key === 'Tab' && modalRef.current) {
         const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])'
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])',
         );
         if (focusableElements.length === 0) {
           e.preventDefault();
@@ -265,10 +257,7 @@ export function Modal({
   return (
     <AnimatePresence onExitComplete={onExitComplete}>
       {isOpen && (
-        <div
-          id={id ? `${id}-overlay` : undefined}
-          className="modal-overlay-frame"
-        >
+        <div id={id ? `${id}-overlay` : undefined} className="modal-overlay-frame">
           {/* Backdrop (rendered only when not provided by shared ModalContainer) */}
           {shouldRenderBackdrop && (
             <motion.div
@@ -301,17 +290,12 @@ export function Modal({
             className={cn(
               'pointer-events-auto relative z-10 w-full modal-surface-bounds flex flex-col rounded-surface border border-line-subtle bg-surface-primary shadow-2xl text-content-primary overflow-hidden outline-none',
               sizeClasses[maxWidth],
-              className
+              className,
             )}
           >
             {/* Header */}
             {(title || subtitle || icon || showCloseButton) && (
-              <div
-                className={cn(
-                  'p-modal border-b border-line-subtle shrink-0',
-                  headerClassName
-                )}
-              >
+              <div className={cn('p-modal border-b border-line-subtle shrink-0', headerClassName)}>
                 <Row align={LayoutAlign.START} between md>
                   <Row align={LayoutAlign.START} md className="min-w-0">
                     {icon && (
@@ -322,13 +306,20 @@ export function Modal({
                     <div className="min-w-0">
                       <Row sm wrap>
                         {title && (
-                          <h2 id={titleId} className="text-subheading sm:text-heading font-bold text-content-primary tracking-tight">
+                          <h2
+                            id={titleId}
+                            className="text-subheading sm:text-heading font-bold text-content-primary tracking-tight"
+                          >
                             {title}
                           </h2>
                         )}
                         {badge}
                       </Row>
-                      {subtitle && <div id={subtitleId} className="text-body-muted mt-0.5">{subtitle}</div>}
+                      {subtitle && (
+                        <div id={subtitleId} className="text-body-muted mt-0.5">
+                          {subtitle}
+                        </div>
+                      )}
                     </div>
                   </Row>
 
@@ -355,7 +346,7 @@ export function Modal({
                 <div
                   className={cn(
                     'pointer-events-none absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-surface-primary via-surface-primary/90 to-transparent z-10 transition-opacity duration-panel ease-decelerate',
-                    canScrollUp ? 'opacity-100' : 'opacity-0'
+                    canScrollUp ? 'opacity-100' : 'opacity-0',
                   )}
                 />
               )}
@@ -371,7 +362,7 @@ export function Modal({
                   scrollable ? 'overflow-y-auto scrollbar-hidden' : 'overflow-hidden',
                   !noPadding && 'p-modal',
                   scrollable && !noPadding && 'scroll-py-modal',
-                  bodyClassName
+                  bodyClassName,
                 )}
               >
                 {children}
@@ -382,14 +373,16 @@ export function Modal({
                 <div
                   className={cn(
                     'pointer-events-none absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-surface-primary via-surface-primary/90 to-transparent z-10 transition-opacity duration-panel ease-decelerate flex items-end justify-center pb-0.5',
-                    canScrollDown ? 'opacity-100' : 'opacity-0'
+                    canScrollDown ? 'opacity-100' : 'opacity-0',
                   )}
                 >
                   {showScrollHint && (
                     <Badge
                       variant={BadgeVariant.DEFAULT}
                       size={BadgeSize.SM}
-                      rightIcon={<Icon icon={ChevronDown} size={IconSize.XS} tone={IconTone.MUTED} className="animate-bounce" />}
+                      rightIcon={
+                        <Icon icon={ChevronDown} size={IconSize.XS} tone={IconTone.MUTED} className="animate-bounce" />
+                      }
                       className="shadow-md"
                     >
                       Scroll for more
@@ -401,14 +394,7 @@ export function Modal({
 
             {/* Optional Footer */}
             {footer && (
-              <div
-                className={cn(
-                  'p-modal border-t border-line-subtle shrink-0',
-                  footerClassName
-                )}
-              >
-                {footer}
-              </div>
+              <div className={cn('p-modal border-t border-line-subtle shrink-0', footerClassName)}>{footer}</div>
             )}
           </motion.div>
         </div>

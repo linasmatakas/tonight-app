@@ -14,16 +14,9 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import {
-  DependencyTier,
-  SrcLayerCategory,
-  type SrcGraphNode,
-} from '#storybook/overview/dependencyGraphTypes';
+import { DependencyTier, SrcLayerCategory, type SrcGraphNode } from '#storybook/overview/dependencyGraphTypes';
 
-export function getCategoryIcon(
-  category: SrcLayerCategory,
-  className = 'h-3.5 w-3.5 shrink-0'
-): React.ReactElement {
+export function getCategoryIcon(category: SrcLayerCategory, className = 'h-3.5 w-3.5 shrink-0'): React.ReactElement {
   switch (category) {
     // Column 1 (Consumers): text-blue-300 (except Server: text-lime-400)
     case SrcLayerCategory.SHELL:
@@ -69,14 +62,10 @@ export function getCategoryIcon(
 
 export function getNodeIcon(
   node: Pick<SrcGraphNode, 'category' | 'tier'>,
-  className = 'h-3.5 w-3.5 shrink-0'
+  className = 'h-3.5 w-3.5 shrink-0',
 ): React.ReactElement {
-  if (
-    node.tier === DependencyTier.ORCHESTRATION &&
-    node.category === SrcLayerCategory.UTILS
-  ) {
+  if (node.tier === DependencyTier.ORCHESTRATION && node.category === SrcLayerCategory.UTILS) {
     return <Wrench className={`${className} text-orange-300`} />;
   }
   return getCategoryIcon(node.category, className);
 }
-

@@ -78,8 +78,12 @@ export const placesContracts = createContractGroup(ContractDomain.PLACES, '/api/
     query: reverseGeocodeQuerySchema,
     response: reverseGeocodeResponseSchema,
   }),
-  autocompleteCities: r.get('/cities-autocomplete', 'Dedicated cities & locations autocomplete endpoint with city-first ranking', {
-    query: autocompleteCitiesQuerySchema,
-    response: autocompleteCitiesResponseSchema,
-  }),
+  autocompleteCities: r.get(
+    '/cities-autocomplete',
+    'Dedicated cities & locations autocomplete endpoint with city-first ranking',
+    {
+      query: autocompleteCitiesQuerySchema,
+      response: autocompleteCitiesResponseSchema,
+    },
+  ),
 }));

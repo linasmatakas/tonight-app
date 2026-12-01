@@ -1,12 +1,6 @@
 import path from 'node:path';
-import {
-  DependencyTier,
-  SrcLayerCategory,
-} from '#storybook/overview/dependencyGraphTypes';
-import {
-  ClassificationRuleKind,
-  type DependencyGraphConfig,
-} from './types';
+import { DependencyTier, SrcLayerCategory } from '#storybook/overview/dependencyGraphTypes';
+import { ClassificationRuleKind, type DependencyGraphConfig } from './types';
 
 export interface ClassifiedSourceMeta {
   nodeId: string;
@@ -21,27 +15,26 @@ export interface ClassifiedSourceMeta {
 
 export function isBarrelFile(
   filePath: string,
-  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>,
 ): boolean {
   return config.barrelFileRegex.test(filePath);
 }
 
 export function isTrackedGraphSource(
   filePath: string,
-  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>,
 ): boolean {
   if (config.excludedPrefixes.some((prefix) => filePath.startsWith(prefix))) {
     return false;
   }
   return (
-    config.trackedExactFiles.includes(filePath) ||
-    config.trackedPrefixes.some((prefix) => filePath.startsWith(prefix))
+    config.trackedExactFiles.includes(filePath) || config.trackedPrefixes.some((prefix) => filePath.startsWith(prefix))
   );
 }
 
 export function isBootstrapOrStyleFile(
   filePath: string,
-  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>,
 ): boolean {
   return (
     config.bootstrapExactFiles.includes(filePath) ||
@@ -58,15 +51,14 @@ function capitalize(value: string): string {
  */
 export function classifySourceFile(
   filePath: string,
-  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>
+  config: DependencyGraphConfig<SrcLayerCategory, DependencyTier>,
 ): ClassifiedSourceMeta {
   const baseName = path.basename(filePath).replace(/\.(tsx|ts)$/, '');
 
   for (const rule of config.classificationRules) {
     if (rule.kind === ClassificationRuleKind.SINGLETON) {
       const matched =
-        rule.exactFiles?.includes(filePath) ||
-        rule.folderPrefixes?.some((prefix) => filePath.startsWith(prefix));
+        rule.exactFiles?.includes(filePath) || rule.folderPrefixes?.some((prefix) => filePath.startsWith(prefix));
       if (matched) {
         return {
           nodeId: rule.nodeId,
@@ -81,28 +73,18 @@ export function classifySourceFile(
       continue;
     }
 
-    if (
-      rule.kind === ClassificationRuleKind.SLICE_FOLDER &&
-      filePath.startsWith(rule.folderPrefix)
-    ) {
+    if (rule.kind === ClassificationRuleKind.SLICE_FOLDER && filePath.startsWith(rule.folderPrefix)) {
       const segments = filePath.slice(rule.folderPrefix.length).split('/');
       const sliceFolder = segments[0] ?? 'feature';
-      if (
-        rule.requiredSubfolder &&
-        segments[1] !== rule.requiredSubfolder
-      ) {
+      if (rule.requiredSubfolder && segments[1] !== rule.requiredSubfolder) {
         continue;
       }
       const prettySlice = capitalize(sliceFolder);
-      const sublabelPath = rule.requiredSubfolder
-        ? `${sliceFolder}/${rule.requiredSubfolder}/*`
-        : `${sliceFolder}/*`;
+      const sublabelPath = rule.requiredSubfolder ? `${sliceFolder}/${rule.requiredSubfolder}/*` : `${sliceFolder}/*`;
       return {
         nodeId: `${rule.idPrefix}:${sliceFolder}`,
         label: `${rule.labelPrefix}: ${prettySlice}`,
-        shortName: rule.requiredSubfolder
-          ? `${prettySlice} ${capitalize(rule.requiredSubfolder)}`
-          : prettySlice,
+        shortName: rule.requiredSubfolder ? `${prettySlice} ${capitalize(rule.requiredSubfolder)}` : prettySlice,
         sublabel: sublabelPath,
         category: rule.category,
         tier: rule.tier,
@@ -110,10 +92,7 @@ export function classifySourceFile(
       };
     }
 
-    if (
-      rule.kind === ClassificationRuleKind.SLICE_FILE &&
-      filePath.startsWith(rule.folderPrefix)
-    ) {
+    if (rule.kind === ClassificationRuleKind.SLICE_FILE && filePath.startsWith(rule.folderPrefix)) {
       const segments = filePath.slice(rule.folderPrefix.length).split('/');
       const sliceFolder = segments[0] ?? 'feature';
       if (segments[1] !== rule.requiredSubfolder) {
@@ -131,10 +110,7 @@ export function classifySourceFile(
       };
     }
 
-    if (
-      rule.kind === ClassificationRuleKind.SUBFOLDER_FILE &&
-      filePath.startsWith(rule.folderPrefix)
-    ) {
+    if (rule.kind === ClassificationRuleKind.SUBFOLDER_FILE && filePath.startsWith(rule.folderPrefix)) {
       return {
         nodeId: `${rule.idPrefix}:${baseName}`,
         label: `${rule.labelPrefix}: ${baseName}`,
@@ -145,10 +121,7 @@ export function classifySourceFile(
       };
     }
 
-    if (
-      rule.kind === ClassificationRuleKind.FILE &&
-      filePath.startsWith(rule.pathPrefix)
-    ) {
+    if (rule.kind === ClassificationRuleKind.FILE && filePath.startsWith(rule.pathPrefix)) {
       return {
         nodeId: `${rule.idPrefix}:${baseName}`,
         label: `${rule.labelPrefix}: ${baseName}`,

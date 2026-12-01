@@ -42,8 +42,7 @@ export const EndpointListPane: React.FC<EndpointListPaneProps> = ({
                 {formatDomainLabel(domain, domainLabels)}
               </h2>
               <span className="font-mono text-xs tabular-nums text-zinc-500">
-                {domainEndpoints.length}{' '}
-                {domainEndpoints.length === 1 ? 'route' : 'routes'}
+                {domainEndpoints.length} {domainEndpoints.length === 1 ? 'route' : 'routes'}
               </span>
             </div>
 
@@ -52,9 +51,7 @@ export const EndpointListPane: React.FC<EndpointListPaneProps> = ({
                 const isSelected = selectedEndpointId === endpoint.id;
                 const server = endpoint.server;
                 const primaryClient = endpoint.clientCalls[0];
-                const reqSchemaSummary = server
-                  ? formatRequestSchemasSummary(server.requestSchemas)
-                  : '';
+                const reqSchemaSummary = server ? formatRequestSchemasSummary(server.requestSchemas) : '';
 
                 return (
                   <button
@@ -62,9 +59,7 @@ export const EndpointListPane: React.FC<EndpointListPaneProps> = ({
                     type="button"
                     onClick={actionSelectEndpoint(endpoint.id)}
                     className={`flex w-full flex-col gap-1 rounded-lg px-3 py-2 text-left transition-colors ${
-                      isSelected
-                        ? 'bg-zinc-900 ring-1 ring-violet-500/50'
-                        : 'hover:bg-zinc-900/50'
+                      isSelected ? 'bg-zinc-900 ring-1 ring-violet-500/50' : 'hover:bg-zinc-900/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -74,9 +69,7 @@ export const EndpointListPane: React.FC<EndpointListPaneProps> = ({
                         >
                           {endpoint.method}
                         </span>
-                        <span className="truncate font-mono text-xs font-medium text-zinc-100">
-                          {endpoint.path}
-                        </span>
+                        <span className="truncate font-mono text-xs font-medium text-zinc-100">{endpoint.path}</span>
                       </div>
 
                       <div className="flex shrink-0 items-center gap-1.5 text-[11px]">
@@ -86,20 +79,15 @@ export const EndpointListPane: React.FC<EndpointListPaneProps> = ({
                             <span>{STATUS_LABELS[endpoint.status]}</span>
                           </span>
                         )}
-                        {(endpoint.status ===
-                          ContractAlignmentStatus.CLIENT_MISMATCH ||
-                          endpoint.status ===
-                            ContractAlignmentStatus.SCHEMA_DRIFT) && (
+                        {(endpoint.status === ContractAlignmentStatus.CLIENT_MISMATCH ||
+                          endpoint.status === ContractAlignmentStatus.SCHEMA_DRIFT) && (
                           <span className="flex items-center gap-1 font-medium text-rose-400">
                             <AlertTriangle className="h-3 w-3" />
                             <span>{STATUS_LABELS[endpoint.status]}</span>
                           </span>
                         )}
-                        {endpoint.status ===
-                          ContractAlignmentStatus.SERVER_ONLY && (
-                          <span className="text-zinc-500">
-                            {STATUS_LABELS[endpoint.status]}
-                          </span>
+                        {endpoint.status === ContractAlignmentStatus.SERVER_ONLY && (
+                          <span className="text-zinc-500">{STATUS_LABELS[endpoint.status]}</span>
                         )}
                       </div>
                     </div>
@@ -107,23 +95,14 @@ export const EndpointListPane: React.FC<EndpointListPaneProps> = ({
                     <div className="flex flex-wrap items-center gap-1.5 pl-14 text-[11px] text-zinc-400">
                       {server ? (
                         <>
-                          <span className={AUTH_TEXT_COLORS[server.authPolicy]}>
-                            {AUTH_LABELS[server.authPolicy]}
-                          </span>
+                          <span className={AUTH_TEXT_COLORS[server.authPolicy]}>{AUTH_LABELS[server.authPolicy]}</span>
                           <span aria-hidden="true">·</span>
-                          {server.validationMode ===
-                          ServerValidationMode.ZOD_SCHEMA ? (
-                            <span className="text-sky-400">
-                              Payload ({reqSchemaSummary})
-                            </span>
+                          {server.validationMode === ServerValidationMode.ZOD_SCHEMA ? (
+                            <span className="text-sky-400">Payload ({reqSchemaSummary})</span>
                           ) : server.responseZodSchemaName ? (
-                            <span className="text-emerald-400">
-                              Response ({server.responseZodSchemaName})
-                            </span>
+                            <span className="text-emerald-400">Response ({server.responseZodSchemaName})</span>
                           ) : (
-                            <span className="text-zinc-500">
-                              No request input
-                            </span>
+                            <span className="text-zinc-500">No request input</span>
                           )}
                         </>
                       ) : (
@@ -133,9 +112,7 @@ export const EndpointListPane: React.FC<EndpointListPaneProps> = ({
                       {primaryClient && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono text-zinc-300">
-                            {primaryClient.serviceName}()
-                          </span>
+                          <span className="font-mono text-zinc-300">{primaryClient.serviceName}()</span>
                         </>
                       )}
                     </div>

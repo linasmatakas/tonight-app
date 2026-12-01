@@ -11,11 +11,7 @@ interface QueryErrorState {
  * data to display (initial load failure). Background refetch failures while
  * stale data exists are handled globally via `isBackgroundQueryError`.
  */
-export function resolveLoadError(
-  query: QueryErrorState,
-  fallback: string,
-  enabled = true
-): string | undefined {
+export function resolveLoadError(query: QueryErrorState, fallback: string, enabled = true): string | undefined {
   if (!enabled || !query.isError || query.data !== undefined) {
     return undefined;
   }

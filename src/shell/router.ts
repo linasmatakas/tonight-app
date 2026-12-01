@@ -1,8 +1,4 @@
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRouter,
-} from '@tanstack/react-router';
+import { createMemoryHistory, createRootRoute, createRouter } from '@tanstack/react-router';
 import { createActivitiesRoutes } from '#domains/activities/ui/routes';
 import { NotFoundRedirect, RootLayout } from './RootLayout';
 

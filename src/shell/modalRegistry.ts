@@ -6,39 +6,37 @@ export type ModalRegistryMap = {
 };
 
 const lazyModal = <P>(
-  loader: () => Promise<{ default: React.ComponentType<BaseModalProps<P>> }>
+  loader: () => Promise<{ default: React.ComponentType<BaseModalProps<P>> }>,
 ): ((props: BaseModalProps<P>) => React.ReactNode) => {
   const LazyComponent = React.lazy(loader);
   return (props) => React.createElement(LazyComponent, props);
 };
 
 export const MODAL_REGISTRY: ModalRegistryMap = {
-  [ModalType.AUTH]: lazyModal(() =>
-    import('#domains/auth/ui/AuthModal').then((m) => ({ default: m.AuthModal }))
-  ),
+  [ModalType.AUTH]: lazyModal(() => import('#domains/auth/ui/AuthModal').then((m) => ({ default: m.AuthModal }))),
   [ModalType.ADD_ACTIVITY]: lazyModal(() =>
     import('#domains/activities/ui/AddActivityModal').then((m) => ({
       default: m.AddActivityModal,
-    }))
+    })),
   ),
   [ModalType.SUGGESTIONS]: lazyModal(() =>
     import('#domains/suggestions/ui/SuggestionsModal').then((m) => ({
       default: m.SuggestionsModal,
-    }))
+    })),
   ),
   [ModalType.CITY_SELECTOR]: lazyModal(() =>
     import('#domains/places/ui/CitySelectorModal').then((m) => ({
       default: m.CitySelectorModal,
-    }))
+    })),
   ),
   [ModalType.VENUE_MAP]: lazyModal(() =>
     import('#domains/places/ui/VenueMapModal').then((m) => ({
       default: m.VenueMapModal,
-    }))
+    })),
   ),
   [ModalType.NOTIFICATION]: lazyModal(() =>
     import('#domains/notifications/ui/NotificationModal').then((m) => ({
       default: m.NotificationModal,
-    }))
+    })),
   ),
 };

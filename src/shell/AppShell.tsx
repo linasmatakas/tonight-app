@@ -39,4 +39,4 @@ export function AppShell({ children }: AppShellProps) {
       <ToastContainer />
     </div>
   );
-};
+}

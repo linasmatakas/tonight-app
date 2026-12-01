@@ -15,10 +15,8 @@ export const enforceActionMethodsRule = {
     messages: {
       noInlineFunction:
         'Inline functions in JSX event handlers are forbidden. Move to a named method starting with "action" (or "listen") or use a curried action.',
-      invalidHandlerName:
-        'Event handler "{{name}}" must start with "action", "listen", or be an "on" prop.',
-      invalidCurriedCall:
-        'Invoked event handler "{{name}}" must start with "action" or "listen".',
+      invalidHandlerName: 'Event handler "{{name}}" must start with "action", "listen", or be an "on" prop.',
+      invalidCurriedCall: 'Invoked event handler "{{name}}" must start with "action" or "listen".',
     },
   },
   create(context) {
@@ -42,10 +40,7 @@ export const enforceActionMethodsRule = {
         if (name === 'undefined' || name === 'null') {
           return;
         }
-        const valid =
-          /^action[A-Z0-9]/.test(name) ||
-          /^listen[A-Z0-9]/.test(name) ||
-          /^on[A-Z0-9]/.test(name);
+        const valid = /^action[A-Z0-9]/.test(name) || /^listen[A-Z0-9]/.test(name) || /^on[A-Z0-9]/.test(name);
         if (!valid) {
           context.report({
             node,
@@ -90,10 +85,7 @@ export const enforceActionMethodsRule = {
         const prop = expr.property;
         if (prop && prop.type === 'Identifier') {
           const name = prop.name;
-          const valid =
-            /^action[A-Z0-9]/.test(name) ||
-            /^listen[A-Z0-9]/.test(name) ||
-            /^on[A-Z0-9]/.test(name);
+          const valid = /^action[A-Z0-9]/.test(name) || /^listen[A-Z0-9]/.test(name) || /^on[A-Z0-9]/.test(name);
           if (!valid) {
             context.report({
               node,

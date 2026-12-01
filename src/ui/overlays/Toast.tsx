@@ -68,10 +68,7 @@ const variantConfig: Record<ToastVariant, ToastVariantVisualConfig> = {
  * Transient status notification card with countdown progress bar,
  * action trigger button, semantic icon badges, and keyboard dismiss.
  */
-export const Toast = React.memo(function Toast({
-  toast,
-  onDismiss,
-}: ToastProps): React.ReactElement {
+export const Toast = React.memo(function Toast({ toast, onDismiss }: ToastProps): React.ReactElement {
   const config = variantConfig[toast.variant];
   const listenExpire = useCallback(() => {
     onDismiss(toast.id);
@@ -116,7 +113,7 @@ export const Toast = React.memo(function Toast({
         className={cn(
           'relative overflow-hidden rounded-surface border bg-surface-primary p-card shadow-2xl ring-1',
           config.borderClass,
-          config.glowClass
+          config.glowClass,
         )}
       >
         {/* Track background */}
@@ -130,7 +127,7 @@ export const Toast = React.memo(function Toast({
             }}
             className={cn(
               'absolute top-0 left-0 right-0 h-1 bg-gradient-to-r origin-left will-change-transform',
-              config.progressGradient
+              config.progressGradient,
             )}
             style={{ transform: 'scaleX(1)' }}
           />
@@ -143,7 +140,7 @@ export const Toast = React.memo(function Toast({
           <div
             className={cn(
               'flex h-9 w-9 shrink-0 items-center justify-center rounded-control ring-1',
-              config.iconBgClass
+              config.iconBgClass,
             )}
           >
             {config.icon}
@@ -157,9 +154,7 @@ export const Toast = React.memo(function Toast({
               </h4>
 
               {toast.subtext && (
-                <p className="text-body-small text-content-secondary leading-relaxed break-words">
-                  {toast.subtext}
-                </p>
+                <p className="text-body-small text-content-secondary leading-relaxed break-words">{toast.subtext}</p>
               )}
 
               {/* Optional Interactive Action */}

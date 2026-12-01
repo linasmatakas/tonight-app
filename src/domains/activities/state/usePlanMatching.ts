@@ -1,10 +1,6 @@
 import { useMemo } from 'react';
 import { Activity, PlanScope } from '#shared/types';
-import {
-  findBestMatchingPlan,
-  type PlanMatchOptions,
-  type PlanMatchResult,
-} from '../utils/planMatching';
+import { findBestMatchingPlan, type PlanMatchOptions, type PlanMatchResult } from '../utils/planMatching';
 
 export interface UsePlanMatchingProps {
   title: string;
@@ -45,7 +41,7 @@ export function usePlanMatching({
         excludeActivityIds,
       },
       activities,
-      options
+      options,
     );
 
     if (match) {

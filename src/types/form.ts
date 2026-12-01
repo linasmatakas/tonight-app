@@ -139,7 +139,7 @@ export interface FormFieldBinding<TValue = unknown> {
   name: string;
   fieldStore: FormFieldStore<TValue>;
   onChange: (
-    value: TValue | undefined | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    value: TValue | undefined | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => void;
   onBlur: (e?: React.FocusEvent<unknown>) => void;
   required: boolean;
@@ -201,16 +201,14 @@ export interface FormFieldPresentationProps {
  * **Required Hook**: Consume inside the component via `useFormFieldProps(props)`.
  */
 export interface FormFieldControlProps<TValue = unknown, TChange = NonNullable<TValue>>
-  extends FormFieldBindingProps<TValue, TChange>,
-    FormFieldPresentationProps {}
+  extends FormFieldBindingProps<TValue, TChange>, FormFieldPresentationProps {}
 
 /**
  * Self-contained properties consumed by `<FormFieldWrapper>` to render labels, hints, and errors,
  * including resolved DOM IDs (`labelId`, `hintId`, `errorId`) and validation state (`error`, `hasError`).
  */
 export interface BaseFormFieldWrapperProps
-  extends Omit<FormFieldPresentationProps, 'className'>,
-    Pick<FormFieldBindingProps, 'name' | 'maxLength' | 'error'> {
+  extends Omit<FormFieldPresentationProps, 'className'>, Pick<FormFieldBindingProps, 'name' | 'maxLength' | 'error'> {
   currentLength?: number;
   hasError: boolean;
 }
@@ -221,17 +219,16 @@ export interface BaseFormFieldWrapperProps
  * Includes `id`, `onBlur`, and computed ARIA attributes (`aria-label`, `aria-labelledby`,
  * `aria-invalid`, `aria-describedby`, `aria-errormessage`, `aria-required`).
  */
-export interface FormControlCoreProps
-  extends Pick<
-    FormFieldBindingProps,
-    | 'onBlur'
-    | 'aria-label'
-    | 'aria-labelledby'
-    | 'aria-required'
-    | 'aria-invalid'
-    | 'aria-describedby'
-    | 'aria-errormessage'
-  > {
+export interface FormControlCoreProps extends Pick<
+  FormFieldBindingProps,
+  | 'onBlur'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'aria-required'
+  | 'aria-invalid'
+  | 'aria-describedby'
+  | 'aria-errormessage'
+> {
   id: string;
 }
 
@@ -267,8 +264,7 @@ export interface UseFormFieldPropsResult<T> {
  * Input contract constraint for `useFormFieldProps`.
  */
 export interface UseFormFieldPropsInput<TValue = unknown>
-  extends Omit<FormFieldBindingProps<TValue>, 'value' | 'onChange'>,
-    Partial<FormFieldPresentationProps> {
+  extends Omit<FormFieldBindingProps<TValue>, 'value' | 'onChange'>, Partial<FormFieldPresentationProps> {
   value?: TValue;
   onChange?: unknown;
 }
@@ -293,19 +289,17 @@ export interface GetFieldOptions<TValue> {
  */
 export interface UseFormSyncOptions<TValues extends FieldValues> {
   isEqual?: {
-    [K in Path<TValues>]?: (
-      liveValue: PathValue<TValues, K>,
-      externalValue: PathValue<TValues, K>
-    ) => boolean;
+    [K in Path<TValues>]?: (liveValue: PathValue<TValues, K>, externalValue: PathValue<TValues, K>) => boolean;
   };
 }
 
 /**
  * Configuration options for `useAppForm`.
  */
-export interface UseAppFormOptions<
-  TValues extends FieldValues
-> extends Omit<UseFormProps<TValues>, 'resolver' | 'defaultValues' | 'values'> {
+export interface UseAppFormOptions<TValues extends FieldValues> extends Omit<
+  UseFormProps<TValues>,
+  'resolver' | 'defaultValues' | 'values'
+> {
   schema: z.ZodType<TValues, FieldValues>;
   defaultValues: DefaultValues<NoInfer<TValues>>;
   disabled?: boolean;
@@ -351,7 +345,7 @@ export interface UseAppFormReturn<TValues extends FieldValues> {
    */
   getField: <K extends Path<TValues>>(
     name: K,
-    options?: GetFieldOptions<PathValue<TValues, K>>
+    options?: GetFieldOptions<PathValue<TValues, K>>,
   ) => FormFieldBinding<PathValue<TValues, K>>;
   /**
    * Returns a stable, field-scoped `FormFieldStore<T>` reference without subscribing the calling component.
@@ -359,9 +353,7 @@ export interface UseAppFormReturn<TValues extends FieldValues> {
    * Pass the returned store as a prop to isolated child components (`PasswordStrengthChecklist`,
    * `MatchingPlanNotice`, `ProfileIdentityCard`), which consume it via `useFormFieldValue(store)`.
    */
-  getFieldStore: <K extends Path<TValues>>(
-    name: K
-  ) => FormFieldStore<PathValue<TValues, K>>;
+  getFieldStore: <K extends Path<TValues>>(name: K) => FormFieldStore<PathValue<TValues, K>>;
   /**
    * Synchronous, **non-reactive** snapshot read of a field's current value.
    *
@@ -375,7 +367,7 @@ export interface UseAppFormReturn<TValues extends FieldValues> {
    */
   handleSubmit: (
     onValid: (data: TValues) => void | Promise<void>,
-    onInvalid?: (errors: FieldErrors<TValues>) => void
+    onInvalid?: (errors: FieldErrors<TValues>) => void,
   ) => (e?: React.BaseSyntheticEvent) => Promise<void>;
   setError: UseFormReturn<TValues>['setError'];
   clearErrors: UseFormReturn<TValues>['clearErrors'];
@@ -384,11 +376,7 @@ export interface UseAppFormReturn<TValues extends FieldValues> {
    * conditional `shouldValidate` (validates immediately only if the field was already touched,
    * currently has an error, or the form was already submitted).
    */
-  setValue: <K extends Path<TValues>>(
-    name: K,
-    value: PathValue<TValues, K>,
-    options?: SetValueConfig
-  ) => void;
+  setValue: <K extends Path<TValues>>(name: K, value: PathValue<TValues, K>, options?: SetValueConfig) => void;
   /**
    * Batch-resets dependent fields when a controlling field changes (e.g., inside `onCustomChange`).
    * Updates their values, marks the form dirty, clears their `touched` history, and clears any

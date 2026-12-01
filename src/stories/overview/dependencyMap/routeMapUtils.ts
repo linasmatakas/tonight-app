@@ -1,9 +1,6 @@
 import { AppRoutePath } from '#shared/types';
 import { createAppRouter } from '#shell';
-import type {
-  AppRouteSummary,
-  SrcExtractedRouteItem,
-} from '#storybook/overview/dependencyGraphTypes';
+import type { AppRouteSummary, SrcExtractedRouteItem } from '#storybook/overview/dependencyGraphTypes';
 
 interface LiveRouterNode {
   id: string;
@@ -19,14 +16,10 @@ function formatComponentTitle(componentName: string): string {
  * route bindings from `virtual:dependency-graph` (`srcGraph.routes`) so the app
  * stays 100% free of Storybook overview metadata.
  */
-export function getRegisteredRouteSummaries(
-  extractedRoutes: readonly SrcExtractedRouteItem[] = []
-): AppRouteSummary[] {
+export function getRegisteredRouteSummaries(extractedRoutes: readonly SrcExtractedRouteItem[] = []): AppRouteSummary[] {
   const router = createAppRouter({ memoryInitialPath: AppRoutePath.HOME });
   const liveRoutesByPath = new Map(
-    (Object.values(router.routesByPath) as readonly LiveRouterNode[]).map(
-      (route) => [route.fullPath, route]
-    )
+    (Object.values(router.routesByPath) as readonly LiveRouterNode[]).map((route) => [route.fullPath, route]),
   );
 
   const summaries: AppRouteSummary[] = [];

@@ -18,11 +18,7 @@ import {
   TogglePlusOneResponse,
 } from '#shared/types';
 import { isCategoryValidForScope } from '#shared/data/categories';
-import {
-  activityCategorySchema,
-  anonymousAuthorSchema,
-  coordinatesSchema,
-} from './common';
+import { activityCategorySchema, anonymousAuthorSchema, coordinatesSchema } from './common';
 import { ContractAuthLevel, ContractDomain, createContractGroup } from './contractDsl';
 
 const createActivityCommonSchema = z.object({
@@ -35,16 +31,8 @@ const createActivityCommonSchema = z.object({
   scope: z.nativeEnum(PlanScope).default(PlanScope.CITY),
   vibe: z.nativeEnum(ActivityVibe).default(ActivityVibe.CHILL),
   timeSlot: z.nativeEnum(TimeSlot).optional(),
-  venueOrPlace: z
-    .string()
-    .trim()
-    .max(100, { message: 'Location must be 100 characters or less' })
-    .optional(),
-  venueAddress: z
-    .string()
-    .trim()
-    .max(200, { message: 'Address must be 200 characters or less' })
-    .optional(),
+  venueOrPlace: z.string().trim().max(100, { message: 'Location must be 100 characters or less' }).optional(),
+  venueAddress: z.string().trim().max(200, { message: 'Address must be 200 characters or less' }).optional(),
   useAlias: z.boolean().default(true),
 });
 
@@ -66,11 +54,7 @@ const tonightSlotSchema = z.number().int().min(1).max(3);
 
 export const addActivityRequestSchema = createActivityCommonSchema
   .extend({
-    description: z
-      .string()
-      .trim()
-      .max(500, { message: 'Description cannot exceed 500 characters' })
-      .optional(),
+    description: z.string().trim().max(500, { message: 'Description cannot exceed 500 characters' }).optional(),
     lat: z.number().min(-90).max(90).optional(),
     lng: z.number().min(-180).max(180).optional(),
     city: z.string().trim().max(80).optional(),
@@ -177,50 +161,46 @@ export const deleteActivityResponseSchema = z.object({
   remainingCount: z.number().optional(),
 }) satisfies z.ZodType<DeleteActivityResponse>;
 
-export const activitiesContracts = createContractGroup(
-  ContractDomain.ACTIVITIES,
-  '/api/activities',
-  (r) => ({
-    getActivities: r.get('/', 'Get activities with scope, city, category, and sort filters', {
-      auth: ContractAuthLevel.OPTIONAL,
-      query: getActivitiesQuerySchema,
-      response: getActivitiesResponseSchema,
-    }),
-    getMyTonightActivities: r.get('/my-tonight', "Get user's personal 3 locked-in activities for tonight", {
-      auth: ContractAuthLevel.REQUIRED,
-      query: getMyTonightActivitiesQuerySchema,
-      response: getMyTonightActivitiesResponseSchema,
-    }),
-    moveTonightSlot: r.put('/my-tonight/slots', 'Move or swap a locked-in activity between tonight slots', {
-      auth: ContractAuthLevel.REQUIRED,
-      body: moveTonightSlotRequestSchema,
-      response: getMyTonightActivitiesResponseSchema,
-    }),
-    getActivityById: r.get('/:id', 'Get a single activity by ID for direct link views', {
-      auth: ContractAuthLevel.OPTIONAL,
-      params: getActivityByIdParamsSchema,
-      response: getActivityByIdResponseSchema,
-      errorStatusCodes: [404],
-    }),
-    addActivity: r.post('/', 'Create an activity (enforces 3 activities per day per user & links trending ideas)', {
-      auth: ContractAuthLevel.REQUIRED,
-      body: addActivityRequestSchema,
-      response: addActivityResponseSchema,
-      successStatusCodes: [200, 201],
-      errorStatusCodes: [403],
-    }),
-    togglePlusOne: r.post('/:id/plus-one', 'Toggle +1 participation on an evening activity', {
-      auth: ContractAuthLevel.REQUIRED,
-      params: togglePlusOneParamsSchema,
-      body: togglePlusOneRequestSchema,
-      response: togglePlusOneResponseSchema,
-      errorStatusCodes: [403, 404],
-    }),
-    deleteActivity: r.del('/:id', 'Leave or delete an activity and free up a tonight slot', {
-      auth: ContractAuthLevel.REQUIRED,
-      params: deleteActivityParamsSchema,
-      response: deleteActivityResponseSchema,
-      errorStatusCodes: [403, 404],
-    }),
-  })
-);
+export const activitiesContracts = createContractGroup(ContractDomain.ACTIVITIES, '/api/activities', (r) => ({
+  getActivities: r.get('/', 'Get activities with scope, city, category, and sort filters', {
+    auth: ContractAuthLevel.OPTIONAL,
+    query: getActivitiesQuerySchema,
+    response: getActivitiesResponseSchema,
+  }),
+  getMyTonightActivities: r.get('/my-tonight', "Get user's personal 3 locked-in activities for tonight", {
+    auth: ContractAuthLevel.REQUIRED,
+    query: getMyTonightActivitiesQuerySchema,
+    response: getMyTonightActivitiesResponseSchema,
+  }),
+  moveTonightSlot: r.put('/my-tonight/slots', 'Move or swap a locked-in activity between tonight slots', {
+    auth: ContractAuthLevel.REQUIRED,
+    body: moveTonightSlotRequestSchema,
+    response: getMyTonightActivitiesResponseSchema,
+  }),
+  getActivityById: r.get('/:id', 'Get a single activity by ID for direct link views', {
+    auth: ContractAuthLevel.OPTIONAL,
+    params: getActivityByIdParamsSchema,
+    response: getActivityByIdResponseSchema,
+    errorStatusCodes: [404],
+  }),
+  addActivity: r.post('/', 'Create an activity (enforces 3 activities per day per user & links trending ideas)', {
+    auth: ContractAuthLevel.REQUIRED,
+    body: addActivityRequestSchema,
+    response: addActivityResponseSchema,
+    successStatusCodes: [200, 201],
+    errorStatusCodes: [403],
+  }),
+  togglePlusOne: r.post('/:id/plus-one', 'Toggle +1 participation on an evening activity', {
+    auth: ContractAuthLevel.REQUIRED,
+    params: togglePlusOneParamsSchema,
+    body: togglePlusOneRequestSchema,
+    response: togglePlusOneResponseSchema,
+    errorStatusCodes: [403, 404],
+  }),
+  deleteActivity: r.del('/:id', 'Leave or delete an activity and free up a tonight slot', {
+    auth: ContractAuthLevel.REQUIRED,
+    params: deleteActivityParamsSchema,
+    response: deleteActivityResponseSchema,
+    errorStatusCodes: [403, 404],
+  }),
+}));

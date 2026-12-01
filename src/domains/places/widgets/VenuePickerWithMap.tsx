@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import type L from 'leaflet';
-import {
-  Search,
-  Check,
-  ChevronDown,
-  Loader2,
-  Star,
-} from 'lucide-react';
+import { Search, Check, ChevronDown, Loader2, Star } from 'lucide-react';
 import {
   ActivityCategory,
   VenueSuggestion,
@@ -22,11 +16,7 @@ import {
   type FormFieldStore,
 } from '#shared/types';
 import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
-import {
-  useMapWheelZoom,
-  useFormFieldProps,
-  useFormFieldValue,
-} from '#shared/hooks/ui';
+import { useMapWheelZoom, useFormFieldProps, useFormFieldValue } from '#shared/hooks/ui';
 import { useSelectedCity } from '../store/useSelectedCity';
 import { useVenueSearch, useReverseGeocode } from '../state/usePlacesSearch';
 import { Autocomplete, Button, IconButton, Stack, Row, Badge, Icon } from '#shared/ui';
@@ -43,12 +33,7 @@ export interface VenuePickerWithMapProps extends FormFieldBindingProps<string> {
 }
 
 export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactElement {
-  const {
-    coordsStore,
-    categoryStore,
-    onSelectVenue,
-    ...fieldProps
-  } = props;
+  const { coordsStore, categoryStore, onSelectVenue, ...fieldProps } = props;
   const { restProps } = useFormFieldProps(fieldProps);
   const { value: activeVenue = '', disabled, onChange } = restProps;
   const coords = useFormFieldValue(coordsStore);
@@ -56,13 +41,9 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const city = selectedCity.city;
 
-  const matchedCuratedVenue =
-    !coords && activeVenue ? findMatchingVenue(activeVenue, city) : undefined;
+  const matchedCuratedVenue = !coords && activeVenue ? findMatchingVenue(activeVenue, city) : undefined;
   const resolvedCoords: Coordinates | undefined =
-    coords ??
-    (matchedCuratedVenue
-      ? { lat: matchedCuratedVenue.lat, lng: matchedCuratedVenue.lng }
-      : undefined);
+    coords ?? (matchedCuratedVenue ? { lat: matchedCuratedVenue.lat, lng: matchedCuratedVenue.lng } : undefined);
 
   const lat = resolvedCoords?.lat;
   const lng = resolvedCoords?.lng;
@@ -114,11 +95,11 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
   const cityMeta =
     selectedCity.lat !== undefined && selectedCity.lng !== undefined
       ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
-      : (CITY_COORDINATES[city] || { lat: 40.7128, lng: -74.006, zoom: 12 });
+      : CITY_COORDINATES[city] || { lat: 40.7128, lng: -74.006, zoom: 12 };
 
   const searchCenter = useMemo(
     () => ({ lat: lat ?? cityMeta.lat, lng: lng ?? cityMeta.lng }),
-    [lat, lng, cityMeta.lat, cityMeta.lng]
+    [lat, lng, cityMeta.lat, cityMeta.lng],
   );
 
   const {
@@ -132,21 +113,28 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     debounceMs: 280,
   });
 
-  const updateMarker = useCallback((map: L.Map, markerLat: number, markerLng: number, titleText: string) => {
-    const mapsMod = mapsModuleRef.current;
-    if (!mapsMod) {return;}
-    markerRef.current = mapsMod.createOrUpdateVenueMarker(map, markerRef.current, {
-      title: titleText,
-      subtitle: city,
-      lat: markerLat,
-      lng: markerLng,
-    });
-  }, [city]);
+  const updateMarker = useCallback(
+    (map: L.Map, markerLat: number, markerLng: number, titleText: string) => {
+      const mapsMod = mapsModuleRef.current;
+      if (!mapsMod) {
+        return;
+      }
+      markerRef.current = mapsMod.createOrUpdateVenueMarker(map, markerRef.current, {
+        title: titleText,
+        subtitle: city,
+        lat: markerLat,
+        lng: markerLng,
+      });
+    },
+    [city],
+  );
 
   // Lazily load Leaflet map helper & sync city viewport when city changes
   useEffect(() => {
     const container = mapContainerRef.current;
-    if (!container) {return;}
+    if (!container) {
+      return;
+    }
 
     let cancelled = false;
     let invalidateTimer: ReturnType<typeof setTimeout> | undefined;
@@ -158,7 +146,9 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     const initOrSyncMap = async () => {
       if (!mapsModuleRef.current) {
         const mod = await import('#shared/utils/maps');
-        if (cancelled) {return;}
+        if (cancelled) {
+          return;
+        }
         mapsModuleRef.current = mod;
       }
 
@@ -171,7 +161,9 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
 
         // Interactive map click: Drop pin & reverse-geocode to real address
         map.on('click', async (e: L.LeafletMouseEvent) => {
-          if (disabledRef.current) {return;}
+          if (disabledRef.current) {
+            return;
+          }
           const clickedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
           updateMarker(map, clickedCoords.lat, clickedCoords.lng, 'Finding address...');
 
@@ -179,7 +171,8 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
           if (revRes.ok) {
             const revData = revRes.data;
             const resolvedName = activeVenueRef.current || revData.displayName || 'Custom Pinned Spot';
-            const resolvedAddress = revData.address || `${clickedCoords.lat.toFixed(4)}, ${clickedCoords.lng.toFixed(4)}`;
+            const resolvedAddress =
+              revData.address || `${clickedCoords.lat.toFixed(4)}, ${clickedCoords.lng.toFixed(4)}`;
             updateMarker(map, clickedCoords.lat, clickedCoords.lng, resolvedName);
             onChangeRef.current?.(resolvedName);
             onSelectVenueRef.current?.(resolvedAddress, clickedCoords);
@@ -222,7 +215,9 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
   // Sync map marker with resolved coordinates and activeVenue
   useEffect(() => {
     const map = mapInstanceRef.current;
-    if (!map) {return;}
+    if (!map) {
+      return;
+    }
 
     if (lat !== undefined && lng !== undefined) {
       updateMarker(map, lat, lng, activeVenue || 'Selected Venue');
@@ -294,13 +289,13 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
   };
 
   const actionToggleDropdown = () => {
-    if (disabled) {return;}
+    if (disabled) {
+      return;
+    }
     setIsOpenDropdown((prev) => !prev);
   };
 
-  type CombinedVenueOption =
-    | { kind: 'live'; item: PlaceSearchResult }
-    | { kind: 'curated'; item: VenueSuggestion };
+  type CombinedVenueOption = { kind: 'live'; item: PlaceSearchResult } | { kind: 'curated'; item: VenueSuggestion };
 
   const combinedVenueOptions: CombinedVenueOption[] = [
     ...effectiveLiveResults.map((item) => ({ kind: 'live' as const, item })),
@@ -364,7 +359,13 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
             size={ButtonSize.XS}
             onClick={actionToggleDropdown}
             aria-label="Toggle venue dropdown"
-            icon={<Icon icon={ChevronDown} size={IconSize.SM} className={`transition-transform ${isOpenDropdown ? 'rotate-180' : ''}`} />}
+            icon={
+              <Icon
+                icon={ChevronDown}
+                size={IconSize.SM}
+                className={`transition-transform ${isOpenDropdown ? 'rotate-180' : ''}`}
+              />
+            }
           />
         }
         renderOption={(opt) => {

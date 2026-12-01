@@ -1,17 +1,9 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Globe, Users, Sparkles } from 'lucide-react';
-import {
-  SegmentedControl,
-  type SegmentedControlOption,
-  type SegmentedControlProps,
-} from '#shared/ui';
+import { SegmentedControl, type SegmentedControlOption, type SegmentedControlProps } from '#shared/ui';
 import { SegmentedControlSize, SegmentedControlRole } from '#shared/types';
-import {
-  SnippetBox,
-  useStorybookForm,
-  type DocVariantItem,
-} from '../storybookDocs';
+import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';
 import { playSegmentedControl } from './SegmentedControl.play';
 
 // ============================================================================
@@ -24,19 +16,13 @@ const scopeOptions: SegmentedControlOption<string>[] = [
   { value: 'curated', label: 'Top Picks', icon: <Sparkles className="h-3.5 w-3.5" /> },
 ];
 
-const InteractiveSegmentedControlPreview: React.FC<Partial<SegmentedControlProps<string>>> = (
-  args
-) => {
+const InteractiveSegmentedControlPreview: React.FC<Partial<SegmentedControlProps<string>>> = (args) => {
   const { form, controlProps } = useStorybookForm(args, {
     defaultValue: 'all',
   });
 
   return (
-    <SegmentedControl
-      {...form.getField('field')}
-      {...controlProps}
-      options={controlProps.options ?? scopeOptions}
-    />
+    <SegmentedControl {...form.getField('field')} {...controlProps} options={controlProps.options ?? scopeOptions} />
   );
 };
 InteractiveSegmentedControlPreview.displayName = 'SegmentedControl';
@@ -66,8 +52,7 @@ const segmentedControlVariants: DocVariantItem[] = [
   },
   {
     title: 'Compact Toolbar Tablist (SegmentedControlRole.TABLIST)',
-    description:
-      'Renders `role="tablist"` with `role="tab"` and `aria-selected` for header view switchers.',
+    description: 'Renders `role="tablist"` with `role="tab"` and `aria-selected` for header view switchers.',
     render: () => (
       <SnippetBox>
         <InteractiveSegmentedControlPreview
@@ -121,4 +106,3 @@ export const Playground: Story = {
   args: playgroundArgs,
   play: playSegmentedControl,
 };
-

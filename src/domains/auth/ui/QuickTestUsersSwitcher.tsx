@@ -1,22 +1,13 @@
 import React from 'react';
 import { Button, Card, Label, Row, Stack } from '#shared/ui';
-import {
-  LabelAsTag,
-  LabelVariant,
-  LabelSize,
-  ButtonVariant,
-  ButtonSize,
-} from '#shared/types';
+import { LabelAsTag, LabelVariant, LabelSize, ButtonVariant, ButtonSize } from '#shared/types';
 
 export interface QuickTestUsersSwitcherProps {
   onSelectUser: (userNum: number, email: string) => void;
   disabled?: boolean;
 }
 
-export function QuickTestUsersSwitcher({
-  onSelectUser,
-  disabled = false,
-}: QuickTestUsersSwitcherProps) {
+export function QuickTestUsersSwitcher({ onSelectUser, disabled = false }: QuickTestUsersSwitcherProps) {
   const actionSelectUser = (userNum: number, email: string) => () => {
     onSelectUser(userNum, email);
   };
@@ -51,5 +42,4 @@ export function QuickTestUsersSwitcher({
       </Stack>
     </Card>
   );
-};
-
+}

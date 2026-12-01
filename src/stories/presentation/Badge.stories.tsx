@@ -21,11 +21,7 @@ const SingleRemovableBadgeDemo: React.FC = () => {
 
   if (!visible) {
     return (
-      <button
-        type="button"
-        onClick={actionReset}
-        className="text-xs text-violet-400 hover:underline cursor-pointer"
-      >
+      <button type="button" onClick={actionReset} className="text-xs text-violet-400 hover:underline cursor-pointer">
         Reset Rooftop filter tag
       </button>
     );
@@ -33,11 +29,7 @@ const SingleRemovableBadgeDemo: React.FC = () => {
 
   return (
     <SnippetBox>
-      <Badge
-        variant={BadgeVariant.ACCENT}
-        onRemove={actionRemoveTag}
-        removeLabel="Remove Rooftop tag"
-      >
+      <Badge variant={BadgeVariant.ACCENT} onRemove={actionRemoveTag} removeLabel="Remove Rooftop tag">
         Rooftop
       </Badge>
     </SnippetBox>
@@ -51,8 +43,7 @@ const SingleRemovableBadgeDemo: React.FC = () => {
 const badgeVariants: DocVariantItem[] = [
   {
     title: 'Semantic Color Palettes',
-    description:
-      'Six semantic tint and border treatments across dark neutral backgrounds.',
+    description: 'Six semantic tint and border treatments across dark neutral backgrounds.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-2.5">
         <Badge variant={BadgeVariant.DEFAULT}>Default</Badge>
@@ -87,8 +78,7 @@ const badgeVariants: DocVariantItem[] = [
   },
   {
     title: 'Icon Badges (Leading Icons)',
-    description:
-      'Pairs compact 12px leading icons (`leftIcon`) with badge labels for metadata categorization.',
+    description: 'Pairs compact 12px leading icons (`leftIcon`) with badge labels for metadata categorization.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-2.5">
         <Badge variant={BadgeVariant.WARNING} leftIcon={<Flame className="h-3 w-3" />}>
@@ -105,8 +95,7 @@ const badgeVariants: DocVariantItem[] = [
   },
   {
     title: 'Size Scale (XS, SM, MD)',
-    description:
-      'Three compact typography scales for inline metadata, card headers, and filter bars.',
+    description: 'Three compact typography scales for inline metadata, card headers, and filter bars.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-2.5">
         <Badge size={BadgeSize.XS} variant={BadgeVariant.ACCENT}>
@@ -123,8 +112,7 @@ const badgeVariants: DocVariantItem[] = [
   },
   {
     title: 'Removable Filter Chip (onRemove)',
-    description:
-      'Supplying `onRemove` appends an accessible dismiss button for active search or category tags.',
+    description: 'Supplying `onRemove` appends an accessible dismiss button for active search or category tags.',
     render: () => <SingleRemovableBadgeDemo />,
   },
 ];

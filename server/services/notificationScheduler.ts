@@ -134,14 +134,16 @@ export function checkScheduledNotifications(referenceDate: Date = new Date()): D
         body: record.body,
         tag: `tonight-reminder-${currentSlot}`,
         data: { url: '/', slot: currentSlot },
-      }).then((result) => {
-        if (result.shouldUnsubscribe) {
-          settings.pushSubscription = undefined;
-          saveDb();
-        }
-      }).catch((err) => {
-        console.error(`Web push error for user ${user.id}:`, err);
-      });
+      })
+        .then((result) => {
+          if (result.shouldUnsubscribe) {
+            settings.pushSubscription = undefined;
+            saveDb();
+          }
+        })
+        .catch((err) => {
+          console.error(`Web push error for user ${user.id}:`, err);
+        });
     }
   }
 
@@ -157,7 +159,7 @@ export function checkScheduledNotifications(referenceDate: Date = new Date()): D
  */
 export function getSchedulerStatus(): SchedulerStatus {
   const activeSubscribersCount = db.users.filter(
-    (u) => u.notificationsEnabled && Boolean(u.notificationSettings)
+    (u) => u.notificationsEnabled && Boolean(u.notificationSettings),
   ).length;
 
   return {

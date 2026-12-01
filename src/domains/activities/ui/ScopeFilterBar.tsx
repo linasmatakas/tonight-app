@@ -1,24 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ChevronDown,
-  Clock,
-  History,
-  Search,
-  X,
-} from 'lucide-react';
+import { ChevronDown, Clock, History, Search, X } from 'lucide-react';
 import { useDebouncedValue } from '#shared/hooks/useDebouncedValue';
 import { useAppForm, useFormSync } from '#shared/hooks/ui';
-import {
-  feedFilterFormSchema,
-  type FeedFilterFormValues,
-} from '#shared/schemas/routes';
+import { feedFilterFormSchema, type FeedFilterFormValues } from '#shared/schemas/routes';
 import { useModal } from '#shared/store/ui';
 import { useSelectedCity } from '#domains/places';
-import {
-  ALL_CATEGORY_FILTER_OPTION,
-  getCategoriesForScope,
-  toCategoryOption,
-} from '#shared/data/categories';
+import { ALL_CATEGORY_FILTER_OPTION, getCategoriesForScope, toCategoryOption } from '#shared/data/categories';
 import {
   ALL_FILTER,
   BadgeSize,
@@ -52,12 +39,7 @@ import {
   Stack,
 } from '#shared/ui';
 import { cn } from '#shared/utils/classNames';
-import {
-  buildFeedScopeOptions,
-  FEED_SORT_OPTIONS,
-  FEED_VIEW_OPTIONS,
-  getFeedScopeHeading,
-} from './scopeOptions';
+import { buildFeedScopeOptions, FEED_SORT_OPTIONS, FEED_VIEW_OPTIONS, getFeedScopeHeading } from './scopeOptions';
 import { useFeedFilters } from './useFeedFilters';
 
 const INITIAL_VISIBLE_CATEGORY_COUNT = 4;
@@ -78,10 +60,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
 
   const [showAllCategories, setShowAllCategories] = useState(false);
 
-  const handleValuesChange = (
-    changed: Partial<FeedFilterFormValues>,
-    allValues: FeedFilterFormValues
-  ) => {
+  const handleValuesChange = (changed: Partial<FeedFilterFormValues>, allValues: FeedFilterFormValues) => {
     if ('q' in changed && Object.keys(changed).length === 1) {
       return;
     }
@@ -105,56 +84,39 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   const debouncedSearch = useDebouncedValue(activeSearch, SEARCH_DEBOUNCE_MS);
 
   useEffect(() => {
-    if (
-      debouncedSearch === activeSearch &&
-      debouncedSearch.trim() !== filters.q
-    ) {
+    if (debouncedSearch === activeSearch && debouncedSearch.trim() !== filters.q) {
       updateFilters({ q: debouncedSearch });
     }
   }, [activeSearch, debouncedSearch, filters.q, updateFilters]);
 
-  const currentCategories = useMemo(
-    () => getCategoriesForScope(activeScope),
-    [activeScope]
-  );
-  const hasMoreCategories =
-    currentCategories.length > INITIAL_VISIBLE_CATEGORY_COUNT;
+  const currentCategories = useMemo(() => getCategoriesForScope(activeScope), [activeScope]);
+  const hasMoreCategories = currentCategories.length > INITIAL_VISIBLE_CATEGORY_COUNT;
 
   const isSelectedCategoryHidden = useMemo(() => {
     if (activeCategory === ALL_FILTER) {
       return false;
     }
-    const selectedIndex = currentCategories.findIndex(
-      (c) => c.id === activeCategory
-    );
+    const selectedIndex = currentCategories.findIndex((c) => c.id === activeCategory);
     return selectedIndex >= INITIAL_VISIBLE_CATEGORY_COUNT;
   }, [activeCategory, currentCategories]);
 
   const isExpanded = showAllCategories || isSelectedCategoryHidden;
 
   const visibleCategories = useMemo(
-    () =>
-      isExpanded
-        ? currentCategories
-        : currentCategories.slice(0, INITIAL_VISIBLE_CATEGORY_COUNT),
-    [currentCategories, isExpanded]
+    () => (isExpanded ? currentCategories : currentCategories.slice(0, INITIAL_VISIBLE_CATEGORY_COUNT)),
+    [currentCategories, isExpanded],
   );
 
-  const scopeOptions = useMemo(
-    () => buildFeedScopeOptions(selectedCity.city),
-    [selectedCity.city]
-  );
+  const scopeOptions = useMemo(() => buildFeedScopeOptions(selectedCity.city), [selectedCity.city]);
 
   const categoryOptions = useMemo(
     () => [ALL_CATEGORY_FILTER_OPTION, ...visibleCategories.map(toCategoryOption)],
-    [visibleCategories]
+    [visibleCategories],
   );
 
   const actionScopeChange = (newScope: ScopeFilter) => {
     const currentCategory = form.getValue('category');
-    const validInNewScope = getCategoriesForScope(newScope).some(
-      (c) => c.id === currentCategory
-    );
+    const validInNewScope = getCategoriesForScope(newScope).some((c) => c.id === currentCategory);
     if (!validInNewScope && currentCategory !== ALL_FILTER) {
       form.resetDependentFields({ category: ALL_FILTER });
     }
@@ -217,9 +179,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
               type="text"
               aria-label="Search plans, venues, vibes"
               placeholder="Search plans, venues, vibes..."
-              leftElement={
-                <Icon icon={Search} size={IconSize.MD} tone={IconTone.MUTED} />
-              }
+              leftElement={<Icon icon={Search} size={IconSize.MD} tone={IconTone.MUTED} />}
               rightElement={
                 activeSearch ? (
                   <IconButton
@@ -265,19 +225,11 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
                   icon={ChevronDown}
                   size={IconSize.XS}
                   tone={IconTone.MUTED}
-                  className={cn(
-                    'transition-transform duration-200',
-                    isExpanded && 'rotate-180'
-                  )}
+                  className={cn('transition-transform duration-200', isExpanded && 'rotate-180')}
                 />
               }
-              title={
-                isExpanded ? 'Show fewer categories' : 'Show all categories'
-              }
-              className={cn(
-                'shrink-0',
-                !isExpanded && 'border-dashed bg-transparent'
-              )}
+              title={isExpanded ? 'Show fewer categories' : 'Show all categories'}
+              className={cn('shrink-0', !isExpanded && 'border-dashed bg-transparent')}
             >
               {isExpanded ? (
                 <span>Less</span>
@@ -310,9 +262,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
               <Badge
                 variant={BadgeVariant.MUTED}
                 size={BadgeSize.SM}
-                leftIcon={
-                  <Icon icon={Clock} size={IconSize.XS} tone={IconTone.WARNING} />
-                }
+                leftIcon={<Icon icon={Clock} size={IconSize.XS} tone={IconTone.WARNING} />}
                 title="Tonight plans stay live until 6:00 AM the next morning, then automatically archive"
               >
                 Cutoff 6:00 AM
@@ -325,9 +275,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
                 onClick={actionTogglePast}
                 icon={<Icon icon={History} size={IconSize.XS} />}
                 label={activePast ? 'Showing Past' : 'Include past night'}
-                title={
-                  activePast ? 'Hide past archived plans' : 'Show past plans'
-                }
+                title={activePast ? 'Hide past archived plans' : 'Show past plans'}
                 className="rounded-full py-0.5 text-micro"
                 accentColor="bg-warning-surface border-warning-line text-warning-content hover:border-warning-fill"
               />

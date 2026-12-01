@@ -20,32 +20,15 @@ import {
   IconTone,
 } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
-import {
-  ActivitiesRoutePath,
-  buildActivityShareUrl,
-} from '../utils/activityRoutes';
-import {
-  ClipboardErrorReason,
-  copyTextToClipboard,
-} from '#shared/services/clipboardService';
+import { ActivitiesRoutePath, buildActivityShareUrl } from '../utils/activityRoutes';
+import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { getCategoryMeta } from '#shared/data/categories';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import { formatTimeAgo } from '#shared/utils/time';
-import {
-  Card,
-  Divider,
-  Dot,
-  Button,
-  IconButton,
-  Badge,
-  Avatar,
-  Stack,
-  Row,
-  Icon,
-} from '#shared/ui';
+import { Card, Divider, Dot, Button, IconButton, Badge, Avatar, Stack, Row, Icon } from '#shared/ui';
 import { cn } from '#shared/utils/classNames';
 
 export interface ActivityCardProps {
@@ -55,14 +38,9 @@ export interface ActivityCardProps {
   key?: React.Key;
 }
 
-export function ActivityCard({
-  activity,
-  mode = ActivityCardMode.CARD,
-  onDeleted,
-}: ActivityCardProps) {
+export function ActivityCard({ activity, mode = ActivityCardMode.CARD, onDeleted }: ActivityCardProps) {
   const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
-  const { runTogglePlusOne, runDeleteActivity, deletingActivityId } =
-    useActivityActions();
+  const { runTogglePlusOne, runDeleteActivity, deletingActivityId } = useActivityActions();
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
   const user = useAuth((s) => s.user);
@@ -73,11 +51,7 @@ export function ActivityCard({
   const isDetail = mode === ActivityCardMode.DETAIL;
   const isDoingThis =
     !!activity.hasPlusOned ||
-    myTonightActivities.some(
-      (a) =>
-        a.id === activity.id ||
-        a.title.toLowerCase() === activity.title.toLowerCase()
-    );
+    myTonightActivities.some((a) => a.id === activity.id || a.title.toLowerCase() === activity.title.toLowerCase());
 
   const isHome = activity.scope === PlanScope.HOME;
   const catMeta = getCategoryMeta(activity.category, activity.scope);
@@ -100,19 +74,11 @@ export function ActivityCard({
     }
 
     if (result.reason === ClipboardErrorReason.UNAVAILABLE) {
-      triggerToast(
-        'Clipboard unavailable',
-        'Your browser does not allow clipboard copying',
-        ToastVariant.WARNING
-      );
+      triggerToast('Clipboard unavailable', 'Your browser does not allow clipboard copying', ToastVariant.WARNING);
       return;
     }
 
-    triggerToast(
-      'Could not copy to clipboard',
-      'Permission denied or clipboard unavailable',
-      ToastVariant.ERROR
-    );
+    triggerToast('Could not copy to clipboard', 'Permission denied or clipboard unavailable', ToastVariant.ERROR);
   };
 
   const actionOpenVenueMap = () => {
@@ -145,11 +111,7 @@ export function ActivityCard({
         <Row between sm>
           {/* Category Pill & Your Post badge */}
           <Row wrap xs>
-            <Badge
-              size={BadgeSize.SM}
-              leftIcon={<span>{catMeta.emoji}</span>}
-              className={catMeta.accentColor}
-            >
+            <Badge size={BadgeSize.SM} leftIcon={<span>{catMeta.emoji}</span>} className={catMeta.accentColor}>
               {catMeta.name}
             </Badge>
             {isMine && (
@@ -167,11 +129,7 @@ export function ActivityCard({
               </Badge>
             )}
             <span className="text-caption">
-              {formatTimeAgo(
-                activity.createdAt instanceof Date
-                  ? activity.createdAt
-                  : new Date(activity.createdAt)
-              )}
+              {formatTimeAgo(activity.createdAt instanceof Date ? activity.createdAt : new Date(activity.createdAt))}
             </span>
           </Row>
         </Row>
@@ -194,12 +152,7 @@ export function ActivityCard({
           </h3>
 
           {activity.description && (
-            <p
-              className={cn(
-                'text-body-muted leading-relaxed',
-                isDetail ? 'whitespace-pre-wrap' : 'line-clamp-2'
-              )}
-            >
+            <p className={cn('text-body-muted leading-relaxed', isDetail ? 'whitespace-pre-wrap' : 'line-clamp-2')}>
               {activity.description}
             </p>
           )}
@@ -281,11 +234,7 @@ export function ActivityCard({
               <span className="text-body-small font-medium text-content-primary truncate max-w-[110px] sm:max-w-[160px]">
                 {activity.anonymousAuthor?.alias || 'Anonymous Owl'}
               </span>
-              {isMine && (
-                <span className="text-micro text-accent-content font-medium">
-                  You created this
-                </span>
-              )}
+              {isMine && <span className="text-micro text-accent-content font-medium">You created this</span>}
             </Stack>
           </Row>
 
@@ -366,7 +315,7 @@ export function ActivityCard({
                     <span
                       className={cn(
                         'flex h-5 w-5 items-center justify-center rounded-full bg-accent-surface text-accent-content font-extrabold group-hover:bg-accent-fill group-hover:text-content-on-accent text-micro transition-all',
-                        animatingPlus && 'scale-125'
+                        animatingPlus && 'scale-125',
                       )}
                     >
                       +1

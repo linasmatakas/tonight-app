@@ -11,14 +11,10 @@ interface DependencyEdge {
   readonly resolved: string;
 }
 
-type ModuleDependencyMap = ReadonlyMap<
-  string,
-  { readonly dependencies: ReadonlyArray<DependencyEdge> }
->;
+type ModuleDependencyMap = ReadonlyMap<string, { readonly dependencies: ReadonlyArray<DependencyEdge> }>;
 
 type CompiledTargetPattern =
-  | { readonly regex: RegExp }
-  | { readonly template: string; readonly cache: Map<string, RegExp> };
+  { readonly regex: RegExp } | { readonly template: string; readonly cache: Map<string, RegExp> };
 
 interface CompiledRule {
   readonly rule: BoundaryForbiddenRule;
@@ -30,31 +26,21 @@ interface CompiledRule {
 }
 
 const CAPTURE_REF_REGEX = /\$\d+/;
-const compiledRuleSetCache = new WeakMap<
-  BoundaryRuleSet,
-  readonly CompiledRule[]
->();
-const sliceGraphCache = new WeakMap<
-  ModuleDependencyMap,
-  Map<string, Map<string, Set<string>>>
->();
+const compiledRuleSetCache = new WeakMap<BoundaryRuleSet, readonly CompiledRule[]>();
+const sliceGraphCache = new WeakMap<ModuleDependencyMap, Map<string, Map<string, Set<string>>>>();
 
-function toPatternArray(
-  value?: string | readonly string[]
-): readonly string[] {
+function toPatternArray(value?: string | readonly string[]): readonly string[] {
   if (!value) {
     return [];
   }
   return typeof value === 'string' ? [value] : value;
 }
 
-function compileTargetPatterns(
-  value?: string | readonly string[]
-): readonly CompiledTargetPattern[] {
+function compileTargetPatterns(value?: string | readonly string[]): readonly CompiledTargetPattern[] {
   return toPatternArray(value).map((pattern) =>
     CAPTURE_REF_REGEX.test(pattern)
       ? { template: pattern, cache: new Map<string, RegExp>() }
-      : { regex: new RegExp(pattern) }
+      : { regex: new RegExp(pattern) },
   );
 }
 
@@ -82,10 +68,7 @@ function getCompiledRules(ruleSet: BoundaryRuleSet): readonly CompiledRule[] {
   return compiled;
 }
 
-function matchCompiledFrom(
-  fromPath: string,
-  compiled: CompiledRule
-): readonly (string | undefined)[] | undefined {
+function matchCompiledFrom(fromPath: string, compiled: CompiledRule): readonly (string | undefined)[] | undefined {
   if (compiled.fromPathNot.some((re) => re.test(fromPath))) {
     return undefined;
   }
@@ -104,14 +87,14 @@ function matchCompiledFrom(
 function matchesTargetPattern(
   entry: CompiledTargetPattern,
   fromMatch: readonly (string | undefined)[],
-  toPath: string
+  toPath: string,
 ): boolean {
   if ('regex' in entry) {
     return entry.regex.test(toPath);
   }
   const substituted = entry.template.replace(
     /\$(\d+)/g,
-    (_, groupIndex: string) => fromMatch[Number(groupIndex)] ?? ''
+    (_, groupIndex: string) => fromMatch[Number(groupIndex)] ?? '',
   );
   let regex = entry.cache.get(substituted);
   if (!regex) {
@@ -125,7 +108,7 @@ function canReach<TEdge>(
   start: string,
   goal: string,
   getEdges: (node: string) => Iterable<TEdge>,
-  getTarget: (edge: TEdge) => string
+  getTarget: (edge: TEdge) => string,
 ): boolean {
   const visited = new Set<string>();
   const stack: string[] = [start];
@@ -151,7 +134,7 @@ function canReach<TEdge>(
 function getSliceAdjacencyGraph(
   modulesBySource: ModuleDependencyMap,
   slicePattern: string,
-  sliceRegex: RegExp
+  sliceRegex: RegExp,
 ): Map<string, Set<string>> {
   let byPattern = sliceGraphCache.get(modulesBySource);
   if (!byPattern) {
@@ -199,7 +182,7 @@ export function evaluateEdgeViolations(
   toPath: string,
   ruleSet: BoundaryRuleSet | undefined,
   modulesBySource: ModuleDependencyMap,
-  isDirectImport = true
+  isDirectImport = true,
 ): BoundaryForbiddenRule[] {
   if (!ruleSet) {
     return [];
@@ -217,14 +200,7 @@ export function evaluateEdgeViolations(
     }
 
     if (rule.to.circular) {
-      if (
-        canReach(
-          toPath,
-          fromPath,
-          (p) => modulesBySource.get(p)?.dependencies ?? [],
-          getDepTarget
-        )
-      ) {
+      if (canReach(toPath, fromPath, (p) => modulesBySource.get(p)?.dependencies ?? [], getDepTarget)) {
         matched.push(rule);
       }
       continue;
@@ -235,37 +211,18 @@ export function evaluateEdgeViolations(
       const fromSlice = regex.exec(fromPath)?.[1];
       const toSlice = regex.exec(toPath)?.[1];
       if (fromSlice && toSlice && fromSlice !== toSlice) {
-        const sliceAdj = getSliceAdjacencyGraph(
-          modulesBySource,
-          pattern,
-          regex
-        );
-        if (
-          canReach(
-            toSlice,
-            fromSlice,
-            (s) => sliceAdj.get(s) ?? [],
-            identityTarget
-          )
-        ) {
+        const sliceAdj = getSliceAdjacencyGraph(modulesBySource, pattern, regex);
+        if (canReach(toSlice, fromSlice, (s) => sliceAdj.get(s) ?? [], identityTarget)) {
           matched.push(rule);
         }
       }
       continue;
     }
 
-    if (
-      compiled.toPathNot.some((entry) =>
-        matchesTargetPattern(entry, fromMatch, toPath)
-      )
-    ) {
+    if (compiled.toPathNot.some((entry) => matchesTargetPattern(entry, fromMatch, toPath))) {
       continue;
     }
-    if (
-      compiled.toPath.some((entry) =>
-        matchesTargetPattern(entry, fromMatch, toPath)
-      )
-    ) {
+    if (compiled.toPath.some((entry) => matchesTargetPattern(entry, fromMatch, toPath))) {
       matched.push(rule);
     }
   }

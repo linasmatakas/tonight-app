@@ -564,7 +564,7 @@ export const CURATED_VENUES: VenueSuggestion[] = [
     recommendedPlan: 'Late-night toasted pita döner stuffed with roasted vegetables, feta and lemon juice',
     popularFor: 'World famous Berlin vegetable döner kebap',
     rating: 4.6,
-  }
+  },
 ];
 
 export function getVenuesForCity(city: string, category?: string): VenueSuggestion[] {
@@ -581,7 +581,7 @@ export function getVenuesForCity(city: string, category?: string): VenueSuggesti
 export function searchVenues(query: string, city: string, category?: string): VenueSuggestion[] {
   const normalizedQuery = query.toLowerCase().trim();
   const cityVenues = CURATED_VENUES.filter(
-    (v) => v.city.toLowerCase() === city.toLowerCase() || city.toLowerCase() === ALL_FILTER
+    (v) => v.city.toLowerCase() === city.toLowerCase() || city.toLowerCase() === ALL_FILTER,
   );
 
   if (!normalizedQuery) {
@@ -609,7 +609,7 @@ export function findMatchingVenue(nameOrQuery: string, city: string): VenueSugge
   const qTokens = q.split(/\s+/).filter((t) => t.length > 2 && t !== 'the' && t !== 'and' && t !== 'club' && t !== 'bar');
 
   const cityVenues = CURATED_VENUES.filter(
-    (v) => !city || v.city.toLowerCase() === city.toLowerCase() || city.toLowerCase() === ALL_FILTER
+    (v) => !city || v.city.toLowerCase() === city.toLowerCase() || city.toLowerCase() === ALL_FILTER,
   );
 
   // Exact or direct inclusion match

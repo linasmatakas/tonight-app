@@ -1,12 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import {
-  Sparkles,
-  Shuffle,
-  Home,
-  Building2,
-  Globe,
-  RefreshCw,
-} from 'lucide-react';
+import { Sparkles, Shuffle, Home, Building2, Globe, RefreshCw } from 'lucide-react';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
@@ -48,22 +41,14 @@ import {
   Row,
 } from '#shared/ui';
 import { useSuggestionsState } from '../state/useSuggestionsState';
-import {
-  DecisiveMood,
-  isSuggestionInPlans,
-} from '../utils/suggestionFilters';
+import { DecisiveMood, isSuggestionInPlans } from '../utils/suggestionFilters';
 import { SuggestionCard } from './SuggestionCard';
 
 const MOOD_CHIP_ACCENT = 'bg-content-primary text-app-surface font-semibold shadow-sm';
 
 export type SuggestionsModalProps = BaseModalProps<SuggestionsModalPayload>;
 
-export function SuggestionsModal({
-  isOpen,
-  onClose,
-  payload,
-  onExitComplete,
-}: SuggestionsModalProps) {
+export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: SuggestionsModalProps) {
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
@@ -86,10 +71,7 @@ export function SuggestionsModal({
     selectMood,
     resetAi,
     viewAllMoves,
-  } = useSuggestionsState(
-    payload?.initialScope ?? ScopeFilter.CITY,
-    selectedCity.city
-  );
+  } = useSuggestionsState(payload?.initialScope ?? ScopeFilter.CITY, selectedCity.city);
 
   const actionGenerateAi = async () => {
     const outcome = await generateAi();
@@ -236,9 +218,21 @@ export function SuggestionsModal({
             options={[
               { value: DecisiveMood.ALL, label: 'All Moves', accentColor: MOOD_CHIP_ACCENT },
               { value: DecisiveMood.COZY, label: '🛋️ Chill & Cozy', accentColor: MOOD_CHIP_ACCENT },
-              { value: DecisiveMood.FOOD_DRINK, label: '🍷 Food & Drink', accentColor: MOOD_CHIP_ACCENT },
-              { value: DecisiveMood.CINEMA_SHOWS, label: '🎬 Cinema & Shows', accentColor: MOOD_CHIP_ACCENT },
-              { value: DecisiveMood.NIGHTLIFE, label: '⚡ Social & Out', accentColor: MOOD_CHIP_ACCENT },
+              {
+                value: DecisiveMood.FOOD_DRINK,
+                label: '🍷 Food & Drink',
+                accentColor: MOOD_CHIP_ACCENT,
+              },
+              {
+                value: DecisiveMood.CINEMA_SHOWS,
+                label: '🎬 Cinema & Shows',
+                accentColor: MOOD_CHIP_ACCENT,
+              },
+              {
+                value: DecisiveMood.NIGHTLIFE,
+                label: '⚡ Social & Out',
+                accentColor: MOOD_CHIP_ACCENT,
+              },
             ]}
             value={selectedMood}
             onChange={actionSelectMood}

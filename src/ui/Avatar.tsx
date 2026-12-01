@@ -97,24 +97,16 @@ export function Avatar({
   const resolvedColor = avatarColorClasses[activeColorKey] || 'bg-accent-fill';
 
   return (
-    <div
-      className={cn('relative inline-flex shrink-0 select-none', className)}
-      title={title || name}
-    >
+    <div className={cn('relative inline-flex shrink-0 select-none', className)} title={title || name}>
       <div
         className={cn(
           container,
           'rounded-full overflow-hidden flex items-center justify-center font-bold text-white shadow-sm ring-1 ring-app-surface',
-          resolvedColor
+          resolvedColor,
         )}
       >
         {src ? (
-          <img
-            src={src}
-            alt={name}
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
+          <img src={src} alt={name} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         ) : isAnonymous ? (
           <Shield className={cn(icon, 'text-white')} />
         ) : name ? (
@@ -129,7 +121,7 @@ export function Avatar({
           className={cn(
             'absolute bottom-0 right-0 rounded-full ring-app-surface',
             indicator,
-            isOnline ? 'bg-success-fill' : 'bg-content-muted'
+            isOnline ? 'bg-success-fill' : 'bg-content-muted',
           )}
         />
       )}

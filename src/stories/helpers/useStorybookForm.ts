@@ -2,11 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { z } from 'zod';
 import { useAppForm } from '#shared/hooks/ui';
 import type { UseAppFormOptions } from '#shared/types';
-import type {
-  StorybookFormControlArgs,
-  UseStorybookFormOptions,
-  UseStorybookFormReturn,
-} from './types';
+import type { StorybookFormControlArgs, UseStorybookFormOptions, UseStorybookFormReturn } from './types';
 
 /**
  * Shared single-field Storybook form harness built on `useAppForm`.
@@ -16,28 +12,20 @@ import type {
  */
 export function useStorybookForm<TProps extends StorybookFormControlArgs<unknown>>(
   props: TProps,
-  options: UseStorybookFormOptions<boolean> & { isBoolean: true }
+  options: UseStorybookFormOptions<boolean> & { isBoolean: true },
 ): UseStorybookFormReturn<TProps, boolean>;
 export function useStorybookForm<TProps extends StorybookFormControlArgs<unknown>>(
   props: TProps,
-  options?: UseStorybookFormOptions<string>
+  options?: UseStorybookFormOptions<string>,
 ): UseStorybookFormReturn<TProps, string>;
 export function useStorybookForm<TProps extends StorybookFormControlArgs<unknown>>(
   props: TProps,
-  options?: UseStorybookFormOptions<string | boolean>
+  options?: UseStorybookFormOptions<string | boolean>,
 ): UseStorybookFormReturn<TProps, string> | UseStorybookFormReturn<TProps, boolean> {
-  const {
-    value,
-    onChange: _onChange,
-    onBlur: _onBlur,
-    name: _name,
-    fieldStore: _fieldStore,
-    ...controlProps
-  } = props;
+  const { value, onChange: _onChange, onBlur: _onBlur, name: _name, fieldStore: _fieldStore, ...controlProps } = props;
 
   const isBooleanField =
-    options?.isBoolean ??
-    (typeof value === 'boolean' || typeof options?.defaultValue === 'boolean');
+    options?.isBoolean ?? (typeof value === 'boolean' || typeof options?.defaultValue === 'boolean');
 
   const required = Boolean(controlProps.required);
   const maxLength = controlProps.maxLength;
@@ -54,9 +42,7 @@ export function useStorybookForm<TProps extends StorybookFormControlArgs<unknown
       rule = rule.min(1, requiredMessage);
     }
     if (maxLength !== undefined) {
-      const msg = maxLengthMessage
-        ? maxLengthMessage(maxLength)
-        : `Cannot exceed ${maxLength} characters.`;
+      const msg = maxLengthMessage ? maxLengthMessage(maxLength) : `Cannot exceed ${maxLength} characters.`;
       rule = rule.max(maxLength, msg);
     }
 
@@ -87,9 +73,6 @@ export function useStorybookForm<TProps extends StorybookFormControlArgs<unknown
   return {
     form,
     field,
-    controlProps: controlProps as Omit<
-      TProps,
-      'value' | 'onChange' | 'onBlur' | 'name' | 'fieldStore'
-    >,
+    controlProps: controlProps as Omit<TProps, 'value' | 'onChange' | 'onBlur' | 'name' | 'fieldStore'>,
   } as UseStorybookFormReturn<TProps, string> | UseStorybookFormReturn<TProps, boolean>;
 }

@@ -67,11 +67,10 @@ export function Card({
         compact ? 'rounded-control p-3.5' : 'rounded-surface',
         !compact && padded && 'p-card sm:p-5',
         variantStyles[variant],
-        className
+        className,
       )}
     >
       {children}
     </div>
   );
 }
-

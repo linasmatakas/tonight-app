@@ -1,20 +1,9 @@
 import { z } from 'zod';
-import {
-  ALL_FILTER,
-  CityCategory,
-  FeedSortOrder,
-  FeedViewMode,
-  HomeCategory,
-  ScopeFilter,
-} from '#shared/types';
+import { ALL_FILTER, CityCategory, FeedSortOrder, FeedViewMode, HomeCategory, ScopeFilter } from '#shared/types';
 
 const FEED_QUERY_MAX_LENGTH = 100;
 
-const categoryFilterSchema = z.union([
-  z.literal(ALL_FILTER),
-  z.nativeEnum(CityCategory),
-  z.nativeEnum(HomeCategory),
-]);
+const categoryFilterSchema = z.union([z.literal(ALL_FILTER), z.nativeEnum(CityCategory), z.nativeEnum(HomeCategory)]);
 
 const optionalBooleanParamSchema = z
   .union([z.boolean(), z.enum(['true', 'false'])])

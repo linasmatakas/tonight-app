@@ -1,23 +1,9 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { z } from 'zod';
-import {
-  Form,
-  FormErrorBanner,
-  InputField,
-  Select,
-  SelectableGroup,
-  Toggle,
-  Button,
-  Badge,
-} from '#shared/ui';
+import { Form, FormErrorBanner, InputField, Select, SelectableGroup, Toggle, Button, Badge } from '#shared/ui';
 import { useAppForm } from '#shared/hooks/ui';
-import {
-  ButtonVariant,
-  ButtonSize,
-  BadgeVariant,
-  SelectableItemVariant,
-} from '#shared/types';
+import { ButtonVariant, ButtonSize, BadgeVariant, SelectableItemVariant } from '#shared/types';
 import type { DocVariantItem } from '../storybookDocs';
 import { playForm } from './Form.play';
 
@@ -26,10 +12,7 @@ import { playForm } from './Form.play';
 // ============================================================================
 
 const planFormSchema = z.object({
-  title: z
-    .string()
-    .min(3, 'Title must be at least 3 characters')
-    .max(35, 'Title cannot exceed 35 characters'),
+  title: z.string().min(3, 'Title must be at least 3 characters').max(35, 'Title cannot exceed 35 characters'),
   city: z.string().min(1, 'Please select a city'),
   vibe: z.string().min(1, 'Select a vibe'),
   isAnonymous: z.boolean(),
@@ -101,20 +84,10 @@ const FormHarnessDemo: React.FC<{ bannerError?: string }> = ({ bannerError }) =>
         />
 
         <div className="flex items-center justify-between pt-2 border-t border-zinc-800/80">
-          <Button
-            type="button"
-            variant={ButtonVariant.GHOST}
-            size={ButtonSize.SM}
-            onClick={actionResetForm}
-          >
+          <Button type="button" variant={ButtonVariant.GHOST} size={ButtonSize.SM} onClick={actionResetForm}>
             Reset
           </Button>
-          <Button
-            type="submit"
-            variant={ButtonVariant.PRIMARY}
-            size={ButtonSize.SM}
-            isLoading={form.isSubmitting}
-          >
+          <Button type="submit" variant={ButtonVariant.PRIMARY} size={ButtonSize.SM} isLoading={form.isSubmitting}>
             {isDirty ? 'Publish Changes' : 'Publish Plan'}
           </Button>
         </div>
@@ -122,9 +95,7 @@ const FormHarnessDemo: React.FC<{ bannerError?: string }> = ({ bannerError }) =>
 
       {submittedPayload ? (
         <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3 flex items-center justify-between gap-2">
-          <code className="text-[11px] text-emerald-300 truncate">
-            {JSON.stringify(submittedPayload)}
-          </code>
+          <code className="text-[11px] text-emerald-300 truncate">{JSON.stringify(submittedPayload)}</code>
           <Badge variant={BadgeVariant.SUCCESS}>Validated</Badge>
         </div>
       ) : undefined}
@@ -264,7 +235,7 @@ const formVariants: DocVariantItem[] = [
   {
     title: 'Schema-Driven Form with Isolated Field Stores',
     description:
-      'Spreading `{...form.getField(\'fieldName\')}` wires each control to its own `FormFieldStore` so typing never re-renders the parent form.',
+      "Spreading `{...form.getField('fieldName')}` wires each control to its own `FormFieldStore` so typing never re-renders the parent form.",
     render: () => <FormHarnessDemo />,
     code: FORM_HARNESS_SNIPPET,
   },

@@ -8,10 +8,7 @@ export enum DecisiveMood {
   NIGHTLIFE = 'nightlife',
 }
 
-export function filterSuggestionsByMood(
-  items: readonly SuggestionItem[],
-  mood: DecisiveMood
-): SuggestionItem[] {
+export function filterSuggestionsByMood(items: readonly SuggestionItem[], mood: DecisiveMood): SuggestionItem[] {
   if (mood === DecisiveMood.ALL) {
     return [...items];
   }
@@ -32,12 +29,7 @@ export function filterSuggestionsByMood(
           type.includes('movie')
         );
       case DecisiveMood.FOOD_DRINK:
-        return (
-          cat.includes('dining') ||
-          cat.includes('cooking') ||
-          cat.includes('drinks') ||
-          cat.includes('food')
-        );
+        return cat.includes('dining') || cat.includes('cooking') || cat.includes('drinks') || cat.includes('food');
       case DecisiveMood.CINEMA_SHOWS:
         return (
           type.includes('movie') ||
@@ -61,12 +53,7 @@ export function filterSuggestionsByMood(
   });
 }
 
-export function isSuggestionInPlans(
-  item: SuggestionItem,
-  myTonightActivities: readonly Activity[]
-): boolean {
+export function isSuggestionInPlans(item: SuggestionItem, myTonightActivities: readonly Activity[]): boolean {
   const normalizedTitle = item.title.toLowerCase().trim();
-  return myTonightActivities.some(
-    (a) => a.title.toLowerCase().trim() === normalizedTitle
-  );
+  return myTonightActivities.some((a) => a.title.toLowerCase().trim() === normalizedTitle);
 }

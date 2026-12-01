@@ -10,15 +10,10 @@ import {
   type SvgCurveLine,
   type TransitiveCallerImpact,
 } from '#storybook/overview/dependencyGraphTypes';
-import {
-  CATEGORY_META,
-  type CategoryHeaderMeta,
-} from './dependencyMapConfig';
+import { CATEGORY_META, type CategoryHeaderMeta } from './dependencyMapConfig';
 
 export function isTypesOrDataCategory(category: SrcLayerCategory): boolean {
-  return (
-    category === SrcLayerCategory.TYPES || category === SrcLayerCategory.DATA
-  );
+  return category === SrcLayerCategory.TYPES || category === SrcLayerCategory.DATA;
 }
 
 export interface CategoryGroup {
@@ -76,10 +71,7 @@ interface DomainGraphStats {
   relationHint: string;
 }
 
-function computeDomainGraphStats(
-  allNodes: SrcGraphNode[],
-  edges: SrcGraphEdge[]
-): Map<string, DomainGraphStats> {
+function computeDomainGraphStats(allNodes: SrcGraphNode[], edges: SrcGraphEdge[]): Map<string, DomainGraphStats> {
   const nodeById = new Map(allNodes.map((n) => [n.id, n]));
   const consumedDomainKeys = new Map<string, Set<string>>();
   const dependentDomainKeys = new Map<string, Set<string>>();
@@ -116,23 +108,13 @@ function computeDomainGraphStats(
       dependentDomainKeys.set(toDomain, dependents);
 
       const toLabel = formatDomainLabel(toDomain);
-      const consumedLabels =
-        consumedLabelsByDomain.get(fromDomain) ?? new Set<string>();
-      consumedLabels.add(
-        toNode.category === SrcLayerCategory.WIDGETS
-          ? `${toLabel} Widgets`
-          : toLabel
-      );
+      const consumedLabels = consumedLabelsByDomain.get(fromDomain) ?? new Set<string>();
+      consumedLabels.add(toNode.category === SrcLayerCategory.WIDGETS ? `${toLabel} Widgets` : toLabel);
       consumedLabelsByDomain.set(fromDomain, consumedLabels);
 
-      if (
-        toNode.category === SrcLayerCategory.STORE ||
-        toNode.category === SrcLayerCategory.WIDGETS
-      ) {
+      if (toNode.category === SrcLayerCategory.STORE || toNode.category === SrcLayerCategory.WIDGETS) {
         const exported = exportedKindsByDomain.get(toDomain) ?? new Set<string>();
-        exported.add(
-          toNode.category === SrcLayerCategory.STORE ? 'Store' : 'Widgets'
-        );
+        exported.add(toNode.category === SrcLayerCategory.STORE ? 'Store' : 'Widgets');
         exportedKindsByDomain.set(toDomain, exported);
       }
     }
@@ -193,15 +175,12 @@ function computeDomainGraphStats(
 export function partitionLeftZoneGroups(
   visibleLeftNodes: SrcGraphNode[],
   allNodes: SrcGraphNode[],
-  edges: SrcGraphEdge[]
+  edges: SrcGraphEdge[],
 ): LeftZonePartition {
   const shellNodes: SrcGraphNode[] = [];
   const serverNodes: SrcGraphNode[] = [];
   const sharedCol2Nodes: SrcGraphNode[] = [];
-  const domainMap = new Map<
-    string,
-    { leftNodes: SrcGraphNode[]; rightNodes: SrcGraphNode[] }
-  >();
+  const domainMap = new Map<string, { leftNodes: SrcGraphNode[]; rightNodes: SrcGraphNode[] }>();
 
   for (const node of visibleLeftNodes) {
     if (node.category === SrcLayerCategory.SHELL) {
@@ -242,9 +221,7 @@ export function partitionLeftZoneGroups(
     if (depthDiff !== 0) {
       return depthDiff;
     }
-    const depDiff =
-      (aStats?.dependentDomainsCount ?? 0) -
-      (bStats?.dependentDomainsCount ?? 0);
+    const depDiff = (aStats?.dependentDomainsCount ?? 0) - (bStats?.dependentDomainsCount ?? 0);
     if (depDiff !== 0) {
       return depDiff;
     }
@@ -254,12 +231,8 @@ export function partitionLeftZoneGroups(
   const domainGroups: DomainSpanGroup[] = sortedDomainKeys.map((key) => {
     const entry = domainMap.get(key)!;
 
-    const sharedNodes = entry.rightNodes.filter(
-      (n) => n.category === SrcLayerCategory.STORE
-    );
-    const privateNodes = entry.rightNodes.filter(
-      (n) => n.category !== SrcLayerCategory.STORE
-    );
+    const sharedNodes = entry.rightNodes.filter((n) => n.category === SrcLayerCategory.STORE);
+    const privateNodes = entry.rightNodes.filter((n) => n.category !== SrcLayerCategory.STORE);
 
     return {
       key,
@@ -286,7 +259,7 @@ export function computeHopDistances(
   startIds: string[],
   nodeById: Map<string, SrcGraphNode>,
   getNextIds: (node: SrcGraphNode) => string[],
-  excludeId: string
+  excludeId: string,
 ): Map<string, number> {
   const hopMap = new Map<string, number>();
   const queue: { id: string; hop: number }[] = [];
@@ -330,10 +303,7 @@ export function partitionVisibleNeighbors(params: {
   const { directIds, hopMap, nodeById, showTypesAndData, showTransitive } = params;
   const isIncluded = (id: string): boolean => {
     const node = nodeById.get(id);
-    return (
-      node !== undefined &&
-      (showTypesAndData || !isTypesOrDataCategory(node.category))
-    );
+    return node !== undefined && (showTypesAndData || !isTypesOrDataCategory(node.category));
   };
 
   const direct = directIds.filter(isIncluded);
@@ -351,9 +321,7 @@ export function partitionVisibleNeighbors(params: {
   return {
     direct,
     transitive,
-    activeIds: showTransitive
-      ? [...direct, ...transitive.map((entry) => entry.nodeId)]
-      : direct,
+    activeIds: showTransitive ? [...direct, ...transitive.map((entry) => entry.nodeId)] : direct,
   };
 }
 
@@ -380,9 +348,7 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
   if (node.category === SrcLayerCategory.SERVER) {
     return {
       folderPrefix: 'server.ts + server/',
-      fileEntries: files.map((f) =>
-        toEntry(f, f.startsWith('server/') ? f.slice('server/'.length) : f)
-      ),
+      fileEntries: files.map((f) => toEntry(f, f.startsWith('server/') ? f.slice('server/'.length) : f)),
     };
   }
 
@@ -392,12 +358,8 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
       fileEntries: files.map((f) =>
         toEntry(
           f,
-          f.startsWith('src/shell/')
-            ? f.slice('src/shell/'.length)
-            : f.startsWith('src/')
-              ? f.slice('src/'.length)
-              : f
-        )
+          f.startsWith('src/shell/') ? f.slice('src/shell/'.length) : f.startsWith('src/') ? f.slice('src/'.length) : f,
+        ),
       ),
     };
   }
@@ -421,23 +383,16 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
   for (const parts of splitPaths.slice(1)) {
     const dirParts = parts.slice(0, -1);
     let i = 0;
-    while (
-      i < commonLen &&
-      i < dirParts.length &&
-      dirParts[i] === firstDirParts[i]
-    ) {
+    while (i < commonLen && i < dirParts.length && dirParts[i] === firstDirParts[i]) {
       i += 1;
     }
     commonLen = i;
   }
 
-  const prefix =
-    commonLen > 0 ? `${firstDirParts.slice(0, commonLen).join('/')}/` : '';
+  const prefix = commonLen > 0 ? `${firstDirParts.slice(0, commonLen).join('/')}/` : '';
   return {
     folderPrefix: prefix || './',
-    fileEntries: files.map((f) =>
-      toEntry(f, prefix && f.startsWith(prefix) ? f.slice(prefix.length) : f)
-    ),
+    fileEntries: files.map((f) => toEntry(f, prefix && f.startsWith(prefix) ? f.slice(prefix.length) : f)),
   };
 }
 
@@ -453,25 +408,11 @@ export function computeInspectorFlexWeights(params: {
   const { fileAndViolationWeight, usedByCount, dependsOnCount } = params;
 
   const col1FlexWeight =
-    fileAndViolationWeight > 8
-      ? 'lg:flex-[1.6]'
-      : fileAndViolationWeight > 3
-        ? 'lg:flex-[1.3]'
-        : 'lg:flex-[1.1]';
+    fileAndViolationWeight > 8 ? 'lg:flex-[1.6]' : fileAndViolationWeight > 3 ? 'lg:flex-[1.3]' : 'lg:flex-[1.1]';
 
-  const col2FlexWeight =
-    usedByCount > 8
-      ? 'lg:flex-[1.8]'
-      : usedByCount > 3
-        ? 'lg:flex-[1.3]'
-        : 'lg:flex-[0.9]';
+  const col2FlexWeight = usedByCount > 8 ? 'lg:flex-[1.8]' : usedByCount > 3 ? 'lg:flex-[1.3]' : 'lg:flex-[0.9]';
 
-  const col3FlexWeight =
-    dependsOnCount > 10
-      ? 'lg:flex-[2.2]'
-      : dependsOnCount > 4
-        ? 'lg:flex-[1.5]'
-        : 'lg:flex-[1]';
+  const col3FlexWeight = dependsOnCount > 10 ? 'lg:flex-[2.2]' : dependsOnCount > 4 ? 'lg:flex-[1.5]' : 'lg:flex-[1]';
 
   return { col1FlexWeight, col2FlexWeight, col3FlexWeight };
 }
@@ -484,14 +425,7 @@ export function computeConnectorBezierLines(params: {
   selectedNode: SrcGraphNode | undefined;
   showTypesAndData: boolean;
 }): SvgCurveLine[] {
-  const {
-    container,
-    edges,
-    nodeById,
-    nodeElementRefs,
-    selectedNode,
-    showTypesAndData,
-  } = params;
+  const { container, edges, nodeById, nodeElementRefs, selectedNode, showTypesAndData } = params;
 
   const containerRect = container.getBoundingClientRect();
   const nextLines: SvgCurveLine[] = [];
@@ -502,20 +436,13 @@ export function computeConnectorBezierLines(params: {
     if (!fromNode || !toNode) {
       continue;
     }
-    if (
-      !showTypesAndData &&
-      (isTypesOrDataCategory(fromNode.category) ||
-        isTypesOrDataCategory(toNode.category))
-    ) {
+    if (!showTypesAndData && (isTypesOrDataCategory(fromNode.category) || isTypesOrDataCategory(toNode.category))) {
       continue;
     }
 
-    const isOutgoingFromSelected =
-      selectedNode !== undefined && edge.fromId === selectedNode.id;
-    const isIncomingToSelected =
-      selectedNode !== undefined && edge.toId === selectedNode.id;
-    const isConnectedToSelected =
-      isOutgoingFromSelected || isIncomingToSelected;
+    const isOutgoingFromSelected = selectedNode !== undefined && edge.fromId === selectedNode.id;
+    const isIncomingToSelected = selectedNode !== undefined && edge.toId === selectedNode.id;
+    const isConnectedToSelected = isOutgoingFromSelected || isIncomingToSelected;
 
     if (selectedNode && !isConnectedToSelected) {
       continue;
@@ -538,18 +465,13 @@ export function computeConnectorBezierLines(params: {
       const startY = fromRect.top + fromRect.height / 2 - containerRect.top;
       const endX = toRect.right - containerRect.left;
       const endY = toRect.top + toRect.height / 2 - containerRect.top;
-      const arcOffset = Math.min(
-        42,
-        Math.max(20, Math.abs(endY - startY) * 0.22)
-      );
+      const arcOffset = Math.min(42, Math.max(20, Math.abs(endY - startY) * 0.22));
       d = `M ${startX} ${startY} C ${startX + arcOffset} ${startY}, ${endX + arcOffset} ${endY}, ${endX} ${endY}`;
     } else {
       const fromRight = fromRect.left < toRect.left;
-      const startX =
-        (fromRight ? fromRect.right : fromRect.left) - containerRect.left;
+      const startX = (fromRight ? fromRect.right : fromRect.left) - containerRect.left;
       const startY = fromRect.top + fromRect.height / 2 - containerRect.top;
-      const endX =
-        (fromRight ? toRect.left : toRect.right) - containerRect.left;
+      const endX = (fromRight ? toRect.left : toRect.right) - containerRect.left;
       const endY = toRect.top + toRect.height / 2 - containerRect.top;
 
       const deltaX = Math.max(40, Math.abs(endX - startX) * 0.42);
@@ -590,8 +512,7 @@ export function computeRouteArrowLines(params: {
   routeElementRefs: Map<string, HTMLButtonElement>;
   showRoutes: boolean;
 }): SvgCurveLine[] {
-  const { container, routes, nodeElementRefs, routeElementRefs, showRoutes } =
-    params;
+  const { container, routes, nodeElementRefs, routeElementRefs, showRoutes } = params;
   if (!showRoutes || routes.length === 0) {
     return [];
   }
@@ -600,9 +521,7 @@ export function computeRouteArrowLines(params: {
   const lines: SvgCurveLine[] = [];
 
   for (const route of routes) {
-    const sourceEl = route.parentPath
-      ? routeElementRefs.get(route.parentPath)
-      : nodeElementRefs.get('shell:app');
+    const sourceEl = route.parentPath ? routeElementRefs.get(route.parentPath) : nodeElementRefs.get('shell:app');
     const targetEl = routeElementRefs.get(route.fullPath);
     if (!sourceEl || !targetEl) {
       continue;
@@ -624,9 +543,7 @@ export function computeRouteArrowLines(params: {
       id: `route-arrow:${route.parentPath ?? 'shell:app'}->${route.fullPath}`,
       d,
       relation:
-        route.presentation === RoutePresentation.MODAL
-          ? ConnectorRelation.ROUTE_MODAL
-          : ConnectorRelation.ROUTE_PAGE,
+        route.presentation === RoutePresentation.MODAL ? ConnectorRelation.ROUTE_MODAL : ConnectorRelation.ROUTE_PAGE,
     });
   }
 

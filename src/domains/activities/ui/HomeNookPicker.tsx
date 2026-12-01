@@ -5,13 +5,7 @@ import { SelectableGroup, InputField, Stack, Icon } from '#shared/ui';
 
 export type HomeNookPickerProps = FormFieldBindingProps<string>;
 
-const COZY_NOOKS = [
-  'Living Room Fort',
-  'Reading Nook',
-  'Home Kitchen',
-  'Bed with Pillows',
-  'Balcony / Porch',
-];
+const COZY_NOOKS = ['Living Room Fort', 'Reading Nook', 'Home Kitchen', 'Bed with Pillows', 'Balcony / Porch'];
 
 const NOOK_OPTIONS = COZY_NOOKS.map((room) => ({
   value: room,

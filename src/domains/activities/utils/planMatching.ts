@@ -24,10 +24,40 @@ export interface PlanMatchResult {
 }
 
 const DEFAULT_PLAN_STOP_WORDS = new Set([
-  'the', 'and', 'with', 'for', 'from', 'that', 'this', 'some', 'have', 'tonight',
-  'after', 'around', 'into', 'like', 'just', 'going', 'doing', 'plan', 'night',
-  'time', 'more', 'over', 'then', 'them', 'they', 'what', 'when', 'will',
-  'about', 'out', 'hour', 'hours', 'room', 'spot',
+  'the',
+  'and',
+  'with',
+  'for',
+  'from',
+  'that',
+  'this',
+  'some',
+  'have',
+  'tonight',
+  'after',
+  'around',
+  'into',
+  'like',
+  'just',
+  'going',
+  'doing',
+  'plan',
+  'night',
+  'time',
+  'more',
+  'over',
+  'then',
+  'them',
+  'they',
+  'what',
+  'when',
+  'will',
+  'about',
+  'out',
+  'hour',
+  'hours',
+  'room',
+  'spot',
 ]);
 
 const DEFAULT_PLAN_MATCH_OPTIONS: Required<PlanMatchOptions> = {
@@ -44,10 +74,7 @@ const DEFAULT_PLAN_MATCH_OPTIONS: Required<PlanMatchOptions> = {
  * Normalizes input text into searchable semantic keywords by stripping punctuation
  * and filtering out common stop words.
  */
-function extractPlanKeywords(
-  text: string,
-  stopWords: Set<string> = DEFAULT_PLAN_STOP_WORDS
-): string[] {
+function extractPlanKeywords(text: string, stopWords: Set<string> = DEFAULT_PLAN_STOP_WORDS): string[] {
   if (!text) {
     return [];
   }
@@ -62,11 +89,7 @@ function extractPlanKeywords(
 /**
  * Calculates a match score between a proposed plan query and a candidate activity.
  */
-function calculatePlanMatchScore(
-  query: PlanMatchQuery,
-  candidate: Activity,
-  options?: PlanMatchOptions
-): number {
+function calculatePlanMatchScore(query: PlanMatchQuery, candidate: Activity, options?: PlanMatchOptions): number {
   const mergedOptions: Required<PlanMatchOptions> = {
     ...DEFAULT_PLAN_MATCH_OPTIONS,
     ...options,
@@ -120,7 +143,7 @@ function calculatePlanMatchScore(
 export function findBestMatchingPlan(
   query: PlanMatchQuery,
   candidates: readonly Activity[],
-  options?: PlanMatchOptions
+  options?: PlanMatchOptions,
 ): PlanMatchResult | undefined {
   const cleanTitle = (query.title || '').trim().toLowerCase();
   const cleanVenue = (query.venueOrPlace || '').trim().toLowerCase();

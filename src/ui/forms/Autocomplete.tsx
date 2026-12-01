@@ -93,11 +93,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     className = '',
   } = restProps;
 
-  const {
-    id,
-    'aria-label': ariaLabel,
-    'aria-labelledby': ariaLabelledBy,
-  } = controlProps;
+  const { id, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy } = controlProps;
 
   const handleSelectIndex = useCallback(
     (index: number) => {
@@ -105,7 +101,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
         onSelect(options[index]);
       }
     },
-    [options, onSelect]
+    [options, onSelect],
   );
 
   const {
@@ -132,7 +128,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     (el) => {
       containerRef.current = el ?? undefined;
     },
-    [containerRef]
+    [containerRef],
   );
 
   const listboxId = `${id}-listbox`;
@@ -157,17 +153,11 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     setIsOpen(false);
   };
 
-  const activeDescendantId =
-    isOpen && options.length > 0
-      ? `${id}-option-${safeHighlightedIndex}`
-      : undefined;
+  const activeDescendantId = isOpen && options.length > 0 ? `${id}-option-${safeHighlightedIndex}` : undefined;
 
   return (
     <FormFieldWrapper {...wrapperProps}>
-      <div
-        ref={setContainerRef}
-        className={cn('relative w-full', className)}
-      >
+      <div ref={setContainerRef} className={cn('relative w-full', className)}>
         <div
           className={cn(
             getControlSurfaceClasses({
@@ -179,16 +169,13 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             }),
             wrapperProps.hasError
               ? 'has-[input:focus-visible]:border-danger-fill has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-danger-line'
-              : !isOpen &&
-                  'has-[input:focus]:border-line-focus has-[input:focus]:focus-ring-active',
+              : !isOpen && 'has-[input:focus]:border-line-focus has-[input:focus]:focus-ring-active',
             'flex items-center gap-1.5 px-control-x shadow-sm',
             disabled && 'pointer-events-none',
-            innerClassName
+            innerClassName,
           )}
         >
-          {leftElement && (
-            <span className="inline-flex items-center justify-center shrink-0">{leftElement}</span>
-          )}
+          {leftElement && <span className="inline-flex items-center justify-center shrink-0">{leftElement}</span>}
 
           <input
             {...controlProps}
@@ -211,17 +198,12 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             placeholder={placeholder}
             className={cn(
               'h-full w-full min-w-0 flex-1 bg-transparent py-0 text-body-small text-content-primary placeholder:text-content-placeholder focus:outline-none truncate',
-              inputClassName
+              inputClassName,
             )}
           />
 
           {isLoading ? (
-            <span
-              className={cn(
-                'inline-flex items-center justify-center shrink-0',
-                compact ? 'h-6 w-6' : 'h-7 w-7'
-              )}
-            >
+            <span className={cn('inline-flex items-center justify-center shrink-0', compact ? 'h-6 w-6' : 'h-7 w-7')}>
               <Icon icon={Loader2} size={IconSize.SM} tone={IconTone.ACCENT} spin />
             </span>
           ) : isOpen && value ? (
@@ -230,16 +212,14 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
               onClick={actionClearInput}
               className={cn(
                 'inline-flex items-center justify-center rounded-compact text-content-muted hover:text-content-secondary hover:bg-surface-tertiary cursor-pointer transition shrink-0',
-                compact ? 'h-6 w-6' : 'h-7 w-7'
+                compact ? 'h-6 w-6' : 'h-7 w-7',
               )}
               aria-label="Clear search input"
             >
               <Icon icon={X} size={IconSize.SM} />
             </button>
           ) : (
-            rightElement && (
-              <span className="inline-flex items-center justify-center shrink-0">{rightElement}</span>
-            )
+            rightElement && <span className="inline-flex items-center justify-center shrink-0">{rightElement}</span>
           )}
         </div>
 

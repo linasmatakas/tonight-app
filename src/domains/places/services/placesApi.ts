@@ -1,18 +1,9 @@
 import { api, ApiResult } from '#shared/services/apiClient';
 import { placesContracts } from '#shared/schemas/places';
-import {
-  CityOption,
-  PlaceSource,
-  PlaceSearchResponse,
-  ReverseGeocodeResponse,
-  Coordinates,
-} from '#shared/types';
+import { CityOption, PlaceSource, PlaceSearchResponse, ReverseGeocodeResponse, Coordinates } from '#shared/types';
 
 export const placesApi = {
-  autocompleteCities: async (
-    query: string,
-    cancelGroup?: string
-  ): Promise<ApiResult<CityOption[]>> => {
+  autocompleteCities: async (query: string, cancelGroup?: string): Promise<ApiResult<CityOption[]>> => {
     if (!query.trim()) {
       return { ok: true, data: [] };
     }
@@ -33,7 +24,7 @@ export const placesApi = {
     query: string,
     city: string,
     center?: Coordinates,
-    cancelGroup?: string
+    cancelGroup?: string,
   ): Promise<ApiResult<PlaceSearchResponse>> => {
     if (!query || query.trim().length < 2) {
       return { ok: true, data: { results: [] } };

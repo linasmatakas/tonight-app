@@ -4,12 +4,7 @@ import { calculateToastDuration } from '#shared/utils/toastTiming';
 
 export interface ToastStoreState {
   toasts: ToastItem[];
-  triggerToast: (
-    message: string,
-    subtext?: string,
-    variant?: ToastVariant,
-    options?: ToastOptions
-  ) => string;
+  triggerToast: (message: string, subtext?: string, variant?: ToastVariant, options?: ToastOptions) => string;
   dismissToast: (id: string) => void;
   clearToasts: () => void;
 }
@@ -36,13 +31,11 @@ export const useToast = create<ToastStoreState>((set) => ({
     message: string,
     subtext?: string,
     variant: ToastVariant = ToastVariant.INFO,
-    options?: ToastOptions
+    options?: ToastOptions,
   ): string => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const duration =
-      options?.duration !== undefined
-        ? options.duration
-        : calculateToastDuration(variant, message, subtext);
+      options?.duration !== undefined ? options.duration : calculateToastDuration(variant, message, subtext);
     const dismissible = options?.dismissible ?? true;
 
     const newToast: ToastItem = {

@@ -15,25 +15,22 @@ const avatarVariants: DocVariantItem[] = [
     description: (
       <ul className="list-disc pl-4 mt-1 space-y-1">
         <li>
-          <strong>Online Presence</strong> (<code>isOnline={'{true}'}</code>): Renders an emerald active indicator dot on the lower-right border.
+          <strong>Online Presence</strong> (<code>isOnline={'{true}'}</code>): Renders an emerald active indicator dot
+          on the lower-right border.
         </li>
         <li>
           <strong>Offline Presence</strong> (<code>isOnline={'{false}'}</code>): Renders a muted neutral indicator dot.
         </li>
         <li>
-          <strong>Anonymous Privacy</strong> (<code>isAnonymous</code>): Replaces initials with the privacy shield emblem for masked hosts.
+          <strong>Anonymous Privacy</strong> (<code>isAnonymous</code>): Replaces initials with the privacy shield
+          emblem for masked hosts.
         </li>
       </ul>
     ),
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-4">
         <Avatar name="Elena Rostova" size={AvatarSize.LG} color={AvatarColor.VIOLET} isOnline />
-        <Avatar
-          name="Julian Vance"
-          size={AvatarSize.LG}
-          color={AvatarColor.AMBER}
-          isOnline={false}
-        />
+        <Avatar name="Julian Vance" size={AvatarSize.LG} color={AvatarColor.AMBER} isOnline={false} />
         <Avatar isAnonymous size={AvatarSize.LG} color={AvatarColor.INDIGO} isOnline />
       </SnippetBox>
     ),

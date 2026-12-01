@@ -21,7 +21,7 @@ export function MapInteractionOverlays({
       <div
         className={cn(
           'absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-modal-overlay backdrop-blur-[1px] transition-opacity duration-panel ease-decelerate',
-          showScrollZoomHint ? 'opacity-100' : 'opacity-0'
+          showScrollZoomHint ? 'opacity-100' : 'opacity-0',
         )}
       >
         <div className="bg-surface-secondary border border-line-strong text-content-primary px-3.5 py-1.5 rounded-control text-body-small font-medium shadow-2xl flex items-center gap-2">
@@ -39,7 +39,7 @@ export function MapInteractionOverlays({
       <div
         className={cn(
           'absolute z-10 bg-surface-primary border border-line-subtle px-2.5 py-1 rounded-compact text-micro text-content-secondary pointer-events-none flex items-center gap-2',
-          tipPositionClassName
+          tipPositionClassName,
         )}
       >
         {leadingTip && (

@@ -33,7 +33,9 @@ export function LocationSearchBar() {
 
   const actionOpenChange = (open: boolean) => {
     setIsOpen(open);
-    if (!open) {setInputValue('');}
+    if (!open) {
+      setInputValue('');
+    }
   };
 
   const actionOpenCitySelector = () => {

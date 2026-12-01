@@ -11,13 +11,7 @@ export interface ModalSkeletonProps {
 
 export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactElement {
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-busy="true"
-      aria-label="Loading dialog"
-      className="modal-overlay-frame"
-    >
+    <div role="dialog" aria-modal="true" aria-busy="true" aria-label="Loading dialog" className="modal-overlay-frame">
       {/* Skeleton Card Dialog:
           Taller profile (min-h-[500px]) with consistent border colors matching real modals.
           No backdrop here — the persistent backdrop is shared in ModalContainer. */}
@@ -109,4 +103,3 @@ export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactEleme
     </div>
   );
 }
-

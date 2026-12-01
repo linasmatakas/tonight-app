@@ -24,9 +24,7 @@ export function AppHeader() {
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const canSetupNotifications = !user?.notificationsEnabled;
-  const notificationLabel = canSetupNotifications
-    ? 'Set up evening reminders'
-    : 'Evening push reminders';
+  const notificationLabel = canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders';
   const isAnonymous = user?.useAlias !== false;
   const userDisplayName = !user
     ? 'Guest'
@@ -84,11 +82,7 @@ export function AppHeader() {
                 <>
                   <Icon icon={Bell} size={IconSize.SM} className="sm:h-4 sm:w-4" />
                   {canSetupNotifications && (
-                    <Dot
-                      size={DotSize.SM}
-                      tone={DotTone.WARNING}
-                      className="absolute top-1.5 right-1.5"
-                    />
+                    <Dot size={DotSize.SM} tone={DotTone.WARNING} className="absolute top-1.5 right-1.5" />
                   )}
                 </>
               }
@@ -112,9 +106,7 @@ export function AppHeader() {
               {!user ? (
                 <span className="font-medium">SIGN IN</span>
               ) : (
-                <span className="max-w-[70px] truncate sm:max-w-[130px]">
-                  {userDisplayName}
-                </span>
+                <span className="max-w-[70px] truncate sm:max-w-[130px]">{userDisplayName}</span>
               )}
             </Button>
           </Tooltip>

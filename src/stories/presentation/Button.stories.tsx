@@ -31,8 +31,7 @@ const buttonVariants: DocVariantItem[] = [
   },
   {
     title: 'Size Scale (XS to LG)',
-    description:
-      'Four proportional height scales for compact utility bars through prominent call-to-actions.',
+    description: 'Four proportional height scales for compact utility bars through prominent call-to-actions.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-3">
         <Button size={ButtonSize.XS} variant={ButtonVariant.SECONDARY}>
@@ -68,20 +67,13 @@ const buttonVariants: DocVariantItem[] = [
   },
   {
     title: 'Icon Accessories (Leading & Trailing)',
-    description:
-      'Pairs leading (`leftIcon`), trailing (`rightIcon`), or dual icons with button labels.',
+    description: 'Pairs leading (`leftIcon`), trailing (`rightIcon`), or dual icons with button labels.',
     render: () => (
       <SnippetBox className="flex flex-wrap items-center gap-3">
-        <Button
-          variant={ButtonVariant.SECONDARY}
-          leftIcon={<Plus className="h-3.5 w-3.5" />}
-        >
+        <Button variant={ButtonVariant.SECONDARY} leftIcon={<Plus className="h-3.5 w-3.5" />}>
           Add Plan
         </Button>
-        <Button
-          variant={ButtonVariant.SECONDARY}
-          rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-        >
+        <Button variant={ButtonVariant.SECONDARY} rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
           Continue
         </Button>
         <Button
@@ -96,8 +88,7 @@ const buttonVariants: DocVariantItem[] = [
   },
   {
     title: 'Polymorphic Anchor Link (as="a")',
-    description:
-      'Renders a semantic HTML `<a>` tag styled with Button visuals when navigating to external URLs.',
+    description: 'Renders a semantic HTML `<a>` tag styled with Button visuals when navigating to external URLs.',
     render: () => (
       <SnippetBox>
         <Button

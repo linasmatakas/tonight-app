@@ -1,15 +1,5 @@
 import React from 'react';
-import {
-  Plus,
-  Trash2,
-  Clock,
-  MapPin,
-  Flame,
-  Home,
-  Lock,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { Plus, Trash2, Clock, MapPin, Flame, Home, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getCategoryMeta } from '#shared/data/categories';
 import {
   Activity,
@@ -47,9 +37,7 @@ export function EmptySlotCard({ isGuest, isOccupied, onClick }: EmptySlotCardPro
       <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-secondary text-content-muted group-hover:bg-accent-surface group-hover:text-accent-content transition-colors">
         {isGuest ? <Icon icon={Lock} size={IconSize.MD} /> : <Icon icon={Plus} size={IconSize.MD} />}
       </div>
-      <span className="text-body-strong transition-colors block text-center">
-        Add a Plan
-      </span>
+      <span className="text-body-strong transition-colors block text-center">Add a Plan</span>
       <span className="text-caption group-hover:text-content-secondary transition-colors block text-center">
         {isGuest ? 'Sign in to add plans' : 'Tap to add what you’re doing'}
       </span>
@@ -89,12 +77,7 @@ export function FilledSlotCard({
       <Stack md between className="h-full">
         <Stack sm>
           <Row between>
-            <Badge
-              variant={BadgeVariant.DEFAULT}
-              size={BadgeSize.XS}
-              compact
-              leftIcon={<span>{catMeta.emoji}</span>}
-            >
+            <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS} compact leftIcon={<span>{catMeta.emoji}</span>}>
               {catMeta.name}
             </Badge>
             <Row xs>
@@ -168,9 +151,7 @@ export function FilledSlotCard({
                 </span>
               </Row>
             ) : (
-              <span className="text-micro truncate text-success-content font-medium">
-                ✓ Locked for tonight
-              </span>
+              <span className="text-micro truncate text-success-content font-medium">✓ Locked for tonight</span>
             )}
             <Button
               variant={ButtonVariant.DANGER_GHOST}

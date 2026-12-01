@@ -2,11 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Search, MapPin } from 'lucide-react';
 import { Autocomplete, type AutocompleteProps } from '#shared/ui';
-import {
-  SnippetBox,
-  useStorybookForm,
-  type DocVariantItem,
-} from '../storybookDocs';
+import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';
 import { playAutocomplete } from './Autocomplete.play';
 
 // ============================================================================
@@ -29,34 +25,24 @@ const VENUE_CATALOG: VenueSuggestion[] = [
 const getVenueKey = (item: VenueSuggestion) => item.id;
 const getVenueDisplayValue = (item: VenueSuggestion) => item.name;
 
-const renderVenueOption = (
-  item: VenueSuggestion,
-  _isHighlighted: boolean,
-  isSelected: boolean
-) => (
+const renderVenueOption = (item: VenueSuggestion, _isHighlighted: boolean, isSelected: boolean) => (
   <div className="flex items-center justify-between w-full">
     <div>
       <p className="text-xs font-medium text-zinc-100">{item.name}</p>
       <p className="text-[10px] text-zinc-400">{item.neighborhood}</p>
     </div>
-    {isSelected ? (
-      <span className="text-[10px] font-semibold text-violet-400">Selected</span>
-    ) : undefined}
+    {isSelected ? <span className="text-[10px] font-semibold text-violet-400">Selected</span> : undefined}
   </div>
 );
 
-const InteractiveAutocompletePreview: React.FC<Partial<AutocompleteProps<VenueSuggestion>>> = (
-  args
-) => {
+const InteractiveAutocompletePreview: React.FC<Partial<AutocompleteProps<VenueSuggestion>>> = (args) => {
   const { form, field, controlProps } = useStorybookForm(args, {
     defaultValue: '',
     requiredMessage: 'Please select a verified venue from the list.',
   });
 
   const query = form.useFieldValue('field') ?? '';
-  const [selectedKey, setSelectedKey] = useState<string | undefined>(
-    controlProps.selectedOptionKey
-  );
+  const [selectedKey, setSelectedKey] = useState<string | undefined>(controlProps.selectedOptionKey);
 
   const filtered = useMemo(() => {
     const sourceOptions = controlProps.options ?? VENUE_CATALOG;
@@ -65,8 +51,7 @@ const InteractiveAutocompletePreview: React.FC<Partial<AutocompleteProps<VenueSu
       return sourceOptions;
     }
     return sourceOptions.filter(
-      (item) =>
-        item.name.toLowerCase().includes(q) || item.neighborhood.toLowerCase().includes(q)
+      (item) => item.name.toLowerCase().includes(q) || item.neighborhood.toLowerCase().includes(q),
     );
   }, [controlProps.options, query]);
 
@@ -102,8 +87,7 @@ InteractiveAutocompletePreview.displayName = 'Autocomplete';
 const autocompleteVariants: DocVariantItem[] = [
   {
     title: 'Typeahead Combobox with Custom Option Renderer',
-    description:
-      'Focus or type into the input to open the portaled suggestion listbox with keyboard arrow navigation.',
+    description: 'Focus or type into the input to open the portaled suggestion listbox with keyboard arrow navigation.',
     render: () => (
       <SnippetBox className="max-w-md">
         <InteractiveAutocompletePreview
@@ -189,4 +173,3 @@ export const Playground: Story = {
   args: playgroundArgs,
   play: playAutocomplete,
 };
-

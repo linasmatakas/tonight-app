@@ -3,11 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Coffee, Music, Utensils, Compass } from 'lucide-react';
 import { SelectableGroup, type SelectableOption, type SelectableGroupProps } from '#shared/ui';
 import { SelectableItemVariant } from '#shared/types';
-import {
-  SnippetBox,
-  useStorybookForm,
-  type DocVariantItem,
-} from '../storybookDocs';
+import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';
 import { playSelectableGroup } from './SelectableGroup.play';
 
 // ============================================================================
@@ -41,9 +37,7 @@ const categoryOptions: SelectableOption<string>[] = [
   },
 ];
 
-const InteractiveSelectableGroupPreview: React.FC<Partial<SelectableGroupProps<string>>> = (
-  args
-) => {
+const InteractiveSelectableGroupPreview: React.FC<Partial<SelectableGroupProps<string>>> = (args) => {
   const { form, controlProps } = useStorybookForm(args, {
     defaultValue: 'music',
   });
@@ -66,8 +60,7 @@ InteractiveSelectableGroupPreview.displayName = 'SelectableGroup';
 const selectableGroupVariants: DocVariantItem[] = [
   {
     title: '4-Column Card Radiogroup (SelectableItemVariant.CARD)',
-    description:
-      'Grid of vertical category cards with roving `tabIndex` and `ArrowLeft`/`ArrowRight` navigation.',
+    description: 'Grid of vertical category cards with roving `tabIndex` and `ArrowLeft`/`ArrowRight` navigation.',
     render: () => (
       <SnippetBox className="max-w-xl">
         <InteractiveSelectableGroupPreview
@@ -84,8 +77,7 @@ const selectableGroupVariants: DocVariantItem[] = [
   },
   {
     title: 'Inline Chip Radiogroup (SelectableItemVariant.CHIP)',
-    description:
-      'Compact horizontal chip layout (`variant={SelectableItemVariant.CHIP}`) for filter bars and tags.',
+    description: 'Compact horizontal chip layout (`variant={SelectableItemVariant.CHIP}`) for filter bars and tags.',
     render: () => (
       <SnippetBox className="max-w-xl">
         <InteractiveSelectableGroupPreview
@@ -99,8 +91,7 @@ const selectableGroupVariants: DocVariantItem[] = [
   },
   {
     title: '2-Column Horizontal Tile Radiogroup (SelectableItemVariant.TILE)',
-    description:
-      '`SelectableItemVariant.TILE` arranges icon, label, and sublabel in a 2-column horizontal grid.',
+    description: '`SelectableItemVariant.TILE` arranges icon, label, and sublabel in a 2-column horizontal grid.',
     render: () => (
       <SnippetBox className="max-w-xl">
         <InteractiveSelectableGroupPreview
@@ -159,4 +150,3 @@ export const Playground: Story = {
   args: playgroundArgs,
   play: playSelectableGroup,
 };
-

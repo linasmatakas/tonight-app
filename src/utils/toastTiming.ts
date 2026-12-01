@@ -3,7 +3,7 @@ import { ToastVariant } from '#shared/types';
 /**
  * Calculates default duration in milliseconds for a toast based on its variant
  * plus a dynamic reading bonus scaled to character length.
- * 
+ *
  * Rules:
  * - SUCCESS: 3500ms base
  * - INFO: 5000ms base
@@ -11,11 +11,7 @@ import { ToastVariant } from '#shared/types';
  * - ERROR: 8500ms base
  * - Reading bonus: 45ms per character (up to 6000ms bonus)
  */
-export const calculateToastDuration = (
-  variant: ToastVariant,
-  message: string,
-  subtext?: string
-): number => {
+export const calculateToastDuration = (variant: ToastVariant, message: string, subtext?: string): number => {
   let baseMs = 4000;
   if (variant === ToastVariant.SUCCESS) {
     baseMs = 3500;

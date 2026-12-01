@@ -1,8 +1,5 @@
 import type React from 'react';
-import type {
-  FormFieldBinding,
-  UseAppFormReturn,
-} from '#shared/types';
+import type { FormFieldBinding, UseAppFormReturn } from '#shared/types';
 
 export interface DocVariantItem {
   title: string;
@@ -16,10 +13,7 @@ export interface StoryPlayContext {
   step: (label: string, play: () => Promise<void> | void) => Promise<void> | void;
 }
 
-export type StoryArgTypes = Record<
-  string,
-  { control?: boolean | { labels?: Record<string, string> } }
->;
+export type StoryArgTypes = Record<string, { control?: boolean | { labels?: Record<string, string> } }>;
 
 export interface StorybookFormControlArgs<TValue = unknown> {
   name?: string;

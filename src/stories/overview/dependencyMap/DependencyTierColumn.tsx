@@ -1,17 +1,10 @@
 import React from 'react';
-import {
-  DependencyTier,
-  type SrcGraphNode,
-} from '#storybook/overview/dependencyGraphTypes';
+import { DependencyTier, type SrcGraphNode } from '#storybook/overview/dependencyGraphTypes';
 import { TIER_THEMES } from './dependencyMapConfig';
 import type { CategoryGroup } from './dependencyMapUtils';
 import { DependencyNodeCard } from './DependencyNodeCard';
 import { getCategoryIcon } from './nodeIcons';
-import type {
-  DependencyMapActions,
-  DependencyMapSelection,
-  DependencyMapViewState,
-} from './useDependencyMapState';
+import type { DependencyMapActions, DependencyMapSelection, DependencyMapViewState } from './useDependencyMapState';
 
 export interface DependencyTierColumnProps {
   tier: DependencyTier;
@@ -35,9 +28,7 @@ export const DependencyTierColumn: React.FC<DependencyTierColumnProps> = ({
   return (
     <div className={`relative z-10 space-y-4 ${theme.columnSurface}`}>
       <div className={`border-b pb-2.5 ${theme.columnDivider}`}>
-        <div
-          className={`flex items-center text-xs font-bold uppercase tracking-wider ${theme.columnHeader}`}
-        >
+        <div className={`flex items-center text-xs font-bold uppercase tracking-wider ${theme.columnHeader}`}>
           <span>{theme.columnTitle}</span>
         </div>
       </div>
@@ -45,23 +36,15 @@ export const DependencyTierColumn: React.FC<DependencyTierColumnProps> = ({
       {groups.map((group) => (
         <div key={group.category} className="space-y-2">
           <div className="flex flex-wrap items-baseline justify-between gap-1">
-            <span
-              className={`inline-flex items-center gap-1.5 text-xs font-semibold ${theme.groupTitle}`}
-            >
+            <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${theme.groupTitle}`}>
               {getCategoryIcon(group.category, 'h-3.5 w-3.5 shrink-0')}
               <span>{group.meta.title}</span>
             </span>
-            <code className={`font-mono text-[11px] ${theme.groupFolder}`}>
-              ({group.meta.folderHint})
-            </code>
+            <code className={`font-mono text-[11px] ${theme.groupFolder}`}>({group.meta.folderHint})</code>
           </div>
 
           <div
-            className={
-              theme.twoSubColumnsOn2xl
-                ? 'grid grid-cols-1 gap-2 2xl:grid-cols-2'
-                : 'grid grid-cols-1 gap-2'
-            }
+            className={theme.twoSubColumnsOn2xl ? 'grid grid-cols-1 gap-2 2xl:grid-cols-2' : 'grid grid-cols-1 gap-2'}
           >
             {group.items.map((node) => (
               <DependencyNodeCard

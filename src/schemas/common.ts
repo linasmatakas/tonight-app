@@ -17,10 +17,7 @@ export function isActivityCategory(val: unknown): val is ActivityCategory {
   return (ALL_ACTIVITY_CATEGORIES as readonly string[]).includes(val);
 }
 
-export function toActivityCategory(
-  val: unknown,
-  fallback: ActivityCategory = CityCategory.DINING
-): ActivityCategory {
+export function toActivityCategory(val: unknown, fallback: ActivityCategory = CityCategory.DINING): ActivityCategory {
   return isActivityCategory(val) ? val : fallback;
 }
 

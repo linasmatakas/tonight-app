@@ -13,26 +13,26 @@
   --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
 
   /* Neutral Surface Hierarchy (outer shell inward) -> bg-app-surface, bg-surface-* */
-  --color-app-surface: #000000;          /* Outer pure-black wet-asphalt canvas */
-  --color-surface-primary: #04060c;      /* Primary content canvas */
-  --color-surface-secondary: #080c17;    /* Raised containers, panels, controls */
-  --color-surface-tertiary: #0f1629;     /* Inset items and hover states inside raised containers */
+  --color-app-surface: #000000; /* Outer pure-black wet-asphalt canvas */
+  --color-surface-primary: #04060c; /* Primary content canvas */
+  --color-surface-secondary: #080c17; /* Raised containers, panels, controls */
+  --color-surface-tertiary: #0f1629; /* Inset items and hover states inside raised containers */
 
   /* Overlays (translucent scrims) -> bg-modal-overlay */
   --color-modal-overlay: rgba(3, 5, 10, 0.85);
 
   /* Text & Icon Content -> text-content-* */
-  --color-content-primary: #f1f5ff;      /* Headings and primary values */
-  --color-content-secondary: #c8d4eb;    /* Body text and standard labels */
-  --color-content-muted: #8b9ec2;        /* Helper copy, metadata, secondary icons */
-  --color-content-placeholder: #5f7299;  /* Empty input and select placeholder text */
-  --color-content-on-accent: #03050a;    /* High-contrast dark ink on vivid neon accent fills */
+  --color-content-primary: #f1f5ff; /* Headings and primary values */
+  --color-content-secondary: #c8d4eb; /* Body text and standard labels */
+  --color-content-muted: #8b9ec2; /* Helper copy, metadata, secondary icons */
+  --color-content-placeholder: #5f7299; /* Empty input and select placeholder text */
+  --color-content-on-accent: #03050a; /* High-contrast dark ink on vivid neon accent fills */
 
   /* Borders & Focus Rings -> border-line-*, ring-line-focus */
-  --color-line-subtle: #131c33;          /* Low-contrast dividers and hairline edges */
-  --color-line-default: #1c2847;         /* Standard container and control borders */
-  --color-line-strong: #2d4070;          /* Emphasized or interactive hover borders */
-  --color-line-focus: #fd0eae;           /* Keyboard and active control focus border/ring */
+  --color-line-subtle: #131c33; /* Low-contrast dividers and hairline edges */
+  --color-line-default: #1c2847; /* Standard container and control borders */
+  --color-line-strong: #2d4070; /* Emphasized or interactive hover borders */
+  --color-line-focus: #fd0eae; /* Keyboard and active control focus border/ring */
 
   /* Accent & Status -> -fill (vivid controls/indicators), -surface (tinted bg), -content (text/icons), -line (borders), *-hover (slot-scoped) */
   --color-accent-fill: #0fe6ff;
@@ -66,33 +66,33 @@
   --color-warning-line: #6b4914;
 
   /* Typography Scale -> text-*, font-display */
-  --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
-  --text-micro: 0.625rem;      /* 10px — fine print, compact badges, hints */
-  --text-body-small: 0.75rem;  /* 12px — secondary copy, helpers, controls, inputs */
-  --text-body: 0.875rem;       /* 14px — primary body copy, default controls */
-  --text-subheading: 1rem;     /* 16px — section headings, empty states, large controls */
-  --text-heading: 1.125rem;    /* 18px — dialog & card headings */
-  --text-display: 1.5rem;      /* 24px — brand wordmark, XL avatar initials, compact hero headline */
-  --text-hero: 2.25rem;        /* 36px — desktop hero headline */
+  --font-display: 'Chakra Petch', ui-sans-serif, system-ui, sans-serif;
+  --text-micro: 0.625rem; /* 10px — fine print, compact badges, hints */
+  --text-body-small: 0.75rem; /* 12px — secondary copy, helpers, controls, inputs */
+  --text-body: 0.875rem; /* 14px — primary body copy, default controls */
+  --text-subheading: 1rem; /* 16px — section headings, empty states, large controls */
+  --text-heading: 1.125rem; /* 18px — dialog & card headings */
+  --text-display: 1.5rem; /* 24px — brand wordmark, XL avatar initials, compact hero headline */
+  --text-hero: 2.25rem; /* 36px — desktop hero headline */
 
   /* Semantic Spacing -> gap-*, space-y-*, p-*, px-*, py-* */
-  --spacing-page-x: 1rem;       /* 16px -> 24px sm: horizontal page gutter */
-  --spacing-section: 1.5rem;    /* 24px — vertical gap between major page sections */
-  --spacing-card: 1rem;         /* 16px — default card & toast padding */
-  --spacing-modal: 1rem;        /* 16px -> 24px sm: dialog container padding */
-  --spacing-form: 1rem;                  /* 16px — vertical gap between form fields */
-  --spacing-field-label: 0.5rem;         /* 8px — vertical gap between label and control */
-  --spacing-field-feedback: 0.25rem;     /* 4px — vertical gap between control and hint/error */
-  --spacing-control-x: 0.875rem;         /* 14px — standard control horizontal padding */
+  --spacing-page-x: 1rem; /* 16px -> 24px sm: horizontal page gutter */
+  --spacing-section: 1.5rem; /* 24px — vertical gap between major page sections */
+  --spacing-card: 1rem; /* 16px — default card & toast padding */
+  --spacing-modal: 1rem; /* 16px -> 24px sm: dialog container padding */
+  --spacing-form: 1rem; /* 16px — vertical gap between form fields */
+  --spacing-field-label: 0.5rem; /* 8px — vertical gap between label and control */
+  --spacing-field-feedback: 0.25rem; /* 4px — vertical gap between control and hint/error */
+  --spacing-control-x: 0.875rem; /* 14px — standard control horizontal padding */
 
   /* Semantic Sizing -> h-* */
-  --height-control: 2.5rem;              /* 40px — standard form control height */
-  --height-control-compact: 2rem;        /* 32px — compact form control height */
+  --height-control: 2.5rem; /* 40px — standard form control height */
+  --height-control-compact: 2rem; /* 32px — compact form control height */
 
   /* Semantic Radii -> rounded-* */
-  --radius-compact: 0.5rem;    /* 8px — chips, toggles, compact controls, tooltips */
-  --radius-control: 0.75rem;   /* 12px — inputs, buttons, nested cards */
-  --radius-surface: 1rem;      /* 16px — cards, modals, toasts */
+  --radius-compact: 0.5rem; /* 8px — chips, toggles, compact controls, tooltips */
+  --radius-control: 0.75rem; /* 12px — inputs, buttons, nested cards */
+  --radius-surface: 1rem; /* 16px — cards, modals, toasts */
 }
 
 /* Runtime Layout Offsets & Global Z-Index Ladder (outside Tailwind utility generation) */
@@ -142,20 +142,26 @@
 @utility focus-ring {
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus;
   &:focus-visible {
-    box-shadow: 0 0 0 1px rgba(253, 14, 174, 0.9), 0 0 14px rgba(253, 14, 174, 0.55);
+    box-shadow:
+      0 0 0 1px rgba(253, 14, 174, 0.9),
+      0 0 14px rgba(253, 14, 174, 0.55);
   }
 }
 
 /* Unified solid pink focus ring for active/focused form controls (InputField, Autocomplete, Select) */
 @utility focus-ring-active {
   @apply outline-none ring-2 ring-line-focus;
-  box-shadow: 0 0 0 1px rgba(253, 14, 174, 0.9), 0 0 14px rgba(253, 14, 174, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(253, 14, 174, 0.9),
+    0 0 14px rgba(253, 14, 174, 0.55);
 }
 
 @utility focus-ring-control {
   @apply focus:outline-none focus:border-line-focus focus:ring-2 focus:ring-line-focus;
   &:focus {
-    box-shadow: 0 0 0 1px rgba(253, 14, 174, 0.9), 0 0 14px rgba(253, 14, 174, 0.55);
+    box-shadow:
+      0 0 0 1px rgba(253, 14, 174, 0.9),
+      0 0 14px rgba(253, 14, 174, 0.55);
   }
 }
 

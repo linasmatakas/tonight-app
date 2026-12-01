@@ -59,10 +59,7 @@ export function loadDb(): void {
           }))
         : [];
       db.plusOnes = parsed.plusOnes || {};
-      db.userSlots =
-        parsed.userSlots && typeof parsed.userSlots === 'object'
-          ? parsed.userSlots
-          : {};
+      db.userSlots = parsed.userSlots && typeof parsed.userSlots === 'object' ? parsed.userSlots : {};
       db.tokens = parsed.tokens || {};
       db.passwords = parsed.passwords || {};
       db.verificationCodes = parsed.verificationCodes || {};

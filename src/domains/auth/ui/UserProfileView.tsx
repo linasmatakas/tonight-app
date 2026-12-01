@@ -1,11 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  LogOut,
-  Sparkles,
-  CheckCircle2,
-  User as UserIcon,
-  RefreshCw,
-} from 'lucide-react';
+import { LogOut, Sparkles, CheckCircle2, User as UserIcon, RefreshCw } from 'lucide-react';
 import { useAppForm, useFormFieldValue } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
@@ -95,17 +89,14 @@ function ProfileIdentityCard({
           />
           <Stack xs>
             <Row sm>
-              <Label as={LabelAsTag.SPAN} variant={LabelVariant.MUTED} size={LabelSize.XS}>Posting As:</Label>
-              <Badge
-                variant={isAliasActive ? BadgeVariant.ACCENT : BadgeVariant.SUCCESS}
-                size={BadgeSize.XS}
-              >
+              <Label as={LabelAsTag.SPAN} variant={LabelVariant.MUTED} size={LabelSize.XS}>
+                Posting As:
+              </Label>
+              <Badge variant={isAliasActive ? BadgeVariant.ACCENT : BadgeVariant.SUCCESS} size={BadgeSize.XS}>
                 {isAliasActive ? 'Anonymous Alias Active' : 'Display Name Active'}
               </Badge>
             </Row>
-            <h3 className="text-subheading font-bold text-content-primary">
-              {currentPostingName}
-            </h3>
+            <h3 className="text-subheading font-bold text-content-primary">{currentPostingName}</h3>
           </Stack>
         </Row>
 
@@ -125,12 +116,7 @@ function ProfileIdentityCard({
   );
 }
 
-export function UserProfileView({
-  onLoggedOut,
-  formId,
-  onSavingChange,
-  onDirtyChange,
-}: UserProfileViewProps) {
+export function UserProfileView({ onLoggedOut, formId, onSavingChange, onDirtyChange }: UserProfileViewProps) {
   const user = useAuth((s) => s.user);
   const updateProfile = useAuth((s) => s.updateProfile);
   const logout = useAuth((s) => s.logout);
@@ -196,7 +182,11 @@ export function UserProfileView({
       form.setValue('anonymousAlias', res.alias);
       triggerToast('Generated new unique alias! ✨', res.alias, ToastVariant.SUCCESS);
     } else {
-      triggerToast('Could not roll alias', res.error || 'Failed to generate a new alias. Please try again.', ToastVariant.ERROR);
+      triggerToast(
+        'Could not roll alias',
+        res.error || 'Failed to generate a new alias. Please try again.',
+        ToastVariant.ERROR,
+      );
     }
   };
 
@@ -235,8 +225,14 @@ export function UserProfileView({
         <Card compact>
           <Stack xs>
             <Row sm>
-              <Label as={LabelAsTag.SPAN} variant={LabelVariant.SECONDARY} size={LabelSize.XS}>Account Email</Label>
-              <Badge variant={BadgeVariant.SUCCESS} size={BadgeSize.XS} leftIcon={<Icon icon={CheckCircle2} size={IconSize.XS} />}>
+              <Label as={LabelAsTag.SPAN} variant={LabelVariant.SECONDARY} size={LabelSize.XS}>
+                Account Email
+              </Label>
+              <Badge
+                variant={BadgeVariant.SUCCESS}
+                size={BadgeSize.XS}
+                leftIcon={<Icon icon={CheckCircle2} size={IconSize.XS} />}
+              >
                 Verified
               </Badge>
             </Row>

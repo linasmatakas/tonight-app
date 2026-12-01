@@ -58,7 +58,7 @@ export function EmptyState({
       className={cn(
         'flex flex-col items-center justify-center gap-4 rounded-surface border border-dashed border-line-default bg-surface-secondary text-center',
         compact ? 'py-8 px-4' : 'py-12 sm:py-16 px-6',
-        className
+        className,
       )}
     >
       {icon && (
@@ -68,14 +68,10 @@ export function EmptyState({
       )}
 
       <Stack center xs>
-        <h3 className="text-body sm:text-subheading font-bold text-content-primary max-w-md">
-          {title}
-        </h3>
+        <h3 className="text-body sm:text-subheading font-bold text-content-primary max-w-md">{title}</h3>
 
         {description && (
-          <p className="text-body-small sm:text-body text-content-muted max-w-sm leading-relaxed">
-            {description}
-          </p>
+          <p className="text-body-small sm:text-body text-content-muted max-w-sm leading-relaxed">{description}</p>
         )}
       </Stack>
 
