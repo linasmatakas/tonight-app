@@ -31,7 +31,7 @@
     "prod:start": "node dist/server.cjs",
     "lint:eslint": "eslint .",
     "lint:tsc": "tsc --noEmit",
-    "lint:all": "bun run lint:eslint && bun run lint:tsc",
+    "lint:all": "bun run format:check && bun run lint:eslint && bun run lint:tsc",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
