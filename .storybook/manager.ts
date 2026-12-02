@@ -1,4 +1,4 @@
-import { addons } from 'storybook/internal/manager-api';
+import { addons } from 'storybook/manager-api';
 import { STORY_MISSING, STORY_PREPARED } from 'storybook/internal/core-events';
 
 const OVERVIEW_STORY_PREFIX = 'overview-';

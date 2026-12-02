@@ -19,11 +19,11 @@ import {
   type SrcExtractedRouteItem,
   type SrcGraphEdge,
   type SrcGraphNode,
-} from '#storybook/overview/dependencyGraphTypes';
-import { evaluateEdgeViolations } from './boundaryEvaluator';
-import { classifySourceFile, isBarrelFile, isBootstrapOrStyleFile, isTrackedGraphSource } from './sourceClassifier';
-import { buildTsGraphContext } from './tsSymbolResolver';
-import type { BoundaryForbiddenRule, DependencyGraphConfig } from './types';
+} from '#storybook/overview/dependencyGraphTypes.ts';
+import { evaluateEdgeViolations } from './boundaryEvaluator.ts';
+import { classifySourceFile, isBarrelFile, isBootstrapOrStyleFile, isTrackedGraphSource } from './sourceClassifier.ts';
+import { buildTsGraphContext } from './tsSymbolResolver.ts';
+import type { BoundaryForbiddenRule, DependencyGraphConfig } from './types.ts';
 
 function computeNodeScopeHealth(
   nodeMap: Map<string, SrcGraphNode>,

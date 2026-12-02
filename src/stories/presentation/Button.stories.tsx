@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sparkles, ArrowRight, Plus } from 'lucide-react';
 import { Button, type ButtonProps } from '#shared/ui';
 import { ButtonVariant, ButtonSize, ButtonAsTag } from '#shared/types';

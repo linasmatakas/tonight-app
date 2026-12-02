@@ -1,4 +1,4 @@
-import { BoundaryRuleName, ViolationSeverity } from '#storybook/overview/dependencyGraphTypes';
+import { BoundaryRuleName, ViolationSeverity } from '#storybook/overview/dependencyGraphTypes.ts';
 import type {
   BoundaryForbiddenRule,
   BoundaryRuleFromMatcher,

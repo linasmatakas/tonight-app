@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bell, Settings, Trash2 } from 'lucide-react';
 import { IconButton, type IconButtonProps } from '#shared/ui';
 import { ButtonVariant, ButtonSize } from '#shared/types';

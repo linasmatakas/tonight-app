@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { z } from 'zod';
 import { Form, FormErrorBanner, InputField, Select, SelectableGroup, Toggle, Button, Badge } from '#shared/ui';
 import { useAppForm } from '#shared/hooks/ui';

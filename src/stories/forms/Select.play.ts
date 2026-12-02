@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from '@storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { StoryPlayContext } from '../storybookDocs';
 
 export async function playSelect({ canvasElement, step }: StoryPlayContext): Promise<void> {

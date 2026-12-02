@@ -1,11 +1,10 @@
-import React, { useLayoutEffect, useState } from 'react';
-import { Title, Subtitle, Description, Source, useOf } from '@storybook/blocks';
-import { addons } from 'storybook/internal/preview-api';
-import { SNIPPET_RENDERED } from 'storybook/internal/docs-tools';
-import { ThemeProvider, themes, typography } from '@storybook/theming';
+import React, { useState } from 'react';
+import { Title, Subtitle, Description, Source, useOf } from '@storybook/addon-docs/blocks';
+import { ThemeProvider, themes, typography } from 'storybook/theming';
 import { Code2 } from 'lucide-react';
 import { ToastContainer } from '#shell';
 import { applyEnumLabels, extractVariantCode, type DocVariantItem, type StoryArgTypes } from '#storybook/storybookDocs';
+import { getComponentDisplayName } from './argTypesEnhancer';
 
 const darkThemeWithTypography = {
   ...themes.dark,
@@ -68,29 +67,82 @@ const DocExampleBlock: React.FC<{ variant: DocVariantItem }> = ({ variant }) => 
   );
 };
 
+function formatReactElementBrief(element: React.ReactElement): string | undefined {
+  const name = getComponentDisplayName(element.type);
+  return name ? `<${name} />` : undefined;
+}
+
+function buildJsxSnippetFromArgs(
+  componentName: string | undefined,
+  args: Record<string, unknown> | undefined,
+  argTypes: StoryArgTypes | undefined,
+): string {
+  if (!componentName || !args) {
+    return '';
+  }
+
+  const propLines: string[] = [];
+  let childrenText: string | undefined;
+
+  for (const [key, value] of Object.entries(args)) {
+    if (value === undefined || value === '' || value === false || typeof value === 'function') {
+      continue;
+    }
+    if (key === 'fieldStore' || key === 'ref' || key === 'key') {
+      continue;
+    }
+    if (key === 'children') {
+      if (typeof value === 'string' || typeof value === 'number') {
+        childrenText = String(value);
+      }
+      continue;
+    }
+    const ctrl = argTypes?.[key]?.control;
+    const enumLabel = typeof value === 'string' && typeof ctrl === 'object' ? ctrl.labels?.[value] : undefined;
+    if (enumLabel) {
+      propLines.push(`${key}={${enumLabel}}`);
+    } else if (typeof value === 'string') {
+      propLines.push(value.includes('"') ? `${key}={${JSON.stringify(value)}}` : `${key}="${value}"`);
+    } else if (value === true) {
+      propLines.push(key);
+    } else if (typeof value === 'number') {
+      propLines.push(`${key}={${value}}`);
+    } else if (React.isValidElement(value)) {
+      const brief = formatReactElementBrief(value);
+      if (brief) {
+        propLines.push(`${key}={${brief}}`);
+      }
+    }
+  }
+
+  let rawJsx: string;
+  if (propLines.length === 0) {
+    rawJsx = childrenText ? `<${componentName}>${childrenText}</${componentName}>` : `<${componentName} />`;
+  } else if (propLines.length <= 2) {
+    const inlineProps = propLines.join(' ');
+    rawJsx = childrenText
+      ? `<${componentName} ${inlineProps}>${childrenText}</${componentName}>`
+      : `<${componentName} ${inlineProps} />`;
+  } else {
+    const blockProps = propLines.join('\n  ');
+    rawJsx = childrenText
+      ? `<${componentName}\n  ${blockProps}\n>\n  ${childrenText}\n</${componentName}>`
+      : `<${componentName}\n  ${blockProps}\n/>`;
+  }
+
+  return applyEnumLabels(rawJsx, argTypes);
+}
+
 export const PlaygroundCodeWrapper: React.FC<{
-  storyId: string;
+  componentName?: string;
+  args?: Record<string, unknown>;
   argTypes?: StoryArgTypes;
   customCode?: string;
   children: React.ReactNode;
-}> = ({ storyId, argTypes, customCode, children }) => {
+}> = ({ componentName, args, argTypes, customCode, children }) => {
   const [showCode, setShowCode] = useState(false);
-  const [renderedSnippet, setRenderedSnippet] = useState('');
 
-  useLayoutEffect(() => {
-    const channel = addons.getChannel();
-    const listenSnippetRendered = (payload: { id: string; source: string }) => {
-      if (payload.id === storyId) {
-        setRenderedSnippet(payload.source);
-      }
-    };
-    channel.on(SNIPPET_RENDERED, listenSnippetRendered);
-    return () => {
-      channel.off(SNIPPET_RENDERED, listenSnippetRendered);
-    };
-  }, [storyId]);
-
-  const code = customCode || applyEnumLabels(renderedSnippet, argTypes);
+  const code = customCode || buildJsxSnippetFromArgs(componentName, args, argTypes);
 
   const actionToggleCode = () => {
     setShowCode((prev) => !prev);

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Scissors } from 'lucide-react';
 import knipReport from 'virtual:knip-report';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';

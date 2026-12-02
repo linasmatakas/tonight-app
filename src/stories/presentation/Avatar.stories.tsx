@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar, type AvatarProps } from '#shared/ui';
 import { AvatarSize, AvatarColor } from '#shared/types';
 import { SnippetBox, type DocVariantItem } from '../storybookDocs';

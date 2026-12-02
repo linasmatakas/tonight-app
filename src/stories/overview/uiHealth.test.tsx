@@ -3,7 +3,7 @@ import path from 'node:path';
 import React from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
-import { composeStories } from '@storybook/react';
+import { composeStories } from '@storybook/react-vite';
 import { MotionGlobalConfig } from 'motion/react';
 import * as SharedUiBarrel from '#shared/ui';
 import { AppRoutePath } from '#shared/types';

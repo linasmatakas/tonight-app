@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { DependencyTier, SrcLayerCategory } from '#storybook/overview/dependencyGraphTypes';
-import { ClassificationRuleKind, type DependencyGraphConfig } from './types';
+import { DependencyTier, SrcLayerCategory } from '#storybook/overview/dependencyGraphTypes.ts';
+import { ClassificationRuleKind, type DependencyGraphConfig } from './types.ts';
 
 export interface ClassifiedSourceMeta {
   nodeId: string;

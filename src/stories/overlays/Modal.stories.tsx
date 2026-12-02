@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sparkles } from 'lucide-react';
 import { Modal, Button, Badge, type ModalProps } from '#shared/ui';
 import { ModalMaxWidth, ButtonVariant, ButtonSize, BadgeVariant } from '#shared/types';

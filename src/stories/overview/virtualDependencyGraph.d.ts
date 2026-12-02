@@ -44,3 +44,15 @@ declare module 'virtual:knip-report' {
   const payload: KnipAuditPayload;
   export default payload;
 }
+
+declare module 'virtual:ui-argtypes-meta' {
+  export interface UiComponentArgTypesMeta {
+    isFormControl: boolean;
+    enumProps: Record<string, string>;
+    booleanProps: string[];
+    textProps: string[];
+  }
+
+  const payload: Record<string, UiComponentArgTypesMeta>;
+  export default payload;
+}

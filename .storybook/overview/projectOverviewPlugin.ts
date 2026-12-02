@@ -2,12 +2,11 @@ import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { Plugin, ViteDevServer } from 'vite';
-import { startTimer, stopTimer } from '../../build-metrics/metricsHelper';
-import { API_CONTRACTS_CONFIG } from './apiContractsConfig';
-import { buildApiContractsPayload } from './dependencyGraph/apiContractsExtractor';
-import { buildSrcDependencyGraph } from './dependencyGraph/graphBuilder';
-import { buildKnipAuditPayload } from './dependencyGraph/knipExtractor';
-import { DEPENDENCY_GRAPH_CONFIG } from './dependencyGraphConfig';
+import { startTimer, stopTimer } from '../../build-metrics/metricsHelper.ts';
+import { buildSrcDependencyGraph } from './dependencyGraph/graphBuilder.ts';
+import { buildKnipAuditPayload } from './dependencyGraph/knipExtractor.ts';
+import { DEPENDENCY_GRAPH_CONFIG } from './dependencyGraphConfig.ts';
+import { buildUiArgTypesMeta } from './uiArgTypesExtractor.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -20,14 +19,19 @@ const RESOLVED_VIRTUAL_CONTRACTS_ID = '\0' + VIRTUAL_CONTRACTS_ID;
 const VIRTUAL_KNIP_ID = 'virtual:knip-report';
 const RESOLVED_VIRTUAL_KNIP_ID = '\0' + VIRTUAL_KNIP_ID;
 
+const VIRTUAL_UI_ARGTYPES_ID = 'virtual:ui-argtypes-meta';
+const RESOLVED_VIRTUAL_UI_ARGTYPES_ID = '\0' + VIRTUAL_UI_ARGTYPES_ID;
+
 const CONTRACTS_CLI_PATH = '.storybook/overview/dependencyGraph/extractContractsCli.ts';
+const TSX_CLI_PATH = 'node_modules/tsx/dist/cli.mjs';
 const CONTRACTS_RELOAD_SUBSTRINGS = ['/src/schemas/', '/src/types/'] as const;
+const UI_ARGTYPES_RELOAD_SUBSTRINGS = ['/src/ui/', '/src/types/'] as const;
 const SOURCE_WATCH_SUBSTRINGS = ['/server/', '/src/'] as const;
 
 async function extractFreshContractsSubprocess(rootDir: string): Promise<string> {
   const cliPath = path.join(rootDir, CONTRACTS_CLI_PATH);
-  const tsxBin = path.join(rootDir, 'node_modules/.bin/tsx');
-  const { stdout } = await execFileAsync(tsxBin, [cliPath], {
+  const tsxCliPath = path.join(rootDir, TSX_CLI_PATH);
+  const { stdout } = await execFileAsync(process.execPath, [tsxCliPath, cliPath], {
     cwd: rootDir,
     maxBuffer: 10 * 1024 * 1024,
   });
@@ -51,8 +55,8 @@ export function projectOverviewPlugin(): Plugin {
   let graphModulePromise: Promise<string> | undefined;
   let contractsModulePromise: Promise<string> | undefined;
   let knipModulePromise: Promise<string> | undefined;
+  let uiArgTypesModulePromise: Promise<string> | undefined;
   let isStorybookBuild = false;
-  let needsFreshContractsReload = false;
 
   const timedModule = (key: string, computeSerialized: () => Promise<string>): Promise<string> => {
     startTimer(key);
@@ -73,13 +77,7 @@ export function projectOverviewPlugin(): Plugin {
 
   const getContractsModule = (): Promise<string> => {
     if (!contractsModulePromise) {
-      contractsModulePromise = timedModule('apiContracts', async () => {
-        if (needsFreshContractsReload) {
-          needsFreshContractsReload = false;
-          return extractFreshContractsSubprocess(process.cwd());
-        }
-        return JSON.stringify(await buildApiContractsPayload(process.cwd(), API_CONTRACTS_CONFIG));
-      });
+      contractsModulePromise = timedModule('apiContracts', () => extractFreshContractsSubprocess(process.cwd()));
     }
     return contractsModulePromise;
   };
@@ -91,6 +89,15 @@ export function projectOverviewPlugin(): Plugin {
       );
     }
     return knipModulePromise;
+  };
+
+  const getUiArgTypesModule = (): Promise<string> => {
+    if (!uiArgTypesModulePromise) {
+      uiArgTypesModulePromise = timedModule('uiArgTypesMeta', async () =>
+        JSON.stringify(buildUiArgTypesMeta(process.cwd())),
+      );
+    }
+    return uiArgTypesModulePromise;
   };
 
   return {
@@ -113,6 +120,9 @@ export function projectOverviewPlugin(): Plugin {
       if (id === VIRTUAL_KNIP_ID) {
         return RESOLVED_VIRTUAL_KNIP_ID;
       }
+      if (id === VIRTUAL_UI_ARGTYPES_ID) {
+        return RESOLVED_VIRTUAL_UI_ARGTYPES_ID;
+      }
       return undefined;
     },
     async load(id) {
@@ -125,6 +135,9 @@ export function projectOverviewPlugin(): Plugin {
       if (id === RESOLVED_VIRTUAL_KNIP_ID) {
         return getKnipModule();
       }
+      if (id === RESOLVED_VIRTUAL_UI_ARGTYPES_ID) {
+        return getUiArgTypesModule();
+      }
       return undefined;
     },
     handleHotUpdate({ file, server }) {
@@ -132,6 +145,7 @@ export function projectOverviewPlugin(): Plugin {
       const needsContractsSubprocessReload = CONTRACTS_RELOAD_SUBSTRINGS.some((segment) =>
         normalized.includes(segment),
       );
+      const isUiArgTypesChange = UI_ARGTYPES_RELOAD_SUBSTRINGS.some((segment) => normalized.includes(segment));
       const isKnipConfigChange = normalized.endsWith('/package.json') || normalized.endsWith('/knip.json');
       const isRelevantSource =
         needsContractsSubprocessReload || SOURCE_WATCH_SUBSTRINGS.some((segment) => normalized.includes(segment));
@@ -141,12 +155,14 @@ export function projectOverviewPlugin(): Plugin {
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_KNIP_ID);
       }
 
+      if (isUiArgTypesChange) {
+        uiArgTypesModulePromise = undefined;
+        invalidateVirtualModule(server, RESOLVED_VIRTUAL_UI_ARGTYPES_ID);
+      }
+
       if (isRelevantSource) {
         graphModulePromise = undefined;
         contractsModulePromise = undefined;
-        if (needsContractsSubprocessReload) {
-          needsFreshContractsReload = true;
-        }
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_GRAPH_ID);
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_CONTRACTS_ID);
       }

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Compass, Plus, RotateCcw } from 'lucide-react';
 import { EmptyState, type EmptyStateProps } from '#shared/ui';
 import { ButtonVariant } from '#shared/types';

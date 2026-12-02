@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CheckCircle2, AlertCircle, ShieldCheck, Activity, Clock, Layers } from 'lucide-react';
 import * as SharedUiBarrel from '#shared/ui';
 import { Card, Badge } from '#shared/ui';

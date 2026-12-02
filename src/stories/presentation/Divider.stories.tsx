@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Divider, Stack, Row, Card, type DividerProps } from '#shared/ui';
 import { DividerTone, CardVariant } from '#shared/types';
 import { SnippetBox, type DocVariantItem } from '../storybookDocs';

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import srcGraph from 'virtual:dependency-graph';
 import { BoundaryViolationsPanel } from './dependencyMap/BoundaryViolationsPanel';
 import { CONNECTOR_STROKE_STYLES } from './dependencyMap/dependencyMapConfig';

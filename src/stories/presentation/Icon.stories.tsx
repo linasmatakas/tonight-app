@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Clock, Sparkles, Check, AlertTriangle, Loader2, MapPin } from 'lucide-react';
 import { Icon, Row, type IconProps } from '#shared/ui';
 import { IconSize, IconTone } from '#shared/types';

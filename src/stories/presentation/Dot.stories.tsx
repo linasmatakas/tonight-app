@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Dot, Card, Row, Stack, type DotProps } from '#shared/ui';
 import { DotSize, DotTone, CardVariant } from '#shared/types';
 import { SnippetBox, type DocVariantItem } from '../storybookDocs';

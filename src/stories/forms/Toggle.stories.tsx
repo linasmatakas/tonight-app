@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Toggle, type ToggleProps } from '#shared/ui';
 import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';
 import { playToggle } from './Toggle.play';

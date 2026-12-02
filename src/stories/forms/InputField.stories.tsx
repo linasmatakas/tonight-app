@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MapPin, Sparkles } from 'lucide-react';
 import { InputField, type InputFieldProps } from '#shared/ui';
 import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';

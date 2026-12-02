@@ -1,35 +1,19 @@
 import type { StorybookConfig } from '@storybook/react-vite';
-import { storybookMetricsPlugin } from '../build-metrics/metricsHelper';
-import { projectOverviewPlugin } from './overview/projectOverviewPlugin';
+import { storybookMetricsPlugin } from '../build-metrics/metricsHelper.ts';
+import { projectOverviewPlugin } from './overview/projectOverviewPlugin.ts';
 
 const config: StorybookConfig = {
   stories: ['../src/stories/**/*.stories.@(ts|tsx)'],
-  addons: [
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+  storySorts: [
     {
-      name: '@storybook/addon-essentials',
-      options: {
-        actions: false,
-      },
+      method: 'alphabetical',
+      order: ['Overview', ['Dependency Map', 'API Contracts', '*'], 'Presentation', 'Forms', 'Overlays'],
     },
-    '@storybook/addon-a11y',
-    '@storybook/addon-interactions',
   ],
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      include: ['src/ui/**/*.tsx'],
-      shouldExtractLiteralValuesFromEnum: false,
-      shouldRemoveUndefinedFromOptional: true,
-      shouldIncludePropTagMap: true,
-      propFilter: (prop) => (prop.parent ? !/node_modules/.test(prop.parent.fileName) : true),
-    },
-  },
   framework: {
     name: '@storybook/react-vite',
     options: {},
-  },
-  docs: {
-    autodocs: 'tag',
   },
   viteFinal: async (viteConfig, { configType }) => {
     viteConfig.plugins = [...(viteConfig.plugins ?? []), projectOverviewPlugin(), storybookMetricsPlugin()];

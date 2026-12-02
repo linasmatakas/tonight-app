@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Coffee, Music, Utensils, Compass } from 'lucide-react';
 import { SelectableGroup, type SelectableOption, type SelectableGroupProps } from '#shared/ui';
 import { SelectableItemVariant } from '#shared/types';

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Music, Sparkles, Compass } from 'lucide-react';
 import { SelectableItem, Badge, type SelectableItemProps } from '#shared/ui';
 import { SelectableItemVariant, SelectableItemRole, BadgeVariant, BadgeSize } from '#shared/types';

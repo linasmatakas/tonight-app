@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Globe, Users, Sparkles } from 'lucide-react';
 import { SegmentedControl, type SegmentedControlOption, type SegmentedControlProps } from '#shared/ui';
 import { SegmentedControlSize, SegmentedControlRole } from '#shared/types';

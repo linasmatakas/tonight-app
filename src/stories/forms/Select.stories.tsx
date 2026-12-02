@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Globe } from 'lucide-react';
 import { Select, type SelectOption, type SelectProps } from '#shared/ui';
 import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';

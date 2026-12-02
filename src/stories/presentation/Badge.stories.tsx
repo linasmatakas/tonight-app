@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sparkles, Flame, CheckCircle2 } from 'lucide-react';
 import { Badge, type BadgeProps } from '#shared/ui';
 import { BadgeVariant, BadgeSize } from '#shared/types';

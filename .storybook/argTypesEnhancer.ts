@@ -1,5 +1,8 @@
 import type { ArgTypesEnhancer, StrictArgTypes, StrictInputType } from 'storybook/internal/types';
+import uiArgTypesMeta from 'virtual:ui-argtypes-meta';
 import { ENUM_BY_NAME } from '#storybook/helpers/enumRegistry';
+
+const AUTO_WIRED_CATEGORY_LABEL = 'Auto-wired via ...form.getField()';
 
 const AUTO_WIRED_FORM_PROPS = new Set([
   'name',
@@ -45,17 +48,66 @@ const NON_INTERACTIVE_FORM_PROPS = new Set([
   'labelVariant',
 ]);
 
+const enhancedArgTypesByStoryId = new Map<string, StrictArgTypes>();
+
+export function getEnhancedArgTypes(storyId: string): StrictArgTypes | undefined {
+  return enhancedArgTypesByStoryId.get(storyId);
+}
+
+export function getComponentDisplayName(component: unknown): string | undefined {
+  if (typeof component === 'string') {
+    return component || undefined;
+  }
+  if (typeof component === 'function') {
+    const fn = component as { displayName?: string; name?: string };
+    return fn.displayName || fn.name || undefined;
+  }
+  if (component && typeof component === 'object') {
+    const obj = component as { displayName?: string; render?: { displayName?: string; name?: string } };
+    return obj.displayName || obj.render?.displayName || obj.render?.name || undefined;
+  }
+  return undefined;
+}
+
 /**
- * Storybook ArgTypesEnhancer:
- * - Matches prop type summaries against `src/types` Enums to populate `control.labels` and enum union summaries.
- * - Automatically categorizes `FormFieldControlProps` under `'Auto-wired via ...form.getField()'` for form primitives.
+ * Storybook ArgTypesEnhancer (compatible with Storybook 11 `docgenServer`):
+ * - Uses `virtual:ui-argtypes-meta` (TypeScript compiler metadata) to inject strongly-typed
+ *   Enum `control.labels` & union summaries, and `'Auto-wired via ...form.getField()'` grouping
+ *   that Storybook's `mergeServiceArgTypes` merges on top of server docgen props.
  */
 export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
-  const enhanced: StrictArgTypes = {};
-  const isFormControl = 'fieldStore' in context.argTypes;
+  const componentName = getComponentDisplayName(context.component);
+  const meta = componentName ? uiArgTypesMeta[componentName] : undefined;
+  const isFormControl = Boolean(meta?.isFormControl || 'fieldStore' in context.argTypes);
 
-  for (const [propName, rawArgType] of Object.entries(context.argTypes)) {
-    const argType: StrictInputType = { ...rawArgType };
+  const enhanced: StrictArgTypes = {};
+  const propNames = new Set<string>(Object.keys(context.argTypes));
+
+  propNames.add('ref');
+  propNames.add('key');
+  if (isFormControl) {
+    for (const prop of AUTO_WIRED_FORM_PROPS) {
+      propNames.add(prop);
+    }
+    for (const prop of NON_INTERACTIVE_FORM_PROPS) {
+      propNames.add(prop);
+    }
+  }
+  if (meta) {
+    for (const prop of Object.keys(meta.enumProps)) {
+      propNames.add(prop);
+    }
+    for (const prop of meta.booleanProps) {
+      propNames.add(prop);
+    }
+    for (const prop of meta.textProps) {
+      propNames.add(prop);
+    }
+  }
+
+  for (const propName of propNames) {
+    const rawArgType = context.argTypes[propName];
+    const argType: StrictInputType = rawArgType ? { ...rawArgType } : { name: propName };
     const existingTable = argType.table ?? {};
     const existingType = existingTable.type ?? {};
     const existingDefault = existingTable.defaultValue ?? {};
@@ -67,13 +119,15 @@ export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
     }
 
     const categoryPatch =
-      isFormControl && AUTO_WIRED_FORM_PROPS.has(propName) ? { category: 'Auto-wired via ...form.getField()' } : {};
+      isFormControl && AUTO_WIRED_FORM_PROPS.has(propName) ? { category: AUTO_WIRED_CATEGORY_LABEL } : {};
 
     if (isFormControl && NON_INTERACTIVE_FORM_PROPS.has(propName)) {
       argType.control = false;
     }
 
-    const cleanTypeSummary = (existingType.summary || '').replace(/\s*\|\s*undefined$/, '').trim();
+    const cleanTypeSummary = (meta?.enumProps[propName] || existingType.summary || '')
+      .replace(/\s*\|\s*undefined$/, '')
+      .trim();
     const matchedEnum = ENUM_BY_NAME.get(cleanTypeSummary);
 
     if (matchedEnum) {
@@ -117,14 +171,9 @@ export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
       argType.defaultValue === '';
 
     if (argType.control === undefined) {
-      if (cleanTypeSummary === 'string | boolean' || cleanTypeSummary === 'boolean | string') {
+      if (meta?.booleanProps.includes(propName)) {
         argType.control = { type: 'boolean' };
-      } else if (
-        cleanTypeSummary === 'string | number | readonly string[]' ||
-        cleanTypeSummary === 'string | number' ||
-        cleanTypeSummary === 'HTMLInputTypeAttribute' ||
-        cleanTypeSummary === 'ReactNode'
-      ) {
+      } else if (meta?.textProps.includes(propName)) {
         argType.control = { type: 'text' };
       }
     }
@@ -146,5 +195,6 @@ export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
     enhanced[propName] = argType;
   }
 
+  enhancedArgTypesByStoryId.set(context.id, enhanced);
   return enhanced;
 };

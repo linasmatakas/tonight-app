@@ -1,4 +1,4 @@
-import { expect } from '@storybook/test';
+import { expect } from 'storybook/test';
 import type { StoryPlayContext } from '../storybookDocs';
 
 export async function playDot({ canvasElement, step }: StoryPlayContext): Promise<void> {

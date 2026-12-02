@@ -1,9 +1,9 @@
 import path from 'node:path';
 import ts from 'typescript';
 import type { DependencyTier, SrcLayerCategory } from '#storybook/overview/dependencyGraphTypes';
-import { extractAppRoutesFromProgram, type RawExtractedRoute } from './routeExtractor';
-import { isBarrelFile, isBootstrapOrStyleFile, isTrackedGraphSource } from './sourceClassifier';
-import type { DependencyGraphConfig } from './types';
+import { extractAppRoutesFromProgram, type RawExtractedRoute } from './routeExtractor.ts';
+import { isBarrelFile, isBootstrapOrStyleFile, isTrackedGraphSource } from './sourceClassifier.ts';
+import type { DependencyGraphConfig } from './types.ts';
 
 export interface TsResolvedDependency {
   resolved: string;

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import ts from 'typescript';
-import { RoutePresentation } from '#storybook/overview/dependencyGraphTypes';
+import { RoutePresentation } from '#storybook/overview/dependencyGraphTypes.ts';
 
 export interface RawExtractedRoute {
   readonly fullPath: string;

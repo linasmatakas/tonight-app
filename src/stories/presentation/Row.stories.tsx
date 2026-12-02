@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Row, Badge, Button, type RowProps } from '#shared/ui';
 import { LayoutGap, LayoutAlign, LayoutJustify, BadgeVariant, ButtonVariant, ButtonSize } from '#shared/types';
 import { SnippetBox, type DocVariantItem } from '../storybookDocs';

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Server } from 'lucide-react';
 import apiContracts from 'virtual:api-contracts';
 import { ApiEndpointDomain, TypeModelKind, type ApiEndpointContractItem } from '#storybook/overview/apiContractsTypes';

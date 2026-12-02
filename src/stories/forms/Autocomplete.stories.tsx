@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Search, MapPin } from 'lucide-react';
 import { Autocomplete, type AutocompleteProps } from '#shared/ui';
 import { SnippetBox, useStorybookForm, type DocVariantItem } from '../storybookDocs';

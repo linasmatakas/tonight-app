@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ShieldAlert } from 'lucide-react';
 import { Notice, Stack, Icon, type NoticeProps } from '#shared/ui';
 import { NoticeVariant, IconSize, IconTone } from '#shared/types';

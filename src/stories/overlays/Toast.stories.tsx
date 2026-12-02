@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bell } from 'lucide-react';
 import { Toast, Button } from '#shared/ui';
 import { ToastVariant, ButtonVariant, ButtonSize, type ToastItem } from '#shared/types';

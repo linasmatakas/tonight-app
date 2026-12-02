@@ -1,6 +1,6 @@
-import { DependencyTier, SrcLayerCategory } from '#storybook/overview/dependencyGraphTypes';
-import { DEPENDENCY_BOUNDARY_RULES } from './dependencyBoundaryRules';
-import { ClassificationRuleKind, type DependencyGraphConfig } from './dependencyGraph/types';
+import { DependencyTier, SrcLayerCategory } from '#storybook/overview/dependencyGraphTypes.ts';
+import { DEPENDENCY_BOUNDARY_RULES } from './dependencyBoundaryRules.ts';
+import { ClassificationRuleKind, type DependencyGraphConfig } from './dependencyGraph/types.ts';
 
 /**
  * Project-specific scan, classification, and architectural boundary rules
