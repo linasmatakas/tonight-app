@@ -5,6 +5,7 @@ import appHistory from '@/build-metrics/app.json';
 import storybookHistory from '@/build-metrics/storybook.json';
 import type { AppMetricEntry, ByteStats, StorybookMetricEntry } from '@/build-metrics/types';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';
+import { OverviewTable } from '#storybook/overview/overviewUi';
 
 type BuildRow =
   | { kind: 'app'; key: string; tag: string; entry: AppMetricEntry }
@@ -108,217 +109,211 @@ function BuildMetricsDashboard(): React.ReactElement {
             <code className="text-zinc-200">npm run build-storybook</code>.
           </div>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/30">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead className="border-b border-zinc-800 bg-zinc-900/90 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
-                <tr>
-                  <th className="px-3 py-2.5">Tag</th>
-                  <th className="px-3 py-2.5">Target</th>
-                  <th className="px-3 py-2.5">Timestamp</th>
-                  <th className="px-3 py-2.5">Machine</th>
-                  <th className="px-3 py-2.5 text-right">Duration</th>
-                  <th className="px-3 py-2.5 text-right">Output Size</th>
-                  <th className="px-3 py-2.5">Breakdown</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-800/70">
-                {rows.map((row, idx) => {
-                  const accent = tagAccent(row.tag);
-                  const sharesTagWithNeighbor = rows[idx - 1]?.tag === row.tag || rows[idx + 1]?.tag === row.tag;
-                  const groupBorder = sharesTagWithNeighbor
-                    ? `border-l-2 ${accent.border}`
-                    : 'border-l-2 border-l-transparent';
+          <OverviewTable
+            headerCellClassName="px-3 py-2.5"
+            columns={[
+              { key: 'tag', label: 'Tag' },
+              { key: 'target', label: 'Target' },
+              { key: 'timestamp', label: 'Timestamp' },
+              { key: 'machine', label: 'Machine' },
+              { key: 'duration', label: 'Duration', className: 'text-right' },
+              { key: 'size', label: 'Output Size', className: 'text-right' },
+              { key: 'breakdown', label: 'Breakdown' },
+            ]}
+          >
+            {rows.map((row, idx) => {
+              const accent = tagAccent(row.tag);
+              const sharesTagWithNeighbor = rows[idx - 1]?.tag === row.tag || rows[idx + 1]?.tag === row.tag;
+              const groupBorder = sharesTagWithNeighbor
+                ? `border-l-2 ${accent.border}`
+                : 'border-l-2 border-l-transparent';
 
-                  if (row.kind === 'app') {
-                    const chunks = row.entry.lazyChunks ?? [];
-                    const chunksTotal = chunks.reduce<ByteStats>(
-                      (acc, c) => ({
-                        bytes: acc.bytes + c.bytes,
-                        gzipBytes: acc.gzipBytes + c.gzipBytes,
-                      }),
-                      { bytes: 0, gzipBytes: 0 },
-                    );
+              if (row.kind === 'app') {
+                const chunks = row.entry.lazyChunks ?? [];
+                const chunksTotal = chunks.reduce<ByteStats>(
+                  (acc, c) => ({
+                    bytes: acc.bytes + c.bytes,
+                    gzipBytes: acc.gzipBytes + c.gzipBytes,
+                  }),
+                  { bytes: 0, gzipBytes: 0 },
+                );
 
-                    return (
-                      <tr key={row.key} className={`align-top transition-colors hover:bg-zinc-900/60 ${groupBorder}`}>
-                        <td className={`px-3 py-2.5 font-mono font-semibold whitespace-nowrap ${accent.text}`}>
-                          {row.tag}
-                        </td>
-                        <td className="px-3 py-2.5 font-mono whitespace-nowrap text-emerald-300">app</td>
-                        <td className="px-3 py-2.5 font-mono whitespace-nowrap text-zinc-300">
-                          {row.entry.timestamp.replace('T', ' ').slice(0, 19)}Z
-                        </td>
-                        <td className="px-3 py-2.5 font-mono text-zinc-200">{row.entry.machine}</td>
-                        <td className="px-3 py-2.5 text-right font-mono font-semibold whitespace-nowrap text-sky-300 tabular-nums">
-                          {fmtMs(row.entry.durationMs)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap text-zinc-300 tabular-nums">
-                          {fmtBytes(row.entry.distTotalBytes)}
-                        </td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] tabular-nums">
-                          <ul className="space-y-1">
-                            <li className="flex flex-wrap items-baseline gap-x-2">
-                              <span className="w-32 shrink-0 text-zinc-400">Main JS</span>
-                              <span className="text-zinc-200">{fmtGzip(row.entry.mainJs)}</span>
-                            </li>
-                            <li className="flex flex-wrap items-baseline gap-x-2">
-                              <span className="w-32 shrink-0 text-zinc-400">Main CSS</span>
-                              <span className="text-zinc-200">{fmtGzip(row.entry.mainCss)}</span>
-                            </li>
-                            {chunks.length > 0 ? (
-                              <li className="space-y-1 pt-0.5">
-                                <div className="flex flex-wrap items-baseline gap-x-2">
-                                  <span className="w-32 shrink-0 text-zinc-400">Lazy Chunks ({chunks.length})</span>
-                                  <span className="text-zinc-200">{fmtGzip(chunksTotal)}</span>
-                                </div>
-                                <ul className="grid grid-cols-1 gap-x-4 gap-y-0.5 pl-3 text-[10px] text-zinc-500 sm:grid-cols-2">
-                                  {chunks.map((c) => (
-                                    <li key={c.name} className="flex justify-between gap-2">
-                                      <span className="truncate text-zinc-400">{c.name}</span>
-                                      <span className="shrink-0">
-                                        {fmtBytes(c.bytes)} ({fmtBytes(c.gzipBytes)} gz)
-                                      </span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </li>
-                            ) : undefined}
-                            {(row.entry.mainJsParts?.length ?? 0) > 0 || (row.entry.chunkGraph?.length ?? 0) > 0 ? (
-                              <li className="pt-1">
-                                <details>
-                                  <summary className="cursor-pointer select-none text-[10px] text-sky-400/90 hover:text-sky-300">
-                                    Main JS breakdown &amp; chunk graph
-                                  </summary>
-                                  <div className="mt-1.5 grid grid-cols-1 gap-3 rounded border border-zinc-800/80 bg-zinc-950/60 p-2.5 text-[10px] lg:grid-cols-2">
-                                    {(row.entry.mainJsParts?.length ?? 0) > 0 ? (
-                                      <div className="space-y-1">
-                                        <div className="space-y-0.5">
-                                          <div className="font-semibold tracking-wider text-zinc-400 uppercase">
-                                            {row.entry.mainJsParts!.some((p) => p.gzipBytes !== undefined)
-                                              ? 'Main JS Modules (min + gz)'
-                                              : 'Main JS Modules (pre-minify)'}
-                                          </div>
-                                          <p className="font-sans text-[10px] leading-snug text-zinc-500">
-                                            Tree-shaken modules in main only; per-group gzips sum slightly above
-                                            single-file wire total.
-                                          </p>
-                                        </div>
-                                        <ul className="space-y-1">
-                                          {row.entry.mainJsParts!.map((part) => (
-                                            <li key={part.label} className="space-y-0.5">
-                                              <div className="flex items-baseline justify-between gap-2">
-                                                <span className="truncate text-zinc-300">{part.label}</span>
-                                                <span className="shrink-0 text-zinc-400">
-                                                  {part.sharePct.toFixed(1)}% ·{' '}
-                                                  {part.gzipBytes !== undefined
-                                                    ? `${fmtBytes(part.gzipBytes)} gz`
-                                                    : fmtBytes(part.bytes)}
-                                                </span>
-                                              </div>
-                                              <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
-                                                <div
-                                                  className="h-full rounded-full bg-sky-400/70"
-                                                  style={{
-                                                    width: `${Math.min(100, Math.max(2, part.sharePct))}%`,
-                                                  }}
-                                                />
-                                              </div>
-                                            </li>
-                                          ))}
-                                        </ul>
-                                      </div>
-                                    ) : undefined}
-                                    {(row.entry.chunkGraph?.length ?? 0) > 0 ? (
-                                      <div className="space-y-1">
-                                        <div className="font-semibold tracking-wider text-zinc-400 uppercase">
-                                          Chunk Loading Graph
-                                        </div>
-                                        <ul className="space-y-1">
-                                          {row.entry.chunkGraph!.map((node) => (
-                                            <li key={node.chunk} className="space-y-0.5 border-l border-zinc-800 pl-2">
-                                              <div
-                                                className={
-                                                  node.chunk === 'main'
-                                                    ? 'font-semibold text-emerald-300'
-                                                    : 'font-semibold text-zinc-200'
-                                                }
-                                              >
-                                                {node.chunk}
-                                              </div>
-                                              {node.loads?.length ? (
-                                                <div className="text-zinc-400">
-                                                  <span className="text-zinc-500">loads → </span>
-                                                  <span className="text-sky-300">{node.loads.join(', ')}</span>
-                                                </div>
-                                              ) : undefined}
-                                              {node.shares?.length ? (
-                                                <div className="text-zinc-400">
-                                                  <span className="text-zinc-500">uses → </span>
-                                                  <span className="text-amber-300/90">{node.shares.join(', ')}</span>
-                                                </div>
-                                              ) : undefined}
-                                            </li>
-                                          ))}
-                                        </ul>
-                                      </div>
-                                    ) : undefined}
-                                  </div>
-                                </details>
-                              </li>
-                            ) : undefined}
-                          </ul>
-                        </td>
-                      </tr>
-                    );
-                  }
-
-                  const coreMs =
-                    row.entry.coreMs ??
-                    Math.max(
-                      0,
-                      row.entry.durationMs -
-                        (row.entry.parts?.dependencyGraph?.durationMs ?? 0) -
-                        (row.entry.parts?.apiContracts?.durationMs ?? 0),
-                    );
-
-                  return (
-                    <tr key={row.key} className={`align-top transition-colors hover:bg-zinc-900/60 ${groupBorder}`}>
-                      <td className={`px-3 py-2.5 font-mono font-semibold whitespace-nowrap ${accent.text}`}>
-                        {row.tag}
-                      </td>
-                      <td className="px-3 py-2.5 font-mono whitespace-nowrap text-indigo-300">storybook</td>
-                      <td className="px-3 py-2.5 font-mono whitespace-nowrap text-zinc-300">
-                        {row.entry.timestamp.replace('T', ' ').slice(0, 19)}Z
-                      </td>
-                      <td className="px-3 py-2.5 font-mono text-zinc-200">{row.entry.machine}</td>
-                      <td className="px-3 py-2.5 text-right font-mono font-semibold whitespace-nowrap text-sky-300 tabular-nums">
-                        {fmtMs(row.entry.durationMs)}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap text-zinc-300 tabular-nums">
-                        {fmtBytes(row.entry.storybookTotalBytes)}
-                      </td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] tabular-nums">
-                        <ul className="space-y-1">
-                          <li className="flex flex-wrap items-baseline gap-x-2">
-                            <span className="w-36 shrink-0 text-zinc-400">Storybook Core</span>
-                            <span className="text-sky-300">{fmtMs(coreMs)}</span>
+                return (
+                  <tr key={row.key} className={`align-top transition-colors hover:bg-zinc-900/60 ${groupBorder}`}>
+                    <td className={`px-3 py-2.5 font-mono font-semibold whitespace-nowrap ${accent.text}`}>
+                      {row.tag}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono whitespace-nowrap text-emerald-300">app</td>
+                    <td className="px-3 py-2.5 font-mono whitespace-nowrap text-zinc-300">
+                      {row.entry.timestamp.replace('T', ' ').slice(0, 19)}Z
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-zinc-200">{row.entry.machine}</td>
+                    <td className="px-3 py-2.5 text-right font-mono font-semibold whitespace-nowrap text-sky-300 tabular-nums">
+                      {fmtMs(row.entry.durationMs)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap text-zinc-300 tabular-nums">
+                      {fmtBytes(row.entry.distTotalBytes)}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-[11px] tabular-nums">
+                      <ul className="space-y-1">
+                        <li className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="w-32 shrink-0 text-zinc-400">Main JS</span>
+                          <span className="text-zinc-200">{fmtGzip(row.entry.mainJs)}</span>
+                        </li>
+                        <li className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="w-32 shrink-0 text-zinc-400">Main CSS</span>
+                          <span className="text-zinc-200">{fmtGzip(row.entry.mainCss)}</span>
+                        </li>
+                        {chunks.length > 0 ? (
+                          <li className="space-y-1 pt-0.5">
+                            <div className="flex flex-wrap items-baseline gap-x-2">
+                              <span className="w-32 shrink-0 text-zinc-400">Lazy Chunks ({chunks.length})</span>
+                              <span className="text-zinc-200">{fmtGzip(chunksTotal)}</span>
+                            </div>
+                            <ul className="grid grid-cols-1 gap-x-4 gap-y-0.5 pl-3 text-[10px] text-zinc-500 sm:grid-cols-2">
+                              {chunks.map((c) => (
+                                <li key={c.name} className="flex justify-between gap-2">
+                                  <span className="truncate text-zinc-400">{c.name}</span>
+                                  <span className="shrink-0">
+                                    {fmtBytes(c.bytes)} ({fmtBytes(c.gzipBytes)} gz)
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
                           </li>
-                          {Object.entries(row.entry.parts ?? {}).map(([name, part]) => (
-                            <li key={name} className="flex flex-wrap items-baseline gap-x-2 text-[10px]">
-                              <span className="w-36 shrink-0 pl-3 text-zinc-400">{name}</span>
-                              <span className="text-amber-300/90">{fmtMs(part.durationMs)}</span>
-                              <span className="text-zinc-600">·</span>
-                              <span className="text-zinc-500">{fmtBytes(part.payloadBytes)} payload</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        ) : undefined}
+                        {(row.entry.mainJsParts?.length ?? 0) > 0 || (row.entry.chunkGraph?.length ?? 0) > 0 ? (
+                          <li className="pt-1">
+                            <details>
+                              <summary className="cursor-pointer select-none text-[10px] text-sky-400/90 hover:text-sky-300">
+                                Main JS breakdown &amp; chunk graph
+                              </summary>
+                              <div className="mt-1.5 grid grid-cols-1 gap-3 rounded border border-zinc-800/80 bg-zinc-950/60 p-2.5 text-[10px] lg:grid-cols-2">
+                                {(row.entry.mainJsParts?.length ?? 0) > 0 ? (
+                                  <div className="space-y-1">
+                                    <div className="space-y-0.5">
+                                      <div className="font-semibold tracking-wider text-zinc-400 uppercase">
+                                        {row.entry.mainJsParts!.some((p) => p.gzipBytes !== undefined)
+                                          ? 'Main JS Modules (min + gz)'
+                                          : 'Main JS Modules (pre-minify)'}
+                                      </div>
+                                      <p className="font-sans text-[10px] leading-snug text-zinc-500">
+                                        Tree-shaken modules in main only; per-group gzips sum slightly above single-file
+                                        wire total.
+                                      </p>
+                                    </div>
+                                    <ul className="space-y-1">
+                                      {row.entry.mainJsParts!.map((part) => (
+                                        <li key={part.label} className="space-y-0.5">
+                                          <div className="flex items-baseline justify-between gap-2">
+                                            <span className="truncate text-zinc-300">{part.label}</span>
+                                            <span className="shrink-0 text-zinc-400">
+                                              {part.sharePct.toFixed(1)}% ·{' '}
+                                              {part.gzipBytes !== undefined
+                                                ? `${fmtBytes(part.gzipBytes)} gz`
+                                                : fmtBytes(part.bytes)}
+                                            </span>
+                                          </div>
+                                          <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
+                                            <div
+                                              className="h-full rounded-full bg-sky-400/70"
+                                              style={{
+                                                width: `${Math.min(100, Math.max(2, part.sharePct))}%`,
+                                              }}
+                                            />
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ) : undefined}
+                                {(row.entry.chunkGraph?.length ?? 0) > 0 ? (
+                                  <div className="space-y-1">
+                                    <div className="font-semibold tracking-wider text-zinc-400 uppercase">
+                                      Chunk Loading Graph
+                                    </div>
+                                    <ul className="space-y-1">
+                                      {row.entry.chunkGraph!.map((node) => (
+                                        <li key={node.chunk} className="space-y-0.5 border-l border-zinc-800 pl-2">
+                                          <div
+                                            className={
+                                              node.chunk === 'main'
+                                                ? 'font-semibold text-emerald-300'
+                                                : 'font-semibold text-zinc-200'
+                                            }
+                                          >
+                                            {node.chunk}
+                                          </div>
+                                          {node.loads?.length ? (
+                                            <div className="text-zinc-400">
+                                              <span className="text-zinc-500">loads → </span>
+                                              <span className="text-sky-300">{node.loads.join(', ')}</span>
+                                            </div>
+                                          ) : undefined}
+                                          {node.shares?.length ? (
+                                            <div className="text-zinc-400">
+                                              <span className="text-zinc-500">uses → </span>
+                                              <span className="text-amber-300/90">{node.shares.join(', ')}</span>
+                                            </div>
+                                          ) : undefined}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ) : undefined}
+                              </div>
+                            </details>
+                          </li>
+                        ) : undefined}
+                      </ul>
+                    </td>
+                  </tr>
+                );
+              }
+
+              const coreMs =
+                row.entry.coreMs ??
+                Math.max(
+                  0,
+                  row.entry.durationMs -
+                    (row.entry.parts?.dependencyGraph?.durationMs ?? 0) -
+                    (row.entry.parts?.apiContracts?.durationMs ?? 0),
+                );
+
+              return (
+                <tr key={row.key} className={`align-top transition-colors hover:bg-zinc-900/60 ${groupBorder}`}>
+                  <td className={`px-3 py-2.5 font-mono font-semibold whitespace-nowrap ${accent.text}`}>{row.tag}</td>
+                  <td className="px-3 py-2.5 font-mono whitespace-nowrap text-indigo-300">storybook</td>
+                  <td className="px-3 py-2.5 font-mono whitespace-nowrap text-zinc-300">
+                    {row.entry.timestamp.replace('T', ' ').slice(0, 19)}Z
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-zinc-200">{row.entry.machine}</td>
+                  <td className="px-3 py-2.5 text-right font-mono font-semibold whitespace-nowrap text-sky-300 tabular-nums">
+                    {fmtMs(row.entry.durationMs)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap text-zinc-300 tabular-nums">
+                    {fmtBytes(row.entry.storybookTotalBytes)}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-[11px] tabular-nums">
+                    <ul className="space-y-1">
+                      <li className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="w-36 shrink-0 text-zinc-400">Storybook Core</span>
+                        <span className="text-sky-300">{fmtMs(coreMs)}</span>
+                      </li>
+                      {Object.entries(row.entry.parts ?? {}).map(([name, part]) => (
+                        <li key={name} className="flex flex-wrap items-baseline gap-x-2 text-[10px]">
+                          <span className="w-36 shrink-0 pl-3 text-zinc-400">{name}</span>
+                          <span className="text-amber-300/90">{fmtMs(part.durationMs)}</span>
+                          <span className="text-zinc-600">·</span>
+                          <span className="text-zinc-500">{fmtBytes(part.payloadBytes)} payload</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              );
+            })}
+          </OverviewTable>
         )}
       </div>
     </div>

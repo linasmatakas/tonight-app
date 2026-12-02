@@ -32,7 +32,7 @@
   --color-line-subtle: #131c33; /* Low-contrast dividers and hairline edges */
   --color-line-default: #1c2847; /* Standard container and control borders */
   --color-line-strong: #2d4070; /* Emphasized or interactive hover borders */
-  --color-line-focus: #fd0eae; /* Keyboard and active control focus border/ring */
+  --color-line-focus: var(--color-accent-secondary-fill); /* Keyboard and active control focus border/ring */
 
   /* Accent & Status -> -fill (vivid controls/indicators), -surface (tinted bg), -content (text/icons), -line (borders), *-hover (slot-scoped) */
   --color-accent-fill: #0fe6ff;
@@ -138,30 +138,25 @@
   @apply text-body-small font-semibold text-content-primary;
 }
 
+/* Unified solid pink focus ring for active/focused form controls (InputField, Autocomplete, Select) */
+@utility focus-ring-active {
+  outline: none;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-line-focus) 90%, transparent),
+    0 0 14px color-mix(in srgb, var(--color-line-focus) 55%, transparent);
+}
+
 /* Shared accessible keyboard focus ring */
 @utility focus-ring {
-  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus;
   &:focus-visible {
-    box-shadow:
-      0 0 0 1px rgba(253, 14, 174, 0.9),
-      0 0 14px rgba(253, 14, 174, 0.55);
+    @apply focus-ring-active;
   }
 }
 
-/* Unified solid pink focus ring for active/focused form controls (InputField, Autocomplete, Select) */
-@utility focus-ring-active {
-  @apply outline-none ring-2 ring-line-focus;
-  box-shadow:
-    0 0 0 1px rgba(253, 14, 174, 0.9),
-    0 0 14px rgba(253, 14, 174, 0.55);
-}
-
+/* Form control focus ring & border highlight */
 @utility focus-ring-control {
-  @apply focus:outline-none focus:border-line-focus focus:ring-2 focus:ring-line-focus;
   &:focus {
-    box-shadow:
-      0 0 0 1px rgba(253, 14, 174, 0.9),
-      0 0 14px rgba(253, 14, 174, 0.55);
+    @apply border-line-focus focus-ring-active;
   }
 }
 
