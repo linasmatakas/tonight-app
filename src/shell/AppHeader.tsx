@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from '@tanstack/react-router';
-import { Moon, Bell } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { LocationSearchBar } from '#domains/places/ui/LocationSearchBar';
@@ -17,7 +17,6 @@ import {
   AvatarSize,
   AvatarColor,
   IconSize,
-  IconTone,
 } from '#shared/types';
 
 export function AppHeader() {
@@ -50,8 +49,11 @@ export function AppHeader() {
           className="shrink-0 min-w-0 order-1 md:justify-self-start select-none focus-ring rounded-control"
         >
           <Row sm className="min-w-0">
-            <div className="relative flex h-control aspect-square items-center justify-center rounded-control border border-accent-fill bg-accent-surface neon-glow-dual shrink-0">
-              <Icon icon={Moon} size={IconSize.MD} tone={IconTone.ACCENT} className="fill-accent-secondary-surface" />
+            <div className="relative flex h-control aspect-square items-center justify-center rounded-control border border-accent-fill bg-surface-primary neon-glow-dual shrink-0">
+              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className="h-8 w-8">
+                <path d="M6 4H10V10H14V14H10V22H14V26H8L6 24V14H4V10H6V4Z" fill="var(--color-accent-content)" />
+                <path d="M16 10H26L28 12V26H24V14H20V26H16V10Z" fill="var(--color-accent-secondary-content)" />
+              </svg>
             </div>
             <div className="min-w-0 h-control py-0.5 flex flex-col justify-center md:justify-between">
               <span className="font-display text-heading sm:text-display font-bold tracking-tight leading-none flex items-center">

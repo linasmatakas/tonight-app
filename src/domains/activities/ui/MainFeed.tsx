@@ -25,7 +25,7 @@ import {
   IconSize,
   IconTone,
 } from '#shared/types';
-import { AlertTriangle, Moon, Plus, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertTriangle, Compass, Plus, RotateCcw, Sparkles } from 'lucide-react';
 
 export function MainFeed() {
   const { activities, loading, loadError, refetch, activeTonightDate } = useActivitiesFeedView();
@@ -98,7 +98,7 @@ export function MainFeed() {
             </div>
           ) : (
             <EmptyState
-              icon={<Icon icon={Moon} size={IconSize.XL} tone={IconTone.ACCENT} />}
+              icon={<Icon icon={Compass} size={IconSize.XL} tone={IconTone.ACCENT} />}
               title={
                 scope === ScopeFilter.HOME
                   ? 'No staying-in plans posted yet tonight'

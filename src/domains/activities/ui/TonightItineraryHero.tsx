@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Moon, RotateCcw } from 'lucide-react';
+import { Calendar, RotateCcw } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
 import { matchesBreakpoint } from '#shared/hooks/ui';
 import { useAuth } from '#domains/auth';
@@ -219,7 +219,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
               variant={BadgeVariant.ACCENT}
               size={BadgeSize.SM}
               compact
-              leftIcon={<Icon icon={Moon} size={IconSize.SM} tone={IconTone.ACCENT} />}
+              leftIcon={<Icon icon={Calendar} size={IconSize.SM} tone={IconTone.ACCENT} />}
               className="neon-glow-dual border-accent-fill uppercase tracking-wider"
             >
               <span>Tonight •</span>{' '}

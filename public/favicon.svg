@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect
+    x="0.75"
+    y="0.75"
+    width="30.5"
+    height="30.5"
+    rx="5"
+    fill="#04060c"
+    stroke="#0fe6ff"
+    stroke-width="1.5"
+  />
+  <path
+    d="M6 4H10V10H14V14H10V22H14V26H8L6 24V14H4V10H6V4Z"
+    fill="#5cf0ff"
+  />
+  <path
+    d="M16 10H26L28 12V26H24V14H20V26H16V10Z"
+    fill="#ff5cc8"
+  />
+</svg>
