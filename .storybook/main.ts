@@ -23,7 +23,7 @@ const config: StorybookConfig = {
       allowedHosts: true,
     };
     if (configType === 'PRODUCTION') {
-      viteConfig.base = '/storybook/';
+      viteConfig.base = process.env.STORYBOOK_BASE_PATH || '/storybook/';
     }
     return viteConfig;
   },
