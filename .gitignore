@@ -9,5 +9,6 @@ vitest-results.json
 *.log
 .env*
 !.env.example
+data/vapid.json
 .aistudio/
 .idea/

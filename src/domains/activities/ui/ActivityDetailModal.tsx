@@ -34,6 +34,7 @@ export function ActivityDetailModal({
     void navigate({
       to: AppRoutePath.HOME,
       search: true,
+      resetScroll: false,
     });
   };
 

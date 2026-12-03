@@ -242,7 +242,7 @@ export function Modal({
       // Restore focus ONLY when modal closes, never during re-renders or typing
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
         if (!currentModalElement?.contains(previouslyFocused)) {
-          previouslyFocused.focus();
+          previouslyFocused.focus({ preventScroll: true });
         }
       }
     };

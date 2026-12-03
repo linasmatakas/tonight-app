@@ -137,6 +137,7 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
               to={ActivitiesRoutePath.DETAIL}
               params={{ activityId: String(activity.id) }}
               search={true}
+              resetScroll={false}
               className="rounded-compact hover:text-accent-content transition-colors focus-visible:outline-none focus-visible:text-accent-secondary-content focus-visible:neon-text-secondary focus-visible:underline focus-visible:decoration-line-focus focus-visible:underline-offset-4"
             >
               {activity.title}

@@ -17,3 +17,10 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Added shared `useBreakpoint` (`useSyncExternalStore` + `window.matchMedia`) and `matchesBreakpoint` helper in `src/hooks/ui/useBreakpoint.ts` (re-exported via `#shared/hooks/ui`).
   - Refactored `AppFooter` to conditionally render a single `NeonStreetArt` and `PalmCoveArt` DOM tree using `useBreakpoint(Breakpoint.MD)` instead of duplicating SVGs with CSS hide/show classes.
   - Replaced inline `window.matchMedia('(min-width: 640px)')` check in `TonightItineraryHero` with `matchesBreakpoint(Breakpoint.SM)`.
+
+## BUG-002: Opening Activity Detail Dialog Scrolls Feed to Top
+- **Severity**: Medium
+- **Area**: Activities / Routing & Overlays (`src/domains/activities/ui/ActivityCard.tsx`, `src/domains/activities/ui/ActivityDetailModal.tsx`, `src/ui/overlays/Modal.tsx`)
+- **Resolution**:
+  - Added `resetScroll={false}` to the activity detail `<Link>` in `ActivityCard.tsx` and `resetScroll: false` to the close `navigate()` call in `ActivityDetailModal.tsx`.
+  - Updated `Modal.tsx` focus restoration on unmount/close to call `previouslyFocused.focus({ preventScroll: true })` so restoring focus never shifts scroll position.

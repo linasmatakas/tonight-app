@@ -13,16 +13,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `ToastOptions.action` (`{ label, onClick }`) is already supported in `src/types/toast.ts` and `src/ui/overlays/Toast.tsx`; `dispatchFeedback` in `useActivityActions.ts` needs to forward `action` options to `triggerToast`.
   - Handle edge cases: slot already occupied before undo is clicked, repeated clicks on Undo, and restoring `keptForOthers` plans (re-toggle `+1`) vs. owner-deleted plans (restore full activity fields + original slot).
 
-## BUG-002: Opening Activity Detail Dialog Scrolls Feed to Top
-- **Severity**: Medium
-- **Area**: Activities / Routing & Overlays (`src/domains/activities/ui/ActivityCard.tsx`, `src/domains/activities/ui/ActivityDetailModal.tsx`, `src/domains/activities/ui/routes.ts`)
-- **Behavior**:
-  - Clicking an activity card after scrolling down the feed opens the activity detail route dialog, but resets the background page scroll position to the top.
-- **Expected**:
-  - Opening and closing the activity detail dialog preserves the user's current scroll position in the feed.
-- **Notes**:
-  - Check TanStack Router `<Link resetScroll={false}>` on the activity detail trigger in `ActivityCard.tsx` (and `navigate({ ..., resetScroll: false })` on modal close in `ActivityDetailModal.tsx`) as well as modal scroll-lock behavior in `src/ui/overlays/Modal.tsx`.
-
 ## FEAT-002: Live "New Plans Available" Pill for Feed Updates
 - **Severity**: Enhancement
 - **Area**: Activities / Feed (`server/routes/activityRoutes.ts`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/ui/MainFeed.tsx`)
