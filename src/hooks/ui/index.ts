@@ -7,3 +7,4 @@ export * from './useMapWheelZoom';
 export * from './useRovingOptionSelect';
 export * from './useScrollUpIntent';
 export * from './useToastProgress';
+export * from './useTouchLongPress';

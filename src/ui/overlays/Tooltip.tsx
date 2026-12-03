@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
+import { useTouchLongPress } from '#shared/hooks/ui';
 import { TooltipPlacement } from '#shared/types';
 import { cn } from '#shared/utils/classNames';
+import { isRectOffscreen } from '#shared/utils/viewport';
 
 export interface TooltipProps {
   /** Text or ReactNode content rendered inside the floating tooltip bubble. */
@@ -95,16 +97,30 @@ export function Tooltip({
   const tooltipRef = useRef<HTMLDivElement>(undefined);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  const dismissTooltip = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = undefined;
+    }
+    setIsVisible(false);
+    setCoords(undefined);
+  }, []);
+
   const updatePosition = useCallback(() => {
     if (!containerRef.current || !tooltipRef.current) {
       return;
     }
 
     const triggerRect = containerRef.current.getBoundingClientRect();
-    const tooltipRect = tooltipRef.current.getBoundingClientRect();
+    if (isRectOffscreen(triggerRect)) {
+      dismissTooltip();
+      return;
+    }
 
+    const tooltipRect = tooltipRef.current.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
+
     const padding = 8; // Margin from viewport edges
     const gap = 8; // Gap between trigger and tooltip
 
@@ -152,7 +168,7 @@ export function Tooltip({
     }
 
     setCoords({ top, left });
-  }, [placement]);
+  }, [dismissTooltip, placement]);
 
   useLayoutEffect(() => {
     if (isVisible) {
@@ -199,7 +215,18 @@ export function Tooltip({
     };
   }, []);
 
-  const actionMouseEnter = () => {
+  const showImmediate = useCallback(() => {
+    setIsVisible(true);
+  }, []);
+
+  const { longPressHandlers, cancelLongPress } = useTouchLongPress({
+    enabled: !disabled && Boolean(content),
+    onPressStart: dismissTooltip,
+    onLongPressStart: showImmediate,
+    onLongPressEnd: dismissTooltip,
+  });
+
+  const scheduleOpen = () => {
     if (disabled || !content) {
       return;
     }
@@ -213,12 +240,30 @@ export function Tooltip({
     }, delayMs);
   };
 
-  const actionMouseLeave = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
+  const actionPointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+      return;
     }
-    setIsVisible(false);
-    setCoords(undefined);
+    scheduleOpen();
+  };
+
+  const actionPointerLeave = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+      return;
+    }
+    dismissTooltip();
+  };
+
+  const actionFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.target.matches(':focus-visible')) {
+      return;
+    }
+    scheduleOpen();
+  };
+
+  const actionDismiss = () => {
+    cancelLongPress();
+    dismissTooltip();
   };
 
   if (disabled || !content) {
@@ -286,14 +331,15 @@ export function Tooltip({
 
   return (
     <div
+      {...longPressHandlers}
       ref={(el) => {
         containerRef.current = el ?? undefined;
       }}
       className="relative inline-flex items-center"
-      onMouseEnter={actionMouseEnter}
-      onMouseLeave={actionMouseLeave}
-      onFocus={actionMouseEnter}
-      onBlur={actionMouseLeave}
+      onPointerEnter={actionPointerEnter}
+      onPointerLeave={actionPointerLeave}
+      onFocus={actionFocus}
+      onBlur={actionDismiss}
     >
       {triggerElement}
       {tooltipElement &&
