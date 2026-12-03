@@ -1,0 +1,9 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "command": "printf '\\a' >/dev/tty 2>/dev/null; echo '{}'"
+      }
+    ]
+  }
+}
