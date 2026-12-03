@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AddActivityRequest, GetActivitiesResponse, GetMyTonightActivitiesResponse } from '#shared/types';
+import { AddActivityRequest, GetMyTonightActivitiesResponse } from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { activitiesApi } from '../services/activitiesApi';
@@ -16,6 +16,7 @@ import {
   removeActivityFromItinerary,
   swapItinerarySlots,
   upsertActivityInItinerary,
+  type ActivitiesFeedInfiniteData,
   type ActivitiesFeedQueryFilters,
 } from '../utils/activityCache';
 import {
@@ -112,12 +113,14 @@ export function useTonightItinerary() {
       const created = addRes.data.activity;
 
       const feedPrefix = buildActivitiesFeedPrefixKey(viewerKey);
-      for (const [queryKey] of queryClient.getQueriesData<GetActivitiesResponse>({
+      for (const [queryKey] of queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
         queryKey: feedPrefix,
       })) {
         const cachedFilters = queryKey[3] as ActivitiesFeedQueryFilters | undefined;
         if (matchesFeedQueryFilters(created, cachedFilters)) {
-          queryClient.setQueryData<GetActivitiesResponse>(queryKey, (prev) => prependActivityToFeed(prev, created));
+          queryClient.setQueryData<ActivitiesFeedInfiniteData>(queryKey, (prev) =>
+            prependActivityToFeed(prev, created),
+          );
         }
       }
 

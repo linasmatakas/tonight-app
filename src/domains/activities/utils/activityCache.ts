@@ -1,3 +1,4 @@
+import type { InfiniteData } from '@tanstack/react-query';
 import {
   ALL_FILTER,
   PlanScope,
@@ -13,6 +14,7 @@ export const MAX_TONIGHT_SLOTS = 3;
 export const ACTIVITIES_QUERY_ROOT = ['activities'] as const;
 
 export type ViewerKey = string | number;
+export type ActivitiesFeedInfiniteData = InfiniteData<GetActivitiesResponse, string | undefined>;
 
 export interface ActivitiesFeedQueryFilters {
   scope: ScopeFilter;
@@ -23,6 +25,7 @@ export interface ActivitiesFeedQueryFilters {
   userDate: string;
   q?: string;
   includePast: boolean;
+  pageSize?: number;
 }
 
 export function buildActivitiesFeedPrefixKey(viewerKey: ViewerKey) {
@@ -41,8 +44,29 @@ export function buildActivitiesFeedQueryKey(viewerKey: ViewerKey, filters: Activ
       userDate: filters.userDate,
       q: filters.q ?? '',
       includePast: filters.includePast,
+      pageSize: filters.pageSize ?? 0,
     },
   ] as const;
+}
+
+/**
+ * Flattens infinite-query feed pages into a single deduplicated list preserving first-seen order.
+ */
+export function flattenFeedPages(data: ActivitiesFeedInfiniteData | undefined): Activity[] {
+  if (!data) {
+    return [];
+  }
+  const seenIds = new Set<number>();
+  const flattened: Activity[] = [];
+  for (const page of data.pages) {
+    for (const activity of page.activities) {
+      if (!seenIds.has(activity.id)) {
+        seenIds.add(activity.id);
+        flattened.push(activity);
+      }
+    }
+  }
+  return flattened;
 }
 
 export function buildMyTonightQueryKey(viewerKey: ViewerKey, userDate: string) {
@@ -88,15 +112,31 @@ export function matchesFeedQueryFilters(activity: Activity, filters: ActivitiesF
 }
 
 export function prependActivityToFeed(
-  prev: GetActivitiesResponse | undefined,
+  prev: ActivitiesFeedInfiniteData | undefined,
   created: Activity,
-): GetActivitiesResponse | undefined {
-  if (!prev) {
+): ActivitiesFeedInfiniteData | undefined {
+  if (!prev || prev.pages.length === 0) {
     return prev;
   }
+  const alreadyPresent = prev.pages.some((page) => page.activities.some((activity) => activity.id === created.id));
   return {
     ...prev,
-    activities: [created, ...prev.activities.filter((activity) => activity.id !== created.id)],
+    pages: prev.pages.map((page, index) => {
+      const nextTotalCount =
+        typeof page.totalCount === 'number' ? page.totalCount + (alreadyPresent ? 0 : 1) : page.totalCount;
+      if (index === 0) {
+        return {
+          ...page,
+          totalCount: nextTotalCount,
+          activities: [created, ...page.activities.filter((activity) => activity.id !== created.id)],
+        };
+      }
+      return {
+        ...page,
+        totalCount: nextTotalCount,
+        activities: page.activities.filter((activity) => activity.id !== created.id),
+      };
+    }),
   };
 }
 
@@ -144,46 +184,52 @@ export function swapItinerarySlots(
 }
 
 export function applyOptimisticPlusOneToFeed(
-  prev: GetActivitiesResponse | undefined,
+  prev: ActivitiesFeedInfiniteData | undefined,
   activityId: number,
   wasPlusOned: boolean,
-): GetActivitiesResponse | undefined {
+): ActivitiesFeedInfiniteData | undefined {
   if (!prev) {
     return prev;
   }
   return {
     ...prev,
-    activities: prev.activities.map((activity) =>
-      activity.id === activityId
-        ? {
-            ...activity,
-            hasPlusOned: !wasPlusOned,
-            plusOnesCount: wasPlusOned ? Math.max(0, activity.plusOnesCount - 1) : activity.plusOnesCount + 1,
-          }
-        : activity,
-    ),
+    pages: prev.pages.map((page) => ({
+      ...page,
+      activities: page.activities.map((activity) =>
+        activity.id === activityId
+          ? {
+              ...activity,
+              hasPlusOned: !wasPlusOned,
+              plusOnesCount: wasPlusOned ? Math.max(0, activity.plusOnesCount - 1) : activity.plusOnesCount + 1,
+            }
+          : activity,
+      ),
+    })),
   };
 }
 
 export function applyServerPlusOneToFeed(
-  prev: GetActivitiesResponse | undefined,
+  prev: ActivitiesFeedInfiniteData | undefined,
   activityId: number,
   plusOnesCount: number,
   hasPlusOned: boolean,
-): GetActivitiesResponse | undefined {
+): ActivitiesFeedInfiniteData | undefined {
   if (!prev) {
     return prev;
   }
   return {
     ...prev,
-    activities: prev.activities.map((activity) =>
-      activity.id === activityId
-        ? {
-            ...activity,
-            plusOnesCount,
-            hasPlusOned,
-          }
-        : activity,
-    ),
+    pages: prev.pages.map((page) => ({
+      ...page,
+      activities: page.activities.map((activity) =>
+        activity.id === activityId
+          ? {
+              ...activity,
+              plusOnesCount,
+              hasPlusOned,
+            }
+          : activity,
+      ),
+    })),
   };
 }

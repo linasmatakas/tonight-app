@@ -40,6 +40,20 @@ export enum FeedViewMode {
   MAP = 'map',
 }
 
+export enum FeedWaveStatus {
+  IDLE = 'idle',
+  COUNTDOWN = 'countdown',
+  LOADING = 'loading',
+  PAUSED = 'paused',
+  ERROR = 'error',
+  COMPLETE = 'complete',
+}
+
+export interface FeedWaveMilestone {
+  seenCount: number;
+  totalCount: number;
+}
+
 export enum ActivityCardMode {
   CARD = 'card',
   DETAIL = 'detail',
@@ -124,10 +138,15 @@ export interface FetchActivitiesParams extends QueryParams {
   userDate: string;
   q?: string;
   includePast?: boolean;
+  limit?: number;
+  cursor?: string;
 }
 
 export interface GetActivitiesResponse {
   activities: Activity[];
+  totalCount?: number;
+  hasMore?: boolean;
+  nextCursor?: string;
   activeTonightDate?: string;
   cutoffHoursRemaining?: number;
   mySlotsUsed?: number;

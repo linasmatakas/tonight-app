@@ -1,10 +1,20 @@
 import { useCallback, useMemo } from 'react';
-import { Activity, AddActivityRequest, ModalType, PlanScope, ScopeFilter } from '#shared/types';
+import {
+  Activity,
+  AddActivityRequest,
+  Breakpoint,
+  FeedViewMode,
+  ModalType,
+  PlanScope,
+  ScopeFilter,
+} from '#shared/types';
+import { useBreakpoint } from '#shared/hooks/ui';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
+import { FEED_WAVE_PAGE_SIZE_DESKTOP, FEED_WAVE_PAGE_SIZE_MOBILE } from '../utils/feedWaveConfig';
 import {
   useActivitiesFeed,
   useActivityFeedMutations,
@@ -49,11 +59,15 @@ export function useActivitiesFeedView() {
   const user = useAuth((s) => s.user);
   const authLoading = useAuth((s) => s.loading);
   const filters = useActivitiesFeedFiltersInput();
+  const { view } = useFeedFilters();
+  const isDesktop = useBreakpoint(Breakpoint.LG);
 
   return useActivitiesFeed({
     viewerKey: user?.id ?? 'guest',
     authLoading,
     filters,
+    paginated: view !== FeedViewMode.MAP,
+    pageSize: isDesktop ? FEED_WAVE_PAGE_SIZE_DESKTOP : FEED_WAVE_PAGE_SIZE_MOBILE,
   });
 }
 
@@ -65,7 +79,6 @@ export function useActivitiesFeedView() {
 export function useActivityActions() {
   const user = useAuth((s) => s.user);
   const token = useAuth((s) => s.token);
-  const filters = useActivitiesFeedFiltersInput();
   const { scope, setScope } = useFeedFilters();
   const {
     myTonightActivities,
@@ -79,7 +92,6 @@ export function useActivityActions() {
   const { togglePlusOne, adoptIdea } = useActivityFeedMutations({
     user,
     token,
-    filters,
     myTonightActivities,
     addActivity,
     refreshActivities,

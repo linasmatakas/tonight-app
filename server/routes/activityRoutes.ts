@@ -13,7 +13,12 @@ import {
 } from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/common';
 import { activitiesContracts } from '#shared/schemas/activities';
-import { getTimeSlotSortOrder } from '../utils/timeSlot';
+import {
+  compareActivitiesBySort,
+  decodeActivityCursor,
+  encodeActivityCursor,
+  isActivityAfterCursor,
+} from '../utils/activityCursor';
 import { getUserTonightDate, isActivityExpired, getTimeUntilLocalCutoff } from '#shared/utils/tonightCycle';
 import { stringToDate } from '#shared/utils/date';
 import { bindContractRoute } from '../middleware/contractMiddleware';
@@ -126,30 +131,46 @@ bindContractRoute(activityRouter, activitiesContracts.getActivities, (_req, res,
     );
   }
 
-  // Sort
-  if (sort === FeedSortOrder.TIME_SLOT) {
-    filtered.sort((a, b) => {
-      const orderA = getTimeSlotSortOrder(a.timeSlot);
-      const orderB = getTimeSlotSortOrder(b.timeSlot);
-      if (orderA !== orderB) {
-        return orderA - orderB;
-      }
-      return b.plusOnesCount - a.plusOnesCount;
-    });
-  } else if (sort === FeedSortOrder.TRENDING) {
-    filtered.sort((a, b) => b.plusOnesCount - a.plusOnesCount);
-  } else {
-    filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  // Deterministic total sort (strict `id` tiebreaker for gap-free keyset pagination)
+  filtered.sort((a, b) => compareActivitiesBySort(a, b, sort));
+
+  const totalCount = filtered.length;
+
+  // Apply keyset cursor when paginating
+  let remaining = filtered;
+  if (queryParams.cursor !== undefined) {
+    const decoded = decodeActivityCursor(queryParams.cursor, sort);
+    if (!decoded.ok) {
+      res.status(400).json({ error: decoded.error });
+      return;
+    }
+    remaining = filtered.filter((act) => isActivityAfterCursor(act, decoded.data));
+  }
+
+  let pageItems = remaining;
+  let hasMore = false;
+  let nextCursor: string | undefined;
+
+  if (queryParams.limit !== undefined) {
+    hasMore = remaining.length > queryParams.limit;
+    pageItems = remaining.slice(0, queryParams.limit);
+    const lastItem = pageItems[pageItems.length - 1];
+    if (hasMore && lastItem) {
+      nextCursor = encodeActivityCursor(lastItem, sort);
+    }
   }
 
   // Anonymize & enrich response:
   // Never expose author's private email or user ID.
-  const responseData = filtered.map((act) => formatActivityResponse(act, currentUserId, referenceDate));
+  const responseData = pageItems.map((act) => formatActivityResponse(act, currentUserId, referenceDate));
 
   const cutoffInfo = getTimeUntilLocalCutoff();
 
   res.json({
     activities: responseData,
+    totalCount,
+    hasMore,
+    ...(nextCursor !== undefined ? { nextCursor } : {}),
     activeTonightDate: userTonightDate,
     cutoffHoursRemaining: cutoffInfo.hours,
   });
@@ -344,8 +365,13 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, (_req, res, {
     if (!db.plusOnes[actIdStr]) {
       db.plusOnes[actIdStr] = [];
     }
-    db.plusOnes[actIdStr].push(user.id);
-    existingActivity.plusOnesCount += 1;
+    if (existingActivity.userId && !db.plusOnes[actIdStr].includes(existingActivity.userId)) {
+      db.plusOnes[actIdStr].unshift(existingActivity.userId);
+    }
+    if (!db.plusOnes[actIdStr].includes(user.id)) {
+      db.plusOnes[actIdStr].push(user.id);
+    }
+    existingActivity.plusOnesCount = db.plusOnes[actIdStr].length;
     const slot = assignUserSlot(user.id, userTonightDate, existingActivity.id, parsedBody.slot);
     saveDb();
 

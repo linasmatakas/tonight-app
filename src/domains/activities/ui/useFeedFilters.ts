@@ -57,6 +57,7 @@ export function useFeedFilters() {
           ...patch,
         }),
         replace: true,
+        resetScroll: false,
       });
     },
     [filters, navigate, pathname],

@@ -61,6 +61,34 @@
   }
 }
 
+@keyframes cassette-tape-glide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes feed-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-cassette-tape {
+  animation: cassette-tape-glide 1.4s linear infinite;
+}
+
+@utility animate-feed-card-enter {
+  animation: feed-card-enter 220ms var(--ease-decelerate) backwards;
+}
+
 @utility animate-intro-fade-in {
   animation: intro-fade-in 250ms ease-out backwards;
 }

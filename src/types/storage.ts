@@ -9,6 +9,7 @@ export enum StorageKey {
   SELECTED_CITY = 'tonight_selected_city',
   FILTER_SCOPE = 'tonight_filter_scope',
   FILTER_CATEGORY = 'tonight_filter_category',
+  INTRO_SEEN_DATE = 'tonight_intro_seen_date',
 }
 
 export interface StorageValueMap {
@@ -16,4 +17,5 @@ export interface StorageValueMap {
   [StorageKey.SELECTED_CITY]: CityOption;
   [StorageKey.FILTER_SCOPE]: ScopeFilter;
   [StorageKey.FILTER_CATEGORY]: CategoryFilter;
+  [StorageKey.INTRO_SEEN_DATE]: string;
 }

@@ -5,4 +5,5 @@ export * from './useFormField';
 export * from './useFormSync';
 export * from './useMapWheelZoom';
 export * from './useRovingOptionSelect';
+export * from './useScrollUpIntent';
 export * from './useToastProgress';

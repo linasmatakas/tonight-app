@@ -1,9 +1,15 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Activity, GetActivitiesResponse, GetMyTonightActivitiesResponse } from '#shared/types';
+import type { Activity, GetMyTonightActivitiesResponse } from '#shared/types';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
-import { buildActivitiesFeedPrefixKey, buildActivityDetailQueryKey, type ViewerKey } from '../utils/activityCache';
+import {
+  buildActivitiesFeedPrefixKey,
+  buildActivityDetailQueryKey,
+  flattenFeedPages,
+  type ActivitiesFeedInfiniteData,
+  type ViewerKey,
+} from '../utils/activityCache';
 
 export interface UseActivityDetailParams {
   activityId: number;
@@ -29,11 +35,11 @@ export function useActivityDetail({ activityId, viewerKey, authLoading }: UseAct
         return undefined;
       }
 
-      const cachedFeeds = queryClient.getQueriesData<GetActivitiesResponse>({
+      const cachedFeeds = queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
         queryKey: buildActivitiesFeedPrefixKey(viewerKey),
       });
       for (const [, feedData] of cachedFeeds) {
-        const match = feedData?.activities.find((item) => item.id === activityId);
+        const match = flattenFeedPages(feedData).find((item) => item.id === activityId);
         if (match) {
           return match;
         }

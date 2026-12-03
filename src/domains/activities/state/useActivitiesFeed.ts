@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
   AddActivityRequest,
@@ -14,15 +14,19 @@ import { getTimeUntilLocalCutoff, getUserTonightDate } from '#shared/utils/tonig
 import { resolveLoadError } from '#shared/utils/queryError';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
+import { FEED_WAVE_PAGE_SIZE_DESKTOP } from '../utils/feedWaveConfig';
 import {
   MAX_TONIGHT_SLOTS,
   applyOptimisticPlusOneToFeed,
   applyServerPlusOneToFeed,
+  buildActivitiesFeedPrefixKey,
   buildActivitiesFeedQueryKey,
   buildActivityDetailQueryKey,
   buildMyTonightQueryKey,
+  flattenFeedPages,
   removeActivityFromItinerary,
   upsertActivityInItinerary,
+  type ActivitiesFeedInfiniteData,
   type ViewerKey,
 } from '../utils/activityCache';
 import { ActivityMutationErrorCode, type AddActivityResult, type TogglePlusOneResult } from '../utils/activityFeedback';
@@ -39,7 +43,12 @@ export interface ActivitiesFeedFilterInput {
   past: boolean;
 }
 
-function useFeedQueryKey(viewerKey: ViewerKey, userDate: string, filters: ActivitiesFeedFilterInput) {
+function useFeedQueryKey(
+  viewerKey: ViewerKey,
+  userDate: string,
+  filters: ActivitiesFeedFilterInput,
+  pageSize?: number,
+) {
   const trimmedSearch = filters.q.trim() || undefined;
   return useMemo(
     () =>
@@ -52,6 +61,7 @@ function useFeedQueryKey(viewerKey: ViewerKey, userDate: string, filters: Activi
         userDate,
         q: trimmedSearch,
         includePast: Boolean(filters.past),
+        pageSize,
       }),
     [
       viewerKey,
@@ -63,6 +73,7 @@ function useFeedQueryKey(viewerKey: ViewerKey, userDate: string, filters: Activi
       userDate,
       trimmedSearch,
       filters.past,
+      pageSize,
     ],
   );
 }
@@ -71,20 +82,39 @@ export interface UseActivitiesFeedParams {
   viewerKey: ViewerKey;
   authLoading: boolean;
   filters: ActivitiesFeedFilterInput;
+  /** When true (Grid view), loads waves via keyset cursor pagination; when false (Map view), loads all matching plans. */
+  paginated?: boolean;
+  /** Wave size used when `paginated` is true (defaults to desktop wave size). */
+  pageSize?: number;
 }
 
 /**
- * Private domain state hook owning the filtered city/home activities feed query.
+ * Private domain state hook owning the filtered city/home activities feed query
+ * with keyset cursor pagination for wave-based infinite scrolling.
  */
-export function useActivitiesFeed({ viewerKey, authLoading, filters }: UseActivitiesFeedParams) {
+export function useActivitiesFeed({
+  viewerKey,
+  authLoading,
+  filters,
+  paginated = true,
+  pageSize: requestedPageSize = FEED_WAVE_PAGE_SIZE_DESKTOP,
+}: UseActivitiesFeedParams) {
   const userDate = getUserTonightDate();
   const trimmedSearch = filters.q.trim() || undefined;
-  const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters);
+  const pageSize = paginated ? requestedPageSize : undefined;
+  const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters, pageSize);
 
-  const feedQuery = useQuery<GetActivitiesResponse>({
+  const feedQuery = useInfiniteQuery<
+    GetActivitiesResponse,
+    Error,
+    ActivitiesFeedInfiniteData,
+    ReturnType<typeof buildActivitiesFeedQueryKey>,
+    string | undefined
+  >({
     queryKey: feedQueryKey,
     enabled: !authLoading,
-    queryFn: async () => {
+    initialPageParam: undefined,
+    queryFn: async ({ pageParam }) => {
       const res = await activitiesApi.getActivities(
         {
           scope: filters.scope,
@@ -95,8 +125,10 @@ export function useActivitiesFeed({ viewerKey, authLoading, filters }: UseActivi
           userDate,
           q: trimmedSearch,
           includePast: filters.past ? true : undefined,
+          limit: pageSize,
+          cursor: pageParam,
         },
-        ACTIVITIES_FEED_CANCEL_GROUP,
+        pageParam === undefined ? ACTIVITIES_FEED_CANCEL_GROUP : undefined,
       );
 
       if (!res.ok) {
@@ -104,20 +136,43 @@ export function useActivitiesFeed({ viewerKey, authLoading, filters }: UseActivi
       }
       return res.data;
     },
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : undefined),
   });
 
-  const activities = useMemo(() => feedQuery.data?.activities ?? [], [feedQuery.data?.activities]);
+  const activities = useMemo(() => flattenFeedPages(feedQuery.data), [feedQuery.data]);
+  const pages = feedQuery.data?.pages;
+  const latestPage = pages && pages.length > 0 ? pages[pages.length - 1] : undefined;
+  const firstPage = pages && pages.length > 0 ? pages[0] : undefined;
+
+  const totalCount = useMemo(() => {
+    const serverTotal = latestPage?.totalCount ?? firstPage?.totalCount;
+    return typeof serverTotal === 'number' ? Math.max(serverTotal, activities.length) : activities.length;
+  }, [latestPage?.totalCount, firstPage?.totalCount, activities.length]);
 
   const loading = authLoading || feedQuery.isPending;
-  const loadError = resolveLoadError(feedQuery, 'Could not load tonight’s plans.', !authLoading);
-  const activeTonightDate = feedQuery.data?.activeTonightDate ?? userDate;
+  const loadError = !feedQuery.data
+    ? resolveLoadError(feedQuery, 'Could not load tonight’s plans.', !authLoading)
+    : undefined;
+  const fetchNextPageError = feedQuery.isFetchNextPageError
+    ? extractErrorMessage(feedQuery.error, 'Could not load the next wave of plans.')
+    : undefined;
+  const activeTonightDate = latestPage?.activeTonightDate ?? firstPage?.activeTonightDate ?? userDate;
   const cutoffHoursRemaining =
-    typeof feedQuery.data?.cutoffHoursRemaining === 'number'
-      ? feedQuery.data.cutoffHoursRemaining
-      : getTimeUntilLocalCutoff().hours;
+    typeof latestPage?.cutoffHoursRemaining === 'number'
+      ? latestPage.cutoffHoursRemaining
+      : typeof firstPage?.cutoffHoursRemaining === 'number'
+        ? firstPage.cutoffHoursRemaining
+        : getTimeUntilLocalCutoff().hours;
 
   return {
     activities,
+    totalCount,
+    loadedWavesCount: pages?.length ?? 0,
+    pageSize: requestedPageSize,
+    hasNextPage: Boolean(feedQuery.hasNextPage),
+    isFetchingNextPage: feedQuery.isFetchingNextPage,
+    fetchNextPage: feedQuery.fetchNextPage,
+    fetchNextPageError,
     loading,
     loadError,
     refetch: feedQuery.refetch,
@@ -129,7 +184,6 @@ export function useActivitiesFeed({ viewerKey, authLoading, filters }: UseActivi
 export interface UseActivityFeedMutationsParams {
   user?: User;
   token?: string;
-  filters: ActivitiesFeedFilterInput;
   myTonightActivities: Activity[];
   addActivity: (payload: AddActivityRequest) => Promise<AddActivityResult>;
   refreshActivities: () => Promise<void>;
@@ -143,7 +197,6 @@ export interface UseActivityFeedMutationsParams {
 export function useActivityFeedMutations({
   user,
   token,
-  filters,
   myTonightActivities,
   addActivity,
   refreshActivities,
@@ -152,8 +205,24 @@ export function useActivityFeedMutations({
   const userDate = getUserTonightDate();
   const viewerKey = user?.id ?? 'guest';
 
-  const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters);
+  const feedPrefixKey = useMemo(() => buildActivitiesFeedPrefixKey(viewerKey), [viewerKey]);
   const myTonightQueryKey = useMemo(() => buildMyTonightQueryKey(viewerKey, userDate), [viewerKey, userDate]);
+
+  const findActivityInFeedCaches = useCallback(
+    (id: number): Activity | undefined => {
+      const cachedFeeds = queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
+        queryKey: feedPrefixKey,
+      });
+      for (const [, feedData] of cachedFeeds) {
+        const match = flattenFeedPages(feedData).find((act) => act.id === id);
+        if (match) {
+          return match;
+        }
+      }
+      return undefined;
+    },
+    [feedPrefixKey, queryClient],
+  );
 
   const pendingPlusOneIdsRef = useRef<Set<number>>(new Set());
 
@@ -168,10 +237,9 @@ export function useActivityFeedMutations({
       }
 
       const detailQueryKey = buildActivityDetailQueryKey(viewerKey, id);
-      const cachedFeed = queryClient.getQueryData<GetActivitiesResponse>(feedQueryKey)?.activities ?? [];
       const cachedDetail = queryClient.getQueryData<Activity>(detailQueryKey);
       const targetActivity =
-        cachedFeed.find((act) => act.id === id) ?? myTonightActivities.find((act) => act.id === id) ?? cachedDetail;
+        findActivityInFeedCaches(id) ?? myTonightActivities.find((act) => act.id === id) ?? cachedDetail;
 
       if (targetActivity?.isExpired) {
         return {
@@ -193,7 +261,7 @@ export function useActivityFeedMutations({
 
       const currentDate = getUserTonightDate();
 
-      queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
+      queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
         applyOptimisticPlusOneToFeed(prev, id, wasPlusOned),
       );
       queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
@@ -230,7 +298,7 @@ export function useActivityFeedMutations({
       }
 
       const { plusOnesCount, hasPlusOned } = plusRes.data;
-      queryClient.setQueryData<GetActivitiesResponse>(feedQueryKey, (prev) =>
+      queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
         applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned),
       );
       queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
@@ -301,10 +369,9 @@ export function useActivityFeedMutations({
   const togglePlusOne = useCallback(
     (id: number): Promise<TogglePlusOneResult> => {
       if (pendingPlusOneIdsRef.current.has(id)) {
-        const cachedFeed = queryClient.getQueryData<GetActivitiesResponse>(feedQueryKey)?.activities ?? [];
         const cachedDetail = queryClient.getQueryData<Activity>(buildActivityDetailQueryKey(viewerKey, id));
         const targetActivity =
-          cachedFeed.find((act) => act.id === id) ?? myTonightActivities.find((act) => act.id === id) ?? cachedDetail;
+          findActivityInFeedCaches(id) ?? myTonightActivities.find((act) => act.id === id) ?? cachedDetail;
         return Promise.resolve({
           ok: true,
           joined: Boolean(targetActivity?.hasPlusOned),
@@ -313,7 +380,7 @@ export function useActivityFeedMutations({
       pendingPlusOneIdsRef.current.add(id);
       return runPlusOne(id);
     },
-    [feedQueryKey, myTonightActivities, queryClient, runPlusOne, viewerKey],
+    [findActivityInFeedCaches, myTonightActivities, queryClient, runPlusOne, viewerKey],
   );
 
   const adoptIdea = useCallback(

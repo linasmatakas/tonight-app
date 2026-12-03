@@ -99,10 +99,15 @@ export const getActivitiesQuerySchema = z.object({
   includePast: z.union([z.boolean(), z.string()]).optional(),
   userDate: z.string().optional(),
   userTonightDate: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  cursor: z.string().min(1).max(512).optional(),
 });
 
 export const getActivitiesResponseSchema = z.object({
   activities: z.array(activitySchema),
+  totalCount: z.number().int().min(0).optional(),
+  hasMore: z.boolean().optional(),
+  nextCursor: z.string().optional(),
   activeTonightDate: z.string().optional(),
   cutoffHoursRemaining: z.number().optional(),
   mySlotsUsed: z.number().optional(),
