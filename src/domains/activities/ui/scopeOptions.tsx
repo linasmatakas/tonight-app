@@ -147,4 +147,10 @@ function mapSegmentOptions<TValue extends string>(
 
 export const FEED_SORT_OPTIONS: SegmentedControlOption<FeedSortOrder>[] = mapSegmentOptions(FEED_SORT_DATA);
 
-export const FEED_VIEW_OPTIONS: SegmentedControlOption<FeedViewMode>[] = mapSegmentOptions(FEED_VIEW_DATA);
+export function buildFeedViewOptions(compact = false): SegmentedControlOption<FeedViewMode>[] {
+  return mapSegmentOptions(
+    compact
+      ? FEED_VIEW_DATA.map((item) => (item.value === FeedViewMode.MAP ? { ...item, label: 'Map' } : item))
+      : FEED_VIEW_DATA,
+  );
+}

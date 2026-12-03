@@ -43,3 +43,25 @@ export function useBreakpoint(breakpoint: Breakpoint): boolean {
     () => false,
   );
 }
+
+interface ViewportState {
+  /** Viewport is below `Breakpoint.SM` (`< 640px`). */
+  isMobile: boolean;
+  /** Viewport is between `Breakpoint.SM` and `Breakpoint.LG` (`640px – 1023px`). */
+  isTablet: boolean;
+  /** Viewport meets or exceeds `Breakpoint.LG` (`>= 1024px`). */
+  isDesktop: boolean;
+}
+
+/**
+ * Semantic viewport helper derived from canonical Tailwind breakpoints (`SM` / `LG`).
+ */
+export function useViewport(): ViewportState {
+  const isAtLeastSm = useBreakpoint(Breakpoint.SM);
+  const isDesktop = useBreakpoint(Breakpoint.LG);
+  return {
+    isMobile: !isAtLeastSm,
+    isTablet: isAtLeastSm && !isDesktop,
+    isDesktop,
+  };
+}

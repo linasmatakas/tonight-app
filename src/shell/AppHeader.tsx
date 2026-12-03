@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from '@tanstack/react-router';
-import { Bell } from 'lucide-react';
+import { Bell, MapPin } from 'lucide-react';
+import { useViewport } from '#shared/hooks/ui';
 import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
+import { useSelectedCity } from '#domains/places';
 import { LocationSearchBar } from '#domains/places/ui/LocationSearchBar';
 import { Button, Dot, Icon, IconButton, Avatar, Tooltip, Row } from '#shared/ui';
 import {
@@ -17,11 +19,14 @@ import {
   AvatarSize,
   AvatarColor,
   IconSize,
+  IconTone,
 } from '#shared/types';
 
 export function AppHeader() {
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
+  const { isMobile } = useViewport();
   const canSetupNotifications = !user?.notificationsEnabled;
   const notificationLabel = canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders';
   const isAnonymous = user?.useAlias !== false;
@@ -30,6 +35,10 @@ export function AppHeader() {
     : isAnonymous
       ? user.anonymousAlias || 'Member'
       : user.displayName || user.email?.split('@')[0] || 'Member';
+
+  const actionOpenCitySelector = () => {
+    openModal(ModalType.CITY_SELECTOR);
+  };
 
   const actionOpenNotifications = () => {
     openModal(ModalType.NOTIFICATION);
@@ -41,12 +50,12 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-header w-full bg-surface-primary/90 backdrop-blur-md">
-      <div className="mx-auto flex flex-wrap sm:flex-nowrap md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-between gap-x-2 sm:gap-x-4 gap-y-2 max-w-7xl px-page-x py-2 sm:py-3">
+      <div className="mx-auto flex flex-nowrap md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-between gap-x-2 sm:gap-x-4 max-w-7xl px-page-x py-2 sm:py-3">
         {/* Brand */}
         <Link
           to={AppRoutePath.HOME}
           search={true}
-          className="shrink-0 min-w-0 order-1 md:justify-self-start select-none focus-ring rounded-control"
+          className="shrink-0 min-w-0 md:justify-self-start select-none focus-ring rounded-control"
         >
           <Row sm className="min-w-0">
             <div className="relative flex h-control aspect-square items-center justify-center rounded-control border border-accent-fill bg-surface-primary neon-glow-dual shrink-0">
@@ -65,13 +74,29 @@ export function AppHeader() {
           </Row>
         </Link>
 
-        {/* Location Search */}
-        <Row center className="w-full sm:w-auto shrink-0 order-3 sm:order-2 md:justify-self-center">
-          <LocationSearchBar />
-        </Row>
+        {/* Desktop & Tablet Location Search */}
+        {!isMobile && (
+          <Row center className="w-auto shrink-0 md:justify-self-center">
+            <LocationSearchBar />
+          </Row>
+        )}
 
         {/* Right Actions */}
-        <Row sm className="shrink-0 order-2 sm:order-3 md:justify-self-end">
+        <Row sm className="min-w-0 justify-end gap-1.5 sm:gap-2 md:justify-self-end">
+          {/* Mobile Compact City Trigger */}
+          {isMobile && (
+            <Button
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.SM}
+              onClick={actionOpenCitySelector}
+              aria-label={`Switch city (${selectedCity.displayName})`}
+              className="h-control min-w-0 max-w-[132px] px-2 gap-1"
+            >
+              <Icon icon={MapPin} size={IconSize.SM} tone={IconTone.ACCENT} className="shrink-0" />
+              <span className="truncate text-body-small font-medium text-content-primary">{selectedCity.city}</span>
+            </Button>
+          )}
+
           {/* Notification Button */}
           <Tooltip placement={TooltipPlacement.BOTTOM} content={notificationLabel}>
             <IconButton
@@ -79,7 +104,7 @@ export function AppHeader() {
               size={ButtonSize.SM}
               aria-label={notificationLabel}
               onClick={actionOpenNotifications}
-              className="relative h-control w-auto aspect-square p-0 rounded-control"
+              className="relative h-control w-auto aspect-square p-0 rounded-control shrink-0"
               icon={
                 <>
                   <Icon icon={Bell} size={IconSize.SM} className="sm:h-4 sm:w-4" />
@@ -97,7 +122,7 @@ export function AppHeader() {
               variant={ButtonVariant.SECONDARY}
               size={ButtonSize.SM}
               onClick={actionOpenAuth}
-              className="h-control py-0 pr-2.5 pl-1.5 sm:pr-3 sm:pl-2"
+              className="h-control py-0 pr-2.5 pl-1.5 sm:pr-3 sm:pl-2 shrink-0"
             >
               <Avatar
                 name={userDisplayName}
