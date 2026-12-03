@@ -24,6 +24,10 @@ const config: StorybookConfig = {
     };
     if (configType === 'PRODUCTION') {
       viteConfig.base = process.env.STORYBOOK_BASE_PATH || '/storybook/';
+      viteConfig.esbuild = {
+        ...viteConfig.esbuild,
+        keepNames: true,
+      };
     }
     return viteConfig;
   },
