@@ -2,7 +2,7 @@
 
 A neon-inspired evening planning app and a personal playground for trying out AI coding workflows, frontend architecture, and Storybook tooling.
 
-**[Live Storybook & Architecture Overview →](https://linasmatakas.github.io/tonight-app/)**
+**[Live App →](https://tonight-app-p0z8.onrender.com/)** *(may take ~60s to wake up)* · **[Storybook & Architecture Overview →](https://linasmatakas.github.io/tonight-app/)**
 
 | | |
 | :---: | :---: |
