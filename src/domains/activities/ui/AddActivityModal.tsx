@@ -24,7 +24,7 @@ import {
   IconSize,
   IconTone,
 } from '#shared/types';
-import { getCategoryOptionsForScope, resolveCategoryForScope } from '#shared/data/categories';
+import { resolveCategoryForScope } from '#shared/data/categories';
 import { createActivityFormSchema } from '#shared/schemas/activities';
 import { buildAddActivityRequest } from '../utils/activityForm';
 import { VenuePickerWithMap, useSelectedCity } from '#domains/places';
@@ -43,7 +43,7 @@ import {
   Stack,
   Icon,
 } from '#shared/ui';
-import { PLAN_SCOPE_OPTIONS } from './scopeOptions';
+import { buildCategoryOptionsForScope, PLAN_SCOPE_OPTIONS } from './scopeOptions';
 import { MatchingPlanNotice } from './MatchingPlanNotice';
 import { HomeNookPicker } from './HomeNookPicker';
 import { PlanIdentityAttribution } from './PlanIdentityAttribution';
@@ -64,8 +64,8 @@ const VIBE_OPTIONS: SelectableOption<ActivityVibe>[] = ACTIVITY_VIBES.map((value
 }));
 
 const CATEGORY_OPTIONS_BY_SCOPE: Record<PlanScope, SelectableOption<ActivityCategory>[]> = {
-  [PlanScope.HOME]: getCategoryOptionsForScope(PlanScope.HOME),
-  [PlanScope.CITY]: getCategoryOptionsForScope(PlanScope.CITY),
+  [PlanScope.HOME]: buildCategoryOptionsForScope(PlanScope.HOME),
+  [PlanScope.CITY]: buildCategoryOptionsForScope(PlanScope.CITY),
 };
 
 const TIME_SLOT_OPTIONS: SelectOption<TimeSlot>[] = [

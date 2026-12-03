@@ -21,7 +21,7 @@ import {
 
 const SECTION_DESCRIPTIONS_BY_KIND: Partial<Record<ThemeTokenKind, string>> = {
   [ThemeTokenKind.FONT]:
-    'Chakra Petch display headings paired with system sans body copy across a tight 10px–36px semantic scale.',
+    'Chakra Petch display headings paired with Plus Jakarta Sans body copy across a tight 10px–36px semantic scale.',
   [ThemeTokenKind.SPACING]:
     'Shared layout gutters, card/modal padding, and form rhythm tokens (responsive page/modal gutters step up at sm: 640px).',
   [ThemeTokenKind.HEIGHT]: 'Uniform control heights so header buttons, inputs, and segmented controls align cleanly.',

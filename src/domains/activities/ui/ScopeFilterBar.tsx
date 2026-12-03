@@ -5,7 +5,7 @@ import { useAppForm, useFormSync } from '#shared/hooks/ui';
 import { feedFilterFormSchema, type FeedFilterFormValues } from '#shared/schemas/routes';
 import { useModal } from '#shared/store/ui';
 import { useSelectedCity } from '#domains/places';
-import { ALL_CATEGORY_FILTER_OPTION, getCategoriesForScope, toCategoryOption } from '#shared/data/categories';
+import { getCategoriesForScope } from '#shared/data/categories';
 import {
   ALL_FILTER,
   BadgeSize,
@@ -39,7 +39,14 @@ import {
   Stack,
 } from '#shared/ui';
 import { cn } from '#shared/utils/classNames';
-import { buildFeedScopeOptions, FEED_SORT_OPTIONS, FEED_VIEW_OPTIONS, getFeedScopeHeading } from './scopeOptions';
+import {
+  ALL_CATEGORY_FILTER_OPTION,
+  buildCategorySelectableOption,
+  buildFeedScopeOptions,
+  FEED_SORT_OPTIONS,
+  FEED_VIEW_OPTIONS,
+  getFeedScopeHeading,
+} from './scopeOptions';
 import { useFeedFilters } from './useFeedFilters';
 
 const INITIAL_VISIBLE_CATEGORY_COUNT = 4;
@@ -110,7 +117,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   const scopeOptions = useMemo(() => buildFeedScopeOptions(selectedCity.city), [selectedCity.city]);
 
   const categoryOptions = useMemo(
-    () => [ALL_CATEGORY_FILTER_OPTION, ...visibleCategories.map(toCategoryOption)],
+    () => [ALL_CATEGORY_FILTER_OPTION, ...visibleCategories.map(buildCategorySelectableOption)],
     [visibleCategories],
   );
 

@@ -39,7 +39,7 @@ function FeedWaveRowGroup({ items, animateExpand, milestoneBefore }: FeedWaveRow
             }
           />
         )}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
           {items.map((activity, idx) => (
             <div
               key={activity.id}
@@ -65,7 +65,7 @@ export interface FeedWaveListProps {
 
 export function FeedWaveList({ waves, feedKey, pageSize, totalCount, animateFromWaveIndex }: FeedWaveListProps) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 sm:gap-5">
       {waves.map((waveItems, waveIndex) => (
         <FeedWaveRowGroup
           key={`${feedKey}:wave-${waveIndex}`}

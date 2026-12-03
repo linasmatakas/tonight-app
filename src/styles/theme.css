@@ -65,7 +65,8 @@
   --color-warning-content: #ffcf4d;
   --color-warning-line: #6b4914;
 
-  /* Typography Scale -> text-*, font-display */
+  /* Typography Scale -> text-*, font-sans, font-display */
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Chakra Petch', ui-sans-serif, system-ui, sans-serif;
   --text-micro: 0.625rem; /* 10px — fine print, compact badges, hints */
   --text-body-small: 0.75rem; /* 12px — secondary copy, helpers, controls, inputs */

@@ -1,5 +1,6 @@
 import {
   ActivityCategory,
+  CategoryIconName,
   CityCategory,
   HomeCategory,
   SuggestionItem,
@@ -11,7 +12,6 @@ import {
   ALL_FILTER,
   AllFilter,
   CategoryMeta,
-  CategoryOption,
 } from '#shared/types';
 
 // ----------------------------------------------------
@@ -23,58 +23,65 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
   [CityCategory.DINING]: {
     id: CityCategory.DINING,
     name: 'Dining & Food',
-    iconName: 'Utensils',
+    iconName: CategoryIconName.UTENSILS,
     emoji: '🍜',
     tagline: 'Midnight ramen, secret supper clubs, taco runs, bakeries',
-    accentColor: 'text-rose-300 bg-rose-500/15 border-rose-400/50',
+    accentColor: 'text-content-secondary bg-rose-500/8 border-rose-400/25',
+    iconColor: 'text-rose-400/80',
   },
   [CityCategory.NIGHTLIFE]: {
     id: CityCategory.NIGHTLIFE,
     name: 'Nightlife & Bars',
-    iconName: 'Wine',
+    iconName: CategoryIconName.WINE,
     emoji: '🍸',
     tagline: 'Speakeasies, rooftop cocktails, craft taprooms, vinyl lounges',
-    accentColor: 'text-violet-300 bg-violet-500/15 border-violet-400/50',
+    accentColor: 'text-content-secondary bg-violet-500/8 border-violet-400/25',
+    iconColor: 'text-violet-400/80',
   },
   [CityCategory.MUSIC]: {
     id: CityCategory.MUSIC,
     name: 'Live Music & Gigs',
-    iconName: 'Music',
+    iconName: CategoryIconName.MUSIC,
     emoji: '🎷',
     tagline: 'Underground jazz, indie rock, DJ sets, electronic beats',
-    accentColor: 'text-cyan-300 bg-cyan-500/15 border-cyan-400/50',
+    accentColor: 'text-content-secondary bg-cyan-500/8 border-cyan-400/25',
+    iconColor: 'text-cyan-400/80',
   },
   [CityCategory.MOVIES]: {
     id: CityCategory.MOVIES,
     name: 'Movies & Cinema',
-    iconName: 'Film',
+    iconName: CategoryIconName.FILM,
     emoji: '🎬',
     tagline: '70mm IMAX, indie cinema, 35mm film revivals, open-air screenings',
-    accentColor: 'text-amber-300 bg-amber-500/15 border-amber-400/50',
+    accentColor: 'text-content-secondary bg-amber-500/8 border-amber-400/25',
+    iconColor: 'text-amber-400/80',
   },
   [CityCategory.OUTDOORS]: {
     id: CityCategory.OUTDOORS,
     name: 'Outdoors & Sky',
-    iconName: 'Sparkles',
+    iconName: CategoryIconName.SPARKLES,
     emoji: '🌌',
     tagline: 'Stargazing points, waterfront walks, scenic night skylines',
-    accentColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/50',
+    accentColor: 'text-content-secondary bg-emerald-500/8 border-emerald-400/25',
+    iconColor: 'text-emerald-400/80',
   },
   [CityCategory.CULTURE]: {
     id: CityCategory.CULTURE,
     name: 'Arts & Culture',
-    iconName: 'Palette',
+    iconName: CategoryIconName.PALETTE,
     emoji: '🎨',
     tagline: 'Museum late nights, comedy cellars, gallery walks, poetry slams',
-    accentColor: 'text-sky-300 bg-sky-500/15 border-sky-400/50',
+    accentColor: 'text-content-secondary bg-sky-500/8 border-sky-400/25',
+    iconColor: 'text-sky-400/80',
   },
   [CityCategory.GAMING]: {
     id: CityCategory.GAMING,
     name: 'Gaming & Arcades',
-    iconName: 'Gamepad2',
+    iconName: CategoryIconName.GAMEPAD,
     emoji: '🕹️',
     tagline: 'Retro arcades, board game cafes, pinball parlors, esports bars',
-    accentColor: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/50',
+    accentColor: 'text-content-secondary bg-fuchsia-500/8 border-fuchsia-400/25',
+    iconColor: 'text-fuchsia-400/80',
   },
 };
 
@@ -86,59 +93,66 @@ export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
   [HomeCategory.RELAX]: {
     id: HomeCategory.RELAX,
     name: 'Relax & Unwind',
-    iconName: 'Home',
+    iconName: CategoryIconName.SOFA,
     emoji: '🛋️',
     tagline: 'Reading nooks, hot baths, tea rituals, quiet downtime',
-    accentColor: 'text-orange-300 bg-orange-500/15 border-orange-400/50',
+    accentColor: 'text-content-secondary bg-orange-500/8 border-orange-400/25',
+    iconColor: 'text-orange-400/80',
   },
   [CityCategory.MOVIES]: {
     id: CityCategory.MOVIES,
     name: 'Movies & Shows',
-    iconName: 'Film',
+    iconName: CategoryIconName.FILM,
     emoji: '🎬',
     tagline: 'Blanket fort marathons, anime binge, docuseries, streaming',
-    accentColor: 'text-amber-300 bg-amber-500/15 border-amber-400/50',
+    accentColor: 'text-content-secondary bg-amber-500/8 border-amber-400/25',
+    iconColor: 'text-amber-400/80',
   },
   [HomeCategory.COOKING]: {
     id: HomeCategory.COOKING,
     name: 'Food & Cooking',
-    iconName: 'Utensils',
+    iconName: CategoryIconName.CHEF_HAT,
     emoji: '🍳',
     tagline: 'Handmade pasta, skillet pizza, late-night ramen, comfort baking',
-    accentColor: 'text-rose-300 bg-rose-500/15 border-rose-400/50',
+    accentColor: 'text-content-secondary bg-rose-500/8 border-rose-400/25',
+    iconColor: 'text-rose-400/80',
   },
   [CityCategory.GAMING]: {
     id: CityCategory.GAMING,
     name: 'Gaming',
-    iconName: 'Gamepad2',
+    iconName: CategoryIconName.GAMEPAD,
     emoji: '🎮',
     tagline: 'Co-op games, tabletop campaigns, cozy Switch sessions',
-    accentColor: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/50',
+    accentColor: 'text-content-secondary bg-fuchsia-500/8 border-fuchsia-400/25',
+    iconColor: 'text-fuchsia-400/80',
   },
   [CityCategory.MUSIC]: {
     id: CityCategory.MUSIC,
     name: 'Music & Audio',
-    iconName: 'Music',
+    iconName: CategoryIconName.HEADPHONES,
     emoji: '🎧',
     tagline: 'Vinyl in the dark, lofi chillhop, acoustic jams, podcasts',
-    accentColor: 'text-cyan-300 bg-cyan-500/15 border-cyan-400/50',
+    accentColor: 'text-content-secondary bg-cyan-500/8 border-cyan-400/25',
+    iconColor: 'text-cyan-400/80',
   },
   [HomeCategory.CREATIVE]: {
     id: HomeCategory.CREATIVE,
     name: 'Hobbies & Crafts',
-    iconName: 'Palette',
+    iconName: CategoryIconName.PALETTE,
     emoji: '🎨',
     tagline: 'Watercolor painting, Lego building, creative writing, journaling',
-    accentColor: 'text-sky-300 bg-sky-500/15 border-sky-400/50',
+    accentColor: 'text-content-secondary bg-sky-500/8 border-sky-400/25',
+    iconColor: 'text-sky-400/80',
   },
   // Backward compatibility alias for 'cozy'
   [HomeCategory.COZY]: {
     id: HomeCategory.COZY,
     name: 'Relax & Unwind',
-    iconName: 'Home',
+    iconName: CategoryIconName.HOME,
     emoji: '🛋️',
     tagline: 'Reading nooks, hot baths, tea rituals, quiet downtime',
-    accentColor: 'text-orange-300 bg-orange-500/15 border-orange-400/50',
+    accentColor: 'text-content-secondary bg-orange-500/8 border-orange-400/25',
+    iconColor: 'text-orange-400/80',
   },
 };
 
@@ -174,35 +188,6 @@ export function getCategoriesForScope(scope?: ScopeFilter | PlanScope): Category
     CITY_AND_WORLDWIDE_CATEGORIES.culture,
     CITY_AND_WORLDWIDE_CATEGORIES.gaming,
   ];
-}
-
-/**
- * Maps a CategoryMeta entry into a reusable selectable option contract.
- */
-export function toCategoryOption(cat: CategoryMeta): CategoryOption {
-  return {
-    value: cat.id,
-    icon: cat.emoji,
-    label: cat.name,
-    accentColor: cat.accentColor,
-  };
-}
-
-/**
- * Data-first "All Ideas" option prepended in category filter bars.
- */
-export const ALL_CATEGORY_FILTER_OPTION: CategoryOption<AllFilter> = {
-  value: ALL_FILTER,
-  icon: '✨',
-  label: 'All Ideas',
-  accentColor: 'border-accent-fill bg-accent-surface text-accent-content neon-glow-accent-sm font-semibold',
-};
-
-/**
- * Returns selectable category options for the selected scope.
- */
-export function getCategoryOptionsForScope(scope?: ScopeFilter | PlanScope): CategoryOption[] {
-  return getCategoriesForScope(scope).map(toCategoryOption);
 }
 
 /**

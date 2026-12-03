@@ -1,6 +1,20 @@
 import React from 'react';
 import { Building2, Clock, Globe, Home, LayoutGrid, Map as MapIcon, Sparkles, TrendingUp } from 'lucide-react';
-import { FeedSortOrder, FeedViewMode, IconSize, IconTone, PlanScope, ScopeFilter, SCOPE_FILTERS } from '#shared/types';
+import {
+  ALL_FILTER,
+  type ActivityCategory,
+  type AllFilter,
+  type CategoryMeta,
+  FeedSortOrder,
+  FeedViewMode,
+  IconSize,
+  IconTone,
+  PlanScope,
+  ScopeFilter,
+  SCOPE_FILTERS,
+} from '#shared/types';
+import { getCategoriesForScope } from '#shared/data/categories';
+import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { Icon, type IconComponent, type SegmentedControlOption, type SelectableOption } from '#shared/ui';
 
 interface ScopeDescriptor {
@@ -41,6 +55,25 @@ const PLAN_TO_SCOPE_FILTER: Record<PlanScope, ScopeFilter> = {
 };
 
 const PLAN_SCOPES: readonly PlanScope[] = [PlanScope.HOME, PlanScope.CITY];
+
+export const ALL_CATEGORY_FILTER_OPTION: SelectableOption<AllFilter> = {
+  value: ALL_FILTER,
+  label: 'All Ideas',
+  accentColor: 'border-accent-fill bg-accent-surface text-accent-content neon-glow-accent-sm font-semibold',
+};
+
+export function buildCategorySelectableOption(cat: CategoryMeta): SelectableOption<ActivityCategory> {
+  return {
+    value: cat.id,
+    icon: <Icon icon={getCategoryIcon(cat.iconName)} size={IconSize.XS} className={cat.iconColor} />,
+    label: cat.name,
+    accentColor: cat.accentColor,
+  };
+}
+
+export function buildCategoryOptionsForScope(scope?: ScopeFilter | PlanScope): SelectableOption<ActivityCategory>[] {
+  return getCategoriesForScope(scope).map(buildCategorySelectableOption);
+}
 
 /**
  * Shared scope tiles for activity creation (`At Home` / `In the City`).

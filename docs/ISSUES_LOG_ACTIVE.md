@@ -33,3 +33,16 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Display a floating neon pill at the top of the feed (e.g., `↑ 3 new plans tonight`) that scrolls to top and refreshes wave 1 when clicked.
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
+
+## BUG-003: Mobile Tooltip Clearance & Back-to-Top Tooltip Anchor Offset
+- **Severity**: Low
+- **Area**: UI / Overlays (`src/ui/overlays/Tooltip.tsx`, `src/domains/activities/ui/BackToTopButton.tsx`)
+- **Behavior**:
+  - On mobile touch long-press, tooltips render with the desktop `8px` gap (`TOP` / `BOTTOM`), which places the bubble too close to the user's finger.
+  - The `"Back to top"` tooltip (`TooltipPlacement.LEFT`) appears to originate from the button center instead of cleanly off the button's outer edge.
+- **Expected**:
+  - Use a larger touch-clearance gap (for both `TOP` and `BOTTOM` placements) when opened via touch long-press so the tooltip sits clearly visible above/below the finger.
+  - Anchor the `"Back to top"` tooltip cleanly from the button's edge (check `Tooltip` `LEFT` placement / `BackToTopButton` wrapper dimensions & collision clamping near the right viewport edge).
+- **Notes**:
+  - Track touch-triggered open state in `Tooltip.tsx` (e.g. via `useTouchLongPress` callback) to apply a larger `gap` (e.g. `24px–32px`) on touch vs. `8px` on mouse/keyboard.
+  - Inspect `triggerRect` and horizontal clamping in `Tooltip.tsx` for `TooltipPlacement.LEFT` on fixed corner triggers like `BackToTopButton`.

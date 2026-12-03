@@ -81,38 +81,38 @@ export function Avatar({
   };
 
   const avatarColorClasses: Record<AvatarColor, string> = {
-    [AvatarColor.VIOLET]: 'bg-violet-600',
-    [AvatarColor.INDIGO]: 'bg-indigo-600',
-    [AvatarColor.AMBER]: 'bg-amber-600',
-    [AvatarColor.EMERALD]: 'bg-emerald-600',
-    [AvatarColor.ROSE]: 'bg-rose-600',
-    [AvatarColor.ZINC]: 'bg-zinc-600',
-    [AvatarColor.CYAN]: 'bg-cyan-600',
-    [AvatarColor.FUCHSIA]: 'bg-fuchsia-600',
-    [AvatarColor.BLUE]: 'bg-blue-600',
-    [AvatarColor.ORANGE]: 'bg-orange-600',
+    [AvatarColor.VIOLET]: 'bg-violet-500/15 ring-violet-400/30',
+    [AvatarColor.INDIGO]: 'bg-indigo-500/15 ring-indigo-400/30',
+    [AvatarColor.AMBER]: 'bg-amber-500/15 ring-amber-400/30',
+    [AvatarColor.EMERALD]: 'bg-emerald-500/15 ring-emerald-400/30',
+    [AvatarColor.ROSE]: 'bg-rose-500/15 ring-rose-400/30',
+    [AvatarColor.ZINC]: 'bg-zinc-500/15 ring-zinc-400/30',
+    [AvatarColor.CYAN]: 'bg-cyan-500/15 ring-cyan-400/30',
+    [AvatarColor.FUCHSIA]: 'bg-fuchsia-500/15 ring-fuchsia-400/30',
+    [AvatarColor.BLUE]: 'bg-blue-500/15 ring-blue-400/30',
+    [AvatarColor.ORANGE]: 'bg-orange-500/15 ring-orange-400/30',
   };
 
   const activeColorKey = color || (isAnonymous ? AvatarColor.INDIGO : AvatarColor.VIOLET);
-  const resolvedColor = avatarColorClasses[activeColorKey] || 'bg-accent-fill';
+  const resolvedColor = avatarColorClasses[activeColorKey] || avatarColorClasses[AvatarColor.VIOLET];
 
   return (
     <div className={cn('relative inline-flex shrink-0 select-none', className)} title={title || name}>
       <div
         className={cn(
           container,
-          'rounded-full overflow-hidden flex items-center justify-center font-bold text-white shadow-sm ring-1 ring-app-surface',
+          'rounded-full overflow-hidden flex items-center justify-center font-semibold text-content-secondary ring-1 ring-inset',
           resolvedColor,
         )}
       >
         {src ? (
           <img src={src} alt={name} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         ) : isAnonymous ? (
-          <Shield className={cn(icon, 'text-white')} />
+          <Shield className={cn(icon, 'text-content-secondary')} />
         ) : name ? (
           <span className={text}>{getInitials(name)}</span>
         ) : (
-          <User className={cn(icon, 'text-white')} />
+          <User className={cn(icon, 'text-content-secondary')} />
         )}
       </div>
 

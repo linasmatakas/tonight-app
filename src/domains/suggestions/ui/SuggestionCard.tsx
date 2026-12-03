@@ -16,6 +16,7 @@ import {
 } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { getCategoryMeta } from '#shared/data/categories';
+import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { Badge, Button, Card, Divider, Icon, IconButton, Label, Stack, Row } from '#shared/ui';
 
 export interface SuggestionCardProps {
@@ -58,7 +59,13 @@ export function SuggestionCard({
         <Stack sm>
           {/* Category & Badge */}
           <Row between xs>
-            <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS} leftIcon={<span>{catMeta.emoji}</span>}>
+            <Badge
+              variant={BadgeVariant.DEFAULT}
+              size={BadgeSize.XS}
+              leftIcon={
+                <Icon icon={getCategoryIcon(catMeta.iconName)} size={IconSize.XS} className={catMeta.iconColor} />
+              }
+            >
               {catMeta.name}
             </Badge>
 

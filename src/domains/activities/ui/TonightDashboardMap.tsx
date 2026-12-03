@@ -24,7 +24,8 @@ import {
   IconTone,
 } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
-import { CATEGORIES } from '#shared/data/categories';
+import { CATEGORIES, getCategoryMeta } from '#shared/data/categories';
+import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import { createNocturnalMap } from '#shared/utils/maps';
 import { MapInteractionOverlays, useSelectedCity } from '#domains/places';
@@ -261,9 +262,25 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
               <Row align={LayoutAlign.START} between md>
                 <Stack xs>
                   <Row sm>
-                    <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS} compact>
-                      {CATEGORIES[selectedActivity.category]?.emoji} {CATEGORIES[selectedActivity.category]?.name}
-                    </Badge>
+                    {(() => {
+                      const selectedCatMeta = getCategoryMeta(selectedActivity.category, selectedActivity.scope);
+                      return (
+                        <Badge
+                          size={BadgeSize.XS}
+                          compact
+                          leftIcon={
+                            <Icon
+                              icon={getCategoryIcon(selectedCatMeta.iconName)}
+                              size={IconSize.XS}
+                              className={selectedCatMeta.iconColor}
+                            />
+                          }
+                          className={selectedCatMeta.accentColor}
+                        >
+                          {selectedCatMeta.name}
+                        </Badge>
+                      );
+                    })()}
                     <span className="text-caption">{selectedActivity.timeSlot}</span>
                   </Row>
                   <h4 className="text-body font-bold text-content-primary line-clamp-2">{selectedActivity.title}</h4>

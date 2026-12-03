@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus, Trash2, Clock, MapPin, Flame, Home, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getCategoryMeta } from '#shared/data/categories';
+import { getCategoryIcon } from '#shared/data/categoryIcons';
 import {
   Activity,
   PlanScope,
@@ -77,7 +78,14 @@ export function FilledSlotCard({
       <Stack md between className="h-full">
         <Stack sm>
           <Row between>
-            <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS} compact leftIcon={<span>{catMeta.emoji}</span>}>
+            <Badge
+              variant={BadgeVariant.DEFAULT}
+              size={BadgeSize.XS}
+              compact
+              leftIcon={
+                <Icon icon={getCategoryIcon(catMeta.iconName)} size={IconSize.XS} className={catMeta.iconColor} />
+              }
+            >
               {catMeta.name}
             </Badge>
             <Row xs>

@@ -23,6 +23,7 @@ import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { ActivitiesRoutePath, buildActivityShareUrl } from '../utils/activityRoutes';
 import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { getCategoryMeta } from '#shared/data/categories';
+import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useTonightItinerary } from '../store/useTonightItinerary';
@@ -103,7 +104,13 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
         <Row between sm>
           {/* Category Pill */}
           <Row wrap xs>
-            <Badge size={BadgeSize.SM} leftIcon={<span>{catMeta.emoji}</span>} className={catMeta.accentColor}>
+            <Badge
+              size={BadgeSize.SM}
+              leftIcon={
+                <Icon icon={getCategoryIcon(catMeta.iconName)} size={IconSize.XS} className={catMeta.iconColor} />
+              }
+              className={catMeta.accentColor}
+            >
               {catMeta.name}
             </Badge>
           </Row>
@@ -143,7 +150,7 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
             <>
               {activity.venueOrPlace && (
                 <Button
-                  variant={ButtonVariant.WARNING_SOFT}
+                  variant={ButtonVariant.SECONDARY}
                   size={ButtonSize.XS}
                   compact
                   onClick={actionOpenVenueMap}
@@ -153,13 +160,13 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
                     <Icon
                       icon={MapPin}
                       size={IconSize.XS}
-                      tone={IconTone.WARNING}
+                      tone={IconTone.MUTED}
                       className="group-hover/map:scale-110 transition-transform"
                     />
                   }
                 >
-                  <span className="truncate max-w-[150px]">{activity.venueOrPlace}</span>
-                  <span className="text-micro text-warning-content font-normal underline decoration-warning-line">
+                  <span className="truncate max-w-[200px]">{activity.venueOrPlace}</span>
+                  <span className="text-micro text-content-muted font-normal underline decoration-line-default">
                     Map
                   </span>
                 </Button>
@@ -174,10 +181,10 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
             </>
           ) : (
             <Badge
-              variant={BadgeVariant.WARNING}
+              variant={BadgeVariant.DEFAULT}
               size={BadgeSize.SM}
               compact
-              leftIcon={<Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />}
+              leftIcon={<Icon icon={Home} size={IconSize.XS} tone={IconTone.MUTED} />}
             >
               {getHomeSpaceDisplay(activity.venueOrPlace)}
             </Badge>
@@ -207,13 +214,14 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
               name={activity.anonymousAuthor?.alias || 'Anonymous Owl'}
               color={activity.anonymousAuthor?.avatarColor || AvatarColor.VIOLET}
               size={AvatarSize.SM}
-              isAnonymous={true}
             />
             <Stack none className="min-w-0">
-              <span className="text-body-small font-medium text-content-primary truncate max-w-[110px] sm:max-w-[160px]">
+              <span className="text-body-small leading-tight font-medium text-content-primary truncate max-w-[110px] sm:max-w-[160px]">
                 {activity.anonymousAuthor?.alias || 'Anonymous Owl'}
               </span>
-              {isMine && <span className="text-micro text-accent-content font-medium">You created this</span>}
+              {isMine && (
+                <span className="text-micro leading-none text-accent-content font-medium">You created this</span>
+              )}
             </Stack>
           </Row>
 

@@ -43,20 +43,28 @@ export const ALL_ACTIVITY_CATEGORIES: readonly ActivityCategory[] = [
   ...Object.values(HomeCategory),
 ] as const;
 
+export enum CategoryIconName {
+  UTENSILS = 'Utensils',
+  WINE = 'Wine',
+  MUSIC = 'Music',
+  FILM = 'Film',
+  SPARKLES = 'Sparkles',
+  PALETTE = 'Palette',
+  GAMEPAD = 'Gamepad2',
+  HOME = 'Home',
+  HEADPHONES = 'Headphones',
+  SOFA = 'Sofa',
+  CHEF_HAT = 'ChefHat',
+}
+
 export interface CategoryMeta {
   id: ActivityCategory;
   name: string;
-  iconName: string;
+  iconName: CategoryIconName;
   emoji: string;
   tagline: string;
   accentColor: string; // Tailwind color classes
-}
-
-export interface CategoryOption<TValue extends string = ActivityCategory> {
-  value: TValue;
-  icon: string;
-  label: string;
-  accentColor: string;
+  iconColor: string; // Subtle tinted icon color class
 }
 
 export type CategoryFilter = ActivityCategory | AllFilter;
