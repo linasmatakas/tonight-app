@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff } from 'lucide-react';
 import { useAppForm, useFormFieldValue } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
+import { authApi } from '../services/authApi';
 import { useAuth } from '../store/useAuth';
+import { resolveAuthError } from '../utils/authErrors';
 import {
   AuthFormField,
   VerificationPurpose,
@@ -70,7 +72,6 @@ export interface RegisterFormProps {
 
 export function RegisterForm({ onSuccess, formId, onSubmittingChange }: RegisterFormProps) {
   const registerWithEmail = useAuth((s) => s.registerWithEmail);
-  const sendVerificationCode = useAuth((s) => s.sendVerificationCode);
   const triggerToast = useToast((s) => s.triggerToast);
 
   const [showPassword, setShowPassword] = useState(false);
@@ -122,18 +123,23 @@ export function RegisterForm({ onSuccess, formId, onSubmittingChange }: Register
     setDeliveryNotice(undefined);
     setSendingCode(true);
 
-    const res = await sendVerificationCode(cleanEmail, VerificationPurpose.REGISTER);
+    const res = await authApi.sendVerificationCode(cleanEmail, VerificationPurpose.REGISTER);
     if (!res.ok) {
-      form.setError('email', { message: res.error || 'Failed to send verification code' });
-      triggerToast('Could not send code', res.error || 'Failed to deliver verification code.', ToastVariant.ERROR);
-      if (res.retryAfter) {
-        setResendCooldown(res.retryAfter);
+      const resolved = resolveAuthError(res.error, 'Network error sending verification code');
+      form.setError('email', { message: resolved.message || 'Failed to send verification code' });
+      triggerToast(
+        'Could not send code',
+        resolved.message || 'Failed to deliver verification code.',
+        ToastVariant.ERROR,
+      );
+      if (res.error.data?.retryAfter) {
+        setResendCooldown(res.error.data.retryAfter);
       }
     } else {
       setCodeSent(true);
       setResendCooldown(60);
-      if (res.deliveryWarning) {
-        setDeliveryNotice(res.deliveryWarning);
+      if (res.data.deliveryWarning) {
+        setDeliveryNotice(res.data.deliveryWarning);
       }
       triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, ToastVariant.INFO, {
         duration: TOAST_TIMING.PERSISTENT_NOTICE,

@@ -28,5 +28,5 @@ export const authApi = {
 
   regenerateAlias: () => api.call(authContracts.regenerateAlias),
 
-  logout: () => api.call(authContracts.logout),
+  logout: (token?: string) => api.call(authContracts.logout, { token }),
 };

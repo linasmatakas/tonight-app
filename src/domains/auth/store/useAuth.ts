@@ -1,13 +1,5 @@
-import { useEffect } from 'react';
 import { create } from 'zustand';
-import {
-  User,
-  VerificationPurpose,
-  AuthFormField,
-  StorageKey,
-  RegisterRequestPayload,
-  UpdateProfilePayload,
-} from '#shared/types';
+import { User, AuthFormField, StorageKey, RegisterRequestPayload, UpdateProfilePayload } from '#shared/types';
 import { authApi } from '../services/authApi';
 import { resolveAuthError } from '../utils/authErrors';
 import { getStorageItem, setStorageItem, removeStorageItem } from '#shared/services/storageService';
@@ -18,33 +10,16 @@ export type AuthActionResult =
   | { ok: true; user: User; error?: undefined; field?: undefined }
   | { ok: false; user?: undefined; error: string; field: AuthFormField };
 
-export type SendVerificationCodeResult =
-  | {
-      ok: true;
-      code?: string;
-      emailSent?: boolean;
-      deliveryWarning?: string;
-      error?: undefined;
-      retryAfter?: undefined;
-    }
-  | {
-      ok: false;
-      code?: undefined;
-      emailSent?: undefined;
-      deliveryWarning?: undefined;
-      error: string;
-      retryAfter?: number;
-    };
-
 export type RegenerateAliasResult =
   { ok: true; alias: string; error?: undefined } | { ok: false; alias?: undefined; error: string };
 
 export interface AuthStoreState {
   user?: User;
   token?: string;
+  /** True only while validating a persisted session token on initial app boot. */
   loading: boolean;
+  hydrateSession: () => Promise<void>;
   loginWithEmail: (email: string, password?: string) => Promise<AuthActionResult>;
-  sendVerificationCode: (email: string, purpose?: VerificationPurpose) => Promise<SendVerificationCodeResult>;
   registerWithEmail: (data: RegisterRequestPayload) => Promise<AuthActionResult>;
   updateProfile: (data: UpdateProfilePayload) => Promise<AuthActionResult>;
   syncUser: (user: User) => void;
@@ -61,17 +36,80 @@ function getAuthIdentitySignature(user?: User): string {
     : 'guest';
 }
 
-const useAuthStore = create<AuthStoreState>((set, get) => ({
+const initialToken = getStorageItem(StorageKey.AUTH_TOKEN) || undefined;
+
+/**
+ * Global Zustand store owning the authenticated user session.
+ * Call `useAuth.getState().hydrateSession()` once at app boot (`AppWorkspace`)
+ * so stories and unit tests never trigger unexpected `/api/auth/me` requests on import.
+ */
+export const useAuth = create<AuthStoreState>((set, get) => ({
   user: undefined,
-  token: getStorageItem(StorageKey.AUTH_TOKEN) || undefined,
-  loading: true,
+  token: initialToken,
+  loading: Boolean(initialToken),
+
+  hydrateSession: (): Promise<void> => {
+    if (initPromise) {
+      return initPromise;
+    }
+
+    const storedToken = getStorageItem(StorageKey.AUTH_TOKEN);
+    if (!storedToken) {
+      if (get().loading) {
+        set({ loading: false });
+      }
+      initPromise = Promise.resolve();
+      return initPromise;
+    }
+
+    const startRevision = sessionRevision;
+    initPromise = (async () => {
+      const res = await authApi.getCurrentUser(AUTH_ME_CANCEL_GROUP);
+      if (sessionRevision !== startRevision) {
+        return;
+      }
+
+      if (res.ok) {
+        set({
+          user: res.data.user,
+          token: storedToken,
+          loading: false,
+        });
+        return;
+      }
+
+      if (res.error.isAborted) {
+        initPromise = undefined;
+        set({ loading: false });
+        return;
+      }
+
+      const isRejectedToken = res.error.status === 401 || res.error.status === 403;
+      if (isRejectedToken) {
+        removeStorageItem(StorageKey.AUTH_TOKEN);
+        set({
+          user: undefined,
+          token: undefined,
+          loading: false,
+        });
+        return;
+      }
+
+      // Transient network or 5xx error: keep stored token intact so a brief outage does not log the user out
+      initPromise = undefined;
+      set({
+        user: undefined,
+        loading: false,
+      });
+    })();
+
+    return initPromise;
+  },
 
   loginWithEmail: async (email: string, password?: string): Promise<AuthActionResult> => {
-    set({ loading: true });
     const res = await authApi.loginWithEmail(email, password);
 
     if (!res.ok) {
-      set({ loading: false });
       const resolved = resolveAuthError(res.error, 'Failed to sign in');
       return { ok: false, error: resolved.message, field: resolved.field };
     }
@@ -83,38 +121,13 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
     return { ok: true, user: res.data.user };
   },
 
-  sendVerificationCode: async (
-    email: string,
-    purpose: VerificationPurpose = VerificationPurpose.REGISTER,
-  ): Promise<SendVerificationCodeResult> => {
-    const res = await authApi.sendVerificationCode(email, purpose);
-
-    if (!res.ok) {
-      const resolved = resolveAuthError(res.error, 'Network error sending verification code');
-      return {
-        ok: false,
-        error: resolved.message,
-        retryAfter: res.error.data?.retryAfter,
-      };
-    }
-
-    return {
-      ok: true,
-      code: res.data.code,
-      emailSent: res.data.emailSent,
-      deliveryWarning: res.data.deliveryWarning,
-    };
-  },
-
   registerWithEmail: async (payload: RegisterRequestPayload): Promise<AuthActionResult> => {
-    set({ loading: true });
     const res = await authApi.registerWithEmail({
       ...payload,
       useAlias: payload.useAlias ?? true,
     });
 
     if (!res.ok) {
-      set({ loading: false });
       const resolved = resolveAuthError(res.error, 'Failed to register');
       return { ok: false, error: resolved.message, field: resolved.field };
     }
@@ -157,7 +170,7 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
     removeStorageItem(StorageKey.AUTH_TOKEN);
     set({ token: undefined, user: undefined, loading: false });
     if (prevToken) {
-      authApi.logout().catch(() => {});
+      void authApi.logout(prevToken);
     }
   },
 
@@ -178,45 +191,6 @@ const useAuthStore = create<AuthStoreState>((set, get) => ({
   },
 }));
 
-function ensureAuthInitialized(): Promise<void> {
-  if (initPromise) {
-    return initPromise;
-  }
-
-  const startRevision = sessionRevision;
-  initPromise = (async () => {
-    const storedToken = getStorageItem(StorageKey.AUTH_TOKEN);
-    if (storedToken) {
-      const res = await authApi.getCurrentUser(AUTH_ME_CANCEL_GROUP);
-      if (sessionRevision !== startRevision) {
-        return;
-      }
-      if (res.ok) {
-        useAuthStore.setState({
-          user: res.data.user,
-          token: storedToken,
-          loading: false,
-        });
-        return;
-      }
-      if (!res.error.isAborted) {
-        removeStorageItem(StorageKey.AUTH_TOKEN);
-      }
-    }
-
-    if (sessionRevision !== startRevision) {
-      return;
-    }
-    useAuthStore.setState({
-      user: undefined,
-      token: undefined,
-      loading: false,
-    });
-  })();
-
-  return initPromise;
-}
-
 interface AuthIdentityChange {
   /** True when the active account changed (login, logout, account switch); false for in-place profile/alias updates. */
   accountChanged: boolean;
@@ -227,11 +201,11 @@ interface AuthIdentityChange {
  * so app-level caches can react once rather than per mounted hook instance.
  */
 export function subscribeAuthIdentity(listener: (change: AuthIdentityChange) => void): () => void {
-  const initialState = useAuthStore.getState();
+  const initialState = useAuth.getState();
   let lastSettledSignature = initialState.loading ? undefined : getAuthIdentitySignature(initialState.user);
   let lastSettledUserId = initialState.loading ? undefined : initialState.user?.id;
 
-  return useAuthStore.subscribe((state) => {
+  return useAuth.subscribe((state) => {
     if (state.loading) {
       return;
     }
@@ -243,16 +217,4 @@ export function subscribeAuthIdentity(listener: (change: AuthIdentityChange) => 
     lastSettledSignature = nextSignature;
     lastSettledUserId = nextUserId;
   });
-}
-
-const identitySelector = (state: AuthStoreState): AuthStoreState => state;
-
-export function useAuth(): AuthStoreState;
-export function useAuth<T>(selector: (state: AuthStoreState) => T): T;
-export function useAuth<T>(selector?: (state: AuthStoreState) => T) {
-  useEffect(() => {
-    void ensureAuthInitialized();
-  }, []);
-
-  return useAuthStore((selector ?? identitySelector) as (state: AuthStoreState) => T);
 }

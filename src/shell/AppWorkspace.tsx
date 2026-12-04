@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
-import { subscribeAuthIdentity } from '#domains/auth';
+import { subscribeAuthIdentity, useAuth } from '#domains/auth';
 import { appQueryClient } from './queryClient';
 import { createAppRouter } from './router';
 
@@ -15,6 +15,10 @@ export default function AppWorkspace({ onReady }: AppWorkspaceProps) {
   useEffect(() => {
     onReady?.();
   }, [onReady]);
+
+  useEffect(() => {
+    void useAuth.getState().hydrateSession();
+  }, []);
 
   useEffect(() => {
     return subscribeAuthIdentity(({ accountChanged }) => {
