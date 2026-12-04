@@ -31,3 +31,10 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Resolution**:
   - Replaced per-component `useBreakpoint` subscriptions with a single global Zustand store (`src/store/ui/useViewport.ts`) backed by one shared set of `window.matchMedia` listeners (`VIEWPORT_QUERIES`), supporting primitive selectors (`useViewport((s) => s.isDesktop)`) and imperative reads (`useViewport.getState().isMobile`).
   - Unified all responsive JS consumers (`AppHeader`, `AppFooter`, `ScopeFilterBar`, `TonightItineraryHero`, `useActivityActions`, `useWaveCountdown`) onto `{ isMobile, isTablet, isDesktop }` and removed the redundant `Breakpoint` enum and `useBreakpoint.ts`.
+
+## BUG-004: Silent Wave Prefetch Failures Fire Global Error Toast
+- **Severity**: Medium
+- **Area**: Shell / Shared Utilities (`src/shell/queryClient.ts`, `src/utils/queryError.ts`)
+- **Resolution**:
+  - Updated `isBackgroundQueryError` in `src/utils/queryError.ts` and `QueryCache.onError` in `src/shell/queryClient.ts` to inspect `Boolean(query.state.fetchMeta?.fetchMore)` so infinite next/previous page fetches are excluded from the global `"Could not refresh data"` error toast.
+  - Silent `prefetchNextWave` failures now stay completely quiet, explicit wave load errors render solely inside `FeedWaveDock`, and genuine background refetch failures while stale data is visible continue to trigger the global toast.

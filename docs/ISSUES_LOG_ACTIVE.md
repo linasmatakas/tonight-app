@@ -37,17 +37,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Track touch-triggered open state in `Tooltip.tsx` (e.g. via `useTouchLongPress` callback) to apply a larger `gap` (e.g. `24px–32px`) on touch vs. `8px` on mouse/keyboard.
   - Inspect `triggerRect` and horizontal clamping in `Tooltip.tsx` for `TooltipPlacement.LEFT` on fixed corner triggers like `BackToTopButton`.
 
-## BUG-004: Silent Wave Prefetch Failures Fire Global Error Toast
-- **Severity**: Medium
-- **Area**: Shell / Activities (`src/shell/queryClient.ts`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/state/useFeedWaveReveal.ts`)
-- **Behavior**:
-  - `QueryCache.onError` treats any failed query with `query.state.data !== undefined` as a background refresh failure and fires a `"Could not refresh data"` error toast.
-  - Because `useInfiniteQuery` already holds wave 1 in `query.state.data`, a failed silent `prefetchNextWave` fires a global red toast even though `useFeedWaveReveal` intentionally suppresses prefetch errors, and an explicit wave failure double-reports (global toast + inline `FeedWaveDock` error).
-- **Expected**:
-  - Suppress global background-refresh error toasts for infinite next-wave prefetches/loads so `FeedWaveDock` owns next-wave error reporting without noisy duplicate toasts.
-- **Notes**:
-  - Opt `useActivitiesFeed` out via query `meta` (e.g. `suppressBackgroundErrorToast: true`) or distinguish infinite next-page failures from background refetches in `queryClient.ts`.
-
 ## BUG-006: Stale 1-Frame Wait State & Unexpected Prefetch Reveal in `useFeedWaveReveal`
 - **Severity**: Medium
 - **Area**: Activities / Feed Waves (`src/domains/activities/state/useFeedWaveReveal.ts`)

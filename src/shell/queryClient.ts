@@ -20,8 +20,14 @@ export const appQueryClient = new QueryClient({
         return;
       }
       // Only toast when a background refetch fails while stale data remains visible;
-      // initial load failures render inline error + retry states via `resolveLoadError`.
-      if (isBackgroundQueryError(query.state.data)) {
+      // initial loads render inline errors via `resolveLoadError`, and infinite
+      // next/previous page loads are handled locally by pagination UI (e.g. FeedWaveDock).
+      if (
+        isBackgroundQueryError({
+          data: query.state.data,
+          isFetchingMorePage: Boolean(query.state.fetchMeta?.fetchMore),
+        })
+      ) {
         useToast
           .getState()
           .triggerToast(
