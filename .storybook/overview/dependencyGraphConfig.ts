@@ -10,7 +10,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<SrcLayerCategory, De
   entryRoots: ['src', 'server.ts', 'server'],
   trackedPrefixes: ['src/', 'server/'],
   trackedExactFiles: ['server.ts'],
-  excludedPrefixes: ['src/stories/'],
+  excludedPrefixes: ['src/stories/', 'src/dev/'],
   barrelFileRegex: /\/index\.tsx?$/,
   bootstrapExactFiles: ['src/main.tsx', 'src/index.css'],
   bootstrapFolderPrefixes: ['src/styles/'],

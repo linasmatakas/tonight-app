@@ -12,6 +12,7 @@
 import type { z } from 'zod';
 import type { AnyApiEndpointContract } from '#shared/schemas/contractDsl';
 import { getStorageItem } from './storageService';
+import { withDevNetworkIntercept } from '../dev/devNetworkInterceptor';
 import { StorageKey, HttpResult, ApiErrorShape, ApiErrorPayload, QueryParams } from '#shared/types';
 import { err, ok, toErrorMessage, tryAsync } from '#shared/utils/result';
 
@@ -184,7 +185,7 @@ const apiRequest = async <T, EData = unknown>(
     headers['Authorization'] = `Bearer ${authToken}`;
   }
 
-  const fetchRes = await tryAsync(async () => {
+  const executeFetch = async () => {
     let requestBody: BodyInit | undefined;
     if (body !== undefined) {
       if (
@@ -219,6 +220,13 @@ const apiRequest = async <T, EData = unknown>(
     }
 
     return { response, data };
+  };
+
+  const fetchRes = await tryAsync(() => {
+    if (import.meta.env.DEV) {
+      return withDevNetworkIntercept(endpoint, fetchConfig.method ?? 'GET', effectiveSignal, executeFetch);
+    }
+    return executeFetch();
   });
 
   if (timeoutTimer !== undefined) {
