@@ -36,3 +36,97 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Track touch-triggered open state in `Tooltip.tsx` (e.g. via `useTouchLongPress` callback) to apply a larger `gap` (e.g. `24px–32px`) on touch vs. `8px` on mouse/keyboard.
   - Inspect `triggerRect` and horizontal clamping in `Tooltip.tsx` for `TooltipPlacement.LEFT` on fixed corner triggers like `BackToTopButton`.
+
+## BUG-004: Silent Wave Prefetch Failures Fire Global Error Toast
+- **Severity**: Medium
+- **Area**: Shell / Activities (`src/shell/queryClient.ts`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/state/useFeedWaveReveal.ts`)
+- **Behavior**:
+  - `QueryCache.onError` treats any failed query with `query.state.data !== undefined` as a background refresh failure and fires a `"Could not refresh data"` error toast.
+  - Because `useInfiniteQuery` already holds wave 1 in `query.state.data`, a failed silent `prefetchNextWave` fires a global red toast even though `useFeedWaveReveal` intentionally suppresses prefetch errors, and an explicit wave failure double-reports (global toast + inline `FeedWaveDock` error).
+- **Expected**:
+  - Suppress global background-refresh error toasts for infinite next-wave prefetches/loads so `FeedWaveDock` owns next-wave error reporting without noisy duplicate toasts.
+- **Notes**:
+  - Opt `useActivitiesFeed` out via query `meta` (e.g. `suppressBackgroundErrorToast: true`) or distinguish infinite next-page failures from background refetches in `queryClient.ts`.
+
+## BUG-005: `useBreakpoint` Re-subscribes `matchMedia` Listener on Every Render
+- **Severity**: Low
+- **Area**: Shared UI Hooks (`src/hooks/ui/useBreakpoint.ts`)
+- **Behavior**:
+  - `useSyncExternalStore` receives a fresh inline `subscribe` closure on every render, causing React to detach and re-attach the `MediaQueryList` `'change'` listener on every re-render of consumers (`ScopeFilterBar`, `useActivitiesFeedView`, `useWaveCountdown`).
+- **Expected**:
+  - Memoize the `subscribe` callback with `useCallback(..., [breakpoint])` so listeners remain stable across renders.
+
+## BUG-006: Stale 1-Frame Wait State & Unexpected Prefetch Reveal in `useFeedWaveReveal`
+- **Severity**: Medium
+- **Area**: Activities / Feed Waves (`src/domains/activities/state/useFeedWaveReveal.ts`)
+- **Behavior**:
+  - `waveBaseline` and `revealedWavesState` reset synchronously during render when `contextKey` changes, whereas `isWaitingForReveal` resets in a `useEffect`, allowing `isLoadingNextWave` / `revealError` to bleed for 1 render frame across filter changes.
+  - Returning from Map view to Grid view after a background prefetch resets `revealedWavesState.count` to `activityWaves.length`, unexpectedly revealing the unrequested prefetched wave.
+- **Expected**:
+  - Reset wait state synchronously alongside `contextKey` transitions (no 1-frame bleed) and keep unrevealed prefetched waves hidden when returning from Map view.
+
+## BUG-007: `bun run lint:all` Fails Out of the Box on `.agents/hooks.json`
+- **Severity**: Low
+- **Area**: Tooling / Formatting (`.agents/hooks.json`, `.prettierrc`)
+- **Behavior**:
+  - `.agents/hooks.json` has CRLF (`\r\n`) line endings, failing `prettier --check .` (and `bun run lint:all`) since `.prettierrc` enforces `"endOfLine": "lf"`.
+- **Expected**:
+  - Normalize `.agents/hooks.json` to LF line endings (or ignore `.agents/` in `.prettierignore` if externally managed) so `bun run lint:all` passes cleanly.
+
+## REFACTOR-002: Reuse Shared `Result` / `trySync` in `server/utils/activityCursor.ts`
+- **Severity**: Low
+- **Area**: Server / Activities (`server/utils/activityCursor.ts`, `src/utils/result.ts`)
+- **Behavior**:
+  - `activityCursor.ts` defines its own duplicate `CursorDecodeResult` union and uses an ad-hoc `try/catch` around `JSON.parse`, contradicting the `docs/ARCHITECTURE.md` Result invariant.
+- **Expected**:
+  - Replace the local result type and raw `try/catch` with `Result`, `trySync`, `ok`, and `err` from `#shared/utils/result`.
+
+## REFACTOR-003: Remove Browser Global Defaults from Column 4 `src/utils/viewport.ts`
+- **Severity**: Low
+- **Area**: Shared Utilities (`src/utils/viewport.ts`)
+- **Behavior**:
+  - `isRectOffscreen` reads `window.innerWidth` and `window.innerHeight` in default parameter expressions, coupling a Column 4 pure utility to browser globals.
+- **Expected**:
+  - Keep `src/utils/viewport.ts` pure by requiring explicit viewport dimensions from callers (or wrapping viewport reads inside `src/hooks/ui/`).
+
+## REFACTOR-004: Derive Feed Dock & Wave Context Keys from Canonical Query Key in `MainFeed`
+- **Severity**: Low
+- **Area**: Activities / Feed (`src/domains/activities/ui/MainFeed.tsx`, `src/domains/activities/state/useActivitiesFeed.ts`)
+- **Behavior**:
+  - `MainFeed.tsx` manually concatenates `feedDockKey` and `gridContextKey` from individual filter fields, duplicating `buildActivitiesFeedQueryKey` and risking silent drift if new filters are added.
+- **Expected**:
+  - Derive or expose a single canonical context key from `useActivitiesFeed` / `buildActivitiesFeedQueryKey` for both `FeedWaveDock` and `useFeedWaveReveal`.
+
+## REFACTOR-005: Decouple `CategoryFilterRail` Offscreen Detection from Internal ARIA Selectors
+- **Severity**: Low
+- **Area**: Activities / Filter UI (`src/domains/activities/ui/CategoryFilterRail.tsx`, `src/domains/activities/ui/ScopeFilterBar.tsx`)
+- **Behavior**:
+  - `measureRailEdgeState` queries `rail.querySelector('[aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]')`, tightly coupling edge glow detection to `SelectableGroup`'s internal ARIA attributes and relying on `ScopeFilterBar` passing `activeCategory` inside `layoutKey`.
+- **Expected**:
+  - Locate the active option via an explicit contract (such as a typed `data-*` attribute or ref/index contract) instead of probing generic ARIA attributes.
+
+## REFACTOR-006: Tokenize `src/styles/neon.css` & Clean Up `FeedWaveDock` Sizing / Inline Styles
+- **Severity**: Low
+- **Area**: Styling / Theme (`src/styles/neon.css`, `src/styles/animations.css`, `src/domains/activities/ui/FeedWaveDock.tsx`)
+- **Behavior**:
+  - `src/styles/neon.css` hardcodes raw `rgba(...)` values instead of referencing CSS custom properties from `src/styles/theme.css`.
+  - `FeedWaveDock.tsx` relies on coupled arbitrary pixel widths (`316/360`, `320/364`, `332/376`) and inline `style={{ animationDuration, animationPlayState }}` for 2 speeds × 2 play states, and cassette/reel animations are not covered by `prefers-reduced-motion`.
+- **Expected**:
+  - Derive neon utility colors from `theme.css` tokens (e.g. `color-mix(in srgb, var(--color-accent-fill) ...)`), replace coupled magic widths with container-relative sizing, replace inline animation styles with CSS classes/variants, and honor `prefers-reduced-motion` for `.animate-cassette-tape` and `CassetteReelRing`.
+
+## REFACTOR-007: Standardize Feed Wave Loading Page Size to 12 Everywhere
+- **Severity**: Enhancement
+- **Area**: Activities / Feed Pagination (`src/domains/activities/utils/feedWaveConfig.ts`, `src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/state/useActivitiesFeed.ts`)
+- **Behavior**:
+  - Feed waves currently split page size by viewport (`8` on mobile, `12` on desktop), fragmenting React Query cache keys across breakpoints.
+- **Expected**:
+  - Standardize wave loading to `12` items per wave across all viewports and remove the separate mobile page size constant and breakpoint branching in `useActivitiesFeedView`.
+
+## REFACTOR-008: Replace Motion-Driven Settle Timer in `useWaveCountdown` Elegantly
+- **Severity**: Low
+- **Area**: Activities / Feed Waves (`src/domains/activities/ui/useWaveCountdown.ts`, `src/domains/activities/ui/useWaveExpand.ts`)
+- **Behavior**:
+  - `useWaveCountdown.ts` calls `motion/react`'s `animate(0, 1, { duration: 0.26, onComplete })` purely as a delay timer with no visual target or `MotionValue`, while `useWaveExpand.ts` coordinates the same settle window with raw `window.setTimeout`.
+- **Expected**:
+  - Remove the misuse of `motion` as a timer and handle wave-settle timing declaratively/elegantly (e.g., via actual transition completion / event callback or a clean dedicated timing primitive rather than scattering raw `setTimeout` calls inside hook logic).
+

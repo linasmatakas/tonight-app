@@ -23,6 +23,7 @@
     "#storybook/*": "./src/stories/*"
   },
   "scripts": {
+    "dev": "bun run dev:app",
     "dev:app": "tsx server.ts",
     "dev:storybook": "storybook dev -p 6006 --no-open",
     "dev:all": "concurrently -k -n app,storybook \"bun run dev:app\" \"bun run dev:storybook\"",
