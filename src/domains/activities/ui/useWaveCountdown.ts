@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { animate, useInView, useMotionValue, useMotionValueEvent } from 'motion/react';
-import { useBreakpoint } from '#shared/hooks/ui';
-import { Breakpoint, FeedWaveStatus } from '#shared/types';
+import { useViewport } from '#shared/store/ui';
+import { FeedWaveStatus } from '#shared/types';
 import { FEED_WAVE_OBSERVER, FEED_WAVE_TIMING } from '../utils/feedWaveConfig';
 
 export interface UseWaveCountdownParams {
@@ -26,7 +26,7 @@ export function useWaveCountdown({
   onLoadNextWave,
   onPrefetchNextWave,
 }: UseWaveCountdownParams) {
-  const isDesktop = useBreakpoint(Breakpoint.LG);
+  const isDesktop = useViewport((s) => s.isDesktop);
   const countdownDurationSec =
     (isDesktop ? FEED_WAVE_TIMING.COUNTDOWN_DESKTOP_MS : FEED_WAVE_TIMING.COUNTDOWN_MOBILE_MS) / 1000;
   const fullCountdownSeconds = Math.max(1, Math.ceil(countdownDurationSec));

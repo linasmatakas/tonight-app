@@ -259,11 +259,3 @@ export enum DotTone {
 export enum JsDomAttr {
   FIELD = 'data-js-field',
 }
-
-// Responsive Breakpoints (aligned with Tailwind CSS v4 defaults)
-export enum Breakpoint {
-  SM = 'sm',
-  MD = 'md',
-  LG = 'lg',
-  XL = 'xl',
-}

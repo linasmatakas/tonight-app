@@ -48,14 +48,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Opt `useActivitiesFeed` out via query `meta` (e.g. `suppressBackgroundErrorToast: true`) or distinguish infinite next-page failures from background refetches in `queryClient.ts`.
 
-## BUG-005: `useBreakpoint` Re-subscribes `matchMedia` Listener on Every Render
-- **Severity**: Low
-- **Area**: Shared UI Hooks (`src/hooks/ui/useBreakpoint.ts`)
-- **Behavior**:
-  - `useSyncExternalStore` receives a fresh inline `subscribe` closure on every render, causing React to detach and re-attach the `MediaQueryList` `'change'` listener on every re-render of consumers (`ScopeFilterBar`, `useActivitiesFeedView`, `useWaveCountdown`).
-- **Expected**:
-  - Memoize the `subscribe` callback with `useCallback(..., [breakpoint])` so listeners remain stable across renders.
-
 ## BUG-006: Stale 1-Frame Wait State & Unexpected Prefetch Reveal in `useFeedWaveReveal`
 - **Severity**: Medium
 - **Area**: Activities / Feed Waves (`src/domains/activities/state/useFeedWaveReveal.ts`)

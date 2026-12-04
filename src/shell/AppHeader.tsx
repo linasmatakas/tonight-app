@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link } from '@tanstack/react-router';
 import { Bell, MapPin } from 'lucide-react';
-import { useViewport } from '#shared/hooks/ui';
-import { useModal } from '#shared/store/ui';
+import { useModal, useViewport } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { LocationSearchBar } from '#domains/places/ui/LocationSearchBar';
@@ -26,7 +25,7 @@ export function AppHeader() {
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { isMobile } = useViewport();
+  const isMobile = useViewport((s) => s.isMobile);
   const canSetupNotifications = !user?.notificationsEnabled;
   const notificationLabel = canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders';
   const isAnonymous = user?.useAlias !== false;

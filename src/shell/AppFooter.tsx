@@ -1,15 +1,15 @@
 import React from 'react';
 import { Shield } from 'lucide-react';
-import { useBreakpoint } from '#shared/hooks/ui';
+import { useViewport } from '#shared/store/ui';
 import { Icon, Stack, Row } from '#shared/ui';
-import { Breakpoint, IconSize, IconTone, LayoutAlign } from '#shared/types';
+import { IconSize, IconTone, LayoutAlign } from '#shared/types';
 import { NeonStreetArt, PalmCoveArt } from './FooterNeonArt';
 
 export function AppFooter() {
-  const isDesktop = useBreakpoint(Breakpoint.MD);
+  const isDesktop = useViewport((s) => s.isDesktop);
 
   const brandCopy = (
-    <div className="text-center md:pb-2">
+    <div className="text-center lg:pb-2">
       <Stack align={LayoutAlign.CENTER} sm>
         <div className="text-content-secondary">
           <Row wrap center sm>
@@ -29,7 +29,7 @@ export function AppFooter() {
   return (
     <footer className="relative mx-auto w-full max-w-7xl px-page-x text-body-muted">
       <div aria-hidden="true" className="w-full neon-hairline" />
-      <div className="flex flex-col items-center justify-between gap-6 pt-10 pb-10 sm:pt-12 sm:pb-12 md:flex-row md:items-end">
+      <div className="flex flex-col items-center justify-between gap-6 pt-10 pb-10 sm:pt-12 sm:pb-12 lg:flex-row lg:items-end">
         {isDesktop ? (
           <>
             <div className="flex items-end">

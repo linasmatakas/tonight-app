@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
 import { Clock, History, Search, X } from 'lucide-react';
 import { useDebouncedValue } from '#shared/hooks/useDebouncedValue';
-import { useAppForm, useFormSync, useViewport } from '#shared/hooks/ui';
+import { useAppForm, useFormSync } from '#shared/hooks/ui';
+import { useViewport } from '#shared/store/ui';
 import { feedFilterFormSchema, type FeedFilterFormValues } from '#shared/schemas/routes';
 import { useSelectedCity } from '#domains/places';
 import { getCategoriesForScope } from '#shared/data/categories';
@@ -88,7 +89,8 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
     }
   }, [activeSearch, debouncedSearch, filters.q, updateFilters]);
 
-  const { isMobile, isDesktop } = useViewport();
+  const isMobile = useViewport((s) => s.isMobile);
+  const isDesktop = useViewport((s) => s.isDesktop);
 
   const scopeOptions = useMemo(() => buildFeedScopeOptions(selectedCity.city), [selectedCity.city]);
   const viewOptions = useMemo(() => buildFeedViewOptions(isMobile), [isMobile]);

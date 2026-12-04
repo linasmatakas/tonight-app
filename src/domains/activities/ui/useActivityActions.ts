@@ -1,15 +1,6 @@
 import { useCallback, useMemo } from 'react';
-import {
-  Activity,
-  AddActivityRequest,
-  Breakpoint,
-  FeedViewMode,
-  ModalType,
-  PlanScope,
-  ScopeFilter,
-} from '#shared/types';
-import { useBreakpoint } from '#shared/hooks/ui';
-import { useModal, useToast } from '#shared/store/ui';
+import { Activity, AddActivityRequest, FeedViewMode, ModalType, PlanScope, ScopeFilter } from '#shared/types';
+import { useModal, useToast, useViewport } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
@@ -60,7 +51,7 @@ export function useActivitiesFeedView() {
   const authLoading = useAuth((s) => s.loading);
   const filters = useActivitiesFeedFiltersInput();
   const { view } = useFeedFilters();
-  const isDesktop = useBreakpoint(Breakpoint.LG);
+  const isDesktop = useViewport((s) => s.isDesktop);
 
   return useActivitiesFeed({
     viewerKey: user?.id ?? 'guest',

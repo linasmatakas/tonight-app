@@ -24,3 +24,10 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Resolution**:
   - Added `resetScroll={false}` to the activity detail `<Link>` in `ActivityCard.tsx` and `resetScroll: false` to the close `navigate()` call in `ActivityDetailModal.tsx`.
   - Updated `Modal.tsx` focus restoration on unmount/close to call `previouslyFocused.focus({ preventScroll: true })` so restoring focus never shifts scroll position.
+
+## BUG-005: `useBreakpoint` Re-subscribes `matchMedia` Listener on Every Render
+- **Severity**: Low
+- **Area**: Shared UI Store (`src/store/ui/useViewport.ts`, `src/shell/AppHeader.tsx`, `src/shell/AppFooter.tsx`, `src/domains/activities/ui/ScopeFilterBar.tsx`, `src/domains/activities/ui/TonightItineraryHero.tsx`, `src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/ui/useWaveCountdown.ts`)
+- **Resolution**:
+  - Replaced per-component `useBreakpoint` subscriptions with a single global Zustand store (`src/store/ui/useViewport.ts`) backed by one shared set of `window.matchMedia` listeners (`VIEWPORT_QUERIES`), supporting primitive selectors (`useViewport((s) => s.isDesktop)`) and imperative reads (`useViewport.getState().isMobile`).
+  - Unified all responsive JS consumers (`AppHeader`, `AppFooter`, `ScopeFilterBar`, `TonightItineraryHero`, `useActivityActions`, `useWaveCountdown`) onto `{ isMobile, isTablet, isDesktop }` and removed the redundant `Breakpoint` enum and `useBreakpoint.ts`.
