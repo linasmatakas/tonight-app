@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { trySync } from '#shared/utils/result';
 
 const DEV_API_DELAY_STORAGE_KEY = 'tonight_dev_api_delay_ms';
+const DEV_API_HOLD_STORAGE_KEY = 'tonight_dev_api_hold_requests';
 
 export enum DevNetworkDelay {
   OFF = 0,
@@ -43,7 +44,7 @@ function readStoredDelay(): DevNetworkDelay {
     return DevNetworkDelay.OFF;
   }
   const res = trySync(() => {
-    const raw = window.localStorage.getItem(DEV_API_DELAY_STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(DEV_API_DELAY_STORAGE_KEY);
     const parsed = raw ? Number(raw) : undefined;
     return DEV_NETWORK_DELAY_OPTIONS.find((opt) => opt.value === parsed)?.value ?? DevNetworkDelay.OFF;
   });
@@ -56,9 +57,30 @@ function writeStoredDelay(minDelayMs: DevNetworkDelay): void {
   }
   trySync(() => {
     if (minDelayMs === DevNetworkDelay.OFF) {
-      window.localStorage.removeItem(DEV_API_DELAY_STORAGE_KEY);
+      window.sessionStorage.removeItem(DEV_API_DELAY_STORAGE_KEY);
     } else {
-      window.localStorage.setItem(DEV_API_DELAY_STORAGE_KEY, String(minDelayMs));
+      window.sessionStorage.setItem(DEV_API_DELAY_STORAGE_KEY, String(minDelayMs));
+    }
+  });
+}
+
+function readStoredHold(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const res = trySync(() => window.sessionStorage.getItem(DEV_API_HOLD_STORAGE_KEY) === '1');
+  return res.ok ? res.data : false;
+}
+
+function writeStoredHold(holdRequests: boolean): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  trySync(() => {
+    if (holdRequests) {
+      window.sessionStorage.setItem(DEV_API_HOLD_STORAGE_KEY, '1');
+    } else {
+      window.sessionStorage.removeItem(DEV_API_HOLD_STORAGE_KEY);
     }
   });
 }
@@ -91,7 +113,7 @@ function waitWithSignal(durationMs: number, signal?: AbortSignal): Promise<void>
 export const useDevNetwork = /* @__PURE__ */ create<DevNetworkStore>((set, get) => ({
   minDelayMs: readStoredDelay(),
   failNext: false,
-  holdRequests: false,
+  holdRequests: readStoredHold(),
   heldRequests: [],
 
   setDelay: (minDelayMs) => {
@@ -104,6 +126,7 @@ export const useDevNetwork = /* @__PURE__ */ create<DevNetworkStore>((set, get) 
   },
 
   setHold: (holdRequests) => {
+    writeStoredHold(holdRequests);
     set({ holdRequests });
     if (!holdRequests) {
       get().releaseAllHeld();

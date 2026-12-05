@@ -50,7 +50,7 @@ function formatDevSummary(
  * Controls real `apiClient` requests with minimum latency, one-shot failure, and hold/release gates.
  */
 export function DevNetworkPanel() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(() => useDevNetwork.getState().holdRequests);
   const {
     minDelayMs,
     failNext,
@@ -218,7 +218,8 @@ export function DevNetworkPanel() {
         aria-expanded={isOpen}
         aria-label="Toggle dev network controls"
         className={cn(
-          'rounded-full border bg-surface-secondary/90 px-2.5 opacity-20 shadow-elevated backdrop-blur-md transition-opacity hover:opacity-100 focus-visible:opacity-100',
+          'rounded-full border bg-surface-secondary/90 px-2.5 shadow-elevated backdrop-blur-md transition-opacity hover:opacity-100 focus-visible:opacity-100',
+          heldRequests.length > 0 ? 'opacity-100' : 'opacity-20',
           hasActiveRule ? 'border-warning-line text-content-primary' : 'border-line-default text-content-muted',
         )}
       >
