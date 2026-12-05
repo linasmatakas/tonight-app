@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useCallback } from 'react';
 import { Outlet } from '@tanstack/react-router';
 import { AlertTriangle, Compass, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import { useModal, useToast } from '#shared/store/ui';
@@ -35,6 +35,7 @@ export function MainFeed() {
     activities,
     totalCount,
     pageSize,
+    feedContextKey,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -46,14 +47,19 @@ export function MainFeed() {
     activeTonightDate,
   } = useActivitiesFeedView();
   const { mySlotsUsed, maxSlots } = useTonightItinerary();
-  const { scope, view, category, sort, q, past } = useFeedFilters();
+  const { scope, view } = useFeedFilters();
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const feedDockKey = `${scope}:${selectedCity.city}:${category}:${sort}:${q}:${Boolean(past)}`;
-  const gridContextKey = `${feedDockKey}:${view}:${pageSize}`;
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const triggerToast = useToast((s) => s.triggerToast);
   const isGuest = !user;
+
+  const actionWaveRevealError = useCallback(
+    (message: string) => {
+      triggerToast('Couldn’t load next wave', message, ToastVariant.ERROR);
+    },
+    [triggerToast],
+  );
 
   const {
     visibleWaves,
@@ -61,18 +67,22 @@ export function MainFeed() {
     visibleLoadedCount,
     animateFromWaveIndex,
     hasMoreWaves,
+    isWaveExpanding,
     isLoadingNextWave,
     revealError,
     prefetchNextWave: actionPrefetchNextWave,
     revealNextWave: actionLoadNextWave,
+    markWaveSettled: actionWaveSettled,
   } = useFeedWaveReveal({
     activities,
     pageSize,
-    contextKey: gridContextKey,
+    contextKey: feedContextKey,
+    isGridView: view === FeedViewMode.GRID,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPageError,
     fetchNextPage,
+    onRevealError: actionWaveRevealError,
   });
 
   const actionOpenSuggestions = () => {
@@ -139,10 +149,11 @@ export function MainFeed() {
             ) : activities.length > 0 ? (
               <FeedWaveList
                 waves={visibleWaves}
-                feedKey={feedDockKey}
+                feedKey={feedContextKey}
                 pageSize={pageSize}
                 totalCount={totalCount}
                 animateFromWaveIndex={animateFromWaveIndex}
+                onWaveSettled={actionWaveSettled}
               />
             ) : (
               <EmptyState
@@ -177,12 +188,13 @@ export function MainFeed() {
 
       {showWaveDock && (
         <FeedWaveDock
-          key={feedDockKey}
+          key={feedContextKey}
           loadedCount={visibleLoadedCount}
           totalCount={totalCount}
           loadedWavesCount={visibleWavesCount}
           hasNextPage={hasMoreWaves}
           isFetchingNextPage={isLoadingNextWave}
+          isWaveExpanding={isWaveExpanding}
           fetchNextPageError={revealError}
           onLoadNextWave={actionLoadNextWave}
           onPrefetchNextWave={actionPrefetchNextWave}

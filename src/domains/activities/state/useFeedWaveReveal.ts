@@ -1,14 +1,58 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Activity } from '#shared/types';
+import type { Result } from '#shared/utils/result';
 
 export interface UseFeedWaveRevealParams {
   activities: Activity[];
   pageSize: number;
   contextKey: string;
+  isGridView: boolean;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   fetchNextPageError?: string;
-  fetchNextPage: () => Promise<unknown>;
+  fetchNextPage: () => Promise<Result<void, string>>;
+  onRevealError?: (error: string) => void;
+}
+
+interface WaveRevealState {
+  key: string;
+  revealedCount: number;
+  animateFromWaveIndex: number;
+  isWaitingForReveal: boolean;
+  isWaveExpanding: boolean;
+  lastGridActive: boolean;
+}
+
+function reconcileWaveRevealState(
+  prev: WaveRevealState,
+  contextKey: string,
+  isGridView: boolean,
+  waveCount: number,
+): WaveRevealState {
+  if (prev.key !== contextKey) {
+    return {
+      key: contextKey,
+      revealedCount: 1,
+      animateFromWaveIndex: 1,
+      isWaitingForReveal: false,
+      isWaveExpanding: false,
+      lastGridActive: isGridView,
+    };
+  }
+
+  if (prev.lastGridActive !== isGridView) {
+    return {
+      ...prev,
+      lastGridActive: isGridView,
+      isWaveExpanding: false,
+      isWaitingForReveal: isGridView ? prev.isWaitingForReveal : false,
+      animateFromWaveIndex: isGridView
+        ? Math.max(1, Math.min(prev.revealedCount, waveCount))
+        : prev.animateFromWaveIndex,
+    };
+  }
+
+  return prev;
 }
 
 /**
@@ -20,10 +64,12 @@ export function useFeedWaveReveal({
   activities,
   pageSize,
   contextKey,
+  isGridView,
   hasNextPage,
   isFetchingNextPage,
   fetchNextPageError,
   fetchNextPage,
+  onRevealError,
 }: UseFeedWaveRevealParams) {
   const activityWaves = useMemo(() => {
     const waves: Activity[][] = [];
@@ -33,53 +79,60 @@ export function useFeedWaveReveal({
     return waves;
   }, [activities, pageSize]);
 
-  // Track the wave count already present when the grid context mounts so returning from Map
-  // renders cached waves immediately at full height instead of collapsing them to 0fr.
-  const [waveBaseline, setWaveBaseline] = useState<{ key: string; count: number }>(() => ({
+  // Single keyed state machine: resets synchronously on filter context changes (zero 1-frame bleed)
+  // and preserves revealed count across Map -> Grid returns without exposing unrequested prefetches.
+  const [revealState, setRevealState] = useState<WaveRevealState>(() => ({
     key: contextKey,
-    count: activityWaves.length,
+    revealedCount: 1,
+    animateFromWaveIndex: 1,
+    isWaitingForReveal: false,
+    isWaveExpanding: false,
+    lastGridActive: isGridView,
   }));
-  if (waveBaseline.key !== contextKey) {
-    setWaveBaseline({ key: contextKey, count: activityWaves.length });
-  }
-  const animateFromWaveIndex = Math.max(1, waveBaseline.key === contextKey ? waveBaseline.count : activityWaves.length);
 
-  // Hold prefetched waves in TanStack cache until revealed so the cassette expands waves instantaneously
-  const [revealedWavesState, setRevealedWavesState] = useState<{ key: string; count: number }>(() => ({
-    key: contextKey,
-    count: Math.max(1, activityWaves.length),
-  }));
-  if (revealedWavesState.key !== contextKey) {
-    setRevealedWavesState({ key: contextKey, count: Math.max(1, activityWaves.length) });
-  }
-  const [isWaitingForReveal, setIsWaitingForReveal] = useState(false);
+  const effectiveState = reconcileWaveRevealState(revealState, contextKey, isGridView, activityWaves.length);
 
-  const activeRevealedCount =
-    revealedWavesState.key === contextKey ? revealedWavesState.count : Math.max(1, activityWaves.length);
-  const visibleWavesCount = activityWaves.length > 0 ? Math.min(activeRevealedCount, activityWaves.length) : 0;
+  if (effectiveState !== revealState) {
+    setRevealState(effectiveState);
+  }
+
+  const activeGridContextRef = useRef<string | undefined>(isGridView ? contextKey : undefined);
+  const onRevealErrorRef = useRef(onRevealError);
+  onRevealErrorRef.current = onRevealError;
+
+  useEffect(() => {
+    activeGridContextRef.current = isGridView ? contextKey : undefined;
+    return () => {
+      activeGridContextRef.current = undefined;
+    };
+  }, [isGridView, contextKey]);
+
+  const visibleWavesCount = activityWaves.length > 0 ? Math.min(effectiveState.revealedCount, activityWaves.length) : 0;
   const visibleWaves = useMemo(() => activityWaves.slice(0, visibleWavesCount), [activityWaves, visibleWavesCount]);
   const visibleLoadedCount = useMemo(() => visibleWaves.reduce((sum, wave) => sum + wave.length, 0), [visibleWaves]);
   const hasPrefetchedWave = activityWaves.length > visibleWavesCount;
   const hasMoreWaves = hasPrefetchedWave || hasNextPage;
 
   useEffect(() => {
-    setIsWaitingForReveal(false);
-  }, [contextKey]);
-
-  useEffect(() => {
-    if (!isWaitingForReveal) {
+    if (!effectiveState.isWaitingForReveal) {
       return;
     }
     if (hasPrefetchedWave) {
-      setIsWaitingForReveal(false);
-      setRevealedWavesState((prev) => ({
-        key: contextKey,
-        count: (prev.key === contextKey ? prev.count : visibleWavesCount) + 1,
-      }));
+      setRevealState((prev) => {
+        if (prev.key !== contextKey) {
+          return prev;
+        }
+        return {
+          ...prev,
+          revealedCount: prev.revealedCount + 1,
+          isWaitingForReveal: false,
+          isWaveExpanding: true,
+        };
+      });
     } else if (!isFetchingNextPage && !fetchNextPageError) {
-      setIsWaitingForReveal(false);
+      setRevealState((prev) => (prev.isWaitingForReveal ? { ...prev, isWaitingForReveal: false } : prev));
     }
-  }, [isWaitingForReveal, hasPrefetchedWave, isFetchingNextPage, fetchNextPageError, contextKey, visibleWavesCount]);
+  }, [effectiveState.isWaitingForReveal, hasPrefetchedWave, isFetchingNextPage, fetchNextPageError, contextKey]);
 
   const prefetchNextWave = useCallback(() => {
     if (hasPrefetchedWave || !hasNextPage || isFetchingNextPage || fetchNextPageError) {
@@ -90,31 +143,56 @@ export function useFeedWaveReveal({
 
   const revealNextWave = useCallback(() => {
     if (hasPrefetchedWave) {
-      setIsWaitingForReveal(false);
-      setRevealedWavesState((prev) => ({
-        key: contextKey,
-        count: (prev.key === contextKey ? prev.count : visibleWavesCount) + 1,
-      }));
+      setRevealState((prev) => {
+        const baseCount = prev.key === contextKey ? prev.revealedCount : visibleWavesCount;
+        return {
+          ...prev,
+          key: contextKey,
+          revealedCount: baseCount + 1,
+          isWaitingForReveal: false,
+          isWaveExpanding: true,
+        };
+      });
       return;
     }
     if (!hasNextPage) {
       return;
     }
-    setIsWaitingForReveal(true);
-    if (!isFetchingNextPage) {
-      void fetchNextPage();
+    if (effectiveState.isWaitingForReveal && isFetchingNextPage) {
+      return;
     }
-  }, [hasPrefetchedWave, contextKey, visibleWavesCount, hasNextPage, isFetchingNextPage, fetchNextPage]);
+    setRevealState((prev) => ({ ...prev, key: contextKey, isWaitingForReveal: true }));
+    const activeContextKey = contextKey;
+    void fetchNextPage().then((result) => {
+      if (!result.ok && activeGridContextRef.current === activeContextKey) {
+        onRevealErrorRef.current?.(result.error);
+      }
+    });
+  }, [
+    hasPrefetchedWave,
+    contextKey,
+    visibleWavesCount,
+    hasNextPage,
+    effectiveState.isWaitingForReveal,
+    isFetchingNextPage,
+    fetchNextPage,
+  ]);
+
+  const markWaveSettled = useCallback(() => {
+    setRevealState((prev) => (prev.isWaveExpanding ? { ...prev, isWaveExpanding: false } : prev));
+  }, []);
 
   return {
     visibleWaves,
     visibleWavesCount,
     visibleLoadedCount,
-    animateFromWaveIndex,
+    animateFromWaveIndex: effectiveState.animateFromWaveIndex,
     hasMoreWaves,
-    isLoadingNextWave: isWaitingForReveal && isFetchingNextPage,
-    revealError: isWaitingForReveal ? fetchNextPageError : undefined,
+    isWaveExpanding: effectiveState.isWaveExpanding,
+    isLoadingNextWave: effectiveState.isWaitingForReveal && isFetchingNextPage,
+    revealError: effectiveState.isWaitingForReveal ? fetchNextPageError : undefined,
     prefetchNextWave,
     revealNextWave,
+    markWaveSettled,
   };
 }

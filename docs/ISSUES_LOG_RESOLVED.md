@@ -79,3 +79,36 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Resolution**:
   - Replaced the copied `selectedActivity` state object with `selectedActivityId` derived from `activities`, keeping the floating map preview card's `+1` button and count in sync with optimistic and server updates without resetting map bounds.
 
+## BUG-006: Stale 1-Frame Wait State & Unexpected Prefetch Reveal in `useFeedWaveReveal`
+- **Severity**: Medium
+- **Area**: Activities / Feed Waves (`src/domains/activities/state/useFeedWaveReveal.ts`, `src/domains/activities/ui/MainFeed.tsx`)
+- **Resolution**:
+  - Consolidated `revealedCount`, `animateFromWaveIndex`, `isWaitingForReveal`, `isWaveExpanding`, and `lastGridActive` into a single `WaveRevealState` keyed on the canonical `feedContextKey`, resetting synchronously during render on filter changes to eliminate 1-frame wait/error bleed.
+  - Preserved `revealedCount` across Map ↔ Grid view toggles while advancing `animateFromWaveIndex` on Grid return so already-revealed waves render immediately at full height without exposing unrequested prefetched waves.
+
+## BUG-009: Wave Error State Too Subtle & Lacks Explicit Failure Feedback
+- **Severity**: Medium
+- **Area**: Activities / Feed Waves (`src/domains/activities/ui/FeedWaveDock.tsx`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/state/useFeedWaveReveal.ts`, `src/domains/activities/ui/MainFeed.tsx`)
+- **Resolution**:
+  - Wrapped `fetchNextPage` in `useActivitiesFeed` (`cancelRefetch: false`) to return a typed `Result<void, string>` and invoked `onRevealError` directly from `revealNextWave` in `useFeedWaveReveal`, keeping silent background prefetches quiet while every explicit wave failure and failed retry fires an error toast (`Couldn’t load next wave`) without effect/counter bookkeeping.
+  - Upgraded `FeedWaveDock`'s `FeedWaveStatus.ERROR` presentation with a danger top indicator bar, `ring-danger-line` cassette window highlight, concise unclipped `Load failed · Tap retry` danger copy (with full error on hover), and danger-styled right reel retry button.
+
+## REFACTOR-004: Derive Feed Dock & Wave Context Keys from Canonical Query Key in `MainFeed`
+- **Severity**: Low
+- **Area**: Activities / Feed (`src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/ui/MainFeed.tsx`)
+- **Resolution**:
+  - Exposed a single canonical `feedContextKey` derived from `useFeedQueryKey` (excluding `pageSize`) in `useActivitiesFeed` and removed manual `feedDockKey` / `gridContextKey` string concatenation from `MainFeed.tsx`.
+
+## REFACTOR-007: Standardize Feed Wave Loading Page Size to 12 Everywhere
+- **Severity**: Enhancement
+- **Area**: Activities / Feed Pagination (`src/domains/activities/utils/feedWaveConfig.ts`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/ui/useActivityActions.ts`)
+- **Resolution**:
+  - Replaced `FEED_WAVE_PAGE_SIZE_MOBILE` / `FEED_WAVE_PAGE_SIZE_DESKTOP` with a single `FEED_WAVE_PAGE_SIZE = 12` constant and removed viewport-based page-size branching in `useActivitiesFeedView`.
+
+## REFACTOR-008: Replace Motion-Driven Settle Timer in `useWaveCountdown` Elegantly
+- **Severity**: Low
+- **Area**: Activities / Feed Waves (`src/domains/activities/ui/useWaveCountdown.ts`, `src/domains/activities/ui/useWaveExpand.ts`, `src/domains/activities/ui/FeedWaveList.tsx`, `src/domains/activities/utils/feedWaveConfig.ts`)
+- **Resolution**:
+  - Removed the `animate(0, 1, ...)` dummy timer and `FEED_WAVE_TIMING.DOCK_SETTLE_MS` from `useWaveCountdown.ts`, arming the countdown directly from `isDockInView && !isWaveExpanding`.
+  - Updated `useWaveExpand.ts` and `FeedWaveList.tsx` to settle on the actual `grid-template-rows` `onTransitionEnd` event (with immediate reduced-motion settle and a cleaned-up fallback timer) and notify `useFeedWaveReveal` when the latest expanding wave settles.
+

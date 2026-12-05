@@ -65,6 +65,7 @@ interface FeedWaveDockProps {
   loadedWavesCount: number;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
+  isWaveExpanding?: boolean;
   fetchNextPageError?: string;
   onLoadNextWave: () => void;
   onPrefetchNextWave?: () => void;
@@ -76,6 +77,7 @@ export function FeedWaveDock({
   loadedWavesCount,
   hasNextPage,
   isFetchingNextPage,
+  isWaveExpanding = false,
   fetchNextPageError,
   onLoadNextWave,
   onPrefetchNextWave,
@@ -85,6 +87,7 @@ export function FeedWaveDock({
       loadedCount,
       hasNextPage,
       isFetchingNextPage,
+      isWaveExpanding,
       fetchNextPageError,
       onLoadNextWave,
       onPrefetchNextWave,
@@ -193,6 +196,7 @@ export function FeedWaveDock({
           {status === FeedWaveStatus.LOADING && (
             <div className="absolute inset-0 bg-gradient-to-r from-accent-fill via-accent-secondary-fill to-accent-fill animate-pulse" />
           )}
+          {status === FeedWaveStatus.ERROR && <div className="absolute inset-0 bg-danger-fill" />}
         </div>
 
         {/* Cassette body: fixed 3-column grid so reel buttons never shift */}
@@ -255,7 +259,12 @@ export function FeedWaveDock({
           </div>
 
           {/* Center Cassette Tape Window (fixed height & width, dark moving magnetic tape behind counter) */}
-          <div className="relative z-10 flex h-12 min-w-0 flex-col items-center justify-center overflow-hidden rounded-control bg-app-surface/90 px-3 text-center ring-1 ring-inset ring-line-subtle neon-cassette-window">
+          <div
+            className={cn(
+              'relative z-10 flex h-12 min-w-0 flex-col items-center justify-center overflow-hidden rounded-control bg-app-surface/90 px-3 text-center ring-1 ring-inset neon-cassette-window',
+              status === FeedWaveStatus.ERROR ? 'ring-danger-line' : 'ring-line-subtle',
+            )}
+          >
             {/* Moving dark magnetic tape ribbon spanning the window */}
             <div
               aria-hidden="true"
@@ -315,7 +324,11 @@ export function FeedWaveDock({
 
             {status !== FeedWaveStatus.COMPLETE && (
               <span
-                className="relative z-10 w-full truncate text-micro uppercase tracking-wider text-content-muted tabular-nums"
+                title={status === FeedWaveStatus.ERROR ? fetchNextPageError : undefined}
+                className={cn(
+                  'relative z-10 w-full truncate text-micro uppercase tracking-wider tabular-nums',
+                  status === FeedWaveStatus.ERROR ? 'font-medium text-danger-content' : 'text-content-muted',
+                )}
                 aria-live="polite"
               >
                 {status === FeedWaveStatus.COUNTDOWN &&
@@ -323,7 +336,7 @@ export function FeedWaveDock({
                 {status === FeedWaveStatus.LOADING && 'Loading wave…'}
                 {status === FeedWaveStatus.PAUSED && `Paused · ${countdownSeconds}s`}
                 {status === FeedWaveStatus.IDLE && `Wave ${loadedWavesCount}`}
-                {status === FeedWaveStatus.ERROR && (fetchNextPageError ?? 'Load failed')}
+                {status === FeedWaveStatus.ERROR && 'Load failed · Tap retry'}
               </span>
             )}
           </div>
@@ -340,7 +353,12 @@ export function FeedWaveDock({
                     isLoading={status === FeedWaveStatus.LOADING}
                     onClick={actionRightPrimary}
                     aria-label={rightLabel}
-                    className="rounded-full bg-accent-secondary-surface text-accent-secondary-content hover:bg-accent-secondary-surface-hover"
+                    className={cn(
+                      'rounded-full',
+                      status === FeedWaveStatus.ERROR
+                        ? 'bg-danger-surface text-danger-content ring-1 ring-danger-line hover:ring-danger-fill'
+                        : 'bg-accent-secondary-surface text-accent-secondary-content hover:bg-accent-secondary-surface-hover',
+                    )}
                     icon={<Icon icon={rightIcon} size={IconSize.MD} />}
                   />
                 </Tooltip>

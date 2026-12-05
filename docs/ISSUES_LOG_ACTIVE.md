@@ -37,15 +37,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Track touch-triggered open state in `Tooltip.tsx` (e.g. via `useTouchLongPress` callback) to apply a larger `gap` (e.g. `24px–32px`) on touch vs. `8px` on mouse/keyboard.
   - Inspect `triggerRect` and horizontal clamping in `Tooltip.tsx` for `TooltipPlacement.LEFT` on fixed corner triggers like `BackToTopButton`.
 
-## BUG-006: Stale 1-Frame Wait State & Unexpected Prefetch Reveal in `useFeedWaveReveal`
-- **Severity**: Medium
-- **Area**: Activities / Feed Waves (`src/domains/activities/state/useFeedWaveReveal.ts`)
-- **Behavior**:
-  - `waveBaseline` and `revealedWavesState` reset synchronously during render when `contextKey` changes, whereas `isWaitingForReveal` resets in a `useEffect`, allowing `isLoadingNextWave` / `revealError` to bleed for 1 render frame across filter changes.
-  - Returning from Map view to Grid view after a background prefetch resets `revealedWavesState.count` to `activityWaves.length`, unexpectedly revealing the unrequested prefetched wave.
-- **Expected**:
-  - Reset wait state synchronously alongside `contextKey` transitions (no 1-frame bleed) and keep unrevealed prefetched waves hidden when returning from Map view.
-
 ## BUG-007: `bun run lint:all` Fails Out of the Box on `.agents/hooks.json`
 - **Severity**: Low
 - **Area**: Tooling / Formatting (`.agents/hooks.json`, `.prettierrc`)
@@ -53,15 +44,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `.agents/hooks.json` has CRLF (`\r\n`) line endings, failing `prettier --check .` (and `bun run lint:all`) since `.prettierrc` enforces `"endOfLine": "lf"`.
 - **Expected**:
   - Normalize `.agents/hooks.json` to LF line endings (or ignore `.agents/` in `.prettierignore` if externally managed) so `bun run lint:all` passes cleanly.
-
-## BUG-009: Wave Error State Too Subtle & Lacks Explicit Failure Feedback
-- **Severity**: Medium
-- **Area**: Activities / Feed Waves (`src/domains/activities/ui/FeedWaveDock.tsx`, `src/domains/activities/state/useFeedWaveReveal.ts`, `src/domains/activities/ui/MainFeed.tsx`)
-- **Behavior**:
-  - Wave load errors are clipped to a single truncated `text-micro` line inside the fixed-width cassette window with an icon-only retry reel button.
-  - Because `fetchMore` errors are muted globally to keep background prefetches quiet, explicit user-triggered wave loads and retries show no toast or clear confirmation when a retry fails again.
-- **Expected**:
-  - Keep silent background prefetches quiet, but surface explicit wave-load / retry failures clearly (e.g., an error toast on explicit failure plus a more readable error/retry affordance on the dock).
 
 ## BUG-015: Silent Error Swallowing in Places Search & Transient Auth Hydration
 - **Severity**: Low
@@ -88,14 +70,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Expected**:
   - Keep `src/utils/viewport.ts` pure by requiring explicit viewport dimensions from callers (or wrapping viewport reads inside `src/hooks/ui/`).
 
-## REFACTOR-004: Derive Feed Dock & Wave Context Keys from Canonical Query Key in `MainFeed`
-- **Severity**: Low
-- **Area**: Activities / Feed (`src/domains/activities/ui/MainFeed.tsx`, `src/domains/activities/state/useActivitiesFeed.ts`)
-- **Behavior**:
-  - `MainFeed.tsx` manually concatenates `feedDockKey` and `gridContextKey` from individual filter fields, duplicating `buildActivitiesFeedQueryKey` and risking silent drift if new filters are added.
-- **Expected**:
-  - Derive or expose a single canonical context key from `useActivitiesFeed` / `buildActivitiesFeedQueryKey` for both `FeedWaveDock` and `useFeedWaveReveal`.
-
 ## REFACTOR-005: Decouple `CategoryFilterRail` Offscreen Detection from Internal ARIA Selectors
 - **Severity**: Low
 - **Area**: Activities / Filter UI (`src/domains/activities/ui/CategoryFilterRail.tsx`, `src/domains/activities/ui/ScopeFilterBar.tsx`)
@@ -112,22 +86,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `FeedWaveDock.tsx` relies on coupled arbitrary pixel widths (`316/360`, `320/364`, `332/376`) and inline `style={{ animationDuration, animationPlayState }}` for 2 speeds × 2 play states, and cassette/reel animations are not covered by `prefers-reduced-motion`.
 - **Expected**:
   - Derive neon utility colors from `theme.css` tokens (e.g. `color-mix(in srgb, var(--color-accent-fill) ...)`), replace coupled magic widths with container-relative sizing, replace inline animation styles with CSS classes/variants, and honor `prefers-reduced-motion` for `.animate-cassette-tape` and `CassetteReelRing`.
-
-## REFACTOR-007: Standardize Feed Wave Loading Page Size to 12 Everywhere
-- **Severity**: Enhancement
-- **Area**: Activities / Feed Pagination (`src/domains/activities/utils/feedWaveConfig.ts`, `src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/state/useActivitiesFeed.ts`)
-- **Behavior**:
-  - Feed waves currently split page size by viewport (`8` on mobile, `12` on desktop), fragmenting React Query cache keys across breakpoints.
-- **Expected**:
-  - Standardize wave loading to `12` items per wave across all viewports and remove the separate mobile page size constant and breakpoint branching in `useActivitiesFeedView`.
-
-## REFACTOR-008: Replace Motion-Driven Settle Timer in `useWaveCountdown` Elegantly
-- **Severity**: Low
-- **Area**: Activities / Feed Waves (`src/domains/activities/ui/useWaveCountdown.ts`, `src/domains/activities/ui/useWaveExpand.ts`)
-- **Behavior**:
-  - `useWaveCountdown.ts` calls `motion/react`'s `animate(0, 1, { duration: 0.26, onComplete })` purely as a delay timer with no visual target or `MotionValue`, while `useWaveExpand.ts` coordinates the same settle window with raw `window.setTimeout`.
-- **Expected**:
-  - Remove the misuse of `motion` as a timer and handle wave-settle timing declaratively/elegantly (e.g., via actual transition completion / event callback or a clean dedicated timing primitive rather than scattering raw `setTimeout` calls inside hook logic).
 
 ## REFACTOR-009: Lift Itinerary & Activity Action Hooks Out of `ActivityCard`
 - **Severity**: Medium

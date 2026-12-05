@@ -11,9 +11,10 @@ import {
 } from '#shared/types';
 import { getTimeUntilLocalCutoff, getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
+import { err, ok, type Result } from '#shared/utils/result';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
-import { FEED_WAVE_PAGE_SIZE_DESKTOP } from '../utils/feedWaveConfig';
+import { FEED_WAVE_PAGE_SIZE } from '../utils/feedWaveConfig';
 import {
   MAX_TONIGHT_SLOTS,
   applyOptimisticPlusOneCache,
@@ -79,7 +80,7 @@ export interface UseActivitiesFeedParams {
   filters: ActivitiesFeedFilterInput;
   /** When true (Grid view), loads waves via keyset cursor pagination; when false (Map view), loads all matching plans. */
   paginated?: boolean;
-  /** Wave size used when `paginated` is true (defaults to desktop wave size). */
+  /** Wave size used when `paginated` is true (defaults to `FEED_WAVE_PAGE_SIZE`). */
   pageSize?: number;
 }
 
@@ -92,12 +93,14 @@ export function useActivitiesFeed({
   authLoading,
   filters,
   paginated = true,
-  pageSize: requestedPageSize = FEED_WAVE_PAGE_SIZE_DESKTOP,
+  pageSize: requestedPageSize = FEED_WAVE_PAGE_SIZE,
 }: UseActivitiesFeedParams) {
   const userDate = getUserTonightDate();
   const trimmedSearch = filters.q.trim() || undefined;
   const pageSize = paginated ? requestedPageSize : undefined;
   const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters, pageSize);
+  const canonicalFilterKey = useFeedQueryKey(viewerKey, userDate, filters, undefined);
+  const feedContextKey = useMemo(() => JSON.stringify(canonicalFilterKey), [canonicalFilterKey]);
 
   const feedQuery = useInfiniteQuery<
     GetActivitiesResponse,
@@ -159,14 +162,27 @@ export function useActivitiesFeed({
         ? firstPage.cutoffHoursRemaining
         : getTimeUntilLocalCutoff().hours;
 
+  const { fetchNextPage: runFetchNextPage } = feedQuery;
+  const isFetchingNextPageRef = useRef(feedQuery.isFetchingNextPage);
+  isFetchingNextPageRef.current = feedQuery.isFetchingNextPage;
+
+  const fetchNextPage = useCallback(async (): Promise<Result<void, string>> => {
+    const result = await runFetchNextPage({ cancelRefetch: !isFetchingNextPageRef.current });
+    if (result.isFetchNextPageError) {
+      return err(extractErrorMessage(result.error, 'Could not load the next wave of plans.'));
+    }
+    return ok(undefined);
+  }, [runFetchNextPage]);
+
   return {
+    feedContextKey,
     activities,
     totalCount,
     loadedWavesCount: pages?.length ?? 0,
     pageSize: requestedPageSize,
     hasNextPage: Boolean(feedQuery.hasNextPage),
     isFetchingNextPage: feedQuery.isFetchingNextPage,
-    fetchNextPage: feedQuery.fetchNextPage,
+    fetchNextPage,
     fetchNextPageError,
     loading,
     isFetching: feedQuery.isFetching,

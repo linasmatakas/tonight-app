@@ -8,6 +8,7 @@ export interface UseWaveCountdownParams {
   loadedCount: number;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
+  isWaveExpanding?: boolean;
   fetchNextPageError?: string;
   onLoadNextWave: () => void;
   onPrefetchNextWave?: () => void;
@@ -22,6 +23,7 @@ export function useWaveCountdown({
   loadedCount,
   hasNextPage,
   isFetchingNextPage,
+  isWaveExpanding = false,
   fetchNextPageError,
   onLoadNextWave,
   onPrefetchNextWave,
@@ -41,7 +43,6 @@ export function useWaveCountdown({
   const isDockInView = useInView(dockRef, { amount: FEED_WAVE_OBSERVER.VISIBLE_THRESHOLD });
 
   const countdownProgress = useMotionValue(0);
-  const [isSettling, setIsSettling] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [countdownSeconds, setCountdownSeconds] = useState<number>(fullCountdownSeconds);
@@ -53,29 +54,13 @@ export function useWaveCountdown({
     }
   }, [isNearViewport, loadedCount]);
 
-  // Brief settle window after a new wave expands or breakpoint duration changes
+  // Reset countdown progress whenever a new wave loads or the breakpoint duration changes
   useEffect(() => {
-    setIsSettling(true);
     countdownProgress.set(0);
     setCountdownSeconds(fullCountdownSeconds);
-
-    let cancelled = false;
-    const settleControls = animate(0, 1, {
-      duration: FEED_WAVE_TIMING.DOCK_SETTLE_MS / 1000,
-      onComplete: () => {
-        if (!cancelled) {
-          setIsSettling(false);
-        }
-      },
-    });
-
-    return () => {
-      cancelled = true;
-      settleControls.stop();
-    };
   }, [loadedCount, fullCountdownSeconds, countdownProgress]);
 
-  const isCountdownArmed = isDockInView && !isSettling;
+  const isCountdownArmed = isDockInView && !isWaveExpanding;
 
   // Reset countdown when the user scrolls away from the dock or the wave state can no longer tick
   useEffect(() => {

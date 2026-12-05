@@ -1,11 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { Activity, AddActivityRequest, FeedViewMode, ModalType, PlanScope, ScopeFilter } from '#shared/types';
-import { useModal, useToast, useViewport } from '#shared/store/ui';
+import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
-import { FEED_WAVE_PAGE_SIZE_DESKTOP, FEED_WAVE_PAGE_SIZE_MOBILE } from '../utils/feedWaveConfig';
 import {
   useActivitiesFeed,
   useActivityFeedMutations,
@@ -51,14 +50,12 @@ export function useActivitiesFeedView() {
   const authLoading = useAuth((s) => s.loading);
   const filters = useActivitiesFeedFiltersInput();
   const { view } = useFeedFilters();
-  const isDesktop = useViewport((s) => s.isDesktop);
 
   return useActivitiesFeed({
     viewerKey: user?.id ?? 'guest',
     authLoading,
     filters,
     paginated: view !== FeedViewMode.MAP,
-    pageSize: isDesktop ? FEED_WAVE_PAGE_SIZE_DESKTOP : FEED_WAVE_PAGE_SIZE_MOBILE,
   });
 }
 

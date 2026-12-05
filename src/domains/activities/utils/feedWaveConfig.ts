@@ -1,14 +1,12 @@
 import type { FeedWaveMilestone } from '#shared/types';
 
-export const FEED_WAVE_PAGE_SIZE_MOBILE = 8;
-export const FEED_WAVE_PAGE_SIZE_DESKTOP = 12;
+export const FEED_WAVE_PAGE_SIZE = 12;
 
 export const FEED_WAVE_TIMING = {
   COUNTDOWN_MOBILE_MS: 2000,
   COUNTDOWN_DESKTOP_MS: 3000,
-  DOCK_SETTLE_MS: 260,
-  EXPAND_DURATION_MS: 220,
-  EXPAND_SETTLE_BUFFER_MS: 40,
+  EXPAND_DURATION_MS: 225,
+  EXPAND_SETTLE_BUFFER_MS: 100,
   CARD_STAGGER_STEP_MS: 24,
 } as const;
 

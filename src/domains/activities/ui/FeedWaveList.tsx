@@ -10,19 +10,21 @@ interface FeedWaveRowGroupProps {
   items: Activity[];
   animateExpand: boolean;
   milestoneBefore?: FeedWaveMilestone;
+  onSettled?: () => void;
 }
 
 /**
  * Expands newly appended feed waves with a fast `grid-template-rows: 0fr -> 1fr`
  * transition so any leading milestone divider, cassette, and footer glide smoothly together.
  */
-function FeedWaveRowGroup({ items, animateExpand, milestoneBefore }: FeedWaveRowGroupProps) {
-  const { expanded, settled } = useWaveExpand(animateExpand);
+function FeedWaveRowGroup({ items, animateExpand, milestoneBefore, onSettled }: FeedWaveRowGroupProps) {
+  const { expanded, settled, listenTransitionEnd } = useWaveExpand(animateExpand, onSettled);
 
   return (
     <div
+      onTransitionEnd={listenTransitionEnd}
       className={cn(
-        'grid transition-[grid-template-rows] duration-[220ms] ease-decelerate motion-reduce:transition-none',
+        'grid transition-[grid-template-rows] duration-panel ease-decelerate motion-reduce:transition-none',
         expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
       )}
     >
@@ -61,19 +63,32 @@ export interface FeedWaveListProps {
   pageSize: number;
   totalCount: number;
   animateFromWaveIndex: number;
+  onWaveSettled?: () => void;
 }
 
-export function FeedWaveList({ waves, feedKey, pageSize, totalCount, animateFromWaveIndex }: FeedWaveListProps) {
+export const FeedWaveList = React.memo(function FeedWaveList({
+  waves,
+  feedKey,
+  pageSize,
+  totalCount,
+  animateFromWaveIndex,
+  onWaveSettled,
+}: FeedWaveListProps) {
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      {waves.map((waveItems, waveIndex) => (
-        <FeedWaveRowGroup
-          key={`${feedKey}:wave-${waveIndex}`}
-          items={waveItems}
-          animateExpand={waveIndex >= animateFromWaveIndex}
-          milestoneBefore={resolveWaveMilestone(waveIndex, pageSize, totalCount)}
-        />
-      ))}
+      {waves.map((waveItems, waveIndex) => {
+        const animateExpand = waveIndex >= animateFromWaveIndex;
+        const isLastWave = waveIndex === waves.length - 1;
+        return (
+          <FeedWaveRowGroup
+            key={`${feedKey}:wave-${waveIndex}`}
+            items={waveItems}
+            animateExpand={animateExpand}
+            milestoneBefore={resolveWaveMilestone(waveIndex, pageSize, totalCount)}
+            onSettled={animateExpand && isLastWave ? onWaveSettled : undefined}
+          />
+        );
+      })}
     </div>
   );
-}
+});
