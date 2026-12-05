@@ -54,6 +54,75 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Expected**:
   - Normalize `.agents/hooks.json` to LF line endings (or ignore `.agents/` in `.prettierignore` if externally managed) so `bun run lint:all` passes cleanly.
 
+## BUG-008: Missing Loading & Retry States on Tonight Itinerary and Feed
+- **Severity**: Medium
+- **Area**: Activities / Queries (`src/domains/activities/ui/TonightItineraryHero.tsx`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/ui/MainFeed.tsx`, `src/domains/activities/state/useActivitiesFeed.ts`)
+- **Behavior**:
+  - `TonightItineraryHero` never renders a loading skeleton; during initial fetch it displays 3 clickable empty `"Add a Plan"` slots until real plans pop in.
+  - Clicking **Retry** on itinerary failure or **Try Again** on feed failure gives no loading feedback (`isPending` remains `false` in TanStack Query `error` state while `isFetching` is ignored), allowing repeat clicks to abort and restart the request.
+- **Expected**:
+  - Render slot skeletons while the itinerary is loading initially, and expose/bind `isFetching` (or `isRefetching`) to disable and show loading spinners on both Retry buttons while a retry is in flight.
+
+## BUG-009: Wave Error State Too Subtle & Lacks Explicit Failure Feedback
+- **Severity**: Medium
+- **Area**: Activities / Feed Waves (`src/domains/activities/ui/FeedWaveDock.tsx`, `src/domains/activities/state/useFeedWaveReveal.ts`, `src/domains/activities/ui/MainFeed.tsx`)
+- **Behavior**:
+  - Wave load errors are clipped to a single truncated `text-micro` line inside the fixed-width cassette window with an icon-only retry reel button.
+  - Because `fetchMore` errors are muted globally to keep background prefetches quiet, explicit user-triggered wave loads and retries show no toast or clear confirmation when a retry fails again.
+- **Expected**:
+  - Keep silent background prefetches quiet, but surface explicit wave-load / retry failures clearly (e.g., an error toast on explicit failure plus a more readable error/retry affordance on the dock).
+
+## BUG-010: Map View Swallows Feed Loading and Error States
+- **Severity**: Medium
+- **Area**: Activities / Map (`src/domains/activities/ui/MainFeed.tsx`)
+- **Behavior**:
+  - `view === FeedViewMode.MAP` renders `<TonightDashboardMap>` before the `loading` and `loadError` branches, showing an empty map (`0 venue pins`) with no loader, error notice, or Retry action when the feed is slow or fails.
+- **Expected**:
+  - Render the feed loading skeleton and error/retry state consistently across both Grid and Map views.
+
+## BUG-011: Activity Detail Modal Treats Network Errors as "Not Found" & Wipes Cached Card
+- **Severity**: Medium
+- **Area**: Activities / Detail Modal (`src/domains/activities/state/useActivityDetail.ts`, `src/domains/activities/ui/ActivityDetailModal.tsx`)
+- **Behavior**:
+  - `isNotFound` is `!isValidId || query.isError`, so transient network/5xx errors claim the plan was removed and provide no Retry button.
+  - Because `initialDataUpdatedAt: () => 0` forces a background refetch on open, if that refetch fails it replaces an already-loaded card from feed cache with the `"We couldn't find this tonight plan"` screen and also triggers the global `"Could not refresh data"` toast.
+- **Expected**:
+  - Differentiate true `404` / invalid ID from network/server failures (offering Retry for transient errors), and keep cached `activity` visible when a background refresh fails instead of replacing it with an empty error state.
+
+## BUG-012: In-Flight Dedupe on `Free` / `+1` Fires Fake Success Toasts & Lacks Pending UI
+- **Severity**: Medium
+- **Area**: Activities / Mutations (`src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/ui/TonightSlotCard.tsx`)
+- **Behavior**:
+  - Clicking **Free** or **+1** a second time while throttled/held hits `pendingDeleteIdsRef` / `pendingPlusOneIdsRef` and immediately resolves `{ ok: true, ... }`, causing `useActivityActions` to fire premature success toasts even if the request later fails.
+  - `FilledSlotCard`’s **Free** button never binds `deletingActivityId` to a loading/disabled state, and `deleteActivity` waits for both `DELETE` and `refreshActivities()` before settling.
+- **Expected**:
+  - Return a distinct no-op / already-in-flight result (or share the in-flight promise) so duplicate clicks never dispatch fake toasts, and bind `deletingActivityId` to disable/spin the **Free** button while deletion is pending.
+
+## BUG-013: Failed `+1` Rollback Refetches Instead of Restoring Snapshot & Double-Toasts
+- **Severity**: Medium
+- **Area**: Activities / Mutations (`src/domains/activities/state/useActivitiesFeed.ts`)
+- **Behavior**:
+  - Unlike `moveSlotMutation`, a failed `togglePlusOne` rolls back by calling `await refreshActivities()`, leaving the optimistic `"I'm in"` state stuck under slow/offline conditions and firing a second global `"Could not refresh data"` toast when that fallback refetch fails.
+- **Expected**:
+  - Snapshot affected feed/detail/itinerary cache entries before applying optimistic `+1` updates and restore those snapshots synchronously on error.
+
+## BUG-014: Map Preview Card Stays Stale After `+1`
+- **Severity**: Low
+- **Area**: Activities / Map (`src/domains/activities/ui/TonightDashboardMap.tsx`)
+- **Behavior**:
+  - `selectedActivity` is stored as a copied `Activity` object in `useState` rather than derived by ID from `activities`, so clicking **+1 I'm in** inside the floating map preview updates the pin behind it while the preview card's button and count never update.
+- **Expected**:
+  - Store `selectedActivityId` and derive `selectedActivity` from `activities` so optimistic and server updates reflect immediately in the preview card.
+
+## BUG-015: Silent Error Swallowing in Places Search & Transient Auth Hydration
+- **Severity**: Low
+- **Area**: Places / Auth (`src/domains/places/state/usePlacesSearch.ts`, `src/domains/places/ui/CitySelectorModal.tsx`, `src/domains/places/widgets/VenuePickerWithMap.tsx`, `src/domains/auth/store/useAuth.ts`)
+- **Behavior**:
+  - Failed city autocomplete silently falls back to `POPULAR_CITIES` under `"Autocompleted Results"`; failed live venue search silently returns `[]` with no error notice.
+  - Transient 5xx/network failures during `/api/auth/me` hydration preserve the auth token in `localStorage` but leave the UI silently in guest mode with no notice or retry path short of a full page reload.
+- **Expected**:
+  - Surface lightweight inline error/retry states for failed city autocomplete and live venue search, and expose a recoverable session-retry notice when auth hydration fails transiently.
+
 ## REFACTOR-002: Reuse Shared `Result` / `trySync` in `server/utils/activityCursor.ts`
 - **Severity**: Low
 - **Area**: Server / Activities (`server/utils/activityCursor.ts`, `src/utils/result.ts`)
