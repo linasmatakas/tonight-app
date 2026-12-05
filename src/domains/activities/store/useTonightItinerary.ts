@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AddActivityRequest, GetMyTonightActivitiesResponse } from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
@@ -27,6 +27,20 @@ import {
 } from '../utils/activityFeedback';
 
 const ACTIVITIES_MY_TONIGHT_CANCEL_GROUP = 'activities:my-tonight';
+const DELETE_ACTIVITY_MUTATION_KEY = ['activities', 'delete'] as const;
+
+/**
+ * Subscribes strictly to currently pending itinerary delete mutation IDs
+ * via TanStack Query's MutationCache without triggering re-renders in other itinerary consumers.
+ */
+export function useDeletingActivityIds(): ReadonlySet<number> {
+  const pendingIds = useMutationState({
+    filters: { mutationKey: DELETE_ACTIVITY_MUTATION_KEY, status: 'pending' },
+    select: (mutation) => mutation.state.variables as number,
+  });
+
+  return useMemo(() => new Set(pendingIds), [pendingIds]);
+}
 
 interface ActivitySlots {
   used: number;
@@ -144,6 +158,7 @@ export function useTonightItinerary() {
   const pendingDeleteIdsRef = useRef<Set<number>>(new Set());
 
   const deleteActivityMutation = useMutation({
+    mutationKey: DELETE_ACTIVITY_MUTATION_KEY,
     mutationFn: async (id: number): Promise<DeleteActivityResult> => {
       if (!token || !user) {
         return {
@@ -165,7 +180,7 @@ export function useTonightItinerary() {
       queryClient.setQueryData<GetMyTonightActivitiesResponse>(myTonightQueryKey, (prev) =>
         prev ? removeActivityFromItinerary(prev, id) : prev,
       );
-      await refreshActivities();
+      void refreshActivities();
 
       return { ok: true, keptForOthers: Boolean(delRes.data.keptForOthers) };
     },
@@ -237,7 +252,7 @@ export function useTonightItinerary() {
   const deleteActivity = useCallback(
     (id: number): Promise<DeleteActivityResult> => {
       if (pendingDeleteIdsRef.current.has(id)) {
-        return Promise.resolve({ ok: true, keptForOthers: false });
+        return Promise.resolve({ ok: false, code: ActivityMutationErrorCode.IN_FLIGHT, error: '' });
       }
       pendingDeleteIdsRef.current.add(id);
       return runDeleteMutation(id);
@@ -248,7 +263,7 @@ export function useTonightItinerary() {
   const moveSlot = useCallback(
     (fromSlot: number, toSlot: number): Promise<MoveSlotResult> => {
       if (isMovingSlotRef.current) {
-        return Promise.resolve({ ok: true });
+        return Promise.resolve({ ok: false, code: ActivityMutationErrorCode.IN_FLIGHT, error: '' });
       }
       isMovingSlotRef.current = true;
       return runMoveSlotMutation({ fromSlot, toSlot });
@@ -278,7 +293,6 @@ export function useTonightItinerary() {
     loadError,
     refetch: myTonightQuery.refetch,
     isMovingSlot: moveSlotMutation.isPending,
-    deletingActivityId: deleteActivityMutation.isPending ? deleteActivityMutation.variables : undefined,
     slots,
     mySlotsUsed,
     mySlotsRemaining,

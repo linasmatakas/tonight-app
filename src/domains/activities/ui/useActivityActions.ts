@@ -71,21 +71,12 @@ export function useActivityActions() {
   const user = useAuth((s) => s.user);
   const token = useAuth((s) => s.token);
   const { scope, setScope } = useFeedFilters();
-  const {
-    myTonightActivities,
-    addActivity,
-    deleteActivity,
-    moveSlot,
-    isMovingSlot,
-    deletingActivityId,
-    refreshActivities,
-  } = useTonightItinerary();
+  const { myTonightActivities, addActivity, deleteActivity, moveSlot, isMovingSlot } = useTonightItinerary();
   const { togglePlusOne, adoptIdea } = useActivityFeedMutations({
     user,
     token,
     myTonightActivities,
     addActivity,
-    refreshActivities,
   });
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
@@ -171,6 +162,5 @@ export function useActivityActions() {
     runDeleteActivity,
     runMoveSlot,
     isMovingSlot,
-    deletingActivityId,
   };
 }

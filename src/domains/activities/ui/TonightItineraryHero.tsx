@@ -4,7 +4,7 @@ import { Calendar, RotateCcw } from 'lucide-react';
 import { useModal, useViewport } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useFeedFilters } from './useFeedFilters';
-import { useTonightItinerary } from '../store/useTonightItinerary';
+import { useDeletingActivityIds, useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
 import {
   AuthPromptReason,
@@ -99,6 +99,7 @@ interface TonightItineraryHeroProps {
 
 export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHeroProps) {
   const { slotActivities, loading, isFetching, mySlotsUsed, maxSlots, loadError, refetch } = useTonightItinerary();
+  const deletingActivityIds = useDeletingActivityIds();
   const { runDeleteActivity, runMoveSlot, isMovingSlot } = useActivityActions();
   const { scope } = useFeedFilters();
   const openModal = useModal((s) => s.openModal);
@@ -327,6 +328,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
                           canMovePrevious={index > 0}
                           canMoveNext={index < maxSlots - 1}
                           isMovingSlot={isMovingSlot}
+                          isDeleting={deletingActivityIds.has(activity.id)}
                           previousButtonRef={setMoveButtonRef(activity.id, MoveDirection.PREVIOUS)}
                           nextButtonRef={setMoveButtonRef(activity.id, MoveDirection.NEXT)}
                           onMovePrevious={actionMoveSlot(slotNumber, slotNumber - 1)}

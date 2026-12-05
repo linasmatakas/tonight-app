@@ -59,3 +59,23 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Updated `useActivityDetail` to throw the underlying `ApiError` directly, treat `isNotFound` strictly as invalid ID or HTTP `404`, and resolve transient non-404 errors via `resolveLoadError` (preserving already-cached `activity` cards if a background refresh fails).
   - Updated `ActivityDetailModal` to render a distinct transient-error `EmptyState` with a spinning **Try Again** button (`isFetching`) and secondary **Back to Tonight Feed** action while reserving `"We couldn't find this tonight plan"` for genuine 404/invalid IDs.
 
+## BUG-012: In-Flight Dedupe on `Free` / `+1` Fires Fake Success Toasts & Lacks Pending UI
+- **Severity**: Medium
+- **Area**: Activities / Mutations (`src/domains/activities/utils/activityFeedback.ts`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/ui/TonightSlotCard.tsx`, `src/domains/activities/ui/TonightItineraryHero.tsx`)
+- **Resolution**:
+  - Added `ActivityMutationErrorCode.IN_FLIGHT` and returned empty feedback from `resolveTogglePlusOneFeedback`, `resolveDeleteActivityFeedback`, and `resolveMoveSlotFeedback` so deduplicated repeat clicks while throttled/held never dispatch fake toasts.
+  - Added a `mutationKey` on `deleteActivityMutation` with a scoped `useDeletingActivityIds()` hook (`useMutationState`) consumed directly by `TonightItineraryHero`, bound `isDeleting` to spin/disable `FilledSlotCard`'s **Free** button and move controls, and switched post-delete `refreshActivities()` to non-blocking background invalidation.
+
+## BUG-013: Failed `+1` Rollback Refetches Instead of Restoring Snapshot & Double-Toasts
+- **Severity**: Medium
+- **Area**: Activities / Mutations (`src/domains/activities/utils/activityCache.ts`, `src/domains/activities/state/useActivitiesFeed.ts`)
+- **Resolution**:
+  - Encapsulated feed, detail, and itinerary cache snapshotting, optimistic `+1` application, synchronous rollback, and server commit inside `applyOptimisticPlusOneCache` in `src/domains/activities/utils/activityCache.ts`, eliminating the fallback `refreshActivities()` refetch and duplicate error toasts on failure.
+  - Switched post-success itinerary invalidation to non-blocking so confirmation toasts resolve immediately after the mutation succeeds.
+
+## BUG-014: Map Preview Card Stays Stale After `+1`
+- **Severity**: Low
+- **Area**: Activities / Map (`src/domains/activities/ui/TonightDashboardMap.tsx`)
+- **Resolution**:
+  - Replaced the copied `selectedActivity` state object with `selectedActivityId` derived from `activities`, keeping the floating map preview card's `+1` button and count in sync with optimistic and server updates without resetting map bounds.
+

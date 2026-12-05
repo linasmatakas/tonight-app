@@ -63,31 +63,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Expected**:
   - Keep silent background prefetches quiet, but surface explicit wave-load / retry failures clearly (e.g., an error toast on explicit failure plus a more readable error/retry affordance on the dock).
 
-## BUG-012: In-Flight Dedupe on `Free` / `+1` Fires Fake Success Toasts & Lacks Pending UI
-- **Severity**: Medium
-- **Area**: Activities / Mutations (`src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/ui/TonightSlotCard.tsx`)
-- **Behavior**:
-  - Clicking **Free** or **+1** a second time while throttled/held hits `pendingDeleteIdsRef` / `pendingPlusOneIdsRef` and immediately resolves `{ ok: true, ... }`, causing `useActivityActions` to fire premature success toasts even if the request later fails.
-  - `FilledSlotCard`’s **Free** button never binds `deletingActivityId` to a loading/disabled state, and `deleteActivity` waits for both `DELETE` and `refreshActivities()` before settling.
-- **Expected**:
-  - Return a distinct no-op / already-in-flight result (or share the in-flight promise) so duplicate clicks never dispatch fake toasts, and bind `deletingActivityId` to disable/spin the **Free** button while deletion is pending.
-
-## BUG-013: Failed `+1` Rollback Refetches Instead of Restoring Snapshot & Double-Toasts
-- **Severity**: Medium
-- **Area**: Activities / Mutations (`src/domains/activities/state/useActivitiesFeed.ts`)
-- **Behavior**:
-  - Unlike `moveSlotMutation`, a failed `togglePlusOne` rolls back by calling `await refreshActivities()`, leaving the optimistic `"I'm in"` state stuck under slow/offline conditions and firing a second global `"Could not refresh data"` toast when that fallback refetch fails.
-- **Expected**:
-  - Snapshot affected feed/detail/itinerary cache entries before applying optimistic `+1` updates and restore those snapshots synchronously on error.
-
-## BUG-014: Map Preview Card Stays Stale After `+1`
-- **Severity**: Low
-- **Area**: Activities / Map (`src/domains/activities/ui/TonightDashboardMap.tsx`)
-- **Behavior**:
-  - `selectedActivity` is stored as a copied `Activity` object in `useState` rather than derived by ID from `activities`, so clicking **+1 I'm in** inside the floating map preview updates the pin behind it while the preview card's button and count never update.
-- **Expected**:
-  - Store `selectedActivityId` and derive `selectedActivity` from `activities` so optimistic and server updates reflect immediately in the preview card.
-
 ## BUG-015: Silent Error Swallowing in Places Search & Transient Auth Hydration
 - **Severity**: Low
 - **Area**: Places / Auth (`src/domains/places/state/usePlacesSearch.ts`, `src/domains/places/ui/CitySelectorModal.tsx`, `src/domains/places/widgets/VenuePickerWithMap.tsx`, `src/domains/auth/store/useAuth.ts`)
@@ -153,4 +128,14 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `useWaveCountdown.ts` calls `motion/react`'s `animate(0, 1, { duration: 0.26, onComplete })` purely as a delay timer with no visual target or `MotionValue`, while `useWaveExpand.ts` coordinates the same settle window with raw `window.setTimeout`.
 - **Expected**:
   - Remove the misuse of `motion` as a timer and handle wave-settle timing declaratively/elegantly (e.g., via actual transition completion / event callback or a clean dedicated timing primitive rather than scattering raw `setTimeout` calls inside hook logic).
+
+## REFACTOR-009: Lift Itinerary & Activity Action Hooks Out of `ActivityCard`
+- **Severity**: Medium
+- **Area**: Activities / Feed Performance (`src/domains/activities/ui/ActivityCard.tsx`, `src/domains/activities/ui/FeedWaveList.tsx`, `src/domains/activities/ui/ActivityDetailModal.tsx`, `src/domains/activities/ui/useActivityActions.ts`)
+- **Behavior**:
+  - Every `ActivityCard` instance calls both `useTonightItinerary()` and `useActivityActions()` (which invokes `useTonightItinerary()` a second time, `useFeedFilters()`, and `useActivityFeedMutations()`), mounting 2 `/my-tonight` query observers, 8 `useMutation` hooks, and a router `useSearch` subscription per card.
+  - Reordering hero slots or changing URL search params triggers unnecessary re-renders across every mounted feed card, and `pendingPlusOneIdsRef` is isolated per hook instance rather than shared across feed cards, map preview, and detail modal.
+- **Expected**:
+  - Lift itinerary and `+1` action hooks to `ActivityCard`'s two callers (`FeedWaveList` and `ActivityDetailModal`), passing `isDoingThis`, `canPlanMore`, and `onTogglePlusOne` as props so cards stay lean and mostly presentational, and share `+1` in-flight deduplication across views.
+
 

@@ -47,8 +47,10 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const mapInstanceRef = useRef<L.Map>(undefined);
   const markersLayerRef = useRef<L.LayerGroup>(undefined);
 
-  const [selectedActivity, setSelectedActivity] = useState<Activity>();
+  const [selectedActivityId, setSelectedActivityId] = useState<number>();
   const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === ScopeFilter.HOME);
+  const selectedActivity =
+    selectedActivityId !== undefined ? activities.find((act) => act.id === selectedActivityId) : undefined;
 
   const { showScrollZoomHint } = useMapWheelZoom({
     containerRef: mapContainerRef,
@@ -60,7 +62,7 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   };
 
   const actionClosePreview = () => {
-    setSelectedActivity(undefined);
+    setSelectedActivityId(undefined);
   };
 
   const actionTogglePlusOne = (actId: number) => async () => {
@@ -200,19 +202,19 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
       const marker = L.marker([mLat, mLng], { icon }).addTo(markersGroup);
 
       marker.on('click', () => {
-        setSelectedActivity(act);
+        setSelectedActivityId(act.id);
         mapInstanceRef.current?.panTo([mLat, mLng]);
       });
     });
 
-    if (mappableActivities.length > 0 && !selectedActivity && mapInstanceRef.current) {
+    if (mappableActivities.length > 0 && selectedActivityId === undefined && mapInstanceRef.current) {
       const coordsList = mappableActivities.map((act, idx) => getCoordinatesForActivity(act, idx));
       const bounds = L.latLngBounds(coordsList.map(([lat, lng]) => [lat, lng]));
       if (bounds.isValid()) {
         mapInstanceRef.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
       }
     }
-  }, [mappableActivities, selectedActivity, getCoordinatesForActivity]);
+  }, [mappableActivities, selectedActivityId, getCoordinatesForActivity]);
 
   return (
     <Card variant={CardVariant.SUBTLE} className="overflow-hidden border-line-default shadow-2xl">

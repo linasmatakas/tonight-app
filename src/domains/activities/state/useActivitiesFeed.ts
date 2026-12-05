@@ -6,7 +6,6 @@ import {
   CategoryFilter,
   FeedSortOrder,
   GetActivitiesResponse,
-  GetMyTonightActivitiesResponse,
   ScopeFilter,
   User,
 } from '#shared/types';
@@ -17,15 +16,11 @@ import { activitiesApi } from '../services/activitiesApi';
 import { FEED_WAVE_PAGE_SIZE_DESKTOP } from '../utils/feedWaveConfig';
 import {
   MAX_TONIGHT_SLOTS,
-  applyOptimisticPlusOneToFeed,
-  applyServerPlusOneToFeed,
+  applyOptimisticPlusOneCache,
   buildActivitiesFeedPrefixKey,
   buildActivitiesFeedQueryKey,
   buildActivityDetailQueryKey,
-  buildMyTonightQueryKey,
   flattenFeedPages,
-  removeActivityFromItinerary,
-  upsertActivityInItinerary,
   type ActivitiesFeedInfiniteData,
   type ViewerKey,
 } from '../utils/activityCache';
@@ -187,7 +182,6 @@ export interface UseActivityFeedMutationsParams {
   token?: string;
   myTonightActivities: Activity[];
   addActivity: (payload: AddActivityRequest) => Promise<AddActivityResult>;
-  refreshActivities: () => Promise<void>;
 }
 
 /**
@@ -200,14 +194,11 @@ export function useActivityFeedMutations({
   token,
   myTonightActivities,
   addActivity,
-  refreshActivities,
 }: UseActivityFeedMutationsParams) {
   const queryClient = useQueryClient();
-  const userDate = getUserTonightDate();
   const viewerKey = user?.id ?? 'guest';
 
   const feedPrefixKey = useMemo(() => buildActivitiesFeedPrefixKey(viewerKey), [viewerKey]);
-  const myTonightQueryKey = useMemo(() => buildMyTonightQueryKey(viewerKey, userDate), [viewerKey, userDate]);
 
   const findActivityInFeedCaches = useCallback(
     (id: number): Activity | undefined => {
@@ -261,36 +252,18 @@ export function useActivityFeedMutations({
       }
 
       const currentDate = getUserTonightDate();
-
-      queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
-        applyOptimisticPlusOneToFeed(prev, id, wasPlusOned),
-      );
-      queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
-        prev
-          ? {
-              ...prev,
-              hasPlusOned: !wasPlusOned,
-              plusOnesCount: wasPlusOned ? Math.max(0, prev.plusOnesCount - 1) : prev.plusOnesCount + 1,
-            }
-          : prev,
-      );
-
-      if (targetActivity) {
-        queryClient.setQueryData<GetMyTonightActivitiesResponse>(myTonightQueryKey, (prev) =>
-          !wasPlusOned
-            ? upsertActivityInItinerary(prev, {
-                ...targetActivity,
-                hasPlusOned: true,
-              })
-            : removeActivityFromItinerary(prev, id),
-        );
-      }
+      const { rollback, commit } = applyOptimisticPlusOneCache(queryClient, {
+        viewerKey,
+        activityId: id,
+        userDate: currentDate,
+        wasPlusOned,
+        targetActivity,
+      });
 
       const plusRes = await activitiesApi.togglePlusOne(id, currentDate);
 
       if (!plusRes.ok) {
-        await refreshActivities();
-        await queryClient.invalidateQueries({ queryKey: detailQueryKey });
+        rollback();
         return {
           ok: false,
           code: ActivityMutationErrorCode.REQUEST_FAILED,
@@ -298,22 +271,8 @@ export function useActivityFeedMutations({
         };
       }
 
-      const { plusOnesCount, hasPlusOned } = plusRes.data;
-      queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
-        applyServerPlusOneToFeed(prev, id, plusOnesCount, hasPlusOned),
-      );
-      queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
-        prev
-          ? {
-              ...prev,
-              plusOnesCount,
-              hasPlusOned,
-            }
-          : prev,
-      );
-      await queryClient.invalidateQueries({ queryKey: myTonightQueryKey });
-
-      return { ok: true, joined: hasPlusOned };
+      commit(plusRes.data.plusOnesCount, plusRes.data.hasPlusOned);
+      return { ok: true, joined: plusRes.data.hasPlusOned };
     },
     onSettled: (_data, _error, id) => {
       pendingPlusOneIdsRef.current.delete(id);
@@ -370,18 +329,16 @@ export function useActivityFeedMutations({
   const togglePlusOne = useCallback(
     (id: number): Promise<TogglePlusOneResult> => {
       if (pendingPlusOneIdsRef.current.has(id)) {
-        const cachedDetail = queryClient.getQueryData<Activity>(buildActivityDetailQueryKey(viewerKey, id));
-        const targetActivity =
-          findActivityInFeedCaches(id) ?? myTonightActivities.find((act) => act.id === id) ?? cachedDetail;
         return Promise.resolve({
-          ok: true,
-          joined: Boolean(targetActivity?.hasPlusOned),
+          ok: false,
+          code: ActivityMutationErrorCode.IN_FLIGHT,
+          error: '',
         });
       }
       pendingPlusOneIdsRef.current.add(id);
       return runPlusOne(id);
     },
-    [findActivityInFeedCaches, myTonightActivities, queryClient, runPlusOne, viewerKey],
+    [runPlusOne],
   );
 
   const adoptIdea = useCallback(

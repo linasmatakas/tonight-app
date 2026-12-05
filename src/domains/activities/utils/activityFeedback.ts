@@ -5,6 +5,7 @@ export enum ActivityMutationErrorCode {
   SLOTS_FULL = 'slots_full',
   PLAN_EXPIRED = 'plan_expired',
   ALREADY_IN_PLANS = 'already_in_plans',
+  IN_FLIGHT = 'in_flight',
   REQUEST_FAILED = 'request_failed',
 }
 
@@ -158,6 +159,10 @@ export function resolveTogglePlusOneFeedback(res: TogglePlusOneResult): Activity
         };
   }
 
+  if (res.code === ActivityMutationErrorCode.IN_FLIGHT) {
+    return {};
+  }
+
   if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
     return {
       authPromptReason: AuthPromptReason.PLUS_ONE,
@@ -217,6 +222,10 @@ export function resolveDeleteActivityFeedback(res: DeleteActivityResult): Activi
         };
   }
 
+  if (res.code === ActivityMutationErrorCode.IN_FLIGHT) {
+    return {};
+  }
+
   if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
     return {
       authPromptReason: AuthPromptReason.GENERAL,
@@ -239,6 +248,10 @@ export function resolveDeleteActivityFeedback(res: DeleteActivityResult): Activi
 
 export function resolveMoveSlotFeedback(res: MoveSlotResult): ActivityMutationFeedback {
   if (res.ok) {
+    return {};
+  }
+
+  if (res.code === ActivityMutationErrorCode.IN_FLIGHT) {
     return {};
   }
 

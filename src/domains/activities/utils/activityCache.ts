@@ -1,4 +1,4 @@
-import type { InfiniteData } from '@tanstack/react-query';
+import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import {
   ALL_FILTER,
   PlanScope,
@@ -183,7 +183,7 @@ export function swapItinerarySlots(
   return { activities };
 }
 
-export function applyOptimisticPlusOneToFeed(
+function applyOptimisticPlusOneToFeed(
   prev: ActivitiesFeedInfiniteData | undefined,
   activityId: number,
   wasPlusOned: boolean,
@@ -208,7 +208,7 @@ export function applyOptimisticPlusOneToFeed(
   };
 }
 
-export function applyServerPlusOneToFeed(
+function applyServerPlusOneToFeed(
   prev: ActivitiesFeedInfiniteData | undefined,
   activityId: number,
   plusOnesCount: number,
@@ -231,5 +231,91 @@ export function applyServerPlusOneToFeed(
           : activity,
       ),
     })),
+  };
+}
+
+export interface OptimisticPlusOneCacheParams {
+  viewerKey: ViewerKey;
+  activityId: number;
+  userDate: string;
+  wasPlusOned: boolean;
+  targetActivity?: Activity;
+}
+
+export interface OptimisticPlusOneCacheTransaction {
+  rollback: () => void;
+  commit: (plusOnesCount: number, hasPlusOned: boolean) => void;
+}
+
+/**
+ * Snapshots matching feed, detail, and itinerary caches, applies optimistic +1 state
+ * across all three, and returns synchronous `rollback` and `commit` finalizers.
+ */
+export function applyOptimisticPlusOneCache(
+  queryClient: QueryClient,
+  { viewerKey, activityId, userDate, wasPlusOned, targetActivity }: OptimisticPlusOneCacheParams,
+): OptimisticPlusOneCacheTransaction {
+  const feedPrefixKey = buildActivitiesFeedPrefixKey(viewerKey);
+  const detailQueryKey = buildActivityDetailQueryKey(viewerKey, activityId);
+  const itineraryQueryKey = buildMyTonightQueryKey(viewerKey, userDate);
+
+  const previousFeeds = queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
+    queryKey: feedPrefixKey,
+  });
+  const previousDetail = queryClient.getQueryData<Activity>(detailQueryKey);
+  const previousItinerary = queryClient.getQueryData<GetMyTonightActivitiesResponse>(itineraryQueryKey);
+
+  queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
+    applyOptimisticPlusOneToFeed(prev, activityId, wasPlusOned),
+  );
+  queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
+    prev
+      ? {
+          ...prev,
+          hasPlusOned: !wasPlusOned,
+          plusOnesCount: wasPlusOned ? Math.max(0, prev.plusOnesCount - 1) : prev.plusOnesCount + 1,
+        }
+      : prev,
+  );
+  if (targetActivity) {
+    queryClient.setQueryData<GetMyTonightActivitiesResponse>(itineraryQueryKey, (prev) =>
+      !wasPlusOned
+        ? upsertActivityInItinerary(prev, {
+            ...targetActivity,
+            hasPlusOned: true,
+          })
+        : removeActivityFromItinerary(prev, activityId),
+    );
+  }
+
+  return {
+    rollback: () => {
+      for (const [queryKey, feedData] of previousFeeds) {
+        queryClient.setQueryData<ActivitiesFeedInfiniteData>(queryKey, feedData);
+      }
+      if (previousDetail !== undefined) {
+        queryClient.setQueryData<Activity>(detailQueryKey, previousDetail);
+      }
+      if (previousItinerary !== undefined) {
+        queryClient.setQueryData<GetMyTonightActivitiesResponse>(itineraryQueryKey, previousItinerary);
+      } else {
+        queryClient.removeQueries({ queryKey: itineraryQueryKey, exact: true });
+      }
+    },
+    commit: (plusOnesCount, hasPlusOned) => {
+      queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
+        applyServerPlusOneToFeed(prev, activityId, plusOnesCount, hasPlusOned),
+      );
+      queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
+        prev
+          ? {
+              ...prev,
+              plusOnesCount,
+              hasPlusOned,
+            }
+          : prev,
+      );
+      void queryClient.invalidateQueries({ queryKey: itineraryQueryKey });
+    },
   };
 }

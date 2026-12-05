@@ -51,6 +51,7 @@ interface FilledSlotCardProps {
   canMovePrevious: boolean;
   canMoveNext: boolean;
   isMovingSlot: boolean;
+  isDeleting: boolean;
   previousButtonRef: (el: HTMLButtonElement | null) => void;
   nextButtonRef: (el: HTMLButtonElement | null) => void;
   onMovePrevious: () => void;
@@ -64,6 +65,7 @@ export function FilledSlotCard({
   canMovePrevious,
   canMoveNext,
   isMovingSlot,
+  isDeleting,
   previousButtonRef,
   nextButtonRef,
   onMovePrevious,
@@ -96,7 +98,7 @@ export function FilledSlotCard({
                 title="Move plan earlier"
                 size={ButtonSize.XS}
                 variant={ButtonVariant.SECONDARY}
-                disabled={!canMovePrevious}
+                disabled={!canMovePrevious || isDeleting}
                 aria-disabled={isMovingSlot || undefined}
                 onClick={onMovePrevious}
               />
@@ -107,7 +109,7 @@ export function FilledSlotCard({
                 title="Move plan later"
                 size={ButtonSize.XS}
                 variant={ButtonVariant.SECONDARY}
-                disabled={!canMoveNext}
+                disabled={!canMoveNext || isDeleting}
                 aria-disabled={isMovingSlot || undefined}
                 onClick={onMoveNext}
               />
@@ -165,11 +167,12 @@ export function FilledSlotCard({
               variant={ButtonVariant.DANGER_GHOST}
               size={ButtonSize.XS}
               compact
+              isLoading={isDeleting}
               leftIcon={<Icon icon={Trash2} size={IconSize.SM} />}
               onClick={onDelete}
               title="Remove to free up this slot"
             >
-              Free
+              {isDeleting ? 'Freeing...' : 'Free'}
             </Button>
           </Row>
         </Stack>
