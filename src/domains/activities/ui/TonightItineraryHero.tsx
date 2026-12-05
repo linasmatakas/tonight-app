@@ -22,7 +22,7 @@ import {
 } from '#shared/types';
 import { ANIMATION_DURATION, ANIMATION_EASING } from '#shared/utils/animations';
 import { stringToDate } from '#shared/utils/date';
-import { Badge, Button, Card, Notice, Stack, Row, Icon } from '#shared/ui';
+import { Badge, Button, Card, Notice, Skeleton, Stack, Row, Icon } from '#shared/ui';
 import { EmptySlotCard, FilledSlotCard } from './TonightSlotCard';
 
 const SLOT_TRANSITION = {
@@ -98,7 +98,7 @@ interface TonightItineraryHeroProps {
 }
 
 export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHeroProps) {
-  const { slotActivities, loading, mySlotsUsed, maxSlots, loadError, refetch } = useTonightItinerary();
+  const { slotActivities, loading, isFetching, mySlotsUsed, maxSlots, loadError, refetch } = useTonightItinerary();
   const { runDeleteActivity, runMoveSlot, isMovingSlot } = useActivityActions();
   const { scope } = useFeedFilters();
   const openModal = useModal((s) => s.openModal);
@@ -236,17 +236,46 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
         </Stack>
 
         {/* 3 Slots Grid */}
-        {loadError ? (
+        {loading ? (
+          <div
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+            aria-busy="true"
+            aria-label="Loading tonight itinerary"
+          >
+            {slots.map((index) => (
+              <Card key={index} compact className="min-h-[125px]">
+                <Stack md between className="h-full">
+                  <Stack sm>
+                    <Row between>
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                      <Row xs>
+                        <Skeleton className="h-6 w-6 rounded-compact" />
+                        <Skeleton className="h-6 w-6 rounded-compact" />
+                      </Row>
+                    </Row>
+                    <Skeleton className="h-4 w-4/5" />
+                    <Skeleton className="h-3.5 w-3/5" />
+                  </Stack>
+                  <Row between>
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className="h-5 w-14" />
+                  </Row>
+                </Stack>
+              </Card>
+            ))}
+          </div>
+        ) : loadError ? (
           <Notice variant={NoticeVariant.DANGER} title="Couldn’t load your tonight itinerary">
             <Row between wrap sm>
               <span>{loadError}</span>
               <Button
                 variant={ButtonVariant.SECONDARY}
                 size={ButtonSize.XS}
+                isLoading={isFetching}
                 leftIcon={<Icon icon={RotateCcw} size={IconSize.XS} />}
                 onClick={actionRetryItinerary}
               >
-                Retry
+                {isFetching ? 'Retrying...' : 'Retry'}
               </Button>
             </Row>
           </Notice>

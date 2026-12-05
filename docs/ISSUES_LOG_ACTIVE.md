@@ -54,15 +54,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Expected**:
   - Normalize `.agents/hooks.json` to LF line endings (or ignore `.agents/` in `.prettierignore` if externally managed) so `bun run lint:all` passes cleanly.
 
-## BUG-008: Missing Loading & Retry States on Tonight Itinerary and Feed
-- **Severity**: Medium
-- **Area**: Activities / Queries (`src/domains/activities/ui/TonightItineraryHero.tsx`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/ui/MainFeed.tsx`, `src/domains/activities/state/useActivitiesFeed.ts`)
-- **Behavior**:
-  - `TonightItineraryHero` never renders a loading skeleton; during initial fetch it displays 3 clickable empty `"Add a Plan"` slots until real plans pop in.
-  - Clicking **Retry** on itinerary failure or **Try Again** on feed failure gives no loading feedback (`isPending` remains `false` in TanStack Query `error` state while `isFetching` is ignored), allowing repeat clicks to abort and restart the request.
-- **Expected**:
-  - Render slot skeletons while the itinerary is loading initially, and expose/bind `isFetching` (or `isRefetching`) to disable and show loading spinners on both Retry buttons while a retry is in flight.
-
 ## BUG-009: Wave Error State Too Subtle & Lacks Explicit Failure Feedback
 - **Severity**: Medium
 - **Area**: Activities / Feed Waves (`src/domains/activities/ui/FeedWaveDock.tsx`, `src/domains/activities/state/useFeedWaveReveal.ts`, `src/domains/activities/ui/MainFeed.tsx`)
@@ -71,23 +62,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Because `fetchMore` errors are muted globally to keep background prefetches quiet, explicit user-triggered wave loads and retries show no toast or clear confirmation when a retry fails again.
 - **Expected**:
   - Keep silent background prefetches quiet, but surface explicit wave-load / retry failures clearly (e.g., an error toast on explicit failure plus a more readable error/retry affordance on the dock).
-
-## BUG-010: Map View Swallows Feed Loading and Error States
-- **Severity**: Medium
-- **Area**: Activities / Map (`src/domains/activities/ui/MainFeed.tsx`)
-- **Behavior**:
-  - `view === FeedViewMode.MAP` renders `<TonightDashboardMap>` before the `loading` and `loadError` branches, showing an empty map (`0 venue pins`) with no loader, error notice, or Retry action when the feed is slow or fails.
-- **Expected**:
-  - Render the feed loading skeleton and error/retry state consistently across both Grid and Map views.
-
-## BUG-011: Activity Detail Modal Treats Network Errors as "Not Found" & Wipes Cached Card
-- **Severity**: Medium
-- **Area**: Activities / Detail Modal (`src/domains/activities/state/useActivityDetail.ts`, `src/domains/activities/ui/ActivityDetailModal.tsx`)
-- **Behavior**:
-  - `isNotFound` is `!isValidId || query.isError`, so transient network/5xx errors claim the plan was removed and provide no Retry button.
-  - Because `initialDataUpdatedAt: () => 0` forces a background refetch on open, if that refetch fails it replaces an already-loaded card from feed cache with the `"We couldn't find this tonight plan"` screen and also triggers the global `"Could not refresh data"` toast.
-- **Expected**:
-  - Differentiate true `404` / invalid ID from network/server failures (offering Retry for transient errors), and keep cached `activity` visible when a background refresh fails instead of replacing it with an empty error state.
 
 ## BUG-012: In-Flight Dedupe on `Free` / `+1` Fires Fake Success Toasts & Lacks Pending UI
 - **Severity**: Medium

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { Compass } from 'lucide-react';
+import { AlertTriangle, Compass, RotateCcw } from 'lucide-react';
 import { ActivityCardMode, AppRoutePath, IconSize, IconTone, ModalMaxWidth } from '#shared/types';
 import { useAuth } from '#domains/auth';
 import { EmptyState, Icon, Modal, Row, Skeleton, Stack } from '#shared/ui';
@@ -41,13 +41,17 @@ export function ActivityDetailModal({
   const user = useAuth((s) => s.user);
   const authLoading = useAuth((s) => s.loading);
 
-  const { activity, loading, isNotFound } = useActivityDetail({
+  const { activity, loading, isFetching, isNotFound, loadError, refetch } = useActivityDetail({
     activityId: resolvedActivityId,
     viewerKey: user?.id ?? 'guest',
     authLoading,
   });
 
-  const hasActivity = !loading && !isNotFound && Boolean(activity);
+  const actionRetryDetail = () => {
+    void refetch();
+  };
+
+  const hasActivity = !loading && !isNotFound && !loadError && Boolean(activity);
 
   return (
     <Modal
@@ -65,12 +69,28 @@ export function ActivityDetailModal({
           <Skeleton className="h-20 w-full rounded-control" />
           <Skeleton className="h-12 w-full rounded-control" />
         </Stack>
-      ) : !activity || isNotFound ? (
+      ) : isNotFound ? (
         <EmptyState
           icon={<Icon icon={Compass} size={IconSize.XL} tone={IconTone.ACCENT} />}
           title="We couldn't find this tonight plan"
           description="It may have been removed by its author or the link may be invalid."
           action={{
+            label: 'Back to Tonight Feed',
+            onClick: onClose,
+          }}
+        />
+      ) : loadError || !activity ? (
+        <EmptyState
+          icon={<Icon icon={AlertTriangle} size={IconSize.XL} tone={IconTone.DANGER} />}
+          title="Couldn’t load this tonight plan"
+          description={loadError ?? 'Please try again in a moment.'}
+          action={{
+            label: isFetching ? 'Retrying...' : 'Try Again',
+            icon: <Icon icon={RotateCcw} size={IconSize.SM} />,
+            onClick: actionRetryDetail,
+            isLoading: isFetching,
+          }}
+          secondaryAction={{
             label: 'Back to Tonight Feed',
             onClick: onClose,
           }}

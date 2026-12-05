@@ -274,6 +274,7 @@ export function useTonightItinerary() {
     myTonightActivities,
     slotActivities,
     loading: authLoading || (isAuthenticated && myTonightQuery.isPending),
+    isFetching: isAuthenticated && myTonightQuery.isFetching,
     loadError,
     refetch: myTonightQuery.refetch,
     isMovingSlot: moveSlotMutation.isPending,

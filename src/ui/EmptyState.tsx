@@ -12,6 +12,8 @@ export interface EmptyStateAction {
   onClick: () => void;
   icon?: React.ReactNode;
   variant?: ButtonVariant;
+  isLoading?: boolean;
+  disabled?: boolean;
 }
 
 export interface EmptyStateSecondaryAction {
@@ -81,6 +83,8 @@ export function EmptyState({
             <Button
               variant={action.variant || ButtonVariant.PRIMARY}
               size={ButtonSize.SM}
+              isLoading={action.isLoading}
+              disabled={action.disabled}
               onClick={action.onClick}
               leftIcon={action.icon}
             >

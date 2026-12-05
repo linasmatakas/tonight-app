@@ -40,6 +40,7 @@ export function MainFeed() {
     fetchNextPage,
     fetchNextPageError,
     loading,
+    isFetching,
     loadError,
     refetch,
     activeTonightDate,
@@ -109,27 +110,32 @@ export function MainFeed() {
           <Stack lg>
             <ScopeFilterBar activitiesCount={totalCount} />
 
-            {view === FeedViewMode.MAP ? (
-              <Suspense fallback={<Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />}>
-                <TonightDashboardMap activities={activities} />
-              </Suspense>
-            ) : loading ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <ActivityCardSkeleton key={i} />
-                ))}
-              </div>
+            {loading ? (
+              view === FeedViewMode.MAP ? (
+                <Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <ActivityCardSkeleton key={i} />
+                  ))}
+                </div>
+              )
             ) : loadError ? (
               <EmptyState
                 icon={<Icon icon={AlertTriangle} size={IconSize.XL} tone={IconTone.DANGER} />}
                 title="Couldn’t load tonight’s plans"
                 description={loadError}
                 action={{
-                  label: 'Try Again',
+                  label: isFetching ? 'Retrying...' : 'Try Again',
                   icon: <Icon icon={RotateCcw} size={IconSize.SM} />,
                   onClick: actionRetryFeed,
+                  isLoading: isFetching,
                 }}
               />
+            ) : view === FeedViewMode.MAP ? (
+              <Suspense fallback={<Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />}>
+                <TonightDashboardMap activities={activities} />
+              </Suspense>
             ) : activities.length > 0 ? (
               <FeedWaveList
                 waves={visibleWaves}

@@ -38,3 +38,24 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Resolution**:
   - Updated `isBackgroundQueryError` in `src/utils/queryError.ts` and `QueryCache.onError` in `src/shell/queryClient.ts` to inspect `Boolean(query.state.fetchMeta?.fetchMore)` so infinite next/previous page fetches are excluded from the global `"Could not refresh data"` error toast.
   - Silent `prefetchNextWave` failures now stay completely quiet, explicit wave load errors render solely inside `FeedWaveDock`, and genuine background refetch failures while stale data is visible continue to trigger the global toast.
+
+## BUG-008: Missing Loading & Retry States on Tonight Itinerary and Feed
+- **Severity**: Medium
+- **Area**: Activities / Queries (`src/domains/activities/ui/TonightItineraryHero.tsx`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/ui/MainFeed.tsx`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/ui/EmptyState.tsx`)
+- **Resolution**:
+  - Added optional `isLoading` and `disabled` props to `EmptyStateAction` in `src/ui/EmptyState.tsx` and forwarded them to the primary `Button`.
+  - Exposed `isFetching` from both `useTonightItinerary` and `useActivitiesFeed`, rendered 3 layout-preserving slot skeletons in `TonightItineraryHero` during initial load, and bound `isLoading={isFetching}` with `"Retrying..."` feedback on both the itinerary Retry and feed Try Again buttons.
+
+## BUG-010: Map View Swallows Feed Loading and Error States
+- **Severity**: Medium
+- **Area**: Activities / Map (`src/domains/activities/ui/MainFeed.tsx`)
+- **Resolution**:
+  - Moved the `loading` and `loadError` branches ahead of `view === FeedViewMode.MAP` in `MainFeed.tsx`, rendering a map-sized skeleton while loading and the shared error/retry `EmptyState` on failure across both Grid and Map views.
+
+## BUG-011: Activity Detail Modal Treats Network Errors as "Not Found" & Wipes Cached Card
+- **Severity**: Medium
+- **Area**: Activities / Detail Modal (`src/domains/activities/state/useActivityDetail.ts`, `src/domains/activities/ui/ActivityDetailModal.tsx`)
+- **Resolution**:
+  - Updated `useActivityDetail` to throw the underlying `ApiError` directly, treat `isNotFound` strictly as invalid ID or HTTP `404`, and resolve transient non-404 errors via `resolveLoadError` (preserving already-cached `activity` cards if a background refresh fails).
+  - Updated `ActivityDetailModal` to render a distinct transient-error `EmptyState` with a spinning **Try Again** button (`isFetching`) and secondary **Back to Tonight Feed** action while reserving `"We couldn't find this tonight plan"` for genuine 404/invalid IDs.
+

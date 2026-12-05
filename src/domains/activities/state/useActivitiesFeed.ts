@@ -174,6 +174,7 @@ export function useActivitiesFeed({
     fetchNextPage: feedQuery.fetchNextPage,
     fetchNextPageError,
     loading,
+    isFetching: feedQuery.isFetching,
     loadError,
     refetch: feedQuery.refetch,
     activeTonightDate,

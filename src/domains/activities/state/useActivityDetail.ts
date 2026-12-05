@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Activity, GetMyTonightActivitiesResponse } from '#shared/types';
-import { extractErrorMessage } from '#shared/services/apiClient';
+import { ApiError } from '#shared/services/apiClient';
+import { resolveLoadError } from '#shared/utils/queryError';
 import { activitiesApi } from '../services/activitiesApi';
 import {
   buildActivitiesFeedPrefixKey,
@@ -61,17 +62,25 @@ export function useActivityDetail({ activityId, viewerKey, authLoading }: UseAct
     queryFn: async () => {
       const res = await activitiesApi.getActivityById(activityId);
       if (!res.ok) {
-        throw new Error(extractErrorMessage(res.error, 'Activity not found'));
+        throw res.error;
       }
       return res.data.activity;
     },
   });
 
+  const isHttpNotFound = query.isError && query.error instanceof ApiError && query.error.status === 404;
+  const isNotFound = !isValidId || isHttpNotFound;
+  const loadError = isNotFound
+    ? undefined
+    : resolveLoadError(query, 'Could not load this tonight plan.', isValidId && !authLoading);
+
   return {
     activity: query.data,
     loading: isValidId && (authLoading || query.isPending),
+    isFetching: isValidId && query.isFetching,
     isInvalidId: !isValidId,
-    isNotFound: !isValidId || query.isError,
-    errorMessage: query.error instanceof Error ? query.error.message : undefined,
+    isNotFound,
+    loadError,
+    refetch: query.refetch,
   };
 }
