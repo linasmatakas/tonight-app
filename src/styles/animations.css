@@ -85,6 +85,22 @@
   animation: cassette-tape-glide 1.4s linear infinite;
 }
 
+@utility animate-cassette-tape-fast {
+  animation: cassette-tape-glide 0.45s linear infinite;
+}
+
+@utility animate-cassette-reel {
+  animation: spin 3.2s linear infinite;
+}
+
+@utility animate-cassette-reel-fast {
+  animation: spin 0.9s linear infinite;
+}
+
+@utility animate-paused {
+  animation-play-state: paused;
+}
+
 @utility animate-feed-card-enter {
   animation: feed-card-enter 220ms var(--ease-decelerate) backwards;
 }
@@ -110,6 +126,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-cassette-tape,
+  .animate-cassette-tape-fast,
+  .animate-cassette-reel,
+  .animate-cassette-reel-fast,
   .animate-intro-fade-in,
   .animate-intro-frame-enter,
   .animate-intro-pill-enter,

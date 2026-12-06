@@ -24,14 +24,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## BUG-007: `bun run lint:all` Fails Out of the Box on `.agents/hooks.json`
-- **Severity**: Low
-- **Area**: Tooling / Formatting (`.agents/hooks.json`, `.prettierrc`)
-- **Behavior**:
-  - `.agents/hooks.json` has CRLF (`\r\n`) line endings, failing `prettier --check .` (and `bun run lint:all`) since `.prettierrc` enforces `"endOfLine": "lf"`.
-- **Expected**:
-  - Normalize `.agents/hooks.json` to LF line endings (or ignore `.agents/` in `.prettierignore` if externally managed) so `bun run lint:all` passes cleanly.
-
 ## BUG-015: Silent Error Swallowing in Places Search & Transient Auth Hydration
 - **Severity**: Low
 - **Area**: Places / Auth (`src/domains/places/state/usePlacesSearch.ts`, `src/domains/places/ui/CitySelectorModal.tsx`, `src/domains/places/widgets/VenuePickerWithMap.tsx`, `src/domains/auth/store/useAuth.ts`)
@@ -40,30 +32,5 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Transient 5xx/network failures during `/api/auth/me` hydration preserve the auth token in `localStorage` but leave the UI silently in guest mode with no notice or retry path short of a full page reload.
 - **Expected**:
   - Surface lightweight inline error/retry states for failed city autocomplete and live venue search, and expose a recoverable session-retry notice when auth hydration fails transiently.
-
-## REFACTOR-002: Reuse Shared `Result` / `trySync` in `server/utils/activityCursor.ts`
-- **Severity**: Low
-- **Area**: Server / Activities (`server/utils/activityCursor.ts`, `src/utils/result.ts`)
-- **Behavior**:
-  - `activityCursor.ts` defines its own duplicate `CursorDecodeResult` union and uses an ad-hoc `try/catch` around `JSON.parse`, contradicting the `docs/ARCHITECTURE.md` Result invariant.
-- **Expected**:
-  - Replace the local result type and raw `try/catch` with `Result`, `trySync`, `ok`, and `err` from `#shared/utils/result`.
-
-## REFACTOR-003: Remove Browser Global Defaults from Column 4 `src/utils/viewport.ts`
-- **Severity**: Low
-- **Area**: Shared Utilities (`src/utils/viewport.ts`)
-- **Behavior**:
-  - `isRectOffscreen` reads `window.innerWidth` and `window.innerHeight` in default parameter expressions, coupling a Column 4 pure utility to browser globals.
-- **Expected**:
-  - Keep `src/utils/viewport.ts` pure by requiring explicit viewport dimensions from callers (or wrapping viewport reads inside `src/hooks/ui/`).
-
-## REFACTOR-006: Tokenize `src/styles/neon.css` & Clean Up `FeedWaveDock` Sizing / Inline Styles
-- **Severity**: Low
-- **Area**: Styling / Theme (`src/styles/neon.css`, `src/styles/animations.css`, `src/domains/activities/ui/FeedWaveDock.tsx`)
-- **Behavior**:
-  - `src/styles/neon.css` hardcodes raw `rgba(...)` values instead of referencing CSS custom properties from `src/styles/theme.css`.
-  - `FeedWaveDock.tsx` relies on coupled arbitrary pixel widths (`316/360`, `320/364`, `332/376`) and inline `style={{ animationDuration, animationPlayState }}` for 2 speeds × 2 play states, and cassette/reel animations are not covered by `prefers-reduced-motion`.
-- **Expected**:
-  - Derive neon utility colors from `theme.css` tokens (e.g. `color-mix(in srgb, var(--color-accent-fill) ...)`), replace coupled magic widths with container-relative sizing, replace inline animation styles with CSS classes/variants, and honor `prefers-reduced-motion` for `.animate-cassette-tape` and `CassetteReelRing`.
 
 

@@ -1,4 +1,5 @@
 import { FeedSortOrder } from '#shared/types';
+import { err, ok, trySync, type Result } from '#shared/utils/result';
 import { StoredActivity } from '../types';
 import { getTimeSlotSortOrder } from './timeSlot';
 
@@ -9,8 +10,6 @@ export interface ActivityCursorKey {
   createdAtMs: number;
   timeSlotOrder: number;
 }
-
-export type CursorDecodeResult = { ok: true; data: ActivityCursorKey } | { ok: false; error: string };
 
 const VALID_SORT_ORDERS = new Set<string>(Object.values(FeedSortOrder));
 
@@ -74,53 +73,49 @@ export function encodeActivityCursor(act: StoredActivity, sort: FeedSortOrder): 
 /**
  * Decodes and validates an opaque base64url cursor token against the active sort order.
  */
-export function decodeActivityCursor(raw: string, expectedSort: FeedSortOrder): CursorDecodeResult {
-  try {
+export function decodeActivityCursor(raw: string, expectedSort: FeedSortOrder): Result<ActivityCursorKey, string> {
+  const parsedResult = trySync<unknown>(() => {
     const decoded = Buffer.from(raw, 'base64url').toString('utf8');
-    const parsed: unknown = JSON.parse(decoded);
-    if (!parsed || typeof parsed !== 'object') {
-      return { ok: false, error: 'Invalid pagination cursor' };
-    }
+    return JSON.parse(decoded) as unknown;
+  });
 
-    const record = parsed as Record<string, unknown>;
-    const sort = record.sort;
-    const id = record.id;
-    const plusOnesCount = record.plusOnesCount;
-    const createdAtMs = record.createdAtMs;
-    const timeSlotOrder = record.timeSlotOrder;
-
-    if (
-      typeof sort !== 'string' ||
-      !VALID_SORT_ORDERS.has(sort) ||
-      typeof id !== 'number' ||
-      !Number.isFinite(id) ||
-      typeof plusOnesCount !== 'number' ||
-      !Number.isFinite(plusOnesCount) ||
-      typeof createdAtMs !== 'number' ||
-      !Number.isFinite(createdAtMs) ||
-      typeof timeSlotOrder !== 'number' ||
-      !Number.isFinite(timeSlotOrder)
-    ) {
-      return { ok: false, error: 'Malformed pagination cursor' };
-    }
-
-    if (sort !== expectedSort) {
-      return { ok: false, error: 'Pagination cursor does not match active sort order' };
-    }
-
-    return {
-      ok: true,
-      data: {
-        sort: sort as FeedSortOrder,
-        id,
-        plusOnesCount,
-        createdAtMs,
-        timeSlotOrder,
-      },
-    };
-  } catch {
-    return { ok: false, error: 'Invalid pagination cursor' };
+  if (!parsedResult.ok || !parsedResult.data || typeof parsedResult.data !== 'object') {
+    return err('Invalid pagination cursor');
   }
+
+  const record = parsedResult.data as Record<string, unknown>;
+  const sort = record.sort;
+  const id = record.id;
+  const plusOnesCount = record.plusOnesCount;
+  const createdAtMs = record.createdAtMs;
+  const timeSlotOrder = record.timeSlotOrder;
+
+  if (
+    typeof sort !== 'string' ||
+    !VALID_SORT_ORDERS.has(sort) ||
+    typeof id !== 'number' ||
+    !Number.isFinite(id) ||
+    typeof plusOnesCount !== 'number' ||
+    !Number.isFinite(plusOnesCount) ||
+    typeof createdAtMs !== 'number' ||
+    !Number.isFinite(createdAtMs) ||
+    typeof timeSlotOrder !== 'number' ||
+    !Number.isFinite(timeSlotOrder)
+  ) {
+    return err('Malformed pagination cursor');
+  }
+
+  if (sort !== expectedSort) {
+    return err('Pagination cursor does not match active sort order');
+  }
+
+  return ok({
+    sort: sort as FeedSortOrder,
+    id,
+    plusOnesCount,
+    createdAtMs,
+    timeSlotOrder,
+  });
 }
 
 /**

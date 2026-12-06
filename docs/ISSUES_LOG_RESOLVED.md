@@ -133,3 +133,29 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Measured untransformed `offsetWidth`/`offsetHeight` in `Tooltip.tsx` (eliminating the `scale-80` width shrink that shifted `TooltipPlacement.LEFT` into the button center on `BackToTopButton`) and initialized `effectivePlacement` from the requested placement so entrance transform origins align cleanly.
   - Applied a `28px` touch clearance gap (`TOUCH_TOOLTIP_GAP_PX`) when triggered via `useTouchLongPress` (vs. `8px` for pointer/keyboard), and disabled `BackToTopButton`'s tooltip when hidden (`disabled={!visible}`) with automatic dismissal on disable.
 
+## BUG-007: `bun run lint:all` Fails Out of the Box on `.agents/hooks.json`
+- **Severity**: Low
+- **Area**: Tooling / Formatting (`.agents/hooks.json`)
+- **Resolution**:
+  - Normalized `.agents/hooks.json` from CRLF to LF line endings so `prettier --check .` and `bun run lint:all` pass cleanly out of the box.
+
+## REFACTOR-002: Reuse Shared `Result` / `trySync` in `server/utils/activityCursor.ts`
+- **Severity**: Low
+- **Area**: Server / Activities (`server/utils/activityCursor.ts`)
+- **Resolution**:
+  - Removed the duplicate `CursorDecodeResult` union and raw `try/catch` in `server/utils/activityCursor.ts`, switching `decodeActivityCursor` to `Result`, `trySync`, `ok`, and `err` from `#shared/utils/result`.
+
+## REFACTOR-003: Remove Browser Global Defaults from Column 4 `src/utils/viewport.ts`
+- **Severity**: Low
+- **Area**: Shared Utilities (`src/utils/viewport.ts`, `src/ui/overlays/Tooltip.tsx`)
+- **Resolution**:
+  - Removed `window.innerWidth` / `window.innerHeight` default parameters from `isRectOffscreen` in `src/utils/viewport.ts` so it remains a pure Column 4 utility, and passed explicit viewport dimensions from `Tooltip.tsx`.
+
+## REFACTOR-006: Tokenize `src/styles/neon.css` & Clean Up `FeedWaveDock` Sizing / Inline Styles
+- **Severity**: Low
+- **Area**: Styling / Theme (`src/styles/neon.css`, `src/styles/animations.css`, `src/domains/activities/ui/FeedWaveDock.tsx`)
+- **Resolution**:
+  - Replaced all hardcoded `rgba(...)` values in `src/styles/neon.css` with `color-mix(in srgb, ...)` expressions derived from `src/styles/theme.css` tokens.
+  - Added CSS utilities (`animate-cassette-tape-fast`, `animate-cassette-reel`, `animate-cassette-reel-fast`, `animate-paused`) with `prefers-reduced-motion: reduce` support in `src/styles/animations.css`.
+  - Removed inline animation `style` objects and coupled pixel widths in `FeedWaveDock.tsx` by anchoring the cassette shell, contact shadow, and wet reel bounce lights inside a single sized container.
+

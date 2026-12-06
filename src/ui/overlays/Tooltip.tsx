@@ -128,8 +128,10 @@ export function Tooltip({
       return;
     }
 
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
     const triggerRect = containerEl.getBoundingClientRect();
-    if (isRectOffscreen(triggerRect)) {
+    if (isRectOffscreen(triggerRect, viewportWidth, viewportHeight)) {
       dismissTooltip();
       return;
     }
@@ -139,8 +141,6 @@ export function Tooltip({
       tooltipEl.offsetWidth === 0 || tooltipEl.offsetHeight === 0 ? tooltipEl.getBoundingClientRect() : undefined;
     const tooltipWidth = tooltipEl.offsetWidth || fallbackRect?.width || 0;
     const tooltipHeight = tooltipEl.offsetHeight || fallbackRect?.height || 0;
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
 
     const padding = VIEWPORT_EDGE_PADDING_PX;
     const gap = isTouchTriggeredRef.current ? TOUCH_TOOLTIP_GAP_PX : POINTER_TOOLTIP_GAP_PX;
