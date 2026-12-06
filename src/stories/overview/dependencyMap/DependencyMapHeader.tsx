@@ -7,6 +7,7 @@ import {
   EyeOff,
   FileCode2,
   HelpCircle,
+  Layers,
   Network,
   RotateCcw,
   Route,
@@ -124,6 +125,18 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
           <FileCode2 className="h-3.5 w-3.5 text-zinc-300" />
           <span>{view.showLoc ? 'LOC: On' : 'LOC: Off'}</span>
         </OverviewFilterButton>
+
+        {view.collapsiblePrivateDomains.size > 0 && (
+          <OverviewFilterButton
+            active={view.allPrivateExpanded}
+            activeClassName="border-orange-500/70 bg-orange-950/50 text-orange-200"
+            title="Expand or collapse all domain Private logic groups (state/, services/, utils/)"
+            onClick={actions.actionToggleAllPrivate}
+          >
+            <Layers className="h-3.5 w-3.5 text-orange-400" />
+            <span>{view.allPrivateExpanded ? 'Private: Expanded' : 'Private: Grouped'}</span>
+          </OverviewFilterButton>
+        )}
 
         <OverviewFilterButton
           active={view.showTypesAndData}

@@ -53,7 +53,7 @@ export interface LeftZonePartition {
   sharedCol2Groups: CategoryGroup[];
 }
 
-function getDomainKey(node: SrcGraphNode): string | undefined {
+export function getDomainKey(node: SrcGraphNode): string | undefined {
   const domainFile = node.memberFiles.find((f) => f.startsWith('src/domains/'));
   if (!domainFile) {
     return undefined;
@@ -61,7 +61,7 @@ function getDomainKey(node: SrcGraphNode): string | undefined {
   return domainFile.slice('src/domains/'.length).split('/')[0];
 }
 
-function formatDomainLabel(key: string): string {
+export function formatDomainLabel(key: string): string {
   return `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
 }
 

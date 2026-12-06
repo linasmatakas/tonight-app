@@ -24,6 +24,7 @@ import {
   partitionLeftZoneGroups,
   partitionVisibleNeighbors,
 } from './dependencyMapUtils';
+import { projectCollapsedPrivateDomains } from './privateDomainProjection';
 
 export interface DependencyMapViewState {
   showTypesAndData: boolean;
@@ -35,6 +36,9 @@ export interface DependencyMapViewState {
   showTransitive: boolean;
   showRulesModal: boolean;
   inspectorHeight: number;
+  expandedPrivateDomains: ReadonlySet<string>;
+  collapsiblePrivateDomains: ReadonlySet<string>;
+  allPrivateExpanded: boolean;
 }
 
 export interface DependencyMapSelection {
@@ -74,6 +78,8 @@ export interface DependencyMapActions {
   actionToggleHideUnconnected: () => void;
   actionToggleShowTransitive: () => void;
   actionToggleRulesModal: () => void;
+  actionToggleDomainPrivate: (domainKey: string) => () => void;
+  actionToggleAllPrivate: () => void;
   registerNodeRef: (nodeId: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
   registerRouteRef: (routePath: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
 }
@@ -82,7 +88,18 @@ export function useDependencyMapState(
   graphPayload: SrcDependencyGraphPayload,
   registeredRoutes: readonly AppRouteSummary[] = [],
 ) {
-  const { nodes, edges, violations, rules, sourceAudit, summary } = graphPayload;
+  const { nodes: rawNodes, edges: rawEdges, violations: rawViolations, rules, sourceAudit, summary } = graphPayload;
+
+  const [expandedPrivateDomains, setExpandedPrivateDomains] = useState<Set<string>>(() => new Set());
+
+  const projected = useMemo(
+    () => projectCollapsedPrivateDomains(rawNodes, rawEdges, rawViolations, expandedPrivateDomains),
+    [rawNodes, rawEdges, rawViolations, expandedPrivateDomains],
+  );
+  const { nodes, edges, violations, collapsibleDomainKeys } = projected;
+  const allPrivateExpanded =
+    collapsibleDomainKeys.size > 0 &&
+    Array.from(collapsibleDomainKeys).every((domainKey) => expandedPrivateDomains.has(domainKey));
 
   const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
 
@@ -133,15 +150,15 @@ export function useDependencyMapState(
   const nodeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const routeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  const typesAndDataCount = useMemo(() => nodes.filter((n) => isTypesOrDataCategory(n.category)).length, [nodes]);
+  const typesAndDataCount = useMemo(() => rawNodes.filter((n) => isTypesOrDataCategory(n.category)).length, [rawNodes]);
 
   const activeSingleCallerCount = useMemo(
     () =>
-      nodes.filter(
+      rawNodes.filter(
         (n) =>
           (showTypesAndData || !isTypesOrDataCategory(n.category)) && n.scopeStatus === ScopeHealthStatus.SINGLE_CALLER,
       ).length,
-    [nodes, showTypesAndData],
+    [rawNodes, showTypesAndData],
   );
 
   const selectedNode = selectedNodeId ? nodeById.get(selectedNodeId) : undefined;
@@ -356,6 +373,55 @@ export function useDependencyMapState(
     });
   }, []);
 
+  const syncSelectionForPrivateDomains = useCallback(
+    (nextExpanded: ReadonlySet<string>) => {
+      const nextProjected = projectCollapsedPrivateDomains(rawNodes, rawEdges, rawViolations, nextExpanded);
+      const nextNodeIds = new Set(nextProjected.nodes.map((n) => n.id));
+      const remapOrDrop = (id: string): string | undefined => {
+        const remapped = nextProjected.idRemap.get(id) ?? id;
+        return nextNodeIds.has(remapped) ? remapped : undefined;
+      };
+
+      setSelectedNodeId((prev) => (prev ? remapOrDrop(prev) : undefined));
+      setNavigationTrail((prevTrail) => {
+        const deduped: string[] = [];
+        for (const id of prevTrail) {
+          const nextId = remapOrDrop(id);
+          if (nextId && !deduped.includes(nextId)) {
+            deduped.push(nextId);
+          }
+        }
+        return deduped;
+      });
+    },
+    [rawNodes, rawEdges, rawViolations],
+  );
+
+  const actionToggleDomainPrivate = useCallback(
+    (domainKey: string) => () => {
+      setExpandedPrivateDomains((prev) => {
+        const next = new Set(prev);
+        if (next.has(domainKey)) {
+          next.delete(domainKey);
+        } else {
+          next.add(domainKey);
+        }
+        syncSelectionForPrivateDomains(next);
+        return next;
+      });
+    },
+    [syncSelectionForPrivateDomains],
+  );
+
+  const actionToggleAllPrivate = useCallback(() => {
+    setExpandedPrivateDomains((prev) => {
+      const shouldExpandAll = !Array.from(collapsibleDomainKeys).every((key) => prev.has(key));
+      const next = shouldExpandAll ? new Set(collapsibleDomainKeys) : new Set<string>();
+      syncSelectionForPrivateDomains(next);
+      return next;
+    });
+  }, [collapsibleDomainKeys, syncSelectionForPrivateDomains]);
+
   const registerNodeRef = useCallback(
     (nodeId: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => {
       if (element) {
@@ -408,6 +474,9 @@ export function useDependencyMapState(
     showTransitive,
     showRulesModal,
     inspectorHeight,
+    expandedPrivateDomains,
+    collapsiblePrivateDomains: collapsibleDomainKeys,
+    allPrivateExpanded,
   };
 
   const selection: DependencyMapSelection = {
@@ -440,6 +509,8 @@ export function useDependencyMapState(
     actionToggleHideUnconnected,
     actionToggleShowTransitive,
     actionToggleRulesModal,
+    actionToggleDomainPrivate,
+    actionToggleAllPrivate,
     registerNodeRef,
     registerRouteRef,
   };

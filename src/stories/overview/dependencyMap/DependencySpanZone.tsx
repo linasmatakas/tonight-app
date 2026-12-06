@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { DependencyTier, SrcLayerCategory, type SrcGraphNode } from '#storybook/overview/dependencyGraphTypes';
 import { CATEGORY_META, TIER_THEMES } from './dependencyMapConfig';
 import type { LeftZonePartition } from './dependencyMapUtils';
@@ -97,10 +98,16 @@ export const DependencySpanZone: React.FC<DependencySpanZoneProps> = ({
 
           <div className="space-y-2.5">
             {domainGroups.map((domain) => {
+              const isPrivateCollapsible = view.collapsiblePrivateDomains.has(domain.key);
+              const isPrivateExpanded = view.expandedPrivateDomains.has(domain.key);
+              const isPrivateCollapsedSingleton = isPrivateCollapsible && !isPrivateExpanded;
+
               const privateFolderNames = [
-                domain.privateNodes.some((n) => n.category === SrcLayerCategory.STATE) ? 'state' : undefined,
-                domain.privateNodes.some((n) => n.category === SrcLayerCategory.SERVICES) ? 'services' : undefined,
-                domain.privateNodes.some((n) => n.category === SrcLayerCategory.UTILS) ? 'utils' : undefined,
+                domain.privateNodes.some((n) => n.memberFiles.some((f) => f.includes('/state/'))) ? 'state' : undefined,
+                domain.privateNodes.some((n) => n.memberFiles.some((f) => f.includes('/services/')))
+                  ? 'services'
+                  : undefined,
+                domain.privateNodes.some((n) => n.memberFiles.some((f) => f.includes('/utils/'))) ? 'utils' : undefined,
               ].filter((v): v is string => v !== undefined);
               const privateSubfolders =
                 privateFolderNames.length > 1
@@ -195,18 +202,51 @@ export const DependencySpanZone: React.FC<DependencySpanZoneProps> = ({
                                   : 'space-y-2'
                               }
                             >
-                              <div className="flex flex-wrap items-baseline justify-between gap-1">
-                                <span
-                                  className={`inline-flex items-center gap-1.5 text-xs font-semibold ${col2Theme.groupTitle}`}
-                                >
-                                  {getCategoryIcon(SrcLayerCategory.STATE, 'h-3.5 w-3.5 shrink-0')}
-                                  <span>Private</span>
-                                </span>
+                              <div className="flex flex-wrap items-center justify-between gap-1">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <span
+                                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${col2Theme.groupTitle}`}
+                                  >
+                                    {getCategoryIcon(SrcLayerCategory.STATE, 'h-3.5 w-3.5 shrink-0')}
+                                    <span>Private</span>
+                                  </span>
+                                  {isPrivateCollapsible && (
+                                    <button
+                                      type="button"
+                                      onClick={actions.actionToggleDomainPrivate(domain.key)}
+                                      aria-expanded={isPrivateExpanded}
+                                      title={
+                                        isPrivateExpanded
+                                          ? `Collapse ${domain.label} private modules into one card`
+                                          : `Expand ${domain.label} private modules into individual cards`
+                                      }
+                                      className="inline-flex items-center gap-0.5 rounded border border-orange-500/35 bg-orange-950/40 px-1.5 py-0.5 font-mono text-[10px] font-medium text-orange-200 transition-colors hover:border-orange-400/70 hover:bg-orange-900/50 cursor-pointer"
+                                    >
+                                      {isPrivateExpanded ? (
+                                        <>
+                                          <ChevronDown className="h-3 w-3" />
+                                          <span>Collapse</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <ChevronRight className="h-3 w-3" />
+                                          <span>Expand</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
+                                </div>
                                 <code className={`font-mono text-[11px] ${col2Theme.groupFolder}`}>
                                   (domains/{domain.key}/{privateSubfolders})
                                 </code>
                               </div>
-                              <div className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
+                              <div
+                                className={
+                                  isPrivateCollapsedSingleton
+                                    ? 'grid grid-cols-1 gap-2'
+                                    : 'grid grid-cols-1 gap-2 2xl:grid-cols-2'
+                                }
+                              >
                                 {domain.privateNodes.map((node) => (
                                   <DependencyNodeCard
                                     key={node.id}
