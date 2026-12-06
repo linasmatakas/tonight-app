@@ -159,3 +159,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Added CSS utilities (`animate-cassette-tape-fast`, `animate-cassette-reel`, `animate-cassette-reel-fast`, `animate-paused`) with `prefers-reduced-motion: reduce` support in `src/styles/animations.css`.
   - Removed inline animation `style` objects and coupled pixel widths in `FeedWaveDock.tsx` by anchoring the cassette shell, contact shadow, and wet reel bounce lights inside a single sized container.
 
+## BUG-015: Silent Error Swallowing in Places Search & Transient Auth Hydration
+- **Severity**: Low
+- **Area**: Places / Auth (`src/domains/places/state/usePlacesSearch.ts`, `src/ui/forms/Autocomplete.tsx`, `src/ui/forms/DropdownListbox.tsx`, `src/domains/places/ui/CitySelectorModal.tsx`, `src/domains/places/ui/LocationSearchBar.tsx`, `src/domains/places/widgets/VenuePickerWithMap.tsx`, `src/domains/auth/store/useAuth.ts`, `src/shell/useAuthSessionBridge.ts`)
+- **Resolution**:
+  - Exposed `error` (via `resolveLoadError`) and `refetch` from `useCityAutocomplete` and `useVenueSearch` in `usePlacesSearch.ts`, removing the silent `POPULAR_CITIES` fallback when a typed city search fails or returns empty.
+  - Added reusable `searchError` / `onRetrySearch` support to `Autocomplete` (`DropdownListbox.statusBanner`), wiring compact inline retry states into `LocationSearchBar`, `VenuePickerWithMap`, and `CitySelectorModal`.
+  - Updated `hydrateSession` in `useAuth.ts` to return a `Result<void, string>` on transient 5xx/network `/api/auth/me` failures and extracted `useAuthSessionBridge.ts` to trigger a StrictMode-safe warning toast with a **Retry** action alongside auth-to-cache synchronization.
+

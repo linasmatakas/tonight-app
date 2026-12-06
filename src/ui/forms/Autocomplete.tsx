@@ -1,8 +1,9 @@
 import React, { useCallback } from 'react';
-import { Loader2, X } from 'lucide-react';
-import { IconSize, IconTone, type FormFieldControlProps } from '#shared/types';
+import { Loader2, RotateCcw, X } from 'lucide-react';
+import { ButtonSize, ButtonVariant, IconSize, IconTone, type FormFieldControlProps } from '#shared/types';
 import { useFormFieldProps, useDropdownListbox } from '#shared/hooks/ui';
 import { cn } from '#shared/utils/classNames';
+import { Button } from '../Button';
 import { Icon } from '../Icon';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { DropdownListbox, DropdownOptionItem } from './DropdownListbox';
@@ -36,6 +37,10 @@ export interface AutocompleteProps<T> extends FormFieldControlProps<string, unkn
   isLoading?: boolean;
   /** Optional uppercase section heading inside the top of the dropdown menu. */
   headerLabel?: string;
+  /** Optional inline lookup error shown inside the dropdown menu without blocking fallback options. */
+  searchError?: string;
+  /** Optional retry callback paired with `searchError`. */
+  onRetrySearch?: () => void;
   /**
    * Message displayed when `options` is empty and `isLoading` is false.
    * @default 'No results found.'
@@ -81,6 +86,8 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
     placeholder = 'Search...',
     isLoading = false,
     headerLabel,
+    searchError,
+    onRetrySearch,
     emptyStateMessage = 'No results found.',
     selectedOptionKey,
     leftElement,
@@ -232,6 +239,27 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
           ariaLabel={ariaLabel || (wrapperProps.label ? `${wrapperProps.label} suggestions` : 'Suggestions')}
           ariaLabelledBy={ariaLabelledBy || (!ariaLabel && wrapperProps.label ? wrapperProps.labelId : undefined)}
           headerLabel={headerLabel}
+          statusBanner={
+            searchError ? (
+              <div className="mb-1 flex items-center justify-between gap-2 rounded-compact border border-warning-line bg-warning-surface px-2.5 py-1.5 text-body-small text-warning-content">
+                <span className="min-w-0 truncate">{searchError}</span>
+                {onRetrySearch && (
+                  <Button
+                    type="button"
+                    variant={ButtonVariant.SECONDARY}
+                    size={ButtonSize.XS}
+                    compact
+                    isLoading={isLoading}
+                    leftIcon={<Icon icon={RotateCcw} size={IconSize.XS} />}
+                    onClick={onRetrySearch}
+                    className="shrink-0"
+                  >
+                    Retry
+                  </Button>
+                )}
+              </div>
+            ) : undefined
+          }
           emptyStateMessage={!isLoading ? emptyStateMessage : undefined}
         >
           {options.map((option, idx) => {

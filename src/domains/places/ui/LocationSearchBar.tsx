@@ -14,7 +14,12 @@ export function LocationSearchBar() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
-  const { results: suggestions, isLoading } = useCityAutocomplete({
+  const {
+    results: suggestions,
+    isLoading,
+    error: searchError,
+    refetch: refetchCities,
+  } = useCityAutocomplete({
     query: inputValue,
     enabled: isOpen,
     debounceMs: 180,
@@ -42,6 +47,10 @@ export function LocationSearchBar() {
     openModal(ModalType.CITY_SELECTOR);
   };
 
+  const actionRetrySearch = () => {
+    refetchCities();
+  };
+
   return (
     <Autocomplete<CityOption>
       className="w-full sm:w-[320px] lg:w-[380px] max-w-full shrink-0"
@@ -56,7 +65,11 @@ export function LocationSearchBar() {
       selectedOptionKey={`${selectedCity.city}-${selectedCity.region}-${selectedCity.country}-selected`}
       isLoading={isLoading}
       headerLabel={inputValue.trim() ? 'Verified Cities' : 'Popular Cities'}
-      emptyStateMessage="No matching cities found. Try typing city name (e.g. Austin, Paris, Tokyo)."
+      searchError={searchError}
+      onRetrySearch={actionRetrySearch}
+      emptyStateMessage={
+        searchError ? undefined : 'No matching cities found. Try typing city name (e.g. Austin, Paris, Tokyo).'
+      }
       placeholder="Search city or destination..."
       leftElement={<Icon icon={MapPin} size={IconSize.MD} tone={IconTone.ACCENT} />}
       rightElement={

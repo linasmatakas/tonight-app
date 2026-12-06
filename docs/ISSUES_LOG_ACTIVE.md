@@ -24,13 +24,4 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## BUG-015: Silent Error Swallowing in Places Search & Transient Auth Hydration
-- **Severity**: Low
-- **Area**: Places / Auth (`src/domains/places/state/usePlacesSearch.ts`, `src/domains/places/ui/CitySelectorModal.tsx`, `src/domains/places/widgets/VenuePickerWithMap.tsx`, `src/domains/auth/store/useAuth.ts`)
-- **Behavior**:
-  - Failed city autocomplete silently falls back to `POPULAR_CITIES` under `"Autocompleted Results"`; failed live venue search silently returns `[]` with no error notice.
-  - Transient 5xx/network failures during `/api/auth/me` hydration preserve the auth token in `localStorage` but leave the UI silently in guest mode with no notice or retry path short of a full page reload.
-- **Expected**:
-  - Surface lightweight inline error/retry states for failed city autocomplete and live venue search, and expose a recoverable session-retry notice when auth hydration fails transiently.
-
 

@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { MapPin, Search, Check, Loader2, Clock } from 'lucide-react';
+import { MapPin, Search, Check, Loader2, Clock, RotateCcw } from 'lucide-react';
 import { useToast } from '#shared/store/ui';
 import { getCityMetadata } from '../utils/cityMetadata';
 import {
   CityOption,
   CitySelectorPayload,
   BaseModalProps,
+  ButtonVariant,
+  ButtonSize,
+  NoticeVariant,
   SelectableItemVariant,
   ToastVariant,
   LabelVariant,
@@ -19,7 +22,7 @@ import {
 } from '#shared/types';
 import { useSelectedCity } from '../store/useSelectedCity';
 import { useCityAutocomplete } from '../state/usePlacesSearch';
-import { Modal, InputField, Label, SelectableItem, Badge, Stack, Row, Icon } from '#shared/ui';
+import { Modal, InputField, Label, SelectableItem, Badge, Button, Notice, Stack, Row, Icon } from '#shared/ui';
 
 export type CitySelectorModalProps = BaseModalProps<CitySelectorPayload>;
 
@@ -29,7 +32,12 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
   const setSelectedCity = useSelectedCity((s) => s.setSelectedCity);
 
   const [searchQuery, setSearchQuery] = useState(payload?.initialQuery || '');
-  const { results: autocompleteResults, isLoading } = useCityAutocomplete({
+  const {
+    results: autocompleteResults,
+    isLoading,
+    error: searchError,
+    refetch: refetchCities,
+  } = useCityAutocomplete({
     query: searchQuery,
     enabled: isOpen,
     debounceMs: 280,
@@ -43,6 +51,10 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
 
   const actionChangeSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
+  };
+
+  const actionRetrySearch = () => {
+    refetchCities();
   };
 
   return (
@@ -71,6 +83,26 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
           rightElement={isLoading ? <Icon icon={Loader2} size={IconSize.MD} tone={IconTone.ACCENT} spin /> : undefined}
         />
 
+        {/* Inline Search Error & Retry */}
+        {searchError && (
+          <Notice variant={NoticeVariant.WARNING} compact>
+            <Row between sm>
+              <span className="min-w-0 flex-1">{searchError}</span>
+              <Button
+                variant={ButtonVariant.SECONDARY}
+                size={ButtonSize.XS}
+                compact
+                isLoading={isLoading}
+                leftIcon={<Icon icon={RotateCcw} size={IconSize.XS} />}
+                onClick={actionRetrySearch}
+                className="shrink-0"
+              >
+                Retry
+              </Button>
+            </Row>
+          </Notice>
+        )}
+
         {/* Section Header */}
         <Label
           as={LabelAsTag.DIV}
@@ -88,7 +120,7 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
           className="max-h-64 overflow-y-auto p-1 scroll-py-1"
         >
           <Stack xs>
-            {autocompleteResults.length === 0 && !isLoading ? (
+            {autocompleteResults.length === 0 && !isLoading && !searchError ? (
               <div className="p-4 text-center text-body-muted">
                 No autocompleted cities match "{searchQuery}". Please search a recognized city or town.
               </div>

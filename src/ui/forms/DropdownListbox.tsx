@@ -15,6 +15,7 @@ export interface DropdownListboxProps {
   ariaLabel?: string;
   ariaLabelledBy?: string;
   headerLabel?: string;
+  statusBanner?: React.ReactNode;
   emptyStateMessage?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
@@ -47,6 +48,7 @@ export function DropdownListbox({
   ariaLabel,
   ariaLabelledBy,
   headerLabel,
+  statusBanner,
   emptyStateMessage,
   className = '',
   children,
@@ -206,6 +208,8 @@ export function DropdownListbox({
               <span>{headerLabel}</span>
             </Label>
           )}
+
+          {statusBanner}
 
           {hasChildren
             ? children

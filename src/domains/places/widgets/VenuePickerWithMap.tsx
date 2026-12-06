@@ -106,6 +106,8 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     results: effectiveLiveResults,
     source: effectiveLiveSource,
     isLoading: isSearchingLive,
+    error: liveSearchError,
+    refetch: refetchLiveVenues,
   } = useVenueSearch({
     query: activeVenue,
     city,
@@ -295,6 +297,10 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     setIsOpenDropdown((prev) => !prev);
   };
 
+  const actionRetryLiveSearch = () => {
+    refetchLiveVenues();
+  };
+
   type CombinedVenueOption = { kind: 'live'; item: PlaceSearchResult } | { kind: 'curated'; item: VenueSuggestion };
 
   const combinedVenueOptions: CombinedVenueOption[] = [
@@ -318,6 +324,8 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
         getKey={(opt) => (opt.kind === 'live' ? `live-${opt.item.id}` : `curated-${opt.item.id}`)}
         getDisplayValue={(opt) => opt.item.name}
         isLoading={isSearchingLive}
+        searchError={liveSearchError ? 'Live search unavailable' : undefined}
+        onRetrySearch={actionRetryLiveSearch}
         headerLabel={
           effectiveLiveResults.length > 0
             ? effectiveLiveSource === 'google'

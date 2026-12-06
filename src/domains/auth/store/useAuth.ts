@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { User, AuthFormField, StorageKey, RegisterRequestPayload, UpdateProfilePayload } from '#shared/types';
+import { err, ok, type Result } from '#shared/utils/result';
 import { authApi } from '../services/authApi';
 import { resolveAuthError } from '../utils/authErrors';
 import { getStorageItem, setStorageItem, removeStorageItem } from '#shared/services/storageService';
@@ -18,7 +19,7 @@ export interface AuthStoreState {
   token?: string;
   /** True only while validating a persisted session token on initial app boot. */
   loading: boolean;
-  hydrateSession: () => Promise<void>;
+  hydrateSession: () => Promise<Result<void, string>>;
   loginWithEmail: (email: string, password?: string) => Promise<AuthActionResult>;
   registerWithEmail: (data: RegisterRequestPayload) => Promise<AuthActionResult>;
   updateProfile: (data: UpdateProfilePayload) => Promise<AuthActionResult>;
@@ -27,7 +28,7 @@ export interface AuthStoreState {
   regenerateAlias: () => Promise<RegenerateAliasResult>;
 }
 
-let initPromise: Promise<void> | undefined;
+let initPromise: Promise<Result<void, string>> | undefined;
 let sessionRevision = 0;
 
 function getAuthIdentitySignature(user?: User): string {
@@ -48,7 +49,7 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
   token: initialToken,
   loading: Boolean(initialToken),
 
-  hydrateSession: (): Promise<void> => {
+  hydrateSession: (): Promise<Result<void, string>> => {
     if (initPromise) {
       return initPromise;
     }
@@ -58,15 +59,19 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
       if (get().loading) {
         set({ loading: false });
       }
-      initPromise = Promise.resolve();
+      initPromise = Promise.resolve(ok(undefined));
       return initPromise;
     }
 
+    if (!get().loading) {
+      set({ loading: true });
+    }
+
     const startRevision = sessionRevision;
-    initPromise = (async () => {
+    initPromise = (async (): Promise<Result<void, string>> => {
       const res = await authApi.getCurrentUser(AUTH_ME_CANCEL_GROUP);
       if (sessionRevision !== startRevision) {
-        return;
+        return ok(undefined);
       }
 
       if (res.ok) {
@@ -75,13 +80,13 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
           token: storedToken,
           loading: false,
         });
-        return;
+        return ok(undefined);
       }
 
       if (res.error.isAborted) {
         initPromise = undefined;
         set({ loading: false });
-        return;
+        return ok(undefined);
       }
 
       const isRejectedToken = res.error.status === 401 || res.error.status === 403;
@@ -92,7 +97,7 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
           token: undefined,
           loading: false,
         });
-        return;
+        return ok(undefined);
       }
 
       // Transient network or 5xx error: keep stored token intact so a brief outage does not log the user out
@@ -101,6 +106,7 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
         user: undefined,
         loading: false,
       });
+      return err(res.error.message || 'Could not restore your session.');
     })();
 
     return initPromise;
@@ -115,7 +121,7 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
     }
 
     sessionRevision += 1;
-    initPromise = Promise.resolve();
+    initPromise = Promise.resolve(ok(undefined));
     setStorageItem(StorageKey.AUTH_TOKEN, res.data.token);
     set({ user: res.data.user, token: res.data.token, loading: false });
     return { ok: true, user: res.data.user };
@@ -133,7 +139,7 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
     }
 
     sessionRevision += 1;
-    initPromise = Promise.resolve();
+    initPromise = Promise.resolve(ok(undefined));
     setStorageItem(StorageKey.AUTH_TOKEN, res.data.token);
     set({ user: res.data.user, token: res.data.token, loading: false });
     return { ok: true, user: res.data.user };
@@ -166,7 +172,7 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
   logout: () => {
     const prevToken = get().token;
     sessionRevision += 1;
-    initPromise = Promise.resolve();
+    initPromise = Promise.resolve(ok(undefined));
     removeStorageItem(StorageKey.AUTH_TOKEN);
     set({ token: undefined, user: undefined, loading: false });
     if (prevToken) {

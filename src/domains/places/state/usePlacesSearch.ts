@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useDebouncedValue } from '#shared/hooks/useDebouncedValue';
 import {
@@ -9,6 +10,7 @@ import {
   ReverseGeocodeResponse,
 } from '#shared/types';
 import type { ApiResult } from '#shared/services/apiClient';
+import { resolveLoadError } from '#shared/utils/queryError';
 import { POPULAR_CITIES } from '#shared/data/categories';
 import { placesApi } from '../services/placesApi';
 
@@ -43,16 +45,25 @@ export function useCityAutocomplete({ query, enabled, debounceMs = 180 }: UseCit
   });
 
   const isDebouncing = enabled && trimmed.length > 0 && trimmed !== debouncedQuery;
-  const results =
-    trimmed.length === 0
-      ? POPULAR_CITIES
-      : autocompleteQuery.data && autocompleteQuery.data.length > 0
-        ? autocompleteQuery.data
-        : POPULAR_CITIES;
+  const error =
+    trimmed.length > 0 && !isDebouncing
+      ? resolveLoadError(autocompleteQuery, 'Could not search cities right now.', shouldFetch)
+      : undefined;
+
+  const results = trimmed.length === 0 ? POPULAR_CITIES : (autocompleteQuery.data ?? []);
+
+  const { refetch: runRefetch } = autocompleteQuery;
+  const refetch = useCallback(() => {
+    if (shouldFetch) {
+      void runRefetch();
+    }
+  }, [runRefetch, shouldFetch]);
 
   return {
     results,
     isLoading: isDebouncing || (shouldFetch && autocompleteQuery.isFetching),
+    error,
+    refetch,
   };
 }
 
@@ -71,6 +82,8 @@ export function useVenueSearch({ query, city, center, enabled = true, debounceMs
   results: PlaceSearchResult[];
   source: PlaceSource | undefined;
   isLoading: boolean;
+  error: string | undefined;
+  refetch: () => void;
 } {
   const trimmed = query.trim();
   const debouncedQuery = useDebouncedValue(trimmed, debounceMs);
@@ -97,6 +110,17 @@ export function useVenueSearch({ query, city, center, enabled = true, debounceMs
   });
 
   const isDebouncing = enabled && trimmed.length >= 2 && trimmed !== debouncedQuery;
+  const error =
+    enabled && trimmed.length >= 2 && !isDebouncing
+      ? resolveLoadError(searchQuery, 'Could not load live venue search.', shouldFetch)
+      : undefined;
+
+  const { refetch: runRefetch } = searchQuery;
+  const refetch = useCallback(() => {
+    if (shouldFetch) {
+      void runRefetch();
+    }
+  }, [runRefetch, shouldFetch]);
 
   return {
     results: !enabled || trimmed.length < 2 ? [] : (searchQuery.data?.results ?? []),
@@ -105,6 +129,8 @@ export function useVenueSearch({ query, city, center, enabled = true, debounceMs
         ? undefined
         : (searchQuery.data?.source ?? (searchQuery.data ? PlaceSource.GOOGLE : undefined)),
     isLoading: isDebouncing || (shouldFetch && searchQuery.isFetching),
+    error,
+    refetch,
   };
 }
 
