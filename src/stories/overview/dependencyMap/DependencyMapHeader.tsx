@@ -46,7 +46,11 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
         {summary.totalSrcFiles} files
         {view.showLoc ? ` (${summary.totalLoc.toLocaleString()} LOC)` : ''}
       </span>,
-      <span key="single-caller" className="font-semibold text-yellow-300 whitespace-nowrap">
+      <span
+        key="single-caller"
+        title="Counted across individual file modules (including ui/ and widgets/ modules even when grouped)"
+        className="font-semibold text-yellow-300 whitespace-nowrap cursor-help"
+      >
         {activeSingleCallerCount} single-caller items
       </span>,
       <span
@@ -126,15 +130,15 @@ export const DependencyMapHeader: React.FC<DependencyMapHeaderProps> = ({
           <span>{view.showLoc ? 'LOC: On' : 'LOC: Off'}</span>
         </OverviewFilterButton>
 
-        {view.collapsiblePrivateDomains.size > 0 && (
+        {view.collapsibleDomainGroups.size > 0 && (
           <OverviewFilterButton
-            active={view.allPrivateExpanded}
+            active={view.allDomainGroupsExpanded}
             activeClassName="border-orange-500/70 bg-orange-950/50 text-orange-200"
-            title="Expand or collapse all domain Private logic groups (state/, services/, utils/)"
-            onClick={actions.actionToggleAllPrivate}
+            title="Expand or collapse all domain UI, Widgets, and Private logic groups"
+            onClick={actions.actionToggleAllDomainGroups}
           >
             <Layers className="h-3.5 w-3.5 text-orange-400" />
-            <span>{view.allPrivateExpanded ? 'Private: Expanded' : 'Private: Grouped'}</span>
+            <span>{view.allDomainGroupsExpanded ? 'Domains: Expanded' : 'Domains: Grouped'}</span>
           </OverviewFilterButton>
         )}
 

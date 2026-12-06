@@ -1,5 +1,11 @@
 import React from 'react';
-import { ScopeHealthStatus, type SrcGraphNode } from '#storybook/overview/dependencyGraphTypes';
+import { CornerDownRight, Route } from 'lucide-react';
+import {
+  RoutePresentation,
+  ScopeHealthStatus,
+  type AppRouteSummary,
+  type SrcGraphNode,
+} from '#storybook/overview/dependencyGraphTypes';
 import { isTypesOrDataCategory } from './dependencyMapUtils';
 import { getNodeIcon } from './nodeIcons';
 import type { DependencyMapActions, DependencyMapSelection, DependencyMapViewState } from './useDependencyMapState';
@@ -10,9 +16,17 @@ export interface DependencyNodeCardProps {
   view: DependencyMapViewState;
   selection: DependencyMapSelection;
   actions: DependencyMapActions;
+  inlineRoutes?: readonly AppRouteSummary[];
 }
 
-export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({ node, nodeById, view, selection, actions }) => {
+export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
+  node,
+  nodeById,
+  view,
+  selection,
+  actions,
+  inlineRoutes,
+}) => {
   const { showTypesAndData, showLoc } = view;
   const { selectedNode, usedBySet, dependsOnSet, callerImpactMap, dependsImpactMap, violationRuleByNeighborId } =
     selection;
@@ -56,6 +70,12 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({ node, no
       }).length;
 
   const dynamicCount = node.dynamicFiles?.length ?? 1;
+  const isMultiFile = node.memberFiles.length > 1;
+  const lazyLabel = isMultiFile
+    ? showLoc && node.dynamicLoc
+      ? `lazy (${dynamicCount}f · ${node.dynamicLoc}L)`
+      : `lazy (${dynamicCount}f)`
+    : 'lazy';
 
   return (
     <button
@@ -108,16 +128,9 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({ node, no
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums">
-          {node.isDynamicImport ? (
-            <span className="shrink-0 rounded border border-amber-500/40 bg-amber-950/40 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
-              ⚡{' '}
-              {showLoc && node.dynamicLoc ? `lazy (${dynamicCount}f · ${node.dynamicLoc}L)` : `lazy (${dynamicCount}f)`}
-            </span>
-          ) : undefined}
-
           {node.scopeStatus === ScopeHealthStatus.CONSUMER ? (
             <span className="text-cyan-300/90">
-              {visibleDepsCount} deps · {node.memberFiles.length} files
+              {isMultiFile ? `${visibleDepsCount} deps · ${node.memberFiles.length} files` : `${visibleDepsCount} deps`}
             </span>
           ) : node.scopeStatus === ScopeHealthStatus.SINGLE_CALLER ? (
             <span
@@ -131,8 +144,65 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({ node, no
           ) : (
             <span className="font-semibold text-rose-400">{node.scopeBadgeLabel}</span>
           )}
+
+          {node.isDynamicImport ? (
+            <span
+              title="Dynamically lazy-loaded chunk"
+              className="shrink-0 rounded border border-amber-500/40 bg-amber-950/40 px-1.5 py-0.5 font-mono text-[10px] text-amber-300"
+            >
+              ⚡ {lazyLabel}
+            </span>
+          ) : undefined}
         </div>
       </div>
+
+      {/* Inline mounted routes when domain UI is expanded */}
+      {inlineRoutes && inlineRoutes.length > 0 && (
+        <div className="mt-2 space-y-1 border-t border-dashed border-sky-500/25 pt-1.5">
+          {inlineRoutes.map((route) => {
+            const isModal = route.presentation === RoutePresentation.MODAL;
+            return (
+              <div
+                key={route.id}
+                ref={actions.registerRouteRef(route.fullPath)}
+                className="flex flex-wrap items-center justify-between gap-1 font-mono text-[10px]"
+              >
+                <span className="inline-flex items-center gap-1 min-w-0">
+                  {route.parentPath ? (
+                    <CornerDownRight className="h-3 w-3 shrink-0 text-fuchsia-400/80" />
+                  ) : (
+                    <Route className="h-3 w-3 shrink-0 text-sky-400" />
+                  )}
+                  <span className={isModal ? 'font-semibold text-fuchsia-200' : 'font-semibold text-sky-200'}>
+                    {route.fullPath}
+                  </span>
+                  <span
+                    className={`rounded px-1 py-0.5 text-[9px] font-semibold uppercase ${
+                      isModal
+                        ? 'border border-fuchsia-500/40 bg-fuchsia-950/50 text-fuchsia-300'
+                        : 'border border-sky-500/40 bg-sky-950/50 text-sky-300'
+                    }`}
+                  >
+                    {route.presentation}
+                  </span>
+                </span>
+                {route.searchParamKeys && route.searchParamKeys.length > 0 && (
+                  <span className="flex flex-wrap items-center gap-1">
+                    {route.searchParamKeys.map((paramKey) => (
+                      <span
+                        key={paramKey}
+                        className="rounded border border-zinc-800 bg-zinc-950/90 px-1 py-0.5 text-[9px] text-amber-300/90"
+                      >
+                        ?{paramKey}
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </button>
   );
 };

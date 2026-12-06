@@ -24,7 +24,7 @@ import {
   partitionLeftZoneGroups,
   partitionVisibleNeighbors,
 } from './dependencyMapUtils';
-import { projectCollapsedPrivateDomains } from './privateDomainProjection';
+import { projectCollapsedDomainGroups } from './domainGroupProjection';
 
 export interface DependencyMapViewState {
   showTypesAndData: boolean;
@@ -36,9 +36,9 @@ export interface DependencyMapViewState {
   showTransitive: boolean;
   showRulesModal: boolean;
   inspectorHeight: number;
-  expandedPrivateDomains: ReadonlySet<string>;
-  collapsiblePrivateDomains: ReadonlySet<string>;
-  allPrivateExpanded: boolean;
+  expandedDomainGroups: ReadonlySet<string>;
+  collapsibleDomainGroups: ReadonlySet<string>;
+  allDomainGroupsExpanded: boolean;
 }
 
 export interface DependencyMapSelection {
@@ -78,10 +78,10 @@ export interface DependencyMapActions {
   actionToggleHideUnconnected: () => void;
   actionToggleShowTransitive: () => void;
   actionToggleRulesModal: () => void;
-  actionToggleDomainPrivate: (domainKey: string) => () => void;
-  actionToggleAllPrivate: () => void;
+  actionToggleDomainGroup: (groupKey: string) => () => void;
+  actionToggleAllDomainGroups: () => void;
   registerNodeRef: (nodeId: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
-  registerRouteRef: (routePath: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => void;
+  registerRouteRef: (routePath: string) => (element: Parameters<React.RefCallback<HTMLElement>>[0]) => void;
 }
 
 export function useDependencyMapState(
@@ -90,22 +90,22 @@ export function useDependencyMapState(
 ) {
   const { nodes: rawNodes, edges: rawEdges, violations: rawViolations, rules, sourceAudit, summary } = graphPayload;
 
-  const [expandedPrivateDomains, setExpandedPrivateDomains] = useState<Set<string>>(() => new Set());
+  const [expandedDomainGroups, setExpandedDomainGroups] = useState<Set<string>>(() => new Set());
 
   const projected = useMemo(
-    () => projectCollapsedPrivateDomains(rawNodes, rawEdges, rawViolations, expandedPrivateDomains),
-    [rawNodes, rawEdges, rawViolations, expandedPrivateDomains],
+    () => projectCollapsedDomainGroups(rawNodes, rawEdges, rawViolations, registeredRoutes, expandedDomainGroups),
+    [rawNodes, rawEdges, rawViolations, registeredRoutes, expandedDomainGroups],
   );
-  const { nodes, edges, violations, collapsibleDomainKeys } = projected;
-  const allPrivateExpanded =
-    collapsibleDomainKeys.size > 0 &&
-    Array.from(collapsibleDomainKeys).every((domainKey) => expandedPrivateDomains.has(domainKey));
+  const { nodes, edges, violations, routes: projectedRoutes, collapsibleGroupKeys } = projected;
+  const allDomainGroupsExpanded =
+    collapsibleGroupKeys.size > 0 &&
+    Array.from(collapsibleGroupKeys).every((groupKey) => expandedDomainGroups.has(groupKey));
 
   const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
 
   const routesByNodeId = useMemo(() => {
     const map = new Map<string, AppRouteSummary[]>();
-    for (const route of registeredRoutes) {
+    for (const route of projectedRoutes) {
       const existing = map.get(route.targetNodeId);
       if (existing) {
         existing.push(route);
@@ -114,11 +114,11 @@ export function useDependencyMapState(
       }
     }
     return map;
-  }, [registeredRoutes]);
+  }, [projectedRoutes]);
 
   const routesByDomainKey = useMemo(() => {
     const map = new Map<string, AppRouteSummary[]>();
-    for (const route of registeredRoutes) {
+    for (const route of projectedRoutes) {
       const existing = map.get(route.domainKey);
       if (existing) {
         existing.push(route);
@@ -127,7 +127,7 @@ export function useDependencyMapState(
       }
     }
     return map;
-  }, [registeredRoutes]);
+  }, [projectedRoutes]);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | undefined>(
     DEPENDENCY_MAP_DEFAULTS.defaultSelectedNodeId,
@@ -148,7 +148,7 @@ export function useDependencyMapState(
   const scrollViewportRef = useRef<HTMLDivElement>(undefined);
   const boardRef = useRef<HTMLDivElement>(undefined);
   const nodeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const routeElementRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const routeElementRefs = useRef<Map<string, HTMLElement>>(new Map());
 
   const typesAndDataCount = useMemo(() => rawNodes.filter((n) => isTypesOrDataCategory(n.category)).length, [rawNodes]);
 
@@ -276,13 +276,13 @@ export function useDependencyMapState(
     setRouteSvgLines(
       computeRouteArrowLines({
         container,
-        routes: registeredRoutes,
+        routes: projectedRoutes,
         nodeElementRefs: nodeElementRefs.current,
         routeElementRefs: routeElementRefs.current,
         showRoutes,
       }),
     );
-  }, [edges, nodeById, selectedNode, showTypesAndData, registeredRoutes, showRoutes]);
+  }, [edges, nodeById, selectedNode, showTypesAndData, projectedRoutes, showRoutes]);
 
   useLayoutEffect(() => {
     recomputeConnectorLines();
@@ -373,9 +373,15 @@ export function useDependencyMapState(
     });
   }, []);
 
-  const syncSelectionForPrivateDomains = useCallback(
+  const syncSelectionForDomainGroups = useCallback(
     (nextExpanded: ReadonlySet<string>) => {
-      const nextProjected = projectCollapsedPrivateDomains(rawNodes, rawEdges, rawViolations, nextExpanded);
+      const nextProjected = projectCollapsedDomainGroups(
+        rawNodes,
+        rawEdges,
+        rawViolations,
+        registeredRoutes,
+        nextExpanded,
+      );
       const nextNodeIds = new Set(nextProjected.nodes.map((n) => n.id));
       const remapOrDrop = (id: string): string | undefined => {
         const remapped = nextProjected.idRemap.get(id) ?? id;
@@ -394,33 +400,33 @@ export function useDependencyMapState(
         return deduped;
       });
     },
-    [rawNodes, rawEdges, rawViolations],
+    [rawNodes, rawEdges, rawViolations, registeredRoutes],
   );
 
-  const actionToggleDomainPrivate = useCallback(
-    (domainKey: string) => () => {
-      setExpandedPrivateDomains((prev) => {
+  const actionToggleDomainGroup = useCallback(
+    (groupKey: string) => () => {
+      setExpandedDomainGroups((prev) => {
         const next = new Set(prev);
-        if (next.has(domainKey)) {
-          next.delete(domainKey);
+        if (next.has(groupKey)) {
+          next.delete(groupKey);
         } else {
-          next.add(domainKey);
+          next.add(groupKey);
         }
-        syncSelectionForPrivateDomains(next);
+        syncSelectionForDomainGroups(next);
         return next;
       });
     },
-    [syncSelectionForPrivateDomains],
+    [syncSelectionForDomainGroups],
   );
 
-  const actionToggleAllPrivate = useCallback(() => {
-    setExpandedPrivateDomains((prev) => {
-      const shouldExpandAll = !Array.from(collapsibleDomainKeys).every((key) => prev.has(key));
-      const next = shouldExpandAll ? new Set(collapsibleDomainKeys) : new Set<string>();
-      syncSelectionForPrivateDomains(next);
+  const actionToggleAllDomainGroups = useCallback(() => {
+    setExpandedDomainGroups((prev) => {
+      const shouldExpandAll = !Array.from(collapsibleGroupKeys).every((key) => prev.has(key));
+      const next = shouldExpandAll ? new Set(collapsibleGroupKeys) : new Set<string>();
+      syncSelectionForDomainGroups(next);
       return next;
     });
-  }, [collapsibleDomainKeys, syncSelectionForPrivateDomains]);
+  }, [collapsibleGroupKeys, syncSelectionForDomainGroups]);
 
   const registerNodeRef = useCallback(
     (nodeId: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => {
@@ -434,7 +440,7 @@ export function useDependencyMapState(
   );
 
   const registerRouteRef = useCallback(
-    (routePath: string) => (element: Parameters<React.RefCallback<HTMLButtonElement>>[0]) => {
+    (routePath: string) => (element: Parameters<React.RefCallback<HTMLElement>>[0]) => {
       if (element) {
         routeElementRefs.current.set(routePath, element);
       } else {
@@ -474,9 +480,9 @@ export function useDependencyMapState(
     showTransitive,
     showRulesModal,
     inspectorHeight,
-    expandedPrivateDomains,
-    collapsiblePrivateDomains: collapsibleDomainKeys,
-    allPrivateExpanded,
+    expandedDomainGroups,
+    collapsibleDomainGroups: collapsibleGroupKeys,
+    allDomainGroupsExpanded,
   };
 
   const selection: DependencyMapSelection = {
@@ -509,8 +515,8 @@ export function useDependencyMapState(
     actionToggleHideUnconnected,
     actionToggleShowTransitive,
     actionToggleRulesModal,
-    actionToggleDomainPrivate,
-    actionToggleAllPrivate,
+    actionToggleDomainGroup,
+    actionToggleAllDomainGroups,
     registerNodeRef,
     registerRouteRef,
   };

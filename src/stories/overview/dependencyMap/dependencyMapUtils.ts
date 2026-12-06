@@ -509,7 +509,7 @@ export function computeRouteArrowLines(params: {
   container: HTMLDivElement;
   routes: readonly AppRouteSummary[];
   nodeElementRefs: Map<string, HTMLButtonElement>;
-  routeElementRefs: Map<string, HTMLButtonElement>;
+  routeElementRefs: Map<string, HTMLElement>;
   showRoutes: boolean;
 }): SvgCurveLine[] {
   const { container, routes, nodeElementRefs, routeElementRefs, showRoutes } = params;

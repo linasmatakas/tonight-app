@@ -41,7 +41,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<SrcLayerCategory, De
       featureSlice: 'App Shell',
     },
     {
-      kind: ClassificationRuleKind.SLICE_FOLDER,
+      kind: ClassificationRuleKind.SLICE_FILE,
       folderPrefix: 'src/domains/',
       requiredSubfolder: 'widgets',
       idPrefix: 'widget',
@@ -50,7 +50,7 @@ export const DEPENDENCY_GRAPH_CONFIG: DependencyGraphConfig<SrcLayerCategory, De
       tier: DependencyTier.CONSUMERS,
     },
     {
-      kind: ClassificationRuleKind.SLICE_FOLDER,
+      kind: ClassificationRuleKind.SLICE_FILE,
       folderPrefix: 'src/domains/',
       requiredSubfolder: 'ui',
       idPrefix: 'feature',
