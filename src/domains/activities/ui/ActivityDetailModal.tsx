@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { AlertTriangle, Compass, RotateCcw } from 'lucide-react';
 import { ActivityCardMode, AppRoutePath, IconSize, IconTone, ModalMaxWidth } from '#shared/types';
 import { useAuth } from '#domains/auth';
 import { EmptyState, Icon, Modal, Row, Skeleton, Stack } from '#shared/ui';
 import { useActivityDetail } from '../state/useActivityDetail';
+import { useTonightItinerary } from '../store/useTonightItinerary';
+import { buildTonightItineraryLookup, isActivityInTonightItinerary } from '../utils/activityCache';
 import { ActivityCard } from './ActivityCard';
+import { useActivityActions } from './useActivityActions';
 
 export interface ActivityDetailModalProps {
   activityId?: number;
@@ -40,6 +43,9 @@ export function ActivityDetailModal({
 
   const user = useAuth((s) => s.user);
   const authLoading = useAuth((s) => s.loading);
+  const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
+  const { runTogglePlusOne: actionTogglePlusOne } = useActivityActions();
+  const itineraryLookup = useMemo(() => buildTonightItineraryLookup(myTonightActivities), [myTonightActivities]);
 
   const { activity, loading, isFetching, isNotFound, loadError, refetch } = useActivityDetail({
     activityId: resolvedActivityId,
@@ -96,7 +102,14 @@ export function ActivityDetailModal({
           }}
         />
       ) : (
-        <ActivityCard activity={activity} mode={ActivityCardMode.DETAIL} />
+        <ActivityCard
+          activity={activity}
+          mode={ActivityCardMode.DETAIL}
+          isDoingThis={isActivityInTonightItinerary(activity, itineraryLookup)}
+          canPlanMore={mySlotsRemaining > 0}
+          isAuthenticated={Boolean(user)}
+          onTogglePlusOne={actionTogglePlusOne}
+        />
       )}
     </Modal>
   );

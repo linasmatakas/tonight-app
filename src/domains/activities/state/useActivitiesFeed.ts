@@ -28,6 +28,7 @@ import {
 import { ActivityMutationErrorCode, type AddActivityResult, type TogglePlusOneResult } from '../utils/activityFeedback';
 
 const ACTIVITIES_FEED_CANCEL_GROUP = 'activities:feed';
+const PLUS_ONE_MUTATION_KEY = ['activities', 'plus-one'] as const;
 
 export interface ActivitiesFeedFilterInput {
   scope: ScopeFilter;
@@ -232,9 +233,8 @@ export function useActivityFeedMutations({
     [feedPrefixKey, queryClient],
   );
 
-  const pendingPlusOneIdsRef = useRef<Set<number>>(new Set());
-
   const plusOneMutation = useMutation({
+    mutationKey: PLUS_ONE_MUTATION_KEY,
     mutationFn: async (id: number): Promise<TogglePlusOneResult> => {
       if (!token || !user) {
         return {
@@ -290,9 +290,6 @@ export function useActivityFeedMutations({
       commit(plusRes.data.plusOnesCount, plusRes.data.hasPlusOned);
       return { ok: true, joined: plusRes.data.hasPlusOned };
     },
-    onSettled: (_data, _error, id) => {
-      pendingPlusOneIdsRef.current.delete(id);
-    },
   });
 
   const adoptIdeaMutation = useMutation({
@@ -344,17 +341,23 @@ export function useActivityFeedMutations({
 
   const togglePlusOne = useCallback(
     (id: number): Promise<TogglePlusOneResult> => {
-      if (pendingPlusOneIdsRef.current.has(id)) {
+      const isInFlight = Boolean(
+        queryClient.getMutationCache().find({
+          mutationKey: PLUS_ONE_MUTATION_KEY,
+          status: 'pending',
+          predicate: (mutation) => mutation.state.variables === id,
+        }),
+      );
+      if (isInFlight) {
         return Promise.resolve({
           ok: false,
           code: ActivityMutationErrorCode.IN_FLIGHT,
           error: '',
         });
       }
-      pendingPlusOneIdsRef.current.add(id);
       return runPlusOne(id);
     },
-    [runPlusOne],
+    [queryClient, runPlusOne],
   );
 
   const adoptIdea = useCallback(

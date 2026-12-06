@@ -28,7 +28,7 @@ export function BackToTopButton() {
         visible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-3 pointer-events-none',
       )}
     >
-      <Tooltip placement={TooltipPlacement.LEFT} content="Back to top">
+      <Tooltip placement={TooltipPlacement.LEFT} content="Back to top" disabled={!visible}>
         <IconButton
           variant={ButtonVariant.GHOST}
           size={ButtonSize.LG}

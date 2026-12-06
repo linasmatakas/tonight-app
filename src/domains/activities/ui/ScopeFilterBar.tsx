@@ -78,7 +78,6 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   });
 
   const activeScope = form.useFieldValue('scope');
-  const activeCategory = form.useFieldValue('category');
   const activeSearch = form.useFieldValue('q');
   const activePast = form.useFieldValue('past');
   const debouncedSearch = useDebouncedValue(activeSearch, SEARCH_DEBOUNCE_MS);
@@ -208,7 +207,6 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
           fieldProps={form.getField('category')}
           options={categoryOptions}
           isWrappedLayout={!isMobile}
-          layoutKey={`${activeScope}:${activeCategory}`}
         />
 
         {/* Mobile & Tablet Search: below Categories so Scope + Categories stay grouped */}

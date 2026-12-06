@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { MapPin, Clock, Check, Share2, Home, Users } from 'lucide-react';
 import {
@@ -25,9 +25,6 @@ import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clip
 import { getCategoryMeta } from '#shared/data/categories';
 import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { useModal, useToast } from '#shared/store/ui';
-import { useAuth } from '#domains/auth';
-import { useTonightItinerary } from '../store/useTonightItinerary';
-import { useActivityActions } from './useActivityActions';
 import { formatTimeAgo } from '#shared/utils/time';
 import { Card, Divider, Dot, Button, IconButton, Badge, Avatar, Stack, Row, Icon } from '#shared/ui';
 import { cn } from '#shared/utils/classNames';
@@ -35,32 +32,54 @@ import { cn } from '#shared/utils/classNames';
 export interface ActivityCardProps {
   activity: Activity;
   mode?: ActivityCardMode;
+  isDoingThis: boolean;
+  canPlanMore: boolean;
+  isAuthenticated: boolean;
+  onTogglePlusOne: (id: number) => Promise<unknown>;
   key?: React.Key;
 }
 
-export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: ActivityCardProps) {
-  const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
-  const { runTogglePlusOne } = useActivityActions();
+export const ActivityCard = React.memo(function ActivityCard({
+  activity,
+  mode = ActivityCardMode.CARD,
+  isDoingThis,
+  canPlanMore,
+  isAuthenticated,
+  onTogglePlusOne,
+}: ActivityCardProps) {
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
-  const user = useAuth((s) => s.user);
   const [animatingPlus, setAnimatingPlus] = useState(false);
   const [copied, setCopied] = useState(false);
+  const plusAnimTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    return () => {
+      if (plusAnimTimerRef.current) {
+        clearTimeout(plusAnimTimerRef.current);
+      }
+      if (copiedTimerRef.current) {
+        clearTimeout(copiedTimerRef.current);
+      }
+    };
+  }, []);
 
   const isDetail = mode === ActivityCardMode.DETAIL;
-  const isDoingThis =
-    !activity.isExpired &&
-    (!!activity.hasPlusOned ||
-      myTonightActivities.some((a) => a.id === activity.id || a.title.toLowerCase() === activity.title.toLowerCase()));
-
   const isHome = activity.scope === PlanScope.HOME;
   const catMeta = getCategoryMeta(activity.category, activity.scope);
   const isMine = !!activity.isAuthor;
 
   const actionPlusOneClick = async () => {
     setAnimatingPlus(true);
-    setTimeout(() => setAnimatingPlus(false), 600);
-    await runTogglePlusOne(activity.id);
+    if (plusAnimTimerRef.current) {
+      clearTimeout(plusAnimTimerRef.current);
+    }
+    plusAnimTimerRef.current = setTimeout(() => {
+      setAnimatingPlus(false);
+      plusAnimTimerRef.current = undefined;
+    }, 600);
+    await onTogglePlusOne(activity.id);
   };
 
   const actionShareClick = async () => {
@@ -69,7 +88,13 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
     if (result.ok) {
       setCopied(true);
       triggerToast('Copied plan link to clipboard! 🌙', shareUrl, ToastVariant.SUCCESS);
-      setTimeout(() => setCopied(false), 2000);
+      if (copiedTimerRef.current) {
+        clearTimeout(copiedTimerRef.current);
+      }
+      copiedTimerRef.current = setTimeout(() => {
+        setCopied(false);
+        copiedTimerRef.current = undefined;
+      }, 2000);
       return;
     }
 
@@ -93,7 +118,7 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
       lng: activity.lng,
       address: activity.venueAddress,
       category: activity.category,
-      canPlanHere: mySlotsRemaining > 0,
+      canPlanHere: canPlanMore,
     });
   };
 
@@ -261,11 +286,11 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
                 pill
                 onClick={actionPlusOneClick}
                 title={
-                  !user
+                  !isAuthenticated
                     ? 'Sign in or register to join activities'
                     : isDoingThis
                       ? "You're in! Click to leave and free up your tonight slot."
-                      : mySlotsRemaining <= 0
+                      : !canPlanMore
                         ? 'All 3 tonight slots are filled. Free a slot in your itinerary first.'
                         : "+1 I'm in! (Locks into your 3 tonight plans)"
                 }
@@ -314,4 +339,4 @@ export function ActivityCard({ activity, mode = ActivityCardMode.CARD }: Activit
       {content}
     </Card>
   );
-}
+});

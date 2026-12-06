@@ -112,3 +112,24 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Removed the `animate(0, 1, ...)` dummy timer and `FEED_WAVE_TIMING.DOCK_SETTLE_MS` from `useWaveCountdown.ts`, arming the countdown directly from `isDockInView && !isWaveExpanding`.
   - Updated `useWaveExpand.ts` and `FeedWaveList.tsx` to settle on the actual `grid-template-rows` `onTransitionEnd` event (with immediate reduced-motion settle and a cleaned-up fallback timer) and notify `useFeedWaveReveal` when the latest expanding wave settles.
 
+## REFACTOR-009: Lift Itinerary & Activity Action Hooks Out of `ActivityCard`
+- **Severity**: Medium
+- **Area**: Activities / Feed Performance (`src/domains/activities/ui/ActivityCard.tsx`, `src/domains/activities/ui/FeedWaveList.tsx`, `src/domains/activities/ui/ActivityDetailModal.tsx`, `src/domains/activities/state/useActivitiesFeed.ts`, `src/domains/activities/utils/activityCache.ts`)
+- **Resolution**:
+  - Lifted `useTonightItinerary()`, `useActivityActions()`, and `useAuth()` out of `ActivityCard` to its two callers (`FeedWaveList` and `ActivityDetailModal`), passing `isDoingThis`, `canPlanMore`, `isAuthenticated`, and `onTogglePlusOne` into `React.memo(ActivityCard)` with O(1) lookup helpers (`buildTonightItineraryLookup` / `isActivityInTonightItinerary`) and unmount cleanup for local feedback timers.
+  - Replaced per-hook `pendingPlusOneIdsRef` with a shared `PLUS_ONE_MUTATION_KEY` check against `queryClient.getMutationCache()` so `+1` in-flight deduplication is shared across feed cards, map preview, and detail modal.
+
+## REFACTOR-005: Decouple `CategoryFilterRail` Offscreen Detection from Internal ARIA Selectors
+- **Severity**: Low
+- **Area**: Activities / Filter UI (`src/ui/forms/SelectableGroup.tsx`, `src/domains/activities/ui/CategoryFilterRail.tsx`, `src/domains/activities/ui/ScopeFilterBar.tsx`)
+- **Resolution**:
+  - Exposed an explicit `onActiveOptionChange` callback on `SelectableGroup` notified via `useLayoutEffect` whenever `options` or the bound `value` changes, replacing ARIA attribute `querySelector` probing in `CategoryFilterRail`.
+  - Removed the `layoutKey` prop and unused `activeCategory` form subscription in `ScopeFilterBar`.
+
+## BUG-003: Mobile Tooltip Clearance & Back-to-Top Tooltip Anchor Offset
+- **Severity**: Low
+- **Area**: UI / Overlays (`src/ui/overlays/Tooltip.tsx`, `src/domains/activities/ui/BackToTopButton.tsx`)
+- **Resolution**:
+  - Measured untransformed `offsetWidth`/`offsetHeight` in `Tooltip.tsx` (eliminating the `scale-80` width shrink that shifted `TooltipPlacement.LEFT` into the button center on `BackToTopButton`) and initialized `effectivePlacement` from the requested placement so entrance transform origins align cleanly.
+  - Applied a `28px` touch clearance gap (`TOUCH_TOOLTIP_GAP_PX`) when triggered via `useTouchLongPress` (vs. `8px` for pointer/keyboard), and disabled `BackToTopButton`'s tooltip when hidden (`disabled={!visible}`) with automatic dismissal on disable.
+

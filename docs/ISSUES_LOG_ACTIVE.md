@@ -24,19 +24,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## BUG-003: Mobile Tooltip Clearance & Back-to-Top Tooltip Anchor Offset
-- **Severity**: Low
-- **Area**: UI / Overlays (`src/ui/overlays/Tooltip.tsx`, `src/domains/activities/ui/BackToTopButton.tsx`)
-- **Behavior**:
-  - On mobile touch long-press, tooltips render with the desktop `8px` gap (`TOP` / `BOTTOM`), which places the bubble too close to the user's finger.
-  - The `"Back to top"` tooltip (`TooltipPlacement.LEFT`) appears to originate from the button center instead of cleanly off the button's outer edge.
-- **Expected**:
-  - Use a larger touch-clearance gap (for both `TOP` and `BOTTOM` placements) when opened via touch long-press so the tooltip sits clearly visible above/below the finger.
-  - Anchor the `"Back to top"` tooltip cleanly from the button's edge (check `Tooltip` `LEFT` placement / `BackToTopButton` wrapper dimensions & collision clamping near the right viewport edge).
-- **Notes**:
-  - Track touch-triggered open state in `Tooltip.tsx` (e.g. via `useTouchLongPress` callback) to apply a larger `gap` (e.g. `24px–32px`) on touch vs. `8px` on mouse/keyboard.
-  - Inspect `triggerRect` and horizontal clamping in `Tooltip.tsx` for `TooltipPlacement.LEFT` on fixed corner triggers like `BackToTopButton`.
-
 ## BUG-007: `bun run lint:all` Fails Out of the Box on `.agents/hooks.json`
 - **Severity**: Low
 - **Area**: Tooling / Formatting (`.agents/hooks.json`, `.prettierrc`)
@@ -70,14 +57,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Expected**:
   - Keep `src/utils/viewport.ts` pure by requiring explicit viewport dimensions from callers (or wrapping viewport reads inside `src/hooks/ui/`).
 
-## REFACTOR-005: Decouple `CategoryFilterRail` Offscreen Detection from Internal ARIA Selectors
-- **Severity**: Low
-- **Area**: Activities / Filter UI (`src/domains/activities/ui/CategoryFilterRail.tsx`, `src/domains/activities/ui/ScopeFilterBar.tsx`)
-- **Behavior**:
-  - `measureRailEdgeState` queries `rail.querySelector('[aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]')`, tightly coupling edge glow detection to `SelectableGroup`'s internal ARIA attributes and relying on `ScopeFilterBar` passing `activeCategory` inside `layoutKey`.
-- **Expected**:
-  - Locate the active option via an explicit contract (such as a typed `data-*` attribute or ref/index contract) instead of probing generic ARIA attributes.
-
 ## REFACTOR-006: Tokenize `src/styles/neon.css` & Clean Up `FeedWaveDock` Sizing / Inline Styles
 - **Severity**: Low
 - **Area**: Styling / Theme (`src/styles/neon.css`, `src/styles/animations.css`, `src/domains/activities/ui/FeedWaveDock.tsx`)
@@ -86,14 +65,5 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `FeedWaveDock.tsx` relies on coupled arbitrary pixel widths (`316/360`, `320/364`, `332/376`) and inline `style={{ animationDuration, animationPlayState }}` for 2 speeds × 2 play states, and cassette/reel animations are not covered by `prefers-reduced-motion`.
 - **Expected**:
   - Derive neon utility colors from `theme.css` tokens (e.g. `color-mix(in srgb, var(--color-accent-fill) ...)`), replace coupled magic widths with container-relative sizing, replace inline animation styles with CSS classes/variants, and honor `prefers-reduced-motion` for `.animate-cassette-tape` and `CassetteReelRing`.
-
-## REFACTOR-009: Lift Itinerary & Activity Action Hooks Out of `ActivityCard`
-- **Severity**: Medium
-- **Area**: Activities / Feed Performance (`src/domains/activities/ui/ActivityCard.tsx`, `src/domains/activities/ui/FeedWaveList.tsx`, `src/domains/activities/ui/ActivityDetailModal.tsx`, `src/domains/activities/ui/useActivityActions.ts`)
-- **Behavior**:
-  - Every `ActivityCard` instance calls both `useTonightItinerary()` and `useActivityActions()` (which invokes `useTonightItinerary()` a second time, `useFeedFilters()`, and `useActivityFeedMutations()`), mounting 2 `/my-tonight` query observers, 8 `useMutation` hooks, and a router `useSearch` subscription per card.
-  - Reordering hero slots or changing URL search params triggers unnecessary re-renders across every mounted feed card, and `pendingPlusOneIdsRef` is isolated per hook instance rather than shared across feed cards, map preview, and detail modal.
-- **Expected**:
-  - Lift itinerary and `+1` action hooks to `ActivityCard`'s two callers (`FeedWaveList` and `ActivityDetailModal`), passing `isDoingThis`, `canPlanMore`, and `onTogglePlusOne` as props so cards stay lean and mostly presentational, and share `+1` in-flight deduplication across views.
 
 

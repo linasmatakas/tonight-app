@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { SelectableItemVariant, SelectableItemRole, LabelAsTag, type FormFieldControlProps } from '#shared/types';
 import { useFormFieldProps, useRovingOptionSelect } from '#shared/hooks/ui';
 import { cn } from '#shared/utils/classNames';
@@ -45,6 +45,8 @@ export interface BaseSelectableGroupProps<T extends string = string> extends For
   allowDeselect?: boolean;
   /** Custom Tailwind grid or flex layout classes overriding the default column preset. */
   gridClassName?: string;
+  /** Optional callback notified whenever the active option element changes. */
+  onActiveOptionChange?: (element: HTMLButtonElement | undefined) => void;
 }
 
 export type SelectableGroupProps<T extends string = string> = Omit<
@@ -94,6 +96,7 @@ export function SelectableGroup<T extends string = string>(props: SelectableGrou
     columns,
     allowDeselect = false,
     gridClassName = '',
+    onActiveOptionChange,
     className = '',
   } = restProps;
 
@@ -103,6 +106,14 @@ export function SelectableGroup<T extends string = string>(props: SelectableGrou
     onChange: onChange ? (nextValue: T) => onChange(nextValue) : undefined,
     disabled,
   });
+
+  const onActiveOptionChangeRef = useRef(onActiveOptionChange);
+  onActiveOptionChangeRef.current = onActiveOptionChange;
+
+  useLayoutEffect(() => {
+    const selectedIndex = options.findIndex((option) => option.value === value);
+    onActiveOptionChangeRef.current?.(selectedIndex >= 0 ? itemRefs.current[selectedIndex] : undefined);
+  }, [options, value, itemRefs]);
 
   const defaultGridClass = columns
     ? COLUMNS_GRID_CLASSES[columns]

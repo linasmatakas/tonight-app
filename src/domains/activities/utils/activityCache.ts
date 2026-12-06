@@ -183,6 +183,30 @@ export function swapItinerarySlots(
   return { activities };
 }
 
+export interface TonightItineraryLookup {
+  ids: ReadonlySet<number>;
+  titles: ReadonlySet<string>;
+}
+
+export function buildTonightItineraryLookup(activities: readonly Activity[]): TonightItineraryLookup {
+  const ids = new Set<number>();
+  const titles = new Set<string>();
+  for (const activity of activities) {
+    ids.add(activity.id);
+    titles.add(activity.title.toLowerCase());
+  }
+  return { ids, titles };
+}
+
+export function isActivityInTonightItinerary(activity: Activity, lookup: TonightItineraryLookup): boolean {
+  if (activity.isExpired) {
+    return false;
+  }
+  return (
+    Boolean(activity.hasPlusOned) || lookup.ids.has(activity.id) || lookup.titles.has(activity.title.toLowerCase())
+  );
+}
+
 function applyOptimisticPlusOneToFeed(
   prev: ActivitiesFeedInfiniteData | undefined,
   activityId: number,

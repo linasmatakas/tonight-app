@@ -20,13 +20,9 @@ const INITIAL_RAIL_EDGE_STATE: RailEdgeState = {
   selectedOffRight: false,
 };
 
-function measureRailEdgeState(rail: HTMLElement): RailEdgeState {
+function measureRailEdgeState(rail: HTMLElement, selectedEl?: HTMLElement): RailEdgeState {
   const canScrollLeft = rail.scrollLeft > RAIL_SCROLL_EDGE_EPSILON_PX;
   const canScrollRight = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - RAIL_SCROLL_EDGE_EPSILON_PX;
-
-  const selectedEl =
-    rail.querySelector<HTMLElement>('[aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]') ??
-    undefined;
 
   if (!selectedEl) {
     return { canScrollLeft, canScrollRight, selectedOffLeft: false, selectedOffRight: false };
@@ -51,11 +47,11 @@ interface CategoryFilterRailProps {
   fieldProps: FormFieldBinding<CategoryFilter>;
   options: SelectableOption<CategoryFilter>[];
   isWrappedLayout: boolean;
-  layoutKey: string;
 }
 
-export function CategoryFilterRail({ fieldProps, options, isWrappedLayout, layoutKey }: CategoryFilterRailProps) {
+export function CategoryFilterRail({ fieldProps, options, isWrappedLayout }: CategoryFilterRailProps) {
   const railRef = useRef<HTMLDivElement>(null);
+  const activeOptionRef = useRef<HTMLButtonElement | undefined>(undefined);
   const [edgeState, setEdgeState] = useState<RailEdgeState>(INITIAL_RAIL_EDGE_STATE);
 
   const updateEdgeState = useCallback(() => {
@@ -63,7 +59,7 @@ export function CategoryFilterRail({ fieldProps, options, isWrappedLayout, layou
     if (!rail) {
       return;
     }
-    const next = measureRailEdgeState(rail);
+    const next = measureRailEdgeState(rail, activeOptionRef.current);
     setEdgeState((prev) =>
       prev.canScrollLeft === next.canScrollLeft &&
       prev.canScrollRight === next.canScrollRight &&
@@ -91,7 +87,17 @@ export function CategoryFilterRail({ fieldProps, options, isWrappedLayout, layou
       cancelAnimationFrame(frameId);
       resizeObserver?.disconnect();
     };
-  }, [isWrappedLayout, layoutKey, updateEdgeState]);
+  }, [isWrappedLayout, options, updateEdgeState]);
+
+  const listenActiveOptionChange = useCallback(
+    (element: HTMLButtonElement | undefined) => {
+      activeOptionRef.current = element;
+      if (!isWrappedLayout) {
+        updateEdgeState();
+      }
+    },
+    [isWrappedLayout, updateEdgeState],
+  );
 
   const listenRailScroll = useCallback(() => {
     updateEdgeState();
@@ -102,6 +108,7 @@ export function CategoryFilterRail({ fieldProps, options, isWrappedLayout, layou
       {...fieldProps}
       variant={SelectableItemVariant.CHIP}
       options={options}
+      onActiveOptionChange={listenActiveOptionChange}
       wrapperClassName="contents"
       gridClassName="contents"
     />

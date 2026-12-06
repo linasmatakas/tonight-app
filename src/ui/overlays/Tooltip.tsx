@@ -23,10 +23,27 @@ export interface TooltipProps {
 type ResolvedTooltipPlacement =
   TooltipPlacement.TOP | TooltipPlacement.BOTTOM | TooltipPlacement.LEFT | TooltipPlacement.RIGHT;
 
+const VIEWPORT_EDGE_PADDING_PX = 8;
+const POINTER_TOOLTIP_GAP_PX = 8;
+const TOUCH_TOOLTIP_GAP_PX = 28;
+
+function resolvePreferredPlacement(placement: TooltipPlacement | undefined): ResolvedTooltipPlacement {
+  if (
+    placement === TooltipPlacement.TOP ||
+    placement === TooltipPlacement.BOTTOM ||
+    placement === TooltipPlacement.LEFT ||
+    placement === TooltipPlacement.RIGHT
+  ) {
+    return placement;
+  }
+  return TooltipPlacement.BOTTOM;
+}
+
 const computePlacement = (
   placement: TooltipPlacement | undefined,
   triggerRect: DOMRect,
-  tooltipRect: DOMRect,
+  tooltipWidth: number,
+  tooltipHeight: number,
   viewportWidth: number,
   viewportHeight: number,
   padding: number,
@@ -36,39 +53,33 @@ const computePlacement = (
     const spaceAbove = triggerRect.top;
     const spaceBelow = viewportHeight - triggerRect.bottom;
 
-    if (spaceAbove >= tooltipRect.height + gap + padding) {
+    if (spaceAbove >= tooltipHeight + gap + padding) {
       return TooltipPlacement.TOP;
     }
-    if (spaceBelow >= tooltipRect.height + gap + padding) {
+    if (spaceBelow >= tooltipHeight + gap + padding) {
       return TooltipPlacement.BOTTOM;
     }
     return spaceBelow >= spaceAbove ? TooltipPlacement.BOTTOM : TooltipPlacement.TOP;
   }
 
-  const explicitPlacement: ResolvedTooltipPlacement =
-    placement === TooltipPlacement.TOP ||
-    placement === TooltipPlacement.BOTTOM ||
-    placement === TooltipPlacement.LEFT ||
-    placement === TooltipPlacement.RIGHT
-      ? placement
-      : TooltipPlacement.BOTTOM;
+  const explicitPlacement = resolvePreferredPlacement(placement);
 
   // Flip placement if requested placement would clip outside viewport
-  if (explicitPlacement === TooltipPlacement.TOP && triggerRect.top - tooltipRect.height - gap < padding) {
+  if (explicitPlacement === TooltipPlacement.TOP && triggerRect.top - tooltipHeight - gap < padding) {
     return TooltipPlacement.BOTTOM;
   }
   if (
     explicitPlacement === TooltipPlacement.BOTTOM &&
-    triggerRect.bottom + tooltipRect.height + gap > viewportHeight - padding
+    triggerRect.bottom + tooltipHeight + gap > viewportHeight - padding
   ) {
     return TooltipPlacement.TOP;
   }
-  if (explicitPlacement === TooltipPlacement.LEFT && triggerRect.left - tooltipRect.width - gap < padding) {
+  if (explicitPlacement === TooltipPlacement.LEFT && triggerRect.left - tooltipWidth - gap < padding) {
     return TooltipPlacement.RIGHT;
   }
   if (
     explicitPlacement === TooltipPlacement.RIGHT &&
-    triggerRect.right + tooltipRect.width + gap > viewportWidth - padding
+    triggerRect.right + tooltipWidth + gap > viewportWidth - padding
   ) {
     return TooltipPlacement.LEFT;
   }
@@ -90,44 +101,55 @@ export function Tooltip({
 }: TooltipProps): React.ReactElement {
   const tooltipId = useId();
   const [isVisible, setIsVisible] = useState(false);
-  const [effectivePlacement, setEffectivePlacement] = useState<ResolvedTooltipPlacement>(TooltipPlacement.BOTTOM);
+  const [effectivePlacement, setEffectivePlacement] = useState<ResolvedTooltipPlacement>(() =>
+    resolvePreferredPlacement(placement),
+  );
   const [coords, setCoords] = useState<{ top: number; left: number }>();
 
   const containerRef = useRef<HTMLDivElement>(undefined);
   const tooltipRef = useRef<HTMLDivElement>(undefined);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const isTouchTriggeredRef = useRef(false);
 
   const dismissTooltip = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = undefined;
     }
+    isTouchTriggeredRef.current = false;
     setIsVisible(false);
     setCoords(undefined);
   }, []);
 
   const updatePosition = useCallback(() => {
-    if (!containerRef.current || !tooltipRef.current) {
+    const containerEl = containerRef.current;
+    const tooltipEl = tooltipRef.current;
+    if (!containerEl || !tooltipEl) {
       return;
     }
 
-    const triggerRect = containerRef.current.getBoundingClientRect();
+    const triggerRect = containerEl.getBoundingClientRect();
     if (isRectOffscreen(triggerRect)) {
       dismissTooltip();
       return;
     }
 
-    const tooltipRect = tooltipRef.current.getBoundingClientRect();
+    // Use offsetWidth/offsetHeight so initial `scale-80` transform never shrinks measured dimensions
+    const fallbackRect =
+      tooltipEl.offsetWidth === 0 || tooltipEl.offsetHeight === 0 ? tooltipEl.getBoundingClientRect() : undefined;
+    const tooltipWidth = tooltipEl.offsetWidth || fallbackRect?.width || 0;
+    const tooltipHeight = tooltipEl.offsetHeight || fallbackRect?.height || 0;
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
 
-    const padding = 8; // Margin from viewport edges
-    const gap = 8; // Gap between trigger and tooltip
+    const padding = VIEWPORT_EDGE_PADDING_PX;
+    const gap = isTouchTriggeredRef.current ? TOUCH_TOOLTIP_GAP_PX : POINTER_TOOLTIP_GAP_PX;
 
     const targetPlacement = computePlacement(
       placement,
       triggerRect,
-      tooltipRect,
+      tooltipWidth,
+      tooltipHeight,
       viewportWidth,
       viewportHeight,
       padding,
@@ -140,31 +162,31 @@ export function Tooltip({
     let left = 0;
 
     if (targetPlacement === TooltipPlacement.TOP) {
-      top = triggerRect.top - tooltipRect.height - gap;
-      left = triggerRect.left + (triggerRect.width - tooltipRect.width) / 2;
+      top = triggerRect.top - tooltipHeight - gap;
+      left = triggerRect.left + (triggerRect.width - tooltipWidth) / 2;
     } else if (targetPlacement === TooltipPlacement.BOTTOM) {
       top = triggerRect.bottom + gap;
-      left = triggerRect.left + (triggerRect.width - tooltipRect.width) / 2;
+      left = triggerRect.left + (triggerRect.width - tooltipWidth) / 2;
     } else if (targetPlacement === TooltipPlacement.LEFT) {
-      top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2;
-      left = triggerRect.left - tooltipRect.width - gap;
+      top = triggerRect.top + (triggerRect.height - tooltipHeight) / 2;
+      left = triggerRect.left - tooltipWidth - gap;
     } else if (targetPlacement === TooltipPlacement.RIGHT) {
-      top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2;
+      top = triggerRect.top + (triggerRect.height - tooltipHeight) / 2;
       left = triggerRect.right + gap;
     }
 
     // Clamp horizontally to stay inside viewport
     if (left < padding) {
       left = padding;
-    } else if (left + tooltipRect.width > viewportWidth - padding) {
-      left = viewportWidth - tooltipRect.width - padding;
+    } else if (left + tooltipWidth > viewportWidth - padding) {
+      left = viewportWidth - tooltipWidth - padding;
     }
 
     // Clamp vertically to stay inside viewport
     if (top < padding) {
       top = padding;
-    } else if (top + tooltipRect.height > viewportHeight - padding) {
-      top = viewportHeight - tooltipRect.height - padding;
+    } else if (top + tooltipHeight > viewportHeight - padding) {
+      top = viewportHeight - tooltipHeight - padding;
     }
 
     setCoords({ top, left });
@@ -177,6 +199,12 @@ export function Tooltip({
   }, [isVisible, updatePosition]);
 
   useEffect(() => {
+    if (disabled || !content) {
+      dismissTooltip();
+    }
+  }, [disabled, content, dismissTooltip]);
+
+  useEffect(() => {
     if (!isVisible) {
       return;
     }
@@ -187,8 +215,7 @@ export function Tooltip({
 
     const listenKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setIsVisible(false);
-        setCoords(undefined);
+        dismissTooltip();
       }
     };
 
@@ -201,7 +228,7 @@ export function Tooltip({
       window.removeEventListener('scroll', listenScrollOrResize, true);
       window.removeEventListener('keydown', listenKeyDown);
     };
-  }, [isVisible, updatePosition]);
+  }, [isVisible, updatePosition, dismissTooltip]);
 
   const isMountedRef = useRef(true);
 
@@ -215,14 +242,15 @@ export function Tooltip({
     };
   }, []);
 
-  const showImmediate = useCallback(() => {
+  const showTouchTooltip = useCallback(() => {
+    isTouchTriggeredRef.current = true;
     setIsVisible(true);
   }, []);
 
   const { longPressHandlers, cancelLongPress } = useTouchLongPress({
     enabled: !disabled && Boolean(content),
     onPressStart: dismissTooltip,
-    onLongPressStart: showImmediate,
+    onLongPressStart: showTouchTooltip,
     onLongPressEnd: dismissTooltip,
   });
 
@@ -233,6 +261,7 @@ export function Tooltip({
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
+    isTouchTriggeredRef.current = false;
     timeoutRef.current = setTimeout(() => {
       if (isMountedRef.current) {
         setIsVisible(true);
