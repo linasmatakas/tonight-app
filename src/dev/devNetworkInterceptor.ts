@@ -194,11 +194,14 @@ async function runWithDevIntercept<T>(
   }
 
   const startedAt = Date.now();
-  const result = await run();
-  const remainingMs = useDevNetwork.getState().minDelayMs - (Date.now() - startedAt);
-  await waitWithSignal(remainingMs, signal);
-
-  return result;
+  try {
+    return await run();
+  } finally {
+    const remainingMs = useDevNetwork.getState().minDelayMs - (Date.now() - startedAt);
+    if (remainingMs > 0 && !signal?.aborted) {
+      await waitWithSignal(remainingMs, signal);
+    }
+  }
 }
 
 /**

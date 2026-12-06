@@ -71,14 +71,16 @@ export const ActivityCard = React.memo(function ActivityCard({
   const isMine = !!activity.isAuthor;
 
   const actionPlusOneClick = async () => {
-    setAnimatingPlus(true);
-    if (plusAnimTimerRef.current) {
-      clearTimeout(plusAnimTimerRef.current);
+    if (isAuthenticated && (isDoingThis || canPlanMore)) {
+      setAnimatingPlus(true);
+      if (plusAnimTimerRef.current) {
+        clearTimeout(plusAnimTimerRef.current);
+      }
+      plusAnimTimerRef.current = setTimeout(() => {
+        setAnimatingPlus(false);
+        plusAnimTimerRef.current = undefined;
+      }, 600);
     }
-    plusAnimTimerRef.current = setTimeout(() => {
-      setAnimatingPlus(false);
-      plusAnimTimerRef.current = undefined;
-    }, 600);
     await onTogglePlusOne(activity.id);
   };
 

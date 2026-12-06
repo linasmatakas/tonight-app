@@ -5,11 +5,8 @@ import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
-import {
-  useActivitiesFeed,
-  useActivityFeedMutations,
-  type ActivitiesFeedFilterInput,
-} from '../state/useActivitiesFeed';
+import { useActivitiesFeed, type ActivitiesFeedFilterInput } from '../state/useActivitiesFeed';
+import { useActivityFeedMutations } from '../state/useActivityFeedMutations';
 import {
   resolveAddActivityFeedback,
   resolveAdoptIdeaFeedback,

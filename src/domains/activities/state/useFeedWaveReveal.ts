@@ -19,7 +19,7 @@ interface WaveRevealState {
   revealedCount: number;
   animateFromWaveIndex: number;
   isWaitingForReveal: boolean;
-  isWaveExpanding: boolean;
+  expandingWaveIndex?: number;
   lastGridActive: boolean;
 }
 
@@ -35,7 +35,7 @@ function reconcileWaveRevealState(
       revealedCount: 1,
       animateFromWaveIndex: 1,
       isWaitingForReveal: false,
-      isWaveExpanding: false,
+      expandingWaveIndex: undefined,
       lastGridActive: isGridView,
     };
   }
@@ -44,11 +44,18 @@ function reconcileWaveRevealState(
     return {
       ...prev,
       lastGridActive: isGridView,
-      isWaveExpanding: false,
+      expandingWaveIndex: undefined,
       isWaitingForReveal: isGridView ? prev.isWaitingForReveal : false,
       animateFromWaveIndex: isGridView
         ? Math.max(1, Math.min(prev.revealedCount, waveCount))
         : prev.animateFromWaveIndex,
+    };
+  }
+
+  if (prev.expandingWaveIndex !== undefined && prev.expandingWaveIndex >= waveCount) {
+    return {
+      ...prev,
+      expandingWaveIndex: undefined,
     };
   }
 
@@ -86,7 +93,7 @@ export function useFeedWaveReveal({
     revealedCount: 1,
     animateFromWaveIndex: 1,
     isWaitingForReveal: false,
-    isWaveExpanding: false,
+    expandingWaveIndex: undefined,
     lastGridActive: isGridView,
   }));
 
@@ -98,7 +105,10 @@ export function useFeedWaveReveal({
 
   const activeGridContextRef = useRef<string | undefined>(isGridView ? contextKey : undefined);
   const onRevealErrorRef = useRef(onRevealError);
-  onRevealErrorRef.current = onRevealError;
+
+  useEffect(() => {
+    onRevealErrorRef.current = onRevealError;
+  }, [onRevealError]);
 
   useEffect(() => {
     activeGridContextRef.current = isGridView ? contextKey : undefined;
@@ -122,11 +132,12 @@ export function useFeedWaveReveal({
         if (prev.key !== contextKey) {
           return prev;
         }
+        const nextRevealedCount = prev.revealedCount + 1;
         return {
           ...prev,
-          revealedCount: prev.revealedCount + 1,
+          revealedCount: nextRevealedCount,
           isWaitingForReveal: false,
-          isWaveExpanding: true,
+          expandingWaveIndex: nextRevealedCount - 1,
         };
       });
     } else if (!isFetchingNextPage && !fetchNextPageError) {
@@ -145,12 +156,13 @@ export function useFeedWaveReveal({
     if (hasPrefetchedWave) {
       setRevealState((prev) => {
         const baseCount = prev.key === contextKey ? prev.revealedCount : visibleWavesCount;
+        const nextRevealedCount = baseCount + 1;
         return {
           ...prev,
           key: contextKey,
-          revealedCount: baseCount + 1,
+          revealedCount: nextRevealedCount,
           isWaitingForReveal: false,
-          isWaveExpanding: true,
+          expandingWaveIndex: nextRevealedCount - 1,
         };
       });
       return;
@@ -179,8 +191,13 @@ export function useFeedWaveReveal({
   ]);
 
   const markWaveSettled = useCallback(() => {
-    setRevealState((prev) => (prev.isWaveExpanding ? { ...prev, isWaveExpanding: false } : prev));
+    setRevealState((prev) =>
+      prev.expandingWaveIndex !== undefined ? { ...prev, expandingWaveIndex: undefined } : prev,
+    );
   }, []);
+
+  const isWaveExpanding =
+    effectiveState.expandingWaveIndex !== undefined && effectiveState.expandingWaveIndex < visibleWavesCount;
 
   return {
     visibleWaves,
@@ -188,7 +205,7 @@ export function useFeedWaveReveal({
     visibleLoadedCount,
     animateFromWaveIndex: effectiveState.animateFromWaveIndex,
     hasMoreWaves,
-    isWaveExpanding: effectiveState.isWaveExpanding,
+    isWaveExpanding,
     isLoadingNextWave: effectiveState.isWaitingForReveal && isFetchingNextPage,
     revealError: effectiveState.isWaitingForReveal ? fetchNextPageError : undefined,
     prefetchNextWave,

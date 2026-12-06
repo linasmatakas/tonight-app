@@ -21,7 +21,10 @@ export function useWaveExpand(animateExpand: boolean, onSettled?: () => void) {
   const settledRef = useRef(skipAnimation);
   const fallbackTimerRef = useRef<number | undefined>(undefined);
   const onSettledRef = useRef(onSettled);
-  onSettledRef.current = onSettled;
+
+  useEffect(() => {
+    onSettledRef.current = onSettled;
+  }, [onSettled]);
 
   const markSettled = useCallback(() => {
     if (settledRef.current) {
