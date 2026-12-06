@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import { useMapWheelZoom } from '#shared/hooks/ui';
 import { useModal } from '#shared/store/ui';
@@ -17,8 +17,6 @@ import {
   ButtonSize,
   CardVariant,
   DividerTone,
-  DotSize,
-  DotTone,
   LayoutAlign,
   IconSize,
   IconTone,
@@ -29,8 +27,9 @@ import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import { createNocturnalMap } from '#shared/utils/maps';
 import { MapInteractionOverlays, useSelectedCity } from '#domains/places';
-import { Badge, Button, Card, Divider, Dot, IconButton, Stack, Row, Icon } from '#shared/ui';
-import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, X, Users } from 'lucide-react';
+import { Badge, Button, Card, Divider, IconButton, Stack, Row, Icon } from '#shared/ui';
+import { cn } from '#shared/utils/classNames';
+import { MapPin, ExternalLink, Check, Compass, Home as HomeIcon, Maximize2, Minimize2, X, Users } from 'lucide-react';
 
 interface TonightDashboardMapProps {
   activities: Activity[];
@@ -43,22 +42,24 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
   const { runTogglePlusOne } = useActivityActions();
   const openModal = useModal((s) => s.openModal);
 
+  const stageContainerRef = useRef<HTMLDivElement>(undefined);
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);
   const markersLayerRef = useRef<L.LayerGroup>(undefined);
 
   const [selectedActivityId, setSelectedActivityId] = useState<number>();
-  const [showHomeTray, setShowHomeTray] = useState<boolean>(scope === ScopeFilter.HOME);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const selectedActivity =
     selectedActivityId !== undefined ? activities.find((act) => act.id === selectedActivityId) : undefined;
 
   const { showScrollZoomHint } = useMapWheelZoom({
-    containerRef: mapContainerRef,
+    containerRef: stageContainerRef,
     mapRef: mapInstanceRef,
+    requireModifier: !isFullscreen,
   });
 
-  const actionToggleHomeTray = () => {
-    setShowHomeTray((prev) => !prev);
+  const actionToggleFullscreen = () => {
+    setIsFullscreen((prev) => !prev);
   };
 
   const actionClosePreview = () => {
@@ -82,33 +83,75 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
     });
   };
 
+  // Lock page scroll & allow Escape to exit fullscreen map
   useEffect(() => {
-    if (scope === ScopeFilter.HOME) {
-      setShowHomeTray(true);
+    if (!isFullscreen) {
+      return;
     }
-  }, [scope]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const listenKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', listenKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', listenKeyDown);
+    };
+  }, [isFullscreen]);
+
+  // Recalculate Leaflet viewport dimensions whenever fullscreen mode toggles
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      mapInstanceRef.current?.invalidateSize();
+    });
+    const timer = setTimeout(() => {
+      mapInstanceRef.current?.invalidateSize();
+    }, 150);
+    return () => {
+      cancelAnimationFrame(frameId);
+      clearTimeout(timer);
+    };
+  }, [isFullscreen]);
 
   // City center - dynamic from selected city coordinates or curated fallback
-  const cityCenter =
-    selectedCity.lat && selectedCity.lng
-      ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
-      : CITY_COORDINATES[selectedCity.city] || { lat: 40.7128, lng: -74.006, zoom: 12 };
+  const cityCenter = useMemo(
+    () =>
+      selectedCity.lat && selectedCity.lng
+        ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
+        : CITY_COORDINATES[selectedCity.city] || { lat: 40.7128, lng: -74.006, zoom: 12 },
+    [selectedCity.lat, selectedCity.lng, selectedCity.city],
+  );
 
   // Physical Map Pins: Exclude ANY at-home plan (Home has no actual location on the map)
-  const mappableActivities = activities.filter((act) => {
-    if (act.scope === PlanScope.HOME) {
-      return false;
-    }
+  const mappableActivities = useMemo(
+    () =>
+      activities.filter((act) => {
+        if (act.scope === PlanScope.HOME) {
+          return false;
+        }
 
-    return (
-      scope === ScopeFilter.WORLDWIDE ||
-      (act.city ?? '').toLowerCase() === selectedCity.city.toLowerCase() ||
-      selectedCity.city.toLowerCase() === ALL_FILTER
-    );
-  });
+        return (
+          scope === ScopeFilter.WORLDWIDE ||
+          (act.city ?? '').toLowerCase() === selectedCity.city.toLowerCase() ||
+          selectedCity.city.toLowerCase() === ALL_FILTER
+        );
+      }),
+    [activities, scope, selectedCity.city],
+  );
 
   // At-Home plans (Staying in, no travel or coordinates required)
-  const atHomeActivities = activities.filter((act) => act.scope === PlanScope.HOME);
+  const atHomeActivities = useMemo(() => activities.filter((act) => act.scope === PlanScope.HOME), [activities]);
+
+  // Stable key for auto-fitting bounds only when city, scope, or pin set actually changes
+  const boundsKey = useMemo(
+    () => `${scope}:${selectedCity.city}:${mappableActivities.map((act) => act.id).join(',')}`,
+    [scope, selectedCity.city, mappableActivities],
+  );
 
   // Assign deterministic coordinates to activities if not explicitly provided
   const getCoordinatesForActivity = useCallback(
@@ -161,6 +204,17 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
     return () => clearTimeout(timer);
   }, [selectedCity.city, selectedCity.region, cityCenter.lat, cityCenter.lng, cityCenter.zoom]);
 
+  // Cleanup Leaflet map instance on unmount
+  useEffect(() => {
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = undefined;
+        markersLayerRef.current = undefined;
+      }
+    };
+  }, []);
+
   // Render markers ONLY for mappable physical activities (NEVER for Home)
   useEffect(() => {
     if (!mapInstanceRef.current || !markersLayerRef.current) {
@@ -206,20 +260,37 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
         mapInstanceRef.current?.panTo([mLat, mLng]);
       });
     });
+  }, [mappableActivities, getCoordinatesForActivity]);
 
-    if (mappableActivities.length > 0 && selectedActivityId === undefined && mapInstanceRef.current) {
-      const coordsList = mappableActivities.map((act, idx) => getCoordinatesForActivity(act, idx));
-      const bounds = L.latLngBounds(coordsList.map(([lat, lng]) => [lat, lng]));
-      if (bounds.isValid()) {
-        mapInstanceRef.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
-      }
+  // Fit bounds only when the city, scope, or set of mappable pin IDs changes (never on hint overlays or preview close)
+  const latestMappableRef = useRef(mappableActivities);
+  useEffect(() => {
+    latestMappableRef.current = mappableActivities;
+  }, [mappableActivities]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const currentPins = latestMappableRef.current;
+    if (!map || currentPins.length === 0) {
+      return;
     }
-  }, [mappableActivities, selectedActivityId, getCoordinatesForActivity]);
+    const coordsList = currentPins.map((act, idx) => getCoordinatesForActivity(act, idx));
+    const bounds = L.latLngBounds(coordsList.map(([lat, lng]) => [lat, lng]));
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+    }
+  }, [boundsKey, getCoordinatesForActivity]);
 
   return (
-    <Card variant={CardVariant.SUBTLE} className="overflow-hidden border-line-default shadow-2xl">
+    <Card
+      variant={CardVariant.SUBTLE}
+      className={cn(
+        'overflow-hidden border-line-default shadow-2xl',
+        isFullscreen && 'fixed inset-0 z-modal flex flex-col rounded-none border-0 bg-surface-primary',
+      )}
+    >
       {/* Map Header */}
-      <div className="p-3 sm:p-card bg-surface-secondary border-b border-line-subtle flex flex-wrap items-center justify-between gap-2 z-10 relative">
+      <div className="p-3 sm:p-card bg-surface-secondary border-b border-line-subtle flex flex-wrap items-center justify-between gap-2 z-10 relative shrink-0">
         <Row wrap sm>
           <Icon icon={Compass} size={IconSize.MD} tone={IconTone.ACCENT} />
           <h3 className="text-body-small sm:text-body font-bold text-content-primary">
@@ -229,24 +300,36 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
             {mappableActivities.length} venue pins
           </Badge>
 
-          {/* At Home pill indicator (never on map) */}
+          {/* At Home count indicator (never on map) */}
           {atHomeActivities.length > 0 && (
             <Badge
-              variant={showHomeTray ? BadgeVariant.WARNING : BadgeVariant.DEFAULT}
+              variant={BadgeVariant.DEFAULT}
               size={BadgeSize.XS}
               leftIcon={<Icon icon={HomeIcon} size={IconSize.XS} tone={IconTone.WARNING} />}
-              onClick={actionToggleHomeTray}
-              className="hover:border-warning-line"
               title="At Home activities don't have physical coordinates on the map"
             >
               {atHomeActivities.length} at home (no map pin)
             </Badge>
           )}
         </Row>
+
+        <IconButton
+          variant={ButtonVariant.SECONDARY}
+          size={ButtonSize.XS}
+          onClick={actionToggleFullscreen}
+          aria-label={isFullscreen ? 'Exit fullscreen map' : 'Open fullscreen map'}
+          title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen map'}
+          icon={<Icon icon={isFullscreen ? Minimize2 : Maximize2} size={IconSize.SM} />}
+        />
       </div>
 
       {/* Main Leaflet Map Stage */}
-      <div className="relative w-full h-[420px] sm:h-[480px]">
+      <div
+        ref={(el) => {
+          stageContainerRef.current = el ?? undefined;
+        }}
+        className={cn('relative w-full', isFullscreen ? 'flex-1 min-h-0' : 'h-[420px] sm:h-[480px]')}
+      >
         <div
           ref={(el) => {
             mapContainerRef.current = el ?? undefined;
@@ -373,18 +456,12 @@ export function TonightDashboardMap({ activities }: TonightDashboardMapProps) {
           </Card>
         )}
 
-        {/* Legend / Quick Add helper pill on top-left */}
-        <div className="absolute top-4 left-4 z-10 pointer-events-none hidden sm:block bg-surface-primary/90 backdrop-blur-md px-3 py-1.5 rounded-control border border-line-subtle text-micro text-content-secondary">
-          <Row sm>
-            <Dot size={DotSize.SM} tone={DotTone.ACCENT} pulse />
-            <span>Click any pin to inspect or +1 the plan</span>
-          </Row>
-        </div>
-
-        <MapInteractionOverlays
-          showScrollZoomHint={showScrollZoomHint}
-          tipPositionClassName="bottom-3 right-3 hidden sm:flex"
-        />
+        {!isFullscreen && (
+          <MapInteractionOverlays
+            showScrollZoomHint={showScrollZoomHint}
+            tipPositionClassName="bottom-8 right-3 hidden sm:flex"
+          />
+        )}
       </div>
     </Card>
   );

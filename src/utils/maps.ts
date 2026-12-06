@@ -24,6 +24,8 @@ export const createNocturnalMap = (container: HTMLElement, options?: L.MapOption
     zoomControl: false,
     attributionControl: true,
     scrollWheelZoom: false,
+    zoomSnap: 0.5,
+    zoomDelta: 1,
     ...options,
   });
 
