@@ -192,6 +192,10 @@ export function renderCrawlRouteLayer({
         vibe: stop.vibe,
         plusOnesCount: stop.plusOnesCount,
         hasPlusOned: true,
+        isAuthor: stop.isAuthor,
+        anonymousAuthor: stop.anonymousAuthor,
+        createdAt: stop.createdAt,
+        date: stop.date,
         isExpired: stop.isExpired,
       };
       onSelectStop(pinSnapshot, spotKey);

@@ -105,6 +105,10 @@ export interface MapPinItem {
   vibe?: ActivityVibe;
   plusOnesCount: number;
   hasPlusOned?: boolean;
+  isAuthor?: boolean;
+  anonymousAuthor: AnonymousAuthor;
+  createdAt: Date;
+  date: string;
   isExpired?: boolean;
 }
 

@@ -72,3 +72,68 @@ export function formatRouteLegDistance(meters: number): string {
   }
   return distanceLabel;
 }
+
+export enum ExternalMapProvider {
+  GOOGLE = 'google',
+  APPLE = 'apple',
+  WAZE = 'waze',
+}
+
+export interface ExternalMapProviderLinks {
+  provider: ExternalMapProvider;
+  name: string;
+  openUrl: string;
+}
+
+export interface BuildExternalMapLinksInput {
+  lat: number;
+  lng: number;
+  label: string;
+  query: string;
+  hasPreciseCoords: boolean;
+}
+
+/**
+ * Builds direct view URLs for supported external map apps.
+ */
+export function buildExternalMapLinks({
+  lat,
+  lng,
+  label,
+  query,
+  hasPreciseCoords,
+}: BuildExternalMapLinksInput): ExternalMapProviderLinks[] {
+  const encodedQuery = encodeURIComponent(query);
+  const encodedLabel = encodeURIComponent(label);
+  const coords = `${lat},${lng}`;
+
+  return [
+    {
+      provider: ExternalMapProvider.GOOGLE,
+      name: 'Google Maps',
+      openUrl: `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`,
+    },
+    {
+      provider: ExternalMapProvider.APPLE,
+      name: 'Apple Maps',
+      openUrl: hasPreciseCoords
+        ? `https://maps.apple.com/?ll=${coords}&q=${encodedLabel}`
+        : `https://maps.apple.com/?q=${encodedQuery}`,
+    },
+    {
+      provider: ExternalMapProvider.WAZE,
+      name: 'Waze',
+      openUrl: hasPreciseCoords ? `https://waze.com/ul?ll=${coords}&z=16` : `https://waze.com/ul?q=${encodedQuery}`,
+    },
+  ];
+}
+
+/**
+ * Builds an RFC 5870 `geo:` URI for Android's native location app chooser (Maps, Uber, Bolt, etc.).
+ */
+export function buildGeoUri({ lat, lng, label, query, hasPreciseCoords }: BuildExternalMapLinksInput): string {
+  if (hasPreciseCoords) {
+    return `geo:${lat},${lng}?q=${lat},${lng}(${encodeURIComponent(label)})`;
+  }
+  return `geo:0,0?q=${encodeURIComponent(query)}`;
+}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useMapWheelZoom } from '#shared/hooks/ui';
-import { useModal, useViewport } from '#shared/store/ui';
+import { useViewport } from '#shared/store/ui';
 import { getMapPreferences, patchMapPreferences } from '#shared/services/storageService';
 import {
   ActivityMapMode,
@@ -14,7 +14,6 @@ import {
   IconTone,
   MapHexCell,
   MapPinItem,
-  ModalType,
   PlanScope,
 } from '#shared/types';
 import { hasValidCoordinates } from '#shared/utils/geo';
@@ -26,7 +25,7 @@ import { buildCrawlRouteLegsSummary, getPinSpotKey, groupCoLocatedPins, PinSpotG
 import { renderHexGridLayer, renderPinMarkersLayer } from '../utils/mapLayers';
 import { CrawlStopActivity, renderCrawlRouteLayer, renderWalkHaloLayer } from '../utils/mapCrawlLayer';
 import { useFeedFilters } from './useFeedFilters';
-import { useActivitiesMapView, useActivityActions } from './useActivityActions';
+import { useActivitiesMapView } from './useActivityActions';
 import { useDashboardMapInstance } from './useDashboardMapInstance';
 import { useMapDrawerSync } from './useMapDrawerSync';
 import { MapHeaderBar } from './MapHeaderBar';
@@ -40,9 +39,7 @@ interface TonightDashboardMapProps {
 export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapProps) {
   const { scope, mapBounds: initialUrlBounds, setMapBounds, updateFilters } = useFeedFilters();
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { myTonightActivities, mySlotsUsed, maxSlots } = useTonightItinerary();
-  const { runTogglePlusOne } = useActivityActions();
-  const openModal = useModal((s) => s.openModal);
+  const { myTonightActivities } = useTonightItinerary();
   const isMobile = useViewport((s) => s.isMobile);
 
   const stageContainerRef = useRef<HTMLDivElement>(undefined);
@@ -175,11 +172,21 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
     updateFilters({ view: FeedViewMode.GRID, unpinned: true });
   };
 
+  const isEffectiveDrawerVisible = isDrawerVisible && !(isMobile && Boolean(selectedPin));
+
   const actionToggleListDrawer = () => {
+    if (isMobile && selectedPin) {
+      setSelectedPinId(undefined);
+      setSelectedPinSnapshot(undefined);
+      setListSpotKey(undefined);
+      setIsListOpen(true);
+      return;
+    }
     if (isListOpen) {
       resetDrawer();
     } else {
       setSelectedPinId(undefined);
+      setSelectedPinSnapshot(undefined);
       setListSpotKey(undefined);
       setIsListOpen(true);
     }
@@ -190,6 +197,11 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
   };
 
   const actionSelectPinFromDrawer = (pin: MapPinItem) => () => {
+    if (selectedPinId === pin.id) {
+      setSelectedPinId(undefined);
+      setSelectedPinSnapshot(undefined);
+      return;
+    }
     setSelectedPinId(pin.id);
     setSelectedPinSnapshot(pin);
     setHighlightedSpotKey(getPinSpotKey(pin.lat, pin.lng));
@@ -210,23 +222,6 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
 
   const actionRetryMap = () => {
     void refetch();
-  };
-
-  const actionTogglePlusOne = (actId: number) => async () => {
-    await runTogglePlusOne(actId);
-  };
-
-  const actionOpenVenueModal = (pin: MapPinItem) => () => {
-    openModal(ModalType.VENUE_MAP, {
-      venue: pin.venueOrPlace || pin.title,
-      city: pin.city ?? '',
-      activityTitle: pin.title,
-      lat: pin.lat,
-      lng: pin.lng,
-      address: pin.venueAddress,
-      category: pin.category,
-      canPlanHere: mySlotsUsed < maxSlots,
-    });
   };
 
   const handleSelectHex = useCallback(
@@ -376,7 +371,7 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
         showCrawlRoute={showCrawlRoute}
         crawlRouteLegsSummary={crawlRouteLegsSummary}
         canShowListButton={canShowListButton}
-        isDrawerVisible={isDrawerVisible}
+        isDrawerVisible={isEffectiveDrawerVisible}
         scrollOnHover={scrollOnHover}
         isFullscreen={isFullscreen}
         onViewUnpinned={actionViewUnpinnedInCards}
@@ -433,7 +428,7 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
           </div>
         )}
 
-        {isDrawerVisible && (
+        {isEffectiveDrawerVisible && (
           <MapPinListDrawer
             drawerRef={listDrawerRef}
             scrollRef={listScrollRef}
@@ -454,13 +449,9 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
         {selectedPin && (
           <MapPinPreviewCard
             pin={selectedPin}
-            mySlotsUsed={mySlotsUsed}
-            maxSlots={maxSlots}
             showWalkHalo={showWalkHalo}
             onClose={actionClosePreview}
-            onTogglePlusOne={actionTogglePlusOne}
             onToggleWalkHalo={actionToggleWalkHalo}
-            onOpenVenueModal={actionOpenVenueModal}
           />
         )}
 

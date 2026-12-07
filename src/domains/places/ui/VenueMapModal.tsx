@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
-import { MapPin, ExternalLink, Navigation, Copy, Check, Sparkles, Star } from 'lucide-react';
+import { MapPin, Copy, Check, Sparkles, Star } from 'lucide-react';
 import { useMapWheelZoom } from '#shared/hooks/ui';
 import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { useModal, useToast } from '#shared/store/ui';
@@ -21,7 +21,6 @@ import {
   BadgeSize,
   ButtonVariant,
   ButtonSize,
-  ButtonAsTag,
   AuthPromptReason,
   IconSize,
   IconTone,
@@ -30,6 +29,7 @@ import { toActivityCategory } from '#shared/schemas/common';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '#shared/utils/maps';
 import { useVenueSearch } from '../state/usePlacesSearch';
 import { Modal, Button, IconButton, Badge, Row, Icon } from '#shared/ui';
+import { ExternalMapLinksBar } from '../widgets/ExternalMapLinksBar';
 import { MapInteractionOverlays } from '../widgets/MapInteractionOverlays';
 
 export interface VenueMapModalProps extends BaseModalProps<VenueMapPayload> {
@@ -118,13 +118,8 @@ export function VenueMapModal({
 
   const activeVenue = venue || city;
   const fullSearchQuery = activeAddress ? `${activeVenue}, ${activeAddress}` : `${activeVenue}, ${city}`;
-  const mapsSearchUrl = activeAddress
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeVenue}, ${activeAddress}`)}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeVenue}, ${city}`)}`;
-  const mapsDirectionsUrl =
-    mapCoords.lat && mapCoords.lng && (mapCoords.lat !== cityCenter.lat || mapCoords.lng !== cityCenter.lng)
-      ? `https://www.google.com/maps/dir/?api=1&destination=${mapCoords.lat},${mapCoords.lng}`
-      : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullSearchQuery)}`;
+  const hasPreciseCoords =
+    Boolean(mapCoords.lat && mapCoords.lng) && (mapCoords.lat !== cityCenter.lat || mapCoords.lng !== cityCenter.lng);
 
   // Initialize or update Leaflet Map
   useEffect(() => {
@@ -241,66 +236,47 @@ export function VenueMapModal({
         </Row>
       }
       footer={
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-          <Row sm className="w-full sm:w-auto">
-            {/* Open in Google Maps */}
-            <Button
-              as={ButtonAsTag.A}
-              href={mapsSearchUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant={ButtonVariant.PRIMARY}
-              size={ButtonSize.SM}
-              rightIcon={<Icon icon={ExternalLink} size={IconSize.SM} />}
-              className="flex-1 sm:flex-none"
-              title="Open location on Google Maps in a new tab"
-            >
-              Open in Google Maps
-            </Button>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
+          <Row wrap sm>
+            <ExternalMapLinksBar
+              lat={mapCoords.lat}
+              lng={mapCoords.lng}
+              label={activeVenue}
+              query={fullSearchQuery}
+              hasPreciseCoords={hasPreciseCoords}
+            />
 
-            {/* Get Directions */}
-            <Button
-              as={ButtonAsTag.A}
-              href={mapsDirectionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant={ButtonVariant.SECONDARY}
-              size={ButtonSize.SM}
-              leftIcon={<Icon icon={Navigation} size={IconSize.SM} tone={IconTone.SUCCESS} />}
-              title="Get turn-by-turn directions on Google Maps"
-            >
-              <span className="hidden sm:inline">Directions</span>
-            </Button>
-
-            {/* Copy Address */}
             <IconButton
               variant={ButtonVariant.SECONDARY}
-              size={ButtonSize.MD}
+              size={ButtonSize.XS}
               onClick={actionCopyAddress}
-              aria-label="Copy place name and city"
-              title="Copy place name and city"
+              aria-label="Copy place name and address"
+              title="Copy place name and address"
               icon={
                 copied ? (
-                  <Icon icon={Check} size={IconSize.SM} tone={IconTone.SUCCESS} />
+                  <Icon icon={Check} size={IconSize.XS} tone={IconTone.SUCCESS} />
                 ) : (
-                  <Icon icon={Copy} size={IconSize.SM} tone={IconTone.MUTED} />
+                  <Icon icon={Copy} size={IconSize.XS} tone={IconTone.MUTED} />
                 )
               }
             />
           </Row>
 
-          {/* Plan this venue option */}
-          {canPlanHere && (
-            <Button
-              variant={ButtonVariant.WARNING_SOFT}
-              size={ButtonSize.SM}
-              onClick={actionPlanHere}
-              leftIcon={<Icon icon={Sparkles} size={IconSize.SM} tone={IconTone.WARNING} />}
-              className="w-full sm:w-auto"
-            >
-              Plan activity here
-            </Button>
-          )}
+          <Button
+            variant={ButtonVariant.PRIMARY}
+            size={ButtonSize.SM}
+            onClick={actionPlanHere}
+            disabled={!canPlanHere}
+            title={
+              !canPlanHere
+                ? 'All 3 tonight slots are filled. Free a slot in your itinerary first.'
+                : `Plan an activity at ${activeVenue}`
+            }
+            leftIcon={<Icon icon={Sparkles} size={IconSize.SM} />}
+            className="w-full sm:w-auto shrink-0"
+          >
+            Plan activity here
+          </Button>
         </div>
       }
     >
@@ -312,13 +288,6 @@ export function VenueMapModal({
           }}
           className="w-full h-full z-0"
         />
-
-        {/* Quick overlay helper badge */}
-        <div className="absolute top-control-x left-control-x z-10">
-          <Badge variant={BadgeVariant.SUCCESS} size={BadgeSize.SM} dot={true} className="backdrop-blur-md shadow-lg">
-            Interactive Venue Map: {activeVenue}
-          </Badge>
-        </div>
 
         <MapInteractionOverlays
           showScrollZoomHint={showScrollZoomHint}

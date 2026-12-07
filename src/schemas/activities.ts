@@ -163,6 +163,10 @@ export const mapPinItemSchema = z.object({
   vibe: z.nativeEnum(ActivityVibe).optional(),
   plusOnesCount: z.number().int().min(0),
   hasPlusOned: z.boolean().optional(),
+  isAuthor: z.boolean().optional(),
+  anonymousAuthor: anonymousAuthorSchema,
+  createdAt: z.coerce.date(),
+  date: z.string(),
   isExpired: z.boolean().optional(),
 });
 

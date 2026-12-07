@@ -3,6 +3,7 @@ import {
   ActivityCategory,
   ActivityMapMode,
   ALL_FILTER,
+  AvatarColor,
   FeedTimeWindow,
   GetActivitiesMapResponse,
   HEX_OTHER_CATEGORY,
@@ -13,6 +14,7 @@ import {
   MapPinItem,
   PlanScope,
   ScopeFilter,
+  User,
 } from '#shared/types';
 import { hasValidCoordinates } from '#shared/utils/geo';
 import { stringToDate } from '#shared/utils/date';
@@ -45,6 +47,7 @@ export interface SpatialMapQueryInput {
 export interface SpatialActivitySource {
   activities: readonly StoredActivity[];
   plusOnes: Readonly<Record<string, readonly number[]>>;
+  users?: readonly User[];
 }
 
 interface PositionedActivity {
@@ -216,9 +219,24 @@ export function queryActivitiesMap(
             .slice(0, MAX_PINS_AT_MAX_ZOOM)
         : inBounds;
 
+    const usersById = new Map<number, User>();
+    if (source.users) {
+      for (const user of source.users) {
+        usersById.set(user.id, user);
+      }
+    }
+
     const pins: MapPinItem[] = pinCandidates.map(({ activity, lat, lng, isExpired }) => {
       const userPlusOnes = source.plusOnes[String(activity.id)] || [];
       const hasPlusOned = input.currentUserId !== undefined ? userPlusOnes.includes(input.currentUserId) : false;
+      const isAuthor = input.currentUserId !== undefined ? activity.userId === input.currentUserId : false;
+
+      const authorUser = activity.userId !== undefined ? usersById.get(activity.userId) : undefined;
+      const wasAliasUsed = activity.usedAlias !== false;
+      let authorDisplay = activity.anonymousAuthor?.alias || 'Anonymous Owl';
+      if (!wasAliasUsed && authorUser) {
+        authorDisplay = authorUser.displayName || authorUser.email.split('@')[0];
+      }
 
       return {
         id: activity.id,
@@ -234,6 +252,15 @@ export function queryActivitiesMap(
         ...(activity.vibe !== undefined ? { vibe: activity.vibe } : {}),
         plusOnesCount: activity.plusOnesCount,
         hasPlusOned,
+        isAuthor,
+        anonymousAuthor: {
+          alias: authorDisplay,
+          avatarColor:
+            (authorUser && authorUser.avatarColor) || activity.anonymousAuthor?.avatarColor || AvatarColor.VIOLET,
+          badgeIcon: activity.anonymousAuthor?.badgeIcon || 'Sparkles',
+        },
+        createdAt: activity.createdAt instanceof Date ? activity.createdAt : new Date(activity.createdAt),
+        date: activity.date,
         isExpired,
       };
     });
