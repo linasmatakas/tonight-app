@@ -1,20 +1,37 @@
 import L from 'leaflet';
-import { Activity, MapPinItem, PlanScope } from '#shared/types';
+import { Activity, MapPinItem, PlanScope, RoutingSource, WalkingRouteResponse } from '#shared/types';
 import { formatRouteLegDistance, haversineDistanceMeters } from '#shared/utils/geo';
-import { escapeHtmlAttr, getPinSpotKey, MapPaneName, WALK_HALO_RADIUS_METERS } from './mapRendering';
+import {
+  escapeHtmlAttr,
+  formatRoutedLegLabel,
+  getPinSpotKey,
+  MapPaneName,
+  WALK_HALO_RADIUS_METERS,
+} from './mapRendering';
 
 export type CrawlStopActivity = Activity & { lat: number; lng: number };
 
 /**
- * Renders the 15-minute walking radius circle (~1.2 km) around the selected physical pin.
+ * Renders the 15-minute walking reach around the selected physical pin —
+ * preferring a real pedestrian isochrone polygon when available and falling
+ * back to a ~1.2 km radius circle while loading or when routing is unavailable.
  */
 export function renderWalkHaloLayer(
   haloLayer: L.LayerGroup,
   selectedPin: MapPinItem | undefined,
   showWalkHalo: boolean,
+  isochronePolygon?: readonly [number, number][],
 ): void {
   haloLayer.clearLayers();
   if (!selectedPin || !showWalkHalo || selectedPin.scope === PlanScope.HOME) {
+    return;
+  }
+
+  if (isochronePolygon && isochronePolygon.length >= 3) {
+    L.polygon(isochronePolygon as [number, number][], {
+      className: 'tonight-walk-halo',
+      interactive: false,
+    }).addTo(haloLayer);
     return;
   }
 
@@ -30,6 +47,7 @@ export interface RenderCrawlRouteLayerParams {
   crawlLayer: L.LayerGroup;
   crawlStops: readonly CrawlStopActivity[];
   showCrawlRoute: boolean;
+  routedPath?: WalkingRouteResponse;
   getActivePins: () => readonly MapPinItem[];
   selectedPinId?: number;
   onHoverStop: (spotKey: string) => void;
@@ -49,6 +67,7 @@ export function renderCrawlRouteLayer({
   crawlLayer,
   crawlStops,
   showCrawlRoute,
+  routedPath,
   getActivePins,
   selectedPinId,
   onHoverStop,
@@ -94,9 +113,12 @@ export function renderCrawlRouteLayer({
     }
   };
 
-  const coords: [number, number][] = crawlStops.map((stop) => [stop.lat, stop.lng]);
-  if (coords.length >= 2) {
-    routeLine = L.polyline(coords, {
+  const hasRoutedGeometry = routedPath?.source === RoutingSource.OPENROUTESERVICE && routedPath.path.length >= 2;
+  const fallbackCoords: [number, number][] = crawlStops.map((stop) => [stop.lat, stop.lng]);
+  const lineCoords: [number, number][] = hasRoutedGeometry ? routedPath.path : fallbackCoords;
+
+  if (crawlStops.length >= 2) {
+    routeLine = L.polyline(lineCoords, {
       pane: MapPaneName.CRAWL_ROUTE,
       className: 'tonight-crawl-route',
       interactive: true,
@@ -116,13 +138,18 @@ export function renderCrawlRouteLayer({
           continue;
         }
 
-        const meters = haversineDistanceMeters(from, to);
+        const routedLeg = hasRoutedGeometry ? routedPath.legs[i] : undefined;
+        const meters =
+          routedLeg && routedLeg.distanceMeters > 0 ? routedLeg.distanceMeters : haversineDistanceMeters(from, to);
         const compactDist = meters < 1000 ? `${Math.round(meters / 10) * 10} m` : `${(meters / 1000).toFixed(1)} km`;
         const fromSlot = from.slot ?? i + 1;
         const toSlot = to.slot ?? i + 2;
-        const legTitle = escapeHtmlAttr(`Slot ${fromSlot} → ${toSlot}: ${formatRouteLegDistance(meters)}`);
-        const midLat = (from.lat + to.lat) / 2;
-        const midLng = (from.lng + to.lng) / 2;
+        const legDetail =
+          routedLeg && routedLeg.distanceMeters > 0
+            ? formatRoutedLegLabel(routedLeg.distanceMeters, routedLeg.durationSeconds)
+            : formatRouteLegDistance(meters);
+        const legTitle = escapeHtmlAttr(`Slot ${fromSlot} → ${toSlot}: ${legDetail}`);
+        const [midLat, midLng] = routedLeg ? routedLeg.midpoint : [(from.lat + to.lat) / 2, (from.lng + to.lng) / 2];
 
         const legIcon = L.divIcon({
           className: 'tonight-crawl-leg-host',

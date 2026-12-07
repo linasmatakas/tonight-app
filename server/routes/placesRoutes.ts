@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { placesContracts } from '#shared/schemas/places';
 import { bindContractRoute } from '../middleware/contractMiddleware';
+import { fetchWalkIsochrone, fetchWalkingRoute } from '../services/openRouteService';
 import { RankedCityItem, GoogleSearchTextPayload, GooglePlaceResult, PhotonFeature, PhotonCityFeature } from '../types';
 
 export const placesRouter = Router();
@@ -719,4 +720,16 @@ bindContractRoute(placesRouter, placesContracts.autocompleteCities, async (_req,
   });
 
   res.json({ results: combined.slice(0, 10) });
+});
+
+// Pedestrian street routing between itinerary stops (OpenRouteService with graceful fallback)
+bindContractRoute(placesRouter, placesContracts.walkingRoute, async (_req, res, { body }) => {
+  const result = await fetchWalkingRoute(body.stops);
+  res.json(result);
+});
+
+// 15-minute pedestrian walking isochrone polygon (OpenRouteService with graceful fallback)
+bindContractRoute(placesRouter, placesContracts.walkIsochrone, async (_req, res, { query }) => {
+  const result = await fetchWalkIsochrone(query.lat, query.lng, query.minutes);
+  res.json(result);
 });

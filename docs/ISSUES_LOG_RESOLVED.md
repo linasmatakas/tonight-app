@@ -167,3 +167,10 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Added reusable `searchError` / `onRetrySearch` support to `Autocomplete` (`DropdownListbox.statusBanner`), wiring compact inline retry states into `LocationSearchBar`, `VenuePickerWithMap`, and `CitySelectorModal`.
   - Updated `hydrateSession` in `useAuth.ts` to return a `Result<void, string>` on transient 5xx/network `/api/auth/me` failures and extracted `useAuthSessionBridge.ts` to trigger a StrictMode-safe warning toast with a **Retry** action alongside auth-to-cache synchronization.
 
+
+## FEAT-004: Realistic Street Walking Routes & 15-Minute Walk Isochrone Area
+- **Severity**: Enhancement
+- **Area**: Map / Routing (`server/services/openRouteService.ts`, `server/routes/placesRoutes.ts`, `src/domains/activities/state/useMapRouting.ts`, `src/domains/activities/utils/mapCrawlLayer.ts`, `src/domains/activities/ui/TonightDashboardMap.tsx`)
+- **Resolution**:
+  - Added cached server-side OpenRouteService proxy (`POST /api/places/walking-route` and `GET /api/places/walk-isochrone`) powered by `OPENROUTESERVICE_API_KEY`, with bounded 24h in-memory caching and graceful fallback when unset or unavailable.
+  - Wired `useWalkingRoute` and `useWalkIsochrone` into `TonightDashboardMap` so Night Crawl renders actual pedestrian street routes with real leg distances/durations and the 15-minute walk halo renders a true street-network isochrone polygon (falling back cleanly to straight lines and the 1.2 km circle while loading or unconfigured).

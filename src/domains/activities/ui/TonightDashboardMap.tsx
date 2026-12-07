@@ -20,6 +20,7 @@ import { hasValidCoordinates } from '#shared/utils/geo';
 import { MapInteractionOverlays, useSelectedCity } from '#domains/places';
 import { Button, Card, Icon, Row } from '#shared/ui';
 import { cn } from '#shared/utils/classNames';
+import { useWalkIsochrone, useWalkingRoute } from '../state/useMapRouting';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { buildCrawlRouteLegsSummary, getPinSpotKey, groupCoLocatedPins, PinSpotGroup } from '../utils/mapRendering';
 import { renderHexGridLayer, renderPinMarkersLayer } from '../utils/mapLayers';
@@ -145,7 +146,16 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
     requireModifier: !isFullscreen,
   });
 
-  const crawlRouteLegsSummary = useMemo(() => buildCrawlRouteLegsSummary(crawlStops), [crawlStops]);
+  const { data: walkIsochrone } = useWalkIsochrone(
+    selectedPin && selectedPin.scope !== PlanScope.HOME ? { lat: selectedPin.lat, lng: selectedPin.lng } : undefined,
+    showWalkHalo,
+  );
+  const { data: walkingRoute } = useWalkingRoute(crawlStops, showCrawlRoute);
+
+  const crawlRouteLegsSummary = useMemo(
+    () => buildCrawlRouteLegsSummary(crawlStops, walkingRoute?.legs),
+    [crawlStops, walkingRoute?.legs],
+  );
 
   const actionToggleFullscreen = () => {
     setIsFullscreen((prev) => !prev);
@@ -310,16 +320,16 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
     setListSpotKey,
   ]);
 
-  // Render 15-minute walk halo (~1.2 km) around the selected physical pin
+  // Render 15-minute walk reach (real pedestrian isochrone polygon, falling back to 1.2 km circle)
   useEffect(() => {
     const haloLayer = walkHaloLayerRef.current;
     if (!haloLayer) {
       return;
     }
-    renderWalkHaloLayer(haloLayer, selectedPin, showWalkHalo);
-  }, [selectedPin, showWalkHalo, walkHaloLayerRef]);
+    renderWalkHaloLayer(haloLayer, selectedPin, showWalkHalo, walkIsochrone?.polygon);
+  }, [selectedPin, showWalkHalo, walkIsochrone?.polygon, walkHaloLayerRef]);
 
-  // Render 3-slot Night Crawl path, zoom-gated leg distances, and selectable stop badges
+  // Render 3-slot Night Crawl path (routed walking streets with straight-line fallback), leg distances, and stop badges
   useEffect(() => {
     const map = mapInstanceRef.current;
     const crawlLayer = crawlLayerRef.current;
@@ -331,6 +341,7 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
       crawlLayer,
       crawlStops,
       showCrawlRoute,
+      routedPath: walkingRoute,
       getActivePins: () => activePinsRef.current,
       selectedPinId,
       onHoverStop: hoverMapSpot,
@@ -345,6 +356,7 @@ export function TonightDashboardMap({ onTotalCountChange }: TonightDashboardMapP
   }, [
     crawlStops,
     showCrawlRoute,
+    walkingRoute,
     selectedPinId,
     viewport?.zoom,
     hoverMapSpot,

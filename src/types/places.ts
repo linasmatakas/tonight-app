@@ -32,3 +32,30 @@ export interface VenueMarkerOptions extends Coordinates {
   title: string;
   subtitle?: string;
 }
+
+export enum RoutingSource {
+  OPENROUTESERVICE = 'openrouteservice',
+  FALLBACK = 'fallback',
+}
+
+export interface WalkingRouteLeg {
+  distanceMeters: number;
+  durationSeconds: number;
+  midpoint: [number, number];
+}
+
+export interface WalkingRouteRequest {
+  stops: Coordinates[];
+}
+
+export interface WalkingRouteResponse {
+  source: RoutingSource;
+  path: [number, number][];
+  legs: WalkingRouteLeg[];
+}
+
+export interface WalkIsochroneResponse {
+  source: RoutingSource;
+  minutes: number;
+  polygon?: [number, number][];
+}

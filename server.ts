@@ -8,6 +8,7 @@ import { storybookRouter } from './server/routes/storybookRoutes';
 import { startNotificationScheduler, stopNotificationScheduler } from './server/services/notificationScheduler';
 
 dotenv.config();
+dotenv.config({ path: '.env.local', override: true });
 
 async function startServer() {
   const app = express();

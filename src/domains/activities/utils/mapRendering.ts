@@ -10,6 +10,7 @@ import {
   MapHexSliceCategory,
   MapPinItem,
   ScopeFilter,
+  WalkingRouteLeg,
 } from '#shared/types';
 import { getCategoryMeta } from '#shared/data/categories';
 import { formatRouteLegDistance, haversineDistanceMeters } from '#shared/utils/geo';
@@ -370,8 +371,22 @@ export function getMapViewStorageKey(scope: ScopeFilter, city: string): string {
   return scope === ScopeFilter.WORLDWIDE ? 'worldwide' : `city:${city.trim().toLowerCase()}`;
 }
 
+export function formatRoutedLegLabel(distanceMeters: number, durationSeconds?: number): string {
+  const distanceLabel =
+    distanceMeters < 1000 ? `${Math.round(distanceMeters / 10) * 10} m` : `${(distanceMeters / 1000).toFixed(1)} km`;
+  if (durationSeconds !== undefined && Number.isFinite(durationSeconds) && durationSeconds > 0) {
+    const minutes = Math.max(1, Math.round(durationSeconds / 60));
+    if (minutes <= 60) {
+      return `${distanceLabel} (~${minutes} min walk)`;
+    }
+    return distanceLabel;
+  }
+  return formatRouteLegDistance(distanceMeters);
+}
+
 export function buildCrawlRouteLegsSummary(
   stops: ReadonlyArray<{ lat: number; lng: number; slot?: number }>,
+  routedLegs?: readonly WalkingRouteLeg[],
 ): string | undefined {
   if (stops.length < 2) {
     return undefined;
@@ -382,8 +397,15 @@ export function buildCrawlRouteLegsSummary(
     const to = stops[i + 1];
     const fromSlot = from.slot ?? i + 1;
     const toSlot = to.slot ?? i + 2;
-    const meters = haversineDistanceMeters(from, to);
-    legs.push(`${fromSlot} → ${toSlot}: ${formatRouteLegDistance(meters)}`);
+    const routedLeg = routedLegs?.[i];
+    if (routedLeg && routedLeg.distanceMeters > 0) {
+      legs.push(
+        `${fromSlot} → ${toSlot}: ${formatRoutedLegLabel(routedLeg.distanceMeters, routedLeg.durationSeconds)}`,
+      );
+    } else {
+      const meters = haversineDistanceMeters(from, to);
+      legs.push(`${fromSlot} → ${toSlot}: ${formatRouteLegDistance(meters)}`);
+    }
   }
   return legs.join(' · ');
 }

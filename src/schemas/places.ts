@@ -6,7 +6,12 @@ import {
   PlaceSearchResult,
   PlaceSource,
   ReverseGeocodeResponse,
+  RoutingSource,
+  WalkIsochroneResponse,
+  WalkingRouteRequest,
+  WalkingRouteResponse,
 } from '#shared/types';
+import { coordinatesSchema } from './common';
 import { ContractDomain, createContractGroup } from './contractDsl';
 
 export const cityOptionSchema = z.object({
@@ -69,6 +74,36 @@ export const autocompleteCitiesResponseSchema = z.object({
   results: z.array(cityOptionSchema),
 }) satisfies z.ZodType<CityAutocompleteResponse>;
 
+const latLngTupleSchema = z.tuple([z.number(), z.number()]);
+
+export const walkingRouteRequestSchema = z.object({
+  stops: z.array(coordinatesSchema).min(2).max(5),
+}) satisfies z.ZodType<WalkingRouteRequest>;
+
+export const walkingRouteResponseSchema = z.object({
+  source: z.nativeEnum(RoutingSource),
+  path: z.array(latLngTupleSchema),
+  legs: z.array(
+    z.object({
+      distanceMeters: z.number().min(0),
+      durationSeconds: z.number().min(0),
+      midpoint: latLngTupleSchema,
+    }),
+  ),
+}) satisfies z.ZodType<WalkingRouteResponse>;
+
+export const walkIsochroneQuerySchema = z.object({
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  minutes: z.coerce.number().int().min(5).max(30).default(15),
+});
+
+export const walkIsochroneResponseSchema = z.object({
+  source: z.nativeEnum(RoutingSource),
+  minutes: z.number().int().min(5).max(30),
+  polygon: z.array(latLngTupleSchema).optional(),
+}) satisfies z.ZodType<WalkIsochroneResponse>;
+
 export const placesContracts = createContractGroup(ContractDomain.PLACES, '/api/places', (r) => ({
   searchPlaces: r.get('/search', 'Places search via Google Places API with OpenStreetMap Photon fallback', {
     query: searchPlacesQuerySchema,
@@ -86,4 +121,12 @@ export const placesContracts = createContractGroup(ContractDomain.PLACES, '/api/
       response: autocompleteCitiesResponseSchema,
     },
   ),
+  walkingRoute: r.post('/walking-route', 'Pedestrian street routing between itinerary stops via OpenRouteService', {
+    body: walkingRouteRequestSchema,
+    response: walkingRouteResponseSchema,
+  }),
+  walkIsochrone: r.get('/walk-isochrone', 'Pedestrian walking-time isochrone polygon via OpenRouteService', {
+    query: walkIsochroneQuerySchema,
+    response: walkIsochroneResponseSchema,
+  }),
 }));

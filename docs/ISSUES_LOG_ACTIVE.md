@@ -36,16 +36,4 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Check `server/routes/placesRoutes.ts` (Nominatim/places proxy) as the natural place to cache city coordinates (`city` + `region` + `country` -> `{ lat, lng }`) so unpinned plans in any town worldwide are viewport-aware.
 
-## FEAT-004: Realistic Street Walking Routes & 15-Minute Walk Isochrone Area
-- **Severity**: Enhancement
-- **Area**: Map / Routing (`src/domains/activities/utils/mapCrawlLayer.ts`, `src/domains/activities/ui/TonightDashboardMap.tsx`, `server/routes/placesRoutes.ts`)
-- **Behavior**:
-  - The Night Crawl route currently connects locked-in stops with straight-line dashed polylines and estimates walk time from straight-line Haversine distance.
-  - The 15-minute walk halo around a selected pin renders a uniform 1.2 km geometric circle rather than accounting for real street grids, rivers, bridges, or barriers.
-- **Expected**:
-  - Route Night Crawl legs along actual pedestrian streets (e.g., via a server-proxied OSRM / OpenRouteService / Valhalla walking directions endpoint with caching) and display real routed walking distance and duration on each leg.
-  - Replace or augment the 1.2 km walk circle with a true 15-minute pedestrian isochrone polygon reflecting real walkable reach from the selected venue.
-- **Notes**:
-  - Keep the straight-line polyline and 1.2 km circle as an instant fallback while routing/isochrone data loads or when the external routing provider is unavailable.
-
 
