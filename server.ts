@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 
 import { registerApiRoutes } from './server/registerApiRoutes';
+import { apiNotFoundMiddleware, globalErrorMiddleware } from './server/middleware/errorMiddleware';
+import { apiRequestLogger } from './server/middleware/requestLogger';
 import { storybookRouter } from './server/routes/storybookRoutes';
 import { startNotificationScheduler, stopNotificationScheduler } from './server/services/notificationScheduler';
 
@@ -14,11 +16,17 @@ async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
+  // Structured request logging for /api/* routes
+  app.use(apiRequestLogger);
+
   // JSON request body parser
   app.use(express.json());
 
   // Modular API Route Handlers
   registerApiRoutes(app);
+
+  // Consistent JSON 404 for unknown /api/* paths
+  app.use(apiNotFoundMiddleware);
 
   // Serve static Storybook build at /storybook/ on Port 3000
   app.use('/storybook', storybookRouter);
@@ -45,6 +53,9 @@ async function startServer() {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
+
+  // Global error handler (must be registered last in Express)
+  app.use(globalErrorMiddleware);
 
   const httpServer = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Tonight server running cleanly on http://localhost:${PORT}`);

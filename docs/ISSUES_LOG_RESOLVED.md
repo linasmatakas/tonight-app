@@ -174,3 +174,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Resolution**:
   - Added cached server-side OpenRouteService proxy (`POST /api/places/walking-route` and `GET /api/places/walk-isochrone`) powered by `OPENROUTESERVICE_API_KEY`, with bounded 24h in-memory caching and graceful fallback when unset or unavailable.
   - Wired `useWalkingRoute` and `useWalkIsochrone` into `TonightDashboardMap` so Night Crawl renders actual pedestrian street routes with real leg distances/durations and the 15-minute walk halo renders a true street-network isochrone polygon (falling back cleanly to straight lines and the 1.2 km circle while loading or unconfigured).
+
+## FEAT-008: Centralized Express Error Middleware, Structured Logging & DB Health Check
+- **Severity**: Enhancement
+- **Area**: Backend / Observability (`server.ts`, `server/middleware/requestLogger.ts`, `server/middleware/errorMiddleware.ts`, `server/routes/systemRoutes.ts`, `src/schemas/system.ts`)
+- **Resolution**:
+  - Added `apiRequestLogger` middleware emitting structured `/api/*` timing logs with `X-Request-Id` headers (JSON logs in production, concise lines in dev, never logging bodies/tokens).
+  - Added `apiNotFoundMiddleware` (JSON 404 for unknown `/api/*` paths) and `globalErrorMiddleware` (JSON 400 for malformed JSON bodies, typed `HttpError` handling, and safe 500 JSON responses that hide internal details/stack traces in production).
+  - Enhanced `GET /api/health` to report strongly-typed `status`, `uptimeSeconds`, and `storage` (`mode` + `ok`) readiness.
