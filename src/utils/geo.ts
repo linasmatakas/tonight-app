@@ -1,0 +1,74 @@
+import { MapBounds } from '#shared/types';
+
+const EARTH_RADIUS_METERS = 6_371_000;
+const WALKING_METERS_PER_MIN = 80;
+const MAX_WALK_ESTIMATE_MINUTES = 45;
+
+/**
+ * Type guard verifying that an object carries finite numeric WGS84 coordinates.
+ */
+export function hasValidCoordinates<T extends { lat?: number; lng?: number }>(
+  item: T,
+): item is T & { lat: number; lng: number } {
+  return (
+    typeof item.lat === 'number' &&
+    Number.isFinite(item.lat) &&
+    typeof item.lng === 'number' &&
+    Number.isFinite(item.lng)
+  );
+}
+
+/**
+ * Serializes map bounds into a compact `south,west,north,east` query string value.
+ */
+export function formatMapBoundsParam(bounds: MapBounds): string {
+  return [bounds.south.toFixed(4), bounds.west.toFixed(4), bounds.north.toFixed(4), bounds.east.toFixed(4)].join(',');
+}
+
+/**
+ * Parses a `south,west,north,east` query string value back into validated `MapBounds`.
+ */
+export function parseMapBoundsParam(raw: string | undefined): MapBounds | undefined {
+  if (!raw) {
+    return undefined;
+  }
+  const parts = raw.split(',').map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
+    return undefined;
+  }
+  const [south, west, north, east] = parts;
+  if (south < -90 || north > 90 || south >= north || west < -180 || east > 180 || west === east) {
+    return undefined;
+  }
+  return { south, west, north, east };
+}
+
+/**
+ * Computes great-circle distance in meters between two WGS84 coordinates.
+ */
+export function haversineDistanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const sinDLat = Math.sin(dLat / 2);
+  const sinDLng = Math.sin(dLng / 2);
+  const h = sinDLat * sinDLat + Math.cos(lat1) * Math.cos(lat2) * sinDLng * sinDLng;
+  return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/**
+ * Formats a distance between two map stops with an approximate walking time when walkable.
+ */
+export function formatRouteLegDistance(meters: number): string {
+  if (!Number.isFinite(meters) || meters <= 0) {
+    return '0 m';
+  }
+  const distanceLabel = meters < 1000 ? `${Math.round(meters / 10) * 10} m` : `${(meters / 1000).toFixed(1)} km`;
+  const walkMinutes = Math.max(1, Math.round(meters / WALKING_METERS_PER_MIN));
+  if (walkMinutes <= MAX_WALK_ESTIMATE_MINUTES) {
+    return `${distanceLabel} (~${walkMinutes} min walk)`;
+  }
+  return distanceLabel;
+}

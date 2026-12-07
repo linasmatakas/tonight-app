@@ -11,6 +11,22 @@
   filter: invert(100%) hue-rotate(192deg) brightness(84%) contrast(106%) saturate(125%);
 }
 
+.leaflet-top .leaflet-control {
+  margin-top: var(--spacing-control-x);
+}
+
+.leaflet-left .leaflet-control {
+  margin-left: var(--spacing-control-x);
+}
+
+.leaflet-bottom .leaflet-control {
+  margin-bottom: var(--spacing-control-x);
+}
+
+.leaflet-right .leaflet-control {
+  margin-right: var(--spacing-control-x);
+}
+
 .leaflet-control-zoom a {
   background-color: var(--color-surface-secondary) !important;
   color: var(--color-content-secondary) !important;
@@ -23,6 +39,7 @@
 }
 
 .leaflet-control-attribution {
+  margin: 0 !important;
   background-color: color-mix(in srgb, var(--color-surface-primary) 88%, transparent) !important;
   color: var(--color-content-muted) !important;
   font-size: var(--text-micro) !important;
@@ -30,6 +47,13 @@
 
 .leaflet-control-attribution a {
   color: var(--color-content-muted) !important;
+}
+
+/* Shift + Drag Area Box-Zoom Selection */
+.leaflet-zoom-box {
+  border: 2px dashed var(--color-accent-fill) !important;
+  background: color-mix(in srgb, var(--color-accent-fill) 14%, transparent) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent-fill) 35%, transparent);
 }
 
 /* Custom Popup Dark Theme */
@@ -64,12 +88,26 @@
   color: var(--color-content-primary) !important;
 }
 
-/* Custom Venue Pin & Popup Styles (Safe from Tailwind Purging & CSS Isolation) */
-.custom-venue-pin {
+/* Shared transparent Leaflet divIcon host resets */
+.custom-venue-pin,
+.tonight-hex-badge-host,
+.tonight-hex-wedge-icon-host,
+.tonight-map-pin,
+.tonight-crawl-leg-host,
+.tonight-crawl-stop-host {
   background: transparent !important;
   border: none !important;
 }
 
+.tonight-hex-badge-host,
+.tonight-crawl-leg-host,
+.tonight-crawl-stop-host {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Custom Venue Pin & Popup Styles (Safe from Tailwind Purging & CSS Isolation) */
 .custom-venue-pin-wrapper {
   position: relative;
   display: flex;
@@ -129,4 +167,487 @@
   font-size: var(--text-micro);
   line-height: 1.3;
   word-break: break-word;
+}
+
+/* Spatial Hex Neon Grid (dominant category hue + log-scaled heat glow; always legible on touch/mobile) */
+.tonight-hex-polygon {
+  cursor: pointer;
+  stroke: var(--pin-color, var(--color-accent-fill));
+  fill: var(--pin-color, var(--color-accent-fill));
+  transition:
+    fill-opacity var(--duration-micro) var(--ease-decelerate),
+    stroke-opacity var(--duration-micro) var(--ease-decelerate),
+    stroke-width var(--duration-micro) var(--ease-decelerate);
+}
+
+.tonight-hex-polygon--low {
+  stroke-width: 1.5;
+  stroke-opacity: 0.72;
+  fill-opacity: 0.16;
+}
+
+.tonight-hex-polygon--mid {
+  stroke-width: 1.9;
+  stroke-opacity: 0.86;
+  fill-opacity: 0.25;
+}
+
+.tonight-hex-polygon--hot {
+  stroke-width: 2.3;
+  stroke-opacity: 0.98;
+  fill-opacity: 0.34;
+}
+
+.tonight-hex-polygon--pie {
+  fill-opacity: 0 !important;
+}
+
+@media (hover: hover) {
+  .tonight-hex-polygon--low:hover {
+    fill-opacity: 0.2;
+    stroke-opacity: 0.9;
+  }
+
+  .tonight-hex-polygon--mid:hover {
+    fill-opacity: 0.28;
+    stroke-opacity: 1;
+  }
+
+  .tonight-hex-polygon--hot:hover {
+    fill-opacity: 0.38;
+    stroke-opacity: 1;
+  }
+
+  .tonight-hex-polygon--pie:hover {
+    fill-opacity: 0.14 !important;
+    stroke-opacity: 1;
+  }
+}
+
+.tonight-hex-badge {
+  --hex-mix: 12%;
+  --hex-border-width: 1.5px;
+  --hex-border-color: color-mix(in srgb, var(--pin-color, var(--color-accent-fill)) 75%, transparent);
+  --hex-shadow-blur: 6px;
+  --hex-shadow-alpha: 75%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.25rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: 9999px;
+  background-color: color-mix(
+    in srgb,
+    var(--pin-color, var(--color-accent-fill)) var(--hex-mix),
+    var(--color-app-surface)
+  );
+  color: var(--color-content-primary);
+  border: var(--hex-border-width) solid var(--hex-border-color);
+  box-shadow: 0 2px var(--hex-shadow-blur)
+    color-mix(in srgb, var(--color-app-surface) var(--hex-shadow-alpha), transparent);
+  font-family: var(--font-display);
+  font-size: var(--text-body-small);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-micro) var(--ease-decelerate);
+}
+
+.tonight-hex-badge--stacked {
+  flex-direction: column;
+  gap: 0.125rem;
+  height: auto;
+  min-width: 2.5rem;
+  padding: 0.22rem 0.45rem;
+  border-radius: 0.75rem;
+}
+
+.tonight-hex-badge--compact {
+  min-width: 1.75rem;
+  height: 1.45rem;
+  padding: 0 0.35rem;
+  font-size: var(--text-micro);
+}
+
+.tonight-hex-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.tonight-hex-badge:active {
+  transform: scale(0.95);
+}
+
+.tonight-hex-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pin-color, currentColor);
+  flex-shrink: 0;
+}
+
+.tonight-hex-goers {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-weight: 500;
+  color: var(--color-content-secondary);
+  font-size: var(--text-micro);
+}
+
+.tonight-hex-wedge-icon-host {
+  pointer-events: none !important;
+}
+
+.tonight-hex-wedge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--pin-color, var(--color-content-primary));
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.tonight-hex-badge--mid {
+  --hex-mix: 20%;
+  --hex-border-width: 1.75px;
+  --hex-border-color: var(--pin-color, var(--color-accent-fill));
+  --hex-shadow-blur: 8px;
+  --hex-shadow-alpha: 80%;
+}
+
+.tonight-hex-badge--hot {
+  --hex-mix: 30%;
+  --hex-border-width: 2px;
+  --hex-border-color: var(--pin-color, var(--color-accent-fill));
+  --hex-shadow-blur: 10px;
+  --hex-shadow-alpha: 85%;
+}
+
+@media (hover: hover) {
+  .tonight-hex-badge:hover {
+    transform: scale(1.06);
+  }
+
+  .tonight-hex-badge-host:hover {
+    z-index: 10000 !important;
+  }
+}
+
+/* Selected hex ghost outline that frames zoomed-in items and fades away cleanly */
+.tonight-hex-focus-ghost {
+  pointer-events: none !important;
+  stroke: var(--color-accent-content);
+  fill: var(--color-accent-fill);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  stroke-opacity: 0.9;
+  fill-opacity: 0.08;
+  transition:
+    stroke-opacity 900ms var(--ease-decelerate),
+    fill-opacity 900ms var(--ease-decelerate);
+}
+
+.tonight-hex-focus-ghost--fading {
+  stroke-opacity: 0;
+  fill-opacity: 0;
+}
+
+/* Color-coded Map Pins & Co-located Stacks */
+.tonight-map-pin {
+  --pin-color: var(--color-accent-fill);
+}
+
+.tonight-map-pin--dining {
+  --pin-color: var(--color-rose-400);
+}
+
+.tonight-map-pin--nightlife {
+  --pin-color: var(--color-violet-300);
+}
+
+.tonight-map-pin--music {
+  --pin-color: var(--color-cyan-400);
+}
+
+.tonight-map-pin--movies {
+  --pin-color: var(--color-amber-400);
+}
+
+.tonight-map-pin--outdoors {
+  --pin-color: var(--color-emerald-400);
+}
+
+.tonight-map-pin--culture {
+  --pin-color: var(--color-sky-400);
+}
+
+.tonight-map-pin--gaming {
+  --pin-color: var(--color-fuchsia-300);
+}
+
+.tonight-map-pin--selected {
+  z-index: 9000 !important;
+}
+
+.tonight-map-pin--highlighted {
+  z-index: 10000 !important;
+}
+
+.tonight-map-pin--highlighted .tonight-pin-pill {
+  transform: scale(1.16);
+  filter: brightness(1.2);
+  box-shadow:
+    0 0 0 2.5px var(--color-content-primary),
+    0 0 0 7px color-mix(in srgb, var(--pin-color) 42%, transparent),
+    0 0 22px color-mix(in srgb, var(--pin-color) 80%, transparent),
+    0 10px 18px color-mix(in srgb, var(--color-app-surface) 85%, transparent);
+}
+
+.tonight-map-pin--highlighted .tonight-pin-pill::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid var(--pin-color);
+  opacity: 0.75;
+  pointer-events: none;
+  animation: tonight-pin-radar 1.2s ease-out infinite;
+}
+
+@keyframes tonight-pin-radar {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tonight-map-pin--highlighted .tonight-pin-pill::after {
+    animation: none;
+  }
+}
+
+.tonight-pin-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tonight-pin-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--pin-color) 24%, var(--color-app-surface));
+  border: 1.75px solid var(--pin-color);
+  color: var(--color-content-primary);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--color-app-surface) 92%, transparent),
+    0 0 12px color-mix(in srgb, var(--pin-color) 42%, transparent),
+    0 6px 12px color-mix(in srgb, var(--color-app-surface) 75%, transparent);
+  transition:
+    transform var(--duration-micro) var(--ease-decelerate),
+    filter var(--duration-micro) var(--ease-decelerate),
+    box-shadow var(--duration-micro) var(--ease-decelerate);
+}
+
+.tonight-pin-pill--doing {
+  background-color: var(--color-success-fill);
+  border-color: var(--color-success-line);
+  color: var(--color-app-surface);
+  font-weight: 800;
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--color-success-fill) 45%, transparent),
+    0 6px 12px color-mix(in srgb, var(--color-app-surface) 70%, transparent);
+}
+
+.tonight-pin-pill--stack {
+  background-color: var(--color-accent-secondary-surface);
+  border-color: var(--color-accent-secondary-fill);
+  color: var(--color-content-primary);
+  box-shadow:
+    0 3px 0 -1px color-mix(in srgb, var(--color-accent-secondary-fill) 45%, var(--color-surface-secondary)),
+    0 0 14px color-mix(in srgb, var(--color-accent-secondary-fill) 45%, transparent),
+    0 8px 14px color-mix(in srgb, var(--color-app-surface) 75%, transparent);
+}
+
+.tonight-pin-pill--selected {
+  transform: scale(1.1);
+  box-shadow:
+    0 0 0 2px var(--color-content-primary),
+    0 0 16px color-mix(in srgb, var(--pin-color) 60%, transparent);
+}
+
+.tonight-pin-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--pin-color);
+  box-shadow: 0 0 6px var(--pin-color);
+  flex-shrink: 0;
+}
+
+.tonight-pin-pointer {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  transform: rotate(45deg);
+  background-color: var(--pin-color);
+  border-right: 1px solid var(--color-app-surface);
+  border-bottom: 1px solid var(--color-app-surface);
+}
+
+.tonight-pin-pointer--doing {
+  background-color: var(--color-success-fill);
+}
+
+.tonight-pin-pointer--stack {
+  background-color: var(--color-accent-secondary-fill);
+}
+
+.tonight-pin-shell:active .tonight-pin-pill {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) {
+  .tonight-map-pin:hover {
+    z-index: 10000 !important;
+  }
+
+  .tonight-map-pin:hover .tonight-pin-pill {
+    transform: scale(1.08);
+    filter: brightness(1.12);
+    box-shadow:
+      0 0 16px color-mix(in srgb, var(--pin-color) 55%, transparent),
+      0 10px 18px color-mix(in srgb, var(--color-app-surface) 80%, transparent);
+  }
+}
+
+/* 15-Minute Walk Halo (~1.2 km radius around selected pin) */
+.tonight-walk-halo {
+  pointer-events: none !important;
+  stroke: var(--color-accent-fill);
+  fill: var(--color-accent-fill);
+  stroke-width: 1.75;
+  stroke-opacity: 0.7;
+  stroke-dasharray: 5 5;
+  fill-opacity: 0.08;
+}
+
+/* Your 3-Slot "Night Crawl" Path */
+.tonight-crawl-route {
+  stroke: var(--color-accent-secondary-fill);
+  stroke-width: 2.5;
+  stroke-opacity: 0.9;
+  stroke-dasharray: 7 6;
+  stroke-linecap: round;
+  cursor: pointer;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent-secondary-fill) 65%, transparent));
+  transition:
+    stroke-width var(--duration-micro) var(--ease-decelerate),
+    filter var(--duration-micro) var(--ease-decelerate);
+}
+
+.tonight-crawl-route--elevated {
+  stroke-width: 3.5;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-accent-secondary-fill) 95%, transparent));
+}
+
+.tonight-crawl-leg-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--color-app-surface) 92%, var(--color-accent-secondary-surface));
+  color: var(--color-accent-secondary-content);
+  border: 1px solid var(--color-accent-secondary-line);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  user-select: none;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-app-surface) 80%, transparent);
+  transition:
+    color var(--duration-micro) var(--ease-decelerate),
+    border-color var(--duration-micro) var(--ease-decelerate),
+    box-shadow var(--duration-micro) var(--ease-decelerate);
+}
+
+.tonight-crawl-leg-badge--elevated {
+  color: var(--color-content-primary);
+  border-color: var(--color-accent-secondary-fill);
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--color-accent-secondary-fill) 65%, transparent),
+    0 2px 8px color-mix(in srgb, var(--color-app-surface) 80%, transparent);
+}
+
+.tonight-crawl-stop-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--color-accent-secondary-fill);
+  color: var(--color-content-on-accent);
+  border: 2px solid var(--color-app-surface);
+  font-family: var(--font-display);
+  font-size: var(--text-micro);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  box-shadow:
+    0 0 0 1.5px var(--color-accent-secondary-line),
+    0 0 10px color-mix(in srgb, var(--color-accent-secondary-fill) 55%, transparent),
+    0 4px 10px color-mix(in srgb, var(--color-app-surface) 80%, transparent);
+  transition:
+    transform var(--duration-micro) var(--ease-decelerate),
+    box-shadow var(--duration-micro) var(--ease-decelerate);
+}
+
+.tonight-crawl-stop-badge--selected {
+  transform: scale(1.16);
+  box-shadow:
+    0 0 0 2px var(--color-content-primary),
+    0 0 14px color-mix(in srgb, var(--color-accent-secondary-fill) 85%, transparent),
+    0 4px 12px color-mix(in srgb, var(--color-app-surface) 85%, transparent);
+}
+
+.tonight-crawl-stop-badge:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) {
+  .tonight-crawl-stop-badge:hover {
+    transform: scale(1.16);
+  }
 }

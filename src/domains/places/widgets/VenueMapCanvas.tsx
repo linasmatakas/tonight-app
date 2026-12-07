@@ -28,7 +28,7 @@ export function VenueMapCanvas({
       />
 
       {/* Map Header / Location Indicator Badge */}
-      <div className="absolute top-2 left-2 z-10 bg-surface-secondary/90 backdrop-blur-md px-2.5 py-1 rounded-compact border border-line-strong text-micro text-content-primary flex items-center gap-1.5 shadow-md max-w-[80%] truncate">
+      <div className="absolute top-control-x left-control-x z-10 bg-surface-secondary/90 backdrop-blur-md px-2.5 py-1 rounded-compact border border-line-strong text-micro text-content-primary flex items-center gap-1.5 shadow-md max-w-[80%] truncate">
         <Dot size={DotSize.SM} tone={isReverseGeocoding ? DotTone.WARNING : DotTone.SUCCESS} pulse />
         <span className="truncate">
           {isReverseGeocoding
@@ -41,7 +41,7 @@ export function VenueMapCanvas({
 
       <MapInteractionOverlays
         showScrollZoomHint={showScrollZoomHint}
-        tipPositionClassName="bottom-2 left-2"
+        tipPositionClassName="bottom-control-x left-control-x"
         leadingTip="Click to drop pin"
       />
     </div>

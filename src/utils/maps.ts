@@ -12,6 +12,11 @@ export const OSM_TILE_LAYER_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.pn
 export const OSM_TILE_LAYER_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
 
+const VERTICAL_WORLD_BOUNDS: L.LatLngBoundsExpression = [
+  [-85, -Infinity],
+  [85, Infinity],
+];
+
 export const addStandardTileLayer = (map: L.Map): L.TileLayer => {
   return L.tileLayer(OSM_TILE_LAYER_URL, {
     maxZoom: 19,
@@ -24,8 +29,12 @@ export const createNocturnalMap = (container: HTMLElement, options?: L.MapOption
     zoomControl: false,
     attributionControl: true,
     scrollWheelZoom: false,
-    zoomSnap: 0.5,
+    zoomSnap: 0.1,
     zoomDelta: 1,
+    minZoom: 1.5,
+    worldCopyJump: true,
+    maxBounds: VERTICAL_WORLD_BOUNDS,
+    maxBoundsViscosity: 0.9,
     ...options,
   });
 

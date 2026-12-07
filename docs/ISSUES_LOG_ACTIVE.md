@@ -24,4 +24,28 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
+## FEAT-003: Replace Hardcoded City Coordinates & Curated Place Data with Dynamic Geocoding
+- **Severity**: Tech Debt / Enhancement
+- **Area**: Places / Map (`src/data/venues.ts`, `server/services/activitySpatialService.ts`, `src/domains/activities/ui/TonightDashboardMap.tsx`, `src/domains/places/ui/VenueMapModal.tsx`, `src/domains/places/widgets/VenuePickerWithMap.tsx`)
+- **Behavior**:
+  - City map centers, fallback coordinates (`{ lat: 40.7128, lng: -74.006 }`), and curated venue suggestions rely on hardcoded static tables (`CITY_COORDINATES` and `CURATED_VENUES` in `src/data/venues.ts`).
+  - Cities outside the hardcoded list (e.g., smaller towns with unpinned plans and no pinned sibling activities) cannot be resolved to viewport bounds on the Worldwide map and fall back to New York coordinates when centering.
+- **Expected**:
+  - Persist resolved city coordinates (`cityLat` / `cityLng` or a cached geocoded cities table on the server) whenever a city is selected or an activity is created, and serve venue suggestions dynamically from geocoding/places services rather than static client tables.
+  - Remove `CITY_COORDINATES`, hardcoded New York coordinate fallbacks, and static `CURATED_VENUES` once backed by live geocoding + server-side caching.
+- **Notes**:
+  - Check `server/routes/placesRoutes.ts` (Nominatim/places proxy) as the natural place to cache city coordinates (`city` + `region` + `country` -> `{ lat, lng }`) so unpinned plans in any town worldwide are viewport-aware.
+
+## FEAT-004: Realistic Street Walking Routes & 15-Minute Walk Isochrone Area
+- **Severity**: Enhancement
+- **Area**: Map / Routing (`src/domains/activities/utils/mapCrawlLayer.ts`, `src/domains/activities/ui/TonightDashboardMap.tsx`, `server/routes/placesRoutes.ts`)
+- **Behavior**:
+  - The Night Crawl route currently connects locked-in stops with straight-line dashed polylines and estimates walk time from straight-line Haversine distance.
+  - The 15-minute walk halo around a selected pin renders a uniform 1.2 km geometric circle rather than accounting for real street grids, rivers, bridges, or barriers.
+- **Expected**:
+  - Route Night Crawl legs along actual pedestrian streets (e.g., via a server-proxied OSRM / OpenRouteService / Valhalla walking directions endpoint with caching) and display real routed walking distance and duration on each leg.
+  - Replace or augment the 1.2 km walk circle with a true 15-minute pedestrian isochrone polygon reflecting real walkable reach from the selected venue.
+- **Notes**:
+  - Keep the straight-line polyline and 1.2 km circle as an instant fallback while routing/isochrone data loads or when the external routing provider is unavailable.
+
 

@@ -59,8 +59,8 @@ export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> =
   [CityCategory.OUTDOORS]: {
     id: CityCategory.OUTDOORS,
     name: 'Outdoors & Sky',
-    iconName: CategoryIconName.SPARKLES,
-    emoji: '🌌',
+    iconName: CategoryIconName.TREES,
+    emoji: '🌲',
     tagline: 'Stargazing points, waterfront walks, scenic night skylines',
     accentColor: 'text-content-secondary bg-emerald-500/8 border-emerald-400/25',
     iconColor: 'text-emerald-400/80',

@@ -60,6 +60,8 @@ const variantStyles: Record<ButtonVariant, string> = {
     'bg-transparent text-content-muted hover:bg-surface-tertiary hover:text-content-primary border border-transparent active:scale-[0.98]',
   [ButtonVariant.ACCENT_SOFT]:
     'bg-accent-surface text-accent-content border border-accent-line hover:border-accent-fill hover:bg-accent-surface-hover hover:neon-glow-accent-sm active:scale-[0.98]',
+  [ButtonVariant.ACCENT_SECONDARY]:
+    'bg-accent-secondary-fill text-content-on-accent hover:bg-accent-secondary-fill-hover hover:border-accent-secondary-fill-hover border border-accent-secondary-fill neon-glow-secondary active:scale-[0.98]',
   [ButtonVariant.WARNING_SOFT]:
     'bg-warning-surface text-warning-content border border-warning-line hover:border-warning-fill active:scale-[0.98]',
   [ButtonVariant.DANGER]:

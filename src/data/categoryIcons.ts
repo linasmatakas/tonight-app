@@ -8,6 +8,7 @@ import {
   Palette,
   Sofa,
   Sparkles,
+  Trees,
   Utensils,
   Wine,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ const CATEGORY_ICON_MAP: Record<CategoryIconName, CategoryLucideIcon> = {
   [CategoryIconName.MUSIC]: Music,
   [CategoryIconName.FILM]: Film,
   [CategoryIconName.SPARKLES]: Sparkles,
+  [CategoryIconName.TREES]: Trees,
   [CategoryIconName.PALETTE]: Palette,
   [CategoryIconName.GAMEPAD]: Gamepad2,
   [CategoryIconName.HOME]: Home,

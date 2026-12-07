@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { CategoryFilter, FeedSortOrder, GetActivitiesResponse, ScopeFilter } from '#shared/types';
+import { CategoryFilter, FeedSortOrder, FeedTimeWindow, GetActivitiesResponse, ScopeFilter } from '#shared/types';
 import { getTimeUntilLocalCutoff, getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { err, ok, type Result } from '#shared/utils/result';
@@ -21,9 +21,12 @@ export interface ActivitiesFeedFilterInput {
   city: string;
   region: string;
   category: CategoryFilter;
+  timeWindow: FeedTimeWindow;
   sort: FeedSortOrder;
   q: string;
   past: boolean;
+  unpinned: boolean;
+  bounds?: string;
 }
 
 function useFeedQueryKey(
@@ -40,10 +43,13 @@ function useFeedQueryKey(
         city: filters.city,
         region: filters.region,
         category: filters.category,
+        timeWindow: filters.timeWindow,
         sort: filters.sort,
         userDate,
         q: trimmedSearch,
         includePast: Boolean(filters.past),
+        unpinned: Boolean(filters.unpinned),
+        bounds: filters.unpinned ? filters.bounds : undefined,
         pageSize,
       }),
     [
@@ -52,10 +58,13 @@ function useFeedQueryKey(
       filters.city,
       filters.region,
       filters.category,
+      filters.timeWindow,
       filters.sort,
       userDate,
       trimmedSearch,
       filters.past,
+      filters.unpinned,
+      filters.bounds,
       pageSize,
     ],
   );
@@ -65,7 +74,9 @@ export interface UseActivitiesFeedParams {
   viewerKey: ViewerKey;
   authLoading: boolean;
   filters: ActivitiesFeedFilterInput;
-  /** When true (Grid view), loads waves via keyset cursor pagination; when false (Map view), loads all matching plans. */
+  /** Disables feed fetching while another view (e.g. spatial map) owns data loading. */
+  enabled?: boolean;
+  /** When true (Grid view), loads waves via keyset cursor pagination. */
   paginated?: boolean;
   /** Wave size used when `paginated` is true (defaults to `FEED_WAVE_PAGE_SIZE`). */
   pageSize?: number;
@@ -79,6 +90,7 @@ export function useActivitiesFeed({
   viewerKey,
   authLoading,
   filters,
+  enabled = true,
   paginated = true,
   pageSize: requestedPageSize = FEED_WAVE_PAGE_SIZE,
 }: UseActivitiesFeedParams) {
@@ -97,7 +109,7 @@ export function useActivitiesFeed({
     string | undefined
   >({
     queryKey: feedQueryKey,
-    enabled: !authLoading,
+    enabled: enabled && !authLoading,
     initialPageParam: undefined,
     queryFn: async ({ pageParam }) => {
       const res = await activitiesApi.getActivities(
@@ -106,10 +118,13 @@ export function useActivitiesFeed({
           city: filters.city,
           region: filters.region,
           category: filters.category,
+          timeWindow: filters.timeWindow !== FeedTimeWindow.ALL ? filters.timeWindow : undefined,
           sort: filters.sort,
           userDate,
           q: trimmedSearch,
           includePast: filters.past ? true : undefined,
+          unpinned: filters.unpinned ? true : undefined,
+          bounds: filters.unpinned ? filters.bounds : undefined,
           limit: pageSize,
           cursor: pageParam,
         },

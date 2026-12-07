@@ -2,14 +2,18 @@ import { z } from 'zod';
 import {
   Activity,
   ActivityCategory,
+  ActivityMapMode,
   ActivityVibe,
   AddActivityResponse,
   CityCategory,
   DeleteActivityResponse,
   FeedSortOrder,
+  FeedTimeWindow,
+  GetActivitiesMapResponse,
   GetActivitiesResponse,
   GetActivityByIdResponse,
   GetMyTonightActivitiesResponse,
+  HEX_OTHER_CATEGORY,
   HomeCategory,
   MoveTonightSlotRequest,
   PlanScope,
@@ -94,9 +98,12 @@ export const getActivitiesQuerySchema = z.object({
   city: z.string().optional(),
   region: z.string().optional(),
   category: z.string().optional(),
+  timeWindow: z.nativeEnum(FeedTimeWindow).optional(),
   sort: z.nativeEnum(FeedSortOrder).optional(),
   q: z.string().optional(),
   includePast: z.union([z.boolean(), z.string()]).optional(),
+  unpinned: z.union([z.boolean(), z.string()]).optional(),
+  bounds: z.string().optional(),
   userDate: z.string().optional(),
   userTonightDate: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
@@ -113,6 +120,89 @@ export const getActivitiesResponseSchema = z.object({
   mySlotsUsed: z.number().optional(),
   maxSlots: z.number().optional(),
 }) satisfies z.ZodType<GetActivitiesResponse>;
+
+export const mapBoundsSchema = z.object({
+  north: z.number().min(-90).max(90),
+  south: z.number().min(-90).max(90),
+  east: z.number().min(-180).max(180),
+  west: z.number().min(-180).max(180),
+});
+
+export const mapHexCategorySliceSchema = z.object({
+  category: z.union([activityCategorySchema, z.literal(HEX_OTHER_CATEGORY)]),
+  share: z.number().min(0).max(1),
+});
+
+export const mapHexCellSchema = z.object({
+  id: z.string().min(1),
+  count: z.number().int().min(1),
+  totalPeople: z.number().int().min(0),
+  density: z.number().min(0).max(1),
+  center: coordinatesSchema,
+  bounds: mapBoundsSchema,
+  contentBounds: mapBoundsSchema.optional(),
+  hasNeighbors: z.boolean().optional(),
+  polygon: z.array(z.tuple([z.number(), z.number()])).min(3),
+  topCategory: activityCategorySchema.optional(),
+  topCategories: z.array(activityCategorySchema).max(3).optional(),
+  categoryMix: z.array(mapHexCategorySliceSchema).max(6).optional(),
+  atMaxZoom: z.boolean().optional(),
+});
+
+export const mapPinItemSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  category: activityCategorySchema,
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  venueOrPlace: z.string().optional(),
+  venueAddress: z.string().optional(),
+  city: z.string().optional(),
+  scope: z.nativeEnum(PlanScope).optional(),
+  timeSlot: z.nativeEnum(TimeSlot).optional(),
+  vibe: z.nativeEnum(ActivityVibe).optional(),
+  plusOnesCount: z.number().int().min(0),
+  hasPlusOned: z.boolean().optional(),
+  isExpired: z.boolean().optional(),
+});
+
+export const getActivitiesMapQuerySchema = z.object({
+  north: z.coerce.number().min(-90).max(90),
+  south: z.coerce.number().min(-90).max(90),
+  east: z.coerce.number().min(-180).max(180),
+  west: z.coerce.number().min(-180).max(180),
+  zoom: z.coerce.number().min(0).max(22),
+  scope: z.nativeEnum(ScopeFilter).optional(),
+  city: z.string().optional(),
+  region: z.string().optional(),
+  category: z.string().optional(),
+  timeWindow: z.nativeEnum(FeedTimeWindow).optional(),
+  q: z.string().optional(),
+  includePast: z.union([z.boolean(), z.string()]).optional(),
+  userDate: z.string().optional(),
+  userTonightDate: z.string().optional(),
+});
+
+export const getActivitiesMapResponseSchema = z.discriminatedUnion('mode', [
+  z.object({
+    mode: z.literal(ActivityMapMode.GRID),
+    totalCount: z.number().int().min(0),
+    totalInBounds: z.number().int().min(0),
+    maxPins: z.number().int().min(1),
+    atHomeCount: z.number().int().min(0),
+    unpinnedCount: z.number().int().min(0),
+    cells: z.array(mapHexCellSchema),
+  }),
+  z.object({
+    mode: z.literal(ActivityMapMode.PINS),
+    totalCount: z.number().int().min(0),
+    totalInBounds: z.number().int().min(0),
+    maxPins: z.number().int().min(1),
+    atHomeCount: z.number().int().min(0),
+    unpinnedCount: z.number().int().min(0),
+    pins: z.array(mapPinItemSchema),
+  }),
+]) satisfies z.ZodType<GetActivitiesMapResponse>;
 
 export const getMyTonightActivitiesQuerySchema = z.object({
   userDate: z.string().optional(),
@@ -169,6 +259,11 @@ export const activitiesContracts = createContractGroup(ContractDomain.ACTIVITIES
     auth: ContractAuthLevel.OPTIONAL,
     query: getActivitiesQuerySchema,
     response: getActivitiesResponseSchema,
+  }),
+  getActivitiesMap: r.get('/map', 'Get spatial hex clusters or capped pins for the active map viewport', {
+    auth: ContractAuthLevel.OPTIONAL,
+    query: getActivitiesMapQuerySchema,
+    response: getActivitiesMapResponseSchema,
   }),
   getMyTonightActivities: r.get('/my-tonight', "Get user's personal 3 locked-in activities for tonight", {
     auth: ContractAuthLevel.REQUIRED,

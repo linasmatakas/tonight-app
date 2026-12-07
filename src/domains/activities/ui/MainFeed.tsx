@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback } from 'react';
+import React, { Suspense, useCallback, useState } from 'react';
 import { Outlet } from '@tanstack/react-router';
 import { AlertTriangle, Compass, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import { useModal, useToast } from '#shared/store/ui';
@@ -52,6 +52,10 @@ export function MainFeed() {
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const triggerToast = useToast((s) => s.triggerToast);
+  const [mapTotalCount, setMapTotalCount] = useState<number | undefined>(undefined);
+  const actionMapTotalCountChange = useCallback((count: number) => {
+    setMapTotalCount(count);
+  }, []);
   const isGuest = !user;
 
   const actionWaveRevealError = useCallback(
@@ -118,18 +122,18 @@ export function MainFeed() {
         {/* Unified Filters & Activities Feed */}
         <section>
           <Stack lg>
-            <ScopeFilterBar activitiesCount={totalCount} />
+            <ScopeFilterBar activitiesCount={view === FeedViewMode.MAP ? (mapTotalCount ?? totalCount) : totalCount} />
 
-            {loading ? (
-              view === FeedViewMode.MAP ? (
-                <Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />
-              ) : (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <ActivityCardSkeleton key={i} />
-                  ))}
-                </div>
-              )
+            {view === FeedViewMode.MAP ? (
+              <Suspense fallback={<Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />}>
+                <TonightDashboardMap onTotalCountChange={actionMapTotalCountChange} />
+              </Suspense>
+            ) : loading ? (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <ActivityCardSkeleton key={i} />
+                ))}
+              </div>
             ) : loadError ? (
               <EmptyState
                 icon={<Icon icon={AlertTriangle} size={IconSize.XL} tone={IconTone.DANGER} />}
@@ -142,10 +146,6 @@ export function MainFeed() {
                   isLoading: isFetching,
                 }}
               />
-            ) : view === FeedViewMode.MAP ? (
-              <Suspense fallback={<Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />}>
-                <TonightDashboardMap activities={activities} />
-              </Suspense>
             ) : activities.length > 0 ? (
               <FeedWaveList
                 waves={visibleWaves}

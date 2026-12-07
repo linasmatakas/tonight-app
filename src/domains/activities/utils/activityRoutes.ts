@@ -1,4 +1,11 @@
-import { ALL_FILTER, type CategoryFilter, FeedSortOrder, FeedViewMode, ScopeFilter } from '#shared/types';
+import {
+  ALL_FILTER,
+  type CategoryFilter,
+  FeedSortOrder,
+  FeedTimeWindow,
+  FeedViewMode,
+  ScopeFilter,
+} from '#shared/types';
 
 export const ActivitiesRoutePath = {
   DETAIL: '/activities/$activityId',
@@ -9,19 +16,25 @@ export type ActivitiesRoutePath = (typeof ActivitiesRoutePath)[keyof typeof Acti
 export interface FeedFilterUrlInput {
   scope: ScopeFilter;
   category: CategoryFilter;
+  timeWindow: FeedTimeWindow;
   sort: FeedSortOrder;
   q: string;
   past: boolean;
+  unpinned: boolean;
   view: FeedViewMode;
+  bounds?: string;
 }
 
 export interface CleanFeedSearch {
   scope?: ScopeFilter;
   category?: CategoryFilter;
+  timeWindow?: FeedTimeWindow;
   sort?: FeedSortOrder;
   q?: string;
   past?: boolean;
+  unpinned?: boolean;
   view?: FeedViewMode;
+  bounds?: string;
 }
 
 /**
@@ -47,12 +60,17 @@ export function buildActivityShareUrl(id: number | string): string {
  */
 export function buildCleanFeedSearch(input: FeedFilterUrlInput): CleanFeedSearch {
   const trimmedQuery = input.q.trim();
+  const isMapView = input.view === FeedViewMode.MAP && input.scope !== ScopeFilter.HOME;
+  const isUnpinnedOnly = !isMapView && input.scope !== ScopeFilter.HOME && input.unpinned;
   return {
     scope: input.scope !== ScopeFilter.CITY ? input.scope : undefined,
     category: input.category !== ALL_FILTER ? input.category : undefined,
+    timeWindow: input.timeWindow !== FeedTimeWindow.ALL ? input.timeWindow : undefined,
     sort: input.sort !== FeedSortOrder.TRENDING ? input.sort : undefined,
     q: trimmedQuery.length > 0 ? trimmedQuery : undefined,
     past: input.past ? true : undefined,
-    view: input.view !== FeedViewMode.GRID ? input.view : undefined,
+    unpinned: isUnpinnedOnly ? true : undefined,
+    view: isMapView ? FeedViewMode.MAP : undefined,
+    bounds: (isMapView || isUnpinnedOnly) && input.bounds ? input.bounds : undefined,
   };
 }

@@ -6,6 +6,7 @@ import {
   type AllFilter,
   type CategoryMeta,
   FeedSortOrder,
+  FeedTimeWindow,
   FeedViewMode,
   IconSize,
   IconTone,
@@ -91,13 +92,16 @@ export const PLAN_SCOPE_OPTIONS: SelectableOption<PlanScope>[] = PLAN_SCOPES.map
 /**
  * Maps shared scope metadata into filter toolbar segments with live city name.
  */
-export function buildFeedScopeOptions(cityName: string): SegmentedControlOption<ScopeFilter>[] {
+export function buildFeedScopeOptions(cityName: string, isMapView = false): SegmentedControlOption<ScopeFilter>[] {
   return SCOPE_FILTERS.map((scope) => {
     const meta = SCOPE_DESCRIPTORS[scope];
+    const isDisabled = isMapView && scope === ScopeFilter.HOME;
     return {
       value: scope,
       label: scope === ScopeFilter.CITY ? cityName : meta.filterLabel,
       icon: <Icon icon={meta.icon} size={IconSize.SM} />,
+      disabled: isDisabled,
+      title: isDisabled ? 'Switch to Cards view for At Home plans' : undefined,
     };
   });
 }
@@ -147,10 +151,22 @@ function mapSegmentOptions<TValue extends string>(
 
 export const FEED_SORT_OPTIONS: SegmentedControlOption<FeedSortOrder>[] = mapSegmentOptions(FEED_SORT_DATA);
 
-export function buildFeedViewOptions(compact = false): SegmentedControlOption<FeedViewMode>[] {
-  return mapSegmentOptions(
-    compact
-      ? FEED_VIEW_DATA.map((item) => (item.value === FeedViewMode.MAP ? { ...item, label: 'Map' } : item))
-      : FEED_VIEW_DATA,
-  );
+export const FEED_TIME_WINDOW_OPTIONS: SegmentedControlOption<FeedTimeWindow>[] = [
+  { value: FeedTimeWindow.ALL, label: 'All', title: 'All tonight time slots' },
+  { value: FeedTimeWindow.EARLY, label: '6–7 PM', title: 'Early evening (6:00 PM – 7:30 PM)' },
+  { value: FeedTimeWindow.PRIME, label: '8–9 PM', title: 'Prime time (8:00 PM – 9:00 PM)' },
+  { value: FeedTimeWindow.LATE, label: 'Late', title: 'Late night (Late Night – Midnight)' },
+];
+
+export function buildFeedViewOptions(compact = false, isHomeScope = false): SegmentedControlOption<FeedViewMode>[] {
+  return FEED_VIEW_DATA.map((item) => {
+    const isDisabled = isHomeScope && item.value === FeedViewMode.MAP;
+    return {
+      value: item.value,
+      label: compact && item.value === FeedViewMode.MAP ? 'Map' : item.label,
+      icon: <Icon icon={item.icon} size={IconSize.SM} tone={item.tone} />,
+      disabled: isDisabled,
+      title: isDisabled ? 'Map view is not available for At Home plans' : undefined,
+    };
+  });
 }

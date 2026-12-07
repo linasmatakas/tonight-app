@@ -314,13 +314,16 @@ export function VenueMapModal({
         />
 
         {/* Quick overlay helper badge */}
-        <div className="absolute top-3 left-3 z-10">
+        <div className="absolute top-control-x left-control-x z-10">
           <Badge variant={BadgeVariant.SUCCESS} size={BadgeSize.SM} dot={true} className="backdrop-blur-md shadow-lg">
             Interactive Venue Map: {activeVenue}
           </Badge>
         </div>
 
-        <MapInteractionOverlays showScrollZoomHint={showScrollZoomHint} tipPositionClassName="bottom-3 left-3" />
+        <MapInteractionOverlays
+          showScrollZoomHint={showScrollZoomHint}
+          tipPositionClassName="bottom-control-x left-control-x"
+        />
       </div>
     </Modal>
   );

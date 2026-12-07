@@ -1,4 +1,4 @@
-import { StorageKey, StorageValueMap } from '#shared/types';
+import { MapPreferences, SavedMapView, StorageKey, StorageValueMap } from '#shared/types';
 import { trySync } from '#shared/utils/result';
 
 /**
@@ -45,4 +45,43 @@ export const removeStorageItem = <K extends StorageKey>(key: K): void => {
   }
   // Ignore storage access errors in restricted browsing contexts
   trySync(() => localStorage.removeItem(key));
+};
+
+const MAX_SAVED_MAP_VIEWS = 12;
+
+/**
+ * Reads persisted map UI preferences, defaulting to an empty object.
+ */
+export const getMapPreferences = (): MapPreferences => {
+  return getStorageItem(StorageKey.MAP_PREFERENCES) ?? {};
+};
+
+/**
+ * Merges a partial preference update into `StorageKey.MAP_PREFERENCES`.
+ */
+export const patchMapPreferences = (patch: Partial<MapPreferences>): void => {
+  const prev = getMapPreferences();
+  setStorageItem(StorageKey.MAP_PREFERENCES, { ...prev, ...patch });
+};
+
+/**
+ * Persists the last map center/zoom for a scope/city key, capping stored entries
+ * to the most recently visited views so localStorage stays bounded.
+ */
+export const saveMapViewPreference = (key: string, view: SavedMapView): void => {
+  const prev = getMapPreferences();
+  const entries = Object.entries(prev.lastViewByKey ?? {}).filter(([existingKey]) => existingKey !== key);
+  entries.push([
+    key,
+    {
+      lat: Number(view.lat.toFixed(5)),
+      lng: Number(view.lng.toFixed(5)),
+      zoom: Number(view.zoom.toFixed(2)),
+    },
+  ]);
+  const trimmed = entries.slice(-MAX_SAVED_MAP_VIEWS);
+  setStorageItem(StorageKey.MAP_PREFERENCES, {
+    ...prev,
+    lastViewByKey: Object.fromEntries(trimmed),
+  });
 };

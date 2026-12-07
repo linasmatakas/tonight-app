@@ -11,7 +11,7 @@ export default mergeConfig(
     },
     test: {
       environment: 'jsdom',
-      include: ['src/stories/**/*.test.{ts,tsx}'],
+      include: ['src/stories/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
       restoreMocks: true,
       reporters: ['default', 'json'],
       outputFile: {

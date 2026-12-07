@@ -10,6 +10,7 @@ export interface SegmentedControlOption<T extends string = string> {
   icon?: React.ReactNode;
   badge?: React.ReactNode;
   disabled?: boolean;
+  title?: string;
   ariaControls?: string;
 }
 
@@ -133,6 +134,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
               aria-controls={isTablist ? option.ariaControls : undefined}
               tabIndex={getTabIndex(option.value, index)}
               disabled={isOptionDisabled}
+              title={option.title}
               onClick={actionSelectOption(option.value)}
               onKeyDown={listenKeyDown}
               className={cn(

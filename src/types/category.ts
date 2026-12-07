@@ -49,6 +49,7 @@ export enum CategoryIconName {
   MUSIC = 'Music',
   FILM = 'Film',
   SPARKLES = 'Sparkles',
+  TREES = 'Trees',
   PALETTE = 'Palette',
   GAMEPAD = 'Gamepad2',
   HOME = 'Home',

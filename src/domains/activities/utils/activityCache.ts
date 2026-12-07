@@ -1,14 +1,20 @@
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import {
   ALL_FILTER,
+  ActivityMapMode,
+  FeedTimeWindow,
   PlanScope,
   ScopeFilter,
   type Activity,
   type CategoryFilter,
   type FeedSortOrder,
+  type GetActivitiesMapResponse,
   type GetActivitiesResponse,
   type GetMyTonightActivitiesResponse,
+  type MapBounds,
 } from '#shared/types';
+import { matchesTimeWindow } from '#shared/utils/activity';
+import { hasValidCoordinates } from '#shared/utils/geo';
 
 export const MAX_TONIGHT_SLOTS = 3;
 export const ACTIVITIES_QUERY_ROOT = ['activities'] as const;
@@ -21,15 +27,60 @@ export interface ActivitiesFeedQueryFilters {
   city: string;
   region: string;
   category: CategoryFilter;
+  timeWindow?: FeedTimeWindow;
   sort: FeedSortOrder;
   userDate: string;
   q?: string;
   includePast: boolean;
+  unpinned?: boolean;
+  bounds?: string;
   pageSize?: number;
 }
 
 export function buildActivitiesFeedPrefixKey(viewerKey: ViewerKey) {
   return ['activities', 'feed', viewerKey] as const;
+}
+
+export interface ActivitiesMapQueryFilters {
+  scope: ScopeFilter;
+  city: string;
+  region: string;
+  category: CategoryFilter;
+  timeWindow?: FeedTimeWindow;
+  userDate: string;
+  q?: string;
+  includePast: boolean;
+  bounds?: MapBounds;
+  zoom?: number;
+}
+
+export function buildActivitiesMapPrefixKey(viewerKey: ViewerKey) {
+  return ['activities', 'map', viewerKey] as const;
+}
+
+export function buildActivitiesMapQueryKey(viewerKey: ViewerKey, filters: ActivitiesMapQueryFilters) {
+  return [
+    ...buildActivitiesMapPrefixKey(viewerKey),
+    {
+      scope: filters.scope,
+      city: filters.city,
+      region: filters.region,
+      category: filters.category,
+      timeWindow: filters.timeWindow ?? FeedTimeWindow.ALL,
+      userDate: filters.userDate,
+      q: filters.q ?? '',
+      includePast: filters.includePast,
+      bounds: filters.bounds
+        ? {
+            n: Number(filters.bounds.north.toFixed(4)),
+            s: Number(filters.bounds.south.toFixed(4)),
+            e: Number(filters.bounds.east.toFixed(4)),
+            w: Number(filters.bounds.west.toFixed(4)),
+          }
+        : undefined,
+      zoom: filters.zoom !== undefined ? Number(filters.zoom.toFixed(1)) : undefined,
+    },
+  ] as const;
 }
 
 export function buildActivitiesFeedQueryKey(viewerKey: ViewerKey, filters: ActivitiesFeedQueryFilters) {
@@ -40,10 +91,13 @@ export function buildActivitiesFeedQueryKey(viewerKey: ViewerKey, filters: Activ
       city: filters.city,
       region: filters.region,
       category: filters.category,
+      timeWindow: filters.timeWindow ?? FeedTimeWindow.ALL,
       sort: filters.sort,
       userDate: filters.userDate,
       q: filters.q ?? '',
       includePast: filters.includePast,
+      unpinned: Boolean(filters.unpinned),
+      bounds: filters.unpinned ? (filters.bounds ?? '') : '',
       pageSize: filters.pageSize ?? 0,
     },
   ] as const;
@@ -99,6 +153,12 @@ export function matchesFeedQueryFilters(activity: Activity, filters: ActivitiesF
     return false;
   }
   if (filters.category !== ALL_FILTER && activity.category !== filters.category) {
+    return false;
+  }
+  if (!matchesTimeWindow(activity.timeSlot, filters.timeWindow)) {
+    return false;
+  }
+  if (filters.unpinned && hasValidCoordinates(activity)) {
     return false;
   }
   if (filters.q) {
@@ -258,6 +318,51 @@ function applyServerPlusOneToFeed(
   };
 }
 
+function applyOptimisticPlusOneToMap(
+  prev: GetActivitiesMapResponse | undefined,
+  activityId: number,
+  wasPlusOned: boolean,
+): GetActivitiesMapResponse | undefined {
+  if (!prev || prev.mode !== ActivityMapMode.PINS) {
+    return prev;
+  }
+  return {
+    ...prev,
+    pins: prev.pins.map((pin) =>
+      pin.id === activityId
+        ? {
+            ...pin,
+            hasPlusOned: !wasPlusOned,
+            plusOnesCount: wasPlusOned ? Math.max(0, pin.plusOnesCount - 1) : pin.plusOnesCount + 1,
+          }
+        : pin,
+    ),
+  };
+}
+
+function applyServerPlusOneToMap(
+  prev: GetActivitiesMapResponse | undefined,
+  activityId: number,
+  plusOnesCount: number,
+  hasPlusOned: boolean,
+): GetActivitiesMapResponse | undefined {
+  if (!prev || prev.mode !== ActivityMapMode.PINS) {
+    return prev;
+  }
+  return {
+    ...prev,
+    pins: prev.pins.map((pin) =>
+      pin.id === activityId
+        ? {
+            ...pin,
+            plusOnesCount,
+            hasPlusOned,
+          }
+        : pin,
+    ),
+  };
+}
+
 export interface OptimisticPlusOneCacheParams {
   viewerKey: ViewerKey;
   activityId: number;
@@ -272,25 +377,32 @@ export interface OptimisticPlusOneCacheTransaction {
 }
 
 /**
- * Snapshots matching feed, detail, and itinerary caches, applies optimistic +1 state
- * across all three, and returns synchronous `rollback` and `commit` finalizers.
+ * Snapshots matching feed, map, detail, and itinerary caches, applies optimistic +1 state
+ * across all of them, and returns synchronous `rollback` and `commit` finalizers.
  */
 export function applyOptimisticPlusOneCache(
   queryClient: QueryClient,
   { viewerKey, activityId, userDate, wasPlusOned, targetActivity }: OptimisticPlusOneCacheParams,
 ): OptimisticPlusOneCacheTransaction {
   const feedPrefixKey = buildActivitiesFeedPrefixKey(viewerKey);
+  const mapPrefixKey = buildActivitiesMapPrefixKey(viewerKey);
   const detailQueryKey = buildActivityDetailQueryKey(viewerKey, activityId);
   const itineraryQueryKey = buildMyTonightQueryKey(viewerKey, userDate);
 
   const previousFeeds = queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
     queryKey: feedPrefixKey,
   });
+  const previousMaps = queryClient.getQueriesData<GetActivitiesMapResponse>({
+    queryKey: mapPrefixKey,
+  });
   const previousDetail = queryClient.getQueryData<Activity>(detailQueryKey);
   const previousItinerary = queryClient.getQueryData<GetMyTonightActivitiesResponse>(itineraryQueryKey);
 
   queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
     applyOptimisticPlusOneToFeed(prev, activityId, wasPlusOned),
+  );
+  queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: mapPrefixKey }, (prev) =>
+    applyOptimisticPlusOneToMap(prev, activityId, wasPlusOned),
   );
   queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
     prev
@@ -317,6 +429,9 @@ export function applyOptimisticPlusOneCache(
       for (const [queryKey, feedData] of previousFeeds) {
         queryClient.setQueryData<ActivitiesFeedInfiniteData>(queryKey, feedData);
       }
+      for (const [queryKey, mapData] of previousMaps) {
+        queryClient.setQueryData<GetActivitiesMapResponse>(queryKey, mapData);
+      }
       if (previousDetail !== undefined) {
         queryClient.setQueryData<Activity>(detailQueryKey, previousDetail);
       }
@@ -329,6 +444,9 @@ export function applyOptimisticPlusOneCache(
     commit: (plusOnesCount, hasPlusOned) => {
       queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
         applyServerPlusOneToFeed(prev, activityId, plusOnesCount, hasPlusOned),
+      );
+      queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: mapPrefixKey }, (prev) =>
+        applyServerPlusOneToMap(prev, activityId, plusOnesCount, hasPlusOned),
       );
       queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
         prev

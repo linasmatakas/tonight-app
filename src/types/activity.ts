@@ -40,6 +40,112 @@ export enum FeedViewMode {
   MAP = 'map',
 }
 
+export enum ActivityMapMode {
+  GRID = 'grid',
+  PINS = 'pins',
+}
+
+export enum FeedTimeWindow {
+  ALL = 'all',
+  EARLY = 'early',
+  PRIME = 'prime',
+  LATE = 'late',
+}
+
+export enum HexDensityTier {
+  LOW = 'low',
+  MID = 'mid',
+  HOT = 'hot',
+}
+
+export const MAX_MAP_PINS = 60;
+
+export interface MapBounds {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
+}
+
+export const HEX_OTHER_CATEGORY = 'other' as const;
+export type MapHexSliceCategory = ActivityCategory | typeof HEX_OTHER_CATEGORY;
+
+export interface MapHexCategorySlice {
+  category: MapHexSliceCategory;
+  share: number;
+}
+
+export interface MapHexCell {
+  id: string;
+  count: number;
+  totalPeople: number;
+  density: number;
+  center: Coordinates;
+  bounds: MapBounds;
+  contentBounds?: MapBounds;
+  hasNeighbors?: boolean;
+  polygon: [number, number][];
+  topCategory?: ActivityCategory;
+  topCategories?: ActivityCategory[];
+  categoryMix?: MapHexCategorySlice[];
+  atMaxZoom?: boolean;
+}
+
+export interface MapPinItem {
+  id: number;
+  title: string;
+  category: ActivityCategory;
+  lat: number;
+  lng: number;
+  venueOrPlace?: string;
+  venueAddress?: string;
+  city?: string;
+  scope?: PlanScope;
+  timeSlot?: TimeSlot;
+  vibe?: ActivityVibe;
+  plusOnesCount: number;
+  hasPlusOned?: boolean;
+  isExpired?: boolean;
+}
+
+export interface FetchActivitiesMapParams extends QueryParams {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
+  zoom: number;
+  scope: ScopeFilter;
+  city?: string;
+  region?: string;
+  category: CategoryFilter;
+  timeWindow?: FeedTimeWindow;
+  userDate: string;
+  q?: string;
+  includePast?: boolean;
+}
+
+export interface GetActivitiesMapGridResponse {
+  mode: ActivityMapMode.GRID;
+  totalCount: number;
+  totalInBounds: number;
+  maxPins: number;
+  atHomeCount: number;
+  unpinnedCount: number;
+  cells: MapHexCell[];
+}
+
+export interface GetActivitiesMapPinsResponse {
+  mode: ActivityMapMode.PINS;
+  totalCount: number;
+  totalInBounds: number;
+  maxPins: number;
+  atHomeCount: number;
+  unpinnedCount: number;
+  pins: MapPinItem[];
+}
+
+export type GetActivitiesMapResponse = GetActivitiesMapGridResponse | GetActivitiesMapPinsResponse;
+
 export enum FeedWaveStatus {
   IDLE = 'idle',
   COUNTDOWN = 'countdown',
@@ -134,10 +240,13 @@ export interface FetchActivitiesParams extends QueryParams {
   city: string;
   region?: string;
   category: CategoryFilter;
+  timeWindow?: FeedTimeWindow;
   sort: FeedSortOrder;
   userDate: string;
   q?: string;
   includePast?: boolean;
+  unpinned?: boolean;
+  bounds?: string;
   limit?: number;
   cursor?: string;
 }

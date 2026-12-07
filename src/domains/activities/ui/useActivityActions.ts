@@ -1,11 +1,20 @@
 import { useCallback, useMemo } from 'react';
-import { Activity, AddActivityRequest, FeedViewMode, ModalType, PlanScope, ScopeFilter } from '#shared/types';
+import {
+  Activity,
+  AddActivityRequest,
+  FeedViewMode,
+  MapBounds,
+  ModalType,
+  PlanScope,
+  ScopeFilter,
+} from '#shared/types';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivitiesFeed, type ActivitiesFeedFilterInput } from '../state/useActivitiesFeed';
+import { useActivitiesMap, type ActivitiesMapFilterInput } from '../state/useActivitiesMap';
 import { useActivityFeedMutations } from '../state/useActivityFeedMutations';
 import {
   resolveAddActivityFeedback,
@@ -22,7 +31,7 @@ import {
 
 function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { scope, category, sort, q, past } = useFeedFilters();
+  const { scope, category, timeWindow, sort, q, past, unpinned, mapBoundsParam } = useFeedFilters();
 
   return useMemo(
     () => ({
@@ -30,11 +39,14 @@ function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
       city: selectedCity.city,
       region: selectedCity.region,
       category,
+      timeWindow,
       sort,
       q,
       past: Boolean(past),
+      unpinned: Boolean(unpinned),
+      bounds: unpinned ? mapBoundsParam : undefined,
     }),
-    [scope, selectedCity.city, selectedCity.region, category, sort, q, past],
+    [scope, selectedCity.city, selectedCity.region, category, timeWindow, sort, q, past, unpinned, mapBoundsParam],
   );
 }
 
@@ -52,7 +64,41 @@ export function useActivitiesFeedView() {
     viewerKey: user?.id ?? 'guest',
     authLoading,
     filters,
-    paginated: view !== FeedViewMode.MAP,
+    enabled: view !== FeedViewMode.MAP,
+    paginated: true,
+  });
+}
+
+/**
+ * Private UI spatial map hook wiring Auth + Places City + Activity Filters
+ * (excluding sort) into the private `useActivitiesMap` state hook.
+ */
+export function useActivitiesMapView(bounds?: MapBounds, zoom?: number) {
+  const user = useAuth((s) => s.user);
+  const authLoading = useAuth((s) => s.loading);
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
+  const { scope, category, timeWindow, q, past, view } = useFeedFilters();
+
+  const filters: ActivitiesMapFilterInput = useMemo(
+    () => ({
+      scope,
+      city: selectedCity.city,
+      region: selectedCity.region,
+      category,
+      timeWindow,
+      q,
+      past: Boolean(past),
+    }),
+    [scope, selectedCity.city, selectedCity.region, category, timeWindow, q, past],
+  );
+
+  return useActivitiesMap({
+    viewerKey: user?.id ?? 'guest',
+    authLoading,
+    filters,
+    bounds,
+    zoom,
+    enabled: view === FeedViewMode.MAP,
   });
 }
 

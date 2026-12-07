@@ -13,6 +13,7 @@ import {
   ButtonSize,
   ButtonVariant,
   FeedSortOrder,
+  FeedTimeWindow,
   FeedViewMode,
   IconSize,
   IconTone,
@@ -42,6 +43,7 @@ import {
   buildFeedScopeOptions,
   buildFeedViewOptions,
   FEED_SORT_OPTIONS,
+  FEED_TIME_WINDOW_OPTIONS,
   getFeedScopeHeading,
 } from './scopeOptions';
 import { useFeedFilters } from './useFeedFilters';
@@ -80,6 +82,9 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   const activeScope = form.useFieldValue('scope');
   const activeSearch = form.useFieldValue('q');
   const activePast = form.useFieldValue('past');
+  const activeUnpinned = form.useFieldValue('unpinned');
+  const activeView = form.useFieldValue('view');
+  const isMapView = activeView === FeedViewMode.MAP;
   const debouncedSearch = useDebouncedValue(activeSearch, SEARCH_DEBOUNCE_MS);
 
   useEffect(() => {
@@ -91,8 +96,12 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   const isMobile = useViewport((s) => s.isMobile);
   const isDesktop = useViewport((s) => s.isDesktop);
 
-  const scopeOptions = useMemo(() => buildFeedScopeOptions(selectedCity.city), [selectedCity.city]);
-  const viewOptions = useMemo(() => buildFeedViewOptions(isMobile), [isMobile]);
+  const isHomeScope = activeScope === ScopeFilter.HOME;
+  const scopeOptions = useMemo(
+    () => buildFeedScopeOptions(selectedCity.city, isMapView),
+    [selectedCity.city, isMapView],
+  );
+  const viewOptions = useMemo(() => buildFeedViewOptions(isMobile, isHomeScope), [isMobile, isHomeScope]);
   const categoryOptions = useMemo(
     () => [ALL_CATEGORY_FILTER_OPTION, ...getCategoriesForScope(activeScope).map(buildCategorySelectableOption)],
     [activeScope],
@@ -123,6 +132,10 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
     pastField.onChange(!activePast);
   };
 
+  const actionClearUnpinned = () => {
+    form.setValue('unpinned', false);
+  };
+
   const utilityControlSize = isMobile ? SegmentedControlSize.XS : SegmentedControlSize.SM;
 
   const searchInputNode = (
@@ -149,12 +162,15 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   );
 
   const sortControlNode = (
-    <SegmentedControl<FeedSortOrder>
-      {...form.getField('sort')}
-      aria-label="Sort activities"
-      options={FEED_SORT_OPTIONS}
-      size={utilityControlSize}
-    />
+    <div title={isMapView ? 'Sorting applies to list view' : undefined}>
+      <SegmentedControl<FeedSortOrder>
+        {...form.getField('sort')}
+        disabled={isMapView}
+        aria-label="Sort activities"
+        options={FEED_SORT_OPTIONS}
+        size={utilityControlSize}
+      />
+    </div>
   );
 
   const viewControlNode = (
@@ -164,6 +180,18 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
       role={SegmentedControlRole.TABLIST}
       aria-label="Feed display view"
       options={viewOptions}
+    />
+  );
+
+  const timeWindowControlNode = (
+    <SegmentedControl<FeedTimeWindow>
+      {...form.getField('timeWindow')}
+      size={utilityControlSize}
+      role={SegmentedControlRole.RADIOGROUP}
+      aria-label="Filter by tonight time window"
+      options={FEED_TIME_WINDOW_OPTIONS}
+      fullWidth={isMobile}
+      wrapperClassName={cn(isMobile && 'w-full')}
     />
   );
 
@@ -225,6 +253,18 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
                 {activitiesCount} ideas
               </Badge>
 
+              {activeUnpinned && !isMapView && (
+                <Badge
+                  variant={BadgeVariant.ACCENT}
+                  size={BadgeSize.SM}
+                  onRemove={actionClearUnpinned}
+                  removeLabel="Clear unpinned filter"
+                  title="Showing only plans without map coordinates"
+                >
+                  Unpinned only
+                </Badge>
+              )}
+
               {!isMobile && (
                 <Badge
                   variant={BadgeVariant.MUTED}
@@ -239,15 +279,27 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
               {!isMobile && pastToggleNode}
             </Row>
 
-            {isMobile ? pastToggleNode : isDesktop && viewControlNode}
+            {isMobile ? (
+              pastToggleNode
+            ) : isDesktop ? (
+              <Row wrap sm>
+                {timeWindowControlNode}
+                {viewControlNode}
+              </Row>
+            ) : (
+              timeWindowControlNode
+            )}
           </Row>
 
-          {/* Compact bottom utility row on mobile & tablet: Sort (left) + Cards/Map (right) */}
+          {/* Compact bottom utility row on mobile & tablet: Time (mobile) + Sort (left) + Cards/Map (right) */}
           {!isDesktop && (
-            <Row between sm>
-              {sortControlNode}
-              {viewControlNode}
-            </Row>
+            <Stack sm>
+              {isMobile && timeWindowControlNode}
+              <Row between sm>
+                {sortControlNode}
+                {viewControlNode}
+              </Row>
+            </Stack>
           )}
         </Stack>
       </Stack>

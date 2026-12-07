@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { ALL_FILTER, CityCategory, FeedSortOrder, FeedViewMode, HomeCategory, ScopeFilter } from '#shared/types';
+import {
+  ALL_FILTER,
+  CityCategory,
+  FeedSortOrder,
+  FeedTimeWindow,
+  FeedViewMode,
+  HomeCategory,
+  ScopeFilter,
+} from '#shared/types';
 
 const FEED_QUERY_MAX_LENGTH = 100;
 
@@ -18,10 +26,17 @@ const optionalBooleanParamSchema = z
 export const feedSearchSchema = z.object({
   scope: z.nativeEnum(ScopeFilter).optional().catch(undefined),
   category: categoryFilterSchema.optional().catch(undefined),
+  timeWindow: z.nativeEnum(FeedTimeWindow).optional().catch(undefined),
   sort: z.nativeEnum(FeedSortOrder).optional().catch(undefined),
   q: z.string().trim().max(FEED_QUERY_MAX_LENGTH).optional().catch(undefined),
   past: optionalBooleanParamSchema,
+  unpinned: optionalBooleanParamSchema,
   view: z.nativeEnum(FeedViewMode).optional().catch(undefined),
+  bounds: z
+    .string()
+    .regex(/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/)
+    .optional()
+    .catch(undefined),
 });
 
 export type FeedSearchParams = z.infer<typeof feedSearchSchema>;
@@ -33,9 +48,11 @@ export type FeedSearchParams = z.infer<typeof feedSearchSchema>;
 export const feedFilterFormSchema = z.object({
   scope: z.nativeEnum(ScopeFilter),
   category: categoryFilterSchema,
+  timeWindow: z.nativeEnum(FeedTimeWindow),
   sort: z.nativeEnum(FeedSortOrder),
   q: z.string().max(FEED_QUERY_MAX_LENGTH),
   past: z.boolean(),
+  unpinned: z.boolean(),
   view: z.nativeEnum(FeedViewMode),
 });
 

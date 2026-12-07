@@ -11,6 +11,7 @@ export enum ButtonVariant {
   SECONDARY = 'secondary',
   GHOST = 'ghost',
   ACCENT_SOFT = 'accent-soft',
+  ACCENT_SECONDARY = 'accent-secondary',
   WARNING_SOFT = 'warning-soft',
   DANGER = 'danger',
   DANGER_GHOST = 'danger-ghost',

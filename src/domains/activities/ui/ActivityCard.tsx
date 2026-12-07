@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { MapPin, Clock, Check, Share2, Home, Users } from 'lucide-react';
+import { MapPin, Clock, Check, History, Share2, Home, Users } from 'lucide-react';
 import {
   Activity,
   ActivityCardMode,
@@ -140,6 +140,16 @@ export const ActivityCard = React.memo(function ActivityCard({
             >
               {catMeta.name}
             </Badge>
+            {activity.isExpired && (
+              <Badge
+                variant={BadgeVariant.WARNING}
+                size={BadgeSize.SM}
+                leftIcon={<Icon icon={History} size={IconSize.XS} />}
+                title="Archived plan from a past night"
+              >
+                Past
+              </Badge>
+            )}
           </Row>
 
           {/* Time Ago & Vibe */}

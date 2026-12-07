@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { db, saveDb, getNextActivityId } from '../db';
 import { StoredActivity } from '../types';
 import {
+  ALL_FILTER,
   CityCategory,
   HomeCategory,
   FeedSortOrder,
@@ -19,9 +20,16 @@ import {
   encodeActivityCursor,
   isActivityAfterCursor,
 } from '../utils/activityCursor';
+import { matchesCommonActivityFilters } from '../utils/activityFilters';
 import { getUserTonightDate, isActivityExpired, getTimeUntilLocalCutoff } from '#shared/utils/tonightCycle';
+import { hasValidCoordinates, parseMapBoundsParam } from '#shared/utils/geo';
 import { stringToDate } from '#shared/utils/date';
 import { bindContractRoute } from '../middleware/contractMiddleware';
+import {
+  buildCityCoordsLookup,
+  isUnpinnedActivityInBounds,
+  queryActivitiesMap,
+} from '../services/activitySpatialService';
 
 export const activityRouter = Router();
 
@@ -83,10 +91,11 @@ bindContractRoute(activityRouter, activitiesContracts.getActivities, (_req, res,
 
   const scope = queryParams.scope || ScopeFilter.WORLDWIDE;
   const city = queryParams.city || '';
-  const category = queryParams.category || 'all';
+  const category = queryParams.category || ALL_FILTER;
   const sort = queryParams.sort || FeedSortOrder.TRENDING;
   const q = (queryParams.q || '').trim().toLowerCase();
   const includePast = queryParams.includePast === true || queryParams.includePast === 'true';
+  const unpinnedOnly = queryParams.unpinned === true || queryParams.unpinned === 'true';
   const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
   const referenceDate = stringToDate(userTonightDate, true);
 
@@ -112,23 +121,24 @@ bindContractRoute(activityRouter, activitiesContracts.getActivities, (_req, res,
     }
   }
 
-  // Category filter
-  if (category && category !== 'all') {
-    if (category === 'relax' || category === 'cozy') {
-      filtered = filtered.filter((act) => act.category === 'relax' || act.category === 'cozy');
-    } else {
-      filtered = filtered.filter((act) => act.category === category);
-    }
-  }
+  // Category, time window, and free text search filters
+  filtered = filtered.filter((act) =>
+    matchesCommonActivityFilters(act, { category, normalizedQuery: q, timeWindow: queryParams.timeWindow }),
+  );
 
-  // Free text search query
-  if (q) {
-    filtered = filtered.filter(
-      (act) =>
-        act.title.toLowerCase().includes(q) ||
-        (act.venueOrPlace && act.venueOrPlace.toLowerCase().includes(q)) ||
-        (act.city && act.city.toLowerCase().includes(q)),
-    );
+  // Unpinned-only filter (plans without real coordinates, optionally scoped to active map viewport bounds)
+  if (unpinnedOnly) {
+    const parsedBounds = parseMapBoundsParam(queryParams.bounds);
+    const cityCoordsLookup = parsedBounds ? buildCityCoordsLookup(db.activities) : undefined;
+    filtered = filtered.filter((act) => {
+      if (hasValidCoordinates(act)) {
+        return false;
+      }
+      if (parsedBounds && cityCoordsLookup) {
+        return isUnpinnedActivityInBounds(act, parsedBounds, cityCoordsLookup, scope);
+      }
+      return true;
+    });
   }
 
   // Deterministic total sort (strict `id` tiebreaker for gap-free keyset pagination)
@@ -238,6 +248,39 @@ function getFormattedTonightActivities(userId: number, userDate: string, referen
     return [{ ...formatActivityResponse(act, userId, referenceDate), hasPlusOned: true, slot }];
   });
 }
+
+// Get spatial hex grid or capped pins for the active map viewport
+bindContractRoute(activityRouter, activitiesContracts.getActivitiesMap, (_req, res, { query: queryParams, user }) => {
+  const scope = queryParams.scope || ScopeFilter.WORLDWIDE;
+  const includePast = queryParams.includePast === true || queryParams.includePast === 'true';
+  const userDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
+
+  const result = queryActivitiesMap(
+    {
+      activities: db.activities,
+      plusOnes: db.plusOnes,
+    },
+    {
+      bounds: {
+        north: queryParams.north,
+        south: queryParams.south,
+        east: queryParams.east,
+        west: queryParams.west,
+      },
+      zoom: queryParams.zoom,
+      scope,
+      city: queryParams.city,
+      category: queryParams.category,
+      timeWindow: queryParams.timeWindow,
+      q: queryParams.q,
+      includePast,
+      userDate,
+      currentUserId: user?.id,
+    },
+  );
+
+  res.json(result);
+});
 
 // Get user's personal 3 activities for tonight
 bindContractRoute(

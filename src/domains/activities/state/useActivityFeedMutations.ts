@@ -1,6 +1,14 @@
 import { useCallback, useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Activity, AddActivityRequest, GetMyTonightActivitiesResponse, User } from '#shared/types';
+import {
+  Activity,
+  ActivityMapMode,
+  AddActivityRequest,
+  GetActivitiesMapResponse,
+  GetMyTonightActivitiesResponse,
+  MapPinItem,
+  User,
+} from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
@@ -8,6 +16,7 @@ import {
   MAX_TONIGHT_SLOTS,
   applyOptimisticPlusOneCache,
   buildActivitiesFeedPrefixKey,
+  buildActivitiesMapPrefixKey,
   buildActivityDetailQueryKey,
   buildMyTonightQueryKey,
   type ActivitiesFeedInfiniteData,
@@ -38,6 +47,7 @@ export function useActivityFeedMutations({
   const viewerKey = user?.id ?? 'guest';
 
   const feedPrefixKey = useMemo(() => buildActivitiesFeedPrefixKey(viewerKey), [viewerKey]);
+  const mapPrefixKey = useMemo(() => buildActivitiesMapPrefixKey(viewerKey), [viewerKey]);
 
   const findActivityInFeedCaches = useCallback(
     (id: number): Activity | undefined => {
@@ -60,6 +70,25 @@ export function useActivityFeedMutations({
     [feedPrefixKey, queryClient],
   );
 
+  const findPinInMapCaches = useCallback(
+    (id: number): MapPinItem | undefined => {
+      const cachedMaps = queryClient.getQueriesData<GetActivitiesMapResponse>({
+        queryKey: mapPrefixKey,
+      });
+      for (const [, mapData] of cachedMaps) {
+        if (!mapData || mapData.mode !== ActivityMapMode.PINS) {
+          continue;
+        }
+        const match = mapData.pins.find((pin) => pin.id === id);
+        if (match) {
+          return match;
+        }
+      }
+      return undefined;
+    },
+    [mapPrefixKey, queryClient],
+  );
+
   const plusOneMutation = useMutation({
     mutationKey: PLUS_ONE_MUTATION_KEY,
     mutationFn: async (id: number): Promise<TogglePlusOneResult> => {
@@ -79,8 +108,9 @@ export function useActivityFeedMutations({
       const detailQueryKey = buildActivityDetailQueryKey(viewerKey, id);
       const cachedDetail = queryClient.getQueryData<Activity>(detailQueryKey);
       const targetActivity = findActivityInFeedCaches(id) ?? liveItinerary.find((act) => act.id === id) ?? cachedDetail;
+      const targetPin = targetActivity ? undefined : findPinInMapCaches(id);
 
-      if (targetActivity?.isExpired) {
+      if (targetActivity?.isExpired || targetPin?.isExpired) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.PLAN_EXPIRED,
@@ -88,7 +118,11 @@ export function useActivityFeedMutations({
         };
       }
 
-      const wasPlusOned = targetActivity ? Boolean(targetActivity.hasPlusOned) : false;
+      const wasPlusOned = targetActivity
+        ? Boolean(targetActivity.hasPlusOned)
+        : targetPin
+          ? Boolean(targetPin.hasPlusOned)
+          : false;
 
       if (!wasPlusOned && liveItinerary.length >= MAX_TONIGHT_SLOTS) {
         return {
