@@ -7,6 +7,7 @@ import { flushDatabase, initDatabase } from './server/db';
 import { registerApiRoutes } from './server/registerApiRoutes';
 import { apiNotFoundMiddleware, globalErrorMiddleware } from './server/middleware/errorMiddleware';
 import { apiRequestLogger } from './server/middleware/requestLogger';
+import { securityHeadersMiddleware, strictCorsMiddleware } from './server/middleware/securityMiddleware';
 import { storybookRouter } from './server/routes/storybookRoutes';
 import { startNotificationScheduler, stopNotificationScheduler } from './server/services/notificationScheduler';
 
@@ -18,6 +19,14 @@ async function startServer() {
 
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
+
+  // Hide Express fingerprint and trust Render/reverse-proxy forwarded headers
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  // Hardened security headers & strict CORS for /api/*
+  app.use(securityHeadersMiddleware);
+  app.use(strictCorsMiddleware);
 
   // Structured request logging for /api/* routes
   app.use(apiRequestLogger);

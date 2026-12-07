@@ -1,7 +1,15 @@
 import { Router } from 'express';
 import { randomInt } from 'crypto';
 import { db, saveDb, getNextUserId } from '../db';
-import { hashPassword, verifyPassword, createSession, invalidateSession } from '../auth';
+import {
+  clearSessionCookie,
+  createSession,
+  extractSessionToken,
+  hashPassword,
+  invalidateSession,
+  setSessionCookie,
+  verifyPassword,
+} from '../auth';
 import { generateUniqueAnonymousAlias, checkNameConflict } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
 import {
@@ -196,6 +204,7 @@ bindContractRoute(
     saveDb();
 
     const token = createSession(newUser.id);
+    setSessionCookie(res, token);
 
     res.json({ user: newUser, token });
   },
@@ -223,19 +232,18 @@ bindContractRoute(authRouter, authContracts.loginWithEmail, async (_req, res, { 
   }
 
   const token = createSession(user.id);
+  setSessionCookie(res, token);
 
   res.json({ user, token });
 });
 
 // Logout & invalidate session token
 bindContractRoute(authRouter, authContracts.logout, (req, res) => {
-  const authHeader = req.headers.authorization;
-  if (authHeader) {
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    if (token) {
-      invalidateSession(token);
-    }
+  const token = extractSessionToken(req);
+  if (token) {
+    invalidateSession(token);
   }
+  clearSessionCookie(res);
   res.json({});
 });
 

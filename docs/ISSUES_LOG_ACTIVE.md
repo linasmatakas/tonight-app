@@ -36,15 +36,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Check `server/routes/placesRoutes.ts` (Nominatim/places proxy) as the natural place to cache city coordinates (`city` + `region` + `country` -> `{ lat, lng }`) so unpinned plans in any town worldwide are viewport-aware.
 
-## FEAT-006: Hardened Auth Sessions & Security Headers
-- **Severity**: Enhancement
-- **Area**: Backend / Auth & Security (`server.ts`, `server/auth.ts`, `server/routes/authRoutes.ts`)
-- **Behavior**:
-  - Auth tokens are currently random strings stored indefinitely in `db.tokens` with no expiration, and the server lacks hardened HTTP security headers and explicit CORS allowlisting.
-- **Expected**:
-  - Replace non-expiring in-memory tokens with expiring DB-backed sessions or signed JWTs (preferring `HttpOnly`, `SameSite`, `Secure` cookies for browser auth) with proper logout invalidation.
-  - Add `helmet` security headers and strict origin-based CORS configuration for production.
-
 ## FEAT-007: API Rate Limiting for Auth, Places & Suggestions
 - **Severity**: Enhancement
 - **Area**: Backend / Abuse Protection (`server.ts`, `server/routes/authRoutes.ts`, `server/routes/placesRoutes.ts`, `server/routes/suggestionRoutes.ts`)

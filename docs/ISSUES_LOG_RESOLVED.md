@@ -190,3 +190,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Added normalized PostgreSQL schema (`users`, `activities`, `activity_plus_ones`, `user_slots`, `sessions`) using Drizzle ORM (`drizzle-orm` + `@neondatabase/serverless` + `drizzle-kit`) and generated the initial versioned SQL migration under `drizzle/`.
   - Isolated legacy/demo file persistence into `server/db/jsonAdapter.ts` and Postgres persistence into `server/db/postgresAdapter.ts` behind a thin `server/db.ts` facade.
   - Wired automatic Drizzle migrations on `initDatabase()`, serialized Postgres sync on `saveDb()`, graceful `flushDatabase()` on shutdown, live `SELECT 1` liveness ping in `GET /api/health`, `db:generate` / `db:migrate` / `db:push` / `db:seed` scripts, and documented the schema & deployment workflow in `docs/DATABASE.md`.
+
+## FEAT-006: Hardened Auth Sessions & Security Headers
+- **Severity**: Enhancement
+- **Area**: Backend / Auth & Security (`server.ts`, `server/auth.ts`, `server/routes/authRoutes.ts`, `server/middleware/securityMiddleware.ts`)
+- **Resolution**:
+  - Persisted expiring sessions (`createSession` / `invalidateSession` + expired-session pruning) via `saveDb()` so sessions survive server restarts in Neon PostgreSQL.
+  - Added `HttpOnly`, `SameSite=Lax` (`Secure` in production) session cookies (`tonight_session`) set on login/register and cleared on logout, with `extractSessionToken` supporting both `HttpOnly` cookies and `Authorization: Bearer` headers.
+  - Added zero-dependency `securityHeadersMiddleware` (`nosniff`, `SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, production `HSTS`, disabled `X-Powered-By`, `trust proxy`) and `strictCorsMiddleware` allowlisting `CORS_ALLOWED_ORIGINS` / `APP_URL`.
