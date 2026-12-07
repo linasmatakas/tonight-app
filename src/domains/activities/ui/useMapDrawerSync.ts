@@ -11,6 +11,8 @@ export interface UseMapDrawerSyncParams {
   isMobile: boolean;
 }
 
+const HOVER_SCROLL_DELAY_MS = 180;
+
 /**
  * Manages the map pin list drawer state, spatial sorting, hover/scroll sync,
  * mobile center-scroll focus, wheel isolation, and marker highlight classes.
@@ -20,6 +22,7 @@ export function useMapDrawerSync({ mapData, pinSpotGroups, markersBySpotRef, isM
   const listScrollRef = useRef<HTMLDivElement>(undefined);
   const listItemBySpotRef = useRef<Map<string, HTMLButtonElement>>(new Map());
   const mobileScrollRafRef = useRef<number>(undefined);
+  const hoverScrollTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const [isListOpen, setIsListOpenState] = useState<boolean>(() => getMapPreferences().showListDrawer ?? false);
   const [listSpotKey, setListSpotKey] = useState<string>();
@@ -84,6 +87,13 @@ export function useMapDrawerSync({ mapData, pinSpotGroups, markersBySpotRef, isM
     applyMarkerHighlight(highlightedSpotKey);
   }, [highlightedSpotKey, applyMarkerHighlight]);
 
+  const cancelHoverScroll = useCallback(() => {
+    if (hoverScrollTimerRef.current !== undefined) {
+      clearTimeout(hoverScrollTimerRef.current);
+      hoverScrollTimerRef.current = undefined;
+    }
+  }, []);
+
   // Isolate native wheel, touch, click, and drag events on the list drawer so scrolling
   // never pans, zooms, or triggers map scroll hints underneath.
   useEffect(() => {
@@ -103,15 +113,16 @@ export function useMapDrawerSync({ mapData, pinSpotGroups, markersBySpotRef, isM
     };
   }, [isDrawerVisible]);
 
-  // Cancel any pending mobile scroll rAF on unmount
+  // Cancel any pending timers / rAFs on unmount
   useEffect(() => {
     return () => {
+      cancelHoverScroll();
       if (mobileScrollRafRef.current !== undefined) {
         cancelAnimationFrame(mobileScrollRafRef.current);
         mobileScrollRafRef.current = undefined;
       }
     };
-  }, []);
+  }, [cancelHoverScroll]);
 
   const scrollListToSpot = useCallback((spotKey: string) => {
     if (!scrollOnHoverRef.current || !isListOpenRef.current) {
@@ -119,7 +130,7 @@ export function useMapDrawerSync({ mapData, pinSpotGroups, markersBySpotRef, isM
     }
     const targetEl = listItemBySpotRef.current.get(spotKey);
     if (targetEl) {
-      targetEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      targetEl.scrollIntoView({ block: 'nearest' });
     }
   }, []);
 
@@ -169,23 +180,30 @@ export function useMapDrawerSync({ mapData, pinSpotGroups, markersBySpotRef, isM
   const hoverMapSpot = useCallback(
     (spotKey: string) => {
       applyMarkerHighlight(spotKey);
+      cancelHoverScroll();
       if (isListOpenRef.current) {
         setHighlightedSpotKey(spotKey);
-        scrollListToSpot(spotKey);
+        if (scrollOnHoverRef.current) {
+          hoverScrollTimerRef.current = setTimeout(() => {
+            hoverScrollTimerRef.current = undefined;
+            scrollListToSpot(spotKey);
+          }, HOVER_SCROLL_DELAY_MS);
+        }
       }
     },
-    [applyMarkerHighlight, scrollListToSpot],
+    [applyMarkerHighlight, cancelHoverScroll, scrollListToSpot],
   );
 
   const leaveMapSpot = useCallback(
     (spotKey: string) => {
+      cancelHoverScroll();
       if (isListOpenRef.current) {
         setHighlightedSpotKey((prev) => (prev === spotKey ? undefined : prev));
       } else if (activeDomHighlightRef.current === spotKey) {
         applyMarkerHighlight(undefined);
       }
     },
-    [applyMarkerHighlight],
+    [applyMarkerHighlight, cancelHoverScroll],
   );
 
   const clearDrawerFocus = useCallback(() => {
