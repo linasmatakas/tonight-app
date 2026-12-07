@@ -182,3 +182,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Added `apiRequestLogger` middleware emitting structured `/api/*` timing logs with `X-Request-Id` headers (JSON logs in production, concise lines in dev, never logging bodies/tokens).
   - Added `apiNotFoundMiddleware` (JSON 404 for unknown `/api/*` paths) and `globalErrorMiddleware` (JSON 400 for malformed JSON bodies, typed `HttpError` handling, and safe 500 JSON responses that hide internal details/stack traces in production).
   - Enhanced `GET /api/health` to report strongly-typed `status`, `uptimeSeconds`, and `storage` (`mode` + `ok`) readiness.
+
+## FEAT-005: PostgreSQL Persistence with Neon & Drizzle ORM
+- **Severity**: Enhancement
+- **Area**: Backend / Persistence (`drizzle.config.ts`, `drizzle/`, `server/db/schema.ts`, `server/db/postgresAdapter.ts`, `server/db/jsonAdapter.ts`, `server/db/migrate.ts`, `server/db/seedPostgres.ts`, `server/db.ts`, `server.ts`, `server/routes/systemRoutes.ts`, `docs/DATABASE.md`)
+- **Resolution**:
+  - Added normalized PostgreSQL schema (`users`, `activities`, `activity_plus_ones`, `user_slots`, `sessions`) using Drizzle ORM (`drizzle-orm` + `@neondatabase/serverless` + `drizzle-kit`) and generated the initial versioned SQL migration under `drizzle/`.
+  - Isolated legacy/demo file persistence into `server/db/jsonAdapter.ts` and Postgres persistence into `server/db/postgresAdapter.ts` behind a thin `server/db.ts` facade.
+  - Wired automatic Drizzle migrations on `initDatabase()`, serialized Postgres sync on `saveDb()`, graceful `flushDatabase()` on shutdown, live `SELECT 1` liveness ping in `GET /api/health`, `db:generate` / `db:migrate` / `db:push` / `db:seed` scripts, and documented the schema & deployment workflow in `docs/DATABASE.md`.

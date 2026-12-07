@@ -1,27 +1,12 @@
-import fs from 'fs';
-import path from 'path';
-import { User, AvatarColor } from '#shared/types';
-import { dateToString } from '#shared/utils/date';
-import { DbSchema, StoredActivity } from './types';
+import { StorageMode } from '#shared/schemas/system';
+import { DbSchema } from './types';
+import { DATA_DIR, loadFromJsonFile, normalizeAvatarColor, saveToJsonFile } from './db/jsonAdapter';
+import { loadFromPostgres, pingPostgres, runPostgresMigrations, syncToPostgres } from './db/postgresAdapter';
 
-export const DATA_DIR = path.join(process.cwd(), 'data');
-export const DB_FILE = path.join(DATA_DIR, 'tonight_db.json');
+export { DATA_DIR, normalizeAvatarColor };
 
-export function normalizeAvatarColor(val: unknown): AvatarColor {
-  if (typeof val === 'string') {
-    const cleaned = val.replace(/^bg-/, '').replace(/-\d+$/, '').trim().toLowerCase();
-    const validColors = Object.values(AvatarColor) as string[];
-    if (validColors.includes(cleaned)) {
-      return cleaned as AvatarColor;
-    }
-  }
-  return AvatarColor.VIOLET;
-}
-
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
+let postgresConnectionUrl: string | undefined;
+let pendingPostgresSync: Promise<void> = Promise.resolve();
 
 export const db: DbSchema = {
   activities: [],
@@ -33,74 +18,111 @@ export const db: DbSchema = {
   verificationCodes: {},
 };
 
+function hydrateDb(source: DbSchema): void {
+  db.activities = source.activities;
+  db.users = source.users;
+  db.plusOnes = source.plusOnes;
+  db.userSlots = source.userSlots;
+  db.tokens = source.tokens;
+  db.passwords = source.passwords;
+  db.verificationCodes = source.verificationCodes;
+}
+
+function snapshotDb(): DbSchema {
+  return {
+    activities: db.activities.map((a) => ({ ...a })),
+    users: db.users.map((u) => ({ ...u })),
+    plusOnes: Object.fromEntries(Object.entries(db.plusOnes).map(([k, v]) => [k, [...v]])),
+    userSlots: Object.fromEntries(Object.entries(db.userSlots).map(([k, v]) => [k, { ...v }])),
+    tokens: Object.fromEntries(Object.entries(db.tokens).map(([k, v]) => [k, { ...v }])),
+    passwords: { ...db.passwords },
+    verificationCodes: {},
+  };
+}
+
 export function loadDb(): void {
   try {
-    if (fs.existsSync(DB_FILE)) {
-      const raw = fs.readFileSync(DB_FILE, 'utf-8');
-      const parsed = JSON.parse(raw);
-      db.activities = Array.isArray(parsed.activities)
-        ? parsed.activities.map((a: StoredActivity) => ({
-            ...a,
-            anonymousAuthor: a.anonymousAuthor
-              ? {
-                  ...a.anonymousAuthor,
-                  avatarColor: normalizeAvatarColor(a.anonymousAuthor.avatarColor),
-                }
-              : undefined,
-            createdAt: new Date(a.createdAt),
-            date: a.date || dateToString(new Date(a.createdAt)),
-          }))
-        : [];
-      db.users = Array.isArray(parsed.users)
-        ? parsed.users.map((u: User) => ({
-            ...u,
-            avatarColor: normalizeAvatarColor(u.avatarColor),
-            createdAt: new Date(u.createdAt),
-          }))
-        : [];
-      db.plusOnes = parsed.plusOnes || {};
-      db.userSlots = parsed.userSlots && typeof parsed.userSlots === 'object' ? parsed.userSlots : {};
-      db.tokens = parsed.tokens || {};
-      db.passwords = parsed.passwords || {};
-      db.verificationCodes = parsed.verificationCodes || {};
-
+    const loaded = loadFromJsonFile();
+    if (loaded) {
+      hydrateDb(loaded);
       console.log(`Database loaded from file: ${db.users.length} users, ${db.activities.length} activities.`);
     } else {
-      saveDb();
-      console.log('Initialized database.');
+      saveToJsonFile(db);
+      console.log('Initialized local JSON database.');
     }
   } catch (err) {
-    console.error('Error loading database file, initializing clean state:', err);
-    saveDb();
+    console.error('Error loading local JSON database, initializing clean state:', err);
+    saveToJsonFile(db);
   }
+}
+
+/**
+ * Initializes PostgreSQL persistence (running pending Drizzle migrations) when `DATABASE_URL`
+ * is set; falls back to the isolated local JSON adapter when unset or unreachable.
+ */
+export async function initDatabase(): Promise<void> {
+  const url = (process.env.DATABASE_URL ?? '').trim();
+  if (!url) {
+    postgresConnectionUrl = undefined;
+    return;
+  }
+
+  try {
+    await runPostgresMigrations(url);
+    hydrateDb(await loadFromPostgres(url, normalizeAvatarColor));
+    postgresConnectionUrl = url;
+    console.log(
+      `Database loaded from PostgreSQL (Neon): ${db.users.length} users, ${db.activities.length} activities.`,
+    );
+  } catch (err) {
+    postgresConnectionUrl = undefined;
+    console.error('[Database] PostgreSQL connection failed; falling back to local JSON store:', err);
+  }
+}
+
+export function getStorageMode(): StorageMode {
+  return postgresConnectionUrl ? StorageMode.POSTGRES : StorageMode.JSON;
+}
+
+export async function pingDatabase(): Promise<boolean> {
+  if (postgresConnectionUrl) {
+    return await pingPostgres(postgresConnectionUrl);
+  }
+  return Array.isArray(db.activities) && Array.isArray(db.users);
+}
+
+export async function flushDatabase(): Promise<void> {
+  await pendingPostgresSync;
 }
 
 export function saveDb(): void {
+  if (postgresConnectionUrl) {
+    const url = postgresConnectionUrl;
+    const snapshot = snapshotDb();
+    pendingPostgresSync = pendingPostgresSync
+      .then(() => syncToPostgres(url, snapshot))
+      .catch((err) => {
+        console.error('[Database] Failed to sync snapshot to PostgreSQL:', err);
+      });
+    return;
+  }
+
   try {
-    const persistentData = {
-      activities: db.activities,
-      users: db.users,
-      plusOnes: db.plusOnes,
-      userSlots: db.userSlots,
-      passwords: db.passwords,
-    };
-    fs.writeFileSync(DB_FILE, JSON.stringify(persistentData, undefined, 2), 'utf-8');
+    saveToJsonFile(db);
   } catch (err) {
-    console.error('Error saving database:', err);
+    console.error('Error saving local JSON database:', err);
   }
 }
 
-// Generate sequential numeric IDs for users
 export function getNextUserId(): number {
   const numericIds = db.users.map((u) => u.id).filter((n) => typeof n === 'number' && !isNaN(n) && n > 0);
   return numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1;
 }
 
-// Generate sequential numeric IDs for activities
 export function getNextActivityId(): number {
   const numericIds = db.activities.map((a) => a.id).filter((n) => typeof n === 'number' && !isNaN(n) && n > 0);
   return numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1;
 }
 
-// Initial load on import
+// Initial local JSON load on import (overridden by `initDatabase()` when `DATABASE_URL` is configured)
 loadDb();

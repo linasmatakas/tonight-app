@@ -3,6 +3,7 @@ storybook-static/
 node_modules/
 public/
 data/
+drizzle/
 build-metrics/*.json
 bun.lock
 *.md

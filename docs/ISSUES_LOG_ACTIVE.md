@@ -36,20 +36,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Check `server/routes/placesRoutes.ts` (Nominatim/places proxy) as the natural place to cache city coordinates (`city` + `region` + `country` -> `{ lat, lng }`) so unpinned plans in any town worldwide are viewport-aware.
 
-
-
-## FEAT-005: PostgreSQL Persistence with Neon & Drizzle ORM
-- **Severity**: Enhancement
-- **Area**: Backend / Persistence (`server/db.ts`, `server/routes/*`, `server/services/*`)
-- **Behavior**:
-  - All users, activities, plus-ones, slots, and tokens are stored in a single flat JSON file (`data/tonight_db.json`) rewritten in full on every mutation.
-  - Ephemeral hosting disks (e.g., Render free tier) wipe JSON data on redeploy/sleep, and flat-file writes are unsafe under concurrent traffic.
-- **Expected**:
-  - Introduce a repository layer backed by **PostgreSQL (Neon)** and **Drizzle ORM** with versioned SQL migrations (`drizzle-kit`), activated when `DATABASE_URL` is configured.
-  - Keep `data/tonight_db.json` as an automatic zero-setup fallback when `DATABASE_URL` is unset (for local demos and unit tests), plus a one-command seed script for dev branches.
-- **Notes**:
-  - Keep the DB layer framework-agnostic so routes stay thin and portable.
-
 ## FEAT-006: Hardened Auth Sessions & Security Headers
 - **Severity**: Enhancement
 - **Area**: Backend / Auth & Security (`server.ts`, `server/auth.ts`, `server/routes/authRoutes.ts`)
@@ -66,3 +52,12 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Public endpoints that trigger emails, AI generation, geocoding, or OpenRouteService routing (`/api/auth/*`, `/api/places/*`, `/api/suggestions/*`) have no per-IP rate limiting.
 - **Expected**:
   - Add `express-rate-limit` middleware with tailored windows/limits per route group (strictest on auth/verification and AI suggestions, moderate on places/routing) returning standard `429 Too Many Requests` JSON responses.
+
+## FEAT-009: Direct Per-Endpoint Drizzle SQL Queries & Postgres-Generated IDs
+- **Severity**: Enhancement
+- **Area**: Backend / Persistence (`server/db/postgresAdapter.ts`, `server/db/schema.ts`, `server/routes/activityRoutes.ts`, `server/routes/authRoutes.ts`)
+- **Behavior**:
+  - `saveDb()` currently syncs the full in-memory snapshot to PostgreSQL on each mutation (`syncToPostgres`), and IDs are generated in memory via `getNextActivityId()` / `getNextUserId()`.
+  - Full-snapshot sync causes write amplification, lacks multi-statement transaction atomicity, and limits deployment to a single server instance.
+- **Expected**:
+  - Replace snapshot `saveDb()` sync with direct per-endpoint Drizzle queries (`INSERT` / `UPDATE` / `DELETE` inside transactions) and PostgreSQL `IDENTITY` / `SERIAL` primary keys so mutations are atomic, O(1), and safe across multiple server instances.

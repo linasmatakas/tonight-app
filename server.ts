@@ -3,6 +3,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 
+import { flushDatabase, initDatabase } from './server/db';
 import { registerApiRoutes } from './server/registerApiRoutes';
 import { apiNotFoundMiddleware, globalErrorMiddleware } from './server/middleware/errorMiddleware';
 import { apiRequestLogger } from './server/middleware/requestLogger';
@@ -13,6 +14,8 @@ dotenv.config();
 dotenv.config({ path: '.env.local', override: true });
 
 async function startServer() {
+  await initDatabase();
+
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
@@ -69,8 +72,10 @@ async function startServer() {
   const shutdown = () => {
     stopNotificationScheduler();
     void viteServerPromise?.then((vite) => vite.close()).catch(() => undefined);
-    httpServer.close(() => {
-      process.exit(0);
+    void flushDatabase().finally(() => {
+      httpServer.close(() => {
+        process.exit(0);
+      });
     });
   };
 
