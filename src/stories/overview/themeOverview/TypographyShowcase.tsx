@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThemeTokenKind, type ScrapedCssUtility, type ScrapedThemeToken } from './themeTokensParser';
+import { ThemeTokenKind, type ScrapedCssUtility, type ScrapedThemeToken } from './themeTokensTypes';
 import { TokenName, UTILITY_HEADING_CLASSES, UtilityName } from './themeOverviewUi';
 
 const TYPE_SPECIMEN_TEXT = 'What\u2019s the move tonight? Late-night plans & moves';

@@ -56,3 +56,10 @@ declare module 'virtual:ui-argtypes-meta' {
   const payload: Record<string, UiComponentArgTypesMeta>;
   export default payload;
 }
+
+declare module 'virtual:theme-tokens' {
+  import type { ScrapedThemeData } from './themeOverview/themeTokensTypes';
+
+  const payload: ScrapedThemeData;
+  export default payload;
+}

@@ -14,6 +14,7 @@ import { extractVariantCode, type DocVariantItem, type StoryPlayContext } from '
 import srcGraph from 'virtual:dependency-graph';
 import apiContracts from 'virtual:api-contracts';
 import knipReport from 'virtual:knip-report';
+import scrapedThemeData from 'virtual:theme-tokens';
 import {
   BoundaryRuleName,
   DependencyTier,
@@ -23,6 +24,7 @@ import {
 import { ContractAlignmentStatus } from '#storybook/overview/apiContractsTypes';
 import { ALL_SHARED_ENUMS, ENUM_BY_NAME, ENUM_BY_SIGNATURE } from '#storybook/helpers/enumRegistry';
 import { discoverPublicUiPrimitives } from './overviewUi';
+import { ThemeTokenKind } from './themeOverview/themeTokensTypes';
 
 MotionGlobalConfig.skipAnimations = true;
 
@@ -362,6 +364,90 @@ describe('Design System Health & Architecture Guardian', () => {
       expect(knipReport.errorMessage).toBeUndefined();
       expect(knipReport.generatedAt.length).toBeGreaterThan(0);
       expect(knipReport.rows).toEqual([]);
+    });
+  });
+
+  describe('Theme & Design Tokens Scraping Guardian', () => {
+    it('scrapes theme.css and neon.css via PostCSS with resolved color aliases, sorted z-layers, and unique utilities', () => {
+      const scraped = scrapedThemeData;
+
+      expect(scraped.sections.length).toBeGreaterThanOrEqual(5);
+      const allThemeTokens = scraped.sections.flatMap((section) => section.tokens);
+      expect(allThemeTokens.length).toBeGreaterThanOrEqual(40);
+
+      for (const section of scraped.sections) {
+        expect(section.tokens.length, `Theme section "${section.title}" must not be empty`).toBeGreaterThan(0);
+      }
+
+      // Every core token kind must be represented
+      const representedKinds = new Set(allThemeTokens.map((t) => t.kind));
+      for (const requiredKind of [
+        ThemeTokenKind.COLOR,
+        ThemeTokenKind.FONT,
+        ThemeTokenKind.TEXT,
+        ThemeTokenKind.SPACING,
+        ThemeTokenKind.HEIGHT,
+        ThemeTokenKind.RADIUS,
+        ThemeTokenKind.MOTION,
+      ]) {
+        expect(representedKinds.has(requiredKind), `Expected @theme tokens to include category "${requiredKind}"`).toBe(
+          true,
+        );
+      }
+
+      // No duplicate @theme token names
+      const themeTokenNames = new Set<string>();
+      for (const token of allThemeTokens) {
+        expect(themeTokenNames.has(token.name), `Duplicate @theme token "${token.name}"`).toBe(false);
+        themeTokenNames.add(token.name);
+        expect(token.value.trim().length, `Token "${token.name}" has an empty value`).toBeGreaterThan(0);
+      }
+
+      // Color groups present and all color aliases resolved (no lingering var(--...))
+      const colorGroupIds = new Set(scraped.colorGroups.map((g) => g.id));
+      for (const requiredGroup of ['surfaces', 'content', 'lines', 'accent']) {
+        expect(colorGroupIds.has(requiredGroup), `Missing expected color group "${requiredGroup}"`).toBe(true);
+      }
+      for (const token of allThemeTokens) {
+        if (token.kind === ThemeTokenKind.COLOR) {
+          expect(
+            /^var\(--/.test(token.value.trim()),
+            `Color token "${token.name}" has unresolved alias "${token.value}"`,
+          ).toBe(false);
+        }
+      }
+
+      // :root z-index layers must be numeric and strictly sorted ascending
+      expect(scraped.zIndexTokens.length).toBeGreaterThanOrEqual(3);
+      for (let i = 0; i < scraped.zIndexTokens.length; i += 1) {
+        const numericVal = Number(scraped.zIndexTokens[i].value);
+        expect(Number.isFinite(numericVal), `z-index token "${scraped.zIndexTokens[i].name}" must be numeric`).toBe(
+          true,
+        );
+        if (i > 0) {
+          expect(numericVal).toBeGreaterThanOrEqual(Number(scraped.zIndexTokens[i - 1].value));
+        }
+      }
+      expect(scraped.runtimeOffsetTokens.length).toBeGreaterThanOrEqual(1);
+
+      // @utility extraction captures typography presets, focus rings, and neon utilities with unique names
+      expect(scraped.typographyPresets.length).toBeGreaterThanOrEqual(3);
+      expect(scraped.focusUtilities.length).toBeGreaterThanOrEqual(1);
+      expect(scraped.neonUtilities.length).toBeGreaterThanOrEqual(3);
+
+      const allUtilities = [
+        ...scraped.typographyPresets,
+        ...scraped.focusUtilities,
+        ...scraped.otherUtilities,
+        ...scraped.neonUtilities,
+      ];
+      const utilityNames = new Set<string>();
+      for (const util of allUtilities) {
+        expect(utilityNames.has(util.name), `Duplicate @utility "${util.name}"`).toBe(false);
+        utilityNames.add(util.name);
+        expect(util.name.startsWith('scrollbar-')).toBe(false);
+        expect(util.name.startsWith('modal-')).toBe(false);
+      }
     });
   });
 });

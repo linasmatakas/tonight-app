@@ -1,10 +1,9 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Palette } from 'lucide-react';
-import themeCssRaw from '../../styles/theme.css?raw';
-import neonCssRaw from '../../styles/neon.css?raw';
+import themeData from 'virtual:theme-tokens';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';
-import { scrapeThemeSources, ThemeTokenKind, type ScrapedThemeSection } from './themeOverview/themeTokensParser';
+import { ThemeTokenKind, type ScrapedThemeSection } from './themeOverview/themeTokensTypes';
 import { CategoryDivider, SectionHeading } from './themeOverview/themeOverviewUi';
 import { TouchingSwatchGrid } from './themeOverview/ColorSwatches';
 import { SpacingAndSizingShowcase } from './themeOverview/SpacingShowcase';
@@ -40,44 +39,23 @@ function ThemeSectionBody({ section }: { section: ScrapedThemeSection }) {
   return <TokenScaleTable tokens={section.tokens} />;
 }
 
+const spacingSizingSections = themeData.sections.filter(
+  (s) => s.primaryKind === ThemeTokenKind.SPACING || s.primaryKind === ThemeTokenKind.HEIGHT,
+);
+const otherSections = themeData.sections.filter(
+  (s) =>
+    s.primaryKind !== ThemeTokenKind.COLOR &&
+    s.primaryKind !== ThemeTokenKind.SPACING &&
+    s.primaryKind !== ThemeTokenKind.HEIGHT,
+);
+const totalThemeTokens = themeData.sections.reduce((sum, s) => sum + s.tokens.length, 0);
+const totalUtilities =
+  themeData.typographyPresets.length +
+  themeData.focusUtilities.length +
+  themeData.otherUtilities.length +
+  themeData.neonUtilities.length;
+
 function ThemeOverviewDashboard(): React.ReactElement {
-  const themeData = useMemo(
-    () =>
-      scrapeThemeSources({
-        themeCss: themeCssRaw,
-        neonCss: neonCssRaw,
-      }),
-    [],
-  );
-
-  const spacingSizingSections = useMemo(
-    () =>
-      themeData.sections.filter(
-        (s) => s.primaryKind === ThemeTokenKind.SPACING || s.primaryKind === ThemeTokenKind.HEIGHT,
-      ),
-    [themeData.sections],
-  );
-  const otherSections = useMemo(
-    () =>
-      themeData.sections.filter(
-        (s) =>
-          s.primaryKind !== ThemeTokenKind.COLOR &&
-          s.primaryKind !== ThemeTokenKind.SPACING &&
-          s.primaryKind !== ThemeTokenKind.HEIGHT,
-      ),
-    [themeData.sections],
-  );
-
-  const totalThemeTokens = useMemo(
-    () => themeData.sections.reduce((sum, s) => sum + s.tokens.length, 0),
-    [themeData.sections],
-  );
-  const totalUtilities =
-    themeData.typographyPresets.length +
-    themeData.focusUtilities.length +
-    themeData.otherUtilities.length +
-    themeData.neonUtilities.length;
-
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100">
       <OverviewHeader

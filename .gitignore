@@ -12,3 +12,4 @@ vitest-results.json
 data/vapid.json
 .aistudio/
 .idea/
+shim-start.lock

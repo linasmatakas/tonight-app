@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { ScrapedThemeToken } from './themeTokensParser';
+import type { ScrapedThemeToken } from './themeTokensTypes';
 
 const COLOR_SWATCH_SIZE_PX = 320;
 

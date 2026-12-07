@@ -1,8 +1,10 @@
 import { execFile } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { Plugin, ViteDevServer } from 'vite';
 import { startTimer, stopTimer } from '../../build-metrics/metricsHelper.ts';
+import { scrapeThemeSources } from '../../src/stories/overview/themeOverview/themeTokensParser.ts';
 import { buildSrcDependencyGraph } from './dependencyGraph/graphBuilder.ts';
 import { buildKnipAuditPayload } from './dependencyGraph/knipExtractor.ts';
 import { DEPENDENCY_GRAPH_CONFIG } from './dependencyGraphConfig.ts';
@@ -22,10 +24,14 @@ const RESOLVED_VIRTUAL_KNIP_ID = '\0' + VIRTUAL_KNIP_ID;
 const VIRTUAL_UI_ARGTYPES_ID = 'virtual:ui-argtypes-meta';
 const RESOLVED_VIRTUAL_UI_ARGTYPES_ID = '\0' + VIRTUAL_UI_ARGTYPES_ID;
 
+const VIRTUAL_THEME_TOKENS_ID = 'virtual:theme-tokens';
+const RESOLVED_VIRTUAL_THEME_TOKENS_ID = '\0' + VIRTUAL_THEME_TOKENS_ID;
+
 const CONTRACTS_CLI_PATH = '.storybook/overview/dependencyGraph/extractContractsCli.ts';
 const TSX_CLI_PATH = 'node_modules/tsx/dist/cli.mjs';
 const CONTRACTS_RELOAD_SUBSTRINGS = ['/src/schemas/', '/src/types/'] as const;
 const UI_ARGTYPES_RELOAD_SUBSTRINGS = ['/src/ui/', '/src/types/'] as const;
+const THEME_TOKENS_RELOAD_SUBSTRINGS = ['/src/styles/theme.css', '/src/styles/neon.css'] as const;
 const SOURCE_WATCH_SUBSTRINGS = ['/server/', '/src/'] as const;
 
 async function extractFreshContractsSubprocess(rootDir: string): Promise<string> {
@@ -56,6 +62,7 @@ export function projectOverviewPlugin(): Plugin {
   let contractsModulePromise: Promise<string> | undefined;
   let knipModulePromise: Promise<string> | undefined;
   let uiArgTypesModulePromise: Promise<string> | undefined;
+  let themeTokensModulePromise: Promise<string> | undefined;
   let isStorybookBuild = false;
 
   const timedModule = (key: string, computeSerialized: () => Promise<string>): Promise<string> => {
@@ -100,6 +107,18 @@ export function projectOverviewPlugin(): Plugin {
     return uiArgTypesModulePromise;
   };
 
+  const getThemeTokensModule = (): Promise<string> => {
+    if (!themeTokensModulePromise) {
+      themeTokensModulePromise = timedModule('themeTokens', async () => {
+        const rootDir = process.cwd();
+        const themeCss = fs.readFileSync(path.join(rootDir, 'src/styles/theme.css'), 'utf8');
+        const neonCss = fs.readFileSync(path.join(rootDir, 'src/styles/neon.css'), 'utf8');
+        return JSON.stringify(scrapeThemeSources({ themeCss, neonCss }));
+      });
+    }
+    return themeTokensModulePromise;
+  };
+
   return {
     name: 'vite-plugin-project-overview',
     configResolved(config) {
@@ -123,6 +142,9 @@ export function projectOverviewPlugin(): Plugin {
       if (id === VIRTUAL_UI_ARGTYPES_ID) {
         return RESOLVED_VIRTUAL_UI_ARGTYPES_ID;
       }
+      if (id === VIRTUAL_THEME_TOKENS_ID) {
+        return RESOLVED_VIRTUAL_THEME_TOKENS_ID;
+      }
       return undefined;
     },
     async load(id) {
@@ -138,6 +160,9 @@ export function projectOverviewPlugin(): Plugin {
       if (id === RESOLVED_VIRTUAL_UI_ARGTYPES_ID) {
         return getUiArgTypesModule();
       }
+      if (id === RESOLVED_VIRTUAL_THEME_TOKENS_ID) {
+        return getThemeTokensModule();
+      }
       return undefined;
     },
     handleHotUpdate({ file, server }) {
@@ -146,6 +171,7 @@ export function projectOverviewPlugin(): Plugin {
         normalized.includes(segment),
       );
       const isUiArgTypesChange = UI_ARGTYPES_RELOAD_SUBSTRINGS.some((segment) => normalized.includes(segment));
+      const isThemeTokensChange = THEME_TOKENS_RELOAD_SUBSTRINGS.some((segment) => normalized.endsWith(segment));
       const isKnipConfigChange = normalized.endsWith('/package.json') || normalized.endsWith('/knip.json');
       const isRelevantSource =
         needsContractsSubprocessReload || SOURCE_WATCH_SUBSTRINGS.some((segment) => normalized.includes(segment));
@@ -158,6 +184,11 @@ export function projectOverviewPlugin(): Plugin {
       if (isUiArgTypesChange) {
         uiArgTypesModulePromise = undefined;
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_UI_ARGTYPES_ID);
+      }
+
+      if (isThemeTokensChange) {
+        themeTokensModulePromise = undefined;
+        invalidateVirtualModule(server, RESOLVED_VIRTUAL_THEME_TOKENS_ID);
       }
 
       if (isRelevantSource) {

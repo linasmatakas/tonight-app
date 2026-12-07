@@ -1,7 +1,7 @@
 import React from 'react';
 import { Layers } from 'lucide-react';
 import { OverviewTable } from '#storybook/overview/overviewUi';
-import type { ScrapedCssUtility, ScrapedThemeToken } from './themeTokensParser';
+import type { ScrapedCssUtility, ScrapedThemeToken } from './themeTokensTypes';
 import { PreviewCard, TokenName, UtilityName } from './themeOverviewUi';
 
 export function RadiusShowcaseGrid({ tokens }: { tokens: ScrapedThemeToken[] }) {
