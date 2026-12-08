@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ActivityMapMode, CityCategory, MAX_MAP_PINS, PlanScope, ScopeFilter } from '#shared/types';
-import { generateWorldHotzoneActivities } from '../seedMapHotzones';
+import { generateWorldHotzoneActivities } from './activitySpatialFixtures';
 import { queryActivitiesMap } from './activitySpatialService';
 
 const TEST_DATE = '2026-12-06';

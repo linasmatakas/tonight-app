@@ -11,7 +11,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log('Applying pending Drizzle migrations from drizzle/...');
+  console.log('Applying pending Drizzle migrations from server/db/migrations/...');
   await runPostgresMigrations(url);
   console.log('Migrations applied cleanly.');
 }

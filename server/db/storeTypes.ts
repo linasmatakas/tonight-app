@@ -1,15 +1,13 @@
-import type { StorageMode } from '#shared/schemas/system';
 import type {
   ActivityCategory,
   ActivityVibe,
   AnonymousAuthor,
   AvatarColor,
-  NotificationPreferences,
   PlanScope,
   TimeSlot,
   User,
 } from '#shared/types';
-import type { SessionRecord, StoredActivity } from '../types';
+import type { StoredActivity } from '../types';
 
 export const TONIGHT_SLOTS = [1, 2, 3] as const;
 
@@ -126,55 +124,4 @@ export interface ActivityStatsCounts {
   cityCount: number;
   regionCount: number;
   worldwideCount: number;
-}
-
-export interface PersistenceStore {
-  readonly mode: StorageMode;
-  ping(): Promise<boolean>;
-  close(): Promise<void>;
-
-  // Users
-  listUsers(): Promise<User[]>;
-  findUserByEmail(email: string): Promise<User | undefined>;
-  findUserById(userId: number): Promise<User | undefined>;
-  getPasswordHash(userId: number): Promise<string | undefined>;
-  createUser(input: CreateUserInput, passwordHash: string): Promise<User>;
-  updateUserProfile(userId: number, patch: UpdateUserProfilePatch): Promise<User | undefined>;
-  updateUserNotifications(
-    userId: number,
-    enabled: boolean,
-    settings: NotificationPreferences | undefined,
-  ): Promise<User | undefined>;
-
-  // Sessions
-  createSession(token: string, record: SessionRecord): Promise<void>;
-  getSessionWithUser(token: string): Promise<{ session: SessionRecord; user: User } | undefined>;
-  touchSession(token: string, lastUsedAt: number, expiresAt: number): Promise<void>;
-  deleteSession(token: string): Promise<boolean>;
-  pruneExpiredSessions(now: number): Promise<void>;
-
-  // Activities, Plus-Ones & Tonight Slots
-  listActivitiesBundle(): Promise<ActivitiesSnapshotBundle>;
-  listTestUsersWithPlans(): Promise<Array<{ user: User; plans: StoredActivity[] }>>;
-  getActivityDetail(activityId: number): Promise<ActivityDetailBundle | undefined>;
-  getUserTonightSlots(userId: number, userDate: string): Promise<TonightSlotActivity[]>;
-  moveTonightSlot(userId: number, userDate: string, fromSlot: number, toSlot: number): Promise<TonightSlotActivity[]>;
-  addOrJoinActivity(params: {
-    user: User;
-    input: CreateActivityInput;
-    userTonightDate: string;
-    preferredSlot?: number;
-  }): Promise<AddOrJoinActivityOutcome>;
-  togglePlusOne(params: {
-    activityId: number;
-    user: User;
-    userTonightDate: string;
-    referenceDate: Date;
-  }): Promise<TogglePlusOneOutcome>;
-  deleteOrLeaveActivity(params: {
-    activityId: number;
-    user: User;
-    referenceDate: Date;
-  }): Promise<DeleteActivityOutcome>;
-  getActivityStats(city?: string, region?: string): Promise<ActivityStatsCounts>;
 }

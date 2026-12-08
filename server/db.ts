@@ -1,100 +1,62 @@
-import type { StorageMode } from '#shared/schemas/system';
-import type { DbSchema, VerificationRecord } from './types';
-import { DATA_DIR, loadFromJsonFile, normalizeAvatarColor, saveToJsonFile } from './db/jsonAdapter';
-import { JsonPersistenceStore } from './db/jsonStore';
-import { createPostgresStore, runPostgresMigrations } from './db/postgresAdapter';
-import type { PersistenceStore } from './db/storeTypes';
+import { StorageMode } from '#shared/schemas/system';
+import type { VerificationRecord } from './types';
+import { createPostgresStore, runPostgresMigrations, type PostgresPersistenceStore } from './db/postgresAdapter';
 
-export { DATA_DIR, normalizeAvatarColor };
+let activeStore: PostgresPersistenceStore | undefined;
 
-function createEmptyDbSchema(): DbSchema {
-  return {
-    activities: [],
-    users: [],
-    plusOnes: {},
-    userSlots: {},
-    tokens: {},
-    passwords: {},
-    verificationCodes: {},
-  };
-}
-
-function loadInitialJsonState(): DbSchema {
-  try {
-    const loaded = loadFromJsonFile();
-    if (loaded) {
-      console.log(`Database loaded from file: ${loaded.users.length} users, ${loaded.activities.length} activities.`);
-      return loaded;
-    }
-    const empty = createEmptyDbSchema();
-    saveToJsonFile(empty);
-    console.log('Initialized local JSON database.');
-    return empty;
-  } catch (err) {
-    console.error('Error loading local JSON database, initializing clean state:', err);
-    const empty = createEmptyDbSchema();
-    saveToJsonFile(empty);
-    return empty;
-  }
-}
-
-function persistJsonState(snapshot: DbSchema): void {
-  try {
-    saveToJsonFile(snapshot);
-  } catch (err) {
-    console.error('Error saving local JSON database:', err);
-  }
-}
-
-const jsonStore = new JsonPersistenceStore(loadInitialJsonState(), persistJsonState);
-let activeStore: PersistenceStore = jsonStore;
-
-/** Ephemeral 10-minute email verification codes (never persisted to disk or Postgres). */
+/** Ephemeral 10-minute email verification codes (never persisted to PostgreSQL). */
 export const verificationCodes: Record<string, VerificationRecord> = {};
 
 /**
- * Returns the active persistence store (`PostgresPersistenceStore` when `DATABASE_URL`
- * is initialized, otherwise the isolated local `JsonPersistenceStore`).
+ * Returns the initialized PostgreSQL persistence store.
+ * Throws if called before `initDatabase()` succeeds.
  */
-export function getStore(): PersistenceStore {
+export function getStore(): PostgresPersistenceStore {
+  if (!activeStore) {
+    throw new Error(
+      'Database not initialized. Call initDatabase() with DATABASE_URL configured before handling requests.',
+    );
+  }
   return activeStore;
 }
 
 /**
- * Initializes direct PostgreSQL persistence (running pending Drizzle migrations) when
- * `DATABASE_URL` is set; falls back to the isolated local JSON store when unset or unreachable.
+ * Applies pending Drizzle migrations from `server/db/migrations/` and connects
+ * the pooled Neon PostgreSQL store. Fails fast when `DATABASE_URL` is missing or unreachable.
  */
 export async function initDatabase(): Promise<void> {
   const url = (process.env.DATABASE_URL ?? '').trim();
   if (!url) {
-    activeStore = jsonStore;
-    return;
+    throw new Error(
+      'DATABASE_URL is required. Add your Neon PostgreSQL connection string to .env or environment variables.',
+    );
   }
 
-  try {
-    await runPostgresMigrations(url);
-    const pgStore = createPostgresStore(url, normalizeAvatarColor);
-    const healthy = await pgStore.ping();
-    if (!healthy) {
-      await pgStore.close();
-      throw new Error('PostgreSQL ping failed after migrations.');
-    }
-    activeStore = pgStore;
-    console.log('Connected to PostgreSQL (Neon) with direct Drizzle persistence.');
-  } catch (err) {
-    activeStore = jsonStore;
-    console.error('[Database] PostgreSQL connection failed; falling back to local JSON store:', err);
+  await runPostgresMigrations(url);
+  const pgStore = createPostgresStore(url);
+  const healthy = await pgStore.ping();
+  if (!healthy) {
+    await pgStore.close();
+    throw new Error('PostgreSQL ping failed after applying migrations.');
   }
+  activeStore = pgStore;
+  console.log('Connected to PostgreSQL (Neon) with direct Drizzle persistence.');
 }
 
 export function getStorageMode(): StorageMode {
-  return activeStore.mode;
+  return StorageMode.POSTGRES;
 }
 
 export async function pingDatabase(): Promise<boolean> {
+  if (!activeStore) {
+    return false;
+  }
   return await activeStore.ping();
 }
 
 export async function closeDatabase(): Promise<void> {
-  await activeStore.close();
+  if (activeStore) {
+    await activeStore.close();
+    activeStore = undefined;
+  }
 }

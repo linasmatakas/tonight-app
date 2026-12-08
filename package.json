@@ -37,11 +37,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "seed:map": "tsx server/seedMapHotzones.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx server/db/migrate.ts",
     "db:push": "drizzle-kit push",
-    "db:seed": "tsx server/db/seedPostgres.ts",
     "util:clean-artifacts": "rm -rf dist storybook-static src/stories/overview/vitest-results.json"
   },
   "dependencies": {

@@ -1,66 +1,34 @@
-import fs from 'fs';
-import path from 'path';
 import webpush from 'web-push';
-import { DATA_DIR } from '../db';
-import { WebPushSubscription } from '#shared/types';
+import type { WebPushSubscription } from '#shared/types';
 
 interface VapidKeys {
   publicKey: string;
   privateKey: string;
 }
 
-const VAPID_FILE = path.join(DATA_DIR, 'vapid.json');
-
 let cachedKeys: VapidKeys | undefined;
 
 /**
- * Loads or generates persistent VAPID keys.
+ * Loads VAPID keys from `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` environment variables,
+ * falling back to an ephemeral in-memory keypair in local development.
  */
 export function getOrCreateVapidKeys(): VapidKeys {
   if (cachedKeys) {
     return cachedKeys;
   }
 
-  try {
-    if (fs.existsSync(VAPID_FILE)) {
-      const raw = fs.readFileSync(VAPID_FILE, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (parsed.publicKey && parsed.privateKey) {
-        cachedKeys = parsed;
-        webpush.setVapidDetails('mailto:notifications@tonight.app', cachedKeys!.publicKey, cachedKeys!.privateKey);
-        return cachedKeys!;
-      }
-    }
-  } catch (err) {
-    console.warn('Could not read vapid.json, generating fresh keys:', err);
-  }
+  const envPublic = (process.env.VAPID_PUBLIC_KEY ?? '').trim();
+  const envPrivate = (process.env.VAPID_PRIVATE_KEY ?? '').trim();
 
-  // Generate new standard VAPID keypair
-  const newKeys = webpush.generateVAPIDKeys();
-  cachedKeys = {
-    publicKey: newKeys.publicKey,
-    privateKey: newKeys.privateKey,
-  };
-
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(VAPID_FILE, JSON.stringify(cachedKeys, undefined, 2), 'utf-8');
-  } catch (err) {
-    console.error('Failed to persist vapid.json to disk:', err);
-  }
+  cachedKeys = envPublic && envPrivate ? { publicKey: envPublic, privateKey: envPrivate } : webpush.generateVAPIDKeys();
 
   webpush.setVapidDetails('mailto:notifications@tonight.app', cachedKeys.publicKey, cachedKeys.privateKey);
 
   return cachedKeys;
 }
 
-// Initialize VAPID details on module load
-getOrCreateVapidKeys();
-
 /**
- * Returns the public VAPID key for browser subscription.
+ * Returns the public VAPID key for browser push subscription.
  */
 export function getVapidPublicKey(): string {
   return getOrCreateVapidKeys().publicKey;
@@ -80,12 +48,13 @@ export interface PushPayload {
 
 /**
  * Dispatches an encrypted Web Push notification directly to a browser push endpoint.
- * Returns true if sent successfully, or false if the subscription is expired or unreachable.
  */
 export async function sendWebPushNotification(
   subscription: WebPushSubscription,
   payload: PushPayload,
 ): Promise<{ success: boolean; shouldUnsubscribe?: boolean; error?: string }> {
+  getOrCreateVapidKeys();
+
   try {
     const pushSubscription = {
       endpoint: subscription.endpoint,

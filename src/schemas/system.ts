@@ -7,7 +7,6 @@ export enum HealthStatus {
 }
 
 export enum StorageMode {
-  JSON = 'json',
   POSTGRES = 'postgres',
 }
 

@@ -1,9 +1,8 @@
 import path from 'node:path';
 import { Pool } from '@neondatabase/serverless';
-import { and, count, eq, ilike, inArray, isNull, lte, notInArray, or, sql } from 'drizzle-orm';
+import { and, count, eq, ilike, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import { drizzle, type NeonDatabase } from 'drizzle-orm/neon-serverless';
 import { migrate } from 'drizzle-orm/neon-serverless/migrator';
-import { StorageMode } from '#shared/schemas/system';
 import {
   AvatarColor,
   type ActivityCategory,
@@ -16,7 +15,7 @@ import {
 import { stringToDate } from '#shared/utils/date';
 import { tryAsync } from '#shared/utils/result';
 import { isActivityExpired } from '#shared/utils/tonightCycle';
-import type { DbSchema, SessionRecord, StoredActivity } from '../types';
+import type { SessionRecord, StoredActivity } from '../types';
 import { activitiesTable, activityPlusOnesTable, sessionsTable, userSlotsTable, usersTable } from './schema';
 import {
   TONIGHT_SLOTS,
@@ -27,14 +26,17 @@ import {
   type CreateActivityInput,
   type CreateUserInput,
   type DeleteActivityOutcome,
-  type PersistenceStore,
   type TogglePlusOneOutcome,
   type TonightSlotActivity,
   type UpdateUserProfilePatch,
 } from './storeTypes';
 
-const MIGRATIONS_FOLDER = path.join(process.cwd(), 'drizzle');
-const UPSERT_BATCH_SIZE = 200;
+const MIGRATIONS_FOLDER = path.join(process.cwd(), 'server', 'db', 'migrations');
+const VALID_AVATAR_COLORS = new Set<string>(Object.values(AvatarColor));
+
+function normalizeAvatarColor(val: unknown): AvatarColor {
+  return typeof val === 'string' && VALID_AVATAR_COLORS.has(val) ? (val as AvatarColor) : AvatarColor.VIOLET;
+}
 
 const DB_SCHEMA = {
   usersTable,
@@ -56,15 +58,7 @@ function createDrizzlePool(connectionString: string): { pool: Pool; orm: Drizzle
   return { pool, orm };
 }
 
-function chunkArray<T>(items: readonly T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size));
-  }
-  return chunks;
-}
-
-function mapUserRow(row: UserRow, normalizeColor: (val: unknown) => AvatarColor): User {
+function mapUserRow(row: UserRow): User {
   const displayName = row.displayName ?? undefined;
   const isEmailVerified = row.isEmailVerified ?? undefined;
   const city = row.city ?? undefined;
@@ -78,7 +72,7 @@ function mapUserRow(row: UserRow, normalizeColor: (val: unknown) => AvatarColor)
     useAlias: row.useAlias,
     isGuest: row.isGuest,
     ...(isEmailVerified !== undefined ? { isEmailVerified } : {}),
-    avatarColor: normalizeColor(row.avatarColor),
+    avatarColor: normalizeAvatarColor(row.avatarColor),
     ...(city !== undefined ? { city } : {}),
     notificationsEnabled: row.notificationsEnabled,
     ...(notificationSettings !== undefined ? { notificationSettings } : {}),
@@ -86,7 +80,7 @@ function mapUserRow(row: UserRow, normalizeColor: (val: unknown) => AvatarColor)
   };
 }
 
-function mapActivityRow(row: ActivityRow, normalizeColor: (val: unknown) => AvatarColor): StoredActivity {
+function mapActivityRow(row: ActivityRow): StoredActivity {
   const venueOrPlace = row.venueOrPlace ?? undefined;
   const venueAddress = row.venueAddress ?? undefined;
   const lat = row.lat ?? undefined;
@@ -121,7 +115,7 @@ function mapActivityRow(row: ActivityRow, normalizeColor: (val: unknown) => Avat
       ? {
           anonymousAuthor: {
             ...anonymousAuthor,
-            avatarColor: normalizeColor(anonymousAuthor.avatarColor),
+            avatarColor: normalizeAvatarColor(anonymousAuthor.avatarColor),
           },
         }
       : {}),
@@ -131,20 +125,7 @@ function mapActivityRow(row: ActivityRow, normalizeColor: (val: unknown) => Avat
 }
 
 /**
- * Synchronizes PostgreSQL `IDENTITY` sequences for `users.id` and `activities.id`
- * to `MAX(id) + 1` so subsequent auto-generated IDs never collide with seeded rows.
- */
-async function syncIdentitySequences(executor: QueryExecutor): Promise<void> {
-  await executor.execute(
-    sql`SELECT setval(pg_get_serial_sequence('users', 'id'), COALESCE((SELECT MAX(id) FROM "users"), 0) + 1, false)`,
-  );
-  await executor.execute(
-    sql`SELECT setval(pg_get_serial_sequence('activities', 'id'), COALESCE((SELECT MAX(id) FROM "activities"), 0) + 1, false)`,
-  );
-}
-
-/**
- * Applies any pending versioned SQL migrations from `drizzle/` using Drizzle's migrator.
+ * Applies any pending versioned SQL migrations from `server/db/migrations/` using Drizzle's migrator.
  */
 export async function runPostgresMigrations(connectionString: string): Promise<void> {
   const { pool, orm } = createDrizzlePool(connectionString);
@@ -156,191 +137,12 @@ export async function runPostgresMigrations(connectionString: string): Promise<v
 }
 
 /**
- * Seeds a PostgreSQL database from a `DbSchema` snapshot (used by `bun run db:seed`),
- * then synchronizes the `IDENTITY` sequences to `MAX(id) + 1`.
- */
-export async function seedPostgresFromSnapshot(connectionString: string, snapshot: DbSchema): Promise<void> {
-  const { pool, orm } = createDrizzlePool(connectionString);
-  try {
-    await orm.transaction(async (tx) => {
-      const validUserIds = new Set<number>();
-      const userValues = snapshot.users.map((u) => {
-        validUserIds.add(u.id);
-        return {
-          id: u.id,
-          email: u.email,
-          displayName: u.displayName,
-          anonymousAlias: u.anonymousAlias,
-          useAlias: u.useAlias,
-          isGuest: u.isGuest,
-          isEmailVerified: u.isEmailVerified,
-          avatarColor: u.avatarColor,
-          city: u.city,
-          passwordHash: snapshot.passwords[String(u.id)] ?? '',
-          notificationsEnabled: u.notificationsEnabled,
-          notificationSettings: u.notificationSettings,
-          createdAt: u.createdAt instanceof Date ? u.createdAt : new Date(u.createdAt),
-        };
-      });
-
-      for (const batch of chunkArray(userValues, UPSERT_BATCH_SIZE)) {
-        await tx
-          .insert(usersTable)
-          .values(batch)
-          .onConflictDoUpdate({
-            target: usersTable.id,
-            set: {
-              email: sql`excluded.email`,
-              displayName: sql`excluded.display_name`,
-              anonymousAlias: sql`excluded.anonymous_alias`,
-              useAlias: sql`excluded.use_alias`,
-              isGuest: sql`excluded.is_guest`,
-              isEmailVerified: sql`excluded.is_email_verified`,
-              avatarColor: sql`excluded.avatar_color`,
-              city: sql`excluded.city`,
-              passwordHash: sql`excluded.password_hash`,
-              notificationsEnabled: sql`excluded.notifications_enabled`,
-              notificationSettings: sql`excluded.notification_settings`,
-            },
-          });
-      }
-
-      const validActivityIds = new Set<number>();
-      const activityValues = snapshot.activities
-        .filter((a) => validUserIds.has(a.userId))
-        .map((a) => {
-          validActivityIds.add(a.id);
-          return {
-            id: a.id,
-            userId: a.userId,
-            title: a.title,
-            category: a.category,
-            venueOrPlace: a.venueOrPlace,
-            venueAddress: a.venueAddress,
-            lat: a.lat,
-            lng: a.lng,
-            city: a.city,
-            region: a.region,
-            country: a.country,
-            scope: a.scope,
-            timeSlot: a.timeSlot,
-            vibe: a.vibe,
-            plusOnesCount: a.plusOnesCount,
-            usedAlias: a.usedAlias,
-            anonymousAuthor: a.anonymousAuthor,
-            createdAt: a.createdAt instanceof Date ? a.createdAt : new Date(a.createdAt),
-            date: a.date,
-          };
-        });
-
-      for (const batch of chunkArray(activityValues, UPSERT_BATCH_SIZE)) {
-        await tx
-          .insert(activitiesTable)
-          .values(batch)
-          .onConflictDoUpdate({
-            target: activitiesTable.id,
-            set: {
-              title: sql`excluded.title`,
-              category: sql`excluded.category`,
-              venueOrPlace: sql`excluded.venue_or_place`,
-              venueAddress: sql`excluded.venue_address`,
-              lat: sql`excluded.lat`,
-              lng: sql`excluded.lng`,
-              city: sql`excluded.city`,
-              region: sql`excluded.region`,
-              country: sql`excluded.country`,
-              scope: sql`excluded.scope`,
-              timeSlot: sql`excluded.time_slot`,
-              vibe: sql`excluded.vibe`,
-              plusOnesCount: sql`excluded.plus_ones_count`,
-              usedAlias: sql`excluded.used_alias`,
-              anonymousAuthor: sql`excluded.anonymous_author`,
-              date: sql`excluded.date`,
-            },
-          });
-      }
-
-      const activityIdList = Array.from(validActivityIds);
-      if (activityIdList.length > 0) {
-        await tx.delete(activitiesTable).where(notInArray(activitiesTable.id, activityIdList));
-      } else {
-        await tx.delete(activitiesTable);
-      }
-
-      await tx.delete(activityPlusOnesTable);
-      const plusOneValues: Array<{ activityId: number; userId: number }> = [];
-      for (const [actIdStr, userIds] of Object.entries(snapshot.plusOnes)) {
-        const activityId = Number(actIdStr);
-        if (!validActivityIds.has(activityId)) {
-          continue;
-        }
-        const seenUsers = new Set<number>();
-        for (const userId of userIds) {
-          if (validUserIds.has(userId) && !seenUsers.has(userId)) {
-            seenUsers.add(userId);
-            plusOneValues.push({ activityId, userId });
-          }
-        }
-      }
-      for (const batch of chunkArray(plusOneValues, UPSERT_BATCH_SIZE)) {
-        await tx.insert(activityPlusOnesTable).values(batch).onConflictDoNothing();
-      }
-
-      await tx.delete(userSlotsTable);
-      const slotValues: Array<{ userId: number; date: string; slot: number; activityId: number }> = [];
-      for (const [userDateKey, slots] of Object.entries(snapshot.userSlots)) {
-        const colonIdx = userDateKey.indexOf(':');
-        if (colonIdx <= 0) {
-          continue;
-        }
-        const userId = Number(userDateKey.slice(0, colonIdx));
-        const date = userDateKey.slice(colonIdx + 1);
-        if (!validUserIds.has(userId) || !date) {
-          continue;
-        }
-        for (const [slotStr, activityId] of Object.entries(slots)) {
-          const slot = Number(slotStr);
-          if (Number.isInteger(slot) && slot >= 1 && slot <= 3 && validActivityIds.has(activityId)) {
-            slotValues.push({ userId, date, slot, activityId });
-          }
-        }
-      }
-      for (const batch of chunkArray(slotValues, UPSERT_BATCH_SIZE)) {
-        await tx.insert(userSlotsTable).values(batch).onConflictDoNothing();
-      }
-
-      await tx.delete(sessionsTable);
-      const now = Date.now();
-      const sessionValues = Object.entries(snapshot.tokens)
-        .filter(([, rec]) => validUserIds.has(rec.userId) && rec.expiresAt > now)
-        .map(([token, rec]) => ({
-          token,
-          userId: rec.userId,
-          createdAt: rec.createdAt,
-          expiresAt: rec.expiresAt,
-          lastUsedAt: rec.lastUsedAt,
-        }));
-      for (const batch of chunkArray(sessionValues, UPSERT_BATCH_SIZE)) {
-        await tx.insert(sessionsTable).values(batch).onConflictDoNothing();
-      }
-
-      await syncIdentitySequences(tx);
-    });
-  } finally {
-    await pool.end();
-  }
-}
-
-/**
  * Direct per-endpoint PostgreSQL persistence store backed by Drizzle ORM and Neon Pool.
  * Every multi-statement mutation executes inside an atomic PostgreSQL transaction.
  */
-export class PostgresPersistenceStore implements PersistenceStore {
-  public readonly mode = StorageMode.POSTGRES;
-
+export class PostgresPersistenceStore {
   constructor(
     private readonly orm: DrizzleDb,
-    private readonly normalizeColor: (val: unknown) => AvatarColor,
     private readonly closePool: () => Promise<void>,
   ) {}
 
@@ -442,7 +244,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
       };
     }
 
-    const nextAuthorUser = mapUserRow(nextAuthorRow, this.normalizeColor);
+    const nextAuthorUser = mapUserRow(nextAuthorRow);
     const useAlias = nextAuthorUser.useAlias !== false;
     const authorDisplay = useAlias
       ? nextAuthorUser.anonymousAlias || 'Anonymous Night Owl'
@@ -461,7 +263,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
 
   async listUsers(): Promise<User[]> {
     const rows = await this.orm.select().from(usersTable);
-    return rows.map((row) => mapUserRow(row, this.normalizeColor));
+    return rows.map((row) => mapUserRow(row));
   }
 
   async findUserByEmail(email: string): Promise<User | undefined> {
@@ -471,12 +273,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
       .from(usersTable)
       .where(sql`LOWER(${usersTable.email}) = ${cleanEmail}`)
       .limit(1);
-    return row ? mapUserRow(row, this.normalizeColor) : undefined;
-  }
-
-  async findUserById(userId: number): Promise<User | undefined> {
-    const [row] = await this.orm.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
-    return row ? mapUserRow(row, this.normalizeColor) : undefined;
+    return row ? mapUserRow(row) : undefined;
   }
 
   async getPasswordHash(userId: number): Promise<string | undefined> {
@@ -506,7 +303,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
       })
       .returning();
 
-    return mapUserRow(inserted, this.normalizeColor);
+    return mapUserRow(inserted);
   }
 
   async updateUserProfile(userId: number, patch: UpdateUserProfilePatch): Promise<User | undefined> {
@@ -516,7 +313,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
         return undefined;
       }
 
-      const nextAvatarColor = patch.avatarColor ?? this.normalizeColor(existing.avatarColor);
+      const nextAvatarColor = patch.avatarColor ?? normalizeAvatarColor(existing.avatarColor);
       const [updated] = await tx
         .update(usersTable)
         .set({
@@ -552,7 +349,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
         }
       }
 
-      return updated ? mapUserRow(updated, this.normalizeColor) : undefined;
+      return updated ? mapUserRow(updated) : undefined;
     });
   }
 
@@ -570,7 +367,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
       .where(eq(usersTable.id, userId))
       .returning();
 
-    return updated ? mapUserRow(updated, this.normalizeColor) : undefined;
+    return updated ? mapUserRow(updated) : undefined;
   }
 
   async createSession(token: string, record: SessionRecord): Promise<void> {
@@ -605,7 +402,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
         expiresAt: row.session.expiresAt,
         lastUsedAt: row.session.lastUsedAt,
       },
-      user: mapUserRow(row.user, this.normalizeColor),
+      user: mapUserRow(row.user),
     };
   }
 
@@ -632,7 +429,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
       this.orm.select().from(usersTable),
     ]);
 
-    const activities = activityRows.map((row) => mapActivityRow(row, this.normalizeColor));
+    const activities = activityRows.map((row) => mapActivityRow(row));
     const plusOnes: Record<string, number[]> = {};
     for (const row of plusOneRows) {
       const key = String(row.activityId);
@@ -641,7 +438,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
 
     const usersById = new Map<number, User>();
     for (const row of userRows) {
-      usersById.set(row.id, mapUserRow(row, this.normalizeColor));
+      usersById.set(row.id, mapUserRow(row));
     }
 
     return { activities, plusOnes, usersById };
@@ -658,14 +455,14 @@ export class PostgresPersistenceStore implements PersistenceStore {
 
     const plansByUserId = new Map<number, StoredActivity[]>();
     for (const row of planRows) {
-      const mapped = mapActivityRow(row, this.normalizeColor);
+      const mapped = mapActivityRow(row);
       const list = plansByUserId.get(mapped.userId) ?? [];
       list.push(mapped);
       plansByUserId.set(mapped.userId, list);
     }
 
     return testUserRows.map((row) => ({
-      user: mapUserRow(row, this.normalizeColor),
+      user: mapUserRow(row),
       plans: plansByUserId.get(row.id) ?? [],
     }));
   }
@@ -690,9 +487,9 @@ export class PostgresPersistenceStore implements PersistenceStore {
     ]);
 
     return {
-      activity: mapActivityRow(activityRow, this.normalizeColor),
+      activity: mapActivityRow(activityRow),
       plusOneUserIds: plusOneRows.map((r) => r.userId),
-      authorUser: authorRows[0] ? mapUserRow(authorRows[0], this.normalizeColor) : undefined,
+      authorUser: authorRows[0] ? mapUserRow(authorRows[0]) : undefined,
     };
   }
 
@@ -729,12 +526,12 @@ export class PostgresPersistenceStore implements PersistenceStore {
 
     const authorsById = new Map<number, User>();
     for (const row of authorRows) {
-      authorsById.set(row.id, mapUserRow(row, this.normalizeColor));
+      authorsById.set(row.id, mapUserRow(row));
     }
 
     const bySlot = new Map<number, TonightSlotActivity>();
     for (const row of rows) {
-      const mapped = mapActivityRow(row.activity, this.normalizeColor);
+      const mapped = mapActivityRow(row.activity);
       bySlot.set(row.slot, {
         slot: row.slot,
         activity: mapped,
@@ -825,7 +622,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
         .limit(1);
 
       if (existingRow) {
-        const existingActivity = mapActivityRow(existingRow, this.normalizeColor);
+        const existingActivity = mapActivityRow(existingRow);
         const [plusOneRows, authorRows] = await Promise.all([
           tx
             .select({ userId: activityPlusOnesTable.userId })
@@ -835,7 +632,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
         ]);
 
         const plusOneUserIds = plusOneRows.map((r) => r.userId);
-        const authorUser = authorRows[0] ? mapUserRow(authorRows[0], this.normalizeColor) : undefined;
+        const authorUser = authorRows[0] ? mapUserRow(authorRows[0]) : undefined;
         const isAlreadyDoing = plusOneUserIds.includes(user.id) || existingActivity.userId === user.id;
 
         if (isAlreadyDoing) {
@@ -880,7 +677,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
 
         return {
           kind: 'joined',
-          activity: mapActivityRow(updatedRow, this.normalizeColor),
+          activity: mapActivityRow(updatedRow),
           plusOneUserIds: Array.from(plannerSet),
           authorUser,
           slot,
@@ -921,7 +718,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
 
       return {
         kind: 'created',
-        activity: mapActivityRow(insertedRow, this.normalizeColor),
+        activity: mapActivityRow(insertedRow),
         plusOneUserIds: [user.id],
         authorUser: user,
         slot,
@@ -945,7 +742,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
         return { kind: 'not_found' };
       }
 
-      const activity = mapActivityRow(activityRow, this.normalizeColor);
+      const activity = mapActivityRow(activityRow);
       if (isActivityExpired(stringToDate(activity.date, true), referenceDate)) {
         return { kind: 'expired' };
       }
@@ -1051,7 +848,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
         return { kind: 'not_found' };
       }
 
-      const activity = mapActivityRow(activityRow, this.normalizeColor);
+      const activity = mapActivityRow(activityRow);
       if (isActivityExpired(stringToDate(activity.date, true), referenceDate)) {
         return { kind: 'expired' };
       }
@@ -1146,10 +943,7 @@ export class PostgresPersistenceStore implements PersistenceStore {
 /**
  * Creates a live `PostgresPersistenceStore` backed by a pooled Neon Drizzle client.
  */
-export function createPostgresStore(
-  connectionString: string,
-  normalizeColor: (val: unknown) => AvatarColor,
-): PostgresPersistenceStore {
+export function createPostgresStore(connectionString: string): PostgresPersistenceStore {
   const { pool, orm } = createDrizzlePool(connectionString);
-  return new PostgresPersistenceStore(orm, normalizeColor, () => pool.end());
+  return new PostgresPersistenceStore(orm, () => pool.end());
 }

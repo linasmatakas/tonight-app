@@ -1,4 +1,4 @@
-import { ActivityCategory, ActivityVibe, PlanScope, TimeSlot, AnonymousAuthor, User } from '#shared/types';
+import type { ActivityCategory, ActivityVibe, AnonymousAuthor, PlanScope, TimeSlot } from '#shared/types';
 
 export interface StoredActivity {
   id: number;
@@ -34,14 +34,4 @@ export interface VerificationRecord {
   expiresAt: number;
   attempts: number;
   lastSentAt: number;
-}
-
-export interface DbSchema {
-  activities: StoredActivity[];
-  users: User[];
-  plusOnes: Record<string, number[]>; // activityId -> array of userIds
-  userSlots: Record<string, Record<string, number>>; // `${userId}:${date}` -> { "1"|"2"|"3": activityId }
-  tokens: Record<string, SessionRecord>; // token -> SessionRecord
-  passwords: Record<string, string>; // userId (stringified ID) -> bcrypt hash
-  verificationCodes: Record<string, VerificationRecord>; // email -> record
 }

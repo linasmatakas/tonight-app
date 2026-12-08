@@ -1,10 +1,7 @@
 import { ActivityVibe, AvatarColor, CityCategory, PlanScope, TimeSlot } from '#shared/types';
-import { getUserTonightDate } from '#shared/utils/tonightCycle';
-import { loadFromJsonFile, saveToJsonFile } from './db/jsonAdapter';
-import { StoredActivity } from './types';
+import type { StoredActivity } from '../types';
 
-export const MAP_SEED_ID_START = 100000;
-export const MAP_SEED_ID_END = 100999;
+const MAP_SEED_ID_START = 100000;
 
 interface HotzoneHub {
   name: string;
@@ -249,7 +246,7 @@ function pickWeightedHub(hubs: HotzoneHub[], rand: () => number): HotzoneHub {
  * Generates 600 deterministic tonight activities distributed across global
  * nightlife hotzones for spatial hex-grid and pin-cap testing.
  */
-export function generateWorldHotzoneActivities(date: string = getUserTonightDate()): StoredActivity[] {
+export function generateWorldHotzoneActivities(date: string): StoredActivity[] {
   const rand = createMulberry32(20261206);
   const generated: StoredActivity[] = [];
   let nextId = MAP_SEED_ID_START;
@@ -301,30 +298,4 @@ export function generateWorldHotzoneActivities(date: string = getUserTonightDate
   }
 
   return generated;
-}
-
-const isDirectExecution =
-  typeof process !== 'undefined' && Array.isArray(process.argv) && process.argv[1]?.endsWith('seedMapHotzones.ts');
-
-if (isDirectExecution) {
-  const snapshot = loadFromJsonFile() ?? {
-    activities: [],
-    users: [],
-    plusOnes: {},
-    userSlots: {},
-    tokens: {},
-    passwords: {},
-    verificationCodes: {},
-  };
-  const tonightDate = getUserTonightDate();
-  const seeded = generateWorldHotzoneActivities(tonightDate);
-
-  // Replace only previous map-seeded records; keep all user-created plans intact
-  const preserved = snapshot.activities.filter((act) => act.id < MAP_SEED_ID_START || act.id > MAP_SEED_ID_END);
-  snapshot.activities = [...preserved, ...seeded];
-  saveToJsonFile(snapshot);
-
-  console.log(
-    `Seeded ${seeded.length} world hotzone activities for ${tonightDate} (preserved ${preserved.length} existing plans).`,
-  );
 }
