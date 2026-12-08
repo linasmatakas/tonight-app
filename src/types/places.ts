@@ -6,10 +6,6 @@ export interface Coordinates {
   lng: number;
 }
 
-export interface CityCoordinates extends Coordinates {
-  zoom: number;
-}
-
 export interface CityAutocompleteResponse {
   results: CityOption[];
 }

@@ -6,7 +6,6 @@ import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clip
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '../store/useSelectedCity';
-import { CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import {
   ModalType,
   PlanScope,
@@ -81,15 +80,18 @@ export function VenueMapModal({
     enabled: isOpen,
   });
 
-  // City center fallback
+  // City center fallback from selectedCity coordinates (neutral world center if unavailable)
   const cityCenter =
-    selectedCity.city.toLowerCase() === city.toLowerCase() && selectedCity.lat && selectedCity.lng
+    selectedCity.city.toLowerCase() === city.toLowerCase() &&
+    selectedCity.lat !== undefined &&
+    selectedCity.lng !== undefined
       ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
-      : CITY_COORDINATES[city] || { lat: 40.7128, lng: -74.006, zoom: 12 };
+      : selectedCity.lat !== undefined && selectedCity.lng !== undefined
+        ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
+        : { lat: 20, lng: 0, zoom: 2 };
 
   const hasExplicitCoords = lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng);
-  const matchedCurated = venue ? findMatchingVenue(venue, city) : undefined;
-  const needsGeocodeLookup = isOpen && !hasExplicitCoords && !matchedCurated && venue.trim().length > 1;
+  const needsGeocodeLookup = isOpen && !hasExplicitCoords && venue.trim().length > 1;
 
   const { results: geocodedResults } = useVenueSearch({
     query: venue,
@@ -102,19 +104,13 @@ export function VenueMapModal({
 
   const mapCoords: Coordinates = hasExplicitCoords
     ? { lat, lng }
-    : matchedCurated
-      ? { lat: matchedCurated.lat, lng: matchedCurated.lng }
-      : bestGeocoded?.lat && bestGeocoded?.lng
-        ? { lat: bestGeocoded.lat, lng: bestGeocoded.lng }
-        : { lat: cityCenter.lat, lng: cityCenter.lng };
+    : bestGeocoded?.lat !== undefined && bestGeocoded?.lng !== undefined
+      ? { lat: bestGeocoded.lat, lng: bestGeocoded.lng }
+      : { lat: cityCenter.lat, lng: cityCenter.lng };
 
-  const activeAddress = hasExplicitCoords
-    ? address || matchedCurated?.address || ''
-    : matchedCurated
-      ? matchedCurated.address
-      : bestGeocoded?.address || address || '';
+  const activeAddress = hasExplicitCoords ? address || '' : bestGeocoded?.address || address || '';
 
-  const activeRating = matchedCurated?.rating ?? bestGeocoded?.rating;
+  const activeRating = bestGeocoded?.rating;
 
   const activeVenue = venue || city;
   const fullSearchQuery = activeAddress ? `${activeVenue}, ${activeAddress}` : `${activeVenue}, ${city}`;

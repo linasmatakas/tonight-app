@@ -159,6 +159,10 @@ export class UsersRepository {
           ...(patch.useAlias !== undefined ? { useAlias: patch.useAlias } : {}),
           ...(patch.avatarColor !== undefined ? { avatarColor: patch.avatarColor } : {}),
           ...(patch.city !== undefined ? { city: patch.city } : {}),
+          ...(patch.cityRegion !== undefined ? { cityRegion: patch.cityRegion } : {}),
+          ...(patch.cityCountry !== undefined ? { cityCountry: patch.cityCountry } : {}),
+          ...(patch.cityLat !== undefined ? { cityLat: patch.cityLat } : {}),
+          ...(patch.cityLng !== undefined ? { cityLng: patch.cityLng } : {}),
         })
         .where(eq(usersTable.id, userId))
         .returning();

@@ -3,7 +3,6 @@ import type L from 'leaflet';
 import { Search, Check, ChevronDown, Loader2, Star } from 'lucide-react';
 import {
   ActivityCategory,
-  VenueSuggestion,
   PlaceSearchResult,
   Coordinates,
   LabelVariant,
@@ -15,38 +14,31 @@ import {
   type FormFieldBindingProps,
   type FormFieldStore,
 } from '#shared/types';
-import { searchVenues, getVenuesForCity, CITY_COORDINATES, findMatchingVenue } from '#shared/data/venues';
 import { useMapWheelZoom, useFormFieldProps, useFormFieldValue } from '#shared/hooks/ui';
 import { useSelectedCity } from '../store/useSelectedCity';
 import { useVenueSearch, useReverseGeocode } from '../state/usePlacesSearch';
 import { Autocomplete, Button, IconButton, Stack, Row, Badge, Icon } from '#shared/ui';
 import { BadgeVariant, BadgeSize } from '#shared/types';
-import { VenueCuratedChips } from './VenueCuratedChips';
 import { VenueMapCanvas } from './VenueMapCanvas';
 
 type MapsModule = typeof import('#shared/utils/maps');
 
 export interface VenuePickerWithMapProps extends FormFieldBindingProps<string> {
   coordsStore: FormFieldStore<Coordinates | undefined>;
-  categoryStore: FormFieldStore<ActivityCategory>;
+  categoryStore?: FormFieldStore<ActivityCategory>;
   onSelectVenue?: (address?: string, coords?: Coordinates) => void;
 }
 
 export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactElement {
-  const { coordsStore, categoryStore, onSelectVenue, ...fieldProps } = props;
+  const { coordsStore, categoryStore: _categoryStore, onSelectVenue, ...fieldProps } = props;
   const { restProps } = useFormFieldProps(fieldProps);
   const { value: activeVenue = '', disabled, onChange } = restProps;
   const coords = useFormFieldValue(coordsStore);
-  const category = useFormFieldValue(categoryStore);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const city = selectedCity.city;
 
-  const matchedCuratedVenue = !coords && activeVenue ? findMatchingVenue(activeVenue, city) : undefined;
-  const resolvedCoords: Coordinates | undefined =
-    coords ?? (matchedCuratedVenue ? { lat: matchedCuratedVenue.lat, lng: matchedCuratedVenue.lng } : undefined);
-
-  const lat = resolvedCoords?.lat;
-  const lng = resolvedCoords?.lng;
+  const lat = coords?.lat;
+  const lng = coords?.lng;
 
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
 
@@ -87,15 +79,11 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     mapRef: mapInstanceRef,
   });
 
-  // Curated fallback search
-  const curatedResults = searchVenues(activeVenue, city, category);
-  const curatedSuggestions = getVenuesForCity(city, category).slice(0, 4);
-
-  // City center fallback - prefer selectedCity coordinates if available
+  // City center from selectedCity coordinates (neutral world center if unavailable)
   const cityMeta =
     selectedCity.lat !== undefined && selectedCity.lng !== undefined
       ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
-      : CITY_COORDINATES[city] || { lat: 40.7128, lng: -74.006, zoom: 12 };
+      : { lat: 20, lng: 0, zoom: 2 };
 
   const searchCenter = useMemo(
     () => ({ lat: lat ?? cityMeta.lat, lng: lng ?? cityMeta.lng }),
@@ -104,7 +92,6 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
 
   const {
     results: effectiveLiveResults,
-    source: effectiveLiveSource,
     isLoading: isSearchingLive,
     error: liveSearchError,
     refetch: refetchLiveVenues,
@@ -239,18 +226,6 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     };
   }, []);
 
-  const actionSelectCurated = (item: VenueSuggestion) => {
-    setIsOpenDropdown(false);
-    const nextCoords = { lat: item.lat, lng: item.lng };
-    onChange?.(item.name);
-    onSelectVenue?.(item.address || item.neighborhood, nextCoords);
-
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([item.lat, item.lng], 16, { duration: 1 });
-      updateMarker(mapInstanceRef.current, item.lat, item.lng, item.name);
-    }
-  };
-
   const actionSelectLivePlace = (place: PlaceSearchResult) => {
     setIsOpenDropdown(false);
     const nextCoords = { lat: place.lat, lng: place.lng };
@@ -278,14 +253,6 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     }
   };
 
-  const actionSelectOption = (option: CombinedVenueOption) => {
-    if (option.kind === 'live') {
-      actionSelectLivePlace(option.item);
-    } else {
-      actionSelectCurated(option.item);
-    }
-  };
-
   const actionOpenChange = (open: boolean) => {
     setIsOpenDropdown(open);
   };
@@ -301,38 +268,24 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     refetchLiveVenues();
   };
 
-  type CombinedVenueOption = { kind: 'live'; item: PlaceSearchResult } | { kind: 'curated'; item: VenueSuggestion };
-
-  const combinedVenueOptions: CombinedVenueOption[] = [
-    ...effectiveLiveResults.map((item) => ({ kind: 'live' as const, item })),
-    ...curatedResults.map((item) => ({ kind: 'curated' as const, item })),
-  ];
-
   return (
     <Stack sm>
       {/* Free Search Autocomplete Input */}
-      <Autocomplete<CombinedVenueOption>
+      <Autocomplete<PlaceSearchResult>
         {...fieldProps}
         label="Place / Venue & Live Map"
         labelVariant={LabelVariant.UPPERCASE_MUTED}
-        options={combinedVenueOptions}
+        options={effectiveLiveResults}
         value={activeVenue}
         onInputChange={actionInputChange}
-        onSelect={actionSelectOption}
+        onSelect={actionSelectLivePlace}
         isOpen={isOpenDropdown}
         onOpenChange={actionOpenChange}
-        getKey={(opt) => (opt.kind === 'live' ? `live-${opt.item.id}` : `curated-${opt.item.id}`)}
-        getDisplayValue={(opt) => opt.item.name}
+        getKey={(item) => item.id}
+        getDisplayValue={(item) => item.name}
         isLoading={isSearchingLive}
         searchError={liveSearchError ? 'Live search unavailable' : undefined}
         onRetrySearch={actionRetryLiveSearch}
-        headerLabel={
-          effectiveLiveResults.length > 0
-            ? effectiveLiveSource === 'google'
-              ? 'Google Maps Verified Places'
-              : 'Search Results'
-            : `Curated Spots in ${city}`
-        }
         emptyStateMessage={
           activeVenue.trim().length > 0 ? (
             <div className="py-1 text-center">
@@ -376,65 +329,30 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
             }
           />
         }
-        renderOption={(opt) => {
-          if (opt.kind === 'live') {
-            const item = opt.item;
-            return (
-              <Row align={LayoutAlign.START} between sm fullWidth>
-                <Stack none className="min-w-0 flex-1">
-                  <Row wrap xs>
-                    <span className="text-body-strong text-accent-content">{item.name}</span>
-                    {item.category && (
-                      <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
-                        {item.category}
-                      </Badge>
-                    )}
-                  </Row>
-                  <p className="text-caption truncate">{item.address}</p>
-                </Stack>
-                {item.rating && (
-                  <Badge
-                    variant={BadgeVariant.WARNING}
-                    size={BadgeSize.XS}
-                    leftIcon={<Icon icon={Star} size={IconSize.TWO_XS} className="fill-warning-content" />}
-                  >
-                    {item.rating}
+        renderOption={(item) => (
+          <Row align={LayoutAlign.START} between sm fullWidth>
+            <Stack none className="min-w-0 flex-1">
+              <Row wrap xs>
+                <span className="text-body-strong text-accent-content">{item.name}</span>
+                {item.category && (
+                  <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
+                    {item.category}
                   </Badge>
                 )}
               </Row>
-            );
-          }
-
-          const item = opt.item;
-          return (
-            <Row align={LayoutAlign.START} between sm fullWidth>
-              <Stack none className="min-w-0 flex-1">
-                <Row wrap xs>
-                  <span className="text-body-strong">{item.name}</span>
-                  <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
-                    {item.neighborhood}
-                  </Badge>
-                </Row>
-                <p className="text-caption line-clamp-1">{item.popularFor}</p>
-                <p className="text-caption font-mono truncate">{item.address}</p>
-              </Stack>
-              {item.rating && (
-                <Badge variant={BadgeVariant.WARNING} size={BadgeSize.XS}>
-                  ★ {item.rating}
-                </Badge>
-              )}
-            </Row>
-          );
-        }}
-      />
-
-      {/* Quick Curated Venue Suggestion Chips */}
-      <VenueCuratedChips
-        city={city}
-        curatedSuggestions={curatedSuggestions}
-        selectedName={activeVenue}
-        onSelectCurated={actionSelectCurated}
-        disabled={disabled}
+              <p className="text-caption truncate">{item.address}</p>
+            </Stack>
+            {item.rating && (
+              <Badge
+                variant={BadgeVariant.WARNING}
+                size={BadgeSize.XS}
+                leftIcon={<Icon icon={Star} size={IconSize.TWO_XS} className="fill-warning-content" />}
+              >
+                {item.rating}
+              </Badge>
+            )}
+          </Row>
+        )}
       />
 
       {/* Embedded Interactive Nocturnal Map */}

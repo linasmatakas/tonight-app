@@ -36,6 +36,10 @@ export interface UpdateUserProfilePatch {
   useAlias?: boolean;
   avatarColor?: AvatarColor;
   city?: string;
+  cityRegion?: string;
+  cityCountry?: string;
+  cityLat?: number;
+  cityLng?: number;
   syncDisplayNameOnActivities?: string;
 }
 

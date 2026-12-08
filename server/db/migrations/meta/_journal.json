@@ -15,6 +15,13 @@
       "when": 1796675781566,
       "tag": "0001_identity_primary_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796747400000,
+      "tag": "0002_user_city_coords",
+      "breakpoints": true
     }
   ]
 }

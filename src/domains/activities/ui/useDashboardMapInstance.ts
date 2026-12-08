@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
-import { CITY_COORDINATES } from '#shared/data/venues';
 import { useBodyScrollLock } from '#shared/hooks/ui';
 import { getMapPreferences, saveMapViewPreference } from '#shared/services/storageService';
 import { CityOption, MAX_MAP_PINS, MapBounds, MapHexCell, SavedMapView, ScopeFilter } from '#shared/types';
@@ -96,10 +95,10 @@ export function useDashboardMapInstance({
 
   const cityCenter = useMemo(
     () =>
-      selectedCity.lat && selectedCity.lng
+      selectedCity.lat !== undefined && selectedCity.lng !== undefined
         ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
-        : CITY_COORDINATES[selectedCity.city] || { lat: 40.7128, lng: -74.006, zoom: 12 },
-    [selectedCity.lat, selectedCity.lng, selectedCity.city],
+        : WORLDWIDE_INITIAL_VIEW,
+    [selectedCity.lat, selectedCity.lng],
   );
 
   const targetInitialView = useMemo(

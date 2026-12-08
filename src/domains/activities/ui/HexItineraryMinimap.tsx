@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { CITY_COORDINATES } from '#shared/data/venues';
 import {
   ButtonSize,
   ButtonVariant,
@@ -23,7 +22,7 @@ import {
 const THUMB_LOGICAL_SIZE_PX = 76;
 const EXPANDED_LOGICAL_SIZE_PX = 400;
 const TILE_SIZE_PX = 256;
-const DEFAULT_FALLBACK_COORDS = { lat: 54.6872, lng: 25.2797 };
+const DEFAULT_FALLBACK_COORDS = { lat: 20, lng: 0 };
 
 function buildHexPolygonPoints(size: number, inset: number): string {
   const cx = size / 2;
@@ -200,15 +199,11 @@ export const HexItineraryMinimap: React.FC<HexItineraryMinimapProps> = ({ pinned
   const isActive = pinnedStops.length > 0;
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const fallbackCenter = useMemo(() => {
-    if (hasValidCoordinates(selectedCity)) {
-      return { lat: selectedCity.lat, lng: selectedCity.lng };
-    }
-    const match = Object.entries(CITY_COORDINATES).find(
-      ([name]) => name.toLowerCase() === selectedCity.city.trim().toLowerCase(),
-    );
-    return match ? { lat: match[1].lat, lng: match[1].lng } : DEFAULT_FALLBACK_COORDS;
-  }, [selectedCity]);
+  const fallbackCenter = useMemo(
+    () =>
+      hasValidCoordinates(selectedCity) ? { lat: selectedCity.lat, lng: selectedCity.lng } : DEFAULT_FALLBACK_COORDS,
+    [selectedCity],
+  );
 
   const summaryDistance = useMemo(() => computeStopsDistanceMeters(pinnedStops), [pinnedStops]);
 

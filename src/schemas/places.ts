@@ -21,11 +21,7 @@ export const cityOptionSchema = z.object({
   displayName: z.string(),
   lat: z.number().optional(),
   lng: z.number().optional(),
-  timezone: z.string().optional(),
-  currency: z.string().optional(),
-  currencySymbol: z.string().optional(),
-  peakEveningHour: z.string().optional(),
-  tagline: z.string().optional(),
+  planCount: z.number().int().min(0).optional(),
 }) satisfies z.ZodType<CityOption>;
 
 export const searchPlacesQuerySchema = z.object({

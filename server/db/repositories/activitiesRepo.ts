@@ -1,5 +1,5 @@
 import type { User } from '#shared/types';
-import type { StoredActivity } from '../../types';
+import type { RankedCityItem, StoredActivity } from '../../types';
 import type { DrizzleDb } from '../client';
 import type {
   ActivityDetailBundle,
@@ -49,6 +49,10 @@ export class ActivitiesRepository {
 
   getStats(city?: string, region?: string): Promise<ActivityStatsCounts> {
     return this.readRepo.getStats(city, region);
+  }
+
+  listActiveCities(userDate: string, limit?: number): Promise<RankedCityItem[]> {
+    return this.readRepo.listActiveCities(userDate, limit);
   }
 
   async moveTonightSlot(

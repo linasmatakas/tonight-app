@@ -251,7 +251,14 @@ bindContractRoute(authRouter, authContracts.getCurrentUser, (_req, res, { user }
 bindContractRoute(
   authRouter,
   authContracts.updateProfile,
-  async (_req, res, { user, body: { displayName, anonymousAlias, useAlias, avatarColor, city } }) => {
+  async (
+    _req,
+    res,
+    {
+      user,
+      body: { displayName, anonymousAlias, useAlias, avatarColor, city, cityRegion, cityCountry, cityLat, cityLng },
+    },
+  ) => {
     const { users } = getStore();
 
     let nextDisplayName: string | undefined;
@@ -296,6 +303,10 @@ bindContractRoute(
       ...(useAlias !== undefined ? { useAlias: Boolean(useAlias) } : {}),
       ...(avatarColor ? { avatarColor } : {}),
       ...(city ? { city: String(city).trim() } : {}),
+      ...(cityRegion !== undefined ? { cityRegion: String(cityRegion).trim() } : {}),
+      ...(cityCountry !== undefined ? { cityCountry: String(cityCountry).trim() } : {}),
+      ...(cityLat !== undefined ? { cityLat } : {}),
+      ...(cityLng !== undefined ? { cityLng } : {}),
     });
 
     res.json({ user: updatedUser ?? user });

@@ -8,8 +8,8 @@ export interface RankedCityItem extends Coordinates {
   region: string;
   country: string;
   displayName: string;
-  isCurated?: boolean;
   importance?: number;
+  planCount?: number;
 }
 
 export interface GooglePlaceLocationBias {

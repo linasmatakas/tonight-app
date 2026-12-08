@@ -102,6 +102,10 @@ export interface User {
   isEmailVerified?: boolean;
   avatarColor: AvatarColor;
   city?: string;
+  cityRegion?: string;
+  cityCountry?: string;
+  cityLat?: number;
+  cityLng?: number;
   createdAt: Date;
   notificationsEnabled: boolean;
   notificationSettings?: NotificationPreferences;
@@ -141,6 +145,10 @@ export interface UpdateProfilePayload {
   useAlias?: boolean;
   avatarColor?: AvatarColor;
   city?: string;
+  cityRegion?: string;
+  cityCountry?: string;
+  cityLat?: number;
+  cityLng?: number;
 }
 
 export interface UpdateProfileResponse {

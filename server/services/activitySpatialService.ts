@@ -1,4 +1,3 @@
-import { CITY_COORDINATES } from '#shared/data/venues';
 import {
   ActivityCategory,
   ActivityMapMode,
@@ -69,18 +68,13 @@ export function isWithinBounds(lat: number, lng: number, bounds: MapBounds): boo
 }
 
 /**
- * Builds a lowercase city-name -> approximate coordinates map from known curated cities
- * plus the average coordinates of pinned activities in each city.
+ * Builds a lowercase city-name -> approximate coordinates map from the average
+ * coordinates of pinned activities in each city.
  */
 export function buildCityCoordsLookup(
   activities: readonly StoredActivity[],
 ): ReadonlyMap<string, { lat: number; lng: number }> {
   const lookup = new Map<string, { lat: number; lng: number }>();
-
-  for (const [cityName, coords] of Object.entries(CITY_COORDINATES)) {
-    lookup.set(cityName.trim().toLowerCase(), { lat: coords.lat, lng: coords.lng });
-  }
-
   const sums = new Map<string, { sumLat: number; sumLng: number; count: number }>();
   for (const act of activities) {
     const cityKey = (act.city || '').trim().toLowerCase();
@@ -98,9 +92,7 @@ export function buildCityCoordsLookup(
   }
 
   for (const [cityKey, acc] of sums.entries()) {
-    if (!lookup.has(cityKey)) {
-      lookup.set(cityKey, { lat: acc.sumLat / acc.count, lng: acc.sumLng / acc.count });
-    }
+    lookup.set(cityKey, { lat: acc.sumLat / acc.count, lng: acc.sumLng / acc.count });
   }
 
   return lookup;

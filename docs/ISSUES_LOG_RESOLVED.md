@@ -241,3 +241,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Replaced full-table `listBundle()` scans with SQL-level `queryFeed()` and `queryMapCandidates()` in `ActivitiesRepository`, pushing date/expiry cutoff, scope, city, category (including relax/cozy alias), timeWindow, ILIKE search, map bounding box, deterministic `ORDER BY`, tuple keyset cursor predicates, and `LIMIT (limit + 1)` directly into PostgreSQL.
   - Scoped `activity_plus_ones` and author `users` lookups strictly to returned page/candidate IDs (and skipped `activity_plus_ones` queries completely for anonymous visitors).
   - Removed `listBundle()` and unused `compareActivitiesBySort`, and added unit tests in `server/db/persistenceStore.test.ts`.
+
+## FEAT-003 & FEAT-010: Dynamic Active Cities, Account City Sync & Removal of Hardcoded Venue/City Data
+- **Severity**: Enhancement / Tech Debt
+- **Area**: Places / Auth / Activities (`server/db/schema.ts`, `server/db/migrations/0002_user_city_coords.sql`, `server/db/repositories/activitiesReadRepo.ts`, `server/services/placesService.ts`, `src/domains/places/`, `src/shell/useAuthSessionBridge.ts`)
+- **Resolution**:
+  - Removed hardcoded `src/data/venues.ts` (`CITY_COORDINATES` & `CURATED_VENUES`), `VenueCuratedChips.tsx`, `cityMetadata.ts`, `SupportedCity`, `POPULAR_CITIES`, and `CURATED_CITIES_AUTOCOMPLETE`.
+  - Added `city_region`, `city_country`, `city_lat`, and `city_lng` to `users` (`0002_user_city_coords.sql`) and wired bidirectional `selectedCity` <-> account sync in `useAuthSessionBridge.ts` + `useSelectedCity.ts`.
+  - Added `ActivitiesReadRepository.listActiveCities()` so `GET /api/places/cities` returns live active cities with averaged coordinates and plan counts on empty queries.

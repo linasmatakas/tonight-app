@@ -6,7 +6,6 @@ import {
   SuggestionItem,
   SuggestionType,
   ActivityVibe,
-  CityOption,
   ScopeFilter,
   PlanScope,
   ALL_FILTER,
@@ -290,27 +289,6 @@ export function formatPlaceDisplayName(city: string, state?: string, country?: s
 
   return co ? `${c}, ${co}` : c;
 }
-
-export const POPULAR_CITIES: CityOption[] = [
-  { city: 'New York', region: 'New York', country: 'United States', displayName: 'New York, New York, United States', lat: 40.7128, lng: -74.006 },
-  { city: 'London', region: 'Greater London', country: 'United Kingdom', displayName: 'London, United Kingdom', lat: 51.5074, lng: -0.1278 },
-  { city: 'Tokyo', region: 'Kanto', country: 'Japan', displayName: 'Tokyo, Japan', lat: 35.6762, lng: 139.6503 },
-  { city: 'Paris', region: 'Île-de-France', country: 'France', displayName: 'Paris, France', lat: 48.8566, lng: 2.3522 },
-  { city: 'Los Angeles', region: 'California', country: 'United States', displayName: 'Los Angeles, California, United States', lat: 34.0522, lng: -118.2437 },
-  { city: 'San Francisco', region: 'California', country: 'United States', displayName: 'San Francisco, California, United States', lat: 37.7749, lng: -122.4194 },
-  { city: 'Chicago', region: 'Illinois', country: 'United States', displayName: 'Chicago, Illinois, United States', lat: 41.8781, lng: -87.6298 },
-  { city: 'Austin', region: 'Texas', country: 'United States', displayName: 'Austin, Texas, United States', lat: 30.2672, lng: -97.7431 },
-  { city: 'Miami', region: 'Florida', country: 'United States', displayName: 'Miami, Florida, United States', lat: 25.7617, lng: -80.1918 },
-  { city: 'Seattle', region: 'Washington', country: 'United States', displayName: 'Seattle, Washington, United States', lat: 47.6062, lng: -122.3321 },
-  { city: 'Berlin', region: 'Berlin', country: 'Germany', displayName: 'Berlin, Germany', lat: 52.52, lng: 13.405 },
-  { city: 'Toronto', region: 'Ontario', country: 'Canada', displayName: 'Toronto, Ontario, Canada', lat: 43.6532, lng: -79.3832 },
-  { city: 'Sydney', region: 'New South Wales', country: 'Australia', displayName: 'Sydney, New South Wales, Australia', lat: -33.8688, lng: 151.2093 },
-  { city: 'Barcelona', region: 'Catalunya', country: 'Spain', displayName: 'Barcelona, Spain', lat: 41.3851, lng: 2.1734 },
-  { city: 'Amsterdam', region: 'North Holland', country: 'Netherlands', displayName: 'Amsterdam, Netherlands', lat: 52.3676, lng: 4.9041 },
-  { city: 'Singapore', region: 'Central Region', country: 'Singapore', displayName: 'Singapore, Singapore', lat: 1.3521, lng: 103.8198 },
-  { city: 'Kuala Lumpur', region: 'Federal Territory', country: 'Malaysia', displayName: 'Kuala Lumpur, Malaysia', lat: 3.139, lng: 101.6869 },
-  { city: 'Dubai', region: 'Dubai', country: 'United Arab Emirates', displayName: 'Dubai, United Arab Emirates', lat: 25.2048, lng: 55.2708 },
-];
 
 // ----------------------------------------------------
 // AT HOME IDEAS POOL

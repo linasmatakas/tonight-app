@@ -11,7 +11,6 @@ import {
 } from '#shared/types';
 import type { ApiResult } from '#shared/services/apiClient';
 import { resolveLoadError } from '#shared/utils/queryError';
-import { POPULAR_CITIES } from '#shared/data/categories';
 import { placesApi } from '../services/placesApi';
 
 const CITY_AUTOCOMPLETE_CANCEL_GROUP = 'places:city-autocomplete';
@@ -29,15 +28,19 @@ export interface UseCityAutocompleteParams {
 export function useCityAutocomplete({ query, enabled, debounceMs = 180 }: UseCityAutocompleteParams) {
   const trimmed = query.trim();
   const debouncedQuery = useDebouncedValue(trimmed, debounceMs);
-  const shouldFetch = enabled && debouncedQuery.length > 0;
+  const shouldFetch = enabled;
 
   const autocompleteQuery = useQuery<CityOption[]>({
     queryKey: ['places', 'cities', debouncedQuery.toLowerCase()],
     enabled: shouldFetch,
-    staleTime: 60_000,
+    staleTime: debouncedQuery.length === 0 ? 5 * 60_000 : 60_000,
+    retry: false,
     queryFn: async () => {
       const res = await placesApi.autocompleteCities(debouncedQuery, CITY_AUTOCOMPLETE_CANCEL_GROUP);
       if (!res.ok) {
+        if (res.error.isAborted) {
+          return [];
+        }
         throw res.error;
       }
       return res.data;
@@ -45,12 +48,11 @@ export function useCityAutocomplete({ query, enabled, debounceMs = 180 }: UseCit
   });
 
   const isDebouncing = enabled && trimmed.length > 0 && trimmed !== debouncedQuery;
-  const error =
-    trimmed.length > 0 && !isDebouncing
-      ? resolveLoadError(autocompleteQuery, 'Could not search cities right now.', shouldFetch)
-      : undefined;
+  const error = !isDebouncing
+    ? resolveLoadError(autocompleteQuery, 'Could not search cities right now.', shouldFetch)
+    : undefined;
 
-  const results = trimmed.length === 0 ? POPULAR_CITIES : (autocompleteQuery.data ?? []);
+  const results = autocompleteQuery.data ?? [];
 
   const { refetch: runRefetch } = autocompleteQuery;
   const refetch = useCallback(() => {

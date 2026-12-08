@@ -1,8 +1,29 @@
 import { Router } from 'express';
 import { placesContracts } from '#shared/schemas/places';
+import { getUserTonightDate } from '#shared/utils/tonightCycle';
+import { getStore } from '../db';
 import { bindContractRoute } from '../middleware/contractMiddleware';
 import { fetchWalkIsochrone, fetchWalkingRoute } from '../services/openRouteService';
 import { autocompleteCities, reverseGeocode, searchPlaces } from '../services/placesService';
+import type { RankedCityItem } from '../types';
+
+const ACTIVE_CITIES_CACHE_TTL_MS = 60_000;
+let activeCitiesCache: { date: string; expiresAt: number; cities: RankedCityItem[] } | undefined;
+
+async function getCachedActiveCities(): Promise<RankedCityItem[]> {
+  const today = getUserTonightDate();
+  const now = Date.now();
+  if (activeCitiesCache && activeCitiesCache.date === today && activeCitiesCache.expiresAt > now) {
+    return activeCitiesCache.cities;
+  }
+  try {
+    const cities = await getStore().activities.listActiveCities(today);
+    activeCitiesCache = { date: today, expiresAt: now + ACTIVE_CITIES_CACHE_TTL_MS, cities };
+    return cities;
+  } catch {
+    return activeCitiesCache?.cities ?? [];
+  }
+}
 
 export const placesRouter = Router();
 
@@ -29,9 +50,10 @@ bindContractRoute(placesRouter, placesContracts.reverseGeocode, async (_req, res
   res.json(payload);
 });
 
-// Dedicated Cities & Locations Autocomplete endpoint - English only, city-first ranking
+// Dedicated Cities & Locations Autocomplete endpoint - English only, live active cities + Photon OSM
 bindContractRoute(placesRouter, placesContracts.autocompleteCities, async (_req, res, { query: parsedQuery }) => {
-  const payload = await autocompleteCities(parsedQuery.q || '');
+  const activeCities = await getCachedActiveCities();
+  const payload = await autocompleteCities(parsedQuery.q || '', activeCities);
   res.json(payload);
 });
 

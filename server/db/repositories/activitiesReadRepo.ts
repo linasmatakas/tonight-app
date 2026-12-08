@@ -1,8 +1,7 @@
-import { and, count, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
-import { CITY_COORDINATES } from '#shared/data/venues';
-import { MAX_MAP_PINS, type ActivityCategory, type PlanScope, type TimeSlot, type User } from '#shared/types';
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { MAX_MAP_PINS, PlanScope, type ActivityCategory, type TimeSlot, type User } from '#shared/types';
 import { isUnpinnedActivityInBounds, isWithinBounds } from '../../services/activitySpatialService';
-import type { StoredActivity } from '../../types';
+import type { RankedCityItem, StoredActivity } from '../../types';
 import { encodeActivityCursor, isActivityAfterCursor } from '../../utils/activityCursor';
 import { MAX_HEX_ZOOM, resolveHexGridZoom } from '../../utils/hexGrid';
 import { mapActivityRow, mapUserRow, type DrizzleDb } from '../client';
@@ -65,9 +64,6 @@ export class ActivitiesReadRepository {
 
   private async buildSqlCityCoordsLookup(): Promise<ReadonlyMap<string, { lat: number; lng: number }>> {
     const lookup = new Map<string, { lat: number; lng: number }>();
-    for (const [cityName, coords] of Object.entries(CITY_COORDINATES)) {
-      lookup.set(cityName.trim().toLowerCase(), { lat: coords.lat, lng: coords.lng });
-    }
 
     const rows = await this.orm
       .select({
@@ -80,7 +76,7 @@ export class ActivitiesReadRepository {
       .groupBy(sql`LOWER(TRIM(${activitiesTable.city}))`);
 
     for (const row of rows) {
-      if (row.cityKey && !lookup.has(row.cityKey)) {
+      if (row.cityKey) {
         lookup.set(row.cityKey, { lat: Number(row.avgLat), lng: Number(row.avgLng) });
       }
     }
@@ -439,5 +435,57 @@ export class ActivitiesReadRepository {
     const worldwideCount = Number(worldwideRows[0]?.total ?? 0);
 
     return { cityCount, regionCount, worldwideCount };
+  }
+
+  /**
+   * Returns active cities with tonight's plans ordered by plan volume, including averaged coordinates.
+   */
+  async listActiveCities(userDate: string, limit = 12): Promise<RankedCityItem[]> {
+    const rows = await this.orm
+      .select({
+        city: sql<string>`MIN(TRIM(${activitiesTable.city}))`,
+        region: sql<string | undefined>`MAX(NULLIF(TRIM(${activitiesTable.region}), ''))`,
+        country: sql<string | undefined>`MAX(NULLIF(TRIM(${activitiesTable.country}), ''))`,
+        avgLat: sql<number | undefined>`AVG(${activitiesTable.lat})`,
+        avgLng: sql<number | undefined>`AVG(${activitiesTable.lng})`,
+        planCount: count(),
+      })
+      .from(activitiesTable)
+      .where(
+        and(
+          eq(activitiesTable.scope, PlanScope.CITY),
+          gte(activitiesTable.date, userDate),
+          isNotNull(activitiesTable.city),
+          sql`TRIM(${activitiesTable.city}) <> ''`,
+        ),
+      )
+      .groupBy(sql`LOWER(TRIM(${activitiesTable.city}))`)
+      .orderBy(desc(count()))
+      .limit(limit);
+
+    return rows
+      .map((row): RankedCityItem | undefined => {
+        const rawLat = row.avgLat ?? undefined;
+        const rawLng = row.avgLng ?? undefined;
+        const lat = rawLat !== undefined ? Number(rawLat) : undefined;
+        const lng = rawLng !== undefined ? Number(rawLng) : undefined;
+        if (!row.city || lat === undefined || lng === undefined || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+          return undefined;
+        }
+        const city = row.city.trim();
+        const region = (row.region ?? '').trim() || city;
+        const country = (row.country ?? '').trim();
+        const displayName = country ? `${city}, ${country}` : city;
+        return {
+          city,
+          region,
+          country,
+          displayName,
+          lat,
+          lng,
+          planCount: Number(row.planCount),
+        };
+      })
+      .filter((item): item is RankedCityItem => item !== undefined);
   }
 }

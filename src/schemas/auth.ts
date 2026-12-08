@@ -60,6 +60,10 @@ export const updateProfileRequestSchema = z.object({
   useAlias: z.boolean().optional(),
   avatarColor: avatarColorSchema.optional(),
   city: z.string().max(80).optional(),
+  cityRegion: z.string().max(80).optional(),
+  cityCountry: z.string().max(80).optional(),
+  cityLat: z.number().min(-90).max(90).optional(),
+  cityLng: z.number().min(-180).max(180).optional(),
 });
 
 export const sendVerificationCodeRequestSchema = z.object({
@@ -112,6 +116,10 @@ export const userSchema = z.object({
   isEmailVerified: z.boolean().optional(),
   avatarColor: avatarColorSchema,
   city: z.string().optional(),
+  cityRegion: z.string().optional(),
+  cityCountry: z.string().optional(),
+  cityLat: z.number().optional(),
+  cityLng: z.number().optional(),
   createdAt: z.coerce.date(),
   notificationsEnabled: z.boolean(),
   notificationSettings: notificationPreferencesSchema.optional(),

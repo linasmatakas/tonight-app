@@ -9,7 +9,6 @@ export enum SuggestionType {
 export enum PlaceSource {
   GOOGLE = 'google',
   PHOTON = 'photon',
-  CURATED = 'curated',
 }
 
 export interface SuggestionItem {
@@ -22,21 +21,6 @@ export interface SuggestionItem {
   description: string;
   badge?: string;
   scope?: ScopeFilter;
-}
-
-export interface VenueSuggestion {
-  id: string;
-  name: string;
-  category: ActivityCategory;
-  city: string;
-  address: string;
-  neighborhood: string;
-  lat: number;
-  lng: number;
-  vibe: ActivityVibe;
-  recommendedPlan: string;
-  popularFor: string;
-  rating?: number;
 }
 
 export interface PlaceSearchResult {

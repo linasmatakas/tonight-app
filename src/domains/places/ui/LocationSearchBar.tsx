@@ -64,7 +64,7 @@ export function LocationSearchBar() {
       getDisplayValue={(item) => item.displayName}
       selectedOptionKey={`${selectedCity.city}-${selectedCity.region}-${selectedCity.country}-selected`}
       isLoading={isLoading}
-      headerLabel={inputValue.trim() ? 'Verified Cities' : 'Popular Cities'}
+      headerLabel={inputValue.trim() ? undefined : 'Active Cities Tonight'}
       searchError={searchError}
       onRetrySearch={actionRetrySearch}
       emptyStateMessage={

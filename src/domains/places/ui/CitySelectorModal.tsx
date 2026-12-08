@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { MapPin, Search, Check, Loader2, Clock, RotateCcw } from 'lucide-react';
+import { MapPin, Search, Check, Loader2, RotateCcw } from 'lucide-react';
 import { useToast } from '#shared/store/ui';
-import { getCityMetadata } from '../utils/cityMetadata';
 import {
   CityOption,
   CitySelectorPayload,
@@ -110,7 +109,7 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
           size={LabelSize.TWO_XS}
           className="px-1 py-0.5"
         >
-          <span>{searchQuery.trim() ? 'Autocompleted Results' : 'Popular Cities'}</span>
+          <span>{searchQuery.trim() ? 'Autocompleted Results' : 'Active Cities Tonight'}</span>
         </Label>
 
         {/* Autocompleted Places List */}
@@ -129,7 +128,6 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
                 const isSelected =
                   selectedCity.city.toLowerCase() === c.city.toLowerCase() &&
                   selectedCity.country.toLowerCase() === c.country.toLowerCase();
-                const meta = getCityMetadata(c.city);
                 const subLabel = c.displayName.startsWith(`${c.city}, `)
                   ? c.displayName.slice(c.city.length + 2)
                   : c.country;
@@ -145,14 +143,9 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
                     label={
                       <Row sm>
                         <span className="font-medium text-content-primary">{c.city}</span>
-                        {meta?.peakEveningHour && (
-                          <Badge
-                            variant={BadgeVariant.WARNING}
-                            size={BadgeSize.XS}
-                            leftIcon={<Icon icon={Clock} size={IconSize.TWO_XS} />}
-                            className="hidden sm:inline-flex"
-                          >
-                            Peak {meta.peakEveningHour}
+                        {c.planCount !== undefined && c.planCount > 0 && (
+                          <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS} className="hidden sm:inline-flex">
+                            {c.planCount} {c.planCount === 1 ? 'plan' : 'plans'}
                           </Badge>
                         )}
                       </Row>

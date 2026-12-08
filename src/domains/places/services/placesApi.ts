@@ -4,11 +4,9 @@ import { CityOption, PlaceSource, PlaceSearchResponse, ReverseGeocodeResponse, C
 
 export const placesApi = {
   autocompleteCities: async (query: string, cancelGroup?: string): Promise<ApiResult<CityOption[]>> => {
-    if (!query.trim()) {
-      return { ok: true, data: [] };
-    }
+    const trimmed = query.trim();
     const res = await api.call(placesContracts.autocompleteCities, {
-      query: { q: query.trim() },
+      query: trimmed ? { q: trimmed } : {},
       cancelGroup,
     });
     if (!res.ok) {
