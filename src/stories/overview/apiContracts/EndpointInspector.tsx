@@ -1,5 +1,15 @@
 import React from 'react';
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Code2, Lock, ShieldCheck, ShieldX, Unlock } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Code2,
+  Database,
+  Lock,
+  ShieldCheck,
+  ShieldX,
+  Unlock,
+} from 'lucide-react';
 import {
   ContractAlignmentStatus,
   EndpointAuthPolicy,
@@ -9,6 +19,7 @@ import {
   type ErrorStatusMetaItem,
   type ExpandedTypeModel,
 } from '#storybook/overview/apiContractsTypes';
+import { DbAccessMode, type DbEndpointLineage } from '#storybook/overview/dbLineageTypes';
 import { OverviewAlertBanner } from '#storybook/overview/overviewUi';
 import {
   AUTH_LABELS,
@@ -71,6 +82,7 @@ function ErrorsCard({
 
 export interface EndpointInspectorProps {
   selectedEndpoint: ApiEndpointContractItem | undefined;
+  dbLineage?: DbEndpointLineage;
   highlightedModel: string | undefined;
   knownModelsMap: ReadonlyMap<string, TypeModelKind>;
   leftModels: ExpandedTypeModel[];
@@ -82,6 +94,7 @@ export interface EndpointInspectorProps {
 
 export const EndpointInspector: React.FC<EndpointInspectorProps> = ({
   selectedEndpoint,
+  dbLineage,
   highlightedModel,
   knownModelsMap,
   leftModels,
@@ -145,6 +158,46 @@ export const EndpointInspector: React.FC<EndpointInspectorProps> = ({
 
           {selectedEndpoint.server?.description && (
             <p className="mt-2 text-sm text-zinc-300">{selectedEndpoint.server.description}</p>
+          )}
+
+          {dbLineage && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="inline-flex items-center gap-1 font-semibold tracking-wider text-zinc-400 uppercase">
+                <Database className="h-3.5 w-3.5 text-zinc-400" />
+                <span>DB Tables:</span>
+              </span>
+              {dbLineage.tables.filter((t) => !t.viaAuth).length > 0 ? (
+                dbLineage.tables
+                  .filter((t) => !t.viaAuth)
+                  .map((t) => (
+                    <span
+                      key={t.table}
+                      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] ${
+                        t.modes.includes(DbAccessMode.WRITE)
+                          ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
+                          : 'border-sky-500/30 bg-sky-500/10 text-sky-300'
+                      }`}
+                    >
+                      <span>{t.table}</span>
+                      <span className="text-[9px] uppercase opacity-75">
+                        {t.modes.map((m) => (m === DbAccessMode.WRITE ? 'W' : 'R')).join('/')}
+                      </span>
+                      {t.viaTransaction ? <span className="text-[9px] text-violet-300">TX</span> : undefined}
+                    </span>
+                  ))
+              ) : (
+                <span className="font-mono text-[11px] text-zinc-500">No direct DB queries</span>
+              )}
+              {dbLineage.repoCalls.filter((c) => !c.viaAuth).length > 0 ? (
+                <span className="ml-1 font-mono text-[10px] text-zinc-500">
+                  via{' '}
+                  {dbLineage.repoCalls
+                    .filter((c) => !c.viaAuth)
+                    .map((c) => c.methodId)
+                    .join(', ')}
+                </span>
+              ) : undefined}
+            </div>
           )}
 
           {selectedEndpoint.status === ContractAlignmentStatus.CLIENT_MISMATCH && (

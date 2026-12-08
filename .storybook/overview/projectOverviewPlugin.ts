@@ -27,15 +27,19 @@ const RESOLVED_VIRTUAL_UI_ARGTYPES_ID = '\0' + VIRTUAL_UI_ARGTYPES_ID;
 const VIRTUAL_THEME_TOKENS_ID = 'virtual:theme-tokens';
 const RESOLVED_VIRTUAL_THEME_TOKENS_ID = '\0' + VIRTUAL_THEME_TOKENS_ID;
 
+const VIRTUAL_DB_LINEAGE_ID = 'virtual:db-lineage';
+const RESOLVED_VIRTUAL_DB_LINEAGE_ID = '\0' + VIRTUAL_DB_LINEAGE_ID;
+
 const CONTRACTS_CLI_PATH = '.storybook/overview/dependencyGraph/extractContractsCli.ts';
+const DB_LINEAGE_CLI_PATH = '.storybook/overview/dependencyGraph/extractDbLineageCli.ts';
 const TSX_CLI_PATH = 'node_modules/tsx/dist/cli.mjs';
 const CONTRACTS_RELOAD_SUBSTRINGS = ['/src/schemas/', '/src/types/'] as const;
 const UI_ARGTYPES_RELOAD_SUBSTRINGS = ['/src/ui/', '/src/types/'] as const;
 const THEME_TOKENS_RELOAD_SUBSTRINGS = ['/src/styles/theme.css', '/src/styles/neon.css'] as const;
 const SOURCE_WATCH_SUBSTRINGS = ['/server/', '/src/'] as const;
 
-async function extractFreshContractsSubprocess(rootDir: string): Promise<string> {
-  const cliPath = path.join(rootDir, CONTRACTS_CLI_PATH);
+async function extractFreshSubprocess(rootDir: string, cliRelPath: string): Promise<string> {
+  const cliPath = path.join(rootDir, cliRelPath);
   const tsxCliPath = path.join(rootDir, TSX_CLI_PATH);
   const { stdout } = await execFileAsync(process.execPath, [tsxCliPath, cliPath], {
     cwd: rootDir,
@@ -63,6 +67,7 @@ export function projectOverviewPlugin(): Plugin {
   let knipModulePromise: Promise<string> | undefined;
   let uiArgTypesModulePromise: Promise<string> | undefined;
   let themeTokensModulePromise: Promise<string> | undefined;
+  let dbLineageModulePromise: Promise<string> | undefined;
   let isStorybookBuild = false;
 
   const timedModule = (key: string, computeSerialized: () => Promise<string>): Promise<string> => {
@@ -84,7 +89,9 @@ export function projectOverviewPlugin(): Plugin {
 
   const getContractsModule = (): Promise<string> => {
     if (!contractsModulePromise) {
-      contractsModulePromise = timedModule('apiContracts', () => extractFreshContractsSubprocess(process.cwd()));
+      contractsModulePromise = timedModule('apiContracts', () =>
+        extractFreshSubprocess(process.cwd(), CONTRACTS_CLI_PATH),
+      );
     }
     return contractsModulePromise;
   };
@@ -119,6 +126,15 @@ export function projectOverviewPlugin(): Plugin {
     return themeTokensModulePromise;
   };
 
+  const getDbLineageModule = (): Promise<string> => {
+    if (!dbLineageModulePromise) {
+      dbLineageModulePromise = timedModule('dbLineage', () =>
+        extractFreshSubprocess(process.cwd(), DB_LINEAGE_CLI_PATH),
+      );
+    }
+    return dbLineageModulePromise;
+  };
+
   return {
     name: 'vite-plugin-project-overview',
     configResolved(config) {
@@ -145,6 +161,9 @@ export function projectOverviewPlugin(): Plugin {
       if (id === VIRTUAL_THEME_TOKENS_ID) {
         return RESOLVED_VIRTUAL_THEME_TOKENS_ID;
       }
+      if (id === VIRTUAL_DB_LINEAGE_ID) {
+        return RESOLVED_VIRTUAL_DB_LINEAGE_ID;
+      }
       return undefined;
     },
     async load(id) {
@@ -162,6 +181,9 @@ export function projectOverviewPlugin(): Plugin {
       }
       if (id === RESOLVED_VIRTUAL_THEME_TOKENS_ID) {
         return getThemeTokensModule();
+      }
+      if (id === RESOLVED_VIRTUAL_DB_LINEAGE_ID) {
+        return getDbLineageModule();
       }
       return undefined;
     },
@@ -194,8 +216,10 @@ export function projectOverviewPlugin(): Plugin {
       if (isRelevantSource) {
         graphModulePromise = undefined;
         contractsModulePromise = undefined;
+        dbLineageModulePromise = undefined;
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_GRAPH_ID);
         invalidateVirtualModule(server, RESOLVED_VIRTUAL_CONTRACTS_ID);
+        invalidateVirtualModule(server, RESOLVED_VIRTUAL_DB_LINEAGE_ID);
       }
 
       if (isRelevantSource || isKnipConfigChange) {

@@ -339,6 +339,7 @@ export function storybookMetricsPlugin(): Plugin {
       const inProcessMs =
         (parts.dependencyGraph?.durationMs ?? 0) +
         (parts.apiContracts?.durationMs ?? 0) +
+        (parts.dbLineage?.durationMs ?? 0) +
         (parts.knipReport?.durationMs ?? 0);
 
       syncHistory('storybook.json', {

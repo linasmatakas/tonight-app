@@ -63,3 +63,10 @@ declare module 'virtual:theme-tokens' {
   const payload: ScrapedThemeData;
   export default payload;
 }
+
+declare module 'virtual:db-lineage' {
+  import type { DbLineagePayload } from './dbLineageTypes';
+
+  const payload: DbLineagePayload;
+  export default payload;
+}

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Server } from 'lucide-react';
 import apiContracts from 'virtual:api-contracts';
+import dbLineage from 'virtual:db-lineage';
 import { ApiEndpointDomain, TypeModelKind, type ApiEndpointContractItem } from '#storybook/overview/apiContractsTypes';
 import { OverviewHeader } from '#storybook/overview/OverviewHeader';
 import { distributeModelsIntoColumns, getModelElementId } from './apiContracts/apiContractsUiUtils';
@@ -29,6 +30,11 @@ function ApiContractsDashboard(): React.ReactElement {
   const selectedEndpoint = useMemo(
     () => endpoints.find((ep) => ep.id === selectedId) ?? endpoints[0],
     [endpoints, selectedId],
+  );
+
+  const selectedDbLineage = useMemo(
+    () => (selectedEndpoint ? dbLineage.endpoints.find((ep) => ep.id === selectedEndpoint.id) : undefined),
+    [selectedEndpoint],
   );
 
   const knownModelsMap = useMemo(() => {
@@ -107,6 +113,7 @@ function ApiContractsDashboard(): React.ReactElement {
 
         <EndpointInspector
           selectedEndpoint={selectedEndpoint}
+          dbLineage={selectedDbLineage}
           highlightedModel={highlightedModel}
           knownModelsMap={knownModelsMap}
           leftModels={leftModels}

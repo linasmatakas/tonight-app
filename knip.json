@@ -1,5 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["public/sw.js", ".storybook/overview/dependencyGraph/extractContractsCli.ts"],
+  "entry": [
+    "public/sw.js",
+    ".storybook/overview/dependencyGraph/extractContractsCli.ts",
+    ".storybook/overview/dependencyGraph/extractDbLineageCli.ts"
+  ],
   "ignoreExportsUsedInFile": true
 }
