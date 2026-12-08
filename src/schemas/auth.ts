@@ -8,7 +8,6 @@ import {
   NotificationPreferences,
   RegenerateAliasResponse,
   SendVerificationCodeResponse,
-  TimeSlot,
   UpdateNotificationsPayload,
   UpdateNotificationsResponse,
   UpdateProfileResponse,
@@ -154,30 +153,6 @@ export const regenerateAliasResponseSchema = z.object({
 
 export const logoutResponseSchema = z.object({}) satisfies z.ZodType<LogoutResponse>;
 
-export const testUserSummarySchema = z.object({
-  id: z.number(),
-  email: z.string(),
-  password: z.string(),
-  displayName: z.string().optional(),
-  alias: z.string(),
-  useAlias: z.boolean(),
-  avatarColor: avatarColorSchema,
-  city: z.string(),
-  plansCount: z.number(),
-  plans: z.array(
-    z.object({
-      id: z.number(),
-      title: z.string(),
-      timeSlot: z.nativeEnum(TimeSlot).optional(),
-      usedAlias: z.boolean().optional(),
-    }),
-  ),
-});
-
-export const getTestUsersResponseSchema = z.object({
-  testUsers: z.array(testUserSummarySchema),
-});
-
 export const authContracts = createContractGroup(ContractDomain.AUTH, '/api/auth', (r) => ({
   sendVerificationCode: r.post('/send-verification', 'Send 6-digit email verification code via Resend', {
     body: sendVerificationCodeRequestSchema,
@@ -195,9 +170,6 @@ export const authContracts = createContractGroup(ContractDomain.AUTH, '/api/auth
   }),
   logout: r.post('/logout', 'Logout and invalidate bearer session token', {
     response: logoutResponseSchema,
-  }),
-  getTestUsers: r.get('/test-users', 'List developer test accounts for quick switching', {
-    response: getTestUsersResponseSchema,
   }),
   getCurrentUser: r.get('/me', 'Get current authenticated user profile', {
     auth: ContractAuthLevel.REQUIRED,

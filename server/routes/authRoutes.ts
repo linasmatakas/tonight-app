@@ -242,29 +242,6 @@ bindContractRoute(authRouter, authContracts.logout, async (req, res) => {
   res.json({});
 });
 
-// List Test Accounts (For developer testing and quick-switching)
-bindContractRoute(authRouter, authContracts.getTestUsers, async (_req, res) => {
-  const testUsersWithPlans = await getStore().activities.listTestUsersWithPlans();
-  const testUsersList = testUsersWithPlans.map(({ user: u, plans }) => ({
-    id: u.id,
-    email: u.email,
-    password: 'password1',
-    displayName: u.displayName,
-    alias: u.anonymousAlias,
-    useAlias: u.useAlias,
-    avatarColor: u.avatarColor,
-    city: u.city || 'New York',
-    plansCount: plans.length,
-    plans: plans.map((p) => ({
-      id: p.id,
-      title: p.title,
-      timeSlot: p.timeSlot,
-      usedAlias: p.usedAlias,
-    })),
-  }));
-  res.json({ testUsers: testUsersList });
-});
-
 // Get Current Authenticated User
 bindContractRoute(authRouter, authContracts.getCurrentUser, (_req, res, { user }) => {
   res.json({ user });

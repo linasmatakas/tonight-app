@@ -39,10 +39,6 @@ export class ActivitiesRepository {
     return this.readRepo.queryMapCandidates(params);
   }
 
-  listTestUsersWithPlans(): Promise<Array<{ user: User; plans: StoredActivity[] }>> {
-    return this.readRepo.listTestUsersWithPlans();
-  }
-
   getDetail(activityId: number): Promise<ActivityDetailBundle | undefined> {
     return this.readRepo.getDetail(activityId);
   }

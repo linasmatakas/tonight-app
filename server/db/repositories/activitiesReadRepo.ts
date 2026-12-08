@@ -1,4 +1,4 @@
-import { and, count, eq, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { CITY_COORDINATES } from '#shared/data/venues';
 import type { User } from '#shared/types';
 import { isUnpinnedActivityInBounds } from '../../services/activitySpatialService';
@@ -238,29 +238,6 @@ export class ActivitiesReadRepository {
     }
 
     return { activities, plusOnes };
-  }
-
-  async listTestUsersWithPlans(): Promise<Array<{ user: User; plans: StoredActivity[] }>> {
-    const testUserRows = await this.orm.select().from(usersTable).where(ilike(usersTable.email, 'test-user-%'));
-    if (testUserRows.length === 0) {
-      return [];
-    }
-
-    const testUserIds = testUserRows.map((u) => u.id);
-    const planRows = await this.orm.select().from(activitiesTable).where(inArray(activitiesTable.userId, testUserIds));
-
-    const plansByUserId = new Map<number, StoredActivity[]>();
-    for (const row of planRows) {
-      const mapped = mapActivityRow(row);
-      const list = plansByUserId.get(mapped.userId) ?? [];
-      list.push(mapped);
-      plansByUserId.set(mapped.userId, list);
-    }
-
-    return testUserRows.map((row) => ({
-      user: mapUserRow(row),
-      plans: plansByUserId.get(row.id) ?? [],
-    }));
   }
 
   async getDetail(activityId: number): Promise<ActivityDetailBundle | undefined> {
