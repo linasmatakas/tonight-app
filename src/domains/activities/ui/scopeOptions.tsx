@@ -34,7 +34,7 @@ const SCOPE_DESCRIPTORS: Record<ScopeFilter, ScopeDescriptor> = {
     modalLabel: 'At Home',
     modalTone: IconTone.WARNING,
     accentColor: 'border-warning-line bg-warning-surface ring-1 ring-warning-line text-warning-content',
-    feedHeading: '🏡 At Home & Staying In Tonight',
+    feedHeading: 'At home',
   },
   [ScopeFilter.CITY]: {
     icon: Building2,

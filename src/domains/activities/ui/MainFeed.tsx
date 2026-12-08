@@ -1,6 +1,6 @@
 import React, { Suspense, useCallback, useState } from 'react';
 import { Outlet } from '@tanstack/react-router';
-import { AlertTriangle, Compass, Plus, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertTriangle, Compass, MoonStar, RotateCcw, Sparkles } from 'lucide-react';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
@@ -170,7 +170,7 @@ export function MainFeed() {
                 }
                 action={{
                   label: isGuest ? 'Register to Post Plan' : 'Post Tonight’s Plan',
-                  icon: <Icon icon={Plus} size={IconSize.SM} />,
+                  icon: <Icon icon={MoonStar} size={IconSize.SM} />,
                   onClick: isGuest ? actionOpenAuthCreate : actionOpenAddActivity,
                 }}
                 secondaryAction={{

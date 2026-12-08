@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
-import { MapPin, Copy, Check, Sparkles, Star } from 'lucide-react';
+import { MapPin, Copy, Check, MoonStar, Star } from 'lucide-react';
 import { useMapWheelZoom } from '#shared/hooks/ui';
 import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { useModal, useToast } from '#shared/store/ui';
@@ -268,7 +268,7 @@ export function VenueMapModal({
                 ? 'All 3 tonight slots are filled. Free a slot in your itinerary first.'
                 : `Plan an activity at ${activeVenue}`
             }
-            leftIcon={<Icon icon={Sparkles} size={IconSize.SM} />}
+            leftIcon={<Icon icon={MoonStar} size={IconSize.SM} />}
             className="w-full sm:w-auto shrink-0"
           >
             Plan activity here

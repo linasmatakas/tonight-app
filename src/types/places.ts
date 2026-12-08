@@ -27,6 +27,7 @@ export interface ReverseGeocodeResponse {
 export interface VenueMarkerOptions extends Coordinates {
   title: string;
   subtitle?: string;
+  draggable?: boolean;
 }
 
 export enum RoutingSource {

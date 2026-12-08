@@ -90,7 +90,10 @@ export const createOrUpdateVenueMarker = (
   }
 
   const customIcon = createVenuePinIcon();
-  const newMarker = L.marker([options.lat, options.lng], { icon: customIcon }).addTo(map);
+  const newMarker = L.marker([options.lat, options.lng], {
+    icon: customIcon,
+    draggable: Boolean(options.draggable),
+  }).addTo(map);
 
   newMarker.bindPopup(createVenuePopupHtml(options.title, options.subtitle));
 

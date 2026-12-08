@@ -62,7 +62,7 @@ export function useAuthSessionBridge(): void {
     }
     hydratedAccountIdRef.current = user.id;
 
-    if (user.city) {
+    if (user.city && user.cityLat !== undefined && user.cityLng !== undefined) {
       const region = user.cityRegion || user.city;
       const country = user.cityCountry || '';
       const displayName = country ? `${user.city}, ${country}` : user.city;
@@ -71,8 +71,8 @@ export function useAuthSessionBridge(): void {
         region,
         country,
         displayName,
-        ...(user.cityLat !== undefined ? { lat: user.cityLat } : {}),
-        ...(user.cityLng !== undefined ? { lng: user.cityLng } : {}),
+        lat: user.cityLat,
+        lng: user.cityLng,
       });
     }
   }, [user]);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Trash2, Clock, MapPin, Flame, Home, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { MoonStar, Trash2, Clock, MapPin, Flame, Home, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getCategoryMeta } from '#shared/data/categories';
 import { getCategoryIcon } from '#shared/data/categoryIcons';
 import {
@@ -36,7 +36,7 @@ export function EmptySlotCard({ isGuest, isOccupied, onClick }: EmptySlotCardPro
       }
     >
       <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-secondary text-content-muted group-hover:bg-accent-surface group-hover:text-accent-content transition-colors">
-        {isGuest ? <Icon icon={Lock} size={IconSize.MD} /> : <Icon icon={Plus} size={IconSize.MD} />}
+        {isGuest ? <Icon icon={Lock} size={IconSize.MD} /> : <Icon icon={MoonStar} size={IconSize.MD} />}
       </div>
       <span className="text-body-strong transition-colors block text-center">Add a Plan</span>
       <span className="text-caption group-hover:text-content-secondary transition-colors block text-center">

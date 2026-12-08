@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Clock } from 'lucide-react';
+import { MoonStar, Clock } from 'lucide-react';
 import { useAppForm } from '#shared/hooks/ui';
 import { useAuth } from '#domains/auth';
 import { useActivityActions } from './useActivityActions';
@@ -157,7 +157,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
       onClose={onClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.LG}
-      icon={<Icon icon={Sparkles} size={IconSize.LG} />}
+      icon={<Icon icon={MoonStar} size={IconSize.LG} />}
       title="What are you doing tonight?"
       badge={
         targetSlot ? (
@@ -175,7 +175,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
             size={ButtonSize.SM}
             disabled={isDisabled}
             isLoading={isSubmitting}
-            leftIcon={<Icon icon={Sparkles} size={IconSize.SM} />}
+            leftIcon={<Icon icon={MoonStar} size={IconSize.SM} />}
           >
             {isSubmitting ? 'Locking in...' : 'Lock in Tonight’s Plan'}
           </Button>

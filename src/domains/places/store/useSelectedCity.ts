@@ -21,7 +21,16 @@ export interface SelectedCityState {
 
 function resolveInitialCity(): CityOption {
   const saved = getStorageItem(StorageKey.SELECTED_CITY);
-  return saved?.city ? saved : DEFAULT_GUEST_CITY;
+  if (
+    !saved?.city ||
+    typeof saved.lat !== 'number' ||
+    typeof saved.lng !== 'number' ||
+    !Number.isFinite(saved.lat) ||
+    !Number.isFinite(saved.lng)
+  ) {
+    return DEFAULT_GUEST_CITY;
+  }
+  return saved;
 }
 
 /**
