@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AvatarColor, CityCategory, FeedSortOrder, PlanScope, ScopeFilter } from '#shared/types';
+import { MAX_HEX_ZOOM } from '../utils/hexGrid';
 import { PostgresPersistenceStore } from './postgresAdapter';
 
 describe('PostgresPersistenceStore', () => {
@@ -236,6 +237,105 @@ describe('PostgresPersistenceStore', () => {
     expect(result.nextCursor).toBeDefined();
     expect(result.plusOnes).toEqual({});
     expect(result.usersById.get(1)?.displayName).toBe('Alice');
+  });
+
+  it('uses slim SQL projection and skips plus-ones in GRID mode when >60 pinned plans match at low zoom', async () => {
+    const slimRows = Array.from({ length: 65 }, (_, i) => ({
+      id: i + 1,
+      userId: 1,
+      category: CityCategory.DINING,
+      lat: 54.68 + i * 0.0001,
+      lng: 25.28 + i * 0.0001,
+      city: 'Vilnius',
+      scope: PlanScope.CITY,
+      timeSlot: undefined,
+      plusOnesCount: 3,
+      date: '2026-12-08',
+    }));
+
+    const selectSpy = vi.fn(() => ({
+      from: vi.fn(() => ({
+        where: vi.fn().mockResolvedValue(slimRows),
+      })),
+    }));
+
+    const store = new PostgresPersistenceStore(
+      { select: selectSpy } as unknown as ConstructorParameters<typeof PostgresPersistenceStore>[0],
+      async () => undefined,
+    );
+
+    const result = await store.activities.queryMapCandidates({
+      bounds: { north: 55, south: 54, east: 26, west: 25 },
+      zoom: 3,
+      scope: ScopeFilter.WORLDWIDE,
+      normalizedQuery: '',
+      includePast: false,
+      userDate: '2026-12-08',
+      currentUserId: 1,
+    });
+
+    // Exactly 1 slim query; no full-row refetch and no activity_plus_ones query
+    expect(selectSpy).toHaveBeenCalledOnce();
+    expect(result.activities).toHaveLength(65);
+    expect(result.plusOnes).toEqual({});
+  });
+
+  it('fetches full rows and plus-ones at max zoom even when >60 pinned plans match (200-pin edge case)', async () => {
+    const fullRows = Array.from({ length: 75 }, (_, i) => ({
+      id: i + 1,
+      userId: 1,
+      title: `Spot ${i + 1}`,
+      category: CityCategory.NIGHTLIFE,
+      venueOrPlace: `Bar ${i + 1}`,
+      venueAddress: 'Main St 1',
+      lat: 54.68 + i * 0.00001,
+      lng: 25.28 + i * 0.00001,
+      city: 'Vilnius',
+      region: 'Vilnius County',
+      country: 'Lithuania',
+      scope: PlanScope.CITY,
+      timeSlot: undefined,
+      vibe: undefined,
+      plusOnesCount: 4,
+      usedAlias: true,
+      anonymousAuthor: { alias: 'Neon Owl', avatarColor: AvatarColor.VIOLET, badgeIcon: 'Sparkles' },
+      createdAt: new Date('2026-12-08T19:00:00.000Z'),
+      date: '2026-12-08',
+    }));
+
+    const selectSpy = vi
+      .fn()
+      .mockImplementationOnce(() => ({
+        from: vi.fn(() => ({
+          where: vi.fn().mockResolvedValue(fullRows),
+        })),
+      }))
+      .mockImplementationOnce(() => ({
+        from: vi.fn(() => ({
+          where: vi.fn().mockResolvedValue([{ activityId: 1, userId: 7 }]),
+        })),
+      }));
+
+    const store = new PostgresPersistenceStore(
+      { select: selectSpy } as unknown as ConstructorParameters<typeof PostgresPersistenceStore>[0],
+      async () => undefined,
+    );
+
+    const result = await store.activities.queryMapCandidates({
+      bounds: { north: 55, south: 54, east: 26, west: 25 },
+      zoom: MAX_HEX_ZOOM,
+      scope: ScopeFilter.CITY,
+      city: 'Vilnius',
+      normalizedQuery: '',
+      includePast: false,
+      userDate: '2026-12-08',
+      currentUserId: 7,
+    });
+
+    expect(selectSpy).toHaveBeenCalledTimes(2);
+    expect(result.activities).toHaveLength(75);
+    expect(result.activities[0].title).toBe('Spot 1');
+    expect(result.plusOnes['1']).toEqual([7]);
   });
 
   it('returns false from ping when PostgreSQL execute rejects', async () => {

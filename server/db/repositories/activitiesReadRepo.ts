@@ -1,9 +1,10 @@
 import { and, count, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { CITY_COORDINATES } from '#shared/data/venues';
-import type { User } from '#shared/types';
-import { isUnpinnedActivityInBounds } from '../../services/activitySpatialService';
+import { MAX_MAP_PINS, type ActivityCategory, type PlanScope, type TimeSlot, type User } from '#shared/types';
+import { isUnpinnedActivityInBounds, isWithinBounds } from '../../services/activitySpatialService';
 import type { StoredActivity } from '../../types';
 import { encodeActivityCursor, isActivityAfterCursor } from '../../utils/activityCursor';
+import { MAX_HEX_ZOOM, resolveHexGridZoom } from '../../utils/hexGrid';
 import { mapActivityRow, mapUserRow, type DrizzleDb } from '../client';
 import { activitiesTable, activityPlusOnesTable, userSlotsTable, usersTable } from '../schema';
 import {
@@ -183,8 +184,11 @@ export class ActivitiesReadRepository {
   }
 
   /**
-   * Queries spatial map candidates in SQL (applying date, scope, city, category, timeWindow,
-   * search, and bounding box filters) and fetches current user's plus-ones only for matched IDs.
+   * Queries spatial map candidates in SQL.
+   * - In `GRID` mode (`!atMaxZoom` and > `MAX_MAP_PINS` pinned plans in view), uses a slim
+   *   scalar projection and skips `activity_plus_ones` completely (~80% smaller payload).
+   * - In `PINS` mode (<= `MAX_MAP_PINS` or `atMaxZoom` where up to 200 pins are allowed),
+   *   loads full rows and current user's plus-ones strictly for matched IDs.
    */
   async queryMapCandidates(
     params: ActivityMapQueryParams,
@@ -208,11 +212,95 @@ export class ActivitiesReadRepository {
       conditions.push(spatialOrUnpinned);
     }
 
-    const rows = await this.orm
-      .select()
-      .from(activitiesTable)
-      .where(and(...conditions));
+    const whereClause = and(...conditions);
+    const atMaxZoom = resolveHexGridZoom(params.zoom) >= MAX_HEX_ZOOM;
 
+    // Fast slim path when hex grid clustering is possible (!atMaxZoom and no free-text search)
+    if (!atMaxZoom && !params.normalizedQuery) {
+      const slimRows = await this.orm
+        .select({
+          id: activitiesTable.id,
+          userId: activitiesTable.userId,
+          category: activitiesTable.category,
+          lat: activitiesTable.lat,
+          lng: activitiesTable.lng,
+          city: activitiesTable.city,
+          scope: activitiesTable.scope,
+          timeSlot: activitiesTable.timeSlot,
+          plusOnesCount: activitiesTable.plusOnesCount,
+          date: activitiesTable.date,
+        })
+        .from(activitiesTable)
+        .where(whereClause);
+
+      let pinnedInBounds = 0;
+      for (const row of slimRows) {
+        const lat = row.lat ?? undefined;
+        const lng = row.lng ?? undefined;
+        if (lat !== undefined && lng !== undefined && isWithinBounds(lat, lng, params.bounds)) {
+          pinnedInBounds += 1;
+        }
+      }
+
+      // Confirmed GRID mode: hex cells never use title/address/author/hasPlusOned
+      if (pinnedInBounds > MAX_MAP_PINS) {
+        const epoch = new Date(0);
+        const activities: StoredActivity[] = slimRows.map((row) => {
+          const lat = row.lat ?? undefined;
+          const lng = row.lng ?? undefined;
+          const city = row.city ?? undefined;
+          const scope = (row.scope ?? undefined) as PlanScope | undefined;
+          const timeSlot = (row.timeSlot ?? undefined) as TimeSlot | undefined;
+          return {
+            id: row.id,
+            userId: row.userId,
+            title: '',
+            category: row.category as ActivityCategory,
+            ...(lat !== undefined ? { lat } : {}),
+            ...(lng !== undefined ? { lng } : {}),
+            ...(city !== undefined ? { city } : {}),
+            ...(scope !== undefined ? { scope } : {}),
+            ...(timeSlot !== undefined ? { timeSlot } : {}),
+            plusOnesCount: row.plusOnesCount,
+            createdAt: epoch,
+            date: row.date,
+          };
+        });
+        return { activities, plusOnes: {} };
+      }
+
+      if (slimRows.length === 0) {
+        return { activities: [], plusOnes: {} };
+      }
+
+      // Low-zoom PINS mode (<= 60): fetch full rows by PK in parallel with plus-ones
+      const slimIds = slimRows.map((r) => r.id);
+      const [fullRows, plusOneRows] = await Promise.all([
+        this.orm.select().from(activitiesTable).where(inArray(activitiesTable.id, slimIds)),
+        params.currentUserId !== undefined
+          ? this.orm
+              .select({ activityId: activityPlusOnesTable.activityId, userId: activityPlusOnesTable.userId })
+              .from(activityPlusOnesTable)
+              .where(
+                and(
+                  inArray(activityPlusOnesTable.activityId, slimIds),
+                  eq(activityPlusOnesTable.userId, params.currentUserId),
+                ),
+              )
+          : Promise.resolve([]),
+      ]);
+
+      const plusOnes: Record<string, number[]> = {};
+      for (const row of plusOneRows) {
+        const key = String(row.activityId);
+        (plusOnes[key] ??= []).push(row.userId);
+      }
+
+      return { activities: fullRows.map((row) => mapActivityRow(row)), plusOnes };
+    }
+
+    // PINS mode (<= MAX_MAP_PINS, atMaxZoom allowing up to 200 pins, or active text search)
+    const rows = await this.orm.select().from(activitiesTable).where(whereClause);
     const activities = rows.map((row) => mapActivityRow(row));
     if (activities.length === 0 || params.currentUserId === undefined) {
       return { activities, plusOnes: {} };

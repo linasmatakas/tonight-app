@@ -165,6 +165,7 @@ bindContractRoute(
 
     const { activities, plusOnes } = await getStore().activities.queryMapCandidates({
       bounds,
+      zoom: queryParams.zoom,
       scope,
       city: queryParams.city,
       category: queryParams.category,

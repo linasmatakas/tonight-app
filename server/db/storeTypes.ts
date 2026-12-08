@@ -92,6 +92,7 @@ export interface ActivityFeedQueryResult {
 
 export interface ActivityMapQueryParams {
   bounds: MapBounds;
+  zoom: number;
   scope: ScopeFilter;
   city?: string;
   category?: string;
