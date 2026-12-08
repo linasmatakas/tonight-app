@@ -35,3 +35,14 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Remove `CITY_COORDINATES`, hardcoded New York coordinate fallbacks, and static `CURATED_VENUES` once backed by live geocoding + server-side caching.
 - **Notes**:
   - Check `server/routes/placesRoutes.ts` (Nominatim/places proxy) as the natural place to cache city coordinates (`city` + `region` + `country` -> `{ lat, lng }`) so unpinned plans in any town worldwide are viewport-aware.
+
+## FEAT-010: Sync Selected City & Coordinates with User Account
+- **Severity**: Enhancement / Tech Debt
+- **Area**: Places / Auth (`src/domains/places/store/useSelectedCity.ts`, `src/domains/auth/`, `server/db/schema.ts`, `server/routes/authRoutes.ts`)
+- **Behavior**:
+  - `useSelectedCity` only persists the active city in per-device `localStorage` (`StorageKey.SELECTED_CITY`).
+  - `users.city` exists in PostgreSQL (`server/db/schema.ts`), but selecting a city does not persist to the signed-in user's profile and signing in on another device (e.g., mobile vs. desktop) does not restore their saved city or coordinates.
+- **Expected**:
+  - Sync `selectedCity` (name + resolved `lat`/`lng`, tying in with `FEAT-003`) to the authenticated user's profile when changed, and hydrate `useSelectedCity` from `user.city` on login/session restore while keeping `localStorage` as the fallback for guests.
+- **Notes**:
+  - Coordinate with `FEAT-003` so `users` / cached city lookup stores resolved coordinates and removes hardcoded `CITY_COORDINATES` fallbacks across `TonightDashboardMap`, `VenueMapModal`, and `HexItineraryMinimap`.

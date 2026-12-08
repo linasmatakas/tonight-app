@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Calendar, RotateCcw } from 'lucide-react';
 import { useModal, useViewport } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
+import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
 import { useDeletingActivityIds, useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivityActions } from './useActivityActions';
@@ -22,7 +23,9 @@ import {
 } from '#shared/types';
 import { ANIMATION_DURATION, ANIMATION_EASING } from '#shared/utils/animations';
 import { stringToDate } from '#shared/utils/date';
+import { hasValidCoordinates } from '#shared/utils/geo';
 import { Badge, Button, Card, Notice, Skeleton, Stack, Row, Icon } from '#shared/ui';
+import { HexItineraryMinimap } from './HexItineraryMinimap';
 import { EmptySlotCard, FilledSlotCard } from './TonightSlotCard';
 
 const SLOT_TRANSITION = {
@@ -102,9 +105,22 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
   const deletingActivityIds = useDeletingActivityIds();
   const { runDeleteActivity, runMoveSlot, isMovingSlot } = useActivityActions();
   const { scope } = useFeedFilters();
+  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const isGuest = !user;
+
+  const pinnedStops = useMemo(
+    () =>
+      slotActivities
+        .map((activity, idx) =>
+          activity && hasValidCoordinates(activity)
+            ? { slot: idx + 1, lat: activity.lat, lng: activity.lng, title: activity.title }
+            : undefined,
+        )
+        .filter((stop): stop is NonNullable<typeof stop> => stop !== undefined),
+    [slotActivities],
+  );
 
   const slots = Array.from({ length: maxSlots }, (_, i) => i);
   const [lastMove, setLastMove] = useState<LastSlotMove | undefined>(undefined);
@@ -209,32 +225,35 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
       className="rounded-t-none border-t-0 border-transparent p-5 sm:p-7 neon-border-dual"
     >
       <Stack lg>
-        <Stack xs>
-          <Row wrap md>
-            <h1 className="font-display text-display font-bold tracking-tight sm:text-hero text-content-primary neon-text-accent">
-              Your Tonight Itinerary
-            </h1>
-            <Badge
-              variant={BadgeVariant.ACCENT}
-              size={BadgeSize.SM}
-              compact
-              leftIcon={<Icon icon={Calendar} size={IconSize.SM} tone={IconTone.ACCENT} />}
-              className="neon-glow-dual border-accent-fill uppercase tracking-wider"
-            >
-              <span>Tonight •</span>{' '}
-              <span className="text-accent-secondary-content neon-text-secondary">
-                {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', {
-                  weekday: 'long',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-              </span>
-            </Badge>
-          </Row>
-          <p className="text-body-small sm:text-body text-content-muted max-w-xl">
-            Line up to 3 evening plans, explore what’s happening, and +1 ideas that catch your vibe.
-          </p>
-        </Stack>
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
+          <Stack md className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="font-display text-display font-bold tracking-tight sm:text-hero text-content-primary neon-text-accent">
+                Your Tonight Itinerary
+              </h1>
+              <Badge
+                variant={BadgeVariant.ACCENT}
+                size={BadgeSize.SM}
+                compact
+                leftIcon={<Icon icon={Calendar} size={IconSize.SM} tone={IconTone.ACCENT} />}
+                className="neon-glow-dual border-accent-fill uppercase tracking-wider"
+              >
+                <span>Tonight •</span>{' '}
+                <span className="text-accent-secondary-content neon-text-secondary">
+                  {stringToDate(activeTonightDate, true).toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </span>
+              </Badge>
+            </div>
+            <p className="text-body-small sm:text-body text-content-muted max-w-xl">
+              Line up to 3 evening plans, explore what’s happening, and +1 ideas that catch your vibe.
+            </p>
+          </Stack>
+          <HexItineraryMinimap pinnedStops={pinnedStops} selectedCity={selectedCity} />
+        </div>
 
         {/* 3 Slots Grid */}
         {loading ? (

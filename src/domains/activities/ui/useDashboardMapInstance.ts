@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { CITY_COORDINATES } from '#shared/data/venues';
+import { useBodyScrollLock } from '#shared/hooks/ui';
 import { getMapPreferences, saveMapViewPreference } from '#shared/services/storageService';
 import { CityOption, MAX_MAP_PINS, MapBounds, MapHexCell, SavedMapView, ScopeFilter } from '#shared/types';
 import { createNocturnalMap } from '#shared/utils/maps';
@@ -152,12 +153,12 @@ export function useDashboardMapInstance({
   }, []);
 
   // Lock page scroll & allow Escape to exit fullscreen map
+  useBodyScrollLock(isFullscreen);
+
   useEffect(() => {
     if (!isFullscreen) {
       return;
     }
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const listenKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -167,7 +168,6 @@ export function useDashboardMapInstance({
     window.addEventListener('keydown', listenKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', listenKeyDown);
     };
   }, [isFullscreen]);

@@ -3,22 +3,34 @@ import { useQuery } from '@tanstack/react-query';
 import { placesContracts } from '#shared/schemas/places';
 import { api } from '#shared/services/apiClient';
 import { Coordinates, WalkIsochroneResponse, WalkingRouteResponse } from '#shared/types';
+import { haversineDistanceMeters } from '#shared/utils/geo';
 
 const ROUTING_STALE_TIME_MS = 30 * 60 * 1000;
 const ROUTING_GC_TIME_MS = 60 * 60 * 1000;
+const MAX_WALKABLE_LEG_METERS = 25_000;
 
 function roundKey(value: number): string {
   return value.toFixed(4);
 }
 
+function areStopsWithinWalkingRange(stops: readonly Coordinates[]): boolean {
+  for (let i = 1; i < stops.length; i += 1) {
+    if (haversineDistanceMeters(stops[i - 1], stops[i]) > MAX_WALKABLE_LEG_METERS) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Fetches a pedestrian street route connecting 2..5 stops via the server OpenRouteService proxy.
+ * Skips remote routing when any leg exceeds `MAX_WALKABLE_LEG_METERS` (25 km).
  */
 export function useWalkingRoute(
   stops: readonly Coordinates[],
   enabled: boolean,
 ): { data: WalkingRouteResponse | undefined; isFetching: boolean } {
-  const canQuery = enabled && stops.length >= 2 && stops.length <= 5;
+  const canQuery = enabled && stops.length >= 2 && stops.length <= 5 && areStopsWithinWalkingRange(stops);
   const stopsKey = useMemo(
     () => (canQuery ? stops.map((s) => `${roundKey(s.lat)},${roundKey(s.lng)}`).join('|') : ''),
     [canQuery, stops],

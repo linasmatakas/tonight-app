@@ -16,6 +16,7 @@ import {
   LayoutAlign,
 } from '#shared/types';
 import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
+import { useBodyScrollLock } from '#shared/hooks/ui';
 import { cn } from '#shared/utils/classNames';
 
 const ModalBackdropContext = createContext<boolean>(false);
@@ -120,6 +121,7 @@ export function Modal({
 }: ModalProps): React.ReactElement {
   const hasSharedBackdrop = useContext(ModalBackdropContext);
   const shouldRenderBackdrop = !hasSharedBackdrop && !hideBackdrop;
+  useBodyScrollLock(isOpen);
   const reactId = useId();
   const dialogId = id || `modal-${reactId.replace(/:/g, '')}`;
   const titleId = `${dialogId}-title`;
@@ -224,20 +226,12 @@ export function Modal({
       }
     };
 
-    // Fallback body scroll lock if modal is used without ModalProvider
-    const isManagedByProvider = document.documentElement.classList.contains('modal-open');
-    if (!isManagedByProvider) {
-      document.body.style.overflow = 'hidden';
-    }
     window.addEventListener('keydown', listenKeyDown);
 
     const currentModalElement = modalRef.current;
 
     return () => {
       cancelAnimationFrame(focusTimer);
-      if (!isManagedByProvider) {
-        document.body.style.overflow = '';
-      }
       window.removeEventListener('keydown', listenKeyDown);
       // Restore focus ONLY when modal closes, never during re-renders or typing
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {

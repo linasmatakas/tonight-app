@@ -1,4 +1,5 @@
 export * from './useAppForm';
+export * from './useBodyScrollLock';
 export * from './useDropdownListbox';
 export * from './useFormField';
 export * from './useFormSync';

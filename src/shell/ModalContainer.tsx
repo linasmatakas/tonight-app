@@ -1,5 +1,6 @@
 import React, { Suspense, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useBodyScrollLock } from '#shared/hooks/ui';
 import { useModal } from '#shared/store/ui';
 import { ActiveModal } from '#shared/types';
 import { ModalBackdropProvider } from '#shared/ui/overlays/Modal';
@@ -26,41 +27,7 @@ export function ModalContainer() {
   }, [activeModal, isDialogOpen]);
 
   // Prevent background page scrolling and layout shifts while any modal is open or exiting
-  useEffect(() => {
-    if (!isDialogOpen) {
-      return;
-    }
-
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalBodyOverflowY = document.body.style.overflowY;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
-    const originalHtmlOverflowY = document.documentElement.style.overflowY;
-    const originalBodyPaddingRight = document.body.style.paddingRight;
-    const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
-
-    document.documentElement.style.overflow = 'hidden';
-    document.documentElement.style.overflowY = 'hidden';
-    document.body.style.overflow = 'hidden';
-    document.body.style.overflowY = 'hidden';
-    document.documentElement.classList.add('modal-open');
-    document.body.classList.add('modal-open');
-    document.documentElement.style.setProperty('--scrollbar-compensation', `${scrollBarWidth}px`);
-
-    if (scrollBarWidth > 0) {
-      document.body.style.paddingRight = `${scrollBarWidth}px`;
-    }
-
-    return () => {
-      document.documentElement.style.overflow = originalHtmlOverflow;
-      document.documentElement.style.overflowY = originalHtmlOverflowY;
-      document.body.style.overflow = originalBodyOverflow;
-      document.body.style.overflowY = originalBodyOverflowY;
-      document.documentElement.classList.remove('modal-open');
-      document.body.classList.remove('modal-open');
-      document.documentElement.style.removeProperty('--scrollbar-compensation');
-      document.body.style.paddingRight = originalBodyPaddingRight;
-    };
-  }, [isDialogOpen]);
+  useBodyScrollLock(isDialogOpen);
 
   const currentModal = activeModal ?? (isDialogOpen ? renderedModal : undefined);
 
