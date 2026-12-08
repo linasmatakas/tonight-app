@@ -217,6 +217,73 @@ const PLAN_TEMPLATES: Record<CityCategory, string[]> = {
   ],
 };
 
+const VENUE_NAMES_BY_CATEGORY: Record<CityCategory, string[]> = {
+  [CityCategory.DINING]: [
+    'Kuro Ramen House',
+    'Forno Antico',
+    'Bar Vermut',
+    'Taco Taller',
+    'Bistro Nocturne',
+    'Osteria Luna',
+    'Sourdough & Fire',
+    'Noodle Atelier',
+  ],
+  [CityCategory.NIGHTLIFE]: [
+    'The Velvet Room',
+    'Amber Wine Cellar',
+    'Roofline Terrace',
+    'Mezcaleria Sol',
+    'Glasshouse Bar',
+    'Copper & Rye',
+    'Botanica Lounge',
+    'Midnight Taproom',
+  ],
+  [CityCategory.MUSIC]: [
+    'Blue Note Basement',
+    'Hi-Fi Listening Club',
+    'Warehouse 14',
+    'Echo Chamber',
+    'Vinyl & Tonic',
+    'Soundstage Loft',
+    'Resonance Hall',
+    'The Jazz Corner',
+  ],
+  [CityCategory.MOVIES]: [
+    'Kino Lumière',
+    '35mm Picture House',
+    'Rooftop Screen',
+    'Cinephile Studio',
+    'Reel & Velvet',
+    'Starlight Cinema',
+  ],
+  [CityCategory.OUTDOORS]: [
+    'Riverbank Promenade',
+    'Hilltop Overlook',
+    'Lantern Bridge',
+    'Botanical Lawn',
+    'Canal Terrace',
+    'Twilight Pier',
+  ],
+  [CityCategory.CULTURE]: [
+    'Gallery Nord',
+    'Atelier Modern',
+    'Nightwing Bookshop',
+    'Studio K',
+    'Old Town Courtyard',
+    'The Print Room',
+  ],
+  [CityCategory.GAMING]: [
+    'Pixel Arcade',
+    'Meeple & Malt',
+    'Rook & Bishop Club',
+    'Neon Joystick',
+    'Tabletop Haven',
+    '8-Bit Lounge',
+  ],
+};
+
+const STREET_SUFFIXES = ['St', 'Ave', 'Ln', 'Blvd', 'Way', 'Sq'];
+
 const ALIAS_PREFIXES = ['Neon', 'Velvet', 'Midnight', 'Lunar', 'Cosmic', 'Amber', 'Electric', 'Quiet'];
 const ALIAS_NOUNS = ['Owl', 'Fox', 'Nomad', 'Drifter', 'Stargazer', 'Vinylist', 'Comet', 'Rover'];
 
@@ -243,16 +310,18 @@ function pickWeightedHub(hubs: HotzoneHub[], rand: () => number): HotzoneHub {
 }
 
 /**
- * Generates 600 deterministic tonight activities distributed across global
- * nightlife hotzones for spatial hex-grid and pin-cap testing.
+ * Generates deterministic tonight activities distributed across global
+ * nightlife hotzones for spatial hex-grid, pin-cap, and dev DB testing.
+ * Default `scale = 1` generates 600 records.
  */
-export function generateWorldHotzoneActivities(date: string): StoredActivity[] {
+export function generateWorldHotzoneActivities(date: string, scale = 1): StoredActivity[] {
   const rand = createMulberry32(20261206);
   const generated: StoredActivity[] = [];
   let nextId = MAP_SEED_ID_START;
 
   for (const spec of WORLD_HOTZONE_SPECS) {
-    for (let i = 0; i < spec.count; i++) {
+    const targetCount = Math.max(1, Math.round(spec.count * scale));
+    for (let i = 0; i < targetCount; i++) {
       const hub = pickWeightedHub(spec.hubs, rand);
       // Box-Muller-ish radial clustering around each neighborhood hub
       const angle = rand() * Math.PI * 2;
@@ -263,6 +332,10 @@ export function generateWorldHotzoneActivities(date: string): StoredActivity[] {
       const category = CATEGORIES[Math.floor(rand() * CATEGORIES.length)];
       const titles = PLAN_TEMPLATES[category];
       const baseTitle = titles[Math.floor(rand() * titles.length)];
+      const venues = VENUE_NAMES_BY_CATEGORY[category];
+      const venueName = venues[Math.floor(rand() * venues.length)];
+      const streetNum = 4 + Math.floor(rand() * 140);
+      const streetSuffix = STREET_SUFFIXES[Math.floor(rand() * STREET_SUFFIXES.length)];
       const vibe = VIBES[Math.floor(rand() * VIBES.length)];
       const timeSlot = TIME_SLOTS[Math.floor(rand() * TIME_SLOTS.length)];
       const alias = `${ALIAS_PREFIXES[Math.floor(rand() * ALIAS_PREFIXES.length)]} ${ALIAS_NOUNS[Math.floor(rand() * ALIAS_NOUNS.length)]}`;
@@ -274,8 +347,8 @@ export function generateWorldHotzoneActivities(date: string): StoredActivity[] {
         userId: 1,
         title: `${baseTitle} in ${hub.name}`,
         category,
-        venueOrPlace: `${hub.name} Spot #${(i % 24) + 1}`,
-        venueAddress: `${hub.name}, ${spec.city}`,
+        venueOrPlace: venueName,
+        venueAddress: `${streetNum} ${hub.name} ${streetSuffix}, ${spec.city}`,
         lat,
         lng,
         city: spec.city,
