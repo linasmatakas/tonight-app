@@ -14,7 +14,7 @@ import {
 } from '#shared/types';
 import { loginUserSchema } from '#shared/schemas/auth';
 import { Form, Icon, IconButton, InputField, FormErrorBanner } from '#shared/ui';
-import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
+import { DEMO_USER_PASSWORD, QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
 export interface LoginFormProps {
   onSuccess: () => void;
@@ -57,21 +57,21 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange }: LoginFormPr
     triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariant.ERROR);
   };
 
-  const actionSelectTestUser = async (num: number, testEmail: string) => {
+  const actionSelectTestUser = async (label: string, testEmail: string) => {
     form.setValue('email', testEmail);
-    form.setValue('password', 'password1');
+    form.setValue('password', DEMO_USER_PASSWORD);
     form.clearErrors();
     setGeneralError(undefined);
     setIsQuickSigningIn(true);
 
-    const res = await loginWithEmail(testEmail, 'password1');
+    const res = await loginWithEmail(testEmail, DEMO_USER_PASSWORD);
     setIsQuickSigningIn(false);
     if (!res.ok) {
       handleAuthError(res);
       return;
     }
 
-    triggerToast(`Signed in as User ${num}! 🌙`, 'Welcome to Tonight.', ToastVariant.SUCCESS);
+    triggerToast(`Signed in as ${label}! 🌙`, 'Welcome to Tonight.', ToastVariant.SUCCESS);
     onSuccess();
   };
 

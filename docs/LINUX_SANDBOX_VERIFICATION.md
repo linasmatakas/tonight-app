@@ -24,6 +24,6 @@ Use this workflow when executing lint, tests, or production builds inside a Linu
 
 ## Headless Runtime Verification
 When verifying live app flows or APIs end-to-end:
-- **Run from `/home/agent/runner`**: Start the server against the runner copy so test mutations never dirty `data/tonight_db.json` in the mounted workspace.
+- **Run from `/home/agent/runner`**: Start the server against the runner copy so runtime artifacts never dirty the mounted workspace.
 - **Headless, no screenshots by default**: Assert behavior via HTTP/API responses, DOM/accessibility queries, network status codes, and `console.error`/`pageerror` listeners; capture screenshots only when visual layout review is explicitly requested.
 - **Zero unexpected errors & clean teardown**: Treat unexpected `console.error`, uncaught page errors, or unexpected 4xx/5xx responses as failures, and stop background servers when done.

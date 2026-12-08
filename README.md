@@ -18,7 +18,7 @@ A neon-inspired evening planning app and a personal playground for trying out AI
 
 ## Tech Stack
 
-React 19 · TypeScript · Vite · Tailwind CSS v4 · TanStack Router & Query · Zustand · Motion · React Hook Form + Zod · Express · Leaflet · Storybook · Vitest · Bun
+React 19 · TypeScript · Vite · Tailwind CSS v4 · TanStack Router & Query · Zustand · Motion · React Hook Form + Zod · Express · PostgreSQL (Neon) · Drizzle ORM · Leaflet · Storybook · Vitest · Bun
 
 ## Run Locally
 
@@ -29,4 +29,4 @@ bun run dev:storybook  # Storybook on http://localhost:6006
 ```
 
 > [!NOTE]
-> Ships with local demo data (`data/tonight_db.json`) and 1-click test users (`test-user-1..5@example.com`, password `password1`). Optional API keys can be set in `.env` (see [`.env.example`](./.env.example)).
+> Requires `DATABASE_URL` in `.env` pointing to a PostgreSQL (Neon) database — pending Drizzle migrations in `server/db/migrations/` apply automatically on boot (see [`docs/DATABASE.md`](./docs/DATABASE.md) and [`.env.example`](./.env.example)). Demo accounts (`maya`, `lukas`, `sara`, `kenji`, `elena` `@tonight.dev`, password `Password1!`) are available via the 1-click switcher in the Sign In modal.
