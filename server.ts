@@ -3,7 +3,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 
-import { flushDatabase, initDatabase } from './server/db';
+import { closeDatabase, initDatabase } from './server/db';
 import { registerApiRoutes } from './server/registerApiRoutes';
 import { apiNotFoundMiddleware, globalErrorMiddleware } from './server/middleware/errorMiddleware';
 import { apiRequestLogger } from './server/middleware/requestLogger';
@@ -81,7 +81,7 @@ async function startServer() {
   const shutdown = () => {
     stopNotificationScheduler();
     void viteServerPromise?.then((vite) => vite.close()).catch(() => undefined);
-    void flushDatabase().finally(() => {
+    void closeDatabase().finally(() => {
       httpServer.close(() => {
         process.exit(0);
       });

@@ -1,6 +1,6 @@
 import { ActivityVibe, AvatarColor, CityCategory, PlanScope, TimeSlot } from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
-import { db, loadDb, saveDb } from './db';
+import { loadFromJsonFile, saveToJsonFile } from './db/jsonAdapter';
 import { StoredActivity } from './types';
 
 export const MAP_SEED_ID_START = 100000;
@@ -307,14 +307,22 @@ const isDirectExecution =
   typeof process !== 'undefined' && Array.isArray(process.argv) && process.argv[1]?.endsWith('seedMapHotzones.ts');
 
 if (isDirectExecution) {
-  loadDb();
+  const snapshot = loadFromJsonFile() ?? {
+    activities: [],
+    users: [],
+    plusOnes: {},
+    userSlots: {},
+    tokens: {},
+    passwords: {},
+    verificationCodes: {},
+  };
   const tonightDate = getUserTonightDate();
   const seeded = generateWorldHotzoneActivities(tonightDate);
 
   // Replace only previous map-seeded records; keep all user-created plans intact
-  const preserved = db.activities.filter((act) => act.id < MAP_SEED_ID_START || act.id > MAP_SEED_ID_END);
-  db.activities = [...preserved, ...seeded];
-  saveDb();
+  const preserved = snapshot.activities.filter((act) => act.id < MAP_SEED_ID_START || act.id > MAP_SEED_ID_END);
+  snapshot.activities = [...preserved, ...seeded];
+  saveToJsonFile(snapshot);
 
   console.log(
     `Seeded ${seeded.length} world hotzone activities for ${tonightDate} (preserved ${preserved.length} existing plans).`,

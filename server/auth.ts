@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
 import { User } from '#shared/types';
-import { db, saveDb } from './db';
+import { getStore } from './db';
 
 const BCRYPT_SALT_ROUNDS = 10;
 export const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
@@ -82,61 +82,47 @@ export function clearSessionCookie(res: Response): void {
   });
 }
 
-function pruneExpiredSessions(now: number): void {
-  for (const [key, entry] of Object.entries(db.tokens)) {
-    if (now > entry.expiresAt) {
-      delete db.tokens[key];
-    }
-  }
-}
-
 // Create new persisted session entry with 14-day validity
-export function createSession(userId: number): string {
+export async function createSession(userId: number): Promise<string> {
+  const store = getStore();
   const token = generateSecureToken();
   const now = Date.now();
-  pruneExpiredSessions(now);
-  db.tokens[token] = {
+  await store.pruneExpiredSessions(now);
+  await store.createSession(token, {
     userId,
     createdAt: now,
     expiresAt: now + SESSION_TTL_MS,
     lastUsedAt: now,
-  };
-  saveDb();
+  });
   return token;
 }
 
 // Invalidate session on logout and persist removal
-export function invalidateSession(token: string): boolean {
-  if (db.tokens && db.tokens[token]) {
-    delete db.tokens[token];
-    saveDb();
-    return true;
-  }
-  return false;
+export async function invalidateSession(token: string): Promise<boolean> {
+  return await getStore().deleteSession(token);
 }
 
 // Authenticate user from Bearer header or HttpOnly cookie with expiry & sliding refresh
-export function getAuthenticatedUser(req: Request): User | undefined {
+export async function getAuthenticatedUser(req: Request): Promise<User | undefined> {
   const token = extractSessionToken(req);
   if (!token) {
     return undefined;
   }
 
-  const sessionEntry = db.tokens[token];
-  if (!sessionEntry) {
+  const store = getStore();
+  const found = await store.getSessionWithUser(token);
+  if (!found) {
     return undefined;
   }
 
   const now = Date.now();
-  if (now > sessionEntry.expiresAt) {
-    delete db.tokens[token];
-    saveDb();
+  if (now > found.session.expiresAt) {
+    await store.deleteSession(token);
     return undefined;
   }
 
   // Slide expiration window on active usage
-  sessionEntry.lastUsedAt = now;
-  sessionEntry.expiresAt = now + SESSION_TTL_MS;
+  await store.touchSession(token, now, now + SESSION_TTL_MS);
 
-  return db.users.find((u) => u.id === sessionEntry.userId);
+  return found.user;
 }

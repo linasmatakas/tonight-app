@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { Type, ThinkingLevel } from '@google/genai';
 import { getGeminiClient } from '../services/gemini';
-import { db } from '../db';
+import { getStore } from '../db';
 import { suggestionsContracts } from '#shared/schemas/suggestions';
 import { bindContractRoute } from '../middleware/contractMiddleware';
 import { RawSuggestionItem } from '../types';
@@ -105,21 +105,10 @@ Keep descriptions concise, engaging, and under 120 characters.`;
 });
 
 // Trending stats
-bindContractRoute(suggestionRouter, suggestionsContracts.getSuggestionStats, (_req, res, { query }) => {
+bindContractRoute(suggestionRouter, suggestionsContracts.getSuggestionStats, async (_req, res, { query }) => {
   const city = query.city?.trim() || undefined;
   const region = query.region?.trim() || undefined;
-
-  const cityCount = city
-    ? db.activities.filter((a) => a.city && a.city.toLowerCase() === city.toLowerCase()).length
-    : 0;
-  const regionCount = region
-    ? db.activities.filter(
-        (a) =>
-          (a.region && a.region.toLowerCase() === region.toLowerCase()) ||
-          (city && a.city && a.city.toLowerCase() === city.toLowerCase()),
-      ).length
-    : cityCount;
-  const worldwideCount = db.activities.length;
+  const { cityCount, regionCount, worldwideCount } = await getStore().getActivityStats(city, region);
 
   res.json({
     cityCount,

@@ -13,7 +13,7 @@ import {
 import type { AnonymousAuthor, NotificationPreferences } from '#shared/types';
 
 export const usersTable = pgTable('users', {
-  id: integer('id').primaryKey(),
+  id: integer('id').primaryKey().generatedByDefaultAsIdentity(),
   email: text('email').notNull().unique(),
   displayName: text('display_name'),
   anonymousAlias: text('anonymous_alias').notNull(),
@@ -31,7 +31,7 @@ export const usersTable = pgTable('users', {
 export const activitiesTable = pgTable(
   'activities',
   {
-    id: integer('id').primaryKey(),
+    id: integer('id').primaryKey().generatedByDefaultAsIdentity(),
     userId: integer('user_id')
       .notNull()
       .references(() => usersTable.id, { onDelete: 'cascade' }),

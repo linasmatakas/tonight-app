@@ -47,17 +47,17 @@ bindContractRoute(notificationRouter, notificationsContracts.sendTestNotificatio
 });
 
 // Diagnostic status of background timezone-aware reminder scheduler
-bindContractRoute(notificationRouter, notificationsContracts.getSchedulerStatus, (_req, res) => {
-  res.json(getSchedulerStatus());
+bindContractRoute(notificationRouter, notificationsContracts.getSchedulerStatus, async (_req, res) => {
+  res.json(await getSchedulerStatus());
 });
 
 // Force scheduler check (useful for testing custom time matching)
-bindContractRoute(notificationRouter, notificationsContracts.checkNotificationsNow, (_req, res, { body }) => {
+bindContractRoute(notificationRouter, notificationsContracts.checkNotificationsNow, async (_req, res, { body }) => {
   const customIsoDate = body.time ? new Date(body.time) : undefined;
-  const dispatched = checkScheduledNotifications(customIsoDate);
+  const dispatched = await checkScheduledNotifications(customIsoDate);
   res.json({
     dispatchedCount: dispatched.length,
     dispatched,
-    status: getSchedulerStatus(),
+    status: await getSchedulerStatus(),
   });
 });

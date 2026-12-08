@@ -1,4 +1,4 @@
-import { db, saveDb } from '../db';
+import { getStore } from '../db';
 import { NotificationFrequency } from '#shared/types';
 import { sendWebPushNotification } from './webPushService';
 import { buildEveningReminderNotification } from '#shared/utils/notificationMessage';
@@ -31,11 +31,13 @@ let lastCheckTime: string | undefined;
  * Checks all users to see if their scheduled check-in time matches their local timezone time right now.
  * Supports custom times (e.g. 19:45, 20:00, 21:30) and timezone-aware daily or weekend frequencies.
  */
-export function checkScheduledNotifications(referenceDate: Date = new Date()): DispatchRecord[] {
+export async function checkScheduledNotifications(referenceDate: Date = new Date()): Promise<DispatchRecord[]> {
   lastCheckTime = referenceDate.toISOString();
   const dispatched: DispatchRecord[] = [];
+  const store = getStore();
+  const users = await store.listUsers();
 
-  for (const user of db.users) {
+  for (const user of users) {
     if (!user.notificationsEnabled || !user.notificationSettings) {
       continue;
     }
@@ -99,8 +101,12 @@ export function checkScheduledNotifications(referenceDate: Date = new Date()): D
     }
 
     // Record notification dispatch
-    settings.lastNotifiedDate = localDateStr;
-    settings.lastNotifiedSlot = currentSlot;
+    const updatedSettings = {
+      ...settings,
+      lastNotifiedDate: localDateStr,
+      lastNotifiedSlot: currentSlot,
+    };
+    await store.updateUserNotifications(user.id, true, updatedSettings);
 
     const userCity = user.city || 'your city';
     const notification = buildEveningReminderNotification({
@@ -137,8 +143,10 @@ export function checkScheduledNotifications(referenceDate: Date = new Date()): D
       })
         .then((result) => {
           if (result.shouldUnsubscribe) {
-            settings.pushSubscription = undefined;
-            saveDb();
+            void store.updateUserNotifications(user.id, true, {
+              ...updatedSettings,
+              pushSubscription: undefined,
+            });
           }
         })
         .catch((err) => {
@@ -147,20 +155,15 @@ export function checkScheduledNotifications(referenceDate: Date = new Date()): D
     }
   }
 
-  if (dispatched.length > 0) {
-    saveDb();
-  }
-
   return dispatched;
 }
 
 /**
  * Returns diagnostic metadata about the background notification scheduler.
  */
-export function getSchedulerStatus(): SchedulerStatus {
-  const activeSubscribersCount = db.users.filter(
-    (u) => u.notificationsEnabled && Boolean(u.notificationSettings),
-  ).length;
+export async function getSchedulerStatus(): Promise<SchedulerStatus> {
+  const users = await getStore().listUsers();
+  const activeSubscribersCount = users.filter((u) => u.notificationsEnabled && Boolean(u.notificationSettings)).length;
 
   return {
     isRunning,
@@ -181,19 +184,15 @@ export function startNotificationScheduler(): void {
 
   isRunning = true;
   // Check immediately on startup
-  try {
-    checkScheduledNotifications();
-  } catch (err) {
+  void checkScheduledNotifications().catch((err) => {
     console.error('Error during initial notification schedule check:', err);
-  }
+  });
 
   // Run check every 60 seconds
   schedulerTimer = setInterval(() => {
-    try {
-      checkScheduledNotifications();
-    } catch (err) {
+    void checkScheduledNotifications().catch((err) => {
       console.error('Error during scheduled notification check:', err);
-    }
+    });
   }, 60_000);
 }
 

@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import { loadFromJsonFile } from './jsonAdapter';
-import { runPostgresMigrations, syncToPostgres } from './postgresAdapter';
+import { runPostgresMigrations, seedPostgresFromSnapshot } from './postgresAdapter';
 
 dotenv.config();
 dotenv.config({ path: '.env.local', override: true });
@@ -22,7 +22,7 @@ async function main() {
     `Applying migrations and seeding ${seedData.users.length} users, ${seedData.activities.length} activities...`,
   );
   await runPostgresMigrations(url);
-  await syncToPostgres(url, seedData);
+  await seedPostgresFromSnapshot(url, seedData);
   console.log('PostgreSQL seed complete.');
 }
 
