@@ -87,6 +87,44 @@ describe('PostgresPersistenceStore', () => {
     expect(await store.deleteSession('tok_missing')).toBe(false);
   });
 
+  it('detects alias/displayName conflicts via targeted SQL query and counts notification subscribers', async () => {
+    const limitMock = vi
+      .fn()
+      .mockResolvedValueOnce([{ anonymousAlias: 'Neon Owl #12', displayName: 'Alice' }])
+      .mockResolvedValueOnce([{ anonymousAlias: 'Other Owl #99', displayName: 'Alice' }])
+      .mockResolvedValueOnce([]);
+
+    const fakeOrm = {
+      select: vi.fn((fields?: unknown) => ({
+        from: vi.fn(() => ({
+          where: vi.fn(() =>
+            fields && typeof fields === 'object' && 'total' in fields
+              ? Promise.resolve([{ total: 4 }])
+              : { limit: limitMock },
+          ),
+        })),
+      })),
+    };
+
+    const store = new PostgresPersistenceStore(
+      fakeOrm as unknown as ConstructorParameters<typeof PostgresPersistenceStore>[0],
+      async () => undefined,
+    );
+
+    const aliasHit = await store.findNameConflict('neon owl #12');
+    expect(aliasHit.conflict).toBe(true);
+    expect(aliasHit.message).toContain('alias');
+
+    const displayHit = await store.findNameConflict('Alice');
+    expect(displayHit.conflict).toBe(true);
+    expect(displayHit.message).toContain('display name');
+
+    const clear = await store.findNameConflict('UniqueName');
+    expect(clear).toEqual({ conflict: false });
+
+    expect(await store.countNotificationSubscribers()).toBe(4);
+  });
+
   it('returns false from ping when PostgreSQL execute rejects', async () => {
     const fakeOrm = {
       execute: vi.fn().mockRejectedValue(new Error('connection refused')),

@@ -1,4 +1,4 @@
-import { User, AvatarColor } from '#shared/types';
+import { AvatarColor } from '#shared/types';
 
 // Fun nocturnal anonymous aliases for random generator
 export const ADJECTIVES = [
@@ -42,63 +42,39 @@ export const AVATAR_COLORS: AvatarColor[] = [
   AvatarColor.ORANGE,
 ];
 
-// Check whether a name (alias or displayName) is already in use by another user
-export function checkNameConflict(
-  proposedName: string,
-  _field: 'alias' | 'displayName',
-  users: User[],
-  currentUserId?: number,
-): { conflict: boolean; message?: string } {
-  const clean = proposedName.trim().toLowerCase();
-  if (!clean) {
-    return { conflict: false };
-  }
+const CANDIDATE_BATCH_SIZE = 12;
 
-  for (const u of users) {
-    if (currentUserId !== undefined && u.id === currentUserId) {
-      continue;
-    }
-
-    const otherAlias = (u.anonymousAlias || '').trim().toLowerCase();
-    const otherDisplay = (u.displayName || '').trim().toLowerCase();
-
-    // Check against other user's active alias
-    if (otherAlias && otherAlias === clean) {
-      return {
-        conflict: true,
-        message: `"${proposedName.trim()}" is already taken as another user's alias. Please choose a different name.`,
-      };
-    }
-
-    // Check against other user's display name
-    if (otherDisplay && otherDisplay === clean) {
-      return {
-        conflict: true,
-        message: `"${proposedName.trim()}" is already taken as another user's display name. Please choose a different name.`,
-      };
-    }
-  }
-
-  return { conflict: false };
-}
-
-export function generateUniqueAnonymousAlias(
-  users: User[],
-  excludeUserId?: number,
-): { alias: string; avatarColor: AvatarColor } {
+/**
+ * Generates a unique anonymous persona using a single targeted DB lookup
+ * instead of loading the full `users` table into memory.
+ */
+export async function generateUniqueAnonymousAlias(
+  findTakenNames: (candidates: readonly string[]) => Promise<Set<string>>,
+): Promise<{ alias: string; avatarColor: AvatarColor }> {
   const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
   const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
-  const color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+  const avatarColor = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
 
-  for (let i = 0; i < 500; i++) {
+  const candidates: string[] = [];
+  const seen = new Set<string>();
+  while (candidates.length < CANDIDATE_BATCH_SIZE) {
     const num = Math.floor(10 + Math.random() * 90);
     const candidate = `${adj} ${noun} #${num}`;
-    const check = checkNameConflict(candidate, 'alias', users, excludeUserId);
-    if (!check.conflict) {
-      return { alias: candidate, avatarColor: color };
+    const lower = candidate.toLowerCase();
+    if (!seen.has(lower)) {
+      seen.add(lower);
+      candidates.push(candidate);
     }
   }
 
-  const candidate = `${adj} ${noun} #${Date.now().toString().slice(-4)}`;
-  return { alias: candidate, avatarColor: color };
+  const taken = await findTakenNames(candidates);
+  const available = candidates.find((c) => !taken.has(c.toLowerCase()));
+  if (available) {
+    return { alias: available, avatarColor };
+  }
+
+  return {
+    alias: `${adj} ${noun} #${Date.now().toString().slice(-4)}`,
+    avatarColor,
+  };
 }

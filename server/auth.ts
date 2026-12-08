@@ -6,6 +6,7 @@ import { getStore } from './db';
 
 const BCRYPT_SALT_ROUNDS = 10;
 export const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
+export const SESSION_TOUCH_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
 export const SESSION_COOKIE_NAME = 'tonight_session';
 
 export async function hashPassword(password: string): Promise<string> {
@@ -121,8 +122,10 @@ export async function getAuthenticatedUser(req: Request): Promise<User | undefin
     return undefined;
   }
 
-  // Slide expiration window on active usage
-  await store.touchSession(token, now, now + SESSION_TTL_MS);
+  // Throttle sliding expiration writes to once per 15 minutes of active usage
+  if (now - found.session.lastUsedAt >= SESSION_TOUCH_INTERVAL_MS) {
+    await store.touchSession(token, now, now + SESSION_TTL_MS);
+  }
 
   return found.user;
 }

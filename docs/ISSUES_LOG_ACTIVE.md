@@ -36,14 +36,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Check `server/routes/placesRoutes.ts` (Nominatim/places proxy) as the natural place to cache city coordinates (`city` + `region` + `country` -> `{ lat, lng }`) so unpinned plans in any town worldwide are viewport-aware.
 
-## FEAT-007: API Rate Limiting for Auth, Places & Suggestions
-- **Severity**: Enhancement
-- **Area**: Backend / Abuse Protection (`server.ts`, `server/routes/authRoutes.ts`, `server/routes/placesRoutes.ts`, `server/routes/suggestionRoutes.ts`)
-- **Behavior**:
-  - Public endpoints that trigger emails, AI generation, geocoding, or OpenRouteService routing (`/api/auth/*`, `/api/places/*`, `/api/suggestions/*`) have no per-IP rate limiting.
-- **Expected**:
-  - Add `express-rate-limit` middleware with tailored windows/limits per route group (strictest on auth/verification and AI suggestions, moderate on places/routing) returning standard `429 Too Many Requests` JSON responses.
-
 ## PERF-001: Push Feed & Map Activity Filtering, Sorting, and Pagination into SQL
 - **Severity**: High / Performance
 - **Area**: Backend / Persistence (`server/db/postgresAdapter.ts`, `server/routes/activityRoutes.ts`, `server/services/activitySpatialService.ts`)
@@ -51,22 +43,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `listActivitiesBundle()` runs full-table `SELECT *` queries on `activities`, `activity_plus_ones`, and `users` on every `GET /api/activities` and `GET /api/activities/map` request, then filters, sorts, and paginates in Node memory.
 - **Expected**:
   - Push `WHERE` filters (date/expiry cutoff, scope, city, category, timeWindow, search query, map bounding box), deterministic `ORDER BY` + keyset cursor, and `LIMIT` into Drizzle SQL queries, and only fetch `activity_plus_ones` and author `users` for the returned activity IDs.
-
-## PERF-002: Throttle `touchSession` Sliding Expiry Writes in PostgreSQL
-- **Severity**: Medium / Performance
-- **Area**: Backend / Auth (`server/auth.ts`, `server/db/postgresAdapter.ts`)
-- **Behavior**:
-  - `getAuthenticatedUser()` executes `UPDATE sessions SET last_used_at = ..., expires_at = ...` on every authenticated request, turning read endpoints into database writes.
-- **Expected**:
-  - Only persist sliding session refreshes when `now - session.lastUsedAt` exceeds a threshold (e.g., 15 minutes), eliminating redundant session `UPDATE` writes on consecutive requests.
-
-## PERF-003: Replace Full-Table `listUsers()` Scans with Targeted SQL Queries
-- **Severity**: Medium / Performance
-- **Area**: Backend / Auth & Notifications (`server/db/postgresAdapter.ts`, `server/routes/authRoutes.ts`, `server/services/notificationScheduler.ts`)
-- **Behavior**:
-  - Registration, profile updates, alias regeneration, and the 60-second notification scheduler all call `listUsers()` to load every user row into memory.
-- **Expected**:
-  - Use targeted `SELECT` / `EXISTS` queries (`WHERE LOWER(display_name) = ...` / `WHERE LOWER(anonymous_alias) = ...`) for uniqueness checks, and query only `WHERE notifications_enabled = true AND notification_settings IS NOT NULL` in `notificationScheduler.ts`.
 
 ## REFACTOR-010: Split `postgresAdapter.ts` into Domain Repositories & Extract `placesService.ts`
 - **Severity**: Tech Debt / Maintainability

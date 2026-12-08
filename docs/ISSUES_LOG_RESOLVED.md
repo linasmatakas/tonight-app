@@ -207,3 +207,22 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Introduced a unified `PersistenceStore` contract (`server/db/storeTypes.ts`) backed by `PostgresPersistenceStore` (`Pool` + `drizzle-orm/neon-serverless` with interactive ACID `orm.transaction(...)` mutations and O(1) queries) and `JsonPersistenceStore` (`server/db/jsonStore.ts`) for the zero-setup local JSON fallback.
   - Replaced all runtime `saveDb()`, `syncToPostgres()`, `getNextUserId()`, and `getNextActivityId()` calls across `server/auth.ts`, `server/middleware/contractMiddleware.ts`, `server/routes/*`, `server/services/notificationScheduler.ts`, and `server.ts` (`closeDatabase()`).
   - Added unit test coverage in `server/db/persistenceStore.test.ts` verifying both `JsonPersistenceStore` and `PostgresPersistenceStore`.
+
+## FEAT-007: API Rate Limiting for Auth, Places & Suggestions
+- **Severity**: Enhancement
+- **Area**: Backend / Abuse Protection (`server/middleware/rateLimitMiddleware.ts`, `server/middleware/rateLimitMiddleware.test.ts`, `server/registerApiRoutes.ts`)
+- **Resolution**:
+  - Added zero-dependency bounded per-IP fixed-window rate limiter (`createRateLimiter`) emitting `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`, and `Retry-After` headers with standard `429 Too Many Requests` JSON responses.
+  - Mounted tailored limits in `server/registerApiRoutes.ts`: 5 req / 15 min on `/api/auth/send-verification`, 15 req / 15 min on `/api/auth/login`, `/api/auth/register`, and `/api/suggestions/generate`, and 60 req / 1 min on `/api/places/*`.
+
+## PERF-002: Throttle `touchSession` Sliding Expiry Writes in PostgreSQL
+- **Severity**: Medium / Performance
+- **Area**: Backend / Auth (`server/auth.ts`, `server/auth.test.ts`)
+- **Resolution**:
+  - Added a 15-minute throttle window (`SESSION_TOUCH_INTERVAL_MS`) in `getAuthenticatedUser()` so `UPDATE sessions` only fires when `now - session.lastUsedAt >= 15 min`, eliminating redundant write queries on consecutive authenticated reads.
+
+## PERF-003: Replace Full-Table `listUsers()` Scans with Targeted SQL Queries
+- **Severity**: Medium / Performance
+- **Area**: Backend / Auth & Notifications (`server/db/postgresAdapter.ts`, `server/utils/aliases.ts`, `server/routes/authRoutes.ts`, `server/services/notificationScheduler.ts`)
+- **Resolution**:
+  - Replaced `listUsers()` with targeted SQL methods (`findNameConflict`, `findTakenNames`, `listNotificationSubscribers`, `countNotificationSubscribers`) and updated alias generation, profile validation, and the 60-second notification scheduler to avoid loading full user tables.

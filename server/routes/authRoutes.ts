@@ -10,7 +10,7 @@ import {
   setSessionCookie,
   verifyPassword,
 } from '../auth';
-import { generateUniqueAnonymousAlias, checkNameConflict } from '../utils/aliases';
+import { generateUniqueAnonymousAlias } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
 import {
   NotificationPreferences,
@@ -148,31 +148,29 @@ bindContractRoute(
       });
     }
 
-    const allUsers = await store.listUsers();
-
     // Validate Display Name if provided
     let cleanDisplayName = (displayName || '').trim();
     if (cleanDisplayName) {
       if (cleanDisplayName.length < 2 || cleanDisplayName.length > 30) {
         return res.status(400).json({ error: 'Display name must be between 2 and 30 characters' });
       }
-      const dispConflict = checkNameConflict(cleanDisplayName, 'displayName', allUsers);
+      const dispConflict = await store.findNameConflict(cleanDisplayName);
       if (dispConflict.conflict) {
         return res.status(400).json({ error: dispConflict.message });
       }
     } else {
       const prefix = cleanEmail.split('@')[0];
       const candidate = prefix.charAt(0).toUpperCase() + prefix.slice(1);
-      if (!checkNameConflict(candidate, 'displayName', allUsers).conflict) {
+      if (!(await store.findNameConflict(candidate)).conflict) {
         cleanDisplayName = candidate;
       }
     }
 
     // Validate Alias if provided, otherwise generate guaranteed unique alias
     let chosenAlias = (alias || '').trim();
-    const fallback = generateUniqueAnonymousAlias(allUsers);
+    const fallback = await generateUniqueAnonymousAlias((candidates) => store.findTakenNames(candidates));
     if (chosenAlias) {
-      const aliasConflict = checkNameConflict(chosenAlias, 'alias', allUsers);
+      const aliasConflict = await store.findNameConflict(chosenAlias);
       if (aliasConflict.conflict) {
         return res.status(400).json({ error: aliasConflict.message });
       }
@@ -278,8 +276,6 @@ bindContractRoute(
   authContracts.updateProfile,
   async (_req, res, { user, body: { displayName, anonymousAlias, useAlias, avatarColor, city } }) => {
     const store = getStore();
-    const needsConflictCheck = displayName !== undefined || anonymousAlias !== undefined;
-    const allUsers = needsConflictCheck ? await store.listUsers() : [];
 
     let nextDisplayName: string | undefined;
     let clearDisplayName = false;
@@ -291,7 +287,7 @@ bindContractRoute(
         if (cleanDisplay.length < 2 || cleanDisplay.length > 30) {
           return res.status(400).json({ error: 'Display name must be between 2 and 30 characters.' });
         }
-        const conflict = checkNameConflict(cleanDisplay, 'displayName', allUsers, user.id);
+        const conflict = await store.findNameConflict(cleanDisplay, user.id);
         if (conflict.conflict) {
           return res.status(400).json({ error: conflict.message });
         }
@@ -308,7 +304,7 @@ bindContractRoute(
       if (cleanAlias.length < 2 || cleanAlias.length > 30) {
         return res.status(400).json({ error: 'Alias must be between 2 and 30 characters.' });
       }
-      const conflict = checkNameConflict(cleanAlias, 'alias', allUsers, user.id);
+      const conflict = await store.findNameConflict(cleanAlias, user.id);
       if (conflict.conflict) {
         return res.status(400).json({ error: conflict.message });
       }
@@ -332,8 +328,9 @@ bindContractRoute(
 // Regenerate Anonymous Persona
 bindContractRoute(authRouter, authContracts.regenerateAlias, async (_req, res, { user }) => {
   const store = getStore();
-  const allUsers = await store.listUsers();
-  const { alias, avatarColor } = generateUniqueAnonymousAlias(allUsers, user.id);
+  const { alias, avatarColor } = await generateUniqueAnonymousAlias((candidates) =>
+    store.findTakenNames(candidates, user.id),
+  );
   const updatedUser = await store.updateUserProfile(user.id, {
     anonymousAlias: alias,
     ...(!user.avatarColor ? { avatarColor } : {}),

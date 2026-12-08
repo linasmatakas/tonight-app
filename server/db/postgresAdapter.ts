@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { Pool } from '@neondatabase/serverless';
-import { and, count, eq, ilike, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, count, eq, ilike, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm';
 import { drizzle, type NeonDatabase } from 'drizzle-orm/neon-serverless';
 import { migrate } from 'drizzle-orm/neon-serverless/migrator';
 import {
@@ -261,9 +261,96 @@ export class PostgresPersistenceStore {
     };
   }
 
-  async listUsers(): Promise<User[]> {
-    const rows = await this.orm.select().from(usersTable);
+  async findNameConflict(
+    proposedName: string,
+    excludeUserId?: number,
+  ): Promise<{ conflict: boolean; message?: string }> {
+    const trimmed = proposedName.trim();
+    const clean = trimmed.toLowerCase();
+    if (!clean) {
+      return { conflict: false };
+    }
+
+    const nameMatch = or(
+      sql`LOWER(TRIM(${usersTable.anonymousAlias})) = ${clean}`,
+      sql`LOWER(TRIM(${usersTable.displayName})) = ${clean}`,
+    );
+    const whereClause = excludeUserId !== undefined ? and(ne(usersTable.id, excludeUserId), nameMatch) : nameMatch;
+
+    const [row] = await this.orm
+      .select({
+        anonymousAlias: usersTable.anonymousAlias,
+        displayName: usersTable.displayName,
+      })
+      .from(usersTable)
+      .where(whereClause)
+      .limit(1);
+
+    if (!row) {
+      return { conflict: false };
+    }
+
+    if ((row.anonymousAlias || '').trim().toLowerCase() === clean) {
+      return {
+        conflict: true,
+        message: `"${trimmed}" is already taken as another user's alias. Please choose a different name.`,
+      };
+    }
+
+    return {
+      conflict: true,
+      message: `"${trimmed}" is already taken as another user's display name. Please choose a different name.`,
+    };
+  }
+
+  async findTakenNames(candidates: readonly string[], excludeUserId?: number): Promise<Set<string>> {
+    const normalized = Array.from(new Set(candidates.map((c) => c.trim().toLowerCase()).filter(Boolean)));
+    if (normalized.length === 0) {
+      return new Set();
+    }
+
+    const nameMatch = or(
+      inArray(sql`LOWER(TRIM(${usersTable.anonymousAlias}))`, normalized),
+      inArray(sql`LOWER(TRIM(${usersTable.displayName}))`, normalized),
+    );
+    const whereClause = excludeUserId !== undefined ? and(ne(usersTable.id, excludeUserId), nameMatch) : nameMatch;
+
+    const rows = await this.orm
+      .select({
+        anonymousAlias: usersTable.anonymousAlias,
+        displayName: usersTable.displayName,
+      })
+      .from(usersTable)
+      .where(whereClause);
+
+    const taken = new Set<string>();
+    for (const row of rows) {
+      const alias = (row.anonymousAlias || '').trim().toLowerCase();
+      if (alias) {
+        taken.add(alias);
+      }
+      const display = (row.displayName ?? '').trim().toLowerCase();
+      if (display) {
+        taken.add(display);
+      }
+    }
+    return taken;
+  }
+
+  async listNotificationSubscribers(): Promise<User[]> {
+    const rows = await this.orm
+      .select()
+      .from(usersTable)
+      .where(and(eq(usersTable.notificationsEnabled, true), isNotNull(usersTable.notificationSettings)));
     return rows.map((row) => mapUserRow(row));
+  }
+
+  async countNotificationSubscribers(): Promise<number> {
+    const [row] = await this.orm
+      .select({ total: count() })
+      .from(usersTable)
+      .where(and(eq(usersTable.notificationsEnabled, true), isNotNull(usersTable.notificationSettings)));
+    return Number(row?.total ?? 0);
   }
 
   async findUserByEmail(email: string): Promise<User | undefined> {
