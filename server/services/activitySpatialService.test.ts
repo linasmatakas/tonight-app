@@ -166,6 +166,7 @@ describe('activitySpatialService', () => {
       },
     );
     expect(europeOnly.unpinnedCount).toBe(0);
+    expect(europeOnly.totalCount).toBe(europeOnly.totalInBounds + europeOnly.unpinnedCount);
   });
 
   it('switches to stacked pins at max zoom even when count exceeds maxPins', () => {

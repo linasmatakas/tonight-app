@@ -183,11 +183,10 @@ export function queryActivitiesMap(
       }
     }
 
-    totalCount += 1;
-
     if (!hasValidCoordinates(activity)) {
       if (isUnpinnedActivityInBounds(activity, input.bounds, cityCoordsLookup, input.scope)) {
         unpinnedCount += 1;
+        totalCount += 1;
       }
       continue;
     }
@@ -196,6 +195,7 @@ export function queryActivitiesMap(
       continue;
     }
 
+    totalCount += 1;
     inBounds.push({
       activity,
       lat: activity.lat,
