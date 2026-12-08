@@ -85,11 +85,11 @@ export function clearSessionCookie(res: Response): void {
 
 // Create new persisted session entry with 14-day validity
 export async function createSession(userId: number): Promise<string> {
-  const store = getStore();
+  const { sessions } = getStore();
   const token = generateSecureToken();
   const now = Date.now();
-  await store.pruneExpiredSessions(now);
-  await store.createSession(token, {
+  await sessions.pruneExpired(now);
+  await sessions.create(token, {
     userId,
     createdAt: now,
     expiresAt: now + SESSION_TTL_MS,
@@ -100,7 +100,7 @@ export async function createSession(userId: number): Promise<string> {
 
 // Invalidate session on logout and persist removal
 export async function invalidateSession(token: string): Promise<boolean> {
-  return await getStore().deleteSession(token);
+  return await getStore().sessions.delete(token);
 }
 
 // Authenticate user from Bearer header or HttpOnly cookie with expiry & sliding refresh
@@ -110,21 +110,21 @@ export async function getAuthenticatedUser(req: Request): Promise<User | undefin
     return undefined;
   }
 
-  const store = getStore();
-  const found = await store.getSessionWithUser(token);
+  const { sessions } = getStore();
+  const found = await sessions.getWithUser(token);
   if (!found) {
     return undefined;
   }
 
   const now = Date.now();
   if (now > found.session.expiresAt) {
-    await store.deleteSession(token);
+    await sessions.delete(token);
     return undefined;
   }
 
   // Throttle sliding expiration writes to once per 15 minutes of active usage
   if (now - found.session.lastUsedAt >= SESSION_TOUCH_INTERVAL_MS) {
-    await store.touchSession(token, now, now + SESSION_TTL_MS);
+    await sessions.touch(token, now, now + SESSION_TTL_MS);
   }
 
   return found.user;

@@ -34,8 +34,8 @@ let lastCheckTime: string | undefined;
 export async function checkScheduledNotifications(referenceDate: Date = new Date()): Promise<DispatchRecord[]> {
   lastCheckTime = referenceDate.toISOString();
   const dispatched: DispatchRecord[] = [];
-  const store = getStore();
-  const users = await store.listNotificationSubscribers();
+  const { users: usersRepo } = getStore();
+  const users = await usersRepo.listNotificationSubscribers();
 
   for (const user of users) {
     if (!user.notificationsEnabled || !user.notificationSettings) {
@@ -106,7 +106,7 @@ export async function checkScheduledNotifications(referenceDate: Date = new Date
       lastNotifiedDate: localDateStr,
       lastNotifiedSlot: currentSlot,
     };
-    await store.updateUserNotifications(user.id, true, updatedSettings);
+    await usersRepo.updateNotifications(user.id, true, updatedSettings);
 
     const userCity = user.city || 'your city';
     const notification = buildEveningReminderNotification({
@@ -143,7 +143,7 @@ export async function checkScheduledNotifications(referenceDate: Date = new Date
       })
         .then((result) => {
           if (result.shouldUnsubscribe) {
-            void store.updateUserNotifications(user.id, true, {
+            void usersRepo.updateNotifications(user.id, true, {
               ...updatedSettings,
               pushSubscription: undefined,
             });
@@ -162,7 +162,7 @@ export async function checkScheduledNotifications(referenceDate: Date = new Date
  * Returns diagnostic metadata about the background notification scheduler.
  */
 export async function getSchedulerStatus(): Promise<SchedulerStatus> {
-  const activeSubscribersCount = await getStore().countNotificationSubscribers();
+  const activeSubscribersCount = await getStore().users.countNotificationSubscribers();
 
   return {
     isRunning,

@@ -226,3 +226,10 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Area**: Backend / Auth & Notifications (`server/db/postgresAdapter.ts`, `server/utils/aliases.ts`, `server/routes/authRoutes.ts`, `server/services/notificationScheduler.ts`)
 - **Resolution**:
   - Replaced `listUsers()` with targeted SQL methods (`findNameConflict`, `findTakenNames`, `listNotificationSubscribers`, `countNotificationSubscribers`) and updated alias generation, profile validation, and the 60-second notification scheduler to avoid loading full user tables.
+
+## REFACTOR-010: Split `postgresAdapter.ts` into Domain Repositories & Extract `placesService.ts`
+- **Severity**: Tech Debt / Maintainability
+- **Area**: Backend / Architecture (`server/db/client.ts`, `server/db/postgresAdapter.ts`, `server/db/repositories/usersRepo.ts`, `server/db/repositories/sessionsRepo.ts`, `server/db/repositories/activitiesRepo.ts`, `server/services/placesService.ts`, `server/routes/placesRoutes.ts`)
+- **Resolution**:
+  - Extracted shared Drizzle pool creation, migration runner, and row mappers into `server/db/client.ts`, split persistence into `UsersRepository`, `SessionsRepository`, and `ActivitiesRepository` under `server/db/repositories/`, and slimmed `server/db/postgresAdapter.ts` into a 42-line composition facade.
+  - Extracted Google Places / Photon OSM / Nominatim HTTP proxy, curated city list, and city search ranking from `server/routes/placesRoutes.ts` into `server/services/placesService.ts`, reducing `placesRoutes.ts` from 735 lines to 47 lines of thin Express contract bindings.

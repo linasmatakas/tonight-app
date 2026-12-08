@@ -4,7 +4,9 @@
 All PostgreSQL persistence files are colocated under `server/db/`:
 - `server/db/schema.ts` — Single source of truth for PostgreSQL tables, `IDENTITY` primary keys, foreign keys, and indexes (Drizzle ORM).
 - `server/db/migrations/` — Versioned SQL migration files generated from `schema.ts` (committed to Git).
-- `server/db/postgresAdapter.ts` — Direct transactional Neon PostgreSQL store (`Pool` + `drizzle-orm/neon-serverless`, migrations runner, `SELECT 1` health ping).
+- `server/db/client.ts` — Pooled Neon Drizzle client factory, migrations runner, and SQL-to-domain row mappers.
+- `server/db/repositories/` — Focused domain repositories (`usersRepo.ts`, `sessionsRepo.ts`, `activitiesRepo.ts`) owning transactional SQL queries.
+- `server/db/postgresAdapter.ts` — Thin facade composing the domain repositories plus `ping()` / `close()`.
 - `server/db/storeTypes.ts` — Strongly-typed input/outcome DTOs for persistence operations.
 - `server/db.ts` — Fail-fast database lifecycle facade (`initDatabase`, `getStore`, `pingDatabase`, `closeDatabase`).
 

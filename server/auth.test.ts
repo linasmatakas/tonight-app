@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AvatarColor, type User } from '#shared/types';
 import { getAuthenticatedUser, SESSION_TOUCH_INTERVAL_MS, SESSION_TTL_MS } from './auth';
 
-const mockStore = {
-  getSessionWithUser: vi.fn(),
-  touchSession: vi.fn(),
-  deleteSession: vi.fn(),
+const mockSessions = {
+  getWithUser: vi.fn(),
+  touch: vi.fn(),
+  delete: vi.fn(),
 };
 
 vi.mock('./db', () => ({
-  getStore: () => mockStore,
+  getStore: () => ({ sessions: mockSessions }),
 }));
 
 const sampleUser: User = {
@@ -37,7 +37,7 @@ describe('getAuthenticatedUser session touch throttling', () => {
 
   it('skips touchSession UPDATE when lastUsedAt is within the 15-minute throttle window', async () => {
     const now = Date.now();
-    mockStore.getSessionWithUser.mockResolvedValue({
+    mockSessions.getWithUser.mockResolvedValue({
       session: {
         userId: sampleUser.id,
         createdAt: now - 60_000,
@@ -49,12 +49,12 @@ describe('getAuthenticatedUser session touch throttling', () => {
 
     const user = await getAuthenticatedUser(createAuthReq('tok_fresh'));
     expect(user).toEqual(sampleUser);
-    expect(mockStore.touchSession).not.toHaveBeenCalled();
+    expect(mockSessions.touch).not.toHaveBeenCalled();
   });
 
   it('calls touchSession UPDATE when lastUsedAt exceeds the 15-minute throttle window', async () => {
     const now = Date.now();
-    mockStore.getSessionWithUser.mockResolvedValue({
+    mockSessions.getWithUser.mockResolvedValue({
       session: {
         userId: sampleUser.id,
         createdAt: now - SESSION_TOUCH_INTERVAL_MS - 5_000,
@@ -66,13 +66,13 @@ describe('getAuthenticatedUser session touch throttling', () => {
 
     const user = await getAuthenticatedUser(createAuthReq('tok_stale'));
     expect(user).toEqual(sampleUser);
-    expect(mockStore.touchSession).toHaveBeenCalledOnce();
-    expect(mockStore.touchSession).toHaveBeenCalledWith('tok_stale', expect.any(Number), expect.any(Number));
+    expect(mockSessions.touch).toHaveBeenCalledOnce();
+    expect(mockSessions.touch).toHaveBeenCalledWith('tok_stale', expect.any(Number), expect.any(Number));
   });
 
   it('deletes expired session and returns undefined', async () => {
     const now = Date.now();
-    mockStore.getSessionWithUser.mockResolvedValue({
+    mockSessions.getWithUser.mockResolvedValue({
       session: {
         userId: sampleUser.id,
         createdAt: now - SESSION_TTL_MS - 10_000,
@@ -84,7 +84,7 @@ describe('getAuthenticatedUser session touch throttling', () => {
 
     const user = await getAuthenticatedUser(createAuthReq('tok_expired'));
     expect(user).toBeUndefined();
-    expect(mockStore.deleteSession).toHaveBeenCalledWith('tok_expired');
-    expect(mockStore.touchSession).not.toHaveBeenCalled();
+    expect(mockSessions.delete).toHaveBeenCalledWith('tok_expired');
+    expect(mockSessions.touch).not.toHaveBeenCalled();
   });
 });

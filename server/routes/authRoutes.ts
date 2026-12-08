@@ -28,7 +28,7 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
   const cleanEmail = (email || '').trim().toLowerCase();
 
   if (purpose === 'register') {
-    const existing = await getStore().findUserByEmail(cleanEmail);
+    const existing = await getStore().users.findByEmail(cleanEmail);
     if (existing) {
       return res.status(400).json({ error: 'An account with this email already exists. Please sign in instead.' });
     }
@@ -105,10 +105,10 @@ bindContractRoute(
   authRouter,
   authContracts.registerWithEmail,
   async (_req, res, { body: { email, password, verificationCode, displayName, alias, useAlias } }) => {
-    const store = getStore();
+    const { users } = getStore();
     const cleanEmail = (email || '').trim().toLowerCase();
 
-    const existing = await store.findUserByEmail(cleanEmail);
+    const existing = await users.findByEmail(cleanEmail);
     if (existing) {
       return res.status(400).json({ error: 'An account with this email already exists. Please sign in.' });
     }
@@ -154,23 +154,23 @@ bindContractRoute(
       if (cleanDisplayName.length < 2 || cleanDisplayName.length > 30) {
         return res.status(400).json({ error: 'Display name must be between 2 and 30 characters' });
       }
-      const dispConflict = await store.findNameConflict(cleanDisplayName);
+      const dispConflict = await users.findNameConflict(cleanDisplayName);
       if (dispConflict.conflict) {
         return res.status(400).json({ error: dispConflict.message });
       }
     } else {
       const prefix = cleanEmail.split('@')[0];
       const candidate = prefix.charAt(0).toUpperCase() + prefix.slice(1);
-      if (!(await store.findNameConflict(candidate)).conflict) {
+      if (!(await users.findNameConflict(candidate)).conflict) {
         cleanDisplayName = candidate;
       }
     }
 
     // Validate Alias if provided, otherwise generate guaranteed unique alias
     let chosenAlias = (alias || '').trim();
-    const fallback = await generateUniqueAnonymousAlias((candidates) => store.findTakenNames(candidates));
+    const fallback = await generateUniqueAnonymousAlias((candidates) => users.findTakenNames(candidates));
     if (chosenAlias) {
-      const aliasConflict = await store.findNameConflict(chosenAlias);
+      const aliasConflict = await users.findNameConflict(chosenAlias);
       if (aliasConflict.conflict) {
         return res.status(400).json({ error: aliasConflict.message });
       }
@@ -179,7 +179,7 @@ bindContractRoute(
     }
 
     const hashedPassword = await hashPassword(password);
-    const newUser = await store.createUser(
+    const newUser = await users.create(
       {
         email: cleanEmail,
         displayName: cleanDisplayName || undefined,
@@ -206,17 +206,17 @@ bindContractRoute(
 
 // Login with Email strictly (Requires Password Verification, Secured with Bcrypt & Cryptographic Sessions)
 bindContractRoute(authRouter, authContracts.loginWithEmail, async (_req, res, { body: { email, password } }) => {
-  const store = getStore();
+  const { users } = getStore();
   const input = (email || '').trim().toLowerCase();
 
-  const user = await store.findUserByEmail(input);
+  const user = await users.findByEmail(input);
   if (!user) {
     return res.status(404).json({
       error: 'No account found for this email address. Please create an account.',
     });
   }
 
-  const expectedPassword = await store.getPasswordHash(user.id);
+  const expectedPassword = await users.getPasswordHash(user.id);
   if (!expectedPassword) {
     return res.status(401).json({ error: 'No password set for this account. Please reset password.' });
   }
@@ -244,7 +244,7 @@ bindContractRoute(authRouter, authContracts.logout, async (req, res) => {
 
 // List Test Accounts (For developer testing and quick-switching)
 bindContractRoute(authRouter, authContracts.getTestUsers, async (_req, res) => {
-  const testUsersWithPlans = await getStore().listTestUsersWithPlans();
+  const testUsersWithPlans = await getStore().activities.listTestUsersWithPlans();
   const testUsersList = testUsersWithPlans.map(({ user: u, plans }) => ({
     id: u.id,
     email: u.email,
@@ -275,7 +275,7 @@ bindContractRoute(
   authRouter,
   authContracts.updateProfile,
   async (_req, res, { user, body: { displayName, anonymousAlias, useAlias, avatarColor, city } }) => {
-    const store = getStore();
+    const { users } = getStore();
 
     let nextDisplayName: string | undefined;
     let clearDisplayName = false;
@@ -287,7 +287,7 @@ bindContractRoute(
         if (cleanDisplay.length < 2 || cleanDisplay.length > 30) {
           return res.status(400).json({ error: 'Display name must be between 2 and 30 characters.' });
         }
-        const conflict = await store.findNameConflict(cleanDisplay, user.id);
+        const conflict = await users.findNameConflict(cleanDisplay, user.id);
         if (conflict.conflict) {
           return res.status(400).json({ error: conflict.message });
         }
@@ -304,14 +304,14 @@ bindContractRoute(
       if (cleanAlias.length < 2 || cleanAlias.length > 30) {
         return res.status(400).json({ error: 'Alias must be between 2 and 30 characters.' });
       }
-      const conflict = await store.findNameConflict(cleanAlias, user.id);
+      const conflict = await users.findNameConflict(cleanAlias, user.id);
       if (conflict.conflict) {
         return res.status(400).json({ error: conflict.message });
       }
       nextAlias = cleanAlias;
     }
 
-    const updatedUser = await store.updateUserProfile(user.id, {
+    const updatedUser = await users.updateProfile(user.id, {
       ...(clearDisplayName ? { clearDisplayName: true } : {}),
       ...(nextDisplayName !== undefined ? { displayName: nextDisplayName } : {}),
       ...(syncDisplayNameOnActivities !== undefined ? { syncDisplayNameOnActivities } : {}),
@@ -327,11 +327,11 @@ bindContractRoute(
 
 // Regenerate Anonymous Persona
 bindContractRoute(authRouter, authContracts.regenerateAlias, async (_req, res, { user }) => {
-  const store = getStore();
+  const { users } = getStore();
   const { alias, avatarColor } = await generateUniqueAnonymousAlias((candidates) =>
-    store.findTakenNames(candidates, user.id),
+    users.findTakenNames(candidates, user.id),
   );
-  const updatedUser = await store.updateUserProfile(user.id, {
+  const updatedUser = await users.updateProfile(user.id, {
     anonymousAlias: alias,
     ...(!user.avatarColor ? { avatarColor } : {}),
   });
@@ -344,10 +344,10 @@ bindContractRoute(
   authRouter,
   authContracts.updateNotifications,
   async (_req, res, { user, body: { enabled, time, frequency, browserPermission, timezone, pushSubscription } }) => {
-    const store = getStore();
+    const { users } = getStore();
 
     if (enabled === false) {
-      const updatedUser = await store.updateUserNotifications(user.id, false, undefined);
+      const updatedUser = await users.updateNotifications(user.id, false, undefined);
       return res.json({ user: updatedUser ?? user, notificationsEnabled: false });
     }
 
@@ -371,7 +371,7 @@ bindContractRoute(
       lastNotifiedSlot: shouldResetHistory ? undefined : user.notificationSettings?.lastNotifiedSlot,
     };
 
-    const updatedUser = await store.updateUserNotifications(user.id, true, newPreferences);
+    const updatedUser = await users.updateNotifications(user.id, true, newPreferences);
 
     res.json({
       user: updatedUser ?? user,

@@ -41,7 +41,7 @@ describe('PostgresPersistenceStore', () => {
 
     expect(await store.ping()).toBe(true);
 
-    const user = await store.createUser(
+    const user = await store.users.create(
       {
         email: 'pg@example.com',
         anonymousAlias: 'Electric Owl',
@@ -83,8 +83,8 @@ describe('PostgresPersistenceStore', () => {
       async () => undefined,
     );
 
-    expect(await store.deleteSession('tok_abc')).toBe(true);
-    expect(await store.deleteSession('tok_missing')).toBe(false);
+    expect(await store.sessions.delete('tok_abc')).toBe(true);
+    expect(await store.sessions.delete('tok_missing')).toBe(false);
   });
 
   it('detects alias/displayName conflicts via targeted SQL query and counts notification subscribers', async () => {
@@ -111,18 +111,18 @@ describe('PostgresPersistenceStore', () => {
       async () => undefined,
     );
 
-    const aliasHit = await store.findNameConflict('neon owl #12');
+    const aliasHit = await store.users.findNameConflict('neon owl #12');
     expect(aliasHit.conflict).toBe(true);
     expect(aliasHit.message).toContain('alias');
 
-    const displayHit = await store.findNameConflict('Alice');
+    const displayHit = await store.users.findNameConflict('Alice');
     expect(displayHit.conflict).toBe(true);
     expect(displayHit.message).toContain('display name');
 
-    const clear = await store.findNameConflict('UniqueName');
+    const clear = await store.users.findNameConflict('UniqueName');
     expect(clear).toEqual({ conflict: false });
 
-    expect(await store.countNotificationSubscribers()).toBe(4);
+    expect(await store.users.countNotificationSubscribers()).toBe(4);
   });
 
   it('returns false from ping when PostgreSQL execute rejects', async () => {

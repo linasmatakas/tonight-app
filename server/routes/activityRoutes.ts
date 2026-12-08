@@ -99,7 +99,7 @@ bindContractRoute(
     const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
     const referenceDate = stringToDate(userTonightDate, true);
 
-    const { activities, plusOnes, usersById } = await getStore().listActivitiesBundle();
+    const { activities, plusOnes, usersById } = await getStore().activities.listBundle();
     let filtered = [...activities];
 
     // 6:00 AM Cutoff Filter:
@@ -205,7 +205,7 @@ bindContractRoute(
     const includePast = queryParams.includePast === true || queryParams.includePast === 'true';
     const userDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
 
-    const { activities, plusOnes } = await getStore().listActivitiesBundle();
+    const { activities, plusOnes } = await getStore().activities.listBundle();
 
     const result = queryActivitiesMap(
       {
@@ -242,7 +242,7 @@ bindContractRoute(
   async (_req, res, { query: queryParams, user }) => {
     const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
     const referenceDate = stringToDate(userTonightDate, true);
-    const slotEntries = await getStore().getUserTonightSlots(user.id, userTonightDate);
+    const slotEntries = await getStore().activities.getUserTonightSlots(user.id, userTonightDate);
     const activities = slotEntries.map(({ slot, activity, plusOneUserIds, authorUser }) => ({
       ...formatActivityResponse(activity, plusOneUserIds, authorUser, user.id, referenceDate),
       hasPlusOned: true,
@@ -266,7 +266,7 @@ bindContractRoute(
     const userTonightDate = parsedBody.userDate || getUserTonightDate();
     const referenceDate = stringToDate(userTonightDate, true);
     const { fromSlot, toSlot } = parsedBody;
-    const slotEntries = await getStore().moveTonightSlot(user.id, userTonightDate, fromSlot, toSlot);
+    const slotEntries = await getStore().activities.moveTonightSlot(user.id, userTonightDate, fromSlot, toSlot);
 
     res.json({
       activities: slotEntries.map(({ slot, activity, plusOneUserIds, authorUser }) => ({
@@ -285,7 +285,7 @@ bindContractRoute(activityRouter, activitiesContracts.getActivityById, async (_r
     return res.status(404).json({ error: 'Activity not found' });
   }
 
-  const detail = await getStore().getActivityDetail(activityId);
+  const detail = await getStore().activities.getDetail(activityId);
   if (!detail) {
     return res.status(404).json({ error: 'Activity not found' });
   }
@@ -330,7 +330,7 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
   const authorDisplayName = user.displayName || user.email.split('@')[0];
   const postAlias = user.anonymousAlias || 'Anonymous Night Owl';
 
-  const outcome = await getStore().addOrJoinActivity({
+  const outcome = await getStore().activities.addOrJoin({
     user,
     userTonightDate,
     preferredSlot: parsedBody.slot,
@@ -431,7 +431,7 @@ bindContractRoute(
     const userTonightDate = parsedBody.userDate || getUserTonightDate();
     const referenceDate = stringToDate(userTonightDate, true);
 
-    const outcome = await getStore().togglePlusOne({
+    const outcome = await getStore().activities.togglePlusOne({
       activityId,
       user,
       userTonightDate,
@@ -475,7 +475,7 @@ bindContractRoute(activityRouter, activitiesContracts.deleteActivity, async (_re
   }
 
   const referenceDate = stringToDate(getUserTonightDate(), true);
-  const outcome = await getStore().deleteOrLeaveActivity({
+  const outcome = await getStore().activities.deleteOrLeave({
     activityId,
     user,
     referenceDate,
