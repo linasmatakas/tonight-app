@@ -55,14 +55,6 @@ function compareTuples(a: ActivityCursorKey, b: ActivityCursorKey, sort: FeedSor
 }
 
 /**
- * Deterministic total ordering for feed activities with a strict unique `id` tiebreaker
- * so keyset pagination never skips or duplicates items across waves.
- */
-export function compareActivitiesBySort(a: StoredActivity, b: StoredActivity, sort: FeedSortOrder): number {
-  return compareTuples(toSortTuple(a, sort), toSortTuple(b, sort), sort);
-}
-
-/**
  * Encodes an activity's sort key tuple into an opaque base64url cursor token.
  */
 export function encodeActivityCursor(act: StoredActivity, sort: FeedSortOrder): string {

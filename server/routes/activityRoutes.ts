@@ -15,22 +15,12 @@ import {
 } from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/common';
 import { activitiesContracts } from '#shared/schemas/activities';
-import {
-  compareActivitiesBySort,
-  decodeActivityCursor,
-  encodeActivityCursor,
-  isActivityAfterCursor,
-} from '../utils/activityCursor';
-import { matchesCommonActivityFilters } from '../utils/activityFilters';
+import { decodeActivityCursor } from '../utils/activityCursor';
 import { getUserTonightDate, isActivityExpired, getTimeUntilLocalCutoff } from '#shared/utils/tonightCycle';
-import { hasValidCoordinates, parseMapBoundsParam } from '#shared/utils/geo';
+import { parseMapBoundsParam } from '#shared/utils/geo';
 import { stringToDate } from '#shared/utils/date';
 import { bindContractRoute } from '../middleware/contractMiddleware';
-import {
-  buildCityCoordsLookup,
-  isUnpinnedActivityInBounds,
-  queryActivitiesMap,
-} from '../services/activitySpatialService';
+import { queryActivitiesMap } from '../services/activitySpatialService';
 
 export const activityRouter = Router();
 
@@ -99,77 +89,39 @@ bindContractRoute(
     const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
     const referenceDate = stringToDate(userTonightDate, true);
 
-    const { activities, plusOnes, usersById } = await getStore().activities.listBundle();
-    let filtered = [...activities];
-
-    // 6:00 AM Cutoff Filter:
-    // Nightlife activities belong to the evening cycle until 6:00 AM the following morning in user's time.
-    // Unless includePast is explicitly requested, filter out expired activities.
-    if (!includePast) {
-      filtered = filtered.filter((act) => !isActivityExpired(stringToDate(act.date, true), referenceDate));
-    }
-
-    // Scope filter: 'home' is strictly separated from city and worldwide
-    if (scope === ScopeFilter.HOME) {
-      filtered = filtered.filter((act) => act.scope === PlanScope.HOME);
-    } else {
-      // City, Region, Worldwide: Strict separation - do NOT show private at-home activities
-      filtered = filtered.filter((act) => act.scope === PlanScope.CITY);
-
-      if (scope === ScopeFilter.CITY && city) {
-        const targetCity = city.trim().toLowerCase();
-        filtered = filtered.filter((act) => act.city?.toLowerCase() === targetCity);
-      }
-    }
-
-    // Category, time window, and free text search filters
-    filtered = filtered.filter((act) =>
-      matchesCommonActivityFilters(act, { category, normalizedQuery: q, timeWindow: queryParams.timeWindow }),
-    );
-
-    // Unpinned-only filter (plans without real coordinates, optionally scoped to active map viewport bounds)
-    if (unpinnedOnly) {
-      const parsedBounds = parseMapBoundsParam(queryParams.bounds);
-      const cityCoordsLookup = parsedBounds ? buildCityCoordsLookup(activities) : undefined;
-      filtered = filtered.filter((act) => {
-        if (hasValidCoordinates(act)) {
-          return false;
-        }
-        if (parsedBounds && cityCoordsLookup) {
-          return isUnpinnedActivityInBounds(act, parsedBounds, cityCoordsLookup, scope);
-        }
-        return true;
-      });
-    }
-
-    // Deterministic total sort (strict `id` tiebreaker for gap-free keyset pagination)
-    filtered.sort((a, b) => compareActivitiesBySort(a, b, sort));
-
-    const totalCount = filtered.length;
-
-    // Apply keyset cursor when paginating
-    let remaining = filtered;
+    let decodedCursor;
     if (queryParams.cursor !== undefined) {
       const decoded = decodeActivityCursor(queryParams.cursor, sort);
       if (!decoded.ok) {
         res.status(400).json({ error: decoded.error });
         return;
       }
-      remaining = filtered.filter((act) => isActivityAfterCursor(act, decoded.data));
+      decodedCursor = decoded.data;
     }
 
-    let pageItems = remaining;
-    let hasMore = false;
-    let nextCursor: string | undefined;
-
-    if (queryParams.limit !== undefined) {
-      hasMore = remaining.length > queryParams.limit;
-      pageItems = remaining.slice(0, queryParams.limit);
-      const lastItem = pageItems[pageItems.length - 1];
-      if (hasMore && lastItem) {
-        nextCursor = encodeActivityCursor(lastItem, sort);
-      }
-    }
+    const parsedBounds = unpinnedOnly ? parseMapBoundsParam(queryParams.bounds) : undefined;
+    const {
+      activities: pageItems,
+      totalCount,
+      hasMore,
+      nextCursor,
+      plusOnes,
+      usersById,
+    } = await getStore().activities.queryFeed({
+      scope,
+      city,
+      category,
+      timeWindow: queryParams.timeWindow,
+      normalizedQuery: q,
+      includePast,
+      unpinnedOnly,
+      bounds: parsedBounds,
+      sort,
+      cursor: decodedCursor,
+      limit: queryParams.limit,
+      userTonightDate,
+      currentUserId,
+    });
 
     // Anonymize & enrich response:
     // Never expose author's private email or user ID.
@@ -204,8 +156,24 @@ bindContractRoute(
     const scope = queryParams.scope || ScopeFilter.WORLDWIDE;
     const includePast = queryParams.includePast === true || queryParams.includePast === 'true';
     const userDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
+    const bounds = {
+      north: queryParams.north,
+      south: queryParams.south,
+      east: queryParams.east,
+      west: queryParams.west,
+    };
 
-    const { activities, plusOnes } = await getStore().activities.listBundle();
+    const { activities, plusOnes } = await getStore().activities.queryMapCandidates({
+      bounds,
+      scope,
+      city: queryParams.city,
+      category: queryParams.category,
+      timeWindow: queryParams.timeWindow,
+      normalizedQuery: (queryParams.q || '').trim().toLowerCase(),
+      includePast,
+      userDate,
+      currentUserId: user?.id,
+    });
 
     const result = queryActivitiesMap(
       {
@@ -213,12 +181,7 @@ bindContractRoute(
         plusOnes,
       },
       {
-        bounds: {
-          north: queryParams.north,
-          south: queryParams.south,
-          east: queryParams.east,
-          west: queryParams.west,
-        },
+        bounds,
         zoom: queryParams.zoom,
         scope,
         city: queryParams.city,

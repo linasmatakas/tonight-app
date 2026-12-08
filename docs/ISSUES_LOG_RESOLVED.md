@@ -233,3 +233,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Resolution**:
   - Extracted shared Drizzle pool creation, migration runner, and row mappers into `server/db/client.ts`, split persistence into `UsersRepository`, `SessionsRepository`, and `ActivitiesRepository` under `server/db/repositories/`, and slimmed `server/db/postgresAdapter.ts` into a 42-line composition facade.
   - Extracted Google Places / Photon OSM / Nominatim HTTP proxy, curated city list, and city search ranking from `server/routes/placesRoutes.ts` into `server/services/placesService.ts`, reducing `placesRoutes.ts` from 735 lines to 47 lines of thin Express contract bindings.
+
+## PERF-001: Push Feed & Map Activity Filtering, Sorting, and Pagination into SQL
+- **Severity**: High / Performance
+- **Area**: Backend / Persistence (`server/db/repositories/activitiesRepo.ts`, `server/db/storeTypes.ts`, `server/routes/activityRoutes.ts`, `server/utils/activityCursor.ts`)
+- **Resolution**:
+  - Replaced full-table `listBundle()` scans with SQL-level `queryFeed()` and `queryMapCandidates()` in `ActivitiesRepository`, pushing date/expiry cutoff, scope, city, category (including relax/cozy alias), timeWindow, ILIKE search, map bounding box, deterministic `ORDER BY`, tuple keyset cursor predicates, and `LIMIT (limit + 1)` directly into PostgreSQL.
+  - Scoped `activity_plus_ones` and author `users` lookups strictly to returned page/candidate IDs (and skipped `activity_plus_ones` queries completely for anonymous visitors).
+  - Removed `listBundle()` and unused `compareActivitiesBySort`, and added unit tests in `server/db/persistenceStore.test.ts`.

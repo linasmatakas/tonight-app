@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AvatarColor } from '#shared/types';
+import { AvatarColor, CityCategory, FeedSortOrder, PlanScope, ScopeFilter } from '#shared/types';
 import { PostgresPersistenceStore } from './postgresAdapter';
 
 describe('PostgresPersistenceStore', () => {
@@ -123,6 +123,119 @@ describe('PostgresPersistenceStore', () => {
     expect(clear).toEqual({ conflict: false });
 
     expect(await store.users.countNotificationSubscribers()).toBe(4);
+  });
+
+  it('queries feed in SQL with limit+1 pagination, nextCursor, and skips plus-ones for anonymous callers', async () => {
+    const limitSpy = vi.fn().mockResolvedValue([
+      {
+        id: 10,
+        userId: 1,
+        title: 'Late Jazz',
+        category: CityCategory.MUSIC,
+        venueOrPlace: 'Blue Note',
+        venueAddress: undefined,
+        lat: 40.73,
+        lng: -74.0,
+        city: 'New York',
+        region: 'NY',
+        country: 'US',
+        scope: PlanScope.CITY,
+        timeSlot: undefined,
+        vibe: undefined,
+        plusOnesCount: 5,
+        usedAlias: true,
+        anonymousAuthor: { alias: 'Neon Owl', avatarColor: AvatarColor.VIOLET, badgeIcon: 'Sparkles' },
+        createdAt: new Date('2026-12-08T19:00:00.000Z'),
+        date: '2026-12-08',
+      },
+      {
+        id: 9,
+        userId: 2,
+        title: 'Ramen Bar',
+        category: CityCategory.DINING,
+        venueOrPlace: 'Ippudo',
+        venueAddress: undefined,
+        lat: 40.731,
+        lng: -73.99,
+        city: 'New York',
+        region: 'NY',
+        country: 'US',
+        scope: PlanScope.CITY,
+        timeSlot: undefined,
+        vibe: undefined,
+        plusOnesCount: 3,
+        usedAlias: true,
+        anonymousAuthor: { alias: 'Starlit Fox', avatarColor: AvatarColor.CYAN, badgeIcon: 'Sparkles' },
+        createdAt: new Date('2026-12-08T18:00:00.000Z'),
+        date: '2026-12-08',
+      },
+    ]);
+
+    const fakeOrm = {
+      select: vi.fn((fields?: unknown) => ({
+        from: vi.fn(() => ({
+          where: vi.fn(() => {
+            if (fields && typeof fields === 'object' && 'total' in fields) {
+              return Promise.resolve([{ total: 12 }]);
+            }
+            // Author lookup returns only page author (id: 1)
+            const orderByObj = {
+              orderBy: vi.fn(() => ({
+                limit: limitSpy,
+              })),
+            };
+            // Also make it thenable for `select().from(usersTable).where(inArray(...))`
+            return Object.assign(
+              Promise.resolve([
+                {
+                  id: 1,
+                  email: 'a@example.com',
+                  displayName: 'Alice',
+                  anonymousAlias: 'Neon Owl',
+                  useAlias: true,
+                  isGuest: false,
+                  isEmailVerified: true,
+                  avatarColor: AvatarColor.VIOLET,
+                  city: 'New York',
+                  passwordHash: 'h',
+                  notificationsEnabled: false,
+                  notificationSettings: undefined,
+                  createdAt: new Date('2026-12-08T10:00:00.000Z'),
+                },
+              ]),
+              orderByObj,
+            );
+          }),
+        })),
+      })),
+    };
+
+    const store = new PostgresPersistenceStore(
+      fakeOrm as unknown as ConstructorParameters<typeof PostgresPersistenceStore>[0],
+      async () => undefined,
+    );
+
+    const result = await store.activities.queryFeed({
+      scope: ScopeFilter.CITY,
+      city: 'New York',
+      category: 'all',
+      normalizedQuery: '',
+      includePast: false,
+      unpinnedOnly: false,
+      sort: FeedSortOrder.TRENDING,
+      limit: 1,
+      userTonightDate: '2026-12-08',
+      currentUserId: undefined,
+    });
+
+    expect(limitSpy).toHaveBeenCalledWith(2);
+    expect(result.totalCount).toBe(12);
+    expect(result.activities).toHaveLength(1);
+    expect(result.activities[0].id).toBe(10);
+    expect(result.hasMore).toBe(true);
+    expect(result.nextCursor).toBeDefined();
+    expect(result.plusOnes).toEqual({});
+    expect(result.usersById.get(1)?.displayName).toBe('Alice');
   });
 
   it('returns false from ping when PostgreSQL execute rejects', async () => {

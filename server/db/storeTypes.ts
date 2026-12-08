@@ -3,11 +3,16 @@ import type {
   ActivityVibe,
   AnonymousAuthor,
   AvatarColor,
+  FeedSortOrder,
+  FeedTimeWindow,
+  MapBounds,
   PlanScope,
+  ScopeFilter,
   TimeSlot,
   User,
 } from '#shared/types';
 import type { StoredActivity } from '../types';
+import type { ActivityCursorKey } from '../utils/activityCursor';
 
 export const TONIGHT_SLOTS = [1, 2, 3] as const;
 
@@ -60,10 +65,41 @@ export interface ActivityDetailBundle {
   authorUser?: User;
 }
 
-export interface ActivitiesSnapshotBundle {
+export interface ActivityFeedQueryParams {
+  scope: ScopeFilter;
+  city: string;
+  category: string;
+  timeWindow?: FeedTimeWindow;
+  normalizedQuery: string;
+  includePast: boolean;
+  unpinnedOnly: boolean;
+  bounds?: MapBounds;
+  sort: FeedSortOrder;
+  cursor?: ActivityCursorKey;
+  limit?: number;
+  userTonightDate: string;
+  currentUserId?: number;
+}
+
+export interface ActivityFeedQueryResult {
   activities: StoredActivity[];
+  totalCount: number;
+  hasMore: boolean;
+  nextCursor?: string;
   plusOnes: Record<string, number[]>;
   usersById: Map<number, User>;
+}
+
+export interface ActivityMapQueryParams {
+  bounds: MapBounds;
+  scope: ScopeFilter;
+  city?: string;
+  category?: string;
+  timeWindow?: FeedTimeWindow;
+  normalizedQuery: string;
+  includePast: boolean;
+  userDate: string;
+  currentUserId?: number;
 }
 
 export interface TonightSlotActivity {
