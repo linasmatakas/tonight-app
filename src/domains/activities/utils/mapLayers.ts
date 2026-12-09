@@ -213,14 +213,15 @@ export function renderPinMarkersLayer({
         .map((cat) => `<span class="tonight-pin-dot tonight-map-pin--${cat}"></span>`)
         .join('');
       const isStackOpen = isListOpen && listSpotKey === group.spotKey;
+      const isStackPast = group.pins.every((pin) => Boolean(pin.isExpired));
 
       const stackHtml = `
         <div class="tonight-pin-shell">
-          <div class="tonight-pin-pill tonight-pin-pill--stack${isStackOpen ? ' tonight-pin-pill--selected' : ''}">
+          <div class="tonight-pin-pill tonight-pin-pill--stack${isStackPast ? ' tonight-pin-pill--past' : ''}${isStackOpen ? ' tonight-pin-pill--selected' : ''}">
             <span class="inline-flex items-center gap-0.5">${dotsHtml}</span>
             <span>×${group.pins.length}</span>
           </div>
-          <div class="tonight-pin-pointer tonight-pin-pointer--stack"></div>
+          <div class="tonight-pin-pointer tonight-pin-pointer--stack${isStackPast ? ' tonight-pin-pointer--past' : ''}"></div>
         </div>
       `;
 
@@ -247,17 +248,18 @@ export function renderPinMarkersLayer({
     }
 
     const pin = group.pins[0];
-    const isDoing = !pin.isExpired && pin.hasPlusOned;
+    const isPast = Boolean(pin.isExpired);
+    const isDoing = !isPast && pin.hasPlusOned;
     const isSelected = selectedPinId === pin.id;
     const pinIconHtml = `<span class="tonight-hex-icon"${isDoing ? ' style="color: var(--color-app-surface);"' : ''}>${getCategoryMarkerSvg(pin.category)}</span>`;
 
     const markerHtml = `
       <div class="tonight-pin-shell">
-        <div class="tonight-pin-pill${isDoing ? ' tonight-pin-pill--doing' : ''}${isSelected ? ' tonight-pin-pill--selected' : ''}">
+        <div class="tonight-pin-pill${isDoing ? ' tonight-pin-pill--doing' : isPast ? ' tonight-pin-pill--past' : ''}${isSelected ? ' tonight-pin-pill--selected' : ''}">
           ${pinIconHtml}
           <span>${pin.plusOnesCount}</span>
         </div>
-        <div class="tonight-pin-pointer${isDoing ? ' tonight-pin-pointer--doing' : ''}"></div>
+        <div class="tonight-pin-pointer${isDoing ? ' tonight-pin-pointer--doing' : isPast ? ' tonight-pin-pointer--past' : ''}"></div>
       </div>
     `;
 

@@ -237,7 +237,6 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
           <VenuePickerWithMap
             {...form.getField('venueOrPlace')}
             coordsStore={form.getFieldStore('coords')}
-            categoryStore={form.getFieldStore('category')}
             onSelectVenue={actionSelectVenue}
           />
         )}

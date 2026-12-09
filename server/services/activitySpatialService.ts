@@ -250,7 +250,6 @@ export function queryActivitiesMap(
           alias: authorDisplay,
           avatarColor:
             (authorUser && authorUser.avatarColor) || activity.anonymousAuthor?.avatarColor || AvatarColor.VIOLET,
-          badgeIcon: activity.anonymousAuthor?.badgeIcon || 'Sparkles',
         },
         createdAt: activity.createdAt instanceof Date ? activity.createdAt : new Date(activity.createdAt),
         date: activity.date,

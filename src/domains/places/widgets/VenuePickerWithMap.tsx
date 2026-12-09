@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Check, ChevronDown, Loader2, Star } from 'lucide-react';
 import {
-  ActivityCategory,
   PlaceSearchResult,
   Coordinates,
   LabelVariant,
@@ -24,12 +23,11 @@ import { VenueMapCanvas } from './VenueMapCanvas';
 
 export interface VenuePickerWithMapProps extends FormFieldBindingProps<string> {
   coordsStore: FormFieldStore<Coordinates | undefined>;
-  categoryStore?: FormFieldStore<ActivityCategory>;
   onSelectVenue?: (address?: string, coords?: Coordinates) => void;
 }
 
 export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactElement {
-  const { coordsStore, categoryStore: _categoryStore, onSelectVenue, ...fieldProps } = props;
+  const { coordsStore, onSelectVenue, ...fieldProps } = props;
   const { restProps } = useFormFieldProps(fieldProps);
   const { value: activeVenue = '', disabled, onChange } = restProps;
   const coords = useFormFieldValue(coordsStore);

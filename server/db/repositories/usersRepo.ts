@@ -180,7 +180,6 @@ export class UsersRepository {
             : {
                 alias: patch.syncDisplayNameOnActivities,
                 avatarColor: nextAvatarColor,
-                badgeIcon: 'Sparkles',
               };
           await tx.update(activitiesTable).set({ anonymousAuthor: nextAuthor }).where(eq(activitiesTable.id, act.id));
         }

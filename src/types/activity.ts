@@ -172,7 +172,6 @@ export enum ActivityCardMode {
 export interface AnonymousAuthor {
   alias: string; // e.g., "Neon Wanderer", "Midnight Reader", "Velvet Stargazer"
   avatarColor: AvatarColor;
-  badgeIcon: string; // Lucide icon name or emoji
 }
 
 export interface Activity {

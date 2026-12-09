@@ -120,7 +120,7 @@ export function MapPinListDrawer({
                   <div className="flex items-center gap-1.5 shrink-0">
                     {pin.isExpired && (
                       <Badge
-                        variant={BadgeVariant.WARNING}
+                        variant={BadgeVariant.MUTED}
                         size={BadgeSize.XS}
                         compact
                         leftIcon={<Icon icon={History} size={IconSize.XS} />}

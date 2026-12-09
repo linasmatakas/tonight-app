@@ -142,7 +142,7 @@ export const ActivityCard = React.memo(function ActivityCard({
             </Badge>
             {activity.isExpired && (
               <Badge
-                variant={BadgeVariant.WARNING}
+                variant={BadgeVariant.MUTED}
                 size={BadgeSize.SM}
                 leftIcon={<Icon icon={History} size={IconSize.XS} />}
                 title="Archived plan from a past night"

@@ -538,6 +538,19 @@
     0 8px 14px color-mix(in srgb, var(--color-app-surface) 75%, transparent);
 }
 
+.tonight-pin-pill--past {
+  background-color: var(--color-surface-secondary);
+  border-color: var(--color-line-strong);
+  color: var(--color-content-muted);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--color-app-surface) 90%, transparent),
+    0 4px 10px color-mix(in srgb, var(--color-app-surface) 75%, transparent);
+}
+
+.tonight-pin-pill--past .tonight-hex-icon {
+  color: var(--color-content-muted);
+}
+
 .tonight-pin-pill--selected {
   transform: scale(1.1);
   box-shadow:
@@ -570,6 +583,10 @@
 
 .tonight-pin-pointer--stack {
   background-color: var(--color-accent-secondary-fill);
+}
+
+.tonight-pin-pointer--past {
+  background-color: var(--color-line-strong);
 }
 
 .tonight-pin-shell:active .tonight-pin-pill {

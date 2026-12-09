@@ -4,7 +4,6 @@ import { StoredActivity } from '../types';
 import {
   ALL_FILTER,
   CityCategory,
-  HomeCategory,
   FeedSortOrder,
   ScopeFilter,
   PlanScope,
@@ -64,7 +63,6 @@ function formatActivityResponse(
     anonymousAuthor: {
       alias: authorDisplay,
       avatarColor: (authorUser && authorUser.avatarColor) || act.anonymousAuthor?.avatarColor || AvatarColor.VIOLET,
-      badgeIcon: act.anonymousAuthor?.badgeIcon || 'Sparkles',
     },
     createdAt: act.createdAt,
     date: act.date,
@@ -319,7 +317,6 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
       anonymousAuthor: {
         alias: useAliasForPost ? postAlias : authorDisplayName,
         avatarColor: user.avatarColor || AvatarColor.VIOLET,
-        badgeIcon: category === HomeCategory.WATCH ? 'Film' : category === CityCategory.EAT ? 'Utensils' : 'Sparkles',
       },
       createdAt: new Date(),
       date: today,

@@ -352,7 +352,6 @@ export function generateWorldHotzoneActivities(date: string, scale = 1): StoredA
         anonymousAuthor: {
           alias,
           avatarColor,
-          badgeIcon: 'Sparkles',
         },
         createdAt: new Date(Date.now() - Math.floor(rand() * 1000 * 60 * 300)),
         date,

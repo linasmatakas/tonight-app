@@ -63,19 +63,23 @@ export const ALL_CATEGORY_FILTER_OPTION: SelectableOption<AllFilter> = {
   accentColor: 'border-accent-fill bg-accent-surface text-accent-content neon-glow-accent-sm font-semibold',
 };
 
-export function buildCategorySelectableOption(cat: CategoryMeta): SelectableOption<ActivityCategory> {
+export function buildCategoryFilterOption(cat: CategoryMeta): SelectableOption<ActivityCategory> {
   return {
     value: cat.id,
     icon: <Icon icon={getCategoryIcon(cat.iconName)} size={IconSize.XS} className={cat.iconColor} />,
     label: cat.name,
-    sublabel: <span className="block line-clamp-2 leading-tight">{cat.tagline}</span>,
-    title: `${cat.name} — ${cat.tagline}`,
-    accentColor: cat.accentColor,
+    title: cat.tagline,
   };
 }
 
 export function buildCategoryOptionsForScope(scope?: ScopeFilter | PlanScope): SelectableOption<ActivityCategory>[] {
-  return getCategoriesForScope(scope).map(buildCategorySelectableOption);
+  return getCategoriesForScope(scope).map((cat) => ({
+    value: cat.id,
+    icon: <Icon icon={getCategoryIcon(cat.iconName)} size={IconSize.XS} className={cat.iconColor} />,
+    label: cat.name,
+    title: cat.tagline,
+    accentColor: cat.accentColor,
+  }));
 }
 
 /**

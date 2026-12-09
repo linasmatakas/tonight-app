@@ -38,7 +38,7 @@ import {
 import { cn } from '#shared/utils/classNames';
 import { CategoryFilterRail } from './CategoryFilterRail';
 import {
-  buildCategorySelectableOption,
+  buildCategoryFilterOption,
   buildFeedScopeOptions,
   buildFeedViewOptions,
   FEED_SORT_OPTIONS,
@@ -106,7 +106,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   );
   const viewOptions = useMemo(() => buildFeedViewOptions(isMobile, isHomeScope), [isMobile, isHomeScope]);
   const categoryOptions = useMemo(
-    () => getCategoriesForScope(activeScope).map(buildCategorySelectableOption),
+    () => getCategoriesForScope(activeScope).map(buildCategoryFilterOption),
     [activeScope],
   );
 

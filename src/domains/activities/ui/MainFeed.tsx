@@ -1,6 +1,6 @@
 import React, { Suspense, useCallback, useState } from 'react';
 import { Outlet } from '@tanstack/react-router';
-import { AlertTriangle, Compass, MoonStar, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertTriangle, Compass, MoonStar, RotateCcw } from 'lucide-react';
 import { useModal, useToast } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
@@ -89,10 +89,6 @@ export function MainFeed() {
     onRevealError: actionWaveRevealError,
   });
 
-  const actionOpenSuggestions = () => {
-    openModal(ModalType.SUGGESTIONS, { initialScope: scope });
-  };
-
   const actionOpenAuthCreate = () => {
     openModal(ModalType.AUTH, AuthPromptReason.CREATE);
   };
@@ -172,11 +168,6 @@ export function MainFeed() {
                   label: isGuest ? 'Register to Post Plan' : 'Post Tonight’s Plan',
                   icon: <Icon icon={MoonStar} size={IconSize.SM} />,
                   onClick: isGuest ? actionOpenAuthCreate : actionOpenAddActivity,
-                }}
-                secondaryAction={{
-                  label: 'Get Ideas',
-                  icon: <Icon icon={Sparkles} size={IconSize.SM} tone={IconTone.WARNING} />,
-                  onClick: actionOpenSuggestions,
                 }}
               />
             )}

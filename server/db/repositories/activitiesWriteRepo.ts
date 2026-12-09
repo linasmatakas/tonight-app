@@ -114,7 +114,6 @@ export class ActivitiesWriteRepository {
       anonymousAuthor: {
         alias: authorDisplay,
         avatarColor: nextAuthorUser.avatarColor || AvatarColor.VIOLET,
-        badgeIcon: activity.anonymousAuthor?.badgeIcon || 'Sparkles',
       },
     };
   }

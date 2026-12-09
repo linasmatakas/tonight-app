@@ -82,7 +82,6 @@ export const avatarColorSchema: z.ZodType<AvatarColor> = z.preprocess((val) => {
 export const anonymousAuthorSchema = z.object({
   alias: z.string(),
   avatarColor: avatarColorSchema,
-  badgeIcon: z.string(),
 }) satisfies z.ZodType<AnonymousAuthor>;
 
 export const pushSubscriptionSchema = z.object({
