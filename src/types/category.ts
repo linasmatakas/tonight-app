@@ -14,48 +14,77 @@ export enum PlanScope {
 
 export const SCOPE_FILTERS = [ScopeFilter.HOME, ScopeFilter.CITY, ScopeFilter.WORLDWIDE] as const;
 
-// Matching categories for City & Worldwide (strictly public/external, no at-home categories)
+// Verb-driven categories for City & Worldwide (15 + Other = 16)
 export enum CityCategory {
-  DINING = 'dining',
-  NIGHTLIFE = 'nightlife',
-  MUSIC = 'music',
-  MOVIES = 'movies',
-  OUTDOORS = 'outdoors',
-  CULTURE = 'culture',
-  GAMING = 'gaming',
+  EAT = 'eat',
+  DRINK = 'drink',
+  DANCE = 'dance',
+  LISTEN = 'listen',
+  WATCH = 'watch',
+  WALK = 'walk',
+  PLAY = 'play',
+  SEE = 'see',
+  HANG = 'hang',
+  EXPLORE = 'explore',
+  SWEAT = 'sweat',
+  LAUGH = 'laugh',
+  SHOP = 'shop',
+  SING = 'sing',
+  LEARN = 'learn',
+  OTHER = 'other',
 }
 
-// Simpler sub-categories tailored strictly for staying At Home
+// Verb-driven categories for staying At Home (15 + Other = 16)
 export enum HomeCategory {
-  RELAX = 'relax',
-  MOVIES = 'movies',
-  COOKING = 'cooking',
-  GAMING = 'gaming',
-  MUSIC = 'music',
-  CREATIVE = 'creative',
-  COZY = 'cozy', // Backward compatibility alias for relax
+  COOK = 'cook',
+  EAT = 'eat',
+  DRINK = 'drink',
+  WATCH = 'watch',
+  PLAY = 'play',
+  LISTEN = 'listen',
+  READ = 'read',
+  MAKE = 'make',
+  CHILL = 'chill',
+  TALK = 'talk',
+  SWEAT = 'sweat',
+  LEARN = 'learn',
+  WRITE = 'write',
+  RESET = 'reset',
+  SLEEP = 'sleep',
+  OTHER = 'other',
 }
 
 export type ActivityCategory = CityCategory | HomeCategory;
 
-export const ALL_ACTIVITY_CATEGORIES: readonly ActivityCategory[] = [
-  ...Object.values(CityCategory),
-  ...Object.values(HomeCategory),
-] as const;
+export const ALL_ACTIVITY_CATEGORIES: readonly ActivityCategory[] = Array.from(
+  new Set<ActivityCategory>([...Object.values(CityCategory), ...Object.values(HomeCategory)]),
+);
 
 export enum CategoryIconName {
   UTENSILS = 'Utensils',
   WINE = 'Wine',
+  DISC = 'Disc3',
   MUSIC = 'Music',
   FILM = 'Film',
-  SPARKLES = 'Sparkles',
-  TREES = 'Trees',
-  PALETTE = 'Palette',
+  FOOTPRINTS = 'Footprints',
   GAMEPAD = 'Gamepad2',
-  HOME = 'Home',
-  HEADPHONES = 'Headphones',
-  SOFA = 'Sofa',
+  PALETTE = 'Palette',
+  USERS = 'Users',
+  COMPASS = 'Compass',
+  DUMBBELL = 'Dumbbell',
+  LAUGH = 'Laugh',
+  SHOPPING_BAG = 'ShoppingBag',
+  MIC = 'Mic',
+  GRADUATION_CAP = 'GraduationCap',
+  SPARKLES = 'Sparkles',
   CHEF_HAT = 'ChefHat',
+  HEADPHONES = 'Headphones',
+  BOOK_OPEN = 'BookOpen',
+  SOFA = 'Sofa',
+  MESSAGE_CIRCLE = 'MessageCircle',
+  PEN_LINE = 'PenLine',
+  REFRESH_CW = 'RefreshCw',
+  MOON = 'Moon',
 }
 
 export interface CategoryMeta {
@@ -78,10 +107,4 @@ export enum ActivityVibe {
   SOLO = 'solo',
 }
 
-export const ACTIVITY_VIBES = [
-  ActivityVibe.CHILL,
-  ActivityVibe.SOCIAL,
-  ActivityVibe.ENERGETIC,
-  ActivityVibe.ROMANTIC,
-  ActivityVibe.SOLO,
-] as const;
+export const ACTIVITY_VIBES = Object.values(ActivityVibe) as ActivityVibe[];

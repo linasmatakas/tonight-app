@@ -1,4 +1,4 @@
-import { ActivityCategory, ActivityVibe, PlanScope, ScopeFilter, CategoryFilter } from './category';
+import { ActivityCategory, ActivityVibe, PlanScope, ScopeFilter } from './category';
 import { AvatarColor } from './ui';
 import { QueryParams } from './api';
 import { Coordinates } from './places';
@@ -67,8 +67,8 @@ export interface MapBounds {
   west: number;
 }
 
-export const HEX_OTHER_CATEGORY = 'other' as const;
-export type MapHexSliceCategory = ActivityCategory | typeof HEX_OTHER_CATEGORY;
+export const HEX_MORE_CATEGORY = 'more' as const;
+export type MapHexSliceCategory = ActivityCategory | typeof HEX_MORE_CATEGORY;
 
 export interface MapHexCategorySlice {
   category: MapHexSliceCategory;
@@ -121,7 +121,7 @@ export interface FetchActivitiesMapParams extends QueryParams {
   scope: ScopeFilter;
   city?: string;
   region?: string;
-  category: CategoryFilter;
+  category?: string;
   timeWindow?: FeedTimeWindow;
   userDate: string;
   q?: string;
@@ -243,7 +243,7 @@ export interface FetchActivitiesParams extends QueryParams {
   scope: ScopeFilter;
   city: string;
   region?: string;
-  category: CategoryFilter;
+  category?: string;
   timeWindow?: FeedTimeWindow;
   sort: FeedSortOrder;
   userDate: string;

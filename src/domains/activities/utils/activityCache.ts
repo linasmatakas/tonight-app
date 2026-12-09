@@ -1,18 +1,18 @@
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import {
-  ALL_FILTER,
   ActivityMapMode,
   FeedTimeWindow,
   PlanScope,
   ScopeFilter,
   type Activity,
-  type CategoryFilter,
+  type ActivityCategory,
   type FeedSortOrder,
   type GetActivitiesMapResponse,
   type GetActivitiesResponse,
   type GetMyTonightActivitiesResponse,
   type MapBounds,
 } from '#shared/types';
+import { serializeCategoryFilter } from '#shared/schemas/common';
 import { matchesTimeWindow } from '#shared/utils/activity';
 import { hasValidCoordinates } from '#shared/utils/geo';
 
@@ -26,7 +26,7 @@ export interface ActivitiesFeedQueryFilters {
   scope: ScopeFilter;
   city: string;
   region: string;
-  category: CategoryFilter;
+  categories: readonly ActivityCategory[];
   timeWindow?: FeedTimeWindow;
   sort: FeedSortOrder;
   userDate: string;
@@ -45,7 +45,7 @@ export interface ActivitiesMapQueryFilters {
   scope: ScopeFilter;
   city: string;
   region: string;
-  category: CategoryFilter;
+  categories: readonly ActivityCategory[];
   timeWindow?: FeedTimeWindow;
   userDate: string;
   q?: string;
@@ -65,7 +65,7 @@ export function buildActivitiesMapQueryKey(viewerKey: ViewerKey, filters: Activi
       scope: filters.scope,
       city: filters.city,
       region: filters.region,
-      category: filters.category,
+      category: serializeCategoryFilter([...filters.categories].sort()),
       timeWindow: filters.timeWindow ?? FeedTimeWindow.ALL,
       userDate: filters.userDate,
       q: filters.q ?? '',
@@ -90,7 +90,7 @@ export function buildActivitiesFeedQueryKey(viewerKey: ViewerKey, filters: Activ
       scope: filters.scope,
       city: filters.city,
       region: filters.region,
-      category: filters.category,
+      category: serializeCategoryFilter([...filters.categories].sort()),
       timeWindow: filters.timeWindow ?? FeedTimeWindow.ALL,
       sort: filters.sort,
       userDate: filters.userDate,
@@ -152,7 +152,7 @@ export function matchesFeedQueryFilters(activity: Activity, filters: ActivitiesF
   ) {
     return false;
   }
-  if (filters.category !== ALL_FILTER && activity.category !== filters.category) {
+  if (filters.categories.length > 0 && !filters.categories.includes(activity.category)) {
     return false;
   }
   if (!matchesTimeWindow(activity.timeSlot, filters.timeWindow)) {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { CategoryFilter, FeedSortOrder, FeedTimeWindow, GetActivitiesResponse, ScopeFilter } from '#shared/types';
+import { ActivityCategory, FeedSortOrder, FeedTimeWindow, GetActivitiesResponse, ScopeFilter } from '#shared/types';
+import { serializeCategoryFilter } from '#shared/schemas/common';
 import { getTimeUntilLocalCutoff, getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { err, ok, type Result } from '#shared/utils/result';
@@ -20,7 +21,7 @@ export interface ActivitiesFeedFilterInput {
   scope: ScopeFilter;
   city: string;
   region: string;
-  category: CategoryFilter;
+  categories: readonly ActivityCategory[];
   timeWindow: FeedTimeWindow;
   sort: FeedSortOrder;
   q: string;
@@ -42,7 +43,7 @@ function useFeedQueryKey(
         scope: filters.scope,
         city: filters.city,
         region: filters.region,
-        category: filters.category,
+        categories: filters.categories,
         timeWindow: filters.timeWindow,
         sort: filters.sort,
         userDate,
@@ -57,7 +58,7 @@ function useFeedQueryKey(
       filters.scope,
       filters.city,
       filters.region,
-      filters.category,
+      filters.categories,
       filters.timeWindow,
       filters.sort,
       userDate,
@@ -117,7 +118,7 @@ export function useActivitiesFeed({
           scope: filters.scope,
           city: filters.city,
           region: filters.region,
-          category: filters.category,
+          category: serializeCategoryFilter(filters.categories),
           timeWindow: filters.timeWindow !== FeedTimeWindow.ALL ? filters.timeWindow : undefined,
           sort: filters.sort,
           userDate,

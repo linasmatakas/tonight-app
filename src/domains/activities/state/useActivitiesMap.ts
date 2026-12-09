@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { CategoryFilter, FeedTimeWindow, GetActivitiesMapResponse, MapBounds, ScopeFilter } from '#shared/types';
+import { ActivityCategory, FeedTimeWindow, GetActivitiesMapResponse, MapBounds, ScopeFilter } from '#shared/types';
+import { serializeCategoryFilter } from '#shared/schemas/common';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { activitiesApi } from '../services/activitiesApi';
@@ -12,7 +13,7 @@ export interface ActivitiesMapFilterInput {
   scope: ScopeFilter;
   city: string;
   region: string;
-  category: CategoryFilter;
+  categories: readonly ActivityCategory[];
   timeWindow?: FeedTimeWindow;
   q: string;
   past: boolean;
@@ -49,7 +50,7 @@ export function useActivitiesMap({
         scope: filters.scope,
         city: filters.city,
         region: filters.region,
-        category: filters.category,
+        categories: filters.categories,
         timeWindow: filters.timeWindow,
         userDate,
         q: trimmedSearch,
@@ -62,7 +63,7 @@ export function useActivitiesMap({
       filters.scope,
       filters.city,
       filters.region,
-      filters.category,
+      filters.categories,
       filters.timeWindow,
       userDate,
       trimmedSearch,
@@ -94,7 +95,7 @@ export function useActivitiesMap({
           scope: filters.scope,
           city: filters.city,
           region: filters.region,
-          category: filters.category,
+          category: serializeCategoryFilter(filters.categories),
           timeWindow: filters.timeWindow !== FeedTimeWindow.ALL ? filters.timeWindow : undefined,
           userDate,
           q: trimmedSearch,

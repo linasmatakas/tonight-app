@@ -31,14 +31,14 @@ import {
 
 function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { scope, category, timeWindow, sort, q, past, unpinned, mapBoundsParam } = useFeedFilters();
+  const { scope, categories, timeWindow, sort, q, past, unpinned, mapBoundsParam } = useFeedFilters();
 
   return useMemo(
     () => ({
       scope,
       city: selectedCity.city,
       region: selectedCity.region,
-      category,
+      categories,
       timeWindow,
       sort,
       q,
@@ -46,7 +46,7 @@ function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
       unpinned: Boolean(unpinned),
       bounds: unpinned ? mapBoundsParam : undefined,
     }),
-    [scope, selectedCity.city, selectedCity.region, category, timeWindow, sort, q, past, unpinned, mapBoundsParam],
+    [scope, selectedCity.city, selectedCity.region, categories, timeWindow, sort, q, past, unpinned, mapBoundsParam],
   );
 }
 
@@ -77,19 +77,19 @@ export function useActivitiesMapView(bounds?: MapBounds, zoom?: number) {
   const user = useAuth((s) => s.user);
   const authLoading = useAuth((s) => s.loading);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { scope, category, timeWindow, q, past, view } = useFeedFilters();
+  const { scope, categories, timeWindow, q, past, view } = useFeedFilters();
 
   const filters: ActivitiesMapFilterInput = useMemo(
     () => ({
       scope,
       city: selectedCity.city,
       region: selectedCity.region,
-      category,
+      categories,
       timeWindow,
       q,
       past: Boolean(past),
     }),
-    [scope, selectedCity.city, selectedCity.region, category, timeWindow, q, past],
+    [scope, selectedCity.city, selectedCity.region, categories, timeWindow, q, past],
   );
 
   return useActivitiesMap({

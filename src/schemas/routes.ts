@@ -1,17 +1,17 @@
 import { z } from 'zod';
-import {
-  ALL_FILTER,
-  CityCategory,
-  FeedSortOrder,
-  FeedTimeWindow,
-  FeedViewMode,
-  HomeCategory,
-  ScopeFilter,
-} from '#shared/types';
+import { ALL_FILTER, FeedSortOrder, FeedTimeWindow, FeedViewMode, ScopeFilter } from '#shared/types';
+import { activityCategorySchema, parseCategoryFilterList, serializeCategoryFilter } from './common';
 
 const FEED_QUERY_MAX_LENGTH = 100;
 
-const categoryFilterSchema = z.union([z.literal(ALL_FILTER), z.nativeEnum(CityCategory), z.nativeEnum(HomeCategory)]);
+const categoryQueryParamSchema = z
+  .union([z.string(), z.array(z.string())])
+  .transform((val) => {
+    const serialized = serializeCategoryFilter(parseCategoryFilterList(val));
+    return serialized === ALL_FILTER ? undefined : serialized;
+  })
+  .optional()
+  .catch(undefined);
 
 const optionalBooleanParamSchema = z
   .union([z.boolean(), z.enum(['true', 'false'])])
@@ -25,7 +25,7 @@ const optionalBooleanParamSchema = z
  */
 export const feedSearchSchema = z.object({
   scope: z.nativeEnum(ScopeFilter).optional().catch(undefined),
-  category: categoryFilterSchema.optional().catch(undefined),
+  category: categoryQueryParamSchema,
   timeWindow: z.nativeEnum(FeedTimeWindow).optional().catch(undefined),
   sort: z.nativeEnum(FeedSortOrder).optional().catch(undefined),
   q: z.string().trim().max(FEED_QUERY_MAX_LENGTH).optional().catch(undefined),
@@ -47,7 +47,7 @@ export type FeedSearchParams = z.infer<typeof feedSearchSchema>;
  */
 export const feedFilterFormSchema = z.object({
   scope: z.nativeEnum(ScopeFilter),
-  category: categoryFilterSchema,
+  categories: z.array(activityCategorySchema),
   timeWindow: z.nativeEnum(FeedTimeWindow),
   sort: z.nativeEnum(FeedSortOrder),
   q: z.string().max(FEED_QUERY_MAX_LENGTH),

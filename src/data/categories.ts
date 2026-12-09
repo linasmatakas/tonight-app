@@ -14,179 +14,324 @@ import {
 } from '#shared/types';
 
 // ----------------------------------------------------
-// 1. MATCHING CATEGORIES FOR CITY & WORLDWIDE
+// 1. CITY & WORLDWIDE VERB CATEGORIES (15 + Other = 16)
 // Strictly public, nocturnal, external activities.
-// NO at-home sub categories here!
 // ----------------------------------------------------
 export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> = {
-  [CityCategory.DINING]: {
-    id: CityCategory.DINING,
-    name: 'Dining & Food',
+  [CityCategory.EAT]: {
+    id: CityCategory.EAT,
+    name: 'Eat',
     iconName: CategoryIconName.UTENSILS,
     emoji: '🍜',
-    tagline: 'Midnight ramen, secret supper clubs, taco runs, bakeries',
+    tagline: 'Dining & food',
     accentColor: 'text-content-secondary bg-rose-500/8 border-rose-400/25',
     iconColor: 'text-rose-400/80',
   },
-  [CityCategory.NIGHTLIFE]: {
-    id: CityCategory.NIGHTLIFE,
-    name: 'Nightlife & Bars',
+  [CityCategory.DRINK]: {
+    id: CityCategory.DRINK,
+    name: 'Drink',
     iconName: CategoryIconName.WINE,
     emoji: '🍸',
-    tagline: 'Speakeasies, rooftop cocktails, craft taprooms, vinyl lounges',
+    tagline: 'Bars, cocktails & late cafés',
     accentColor: 'text-content-secondary bg-violet-500/8 border-violet-400/25',
     iconColor: 'text-violet-400/80',
   },
-  [CityCategory.MUSIC]: {
-    id: CityCategory.MUSIC,
-    name: 'Live Music & Gigs',
+  [CityCategory.DANCE]: {
+    id: CityCategory.DANCE,
+    name: 'Dance',
+    iconName: CategoryIconName.DISC,
+    emoji: '🪩',
+    tagline: 'Clubs, DJs & late-night parties',
+    accentColor: 'text-content-secondary bg-fuchsia-500/8 border-fuchsia-400/25',
+    iconColor: 'text-fuchsia-400/80',
+  },
+  [CityCategory.LISTEN]: {
+    id: CityCategory.LISTEN,
+    name: 'Listen',
     iconName: CategoryIconName.MUSIC,
     emoji: '🎷',
-    tagline: 'Underground jazz, indie rock, DJ sets, electronic beats',
+    tagline: 'Live music & gigs',
     accentColor: 'text-content-secondary bg-cyan-500/8 border-cyan-400/25',
     iconColor: 'text-cyan-400/80',
   },
-  [CityCategory.MOVIES]: {
-    id: CityCategory.MOVIES,
-    name: 'Movies & Cinema',
+  [CityCategory.WATCH]: {
+    id: CityCategory.WATCH,
+    name: 'Watch',
     iconName: CategoryIconName.FILM,
     emoji: '🎬',
-    tagline: '70mm IMAX, indie cinema, 35mm film revivals, open-air screenings',
+    tagline: 'Movies, cinema & screenings',
     accentColor: 'text-content-secondary bg-amber-500/8 border-amber-400/25',
     iconColor: 'text-amber-400/80',
   },
-  [CityCategory.OUTDOORS]: {
-    id: CityCategory.OUTDOORS,
-    name: 'Outdoors & Sky',
-    iconName: CategoryIconName.TREES,
-    emoji: '🌲',
-    tagline: 'Stargazing points, waterfront walks, scenic night skylines',
+  [CityCategory.WALK]: {
+    id: CityCategory.WALK,
+    name: 'Walk',
+    iconName: CategoryIconName.FOOTPRINTS,
+    emoji: '🌙',
+    tagline: 'Parks, waterfronts & outdoors',
     accentColor: 'text-content-secondary bg-emerald-500/8 border-emerald-400/25',
     iconColor: 'text-emerald-400/80',
   },
-  [CityCategory.CULTURE]: {
-    id: CityCategory.CULTURE,
-    name: 'Arts & Culture',
+  [CityCategory.PLAY]: {
+    id: CityCategory.PLAY,
+    name: 'Play',
+    iconName: CategoryIconName.GAMEPAD,
+    emoji: '🕹️',
+    tagline: 'Games, arcades & bowling',
+    accentColor: 'text-content-secondary bg-purple-500/8 border-purple-400/25',
+    iconColor: 'text-purple-400/80',
+  },
+  [CityCategory.SEE]: {
+    id: CityCategory.SEE,
+    name: 'See',
     iconName: CategoryIconName.PALETTE,
     emoji: '🎨',
-    tagline: 'Museum late nights, comedy cellars, gallery walks, poetry slams',
+    tagline: 'Art, galleries & culture',
     accentColor: 'text-content-secondary bg-sky-500/8 border-sky-400/25',
     iconColor: 'text-sky-400/80',
   },
-  [CityCategory.GAMING]: {
-    id: CityCategory.GAMING,
-    name: 'Gaming & Arcades',
-    iconName: CategoryIconName.GAMEPAD,
-    emoji: '🕹️',
-    tagline: 'Retro arcades, board game cafes, pinball parlors, esports bars',
-    accentColor: 'text-content-secondary bg-fuchsia-500/8 border-fuchsia-400/25',
-    iconColor: 'text-fuchsia-400/80',
+  [CityCategory.HANG]: {
+    id: CityCategory.HANG,
+    name: 'Hang',
+    iconName: CategoryIconName.USERS,
+    emoji: '🌆',
+    tagline: 'Rooftops, lounges & catching up',
+    accentColor: 'text-content-secondary bg-indigo-500/8 border-indigo-400/25',
+    iconColor: 'text-indigo-400/80',
+  },
+  [CityCategory.EXPLORE]: {
+    id: CityCategory.EXPLORE,
+    name: 'Explore',
+    iconName: CategoryIconName.COMPASS,
+    emoji: '🧭',
+    tagline: 'Night drives, viewpoints & wandering',
+    accentColor: 'text-content-secondary bg-teal-500/8 border-teal-400/25',
+    iconColor: 'text-teal-400/80',
+  },
+  [CityCategory.SWEAT]: {
+    id: CityCategory.SWEAT,
+    name: 'Sweat',
+    iconName: CategoryIconName.DUMBBELL,
+    emoji: '🏋️',
+    tagline: 'Sports, gym, climbing & active nights',
+    accentColor: 'text-content-secondary bg-lime-500/8 border-lime-400/25',
+    iconColor: 'text-lime-400/80',
+  },
+  [CityCategory.LAUGH]: {
+    id: CityCategory.LAUGH,
+    name: 'Laugh',
+    iconName: CategoryIconName.LAUGH,
+    emoji: '🎤',
+    tagline: 'Comedy clubs, stand-up & improv',
+    accentColor: 'text-content-secondary bg-yellow-500/8 border-yellow-400/25',
+    iconColor: 'text-yellow-400/80',
+  },
+  [CityCategory.SHOP]: {
+    id: CityCategory.SHOP,
+    name: 'Shop',
+    iconName: CategoryIconName.SHOPPING_BAG,
+    emoji: '🛍️',
+    tagline: 'Night markets, vinyl & late browsing',
+    accentColor: 'text-content-secondary bg-pink-500/8 border-pink-400/25',
+    iconColor: 'text-pink-400/80',
+  },
+  [CityCategory.SING]: {
+    id: CityCategory.SING,
+    name: 'Sing',
+    iconName: CategoryIconName.MIC,
+    emoji: '🎙️',
+    tagline: 'Karaoke & open mic',
+    accentColor: 'text-content-secondary bg-orange-500/8 border-orange-400/25',
+    iconColor: 'text-orange-400/80',
+  },
+  [CityCategory.LEARN]: {
+    id: CityCategory.LEARN,
+    name: 'Learn',
+    iconName: CategoryIconName.GRADUATION_CAP,
+    emoji: '🧠',
+    tagline: 'Workshops, talks, tastings & trivia nights',
+    accentColor: 'text-content-secondary bg-blue-500/8 border-blue-400/25',
+    iconColor: 'text-blue-400/80',
+  },
+  [CityCategory.OTHER]: {
+    id: CityCategory.OTHER,
+    name: 'Other',
+    iconName: CategoryIconName.SPARKLES,
+    emoji: '✨',
+    tagline: 'Spontaneous & off-script nights',
+    accentColor: 'text-content-secondary bg-surface-tertiary/60 border-line-strong',
+    iconColor: 'text-content-muted',
   },
 };
 
 // ----------------------------------------------------
-// 2. SIMPLER SUB-CATEGORIES TAILORED FOR AT HOME
-// Distinct, simple, staying-in categories.
+// 2. AT HOME VERB CATEGORIES (15 + Other = 16)
+// Tailored for staying in tonight.
 // ----------------------------------------------------
 export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
-  [HomeCategory.RELAX]: {
-    id: HomeCategory.RELAX,
-    name: 'Relax & Unwind',
-    iconName: CategoryIconName.SOFA,
-    emoji: '🛋️',
-    tagline: 'Reading nooks, hot baths, tea rituals, quiet downtime',
-    accentColor: 'text-content-secondary bg-orange-500/8 border-orange-400/25',
-    iconColor: 'text-orange-400/80',
-  },
-  [CityCategory.MOVIES]: {
-    id: CityCategory.MOVIES,
-    name: 'Movies & Shows',
-    iconName: CategoryIconName.FILM,
-    emoji: '🎬',
-    tagline: 'Blanket fort marathons, anime binge, docuseries, streaming',
-    accentColor: 'text-content-secondary bg-amber-500/8 border-amber-400/25',
-    iconColor: 'text-amber-400/80',
-  },
-  [HomeCategory.COOKING]: {
-    id: HomeCategory.COOKING,
-    name: 'Food & Cooking',
+  [HomeCategory.COOK]: {
+    id: HomeCategory.COOK,
+    name: 'Cook',
     iconName: CategoryIconName.CHEF_HAT,
     emoji: '🍳',
-    tagline: 'Handmade pasta, skillet pizza, late-night ramen, comfort baking',
+    tagline: 'Recipes, baking & late-night snacks',
     accentColor: 'text-content-secondary bg-rose-500/8 border-rose-400/25',
     iconColor: 'text-rose-400/80',
   },
-  [CityCategory.GAMING]: {
-    id: CityCategory.GAMING,
-    name: 'Gaming',
+  [HomeCategory.EAT]: {
+    id: HomeCategory.EAT,
+    name: 'Eat',
+    iconName: CategoryIconName.UTENSILS,
+    emoji: '🥡',
+    tagline: 'Takeout, delivery & comfort feasts',
+    accentColor: 'text-content-secondary bg-orange-500/8 border-orange-400/25',
+    iconColor: 'text-orange-400/80',
+  },
+  [HomeCategory.DRINK]: {
+    id: HomeCategory.DRINK,
+    name: 'Drink',
+    iconName: CategoryIconName.WINE,
+    emoji: '🍵',
+    tagline: 'Tea rituals, wine & home cocktails',
+    accentColor: 'text-content-secondary bg-violet-500/8 border-violet-400/25',
+    iconColor: 'text-violet-400/80',
+  },
+  [HomeCategory.WATCH]: {
+    id: HomeCategory.WATCH,
+    name: 'Watch',
+    iconName: CategoryIconName.FILM,
+    emoji: '🎬',
+    tagline: 'Movies, shows & anime binges',
+    accentColor: 'text-content-secondary bg-amber-500/8 border-amber-400/25',
+    iconColor: 'text-amber-400/80',
+  },
+  [HomeCategory.PLAY]: {
+    id: HomeCategory.PLAY,
+    name: 'Play',
     iconName: CategoryIconName.GAMEPAD,
     emoji: '🎮',
-    tagline: 'Co-op games, tabletop campaigns, cozy Switch sessions',
+    tagline: 'Video games, co-op & board games',
     accentColor: 'text-content-secondary bg-fuchsia-500/8 border-fuchsia-400/25',
     iconColor: 'text-fuchsia-400/80',
   },
-  [CityCategory.MUSIC]: {
-    id: CityCategory.MUSIC,
-    name: 'Music & Audio',
+  [HomeCategory.LISTEN]: {
+    id: HomeCategory.LISTEN,
+    name: 'Listen',
     iconName: CategoryIconName.HEADPHONES,
     emoji: '🎧',
-    tagline: 'Vinyl in the dark, lofi chillhop, acoustic jams, podcasts',
+    tagline: 'Vinyl, playlists, podcasts & audiobooks',
     accentColor: 'text-content-secondary bg-cyan-500/8 border-cyan-400/25',
     iconColor: 'text-cyan-400/80',
   },
-  [HomeCategory.CREATIVE]: {
-    id: HomeCategory.CREATIVE,
-    name: 'Hobbies & Crafts',
+  [HomeCategory.READ]: {
+    id: HomeCategory.READ,
+    name: 'Read',
+    iconName: CategoryIconName.BOOK_OPEN,
+    emoji: '📖',
+    tagline: 'Books, comics & late-night chapters',
+    accentColor: 'text-content-secondary bg-emerald-500/8 border-emerald-400/25',
+    iconColor: 'text-emerald-400/80',
+  },
+  [HomeCategory.MAKE]: {
+    id: HomeCategory.MAKE,
+    name: 'Make',
     iconName: CategoryIconName.PALETTE,
     emoji: '🎨',
-    tagline: 'Watercolor painting, Lego building, creative writing, journaling',
+    tagline: 'Art, crafts, DIY & building',
     accentColor: 'text-content-secondary bg-sky-500/8 border-sky-400/25',
     iconColor: 'text-sky-400/80',
   },
-  // Backward compatibility alias for 'cozy'
-  [HomeCategory.COZY]: {
-    id: HomeCategory.COZY,
-    name: 'Relax & Unwind',
-    iconName: CategoryIconName.HOME,
+  [HomeCategory.CHILL]: {
+    id: HomeCategory.CHILL,
+    name: 'Chill',
+    iconName: CategoryIconName.SOFA,
     emoji: '🛋️',
-    tagline: 'Reading nooks, hot baths, tea rituals, quiet downtime',
-    accentColor: 'text-content-secondary bg-orange-500/8 border-orange-400/25',
-    iconColor: 'text-orange-400/80',
+    tagline: 'Hot baths, lounging & doing nothing',
+    accentColor: 'text-content-secondary bg-teal-500/8 border-teal-400/25',
+    iconColor: 'text-teal-400/80',
+  },
+  [HomeCategory.TALK]: {
+    id: HomeCategory.TALK,
+    name: 'Talk',
+    iconName: CategoryIconName.MESSAGE_CIRCLE,
+    emoji: '💬',
+    tagline: 'Friends over, voice calls & deep chats',
+    accentColor: 'text-content-secondary bg-pink-500/8 border-pink-400/25',
+    iconColor: 'text-pink-400/80',
+  },
+  [HomeCategory.SWEAT]: {
+    id: HomeCategory.SWEAT,
+    name: 'Sweat',
+    iconName: CategoryIconName.DUMBBELL,
+    emoji: '🧘',
+    tagline: 'Home workouts, yoga & stretching',
+    accentColor: 'text-content-secondary bg-lime-500/8 border-lime-400/25',
+    iconColor: 'text-lime-400/80',
+  },
+  [HomeCategory.LEARN]: {
+    id: HomeCategory.LEARN,
+    name: 'Learn',
+    iconName: CategoryIconName.GRADUATION_CAP,
+    emoji: '💻',
+    tagline: 'Courses, coding, languages & tinkering',
+    accentColor: 'text-content-secondary bg-blue-500/8 border-blue-400/25',
+    iconColor: 'text-blue-400/80',
+  },
+  [HomeCategory.WRITE]: {
+    id: HomeCategory.WRITE,
+    name: 'Write',
+    iconName: CategoryIconName.PEN_LINE,
+    emoji: '✍️',
+    tagline: 'Journaling, notes & creative writing',
+    accentColor: 'text-content-secondary bg-yellow-500/8 border-yellow-400/25',
+    iconColor: 'text-yellow-400/80',
+  },
+  [HomeCategory.RESET]: {
+    id: HomeCategory.RESET,
+    name: 'Reset',
+    iconName: CategoryIconName.REFRESH_CW,
+    emoji: '🧺',
+    tagline: 'Tidying, meal prep & setting up tomorrow',
+    accentColor: 'text-content-secondary bg-purple-500/8 border-purple-400/25',
+    iconColor: 'text-purple-400/80',
+  },
+  [HomeCategory.SLEEP]: {
+    id: HomeCategory.SLEEP,
+    name: 'Sleep',
+    iconName: CategoryIconName.MOON,
+    emoji: '😴',
+    tagline: 'Early bed, naps & full recharge',
+    accentColor: 'text-content-secondary bg-indigo-500/8 border-indigo-400/25',
+    iconColor: 'text-indigo-400/80',
+  },
+  [HomeCategory.OTHER]: {
+    id: HomeCategory.OTHER,
+    name: 'Other',
+    iconName: CategoryIconName.SPARKLES,
+    emoji: '✨',
+    tagline: 'Anything else at home',
+    accentColor: 'text-content-secondary bg-surface-tertiary/60 border-line-strong',
+    iconColor: 'text-content-muted',
   },
 };
 
 // Global unified categories map for lookup
 export const CATEGORIES: Record<ActivityCategory, CategoryMeta> = {
-  ...CITY_AND_WORLDWIDE_CATEGORIES,
   ...HOME_CATEGORIES,
+  ...CITY_AND_WORLDWIDE_CATEGORIES,
 };
 
+const CITY_CATEGORY_LIST: CategoryMeta[] = Object.values(CITY_AND_WORLDWIDE_CATEGORIES);
+const HOME_CATEGORY_LIST: CategoryMeta[] = Object.values(HOME_CATEGORIES);
+
 /**
- * Returns the relevant list of categories for the selected scope:
- * - ScopeFilter.HOME / PlanScope.HOME: Returns simpler at-home sub categories (Relax, Movies, Cooking, Gaming, Music, Creative)
- * - City, Region, Worldwide: Returns matching 7 public categories (Dining, Nightlife, Music, Movies, Outdoors, Culture, Gaming)
+ * Returns the 16 verb categories (15 + Other) for the selected scope.
  */
 export function getCategoriesForScope(scope?: ScopeFilter | PlanScope): CategoryMeta[] {
   if (scope === ScopeFilter.HOME || scope === PlanScope.HOME) {
-    return [
-      HOME_CATEGORIES.relax,
-      HOME_CATEGORIES.movies,
-      HOME_CATEGORIES.cooking,
-      HOME_CATEGORIES.gaming,
-      HOME_CATEGORIES.music,
-      HOME_CATEGORIES.creative,
-    ];
+    return HOME_CATEGORY_LIST;
   }
-  // City, Region, and Worldwide match identically
-  return [
-    CITY_AND_WORLDWIDE_CATEGORIES.dining,
-    CITY_AND_WORLDWIDE_CATEGORIES.nightlife,
-    CITY_AND_WORLDWIDE_CATEGORIES.music,
-    CITY_AND_WORLDWIDE_CATEGORIES.movies,
-    CITY_AND_WORLDWIDE_CATEGORIES.outdoors,
-    CITY_AND_WORLDWIDE_CATEGORIES.culture,
-    CITY_AND_WORLDWIDE_CATEGORIES.gaming,
-  ];
+  return CITY_CATEGORY_LIST;
 }
 
 /**
@@ -199,19 +344,14 @@ export function isCategoryValidForScope(
   if (typeof category !== 'string') {
     return false;
   }
-  return getCategoriesForScope(scope).some(
-    (cat) => cat.id === category || (scope === PlanScope.HOME && category === HomeCategory.COZY),
-  );
+  return getCategoriesForScope(scope).some((cat) => cat.id === category);
 }
 
 /**
  * Resolves a guaranteed valid ActivityCategory for the specified scope,
  * falling back to the scope's primary default category if invalid or omitted.
  */
-export function resolveCategoryForScope(
-  category: unknown,
-  scope: ScopeFilter | PlanScope,
-): ActivityCategory {
+export function resolveCategoryForScope(category: unknown, scope: ScopeFilter | PlanScope): ActivityCategory {
   const categories = getCategoriesForScope(scope);
   if (typeof category === 'string' && categories.some((cat) => cat.id === category)) {
     return category as ActivityCategory;
@@ -224,25 +364,9 @@ export function resolveCategoryForScope(
  */
 export function getCategoryMeta(id: ActivityCategory, scope?: ScopeFilter | PlanScope): CategoryMeta {
   if (scope === ScopeFilter.HOME || scope === PlanScope.HOME) {
-    if (id === HomeCategory.RELAX || id === HomeCategory.COZY) {return HOME_CATEGORIES.relax;}
-    if (id === HomeCategory.COOKING || id === CityCategory.DINING) {return HOME_CATEGORIES.cooking;}
-    if (id === HomeCategory.CREATIVE || id === CityCategory.CULTURE) {return HOME_CATEGORIES.creative;}
-    if (id === HomeCategory.MOVIES) {return HOME_CATEGORIES.movies;}
-    if (id === HomeCategory.GAMING) {return HOME_CATEGORIES.gaming;}
-    if (id === HomeCategory.MUSIC) {return HOME_CATEGORIES.music;}
-    return HOME_CATEGORIES.relax;
+    return HOME_CATEGORIES[id as HomeCategory] ?? HOME_CATEGORIES[HomeCategory.OTHER];
   }
-
-  // City, Region, and Worldwide
-  if (id === CityCategory.DINING || id === HomeCategory.COOKING) {return CITY_AND_WORLDWIDE_CATEGORIES.dining;}
-  if (id === CityCategory.NIGHTLIFE) {return CITY_AND_WORLDWIDE_CATEGORIES.nightlife;}
-  if (id === CityCategory.MUSIC) {return CITY_AND_WORLDWIDE_CATEGORIES.music;}
-  if (id === CityCategory.MOVIES) {return CITY_AND_WORLDWIDE_CATEGORIES.movies;}
-  if (id === CityCategory.OUTDOORS) {return CITY_AND_WORLDWIDE_CATEGORIES.outdoors;}
-  if (id === CityCategory.CULTURE || id === HomeCategory.CREATIVE) {return CITY_AND_WORLDWIDE_CATEGORIES.culture;}
-  if (id === CityCategory.GAMING) {return CITY_AND_WORLDWIDE_CATEGORIES.gaming;}
-
-  return CATEGORIES[id] || CITY_AND_WORLDWIDE_CATEGORIES.dining;
+  return CITY_AND_WORLDWIDE_CATEGORIES[id as CityCategory] ?? CATEGORIES[id] ?? CITY_AND_WORLDWIDE_CATEGORIES[CityCategory.OTHER];
 }
 
 const STANDARD_STATE_COUNTRIES = new Set([
@@ -306,7 +430,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-rel-1',
     title: 'Acoustic Vinyl Records & Warm Whisked Matcha',
-    category: HomeCategory.RELAX,
+    category: HomeCategory.CHILL,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Reading Nook',
     vibe: ActivityVibe.SOLO,
@@ -316,7 +440,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-rel-2',
     title: 'Eucalyptus Hot Bath & Ambient Soundscape',
-    category: HomeCategory.RELAX,
+    category: HomeCategory.CHILL,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Candlelit Bathroom',
     vibe: ActivityVibe.SOLO,
@@ -326,7 +450,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-rel-3',
     title: 'Slow Living: Airplane Mode & 200-Page Book Sprint',
-    category: HomeCategory.RELAX,
+    category: HomeCategory.CHILL,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Cozy Armchair',
     vibe: ActivityVibe.SOLO,
@@ -336,7 +460,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-rel-4',
     title: 'Candlelit Stretching & Lavender Pillow Mist',
-    category: HomeCategory.RELAX,
+    category: HomeCategory.CHILL,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Soft Bedroom Rug',
     vibe: ActivityVibe.CHILL,
@@ -348,7 +472,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-mov-1',
     title: 'Studio Ghibli Blanket Fort Marathon',
-    category: HomeCategory.MOVIES,
+    category: HomeCategory.WATCH,
     type: SuggestionType.MOVIE,
     venueOrPlace: 'Living Room Projector',
     vibe: ActivityVibe.ROMANTIC,
@@ -358,7 +482,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-mov-2',
     title: '90s Cult Thriller Double Feature: Seven & The Game',
-    category: HomeCategory.MOVIES,
+    category: HomeCategory.WATCH,
     type: SuggestionType.MOVIE,
     venueOrPlace: 'Couch & Heavy Blanket',
     vibe: ActivityVibe.CHILL,
@@ -368,7 +492,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-mov-3',
     title: 'Discord Synchronized Watch Party with Faraway Friends',
-    category: HomeCategory.MOVIES,
+    category: HomeCategory.WATCH,
     type: SuggestionType.MOVIE,
     venueOrPlace: 'Virtual Living Room',
     vibe: ActivityVibe.SOCIAL,
@@ -378,7 +502,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-mov-4',
     title: 'Nordic Noir Mystery Docuseries Deep Dive',
-    category: HomeCategory.MOVIES,
+    category: HomeCategory.WATCH,
     type: SuggestionType.MOVIE,
     venueOrPlace: 'Bed with Pillows',
     vibe: ActivityVibe.SOLO,
@@ -390,7 +514,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-ck-1',
     title: 'Skillet Sourdough Pizza & Truffle Honey Drizzle',
-    category: HomeCategory.COOKING,
+    category: HomeCategory.COOK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Kitchen Stove & Oven',
     vibe: ActivityVibe.SOCIAL,
@@ -400,7 +524,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-ck-2',
     title: 'Fresh Handmade Pasta Lab: Cacio e Pepe',
-    category: HomeCategory.COOKING,
+    category: HomeCategory.COOK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Kitchen Island Counter',
     vibe: ActivityVibe.SOCIAL,
@@ -410,7 +534,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-ck-3',
     title: 'Midnight DIY Ramen Counter: 12-Hour Broth',
-    category: HomeCategory.COOKING,
+    category: HomeCategory.COOK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Home Kitchen',
     vibe: ActivityVibe.SOLO,
@@ -420,7 +544,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-ck-4',
     title: 'Warm Brown Butter Apple Crumble with Vanilla Ice Cream',
-    category: HomeCategory.COOKING,
+    category: HomeCategory.COOK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Home Oven',
     vibe: ActivityVibe.CHILL,
@@ -430,7 +554,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-ck-5',
     title: 'Botanical Craft Cocktail & Non-Alcoholic Elixir Lab',
-    category: HomeCategory.COOKING,
+    category: HomeCategory.COOK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Home Bar Cart',
     vibe: ActivityVibe.SOCIAL,
@@ -442,7 +566,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-gam-1',
     title: 'Co-op Adventure Game Night (It Takes Two / Overcooked)',
-    category: HomeCategory.GAMING,
+    category: HomeCategory.PLAY,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Living Room Console',
     vibe: ActivityVibe.SOCIAL,
@@ -452,7 +576,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-gam-2',
     title: '1,000-Piece Jigsaw Puzzle & Chillhop Stream',
-    category: HomeCategory.GAMING,
+    category: HomeCategory.PLAY,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Dining Table',
     vibe: ActivityVibe.CHILL,
@@ -462,7 +586,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-gam-3',
     title: 'Tabletop Campaign: Catan, Wingspan, or Cascadia',
-    category: HomeCategory.GAMING,
+    category: HomeCategory.PLAY,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Coffee Table',
     vibe: ActivityVibe.SOCIAL,
@@ -472,7 +596,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-gam-4',
     title: 'Cozy Switch RPG Session in Bed under Warm Duvet',
-    category: HomeCategory.GAMING,
+    category: HomeCategory.PLAY,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Bed Nook',
     vibe: ActivityVibe.SOLO,
@@ -484,7 +608,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-mus-1',
     title: 'Complete Vinyl Album in the Dark with Audiophile Headphones',
-    category: HomeCategory.MUSIC,
+    category: HomeCategory.LISTEN,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Listening Chair',
     vibe: ActivityVibe.SOLO,
@@ -494,7 +618,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-mus-2',
     title: 'Living Room Acoustic Guitar & Lo-Fi Chill Beats Jam',
-    category: HomeCategory.MUSIC,
+    category: HomeCategory.LISTEN,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Living Room Rug',
     vibe: ActivityVibe.CHILL,
@@ -504,7 +628,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-mus-3',
     title: 'Boiler Room / Tiny Desk Concert Stream on Big Speakers',
-    category: HomeCategory.MUSIC,
+    category: HomeCategory.LISTEN,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Living Room Soundbar',
     vibe: ActivityVibe.ENERGETIC,
@@ -514,7 +638,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-mus-4',
     title: 'Ambient Drone & Tibetan Singing Bowl Bedtime Session',
-    category: HomeCategory.MUSIC,
+    category: HomeCategory.LISTEN,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Yoga Mat by Candlelight',
     vibe: ActivityVibe.CHILL,
@@ -526,7 +650,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-crt-1',
     title: 'Midnight Watercolor Painting & Lo-Fi Hip Hop',
-    category: HomeCategory.CREATIVE,
+    category: HomeCategory.MAKE,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Desk Studio',
     vibe: ActivityVibe.SOLO,
@@ -536,7 +660,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-crt-2',
     title: 'Lego Botanical or Architecture Build Session',
-    category: HomeCategory.CREATIVE,
+    category: HomeCategory.MAKE,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Living Room Table',
     vibe: ActivityVibe.CHILL,
@@ -546,7 +670,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-crt-3',
     title: 'Late Night Creative Writing & Dark Chocolate',
-    category: HomeCategory.CREATIVE,
+    category: HomeCategory.MAKE,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Bedside Desk Lamp',
     vibe: ActivityVibe.SOLO,
@@ -556,7 +680,7 @@ export const HOME_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-home-crt-4',
     title: 'Balcony Stargazing with Hot Spiced Chai & Binoculars',
-    category: HomeCategory.CREATIVE,
+    category: HomeCategory.MAKE,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Apartment Balcony / Porch',
     vibe: ActivityVibe.ROMANTIC,
@@ -575,7 +699,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-mus-1',
     title: 'Basement Jazz Jam Session',
-    category: CityCategory.MUSIC,
+    category: CityCategory.LISTEN,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Smalls Jazz Club / Village Vanguard',
     vibe: ActivityVibe.CHILL,
@@ -585,7 +709,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-mus-2',
     title: 'Underground Indie Band Showcase',
-    category: CityCategory.MUSIC,
+    category: CityCategory.LISTEN,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'The Echo / Baby’s All Right',
     vibe: ActivityVibe.ENERGETIC,
@@ -595,7 +719,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-mus-3',
     title: 'Acoustic Singer-Songwriter Listening Room',
-    category: CityCategory.MUSIC,
+    category: CityCategory.LISTEN,
     type: SuggestionType.PLACE,
     venueOrPlace: 'The Living Room / Local Acoustic Cafe',
     vibe: ActivityVibe.ROMANTIC,
@@ -605,7 +729,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-mus-4',
     title: 'Late-Night Vinyl DJ Set in Audiophile Lounge',
-    category: CityCategory.MUSIC,
+    category: CityCategory.LISTEN,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Tokyo Record Bar / Analog Lounge',
     vibe: ActivityVibe.CHILL,
@@ -617,7 +741,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-din-1',
     title: 'Late Night Tonkotsu Ramen Counter',
-    category: CityCategory.DINING,
+    category: CityCategory.EAT,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Ippudo or Momofuku Noodle Bar',
     vibe: ActivityVibe.SOLO,
@@ -627,7 +751,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-din-2',
     title: 'Hidden Wood-Fired Neapolitan Pizza Spot',
-    category: CityCategory.DINING,
+    category: CityCategory.EAT,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Artisanal Pizzeria in the arts district',
     vibe: ActivityVibe.SOCIAL,
@@ -637,7 +761,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-din-3',
     title: 'Street Taco Crawl & Fresh Churros',
-    category: CityCategory.DINING,
+    category: CityCategory.EAT,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Neighborhood Food Truck Plaza',
     vibe: ActivityVibe.ENERGETIC,
@@ -647,7 +771,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-din-4',
     title: 'Authentic Izakaya Skewers & Draft Beer',
-    category: CityCategory.DINING,
+    category: CityCategory.EAT,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Torishin / Local Charcoal Yakitori',
     vibe: ActivityVibe.SOCIAL,
@@ -659,7 +783,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-bar-1',
     title: 'Speakeasy Behind the Antique Bookcase',
-    category: CityCategory.NIGHTLIFE,
+    category: CityCategory.DRINK,
     type: SuggestionType.PLACE,
     venueOrPlace: 'The Library Speakeasy',
     vibe: ActivityVibe.ROMANTIC,
@@ -669,7 +793,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-bar-2',
     title: 'Rooftop Cocktail Hour at Golden Hour',
-    category: CityCategory.NIGHTLIFE,
+    category: CityCategory.DRINK,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Overlook Skyline Lounge',
     vibe: ActivityVibe.SOCIAL,
@@ -679,7 +803,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-bar-3',
     title: 'Artisanal Mezcal & Tequila Tasting Den',
-    category: CityCategory.NIGHTLIFE,
+    category: CityCategory.DRINK,
     type: SuggestionType.PLACE,
     venueOrPlace: 'La Clandestina / Agave Room',
     vibe: ActivityVibe.SOCIAL,
@@ -691,7 +815,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-mov-1',
     title: 'Dune: Part Two (70mm IMAX Screening)',
-    category: CityCategory.MOVIES,
+    category: CityCategory.WATCH,
     type: SuggestionType.MOVIE,
     venueOrPlace: 'Lincoln Square IMAX or Arthouse Cinema',
     vibe: ActivityVibe.CHILL,
@@ -701,7 +825,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-mov-2',
     title: 'Spirited Away 35mm Midnight Revival',
-    category: CityCategory.MOVIES,
+    category: CityCategory.WATCH,
     type: SuggestionType.MOVIE,
     venueOrPlace: 'Local Independent Arthouse Cinema',
     vibe: ActivityVibe.ROMANTIC,
@@ -711,7 +835,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-mov-3',
     title: 'Rooftop Cinema Club: 90s Neon Thriller Night',
-    category: CityCategory.MOVIES,
+    category: CityCategory.WATCH,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Skyline Open Air Cinema',
     vibe: ActivityVibe.SOCIAL,
@@ -723,7 +847,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-out-1',
     title: 'High-Point Stargazing with Blankets & Thermos',
-    category: CityCategory.OUTDOORS,
+    category: CityCategory.WALK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Griffith Observatory Lawn or Twin Peaks',
     vibe: ActivityVibe.ROMANTIC,
@@ -733,7 +857,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-out-2',
     title: 'Late Night Waterfront Promenade Walk',
-    category: CityCategory.OUTDOORS,
+    category: CityCategory.WALK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Riverfront Boardwalk / Southbank Pier',
     vibe: ActivityVibe.CHILL,
@@ -745,7 +869,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-gam-1',
     title: 'Retro Arcade & 80s Pinball Duel',
-    category: CityCategory.GAMING,
+    category: CityCategory.PLAY,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Barcade / Ground Kontrol',
     vibe: ActivityVibe.ENERGETIC,
@@ -755,7 +879,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-gam-2',
     title: 'Board Game Cafe Campaign: Catan & Wingspan',
-    category: CityCategory.GAMING,
+    category: CityCategory.PLAY,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'The Hex & Hop Board Game Parlor',
     vibe: ActivityVibe.SOCIAL,
@@ -767,7 +891,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-cul-1',
     title: 'Modern Art Museum / Gallery After Hours',
-    category: CityCategory.CULTURE,
+    category: CityCategory.SEE,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Modern Art Pavilion After Dark',
     vibe: ActivityVibe.CHILL,
@@ -777,7 +901,7 @@ export const LOCATION_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-loc-cul-2',
     title: 'Underground Comedy Cellar Late Show',
-    category: CityCategory.CULTURE,
+    category: CityCategory.SEE,
     type: SuggestionType.PLACE,
     venueOrPlace: 'Comedy Cellar / Upright Citizens Brigade',
     vibe: ActivityVibe.SOCIAL,
@@ -795,7 +919,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-mus-1',
     title: 'Boiler Room Global Electronic Livestream Set',
-    category: CityCategory.MUSIC,
+    category: CityCategory.LISTEN,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Worldwide Stream',
     vibe: ActivityVibe.ENERGETIC,
@@ -805,7 +929,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-mus-2',
     title: 'Cercle Sunset Electronic Set from Historic World Wonder',
-    category: CityCategory.MUSIC,
+    category: CityCategory.LISTEN,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Cercle Worldwide Stream',
     vibe: ActivityVibe.CHILL,
@@ -815,7 +939,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-mus-3',
     title: 'NPR Tiny Desk Concert Global Binge Marathon',
-    category: CityCategory.MUSIC,
+    category: CityCategory.LISTEN,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Living Room Everywhere',
     vibe: ActivityVibe.CHILL,
@@ -825,7 +949,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-mov-1',
     title: 'Global Anime & Sci-Fi Simulcast World Premiere',
-    category: CityCategory.MOVIES,
+    category: CityCategory.WATCH,
     type: SuggestionType.MOVIE,
     venueOrPlace: 'Global Simulcast Stream',
     vibe: ActivityVibe.SOCIAL,
@@ -835,7 +959,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-mov-2',
     title: 'Wong Kar-wai World Cinema Double Feature: Neon Hong Kong',
-    category: CityCategory.MOVIES,
+    category: CityCategory.WATCH,
     type: SuggestionType.MOVIE,
     venueOrPlace: 'Streaming / MUBI Worldwide',
     vibe: ActivityVibe.ROMANTIC,
@@ -845,7 +969,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-din-1',
     title: 'Authentic Roman Carbonara Midnight Challenge',
-    category: CityCategory.DINING,
+    category: CityCategory.EAT,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Kitchen Anywhere Worldwide',
     vibe: ActivityVibe.CHILL,
@@ -855,7 +979,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-din-2',
     title: 'Tokyo Street-Style Smash Burger & Crispy Fries Experiment',
-    category: CityCategory.DINING,
+    category: CityCategory.EAT,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Cast Iron Skillet Worldwide',
     vibe: ActivityVibe.SOCIAL,
@@ -865,7 +989,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-out-1',
     title: 'Perseid & Geminid Meteor Shower Dark Sky Stargazing',
-    category: CityCategory.OUTDOORS,
+    category: CityCategory.WALK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Dark Sky Lookout Worldwide',
     vibe: ActivityVibe.ROMANTIC,
@@ -875,7 +999,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-out-2',
     title: 'Tracking the International Space Station (ISS) Transit',
-    category: CityCategory.OUTDOORS,
+    category: CityCategory.WALK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Open Sky Worldwide',
     vibe: ActivityVibe.SOLO,
@@ -885,7 +1009,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-gam-1',
     title: 'Global Online Chess Blitz Arena (Lichess / Chess.com)',
-    category: CityCategory.GAMING,
+    category: CityCategory.PLAY,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Global Online Arena',
     vibe: ActivityVibe.SOLO,
@@ -895,7 +1019,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-gam-2',
     title: 'Cross-Continental Discord Tabletop / Jackbox Party',
-    category: CityCategory.GAMING,
+    category: CityCategory.PLAY,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Discord Voice & Video',
     vibe: ActivityVibe.SOCIAL,
@@ -905,7 +1029,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-cul-1',
     title: 'International Midnight Philosophy & Journaling Session',
-    category: CityCategory.CULTURE,
+    category: CityCategory.SEE,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Desk by Candlelight Worldwide',
     vibe: ActivityVibe.SOLO,
@@ -915,7 +1039,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-cul-2',
     title: 'Virtual Global Museum Tour: Louvre & Uffizi High-Res Walk',
-    category: CityCategory.CULTURE,
+    category: CityCategory.SEE,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Digital Screen Worldwide',
     vibe: ActivityVibe.CHILL,
@@ -925,7 +1049,7 @@ export const WORLDWIDE_SUGGESTIONS: SuggestionItem[] = [
   {
     id: 'sug-ww-bar-1',
     title: 'Global Virtual Speakeasy & Vinyl Listening Lounge',
-    category: CityCategory.NIGHTLIFE,
+    category: CityCategory.DRINK,
     type: SuggestionType.ACTIVITY,
     venueOrPlace: 'Worldwide Nightlife Stream',
     vibe: ActivityVibe.CHILL,
@@ -955,12 +1079,7 @@ export function getSuggestionsForScope(
   }
 
   if (category && category !== ALL_FILTER) {
-    if (scope === ScopeFilter.HOME) {
-      const target = category === HomeCategory.COZY ? HomeCategory.RELAX : category;
-      pool = pool.filter((s) => s.category === target || (target === HomeCategory.RELAX && s.category === HomeCategory.COZY));
-    } else {
-      pool = pool.filter((s) => s.category === category);
-    }
+    pool = pool.filter((s) => s.category === category);
   }
 
   if (typeFilter && typeFilter !== ALL_FILTER) {

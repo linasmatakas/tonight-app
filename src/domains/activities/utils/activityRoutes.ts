@@ -1,6 +1,7 @@
+import { serializeCategoryFilter } from '#shared/schemas/common';
 import {
   ALL_FILTER,
-  type CategoryFilter,
+  type ActivityCategory,
   FeedSortOrder,
   FeedTimeWindow,
   FeedViewMode,
@@ -15,7 +16,7 @@ export type ActivitiesRoutePath = (typeof ActivitiesRoutePath)[keyof typeof Acti
 
 export interface FeedFilterUrlInput {
   scope: ScopeFilter;
-  category: CategoryFilter;
+  categories: readonly ActivityCategory[];
   timeWindow: FeedTimeWindow;
   sort: FeedSortOrder;
   q: string;
@@ -27,7 +28,7 @@ export interface FeedFilterUrlInput {
 
 export interface CleanFeedSearch {
   scope?: ScopeFilter;
-  category?: CategoryFilter;
+  category?: string;
   timeWindow?: FeedTimeWindow;
   sort?: FeedSortOrder;
   q?: string;
@@ -62,9 +63,10 @@ export function buildCleanFeedSearch(input: FeedFilterUrlInput): CleanFeedSearch
   const trimmedQuery = input.q.trim();
   const isMapView = input.view === FeedViewMode.MAP && input.scope !== ScopeFilter.HOME;
   const isUnpinnedOnly = !isMapView && input.scope !== ScopeFilter.HOME && input.unpinned;
+  const serializedCategory = serializeCategoryFilter(input.categories);
   return {
     scope: input.scope !== ScopeFilter.CITY ? input.scope : undefined,
-    category: input.category !== ALL_FILTER ? input.category : undefined,
+    category: serializedCategory !== ALL_FILTER ? serializedCategory : undefined,
     timeWindow: input.timeWindow !== FeedTimeWindow.ALL ? input.timeWindow : undefined,
     sort: input.sort !== FeedSortOrder.TRENDING ? input.sort : undefined,
     q: trimmedQuery.length > 0 ? trimmedQuery : undefined,

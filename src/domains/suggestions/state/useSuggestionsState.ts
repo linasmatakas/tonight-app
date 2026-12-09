@@ -25,7 +25,7 @@ export function useSuggestionsState(initialScope: ScopeFilter, city: string) {
     mutationFn: async (): Promise<GenerateAiOutcome> => {
       setHighlightedId(undefined);
       const res = await suggestionsApi.generateAiSuggestions({
-        category: selectedMood === DecisiveMood.COZY ? HomeCategory.COZY : CityCategory.MOVIES,
+        category: selectedMood === DecisiveMood.COZY ? HomeCategory.CHILL : CityCategory.WATCH,
         city,
         scope: modalScope,
         vibe: selectedMood === DecisiveMood.NIGHTLIFE ? ActivityVibe.ENERGETIC : ActivityVibe.CHILL,

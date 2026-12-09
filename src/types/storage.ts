@@ -1,5 +1,5 @@
 import { CityOption } from './city';
-import { ScopeFilter, CategoryFilter } from './category';
+import { ActivityCategory, ScopeFilter, CategoryFilter } from './category';
 
 export interface SavedMapView {
   lat: number;
@@ -32,7 +32,7 @@ export interface StorageValueMap {
   [StorageKey.AUTH_TOKEN]: string;
   [StorageKey.SELECTED_CITY]: CityOption;
   [StorageKey.FILTER_SCOPE]: ScopeFilter;
-  [StorageKey.FILTER_CATEGORY]: CategoryFilter;
+  [StorageKey.FILTER_CATEGORY]: CategoryFilter | ActivityCategory[];
   [StorageKey.INTRO_SEEN_DATE]: string;
   [StorageKey.MAP_PREFERENCES]: MapPreferences;
 }

@@ -204,7 +204,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
           label="Category"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           variant={SelectableItemVariant.CARD}
-          columns={scope === PlanScope.HOME ? 3 : 4}
+          columns={4}
           options={CATEGORY_OPTIONS_BY_SCOPE[scope]}
         />
 

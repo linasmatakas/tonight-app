@@ -59,7 +59,7 @@ const PLAN_SCOPES: readonly PlanScope[] = [PlanScope.HOME, PlanScope.CITY];
 
 export const ALL_CATEGORY_FILTER_OPTION: SelectableOption<AllFilter> = {
   value: ALL_FILTER,
-  label: 'All Ideas',
+  label: 'All',
   accentColor: 'border-accent-fill bg-accent-surface text-accent-content neon-glow-accent-sm font-semibold',
 };
 
@@ -68,6 +68,8 @@ export function buildCategorySelectableOption(cat: CategoryMeta): SelectableOpti
     value: cat.id,
     icon: <Icon icon={getCategoryIcon(cat.iconName)} size={IconSize.XS} className={cat.iconColor} />,
     label: cat.name,
+    sublabel: <span className="block line-clamp-2 leading-tight">{cat.tagline}</span>,
+    title: `${cat.name} — ${cat.tagline}`,
     accentColor: cat.accentColor,
   };
 }

@@ -194,7 +194,7 @@ export function VenueMapModal({
       venueAddress: activeAddress || city,
       coords: mapCoords,
       scope: PlanScope.CITY,
-      category: toActivityCategory(category, CityCategory.DINING),
+      category: toActivityCategory(category, CityCategory.EAT),
     });
     triggerToast('Venue Selected 📍', `Prefilled ${venue} in your new activity plan.`, ToastVariant.SUCCESS);
   };

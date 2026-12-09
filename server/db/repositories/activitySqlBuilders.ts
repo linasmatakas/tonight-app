@@ -1,14 +1,6 @@
 import { and, asc, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from 'drizzle-orm';
-import {
-  ALL_FILTER,
-  FeedSortOrder,
-  FeedTimeWindow,
-  HomeCategory,
-  PlanScope,
-  ScopeFilter,
-  TimeSlot,
-  type MapBounds,
-} from '#shared/types';
+import { FeedSortOrder, FeedTimeWindow, PlanScope, ScopeFilter, TimeSlot, type MapBounds } from '#shared/types';
+import { parseCategoryFilterList } from '#shared/schemas/common';
 import type { ActivityCursorKey } from '../../utils/activityCursor';
 import { activitiesTable } from '../schema';
 
@@ -65,12 +57,11 @@ export function buildCommonWhereConditions(filters: {
     }
   }
 
-  if (filters.category && filters.category !== ALL_FILTER) {
-    if (filters.category === HomeCategory.RELAX || filters.category === HomeCategory.COZY) {
-      conditions.push(inArray(activitiesTable.category, [HomeCategory.RELAX, HomeCategory.COZY]));
-    } else {
-      conditions.push(eq(activitiesTable.category, filters.category));
-    }
+  const categories = parseCategoryFilterList(filters.category);
+  if (categories.length === 1) {
+    conditions.push(eq(activitiesTable.category, categories[0]));
+  } else if (categories.length > 1) {
+    conditions.push(inArray(activitiesTable.category, categories));
   }
 
   if (filters.timeWindow && filters.timeWindow !== FeedTimeWindow.ALL) {

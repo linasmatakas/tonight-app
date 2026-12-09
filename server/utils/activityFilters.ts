@@ -1,33 +1,31 @@
-import { ALL_FILTER, FeedTimeWindow, HomeCategory } from '#shared/types';
+import { parseCategoryFilterList } from '#shared/schemas/common';
+import { ALL_FILTER, type ActivityCategory, FeedTimeWindow } from '#shared/types';
 import { matchesTimeWindow } from '#shared/utils/activity';
 import { StoredActivity } from '../types';
 
 export interface CommonActivityFilterInput {
   category?: string;
+  categories?: readonly ActivityCategory[];
   normalizedQuery?: string;
   timeWindow?: FeedTimeWindow;
 }
 
 /**
- * Shared predicate applying category (including relax/cozy alias), tonight time window,
- * and free-text search filtering consistently across feed and spatial map queries.
+ * Shared predicate applying category (single or comma-separated multi-select),
+ * tonight time window, and free-text search filtering consistently across feed
+ * and spatial map queries.
  */
 export function matchesCommonActivityFilters(
   activity: StoredActivity,
-  { category, normalizedQuery, timeWindow }: CommonActivityFilterInput,
+  { category, categories, normalizedQuery, timeWindow }: CommonActivityFilterInput,
 ): boolean {
   if (!matchesTimeWindow(activity.timeSlot, timeWindow)) {
     return false;
   }
 
-  if (category && category !== ALL_FILTER) {
-    if (category === HomeCategory.RELAX || category === HomeCategory.COZY) {
-      if (activity.category !== HomeCategory.RELAX && activity.category !== HomeCategory.COZY) {
-        return false;
-      }
-    } else if (activity.category !== category) {
-      return false;
-    }
+  const activeCategories = categories ?? (category && category !== ALL_FILTER ? parseCategoryFilterList(category) : []);
+  if (activeCategories.length > 0 && !activeCategories.includes(activity.category)) {
+    return false;
   }
 
   if (normalizedQuery) {

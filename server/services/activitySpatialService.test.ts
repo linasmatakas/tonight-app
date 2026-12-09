@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ActivityMapMode, CityCategory, MAX_MAP_PINS, PlanScope, ScopeFilter } from '#shared/types';
+import { parseCategoryFilterList, serializeCategoryFilter } from '#shared/schemas/common';
+import { feedSearchSchema } from '#shared/schemas/routes';
+import { ALL_FILTER, ActivityMapMode, CityCategory, MAX_MAP_PINS, PlanScope, ScopeFilter } from '#shared/types';
 import { generateWorldHotzoneActivities } from './activitySpatialService.fixtures';
 import { queryActivitiesMap } from './activitySpatialService';
 
@@ -116,7 +118,7 @@ describe('activitySpatialService', () => {
         zoom: 12,
         scope: ScopeFilter.CITY,
         city: 'Vilnius',
-        category: CityCategory.NIGHTLIFE,
+        category: CityCategory.DRINK,
         userDate: TEST_DATE,
       },
     );
@@ -195,5 +197,54 @@ describe('activitySpatialService', () => {
     if (res.mode === ActivityMapMode.PINS) {
       expect(res.pins).toHaveLength(25);
     }
+  });
+
+  it('supports comma-separated multi-category filtering in spatial map queries', () => {
+    const res = queryActivitiesMap(
+      { activities: seededActivities, plusOnes: {} },
+      {
+        bounds: WORLD_BOUNDS,
+        zoom: 12,
+        scope: ScopeFilter.CITY,
+        city: 'Vilnius',
+        category: `${CityCategory.EAT},${CityCategory.DRINK}`,
+        userDate: TEST_DATE,
+      },
+    );
+
+    expect(res.mode).toBe(ActivityMapMode.PINS);
+    if (res.mode === ActivityMapMode.PINS) {
+      expect(res.pins.length).toBeGreaterThan(0);
+      expect(res.pins.every((pin) => pin.category === CityCategory.EAT || pin.category === CityCategory.DRINK)).toBe(
+        true,
+      );
+      expect(res.pins.some((pin) => pin.category === CityCategory.EAT)).toBe(true);
+      expect(res.pins.some((pin) => pin.category === CityCategory.DRINK)).toBe(true);
+    }
+  });
+
+  it('parses, deduplicates, and serializes multi-category filters cleanly across URL and API boundaries', () => {
+    expect(parseCategoryFilterList(undefined)).toEqual([]);
+    expect(parseCategoryFilterList(ALL_FILTER)).toEqual([]);
+    expect(parseCategoryFilterList(`${CityCategory.EAT},${CityCategory.DRINK},${CityCategory.EAT},bogus`)).toEqual([
+      CityCategory.EAT,
+      CityCategory.DRINK,
+    ]);
+    expect(parseCategoryFilterList([CityCategory.WATCH, CityCategory.PLAY])).toEqual([
+      CityCategory.WATCH,
+      CityCategory.PLAY,
+    ]);
+    expect(parseCategoryFilterList(`${CityCategory.EAT},${ALL_FILTER}`)).toEqual([]);
+
+    expect(serializeCategoryFilter([])).toBe(ALL_FILTER);
+    expect(serializeCategoryFilter([CityCategory.EAT, CityCategory.DRINK, CityCategory.EAT])).toBe(
+      `${CityCategory.EAT},${CityCategory.DRINK}`,
+    );
+
+    expect(feedSearchSchema.parse({ category: `${CityCategory.EAT},${CityCategory.DRINK}` }).category).toBe(
+      `${CityCategory.EAT},${CityCategory.DRINK}`,
+    );
+    expect(feedSearchSchema.parse({ category: ALL_FILTER }).category).toBeUndefined();
+    expect(feedSearchSchema.parse({ category: 'bogus' }).category).toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import { getCategoryMeta } from '#shared/data/categories';
-import { HEX_OTHER_CATEGORY, MapHexCategorySlice, MapHexCell, MapHexSliceCategory, MapPinItem } from '#shared/types';
+import { HEX_MORE_CATEGORY, MapHexCategorySlice, MapHexCell, MapHexSliceCategory, MapPinItem } from '#shared/types';
 import {
   buildHexPieWedges,
   formatCompactCount,
@@ -55,7 +55,7 @@ export function renderHexGridLayer({ map, layerGroup, cells, onSelectHex }: Rend
     const categorySummary = categorySlices
       .map((slice) => {
         const label =
-          slice.category === HEX_OTHER_CATEGORY ? 'Other' : getCategoryMeta(slice.category).name.split(' ')[0];
+          slice.category === HEX_MORE_CATEGORY ? 'More' : getCategoryMeta(slice.category).name.split(' ')[0];
         return `${label} ${Math.round(slice.share * 100)}%`;
       })
       .join(', ');
@@ -124,7 +124,7 @@ export function renderHexGridLayer({ map, layerGroup, cells, onSelectHex }: Rend
             fillOpacity: pieFillOpacity,
           }).addTo(layerGroup);
 
-          if (showWedgeIcons && wedge.share >= 0.11 && wedge.category !== HEX_OTHER_CATEGORY) {
+          if (showWedgeIcons && wedge.share >= 0.11 && wedge.category !== HEX_MORE_CATEGORY) {
             const wedgeIcon = L.divIcon({
               className: `tonight-hex-wedge-icon-host tonight-map-pin--${wedge.category}`,
               html: `<div class="tonight-hex-wedge-icon">${getCategoryMarkerSvg(wedge.category)}</div>`,

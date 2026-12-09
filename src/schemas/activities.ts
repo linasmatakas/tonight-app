@@ -13,7 +13,7 @@ import {
   GetActivitiesResponse,
   GetActivityByIdResponse,
   GetMyTonightActivitiesResponse,
-  HEX_OTHER_CATEGORY,
+  HEX_MORE_CATEGORY,
   HomeCategory,
   MoveTonightSlotRequest,
   PlanScope,
@@ -129,7 +129,7 @@ export const mapBoundsSchema = z.object({
 });
 
 export const mapHexCategorySliceSchema = z.object({
-  category: z.union([activityCategorySchema, z.literal(HEX_OTHER_CATEGORY)]),
+  category: z.union([activityCategorySchema, z.literal(HEX_MORE_CATEGORY)]),
   share: z.number().min(0).max(1),
 });
 

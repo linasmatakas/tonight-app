@@ -288,7 +288,7 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
   } = parsedBody;
 
   const cleanTitle = title.trim();
-  const validatedCategory = toActivityCategory(category, CityCategory.DINING);
+  const validatedCategory = toActivityCategory(category, CityCategory.EAT);
   const isHome = activityScope === PlanScope.HOME;
   const useAliasForPost = useAlias !== undefined ? Boolean(useAlias) : user.useAlias !== false;
   const authorDisplayName = user.displayName || user.email.split('@')[0];
@@ -319,8 +319,7 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
       anonymousAuthor: {
         alias: useAliasForPost ? postAlias : authorDisplayName,
         avatarColor: user.avatarColor || AvatarColor.VIOLET,
-        badgeIcon:
-          category === HomeCategory.MOVIES ? 'Film' : category === CityCategory.DINING ? 'Utensils' : 'Sparkles',
+        badgeIcon: category === HomeCategory.WATCH ? 'Film' : category === CityCategory.EAT ? 'Utensils' : 'Sparkles',
       },
       createdAt: new Date(),
       date: today,

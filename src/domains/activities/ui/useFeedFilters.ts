@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router';
 import { getCategoriesForScope } from '#shared/data/categories';
+import { parseCategoryFilterList, serializeCategoryFilter } from '#shared/schemas/common';
 import type { FeedFilterFormValues, FeedSearchParams } from '#shared/schemas/routes';
 import { getStorageItem, setStorageItem } from '#shared/services/storageService';
 import {
   ALL_FILTER,
-  type CategoryFilter,
   FeedSortOrder,
   FeedTimeWindow,
   FeedViewMode,
@@ -15,20 +15,6 @@ import {
 } from '#shared/types';
 import { formatMapBoundsParam, parseMapBoundsParam } from '#shared/utils/geo';
 import { buildCleanFeedSearch } from '../utils/activityRoutes';
-
-function resolveInitialCategory(search: FeedSearchParams, scope: ScopeFilter): CategoryFilter {
-  if (search.category !== undefined) {
-    return search.category;
-  }
-  if (search.scope !== undefined) {
-    return ALL_FILTER;
-  }
-  const stored = getStorageItem(StorageKey.FILTER_CATEGORY);
-  if (!stored || stored === ALL_FILTER) {
-    return ALL_FILTER;
-  }
-  return getCategoriesForScope(scope).some((c) => c.id === stored) ? stored : ALL_FILTER;
-}
 
 /**
  * Router-backed feed query hook using TanStack Router search params as the
@@ -40,7 +26,20 @@ export function useFeedFilters() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const scope = search.scope ?? getStorageItem(StorageKey.FILTER_SCOPE) ?? ScopeFilter.CITY;
-  const category = resolveInitialCategory(search, scope);
+
+  const categoryKey = useMemo(() => {
+    const validIds = new Set(getCategoriesForScope(scope).map((c) => c.id));
+    if (search.category !== undefined) {
+      return serializeCategoryFilter(parseCategoryFilterList(search.category).filter((id) => validIds.has(id)));
+    }
+    if (search.scope !== undefined) {
+      return ALL_FILTER;
+    }
+    const stored = getStorageItem(StorageKey.FILTER_CATEGORY);
+    return serializeCategoryFilter(parseCategoryFilterList(stored).filter((id) => validIds.has(id)));
+  }, [scope, search.category, search.scope]);
+
+  const categories = useMemo(() => parseCategoryFilterList(categoryKey), [categoryKey]);
   const timeWindow = search.timeWindow ?? FeedTimeWindow.ALL;
   const sort = search.sort ?? FeedSortOrder.TRENDING;
   const q = search.q ?? '';
@@ -52,8 +51,8 @@ export function useFeedFilters() {
   const mapBounds = useMemo(() => parseMapBoundsParam(boundsParam), [boundsParam]);
 
   const filters: FeedFilterFormValues = useMemo(
-    () => ({ scope, category, timeWindow, sort, q, past, unpinned, view }),
-    [scope, category, timeWindow, sort, q, past, unpinned, view],
+    () => ({ scope, categories, timeWindow, sort, q, past, unpinned, view }),
+    [scope, categories, timeWindow, sort, q, past, unpinned, view],
   );
 
   const updateFilters = useCallback(
@@ -68,8 +67,8 @@ export function useFeedFilters() {
       if (patch.scope !== undefined) {
         setStorageItem(StorageKey.FILTER_SCOPE, patch.scope);
       }
-      if (patch.category !== undefined) {
-        setStorageItem(StorageKey.FILTER_CATEGORY, patch.category);
+      if (patch.categories !== undefined) {
+        setStorageItem(StorageKey.FILTER_CATEGORY, [...patch.categories]);
       }
 
       const scopeChanged = patch.scope !== undefined && patch.scope !== scope;

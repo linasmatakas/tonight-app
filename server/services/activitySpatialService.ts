@@ -5,7 +5,7 @@ import {
   AvatarColor,
   FeedTimeWindow,
   GetActivitiesMapResponse,
-  HEX_OTHER_CATEGORY,
+  HEX_MORE_CATEGORY,
   MAX_MAP_PINS,
   MapBounds,
   MapHexCategorySlice,
@@ -15,6 +15,7 @@ import {
   ScopeFilter,
   User,
 } from '#shared/types';
+import { parseCategoryFilterList } from '#shared/schemas/common';
 import { hasValidCoordinates } from '#shared/utils/geo';
 import { stringToDate } from '#shared/utils/date';
 import { getUserTonightDate, isActivityExpired } from '#shared/utils/tonightCycle';
@@ -133,7 +134,7 @@ export function queryActivitiesMap(
 ): GetActivitiesMapResponse {
   const userTonightDate = input.userDate || getUserTonightDate();
   const referenceDate = stringToDate(userTonightDate, true);
-  const category = input.category || ALL_FILTER;
+  const categories = parseCategoryFilterList(input.category || ALL_FILTER);
   const normalizedQuery = (input.q || '').trim().toLowerCase();
   const targetCity = (input.city || '').trim().toLowerCase();
 
@@ -149,7 +150,7 @@ export function queryActivitiesMap(
       continue;
     }
 
-    if (!matchesCommonActivityFilters(activity, { category, normalizedQuery, timeWindow: input.timeWindow })) {
+    if (!matchesCommonActivityFilters(activity, { categories, normalizedQuery, timeWindow: input.timeWindow })) {
       continue;
     }
 
@@ -486,7 +487,7 @@ export function queryActivitiesMap(
 
     if (includeOther) {
       categoryMix.push({
-        category: HEX_OTHER_CATEGORY,
+        category: HEX_MORE_CATEGORY,
         share: Number((otherCount / denominator).toFixed(3)),
       });
     }

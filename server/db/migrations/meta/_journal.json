@@ -29,6 +29,13 @@
       "when": 1796757600000,
       "tag": "0003_backfill_user_city_coords",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796764800000,
+      "tag": "0004_verb_categories",
+      "breakpoints": true
     }
   ]
 }

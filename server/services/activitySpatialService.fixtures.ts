@@ -142,13 +142,13 @@ const WORLD_HOTZONE_SPECS: CitySeedSpec[] = [
 ];
 
 const CATEGORIES: CityCategory[] = [
-  CityCategory.DINING,
-  CityCategory.NIGHTLIFE,
-  CityCategory.MUSIC,
-  CityCategory.MOVIES,
-  CityCategory.OUTDOORS,
-  CityCategory.CULTURE,
-  CityCategory.GAMING,
+  CityCategory.EAT,
+  CityCategory.DRINK,
+  CityCategory.LISTEN,
+  CityCategory.WATCH,
+  CityCategory.WALK,
+  CityCategory.SEE,
+  CityCategory.PLAY,
 ];
 
 const VIBES: ActivityVibe[] = [
@@ -177,39 +177,29 @@ const AVATAR_COLORS: AvatarColor[] = [
   AvatarColor.INDIGO,
 ];
 
-const PLAN_TEMPLATES: Record<CityCategory, string[]> = {
-  [CityCategory.DINING]: [
-    'Late-night ramen bowl',
-    'Wood-fired sourdough pizza',
-    'Tapas & vermouth',
-    'Street taco crawl',
-  ],
-  [CityCategory.NIGHTLIFE]: ['Natural wine flights', 'Rooftop negronis', 'Neon rooftop DJ set', 'Candlelit mezcal bar'],
-  [CityCategory.MUSIC]: [
+const PLAN_TEMPLATES: Partial<Record<CityCategory, string[]>> = {
+  [CityCategory.EAT]: ['Late-night ramen bowl', 'Wood-fired sourdough pizza', 'Tapas & vermouth', 'Street taco crawl'],
+  [CityCategory.DRINK]: ['Natural wine flights', 'Rooftop negronis', 'Neon rooftop DJ set', 'Candlelit mezcal bar'],
+  [CityCategory.LISTEN]: [
     'Vinyl listening session',
     'Live jazz quartet',
     'Deep house warehouse set',
     'Indie acoustic gig',
   ],
-  [CityCategory.MOVIES]: [
+  [CityCategory.WATCH]: [
     'Midnight cult film screening',
     'Rooftop indie cinema',
     '35mm sci-fi double feature',
     'Outdoor documentary night',
   ],
-  [CityCategory.OUTDOORS]: [
-    'Sunset hill viewpoint',
-    'Starlit park picnic',
-    'Canal night walk',
-    'Moonlit bridge stroll',
-  ],
-  [CityCategory.CULTURE]: [
+  [CityCategory.WALK]: ['Sunset hill viewpoint', 'Starlit park picnic', 'Canal night walk', 'Moonlit bridge stroll'],
+  [CityCategory.SEE]: [
     'Late gallery opening',
     'Night photography walk',
     'Spoken word & poetry slam',
     'After-hours museum tour',
   ],
-  [CityCategory.GAMING]: [
+  [CityCategory.PLAY]: [
     'Retro arcade high-score run',
     'Board games & craft soda',
     'Late-night chess club',
@@ -217,8 +207,8 @@ const PLAN_TEMPLATES: Record<CityCategory, string[]> = {
   ],
 };
 
-const VENUE_NAMES_BY_CATEGORY: Record<CityCategory, string[]> = {
-  [CityCategory.DINING]: [
+const VENUE_NAMES_BY_CATEGORY: Partial<Record<CityCategory, string[]>> = {
+  [CityCategory.EAT]: [
     'Kuro Ramen House',
     'Forno Antico',
     'Bar Vermut',
@@ -228,7 +218,7 @@ const VENUE_NAMES_BY_CATEGORY: Record<CityCategory, string[]> = {
     'Sourdough & Fire',
     'Noodle Atelier',
   ],
-  [CityCategory.NIGHTLIFE]: [
+  [CityCategory.DRINK]: [
     'The Velvet Room',
     'Amber Wine Cellar',
     'Roofline Terrace',
@@ -238,7 +228,7 @@ const VENUE_NAMES_BY_CATEGORY: Record<CityCategory, string[]> = {
     'Botanica Lounge',
     'Midnight Taproom',
   ],
-  [CityCategory.MUSIC]: [
+  [CityCategory.LISTEN]: [
     'Blue Note Basement',
     'Hi-Fi Listening Club',
     'Warehouse 14',
@@ -248,7 +238,7 @@ const VENUE_NAMES_BY_CATEGORY: Record<CityCategory, string[]> = {
     'Resonance Hall',
     'The Jazz Corner',
   ],
-  [CityCategory.MOVIES]: [
+  [CityCategory.WATCH]: [
     'Kino Lumière',
     '35mm Picture House',
     'Rooftop Screen',
@@ -256,7 +246,7 @@ const VENUE_NAMES_BY_CATEGORY: Record<CityCategory, string[]> = {
     'Reel & Velvet',
     'Starlight Cinema',
   ],
-  [CityCategory.OUTDOORS]: [
+  [CityCategory.WALK]: [
     'Riverbank Promenade',
     'Hilltop Overlook',
     'Lantern Bridge',
@@ -264,7 +254,7 @@ const VENUE_NAMES_BY_CATEGORY: Record<CityCategory, string[]> = {
     'Canal Terrace',
     'Twilight Pier',
   ],
-  [CityCategory.CULTURE]: [
+  [CityCategory.SEE]: [
     'Gallery Nord',
     'Atelier Modern',
     'Nightwing Bookshop',
@@ -272,7 +262,7 @@ const VENUE_NAMES_BY_CATEGORY: Record<CityCategory, string[]> = {
     'Old Town Courtyard',
     'The Print Room',
   ],
-  [CityCategory.GAMING]: [
+  [CityCategory.PLAY]: [
     'Pixel Arcade',
     'Meeple & Malt',
     'Rook & Bishop Club',
@@ -330,9 +320,9 @@ export function generateWorldHotzoneActivities(date: string, scale = 1): StoredA
       const lng = Number((hub.lng + Math.cos(angle) * radius * 1.45).toFixed(6));
 
       const category = CATEGORIES[Math.floor(rand() * CATEGORIES.length)];
-      const titles = PLAN_TEMPLATES[category];
+      const titles = PLAN_TEMPLATES[category] ?? ['Tonight plan'];
       const baseTitle = titles[Math.floor(rand() * titles.length)];
-      const venues = VENUE_NAMES_BY_CATEGORY[category];
+      const venues = VENUE_NAMES_BY_CATEGORY[category] ?? ['City Spot'];
       const venueName = venues[Math.floor(rand() * venues.length)];
       const streetNum = 4 + Math.floor(rand() * 140);
       const streetSuffix = STREET_SUFFIXES[Math.floor(rand() * STREET_SUFFIXES.length)];

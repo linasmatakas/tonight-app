@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   ActivityCategory,
   ALL_ACTIVITY_CATEGORIES,
+  ALL_FILTER,
   AnonymousAuthor,
   AvatarColor,
   CityCategory,
@@ -17,8 +18,44 @@ export function isActivityCategory(val: unknown): val is ActivityCategory {
   return (ALL_ACTIVITY_CATEGORIES as readonly string[]).includes(val);
 }
 
-export function toActivityCategory(val: unknown, fallback: ActivityCategory = CityCategory.DINING): ActivityCategory {
+export function toActivityCategory(val: unknown, fallback: ActivityCategory = CityCategory.EAT): ActivityCategory {
   return isActivityCategory(val) ? val : fallback;
+}
+
+/**
+ * Parses a category filter value (single category ID, comma-separated string, or string array)
+ * into a deduplicated list of valid `ActivityCategory` values. Empty array represents `all`.
+ */
+export function parseCategoryFilterList(val: unknown): ActivityCategory[] {
+  if (typeof val !== 'string' && !Array.isArray(val)) {
+    return [];
+  }
+  const rawTokens = Array.isArray(val) ? val : val.split(',');
+  const unique: ActivityCategory[] = [];
+  for (const token of rawTokens) {
+    if (typeof token !== 'string') {
+      continue;
+    }
+    const normalized = token.trim();
+    if (!normalized) {
+      continue;
+    }
+    if (normalized === ALL_FILTER) {
+      return [];
+    }
+    if (isActivityCategory(normalized) && !unique.includes(normalized)) {
+      unique.push(normalized);
+    }
+  }
+  return unique;
+}
+
+/**
+ * Serializes selected category IDs into the canonical wire/URL string (`'all'` when empty).
+ */
+export function serializeCategoryFilter(categories: readonly ActivityCategory[]): string {
+  const unique = Array.from(new Set(categories));
+  return unique.length > 0 ? unique.join(',') : ALL_FILTER;
 }
 
 export const activityCategorySchema = z.union([

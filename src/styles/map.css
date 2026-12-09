@@ -372,32 +372,69 @@
   --pin-color: var(--color-accent-fill);
 }
 
-.tonight-map-pin--dining {
+.tonight-map-pin--eat {
   --pin-color: var(--color-rose-400);
 }
 
-.tonight-map-pin--nightlife {
+.tonight-map-pin--drink {
   --pin-color: var(--color-violet-300);
 }
 
-.tonight-map-pin--music {
+.tonight-map-pin--dance {
+  --pin-color: var(--color-fuchsia-300);
+}
+
+.tonight-map-pin--listen {
   --pin-color: var(--color-cyan-400);
 }
 
-.tonight-map-pin--movies {
+.tonight-map-pin--watch {
   --pin-color: var(--color-amber-400);
 }
 
-.tonight-map-pin--outdoors {
+.tonight-map-pin--walk {
   --pin-color: var(--color-emerald-400);
 }
 
-.tonight-map-pin--culture {
+.tonight-map-pin--play {
+  --pin-color: var(--color-purple-400);
+}
+
+.tonight-map-pin--see {
   --pin-color: var(--color-sky-400);
 }
 
-.tonight-map-pin--gaming {
-  --pin-color: var(--color-fuchsia-300);
+.tonight-map-pin--hang {
+  --pin-color: var(--color-indigo-400);
+}
+
+.tonight-map-pin--explore {
+  --pin-color: var(--color-teal-400);
+}
+
+.tonight-map-pin--sweat {
+  --pin-color: var(--color-lime-400);
+}
+
+.tonight-map-pin--laugh {
+  --pin-color: var(--color-yellow-400);
+}
+
+.tonight-map-pin--shop {
+  --pin-color: var(--color-pink-400);
+}
+
+.tonight-map-pin--sing {
+  --pin-color: var(--color-orange-400);
+}
+
+.tonight-map-pin--learn {
+  --pin-color: var(--color-blue-400);
+}
+
+.tonight-map-pin--other,
+.tonight-map-pin--more {
+  --pin-color: var(--color-content-muted);
 }
 
 .tonight-map-pin--selected {

@@ -7,7 +7,7 @@ import { feedFilterFormSchema, type FeedFilterFormValues } from '#shared/schemas
 import { useSelectedCity } from '#domains/places';
 import { getCategoriesForScope } from '#shared/data/categories';
 import {
-  ALL_FILTER,
+  type ActivityCategory,
   BadgeSize,
   BadgeVariant,
   ButtonSize,
@@ -38,7 +38,6 @@ import {
 import { cn } from '#shared/utils/classNames';
 import { CategoryFilterRail } from './CategoryFilterRail';
 import {
-  ALL_CATEGORY_FILTER_OPTION,
   buildCategorySelectableOption,
   buildFeedScopeOptions,
   buildFeedViewOptions,
@@ -52,6 +51,10 @@ const SEARCH_DEBOUNCE_MS = 250;
 
 function isTrimmedQueryEqual(liveValue: string, externalValue: string): boolean {
   return liveValue.trim() === externalValue;
+}
+
+function areCategoryListsEqual(live: readonly ActivityCategory[], external: readonly ActivityCategory[]): boolean {
+  return live.length === external.length && live.every((item, idx) => item === external[idx]);
 }
 
 export interface ScopeFilterBarProps {
@@ -76,7 +79,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   });
 
   useFormSync(form, filters, {
-    isEqual: { q: isTrimmedQueryEqual },
+    isEqual: { q: isTrimmedQueryEqual, categories: areCategoryListsEqual },
   });
 
   const activeScope = form.useFieldValue('scope');
@@ -103,15 +106,16 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   );
   const viewOptions = useMemo(() => buildFeedViewOptions(isMobile, isHomeScope), [isMobile, isHomeScope]);
   const categoryOptions = useMemo(
-    () => [ALL_CATEGORY_FILTER_OPTION, ...getCategoriesForScope(activeScope).map(buildCategorySelectableOption)],
+    () => getCategoriesForScope(activeScope).map(buildCategorySelectableOption),
     [activeScope],
   );
 
   const actionScopeChange = (newScope: ScopeFilter) => {
-    const currentCategory = form.getValue('category');
-    const validInNewScope = getCategoriesForScope(newScope).some((c) => c.id === currentCategory);
-    if (!validInNewScope && currentCategory !== ALL_FILTER) {
-      form.resetDependentFields({ category: ALL_FILTER });
+    const validIds = new Set(getCategoriesForScope(newScope).map((c) => c.id));
+    const currentCategories = form.getValue('categories');
+    const filtered = currentCategories.filter((c) => validIds.has(c));
+    if (filtered.length !== currentCategories.length) {
+      form.resetDependentFields({ categories: filtered });
     }
   };
 
@@ -231,11 +235,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
         </div>
 
         {/* Category Pills: directly under Scope (swipe rail on mobile, wrapped on sm+) */}
-        <CategoryFilterRail
-          fieldProps={form.getField('category')}
-          options={categoryOptions}
-          isWrappedLayout={!isMobile}
-        />
+        <CategoryFilterRail {...form.getField('categories')} options={categoryOptions} isWrappedLayout={!isMobile} />
 
         {/* Mobile & Tablet Search: below Categories so Scope + Categories stay grouped */}
         {!isDesktop && searchInputNode}
