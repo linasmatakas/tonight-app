@@ -13,8 +13,8 @@ import {
   GetActivitiesResponse,
   GetActivityByIdResponse,
   GetMyTonightActivitiesResponse,
-  HEX_MORE_CATEGORY,
   HomeCategory,
+  MapCategoryGroup,
   MoveTonightSlotRequest,
   PlanScope,
   ScopeFilter,
@@ -128,8 +128,10 @@ export const mapBoundsSchema = z.object({
   west: z.number().min(-180).max(180),
 });
 
+export const mapHexSliceCategorySchema = z.union([z.nativeEnum(MapCategoryGroup), activityCategorySchema]);
+
 export const mapHexCategorySliceSchema = z.object({
-  category: z.union([activityCategorySchema, z.literal(HEX_MORE_CATEGORY)]),
+  category: mapHexSliceCategorySchema,
   share: z.number().min(0).max(1),
 });
 
@@ -143,8 +145,7 @@ export const mapHexCellSchema = z.object({
   contentBounds: mapBoundsSchema.optional(),
   hasNeighbors: z.boolean().optional(),
   polygon: z.array(z.tuple([z.number(), z.number()])).min(3),
-  topCategory: activityCategorySchema.optional(),
-  topCategories: z.array(activityCategorySchema).max(3).optional(),
+  topCategory: mapHexSliceCategorySchema.optional(),
   categoryMix: z.array(mapHexCategorySliceSchema).max(6).optional(),
   atMaxZoom: z.boolean().optional(),
 });

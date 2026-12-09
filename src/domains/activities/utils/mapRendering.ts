@@ -1,18 +1,22 @@
 import L from 'leaflet';
 import {
-  ActivityCategory,
   CategoryIconName,
   CityCategory,
-  HEX_MORE_CATEGORY,
   HexDensityTier,
   MapBounds,
+  MapCategoryGroup,
   MapHexCategorySlice,
   MapHexSliceCategory,
   MapPinItem,
   ScopeFilter,
   WalkingRouteLeg,
 } from '#shared/types';
-import { getCategoryMeta } from '#shared/data/categories';
+import {
+  getCategoryMeta,
+  getMapCategoryGroup,
+  getMapCategoryGroupMeta,
+  isMapCategoryGroup,
+} from '#shared/data/categories';
 import { formatRouteLegDistance, haversineDistanceMeters } from '#shared/utils/geo';
 
 export enum MapPaneName {
@@ -205,25 +209,29 @@ const CATEGORY_MARKER_SVG_INNER: Partial<Record<CategoryIconName, string>> = {
     '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
 };
 
-const CATEGORY_GRADIENT_COLOR: Partial<Record<string, string>> = {
+// Same-family shade contrast used only when 2–4 explicitly filtered categories share a macro group color
+const DIRECT_FILTER_SLICE_COLOR: Partial<Record<CityCategory, string>> = {
   [CityCategory.EAT]: 'var(--color-rose-400)',
-  [CityCategory.DRINK]: 'var(--color-violet-300)',
-  [CityCategory.DANCE]: 'var(--color-fuchsia-300)',
-  [CityCategory.LISTEN]: 'var(--color-cyan-400)',
-  [CityCategory.WATCH]: 'var(--color-amber-400)',
+  [CityCategory.DRINK]: 'var(--color-pink-400)',
+  [CityCategory.DANCE]: 'var(--color-fuchsia-400)',
+  [CityCategory.HANG]: 'var(--color-violet-400)',
+  [CityCategory.LISTEN]: 'var(--color-amber-400)',
+  [CityCategory.WATCH]: 'var(--color-orange-400)',
+  [CityCategory.LAUGH]: 'var(--color-yellow-300)',
+  [CityCategory.SING]: 'var(--color-amber-200)',
+  [CityCategory.PLAY]: 'var(--color-sky-400)',
+  [CityCategory.SHOP]: 'var(--color-cyan-300)',
+  [CityCategory.SEE]: 'var(--color-blue-400)',
+  [CityCategory.LEARN]: 'var(--color-indigo-300)',
   [CityCategory.WALK]: 'var(--color-emerald-400)',
-  [CityCategory.PLAY]: 'var(--color-purple-400)',
-  [CityCategory.SEE]: 'var(--color-sky-400)',
-  [CityCategory.HANG]: 'var(--color-indigo-400)',
   [CityCategory.EXPLORE]: 'var(--color-teal-400)',
   [CityCategory.SWEAT]: 'var(--color-lime-400)',
-  [CityCategory.LAUGH]: 'var(--color-yellow-400)',
-  [CityCategory.SHOP]: 'var(--color-pink-400)',
-  [CityCategory.SING]: 'var(--color-orange-400)',
-  [CityCategory.LEARN]: 'var(--color-blue-400)',
   [CityCategory.OTHER]: 'var(--color-content-muted)',
-  [HEX_MORE_CATEGORY]: 'var(--color-content-muted)',
 };
+
+export function getMapColorGroup(category: MapHexSliceCategory): MapCategoryGroup {
+  return isMapCategoryGroup(category) ? category : getMapCategoryGroup(category);
+}
 
 export function formatCompactCount(value: number): string {
   if (value >= 10_000) {
@@ -236,8 +244,7 @@ export function formatCompactCount(value: number): string {
   return String(value);
 }
 
-export function resolveCategoryColorValue(category: MapHexSliceCategory, rootStyle?: CSSStyleDeclaration): string {
-  const tokenExpr = CATEGORY_GRADIENT_COLOR[category] ?? 'var(--color-accent-fill)';
+export function resolveCssColorToken(tokenExpr: string, rootStyle?: CSSStyleDeclaration): string {
   if (typeof window === 'undefined') {
     return tokenExpr;
   }
@@ -248,6 +255,51 @@ export function resolveCategoryColorValue(category: MapHexSliceCategory, rootSty
   const style = rootStyle ?? getComputedStyle(document.documentElement);
   const computed = style.getPropertyValue(match[1]).trim();
   return computed || tokenExpr;
+}
+
+export function resolveCategoryColorValue(
+  category: MapHexSliceCategory,
+  rootStyle?: CSSStyleDeclaration,
+  useDirectFilterShade = false,
+): string {
+  const tokenExpr =
+    (useDirectFilterShade ? DIRECT_FILTER_SLICE_COLOR[category as CityCategory] : undefined) ??
+    getMapCategoryGroupMeta(getMapColorGroup(category)).colorVar;
+  return resolveCssColorToken(tokenExpr, rootStyle);
+}
+
+export function getMapHexSliceLabel(category: MapHexSliceCategory): string {
+  if (isMapCategoryGroup(category)) {
+    return getMapCategoryGroupMeta(category).name;
+  }
+  return getCategoryMeta(category).name;
+}
+
+/**
+ * Converts normalized slice shares into integer percentages summing to 100
+ * using largest-remainder rounding so hex tooltips never show 99% or 101%.
+ */
+export function formatHexSlicePercentages(slices: readonly MapHexCategorySlice[]): number[] {
+  if (slices.length === 0) {
+    return [];
+  }
+  const totalShare = slices.reduce((sum, slice) => sum + Math.max(0, slice.share), 0);
+  if (totalShare <= 0) {
+    return slices.map(() => 0);
+  }
+  const exact = slices.map((slice) => (Math.max(0, slice.share) / totalShare) * 100);
+  const floored = exact.map((val) => Math.floor(val));
+  const remainder = 100 - floored.reduce((sum, val) => sum + val, 0);
+
+  const byFraction = exact
+    .map((val, index) => ({ index, frac: val - floored[index] }))
+    .sort((a, b) => b.frac - a.frac || a.index - b.index);
+
+  for (let i = 0; i < remainder && i < byFraction.length; i++) {
+    floored[byFraction[i].index] += 1;
+  }
+
+  return floored;
 }
 
 export function getHexPieFillOpacity(tier: HexDensityTier): number {
@@ -362,9 +414,11 @@ export function buildHexPieWedges(
 export const GOERS_MINI_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 
-export function getCategoryMarkerSvg(category: ActivityCategory): string {
-  const meta = getCategoryMeta(category);
-  const inner = CATEGORY_MARKER_SVG_INNER[meta.iconName] ?? CATEGORY_MARKER_SVG_INNER[CategoryIconName.SPARKLES] ?? '';
+export function getCategoryMarkerSvg(category: MapHexSliceCategory): string {
+  const iconName = isMapCategoryGroup(category)
+    ? getMapCategoryGroupMeta(category).iconName
+    : getCategoryMeta(category).iconName;
+  const inner = CATEGORY_MARKER_SVG_INNER[iconName] ?? CATEGORY_MARKER_SVG_INNER[CategoryIconName.SPARKLES] ?? '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 }
 

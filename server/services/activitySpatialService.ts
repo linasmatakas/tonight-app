@@ -3,18 +3,21 @@ import {
   ActivityMapMode,
   ALL_FILTER,
   AvatarColor,
+  CityCategory,
   FeedTimeWindow,
   GetActivitiesMapResponse,
-  HEX_MORE_CATEGORY,
   MAX_MAP_PINS,
   MapBounds,
+  MapCategoryGroup,
   MapHexCategorySlice,
   MapHexCell,
+  MapHexSliceCategory,
   MapPinItem,
   PlanScope,
   ScopeFilter,
   User,
 } from '#shared/types';
+import { getMapCategoryGroup, MAP_CATEGORY_GROUP_ORDER } from '#shared/data/categories';
 import { parseCategoryFilterList } from '#shared/schemas/common';
 import { hasValidCoordinates } from '#shared/utils/geo';
 import { stringToDate } from '#shared/utils/date';
@@ -97,6 +100,123 @@ export function buildCityCoordsLookup(
   }
 
   return lookup;
+}
+
+const HEX_NAMED_SLICE_MIN_SHARE = 0.2;
+const HEX_FALLBACK_SLICE_MIN_SHARE = 0.15;
+const HEX_TAIL_MIN_SHARE = 0.1;
+const HEX_LEADER_MIN_SHARE = 0.4;
+const DIRECT_CATEGORY_FILTER_MAX = 4;
+
+const CITY_CATEGORY_ORDER: readonly ActivityCategory[] = Object.values(CityCategory);
+
+function getSliceOrderIndex(sliceKey: MapHexSliceCategory): number {
+  const groupIdx = MAP_CATEGORY_GROUP_ORDER.indexOf(sliceKey as MapCategoryGroup);
+  if (groupIdx !== -1) {
+    return groupIdx;
+  }
+  const catIdx = CITY_CATEGORY_ORDER.indexOf(sliceKey as ActivityCategory);
+  return catIdx !== -1 ? MAP_CATEGORY_GROUP_ORDER.length + catIdx : Number.MAX_SAFE_INTEGER;
+}
+
+export interface HexCategorySummary {
+  topCategory?: MapHexSliceCategory;
+  categoryMix: MapHexCategorySlice[];
+}
+
+/**
+ * Computes hex pie slices and dominant leader metadata for a hex bucket:
+ * - Rolls 16 city categories into 5 macro map groups (+ Mixed) when unfiltered or 5+ categories active.
+ * - Uses exact selected categories directly when 1–4 categories are filtered.
+ * - Keeps every >= 20% slice (no forced solid collapse on 80/20 or 85/15 splits).
+ * - Promotes a single 10–19% runner-up as its own colored slice; rolls multi-group >= 10% tails into Mixed.
+ * - Only assigns `topCategory` when the leader holds >= 40% share (and >= raw Mixed count).
+ */
+export function buildHexCategorySummary(
+  categoryCounts: ReadonlyMap<ActivityCategory, number>,
+  totalCount: number,
+  activeCategoryFilter: readonly ActivityCategory[] = [],
+): HexCategorySummary {
+  if (totalCount <= 0 || categoryCounts.size === 0) {
+    return { categoryMix: [] };
+  }
+
+  const useDirectCategories =
+    activeCategoryFilter.length >= 1 && activeCategoryFilter.length <= DIRECT_CATEGORY_FILTER_MAX;
+  const sliceCounts = new Map<MapHexSliceCategory, number>();
+
+  for (const [cat, count] of categoryCounts.entries()) {
+    if (count <= 0) {
+      continue;
+    }
+    const key: MapHexSliceCategory = useDirectCategories ? cat : getMapCategoryGroup(cat);
+    sliceCounts.set(key, (sliceCounts.get(key) ?? 0) + count);
+  }
+
+  const mixedRawCount = useDirectCategories ? 0 : (sliceCounts.get(MapCategoryGroup.MIXED) ?? 0);
+  const nonMixedEntries = Array.from(sliceCounts.entries())
+    .filter(([key]) => useDirectCategories || key !== MapCategoryGroup.MIXED)
+    .sort((a, b) => b[1] - a[1] || getSliceOrderIndex(a[0]) - getSliceOrderIndex(b[0]));
+
+  if (nonMixedEntries.length === 0) {
+    return {
+      categoryMix: mixedRawCount > 0 ? [{ category: MapCategoryGroup.MIXED, share: 1 }] : [],
+    };
+  }
+
+  let selected = nonMixedEntries.filter(([, count]) => count / totalCount >= HEX_NAMED_SLICE_MIN_SHARE);
+
+  // Safety net for balanced 5-way splits where no group reaches 20%: keep >= 15% slices instead of 100% Mixed
+  if (selected.length === 0) {
+    selected = nonMixedEntries.filter(([, count]) => count / totalCount >= HEX_FALLBACK_SLICE_MIN_SHARE).slice(0, 4);
+    if (selected.length === 0) {
+      const nonMixedTotal = nonMixedEntries.reduce((sum, [, count]) => sum + count, 0);
+      if (nonMixedTotal / totalCount >= HEX_TAIL_MIN_SHARE) {
+        selected = nonMixedEntries.slice(0, 2);
+      }
+    }
+  }
+
+  const selectedKeys = new Set<MapHexSliceCategory>(selected.map(([key]) => key));
+  const remainingNonMixed = nonMixedEntries.filter(([key]) => !selectedKeys.has(key));
+  const remainingNonMixedCount = remainingNonMixed.reduce((sum, [, count]) => sum + count, 0);
+  const tailCount = remainingNonMixedCount + mixedRawCount;
+  const tailShare = tailCount / totalCount;
+
+  let includeMixedSlice = false;
+  if (tailShare >= HEX_TAIL_MIN_SHARE) {
+    if (mixedRawCount === 0 && remainingNonMixed.length === 1) {
+      // Single 10–19% runner-up gets its own colored slice rather than a misleading "Mixed" label
+      selected = [...selected, remainingNonMixed[0]];
+    } else {
+      includeMixedSlice = true;
+    }
+  }
+
+  const selectedSum = selected.reduce((sum, [, count]) => sum + count, 0);
+  const denominator = includeMixedSlice ? totalCount : selectedSum || 1;
+
+  const categoryMix: MapHexCategorySlice[] = selected.map(([category, count]) => ({
+    category,
+    share: Number((count / denominator).toFixed(3)),
+  }));
+
+  if (includeMixedSlice) {
+    categoryMix.push({
+      category: MapCategoryGroup.MIXED,
+      share: Number((tailCount / denominator).toFixed(3)),
+    });
+  }
+
+  const leader = nonMixedEntries[0];
+  const hasClearLeader =
+    leader !== undefined && leader[1] / totalCount >= HEX_LEADER_MIN_SHARE && leader[1] >= mixedRawCount;
+  const topCategory = hasClearLeader ? leader[0] : undefined;
+
+  return {
+    ...(topCategory !== undefined ? { topCategory } : {}),
+    categoryMix,
+  };
 }
 
 /**
@@ -443,9 +563,6 @@ export function queryActivitiesMap(
     }
   }
 
-  // With 7 city categories, an even split is ~14.3% each; 10% keeps balanced multi-category
-  // hexes showing their pie mix while genuinely single-category hexes stay solid.
-  const SECONDARY_CATEGORY_MIN_SHARE = 0.1;
   const cells: MapHexCell[] = [];
   for (const bucket of buckets.values()) {
     const hasNeighbors =
@@ -464,32 +581,7 @@ export function queryActivitiesMap(
           gridZoom,
         );
 
-    const sortedCategories = Array.from(bucket.categoryCounts.entries()).sort((a, b) => b[1] - a[1]);
-    const topCategory = sortedCategories[0]?.[0];
-    // Always keep at least the top 3 categories (when >= 10% or top 3), plus any category >= 10%
-    // up to 5 named slices; only the remaining tail rolls into `Other` so `Other` never dominates.
-    const MAX_NAMED_PIE_SLICES = 5;
-    const significantCategories = sortedCategories
-      .filter(([, catCount], index) => index < 3 || catCount / bucket.count >= SECONDARY_CATEGORY_MIN_SHARE)
-      .slice(0, MAX_NAMED_PIE_SLICES);
-    const topCategories = significantCategories.slice(0, 3).map(([cat]) => cat);
-
-    const topSum = significantCategories.reduce((sum, [, catCount]) => sum + catCount, 0);
-    const otherCount = bucket.count - topSum;
-    const includeOther = otherCount > 0 && otherCount / bucket.count >= 0.05;
-    const denominator = includeOther ? bucket.count : topSum || 1;
-
-    const categoryMix: MapHexCategorySlice[] = significantCategories.map(([category, catCount]) => ({
-      category,
-      share: Number((catCount / denominator).toFixed(3)),
-    }));
-
-    if (includeOther) {
-      categoryMix.push({
-        category: HEX_MORE_CATEGORY,
-        share: Number((otherCount / denominator).toFixed(3)),
-      });
-    }
+    const { topCategory, categoryMix } = buildHexCategorySummary(bucket.categoryCounts, bucket.count, categories);
 
     // Crowd-weighted log heat: areas with more people going glow hotter
     const logDensity = maxCellPeople > 1 ? Math.log1p(bucket.totalPeople) / Math.log1p(maxCellPeople) : 1;
@@ -510,7 +602,6 @@ export function queryActivitiesMap(
       hasNeighbors,
       polygon: geometry.polygon,
       ...(topCategory !== undefined ? { topCategory } : {}),
-      ...(topCategories.length > 0 ? { topCategories } : {}),
       ...(categoryMix.length > 0 ? { categoryMix } : {}),
       ...(atMaxZoom ? { atMaxZoom: true } : {}),
     });

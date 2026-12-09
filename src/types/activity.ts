@@ -1,4 +1,4 @@
-import { ActivityCategory, ActivityVibe, PlanScope, ScopeFilter } from './category';
+import { ActivityCategory, ActivityVibe, MapCategoryGroup, PlanScope, ScopeFilter } from './category';
 import { AvatarColor } from './ui';
 import { QueryParams } from './api';
 import { Coordinates } from './places';
@@ -67,8 +67,7 @@ export interface MapBounds {
   west: number;
 }
 
-export const HEX_MORE_CATEGORY = 'more' as const;
-export type MapHexSliceCategory = ActivityCategory | typeof HEX_MORE_CATEGORY;
+export type MapHexSliceCategory = MapCategoryGroup | ActivityCategory;
 
 export interface MapHexCategorySlice {
   category: MapHexSliceCategory;
@@ -85,8 +84,7 @@ export interface MapHexCell {
   contentBounds?: MapBounds;
   hasNeighbors?: boolean;
   polygon: [number, number][];
-  topCategory?: ActivityCategory;
-  topCategories?: ActivityCategory[];
+  topCategory?: MapHexSliceCategory;
   categoryMix?: MapHexCategorySlice[];
   atMaxZoom?: boolean;
 }

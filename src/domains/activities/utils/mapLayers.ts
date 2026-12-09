@@ -1,15 +1,19 @@
 import L from 'leaflet';
-import { getCategoryMeta } from '#shared/data/categories';
-import { HEX_MORE_CATEGORY, MapHexCategorySlice, MapHexCell, MapHexSliceCategory, MapPinItem } from '#shared/types';
+import { MapCategoryGroup, MapHexCategorySlice, MapHexCell, MapHexSliceCategory, MapPinItem } from '#shared/types';
 import {
   buildHexPieWedges,
+  escapeHtmlAttr,
   formatCompactCount,
+  formatHexSlicePercentages,
   getCategoryMarkerSvg,
   getHexDensityTier,
   getHexPieFillOpacity,
+  getMapColorGroup,
+  getMapHexSliceLabel,
   GOERS_MINI_SVG,
   PinSpotGroup,
   resolveCategoryColorValue,
+  resolveCssColorToken,
   resolveVisibleHexBadgePosition,
   WORLD_WRAP_MAX_ZOOM,
 } from './mapRendering';
@@ -28,49 +32,60 @@ export interface RenderHexGridLayerParams {
 export function renderHexGridLayer({ map, layerGroup, cells, onSelectHex }: RenderHexGridLayerParams): void {
   const worldOffsets = map.getZoom() < WORLD_WRAP_MAX_ZOOM ? [-360, 0, 360] : [0];
   const rootStyle = typeof window !== 'undefined' ? getComputedStyle(document.documentElement) : undefined;
-  const resolvedColors = new Map<MapHexSliceCategory, string>();
-  const getCategoryColor = (category: MapHexSliceCategory): string => {
-    const cached = resolvedColors.get(category);
+  const wedgeDividerColor = resolveCssColorToken('var(--color-surface-primary)', rootStyle);
+  const resolvedColors = new Map<string, string>();
+  const getCategoryColor = (category: MapHexSliceCategory, useDirectFilterShade = false): string => {
+    const cacheKey = `${useDirectFilterShade ? 'direct' : 'group'}:${category}`;
+    const cached = resolvedColors.get(cacheKey);
     if (cached !== undefined) {
       return cached;
     }
-    const resolved = resolveCategoryColorValue(category, rootStyle);
-    resolvedColors.set(category, resolved);
+    const resolved = resolveCategoryColorValue(category, rootStyle, useDirectFilterShade);
+    resolvedColors.set(cacheKey, resolved);
     return resolved;
   };
 
   cells.forEach((cell) => {
     const tier = getHexDensityTier(cell.density);
-    const categoryClass = cell.topCategory ? ` tonight-map-pin--${cell.topCategory}` : '';
+    const hasLeader = cell.topCategory !== undefined;
+    const leaderColorGroup = cell.topCategory ? getMapColorGroup(cell.topCategory) : MapCategoryGroup.MIXED;
+    const categoryClass = ` tonight-map-pin--${leaderColorGroup}`;
     const categorySlices: MapHexCategorySlice[] =
       cell.categoryMix && cell.categoryMix.length > 0
         ? cell.categoryMix
         : cell.topCategory
           ? [{ category: cell.topCategory, share: 1 }]
-          : [];
+          : [{ category: MapCategoryGroup.MIXED, share: 1 }];
     const hasPieWedges = categorySlices.length >= 2;
+
+    // If 2–4 explicitly filtered categories come from the same macro group (e.g. Eat + Drink),
+    // step to distinct same-family shades so adjacent pie wedges remain clearly distinguishable.
+    const defaultSliceColors = hasPieWedges
+      ? categorySlices.map((slice) => getCategoryColor(slice.category, false))
+      : [];
+    const hasCollidingSliceColors = hasPieWedges && new Set(defaultSliceColors).size < defaultSliceColors.length;
+
     const topIconHtml = cell.topCategory
       ? `<span class="tonight-hex-icon">${getCategoryMarkerSvg(cell.topCategory)}</span>`
       : '';
+    const slicePercentages = formatHexSlicePercentages(categorySlices);
     const categorySummary = categorySlices
-      .map((slice) => {
-        const label =
-          slice.category === HEX_MORE_CATEGORY ? 'More' : getCategoryMeta(slice.category).name.split(' ')[0];
-        return `${label} ${Math.round(slice.share * 100)}%`;
-      })
-      .join(', ');
+      .map((slice, idx) => `${getMapHexSliceLabel(slice.category)} ${slicePercentages[idx]}%`)
+      .join(' · ');
     const plansLabel = formatCompactCount(cell.count);
     const goersLabel = formatCompactCount(cell.totalPeople);
-    const badgeTitle = `${cell.count} plans · ${cell.totalPeople} going${categorySummary ? ` · ${categorySummary}` : ''}`;
+    const badgeTitle = escapeHtmlAttr(
+      `${cell.count} plans · ${cell.totalPeople} going${categorySummary ? ` · ${categorySummary}` : ''}`,
+    );
 
     const baseCenterPx = map.latLngToContainerPoint([cell.center.lat, cell.center.lng]);
     const baseEdgePx = map.latLngToContainerPoint(cell.polygon[0]);
     const hexPixelRadius = Math.hypot(baseEdgePx.x - baseCenterPx.x, baseEdgePx.y - baseCenterPx.y);
     const hexPixelWidth = hexPixelRadius * Math.sqrt(3);
 
-    const singleRowWidthPx = 22 + (cell.topCategory ? 18 : 0) + plansLabel.length * 8 + 18 + goersLabel.length * 6.5;
+    const singleRowWidthPx = 22 + (hasLeader ? 18 : 0) + plansLabel.length * 8 + 18 + goersLabel.length * 6.5;
     const stackedWidthPx = Math.max(
-      18 + (cell.topCategory ? 16 : 0) + plansLabel.length * 7.5,
+      18 + (hasLeader ? 16 : 0) + plansLabel.length * 7.5,
       18 + 14 + goersLabel.length * 6,
     );
 
@@ -116,18 +131,23 @@ export function renderHexGridLayer({ map, layerGroup, cells, onSelectHex }: Rend
         const showWedgeIcons = hexPixelRadius >= 42;
 
         for (const wedge of wedges) {
+          const wedgeColor = getCategoryColor(wedge.category, hasCollidingSliceColors);
           L.polygon(wedge.polygon, {
             interactive: false,
-            stroke: false,
+            stroke: true,
+            color: wedgeDividerColor,
+            weight: 1,
+            opacity: 0.45,
             smoothFactor: 0,
-            fillColor: getCategoryColor(wedge.category),
+            fillColor: wedgeColor,
             fillOpacity: pieFillOpacity,
           }).addTo(layerGroup);
 
-          if (showWedgeIcons && wedge.share >= 0.11 && wedge.category !== HEX_MORE_CATEGORY) {
+          if (showWedgeIcons && wedge.share >= 0.14 && wedge.category !== MapCategoryGroup.MIXED) {
+            const wedgeColorGroup = getMapColorGroup(wedge.category);
             const wedgeIcon = L.divIcon({
-              className: `tonight-hex-wedge-icon-host tonight-map-pin--${wedge.category}`,
-              html: `<div class="tonight-hex-wedge-icon">${getCategoryMarkerSvg(wedge.category)}</div>`,
+              className: `tonight-hex-wedge-icon-host tonight-map-pin--${wedgeColorGroup}`,
+              html: `<div class="tonight-hex-wedge-icon"${hasCollidingSliceColors ? ` style="color: ${wedgeColor};"` : ''}>${getCategoryMarkerSvg(wedge.category)}</div>`,
               iconSize: [18, 18],
               iconAnchor: [9, 9],
             });
@@ -208,9 +228,9 @@ export function renderPinMarkersLayer({
 
   pinSpotGroups.forEach((group) => {
     if (group.pins.length > 1) {
-      const uniqueCategories = Array.from(new Set(group.pins.map((p) => p.category))).slice(0, 3);
-      const dotsHtml = uniqueCategories
-        .map((cat) => `<span class="tonight-pin-dot tonight-map-pin--${cat}"></span>`)
+      const uniqueGroups = Array.from(new Set(group.pins.map((p) => getMapColorGroup(p.category)))).slice(0, 3);
+      const dotsHtml = uniqueGroups
+        .map((groupId) => `<span class="tonight-pin-dot tonight-map-pin--${groupId}"></span>`)
         .join('');
       const isStackOpen = isListOpen && listSpotKey === group.spotKey;
       const isStackPast = group.pins.every((pin) => Boolean(pin.isExpired));
@@ -251,6 +271,7 @@ export function renderPinMarkersLayer({
     const isPast = Boolean(pin.isExpired);
     const isDoing = !isPast && pin.hasPlusOned;
     const isSelected = selectedPinId === pin.id;
+    const pinColorGroup = getMapColorGroup(pin.category);
     const pinIconHtml = `<span class="tonight-hex-icon"${isDoing ? ' style="color: var(--color-app-surface);"' : ''}>${getCategoryMarkerSvg(pin.category)}</span>`;
 
     const markerHtml = `
@@ -264,7 +285,7 @@ export function renderPinMarkersLayer({
     `;
 
     const icon = L.divIcon({
-      className: `tonight-map-pin tonight-map-pin--${pin.category}${isSelected ? ' tonight-map-pin--selected' : ''}`,
+      className: `tonight-map-pin tonight-map-pin--${pinColorGroup}${isSelected ? ' tonight-map-pin--selected' : ''}`,
       html: markerHtml,
       iconSize: [52, 34],
       iconAnchor: [26, 34],

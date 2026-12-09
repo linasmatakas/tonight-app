@@ -3,6 +3,8 @@ import {
   CategoryIconName,
   CityCategory,
   HomeCategory,
+  MapCategoryGroup,
+  MapCategoryGroupMeta,
   SuggestionItem,
   SuggestionType,
   ActivityVibe,
@@ -14,304 +16,386 @@ import {
 } from '#shared/types';
 
 // ----------------------------------------------------
+// MAP MACRO GROUPS (5 high-contrast map hues + Mixed)
+// Aligns with the 4x4 silent grouping in Add Activity & Filters.
+// ----------------------------------------------------
+export const MAP_CATEGORY_GROUPS: Record<MapCategoryGroup, MapCategoryGroupMeta> = {
+  [MapCategoryGroup.FOOD_DRINK]: {
+    id: MapCategoryGroup.FOOD_DRINK,
+    name: 'Food & Drink',
+    iconName: CategoryIconName.UTENSILS,
+    colorVar: 'var(--color-rose-400)',
+  },
+  [MapCategoryGroup.PARTY_SOCIAL]: {
+    id: MapCategoryGroup.PARTY_SOCIAL,
+    name: 'Party & Social',
+    iconName: CategoryIconName.DISC,
+    colorVar: 'var(--color-fuchsia-400)',
+  },
+  [MapCategoryGroup.SHOWS_STAGE]: {
+    id: MapCategoryGroup.SHOWS_STAGE,
+    name: 'Shows & Stage',
+    iconName: CategoryIconName.MUSIC,
+    colorVar: 'var(--color-amber-400)',
+  },
+  [MapCategoryGroup.PLAY_BROWSE]: {
+    id: MapCategoryGroup.PLAY_BROWSE,
+    name: 'Play & Browse',
+    iconName: CategoryIconName.GAMEPAD,
+    colorVar: 'var(--color-sky-400)',
+  },
+  [MapCategoryGroup.OUTDOORS_ACTIVE]: {
+    id: MapCategoryGroup.OUTDOORS_ACTIVE,
+    name: 'Outdoors & Active',
+    iconName: CategoryIconName.COMPASS,
+    colorVar: 'var(--color-emerald-400)',
+  },
+  [MapCategoryGroup.MIXED]: {
+    id: MapCategoryGroup.MIXED,
+    name: 'Mixed',
+    iconName: CategoryIconName.SPARKLES,
+    colorVar: 'var(--color-content-muted)',
+  },
+};
+
+export const MAP_CATEGORY_GROUP_ORDER: readonly MapCategoryGroup[] = [
+  MapCategoryGroup.FOOD_DRINK,
+  MapCategoryGroup.PARTY_SOCIAL,
+  MapCategoryGroup.SHOWS_STAGE,
+  MapCategoryGroup.PLAY_BROWSE,
+  MapCategoryGroup.OUTDOORS_ACTIVE,
+  MapCategoryGroup.MIXED,
+];
+
+const MAP_CATEGORY_GROUP_SET = new Set<string>(MAP_CATEGORY_GROUP_ORDER);
+
+const GROUP_STYLE_ROSE = {
+  accentColor: 'text-content-secondary bg-rose-500/8 border-rose-400/25',
+  iconColor: 'text-rose-400/80',
+} as const;
+
+const GROUP_STYLE_FUCHSIA = {
+  accentColor: 'text-content-secondary bg-fuchsia-500/8 border-fuchsia-400/25',
+  iconColor: 'text-fuchsia-400/80',
+} as const;
+
+const GROUP_STYLE_AMBER = {
+  accentColor: 'text-content-secondary bg-amber-500/8 border-amber-400/25',
+  iconColor: 'text-amber-400/80',
+} as const;
+
+const GROUP_STYLE_SKY = {
+  accentColor: 'text-content-secondary bg-sky-500/8 border-sky-400/25',
+  iconColor: 'text-sky-400/80',
+} as const;
+
+const GROUP_STYLE_EMERALD = {
+  accentColor: 'text-content-secondary bg-emerald-500/8 border-emerald-400/25',
+  iconColor: 'text-emerald-400/80',
+} as const;
+
+const GROUP_STYLE_MUTED = {
+  accentColor: 'text-content-secondary bg-surface-tertiary/60 border-line-strong',
+  iconColor: 'text-content-muted',
+} as const;
+
+// ----------------------------------------------------
 // 1. CITY & WORLDWIDE VERB CATEGORIES (15 + Other = 16)
-// Strictly public, nocturnal, external activities.
+// Silently grouped into a 4x4 grid (2+2 | 4 | 4 | 3+1).
 // ----------------------------------------------------
 export const CITY_AND_WORLDWIDE_CATEGORIES: Record<CityCategory, CategoryMeta> = {
+  // Row 1: Food & Drink (Rose · 2) + Party & Social (Fuchsia · 2)
   [CityCategory.EAT]: {
+    ...GROUP_STYLE_ROSE,
     id: CityCategory.EAT,
     name: 'Eat',
     iconName: CategoryIconName.UTENSILS,
     emoji: '🍜',
     tagline: 'Dining · food',
-    accentColor: 'text-content-secondary bg-rose-500/8 border-rose-400/25',
-    iconColor: 'text-rose-400/80',
+    mapGroup: MapCategoryGroup.FOOD_DRINK,
   },
   [CityCategory.DRINK]: {
+    ...GROUP_STYLE_ROSE,
     id: CityCategory.DRINK,
     name: 'Drink',
     iconName: CategoryIconName.WINE,
     emoji: '🍸',
     tagline: 'Bars · cocktails · late cafés',
-    accentColor: 'text-content-secondary bg-violet-500/8 border-violet-400/25',
-    iconColor: 'text-violet-400/80',
+    mapGroup: MapCategoryGroup.FOOD_DRINK,
   },
   [CityCategory.DANCE]: {
+    ...GROUP_STYLE_FUCHSIA,
     id: CityCategory.DANCE,
     name: 'Dance',
     iconName: CategoryIconName.DISC,
     emoji: '🪩',
     tagline: 'Clubs · DJs · late-night parties',
-    accentColor: 'text-content-secondary bg-fuchsia-500/8 border-fuchsia-400/25',
-    iconColor: 'text-fuchsia-400/80',
-  },
-  [CityCategory.LISTEN]: {
-    id: CityCategory.LISTEN,
-    name: 'Listen',
-    iconName: CategoryIconName.MUSIC,
-    emoji: '🎷',
-    tagline: 'Live music · gigs',
-    accentColor: 'text-content-secondary bg-cyan-500/8 border-cyan-400/25',
-    iconColor: 'text-cyan-400/80',
-  },
-  [CityCategory.WATCH]: {
-    id: CityCategory.WATCH,
-    name: 'Watch',
-    iconName: CategoryIconName.FILM,
-    emoji: '🎬',
-    tagline: 'Movies · cinema · screenings',
-    accentColor: 'text-content-secondary bg-amber-500/8 border-amber-400/25',
-    iconColor: 'text-amber-400/80',
-  },
-  [CityCategory.WALK]: {
-    id: CityCategory.WALK,
-    name: 'Walk',
-    iconName: CategoryIconName.FOOTPRINTS,
-    emoji: '🌙',
-    tagline: 'Parks · waterfronts · outdoors',
-    accentColor: 'text-content-secondary bg-emerald-500/8 border-emerald-400/25',
-    iconColor: 'text-emerald-400/80',
-  },
-  [CityCategory.PLAY]: {
-    id: CityCategory.PLAY,
-    name: 'Play',
-    iconName: CategoryIconName.GAMEPAD,
-    emoji: '🕹️',
-    tagline: 'Games · arcades · bowling',
-    accentColor: 'text-content-secondary bg-purple-500/8 border-purple-400/25',
-    iconColor: 'text-purple-400/80',
-  },
-  [CityCategory.SEE]: {
-    id: CityCategory.SEE,
-    name: 'See',
-    iconName: CategoryIconName.PALETTE,
-    emoji: '🎨',
-    tagline: 'Art · galleries · culture',
-    accentColor: 'text-content-secondary bg-sky-500/8 border-sky-400/25',
-    iconColor: 'text-sky-400/80',
+    mapGroup: MapCategoryGroup.PARTY_SOCIAL,
   },
   [CityCategory.HANG]: {
+    ...GROUP_STYLE_FUCHSIA,
     id: CityCategory.HANG,
     name: 'Hang',
     iconName: CategoryIconName.USERS,
     emoji: '🌆',
     tagline: 'Rooftops · lounges · catching up',
-    accentColor: 'text-content-secondary bg-indigo-500/8 border-indigo-400/25',
-    iconColor: 'text-indigo-400/80',
+    mapGroup: MapCategoryGroup.PARTY_SOCIAL,
   },
-  [CityCategory.EXPLORE]: {
-    id: CityCategory.EXPLORE,
-    name: 'Explore',
-    iconName: CategoryIconName.COMPASS,
-    emoji: '🧭',
-    tagline: 'Night drives · viewpoints · wandering',
-    accentColor: 'text-content-secondary bg-teal-500/8 border-teal-400/25',
-    iconColor: 'text-teal-400/80',
+
+  // Row 2: Shows & Stage (Amber · 4)
+  [CityCategory.LISTEN]: {
+    ...GROUP_STYLE_AMBER,
+    id: CityCategory.LISTEN,
+    name: 'Listen',
+    iconName: CategoryIconName.MUSIC,
+    emoji: '🎷',
+    tagline: 'Live music · gigs',
+    mapGroup: MapCategoryGroup.SHOWS_STAGE,
   },
-  [CityCategory.SWEAT]: {
-    id: CityCategory.SWEAT,
-    name: 'Sweat',
-    iconName: CategoryIconName.DUMBBELL,
-    emoji: '🏋️',
-    tagline: 'Sports · gym · climbing · active nights',
-    accentColor: 'text-content-secondary bg-lime-500/8 border-lime-400/25',
-    iconColor: 'text-lime-400/80',
+  [CityCategory.WATCH]: {
+    ...GROUP_STYLE_AMBER,
+    id: CityCategory.WATCH,
+    name: 'Watch',
+    iconName: CategoryIconName.FILM,
+    emoji: '🎬',
+    tagline: 'Movies · cinema · screenings',
+    mapGroup: MapCategoryGroup.SHOWS_STAGE,
   },
   [CityCategory.LAUGH]: {
+    ...GROUP_STYLE_AMBER,
     id: CityCategory.LAUGH,
     name: 'Laugh',
     iconName: CategoryIconName.LAUGH,
     emoji: '🎤',
     tagline: 'Comedy clubs · stand-up · improv',
-    accentColor: 'text-content-secondary bg-yellow-500/8 border-yellow-400/25',
-    iconColor: 'text-yellow-400/80',
-  },
-  [CityCategory.SHOP]: {
-    id: CityCategory.SHOP,
-    name: 'Shop',
-    iconName: CategoryIconName.SHOPPING_BAG,
-    emoji: '🛍️',
-    tagline: 'Night markets · vinyl · late browsing',
-    accentColor: 'text-content-secondary bg-pink-500/8 border-pink-400/25',
-    iconColor: 'text-pink-400/80',
+    mapGroup: MapCategoryGroup.SHOWS_STAGE,
   },
   [CityCategory.SING]: {
+    ...GROUP_STYLE_AMBER,
     id: CityCategory.SING,
     name: 'Sing',
     iconName: CategoryIconName.MIC,
     emoji: '🎙️',
     tagline: 'Karaoke · open mic',
-    accentColor: 'text-content-secondary bg-orange-500/8 border-orange-400/25',
-    iconColor: 'text-orange-400/80',
+    mapGroup: MapCategoryGroup.SHOWS_STAGE,
+  },
+
+  // Row 3: Play & Browse (Sky · 4)
+  [CityCategory.PLAY]: {
+    ...GROUP_STYLE_SKY,
+    id: CityCategory.PLAY,
+    name: 'Play',
+    iconName: CategoryIconName.GAMEPAD,
+    emoji: '🕹️',
+    tagline: 'Games · arcades · bowling',
+    mapGroup: MapCategoryGroup.PLAY_BROWSE,
+  },
+  [CityCategory.SHOP]: {
+    ...GROUP_STYLE_SKY,
+    id: CityCategory.SHOP,
+    name: 'Shop',
+    iconName: CategoryIconName.SHOPPING_BAG,
+    emoji: '🛍️',
+    tagline: 'Night markets · vinyl · late browsing',
+    mapGroup: MapCategoryGroup.PLAY_BROWSE,
+  },
+  [CityCategory.SEE]: {
+    ...GROUP_STYLE_SKY,
+    id: CityCategory.SEE,
+    name: 'See',
+    iconName: CategoryIconName.PALETTE,
+    emoji: '🎨',
+    tagline: 'Art · galleries · culture',
+    mapGroup: MapCategoryGroup.PLAY_BROWSE,
   },
   [CityCategory.LEARN]: {
+    ...GROUP_STYLE_SKY,
     id: CityCategory.LEARN,
     name: 'Learn',
     iconName: CategoryIconName.GRADUATION_CAP,
     emoji: '🧠',
     tagline: 'Workshops · talks · tastings · trivia nights',
-    accentColor: 'text-content-secondary bg-blue-500/8 border-blue-400/25',
-    iconColor: 'text-blue-400/80',
+    mapGroup: MapCategoryGroup.PLAY_BROWSE,
+  },
+
+  // Row 4: Outdoors & Active (Emerald · 3) + Other (Muted · 1)
+  [CityCategory.WALK]: {
+    ...GROUP_STYLE_EMERALD,
+    id: CityCategory.WALK,
+    name: 'Walk',
+    iconName: CategoryIconName.FOOTPRINTS,
+    emoji: '🌙',
+    tagline: 'Parks · waterfronts · outdoors',
+    mapGroup: MapCategoryGroup.OUTDOORS_ACTIVE,
+  },
+  [CityCategory.EXPLORE]: {
+    ...GROUP_STYLE_EMERALD,
+    id: CityCategory.EXPLORE,
+    name: 'Explore',
+    iconName: CategoryIconName.COMPASS,
+    emoji: '🧭',
+    tagline: 'Night drives · viewpoints · wandering',
+    mapGroup: MapCategoryGroup.OUTDOORS_ACTIVE,
+  },
+  [CityCategory.SWEAT]: {
+    ...GROUP_STYLE_EMERALD,
+    id: CityCategory.SWEAT,
+    name: 'Sweat',
+    iconName: CategoryIconName.DUMBBELL,
+    emoji: '🏋️',
+    tagline: 'Sports · gym · climbing · active nights',
+    mapGroup: MapCategoryGroup.OUTDOORS_ACTIVE,
   },
   [CityCategory.OTHER]: {
+    ...GROUP_STYLE_MUTED,
     id: CityCategory.OTHER,
     name: 'Other',
     iconName: CategoryIconName.SPARKLES,
     emoji: '✨',
     tagline: 'Spontaneous · off-script nights',
-    accentColor: 'text-content-secondary bg-surface-tertiary/60 border-line-strong',
-    iconColor: 'text-content-muted',
+    mapGroup: MapCategoryGroup.MIXED,
   },
 };
 
 // ----------------------------------------------------
 // 2. AT HOME VERB CATEGORIES (15 + Other = 16)
-// Tailored for staying in tonight.
+// Silently grouped into a 4x4 grid (4 | 4 | 4 | 3+1).
 // ----------------------------------------------------
 export const HOME_CATEGORIES: Record<HomeCategory, CategoryMeta> = {
+  // Row 1: Kitchen & Company (Rose · 4)
   [HomeCategory.COOK]: {
+    ...GROUP_STYLE_ROSE,
     id: HomeCategory.COOK,
     name: 'Cook',
     iconName: CategoryIconName.CHEF_HAT,
     emoji: '🍳',
     tagline: 'Recipes · baking · late-night snacks',
-    accentColor: 'text-content-secondary bg-rose-500/8 border-rose-400/25',
-    iconColor: 'text-rose-400/80',
   },
   [HomeCategory.EAT]: {
+    ...GROUP_STYLE_ROSE,
     id: HomeCategory.EAT,
     name: 'Eat',
     iconName: CategoryIconName.UTENSILS,
     emoji: '🥡',
     tagline: 'Takeout · delivery · comfort feasts',
-    accentColor: 'text-content-secondary bg-orange-500/8 border-orange-400/25',
-    iconColor: 'text-orange-400/80',
   },
   [HomeCategory.DRINK]: {
+    ...GROUP_STYLE_ROSE,
     id: HomeCategory.DRINK,
     name: 'Drink',
     iconName: CategoryIconName.WINE,
     emoji: '🍵',
     tagline: 'Tea rituals · wine · home cocktails',
-    accentColor: 'text-content-secondary bg-violet-500/8 border-violet-400/25',
-    iconColor: 'text-violet-400/80',
-  },
-  [HomeCategory.WATCH]: {
-    id: HomeCategory.WATCH,
-    name: 'Watch',
-    iconName: CategoryIconName.FILM,
-    emoji: '🎬',
-    tagline: 'Movies · shows · anime binges',
-    accentColor: 'text-content-secondary bg-amber-500/8 border-amber-400/25',
-    iconColor: 'text-amber-400/80',
-  },
-  [HomeCategory.PLAY]: {
-    id: HomeCategory.PLAY,
-    name: 'Play',
-    iconName: CategoryIconName.GAMEPAD,
-    emoji: '🎮',
-    tagline: 'Video games · co-op · board games',
-    accentColor: 'text-content-secondary bg-fuchsia-500/8 border-fuchsia-400/25',
-    iconColor: 'text-fuchsia-400/80',
-  },
-  [HomeCategory.LISTEN]: {
-    id: HomeCategory.LISTEN,
-    name: 'Listen',
-    iconName: CategoryIconName.HEADPHONES,
-    emoji: '🎧',
-    tagline: 'Vinyl · playlists · podcasts · audiobooks',
-    accentColor: 'text-content-secondary bg-cyan-500/8 border-cyan-400/25',
-    iconColor: 'text-cyan-400/80',
-  },
-  [HomeCategory.READ]: {
-    id: HomeCategory.READ,
-    name: 'Read',
-    iconName: CategoryIconName.BOOK_OPEN,
-    emoji: '📖',
-    tagline: 'Books · comics · late-night chapters',
-    accentColor: 'text-content-secondary bg-emerald-500/8 border-emerald-400/25',
-    iconColor: 'text-emerald-400/80',
-  },
-  [HomeCategory.MAKE]: {
-    id: HomeCategory.MAKE,
-    name: 'Make',
-    iconName: CategoryIconName.PALETTE,
-    emoji: '🎨',
-    tagline: 'Art · crafts · DIY · building',
-    accentColor: 'text-content-secondary bg-sky-500/8 border-sky-400/25',
-    iconColor: 'text-sky-400/80',
-  },
-  [HomeCategory.CHILL]: {
-    id: HomeCategory.CHILL,
-    name: 'Chill',
-    iconName: CategoryIconName.SOFA,
-    emoji: '🛋️',
-    tagline: 'Hot baths · lounging · doing nothing',
-    accentColor: 'text-content-secondary bg-teal-500/8 border-teal-400/25',
-    iconColor: 'text-teal-400/80',
   },
   [HomeCategory.TALK]: {
+    ...GROUP_STYLE_ROSE,
     id: HomeCategory.TALK,
     name: 'Talk',
     iconName: CategoryIconName.MESSAGE_CIRCLE,
     emoji: '💬',
     tagline: 'Friends over · voice calls · deep chats',
-    accentColor: 'text-content-secondary bg-pink-500/8 border-pink-400/25',
-    iconColor: 'text-pink-400/80',
   },
-  [HomeCategory.SWEAT]: {
-    id: HomeCategory.SWEAT,
-    name: 'Sweat',
-    iconName: CategoryIconName.DUMBBELL,
-    emoji: '🧘',
-    tagline: 'Home workouts · yoga · stretching',
-    accentColor: 'text-content-secondary bg-lime-500/8 border-lime-400/25',
-    iconColor: 'text-lime-400/80',
+
+  // Row 2: Watch, Play & Listen (Amber · 4)
+  [HomeCategory.WATCH]: {
+    ...GROUP_STYLE_AMBER,
+    id: HomeCategory.WATCH,
+    name: 'Watch',
+    iconName: CategoryIconName.FILM,
+    emoji: '🎬',
+    tagline: 'Movies · shows · anime binges',
   },
-  [HomeCategory.LEARN]: {
-    id: HomeCategory.LEARN,
-    name: 'Learn',
-    iconName: CategoryIconName.GRADUATION_CAP,
-    emoji: '💻',
-    tagline: 'Courses · coding · languages · tinkering',
-    accentColor: 'text-content-secondary bg-blue-500/8 border-blue-400/25',
-    iconColor: 'text-blue-400/80',
+  [HomeCategory.PLAY]: {
+    ...GROUP_STYLE_AMBER,
+    id: HomeCategory.PLAY,
+    name: 'Play',
+    iconName: CategoryIconName.GAMEPAD,
+    emoji: '🎮',
+    tagline: 'Video games · co-op · board games',
+  },
+  [HomeCategory.LISTEN]: {
+    ...GROUP_STYLE_AMBER,
+    id: HomeCategory.LISTEN,
+    name: 'Listen',
+    iconName: CategoryIconName.HEADPHONES,
+    emoji: '🎧',
+    tagline: 'Vinyl · playlists · podcasts · audiobooks',
+  },
+  [HomeCategory.READ]: {
+    ...GROUP_STYLE_AMBER,
+    id: HomeCategory.READ,
+    name: 'Read',
+    iconName: CategoryIconName.BOOK_OPEN,
+    emoji: '📖',
+    tagline: 'Books · comics · late-night chapters',
+  },
+
+  // Row 3: Create & Move (Sky · 4)
+  [HomeCategory.MAKE]: {
+    ...GROUP_STYLE_SKY,
+    id: HomeCategory.MAKE,
+    name: 'Make',
+    iconName: CategoryIconName.PALETTE,
+    emoji: '🎨',
+    tagline: 'Art · crafts · DIY · building',
   },
   [HomeCategory.WRITE]: {
+    ...GROUP_STYLE_SKY,
     id: HomeCategory.WRITE,
     name: 'Write',
     iconName: CategoryIconName.PEN_LINE,
     emoji: '✍️',
     tagline: 'Journaling · notes · creative writing',
-    accentColor: 'text-content-secondary bg-yellow-500/8 border-yellow-400/25',
-    iconColor: 'text-yellow-400/80',
+  },
+  [HomeCategory.LEARN]: {
+    ...GROUP_STYLE_SKY,
+    id: HomeCategory.LEARN,
+    name: 'Learn',
+    iconName: CategoryIconName.GRADUATION_CAP,
+    emoji: '💻',
+    tagline: 'Courses · coding · languages · tinkering',
+  },
+  [HomeCategory.SWEAT]: {
+    ...GROUP_STYLE_SKY,
+    id: HomeCategory.SWEAT,
+    name: 'Sweat',
+    iconName: CategoryIconName.DUMBBELL,
+    emoji: '🧘',
+    tagline: 'Home workouts · yoga · stretching',
+  },
+
+  // Row 4: Unwind & Recharge (Emerald · 3) + Other (Muted · 1)
+  [HomeCategory.CHILL]: {
+    ...GROUP_STYLE_EMERALD,
+    id: HomeCategory.CHILL,
+    name: 'Chill',
+    iconName: CategoryIconName.SOFA,
+    emoji: '🛋️',
+    tagline: 'Hot baths · lounging · doing nothing',
   },
   [HomeCategory.RESET]: {
+    ...GROUP_STYLE_EMERALD,
     id: HomeCategory.RESET,
     name: 'Reset',
     iconName: CategoryIconName.REFRESH_CW,
     emoji: '🧺',
     tagline: 'Tidying · meal prep · setting up tomorrow',
-    accentColor: 'text-content-secondary bg-purple-500/8 border-purple-400/25',
-    iconColor: 'text-purple-400/80',
   },
   [HomeCategory.SLEEP]: {
+    ...GROUP_STYLE_EMERALD,
     id: HomeCategory.SLEEP,
     name: 'Sleep',
     iconName: CategoryIconName.MOON,
     emoji: '😴',
     tagline: 'Early bed · naps · full recharge',
-    accentColor: 'text-content-secondary bg-indigo-500/8 border-indigo-400/25',
-    iconColor: 'text-indigo-400/80',
   },
   [HomeCategory.OTHER]: {
+    ...GROUP_STYLE_MUTED,
     id: HomeCategory.OTHER,
     name: 'Other',
     iconName: CategoryIconName.SPARKLES,
     emoji: '✨',
     tagline: 'Anything else at home',
-    accentColor: 'text-content-secondary bg-surface-tertiary/60 border-line-strong',
-    iconColor: 'text-content-muted',
   },
 };
 
@@ -323,6 +407,18 @@ export const CATEGORIES: Record<ActivityCategory, CategoryMeta> = {
 
 const CITY_CATEGORY_LIST: CategoryMeta[] = Object.values(CITY_AND_WORLDWIDE_CATEGORIES);
 const HOME_CATEGORY_LIST: CategoryMeta[] = Object.values(HOME_CATEGORIES);
+
+export function isMapCategoryGroup(value: unknown): value is MapCategoryGroup {
+  return typeof value === 'string' && MAP_CATEGORY_GROUP_SET.has(value);
+}
+
+export function getMapCategoryGroup(category: ActivityCategory): MapCategoryGroup {
+  return CITY_AND_WORLDWIDE_CATEGORIES[category as CityCategory]?.mapGroup ?? MapCategoryGroup.MIXED;
+}
+
+export function getMapCategoryGroupMeta(group: MapCategoryGroup): MapCategoryGroupMeta {
+  return MAP_CATEGORY_GROUPS[group] ?? MAP_CATEGORY_GROUPS[MapCategoryGroup.MIXED];
+}
 
 /**
  * Returns the 16 verb categories (15 + Other) for the selected scope.
@@ -366,7 +462,11 @@ export function getCategoryMeta(id: ActivityCategory, scope?: ScopeFilter | Plan
   if (scope === ScopeFilter.HOME || scope === PlanScope.HOME) {
     return HOME_CATEGORIES[id as HomeCategory] ?? HOME_CATEGORIES[HomeCategory.OTHER];
   }
-  return CITY_AND_WORLDWIDE_CATEGORIES[id as CityCategory] ?? CATEGORIES[id] ?? CITY_AND_WORLDWIDE_CATEGORIES[CityCategory.OTHER];
+  return (
+    CITY_AND_WORLDWIDE_CATEGORIES[id as CityCategory] ??
+    CATEGORIES[id] ??
+    CITY_AND_WORLDWIDE_CATEGORIES[CityCategory.OTHER]
+  );
 }
 
 const STANDARD_STATE_COUNTRIES = new Set([
