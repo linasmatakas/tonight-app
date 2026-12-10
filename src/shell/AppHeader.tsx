@@ -1,10 +1,9 @@
 import React from 'react';
 import { Link } from '@tanstack/react-router';
 import { Bell, MapPin } from 'lucide-react';
-import { useModal, useViewport } from '#shared/store/ui';
+import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
-import { LocationSearchBar } from '#domains/places/ui/LocationSearchBar';
 import { Button, Dot, Icon, IconButton, Avatar, Tooltip, Row } from '#shared/ui';
 import {
   AppRoutePath,
@@ -25,7 +24,6 @@ export function AppHeader() {
   const openModal = useModal((s) => s.openModal);
   const user = useAuth((s) => s.user);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const isMobile = useViewport((s) => s.isMobile);
   const canSetupNotifications = !user?.notificationsEnabled;
   const notificationLabel = canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders';
   const isAnonymous = user?.useAlias !== false;
@@ -49,13 +47,9 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-header w-full bg-surface-primary/90 backdrop-blur-md">
-      <div className="mx-auto flex flex-nowrap md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-between gap-x-2 sm:gap-x-4 max-w-7xl px-page-x py-2 sm:py-3">
+      <div className="mx-auto flex flex-nowrap items-center justify-between gap-x-2 sm:gap-x-4 max-w-7xl px-page-x py-2 sm:py-3">
         {/* Brand */}
-        <Link
-          to={AppRoutePath.HOME}
-          search={true}
-          className="shrink-0 min-w-0 md:justify-self-start select-none focus-ring rounded-control"
-        >
+        <Link to={AppRoutePath.HOME} search={true} className="shrink-0 min-w-0 select-none focus-ring rounded-control">
           <Row sm className="min-w-0">
             <div className="relative flex h-control aspect-square items-center justify-center rounded-control border border-accent-fill bg-surface-primary neon-glow-dual shrink-0">
               <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className="h-8 w-8">
@@ -73,28 +67,26 @@ export function AppHeader() {
           </Row>
         </Link>
 
-        {/* Desktop & Tablet Location Search */}
-        {!isMobile && (
-          <Row center className="w-auto shrink-0 md:justify-self-center">
-            <LocationSearchBar />
-          </Row>
-        )}
-
         {/* Right Actions */}
-        <Row sm className="min-w-0 justify-end gap-1.5 sm:gap-2 md:justify-self-end">
-          {/* Mobile Compact City Trigger */}
-          {isMobile && (
+        <Row sm className="min-w-0 justify-end">
+          {/* Unified City Selector Trigger */}
+          <Tooltip placement={TooltipPlacement.BOTTOM} content="Switch city & location">
             <Button
               variant={ButtonVariant.SECONDARY}
               size={ButtonSize.SM}
               onClick={actionOpenCitySelector}
               aria-label={`Switch city (${selectedCity.displayName})`}
-              className="h-control min-w-0 max-w-[132px] px-2 gap-1"
+              className="h-control min-w-0 max-w-[132px] sm:max-w-[240px] px-2 sm:px-3 gap-1 sm:gap-1.5"
             >
               <Icon icon={MapPin} size={IconSize.SM} tone={IconTone.ACCENT} className="shrink-0" />
-              <span className="truncate text-body-small font-medium text-content-primary">{selectedCity.city}</span>
+              <span className="truncate text-body-small font-medium text-content-primary sm:hidden">
+                {selectedCity.city}
+              </span>
+              <span className="hidden sm:inline truncate text-body-small font-medium text-content-primary">
+                {selectedCity.displayName}
+              </span>
             </Button>
-          )}
+          </Tooltip>
 
           {/* Notification Button */}
           <Tooltip placement={TooltipPlacement.BOTTOM} content={notificationLabel}>
