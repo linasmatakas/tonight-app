@@ -66,7 +66,7 @@ function FeedWaveRowGroup({
           {items.map((activity, idx) => (
             <div
               key={activity.id}
-              className="grid animate-feed-card-enter motion-reduce:animate-none"
+              className="grid min-w-0 animate-feed-card-enter motion-reduce:animate-none"
               style={{ animationDelay: `${idx * FEED_WAVE_TIMING.CARD_STAGGER_STEP_MS}ms` }}
             >
               <ActivityCard

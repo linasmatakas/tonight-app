@@ -23,7 +23,7 @@ export function ActivityCardSkeleton(): React.ReactElement {
             <Skeleton width={110} height={20} className="rounded-compact" />
             <Row sm>
               <Skeleton width={32} height={32} className="rounded-compact" />
-              <Skeleton width={80} height={32} className="rounded-full" />
+              <Skeleton width={80} height={32} className="rounded-control" />
             </Row>
           </Row>
         </Stack>

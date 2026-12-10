@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { MapPin, Clock, Check, History, Share2, Home, Users } from 'lucide-react';
+import { MapPin, Clock, Check, History, Share2, Home, Users, Plus } from 'lucide-react';
 import {
   Activity,
   ActivityCardMode,
@@ -18,6 +18,7 @@ import {
   DotTone,
   IconSize,
   IconTone,
+  TooltipPlacement,
 } from '#shared/types';
 import { getHomeSpaceDisplay } from '#shared/utils/activity';
 import { ActivitiesRoutePath, buildActivityShareUrl } from '../utils/activityRoutes';
@@ -26,8 +27,7 @@ import { getCategoryMeta } from '#shared/data/categories';
 import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { useModal, useToast } from '#shared/store/ui';
 import { formatTimeAgo } from '#shared/utils/time';
-import { Card, Divider, Dot, Button, IconButton, Badge, Avatar, Stack, Row, Icon } from '#shared/ui';
-import { cn } from '#shared/utils/classNames';
+import { Card, Divider, Dot, Button, IconButton, Badge, Avatar, Stack, Row, Icon, Tooltip } from '#shared/ui';
 
 export interface ActivityCardProps {
   activity: Activity;
@@ -49,16 +49,11 @@ export const ActivityCard = React.memo(function ActivityCard({
 }: ActivityCardProps) {
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
-  const [animatingPlus, setAnimatingPlus] = useState(false);
   const [copied, setCopied] = useState(false);
-  const plusAnimTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     return () => {
-      if (plusAnimTimerRef.current) {
-        clearTimeout(plusAnimTimerRef.current);
-      }
       if (copiedTimerRef.current) {
         clearTimeout(copiedTimerRef.current);
       }
@@ -69,18 +64,17 @@ export const ActivityCard = React.memo(function ActivityCard({
   const isHome = activity.scope === PlanScope.HOME;
   const catMeta = getCategoryMeta(activity.category, activity.scope);
   const isMine = !!activity.isAuthor;
+  const isSlotsFull = isAuthenticated && !isDoingThis && !canPlanMore;
+  const goingLabel = activity.isExpired ? `${activity.plusOnesCount} went` : `${activity.plusOnesCount} going`;
+  const joinTooltipContent = !isAuthenticated
+    ? 'Sign in to join tonight plans'
+    : isDoingThis
+      ? 'In your tonight itinerary — click to leave'
+      : isSlotsFull
+        ? 'All 3 tonight slots are full — free one in your itinerary to join'
+        : undefined;
 
   const actionPlusOneClick = async () => {
-    if (isAuthenticated && (isDoingThis || canPlanMore)) {
-      setAnimatingPlus(true);
-      if (plusAnimTimerRef.current) {
-        clearTimeout(plusAnimTimerRef.current);
-      }
-      plusAnimTimerRef.current = setTimeout(() => {
-        setAnimatingPlus(false);
-        plusAnimTimerRef.current = undefined;
-      }, 600);
-    }
     await onTogglePlusOne(activity.id);
   };
 
@@ -125,8 +119,8 @@ export const ActivityCard = React.memo(function ActivityCard({
   };
 
   const content = (
-    <Stack lg between className="h-full">
-      <Stack md>
+    <Stack lg between className="h-full min-w-0">
+      <Stack md className="min-w-0">
         {/* Header: Category & Community Status */}
         <Row between sm>
           {/* Category Pill */}
@@ -242,21 +236,30 @@ export const ActivityCard = React.memo(function ActivityCard({
         </Row>
       </Stack>
 
-      {/* Footer: Anonymous Author & +1 Actions */}
-      <Stack md>
+      {/* Footer: Author & Attendance + Actions */}
+      <Stack md className="min-w-0">
         <Divider decorative />
-        <Row between>
-          {/* Author Badge */}
-          <Row sm className="min-w-0">
+        <Row wrap between className="min-w-0">
+          {/* Author & Going Count */}
+          <Row sm className="min-w-0 max-w-full">
             <Avatar
               name={activity.anonymousAuthor?.alias || 'Anonymous Owl'}
               color={activity.anonymousAuthor?.avatarColor || AvatarColor.VIOLET}
               size={AvatarSize.SM}
             />
             <Stack none className="min-w-0">
-              <span className="text-body-small leading-tight font-medium text-content-primary truncate max-w-[110px] sm:max-w-[160px]">
-                {activity.anonymousAuthor?.alias || 'Anonymous Owl'}
-              </span>
+              <Row xs className="min-w-0">
+                <span className="text-body-small leading-tight font-medium text-content-primary truncate">
+                  {activity.anonymousAuthor?.alias || 'Anonymous Owl'}
+                </span>
+                <span className="text-body-muted leading-tight shrink-0" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-body-muted leading-tight inline-flex items-center gap-1 shrink-0 whitespace-nowrap tabular-nums">
+                  <Icon icon={Users} size={IconSize.XS} tone={IconTone.MUTED} />
+                  {goingLabel}
+                </span>
+              </Row>
               {isMine && (
                 <span className="text-micro leading-none text-accent-content font-medium">You created this</span>
               )}
@@ -264,7 +267,7 @@ export const ActivityCard = React.memo(function ActivityCard({
           </Row>
 
           {/* Action Buttons */}
-          <Row sm className="shrink-0">
+          <Row sm className="ml-auto shrink-0">
             {/* Share button */}
             <IconButton
               variant={ButtonVariant.SECONDARY}
@@ -281,60 +284,27 @@ export const ActivityCard = React.memo(function ActivityCard({
               }
             />
 
-            {/* Action: +1 Button (Active) or Joined Count Badge (Expired) */}
-            {activity.isExpired ? (
-              <Badge
-                variant={BadgeVariant.DEFAULT}
-                size={BadgeSize.MD}
-                leftIcon={<Icon icon={Users} size={IconSize.SM} tone={IconTone.MUTED} />}
-                title={`${activity.plusOnesCount} ${activity.plusOnesCount === 1 ? 'person joined' : 'people joined'}`}
-              >
-                <span className="font-mono">{activity.plusOnesCount}</span>
-              </Badge>
-            ) : (
-              <Button
-                variant={isDoingThis ? ButtonVariant.PRIMARY : ButtonVariant.ACCENT_SOFT}
-                size={ButtonSize.SM}
-                pill
-                onClick={actionPlusOneClick}
-                title={
-                  !isAuthenticated
-                    ? 'Sign in or register to join activities'
-                    : isDoingThis
-                      ? "You're in! Click to leave and free up your tonight slot."
-                      : !canPlanMore
-                        ? 'All 3 tonight slots are filled. Free a slot in your itinerary first.'
-                        : "+1 I'm in! (Locks into your 3 tonight plans)"
-                }
-                className="group shrink-0"
-              >
-                {isDoingThis ? (
-                  <>
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-app-surface text-accent-content shadow-sm">
-                      <Icon icon={Check} size={IconSize.XS} className="stroke-[2.5]" />
-                    </span>
-                    <span className="tracking-tight">I'm in</span>
-                    <span className="font-mono text-micro font-bold bg-app-surface px-1.5 py-0.5 rounded-full text-accent-content">
-                      {activity.plusOnesCount}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span
-                      className={cn(
-                        'flex h-5 w-5 items-center justify-center rounded-full bg-accent-surface text-accent-content font-extrabold group-hover:bg-accent-fill group-hover:text-content-on-accent text-micro transition-all',
-                        animatingPlus && 'scale-125',
-                      )}
-                    >
-                      +1
-                    </span>
-                    <span className="tracking-tight">I'm in</span>
-                    <span className="font-mono text-micro font-bold rounded-full bg-surface-primary border border-line-default text-content-secondary group-hover:border-accent-line group-hover:text-content-primary px-1.5 py-0.5 transition">
-                      {activity.plusOnesCount}
-                    </span>
-                  </>
-                )}
-              </Button>
+            {/* Join / Going Action (Active plans only) */}
+            {!activity.isExpired && (
+              <Tooltip content={joinTooltipContent} placement={TooltipPlacement.TOP} disabled={!joinTooltipContent}>
+                <Button
+                  variant={!isDoingThis && !isSlotsFull ? ButtonVariant.ACCENT_SOFT : ButtonVariant.SECONDARY}
+                  size={ButtonSize.SM}
+                  onClick={actionPlusOneClick}
+                  aria-pressed={isDoingThis}
+                  aria-disabled={isSlotsFull ? 'true' : undefined}
+                  leftIcon={
+                    isDoingThis ? (
+                      <Icon icon={Check} size={IconSize.SM} tone={IconTone.ACCENT} />
+                    ) : (
+                      <Icon icon={Plus} size={IconSize.SM} tone={isSlotsFull ? IconTone.MUTED : undefined} />
+                    )
+                  }
+                  className={isSlotsFull ? 'shrink-0 opacity-60 hover:opacity-75 text-content-muted' : 'shrink-0'}
+                >
+                  {isDoingThis ? 'Going' : "I'm in"}
+                </Button>
+              </Tooltip>
             )}
           </Row>
         </Row>
@@ -347,7 +317,7 @@ export const ActivityCard = React.memo(function ActivityCard({
   }
 
   return (
-    <Card variant={isDoingThis ? CardVariant.ACCENT : CardVariant.DEFAULT} padded>
+    <Card variant={isDoingThis ? CardVariant.ACCENT : CardVariant.DEFAULT} padded className="min-w-0">
       {content}
     </Card>
   );
