@@ -14,7 +14,7 @@ import {
 } from '#shared/types';
 import { loginUserSchema } from '#shared/schemas/auth';
 import { Form, Icon, IconButton, InputField, FormErrorBanner } from '#shared/ui';
-import { DEMO_USER_PASSWORD, QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
+import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
 export interface LoginFormProps {
   onSuccess: () => void;
@@ -57,14 +57,14 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange }: LoginFormPr
     triggerToast('Authentication failed', res.error || 'Please check your inputs and try again.', ToastVariant.ERROR);
   };
 
-  const actionSelectTestUser = async (label: string, testEmail: string) => {
+  const actionSelectTestUser = async (label: string, testEmail: string, testPassword: string) => {
     form.setValue('email', testEmail);
-    form.setValue('password', DEMO_USER_PASSWORD);
+    form.setValue('password', testPassword);
     form.clearErrors();
     setGeneralError(undefined);
     setIsQuickSigningIn(true);
 
-    const res = await loginWithEmail(testEmail, DEMO_USER_PASSWORD);
+    const res = await loginWithEmail(testEmail, testPassword);
     setIsQuickSigningIn(false);
     if (!res.ok) {
       handleAuthError(res);
@@ -94,8 +94,10 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange }: LoginFormPr
 
   return (
     <Form id={formId} onSubmit={actionSubmit}>
-      {/* Quick Test Users Autofill Pills */}
-      <QuickTestUsersSwitcher onSelectUser={actionSelectTestUser} disabled={isDisabled} />
+      {/* Quick Test Users Autofill Pills (local & development only; stripped from production builds) */}
+      {import.meta.env.ENABLE_QUICK_LOGIN && (
+        <QuickTestUsersSwitcher onSelectUser={actionSelectTestUser} disabled={isDisabled} />
+      )}
 
       {/* Email Field with direct spread */}
       <InputField

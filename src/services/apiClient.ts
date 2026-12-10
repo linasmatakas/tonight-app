@@ -223,7 +223,7 @@ const apiRequest = async <T, EData = unknown>(
   };
 
   const fetchRes = await tryAsync(() => {
-    if (import.meta.env.DEV) {
+    if (import.meta.env.ENABLE_DEV_TOOLS) {
       return withDevNetworkIntercept(endpoint, fetchConfig.method ?? 'GET', effectiveSignal, executeFetch);
     }
     return executeFetch();

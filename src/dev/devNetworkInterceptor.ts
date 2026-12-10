@@ -205,7 +205,7 @@ async function runWithDevIntercept<T>(
 }
 
 /**
- * Dev-only request wrapper invoked from `apiClient` strictly inside `if (import.meta.env.DEV)`.
+ * Dev-only request wrapper invoked from `apiClient` strictly inside `if (import.meta.env.ENABLE_DEV_TOOLS)`.
  * Returns `run()` directly with zero extra Promise/microtask overhead whenever no rule is active.
  */
 export function withDevNetworkIntercept<T>(

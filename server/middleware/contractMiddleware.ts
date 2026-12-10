@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { ContractAuthLevel, ContractHttpMethod, type AnyApiEndpointContract } from '#shared/schemas/contractDsl';
 import type { User } from '#shared/types';
 import { getAuthenticatedUser } from '../auth';
+import { isProductionAppEnv } from '../utils/appEnv';
 
 const EXPRESS_METHOD_MAP: Record<ContractHttpMethod, 'get' | 'post' | 'put' | 'patch' | 'delete'> = {
   [ContractHttpMethod.GET]: 'get',
@@ -89,7 +90,7 @@ export function bindContractRoute<TContract extends AnyApiEndpointContract>(
         validatedBody = parsed.data;
       }
 
-      if (contract.response && process.env.NODE_ENV !== 'production') {
+      if (contract.response && !isProductionAppEnv()) {
         const originalJson = res.json.bind(res);
         res.json = function (this: Response, responseBody: unknown) {
           if (res.statusCode < 400) {

@@ -16,9 +16,15 @@ function createMockRes(requestId?: string) {
 
 describe('errorMiddleware', () => {
   const originalEnv = process.env.NODE_ENV;
+  const originalAppEnv = process.env.APP_ENV;
 
   afterEach(() => {
     process.env.NODE_ENV = originalEnv;
+    if (originalAppEnv === undefined) {
+      delete process.env.APP_ENV;
+    } else {
+      process.env.APP_ENV = originalAppEnv;
+    }
   });
 
   it('returns 404 JSON for unmatched /api/* routes and passes non-API routes through', () => {
@@ -74,8 +80,9 @@ describe('errorMiddleware', () => {
     });
   });
 
-  it('hides internal error messages and stack traces in production mode', () => {
+  it('hides internal error messages and stack traces in production APP_ENV', () => {
     process.env.NODE_ENV = 'production';
+    process.env.APP_ENV = 'production';
     const { res, status, json } = createMockRes('req-500');
     globalErrorMiddleware(
       new Error('SENSITIVE_DB_CONNECTION_STRING'),
@@ -88,6 +95,42 @@ describe('errorMiddleware', () => {
     expect(json).toHaveBeenCalledWith({
       error: 'Internal server error',
       requestId: 'req-500',
+    });
+  });
+
+  it('falls back to hiding internal error messages when APP_ENV is unset and NODE_ENV is production', () => {
+    process.env.NODE_ENV = 'production';
+    delete process.env.APP_ENV;
+    const { res, status, json } = createMockRes('req-500-fallback');
+    globalErrorMiddleware(
+      new Error('SENSITIVE_DB_CONNECTION_STRING'),
+      { method: 'GET', path: '/api/activities' } as Request,
+      res,
+      vi.fn() as unknown as NextFunction,
+    );
+
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith({
+      error: 'Internal server error',
+      requestId: 'req-500-fallback',
+    });
+  });
+
+  it('keeps detailed error messages in development APP_ENV even when NODE_ENV is production', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.APP_ENV = 'development';
+    const { res, status, json } = createMockRes('req-500-dev');
+    globalErrorMiddleware(
+      new Error('Detailed development failure reason'),
+      { method: 'GET', path: '/api/activities' } as Request,
+      res,
+      vi.fn() as unknown as NextFunction,
+    );
+
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith({
+      error: 'Detailed development failure reason',
+      requestId: 'req-500-dev',
     });
   });
 });

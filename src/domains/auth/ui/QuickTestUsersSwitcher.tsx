@@ -2,7 +2,7 @@ import React from 'react';
 import { Button, Card, Label, Row, Stack } from '#shared/ui';
 import { LabelAsTag, LabelVariant, LabelSize, ButtonVariant, ButtonSize } from '#shared/types';
 
-export const DEMO_USER_PASSWORD = 'Password1!';
+const DEMO_USER_PASSWORD = 'Password1!';
 
 const DEMO_USERS = [
   { label: 'Maya', email: 'maya@tonight.dev' },
@@ -13,13 +13,13 @@ const DEMO_USERS = [
 ] as const;
 
 export interface QuickTestUsersSwitcherProps {
-  onSelectUser: (label: string, email: string) => void;
+  onSelectUser: (label: string, email: string, password: string) => void;
   disabled?: boolean;
 }
 
 export function QuickTestUsersSwitcher({ onSelectUser, disabled = false }: QuickTestUsersSwitcherProps) {
   const actionSelectUser = (label: string, email: string) => () => {
-    onSelectUser(label, email);
+    onSelectUser(label, email, DEMO_USER_PASSWORD);
   };
 
   return (

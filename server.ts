@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'path';
 import dotenv from 'dotenv';
-import { createServer as createViteServer } from 'vite';
+import type { ViteDevServer } from 'vite';
 
 import { closeDatabase, initDatabase } from './server/db';
 import { registerApiRoutes } from './server/registerApiRoutes';
@@ -10,6 +10,8 @@ import { apiRequestLogger } from './server/middleware/requestLogger';
 import { securityHeadersMiddleware, strictCorsMiddleware } from './server/middleware/securityMiddleware';
 import { storybookRouter } from './server/routes/storybookRoutes';
 import { startNotificationScheduler, stopNotificationScheduler } from './server/services/notificationScheduler';
+import { getServerAppEnv } from './server/utils/appEnv';
+import { REVALIDATE_CACHE_CONTROL, resolveStaticCacheControl } from './server/utils/staticCacheHeaders';
 
 dotenv.config();
 dotenv.config({ path: '.env.local', override: true });
@@ -44,12 +46,14 @@ async function startServer() {
   app.use('/storybook', storybookRouter);
 
   // Vite Middleware (development) vs Static Assets (production)
-  let viteServerPromise: Promise<Awaited<ReturnType<typeof createViteServer>>> | undefined;
+  let viteServerPromise: Promise<ViteDevServer> | undefined;
   if (process.env.NODE_ENV !== 'production') {
-    const vitePromise = createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
+    const vitePromise = import('vite').then(({ createServer }) =>
+      createServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      }),
+    );
     viteServerPromise = vitePromise;
     app.use((req, res, next) => {
       vitePromise
@@ -60,8 +64,15 @@ async function startServer() {
     });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          res.setHeader('Cache-Control', resolveStaticCacheControl(filePath, distPath));
+        },
+      }),
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', REVALIDATE_CACHE_CONTROL);
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
@@ -70,7 +81,7 @@ async function startServer() {
   app.use(globalErrorMiddleware);
 
   const httpServer = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Tonight server running cleanly on http://localhost:${PORT}`);
+    console.log(`Tonight server running cleanly on http://localhost:${PORT} (APP_ENV=${getServerAppEnv()})`);
     startNotificationScheduler();
   });
 

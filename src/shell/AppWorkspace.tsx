@@ -5,7 +5,7 @@ import { appQueryClient } from './queryClient';
 import { createAppRouter } from './router';
 import { useAuthSessionBridge } from './useAuthSessionBridge';
 
-const DevNetworkPanel = import.meta.env.DEV
+const DevNetworkPanel = import.meta.env.ENABLE_DEV_TOOLS
   ? React.lazy(() =>
       import('../dev/DevNetworkPanel').then((mod) => ({
         default: mod.DevNetworkPanel,

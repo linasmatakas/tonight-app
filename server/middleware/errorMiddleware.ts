@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { isProductionAppEnv } from '../utils/appEnv';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -68,7 +69,7 @@ export function globalErrorMiddleware(err: unknown, req: Request, res: Response,
     return;
   }
 
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = isProductionAppEnv();
   const errorMessage = err instanceof Error ? err.message : String(err);
 
   if (process.env.NODE_ENV !== 'test') {
