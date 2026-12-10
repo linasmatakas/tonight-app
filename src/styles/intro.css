@@ -1,0 +1,232 @@
+/* ============================================================================
+ * Tonight Timeline Intro Styles & Keyframes
+ * Pure CSS so the initial App entry chunk stays free of `motion`.
+ * ========================================================================== */
+
+@keyframes intro-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-pill-enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-caption-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-button-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Tonight Timeline Intro: Starts on Tonite Brand Card, Linear Roll, Brisk Mini-Site Entry & Expansion (3.5s) */
+@keyframes intro-timeline-roll {
+  0% {
+    transform: translate3d(0, calc(var(--intro-frame-h) / -2 - var(--intro-pad-y) + var(--intro-step)), 0);
+    animation-timing-function: linear;
+  }
+  84% {
+    transform: translate3d(0, calc(var(--intro-frame-h) / -2 - var(--intro-pad-y) - var(--intro-step) * 3), 0);
+    animation-timing-function: cubic-bezier(0.32, 0.08, 0.22, 1);
+  }
+  100% {
+    transform: translate3d(0, calc(var(--intro-frame-h) / -2 - var(--intro-pad-y) - var(--intro-step) * 4), 0);
+  }
+}
+
+@keyframes intro-timeline-expand {
+  from {
+    transform: translate3d(0, calc(var(--intro-frame-h) / -2 - var(--intro-pad-y) - var(--intro-step) * 4), 0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(0, calc(var(--intro-frame-h) / -2 - var(--intro-pad-y) - var(--intro-step) * 4), 0)
+      scale(calc(1 / var(--intro-mini-scale)));
+    opacity: 0;
+  }
+}
+
+@keyframes intro-app-roll-mobile {
+  0% {
+    transform: translate3d(0, calc(50dvh - var(--intro-frame-h) / 2 + var(--intro-step) * 5), 0)
+      scale(var(--intro-mini-scale));
+    animation-timing-function: linear;
+  }
+  84% {
+    transform: translate3d(0, calc(50dvh - var(--intro-frame-h) / 2 + var(--intro-step)), 0)
+      scale(var(--intro-mini-scale));
+    animation-timing-function: cubic-bezier(0.32, 0.08, 0.22, 1);
+  }
+  100% {
+    transform: translate3d(0, calc(50dvh - var(--intro-frame-h) / 2), 0) scale(var(--intro-mini-scale));
+  }
+}
+
+@keyframes intro-app-expand-mobile {
+  from {
+    transform: translate3d(0, calc(50dvh - var(--intro-frame-h) / 2), 0) scale(var(--intro-mini-scale));
+    clip-path: inset(0 0 max(0px, calc(100% - var(--intro-frame-h) / var(--intro-mini-scale))) 0 round 12px);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0 round 0px);
+  }
+}
+
+@keyframes intro-app-roll-desktop {
+  0% {
+    transform: translate3d(0, calc(var(--intro-step) * 5), 0) scale(var(--intro-mini-scale));
+    animation-timing-function: linear;
+  }
+  84% {
+    transform: translate3d(0, var(--intro-step), 0) scale(var(--intro-mini-scale));
+    animation-timing-function: cubic-bezier(0.32, 0.08, 0.22, 1);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(var(--intro-mini-scale));
+  }
+}
+
+@keyframes intro-app-expand-desktop {
+  from {
+    transform: translate3d(0, 0, 0) scale(var(--intro-mini-scale));
+    clip-path: inset(0 round 12px);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0 round 0px);
+  }
+}
+
+.intro-timeline-root {
+  --intro-frame-w: 76vw;
+  --intro-frame-h: min(44dvh, calc(var(--intro-frame-w) * 0.66));
+  --intro-mini-scale: 0.76;
+  --intro-gutter-x: 0.75rem;
+  --intro-gap: 1.75rem;
+  --intro-pad-y: 95dvh;
+  --intro-step: calc(var(--intro-frame-h) + var(--intro-gap));
+  --intro-roll-ms: 3140ms;
+  --intro-roll-ease: linear;
+  --intro-expand-ms: 360ms;
+  --intro-expand-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 640px) {
+  .intro-timeline-root {
+    --intro-gutter-x: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .intro-timeline-root {
+    --intro-frame-w: 50vw;
+    --intro-frame-h: 50dvh;
+    --intro-mini-scale: 0.5;
+    --intro-gap: 2rem;
+  }
+}
+
+.intro-timeline-track {
+  transform-origin: 50% calc(var(--intro-pad-y) + var(--intro-step) * 4 + var(--intro-frame-h) / 2);
+  animation: intro-timeline-roll var(--intro-roll-ms) var(--intro-roll-ease) forwards;
+  will-change: transform, opacity;
+}
+
+.intro-timeline-track--expanding {
+  animation: intro-timeline-expand var(--intro-expand-ms) var(--intro-expand-ease) forwards;
+}
+
+.intro-timeline-scrim {
+  height: max(0px, calc(50dvh - var(--intro-frame-h) / 2 + 2px));
+}
+
+/* Live AppWorkspace rendered as the final timeline card rolling continuously, then expanding to full screen */
+.intro-app-viewport {
+  transform-origin: 50% 0%;
+  clip-path: inset(0 0 max(0px, calc(100% - var(--intro-frame-h) / var(--intro-mini-scale))) 0 round 12px);
+  animation: intro-app-roll-mobile var(--intro-roll-ms) var(--intro-roll-ease) forwards;
+  will-change: transform, clip-path, opacity;
+}
+
+.intro-app-viewport--expanding {
+  animation: intro-app-expand-mobile var(--intro-expand-ms) var(--intro-expand-ease) forwards;
+}
+
+@media (min-width: 768px) {
+  .intro-app-viewport {
+    transform-origin: 50% 50%;
+    clip-path: inset(0 round 12px);
+    animation: intro-app-roll-desktop var(--intro-roll-ms) var(--intro-roll-ease) forwards;
+  }
+
+  .intro-app-viewport--expanding {
+    animation: intro-app-expand-desktop var(--intro-expand-ms) var(--intro-expand-ease) forwards;
+  }
+}
+
+.intro-app-viewport--quick-skip {
+  animation: none;
+  transform: translate3d(0, 0, 0) scale(1);
+  clip-path: inset(0 round 0px);
+}
+
+@utility animate-intro-fade-in {
+  animation: intro-fade-in 220ms ease-out backwards;
+}
+
+@utility animate-intro-pill-enter {
+  animation: intro-pill-enter 360ms ease-out backwards;
+}
+
+@utility animate-intro-caption-swap {
+  animation: intro-caption-swap 220ms ease-out backwards;
+}
+
+@utility animate-intro-button-enter {
+  animation: intro-button-enter 220ms ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-intro-fade-in,
+  .animate-intro-pill-enter,
+  .animate-intro-caption-swap,
+  .animate-intro-button-enter,
+  .intro-timeline-track,
+  .intro-timeline-track--expanding,
+  .intro-app-viewport,
+  .intro-app-viewport--expanding {
+    animation: none;
+  }
+
+  .intro-app-viewport {
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0 round 0px);
+  }
+}

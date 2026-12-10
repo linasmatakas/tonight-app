@@ -4,6 +4,7 @@
 @import './styles/theme.css';
 @import './styles/neon.css';
 @import './styles/animations.css';
+@import './styles/intro.css';
 @import './styles/map.css';
 
 html,

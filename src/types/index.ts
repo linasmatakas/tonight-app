@@ -12,3 +12,4 @@ export * from './storage';
 export * from './api';
 export * from './form';
 export * from './routes';
+export * from './intro';
