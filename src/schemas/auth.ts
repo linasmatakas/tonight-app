@@ -14,7 +14,7 @@ import {
   User,
   VerificationPurpose,
 } from '#shared/types';
-import { avatarColorSchema, pushSubscriptionSchema } from './common';
+import { avatarColorSchema, pushSubscriptionSchema, userLocationSchema } from './common';
 import { ContractAuthLevel, ContractDomain, createContractGroup } from './contractDsl';
 
 export const passwordSchema = z
@@ -121,11 +121,7 @@ export const userSchema = z.object({
   isGuest: z.boolean(),
   isEmailVerified: z.boolean().optional(),
   avatarColor: avatarColorSchema,
-  city: z.string(),
-  cityRegion: z.string(),
-  cityCountry: z.string(),
-  cityLat: z.number(),
-  cityLng: z.number(),
+  location: userLocationSchema,
   createdAt: z.coerce.date(),
   notificationsEnabled: z.boolean(),
   notificationSettings: notificationPreferencesSchema.optional(),

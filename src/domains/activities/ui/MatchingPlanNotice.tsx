@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
 import { useFormFieldValue } from '#shared/hooks/ui';
-import { useSelectedCity } from '#domains/places';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivitiesFeedView, useActivityActions } from './useActivityActions';
 import { usePlanMatching } from '../state/usePlanMatching';
@@ -21,6 +20,7 @@ export interface MatchingPlanNoticeProps {
   titleStore: FormFieldStore<string>;
   venueStore: FormFieldStore<string | undefined>;
   scope: PlanScope;
+  city?: string;
   targetSlot?: number;
   disabled?: boolean;
   onAdoptingChange?: (adopting: boolean) => void;
@@ -32,6 +32,7 @@ export function MatchingPlanNotice({
   titleStore,
   venueStore,
   scope,
+  city,
   targetSlot,
   disabled = false,
   onAdoptingChange,
@@ -40,7 +41,6 @@ export function MatchingPlanNotice({
 }: MatchingPlanNoticeProps): React.ReactElement | undefined {
   const title = useFormFieldValue(titleStore);
   const venueOrPlace = useFormFieldValue(venueStore);
-  const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { activities } = useActivitiesFeedView();
   const { myTonightActivities } = useTonightItinerary();
   const { runAdoptIdea } = useActivityActions();
@@ -54,7 +54,7 @@ export function MatchingPlanNotice({
     title,
     venueOrPlace,
     scope,
-    city: selectedCity?.city,
+    city,
     activities,
     excludeActivityIds: excludedTonightIds,
   });

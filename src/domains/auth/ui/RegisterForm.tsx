@@ -37,7 +37,7 @@ import {
 import { PasswordStrengthChecklist } from './PasswordStrengthChecklist';
 
 function getCityOptionKey(option: CityOption): string {
-  return `${option.city}|${option.region}|${option.country}|${option.lat ?? ''}|${option.lng ?? ''}`;
+  return `${option.city}|${option.region}|${option.country}|${option.lat}|${option.lng}`;
 }
 
 function getCityDisplayValue(option: CityOption): string {
@@ -212,7 +212,7 @@ export function RegisterForm({
   const actionSubmit = form.handleSubmit(async (data) => {
     setGeneralError(undefined);
 
-    if (!selectedCityOption?.cityToken) {
+    if (!selectedCityOption) {
       form.setError('city', { message: 'Please choose a verified city from the list' });
       return;
     }

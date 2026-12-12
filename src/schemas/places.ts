@@ -11,17 +11,11 @@ import {
   WalkingRouteRequest,
   WalkingRouteResponse,
 } from '#shared/types';
-import { coordinatesSchema } from './common';
+import { coordinatesSchema, userLocationSchema } from './common';
 import { ContractDomain, createContractGroup } from './contractDsl';
 
-export const cityOptionSchema = z.object({
-  city: z.string(),
-  region: z.string(),
-  country: z.string(),
-  displayName: z.string(),
-  lat: z.number().optional(),
-  lng: z.number().optional(),
-  cityToken: z.string().optional(),
+export const cityOptionSchema = userLocationSchema.extend({
+  cityToken: z.string(),
   planCount: z.number().int().min(0).optional(),
 }) satisfies z.ZodType<CityOption>;
 

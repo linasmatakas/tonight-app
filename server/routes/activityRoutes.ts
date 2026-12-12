@@ -287,14 +287,9 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
   const validatedCategory = toActivityCategory(category, CityCategory.EAT);
   const isHome = activityScope === PlanScope.HOME;
 
-  if (
-    !isHome &&
-    lat !== undefined &&
-    lng !== undefined &&
-    !isVenueWithinCityRadius({ lat: user.cityLat, lng: user.cityLng }, { lat, lng })
-  ) {
+  if (!isHome && lat !== undefined && lng !== undefined && !isVenueWithinCityRadius(user.location, { lat, lng })) {
     return res.status(400).json({
-      error: `Selected venue is too far from ${user.city}. Switch your city first or pick a local spot.`,
+      error: `Selected venue is too far from ${user.location.city}. Switch your city first or pick a local spot.`,
     });
   }
 
@@ -314,9 +309,9 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
       venueAddress: isHome ? undefined : venueAddress?.trim() || undefined,
       lat: isHome ? undefined : lat,
       lng: isHome ? undefined : lng,
-      city: isHome ? undefined : user.city,
-      region: isHome ? undefined : user.cityRegion || user.city,
-      country: isHome ? undefined : user.cityCountry || undefined,
+      city: isHome ? undefined : user.location.city,
+      region: isHome ? undefined : user.location.region,
+      country: isHome ? undefined : user.location.country || undefined,
       scope: activityScope,
       timeSlot:
         timeSlot && timeSlot.trim() !== TimeSlot.ANYTIME && timeSlot.trim() !== ''

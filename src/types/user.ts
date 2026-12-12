@@ -1,4 +1,5 @@
 import { AvatarColor } from './ui';
+import { UserLocation } from './city';
 
 export enum NotificationFrequency {
   DAILY = 'daily',
@@ -101,11 +102,7 @@ export interface User {
   isGuest: boolean;
   isEmailVerified?: boolean;
   avatarColor: AvatarColor;
-  city: string;
-  cityRegion: string;
-  cityCountry: string;
-  cityLat: number;
-  cityLng: number;
+  location: UserLocation;
   createdAt: Date;
   notificationsEnabled: boolean;
   notificationSettings?: NotificationPreferences;

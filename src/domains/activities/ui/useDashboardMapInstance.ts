@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { useBodyScrollLock } from '#shared/hooks/ui';
 import { useModal } from '#shared/store/ui';
 import { getMapPreferences, saveMapViewPreference } from '#shared/services/storageService';
-import { CityOption, MAX_MAP_PINS, MapBounds, MapHexCell, SavedMapView, ScopeFilter } from '#shared/types';
+import { MAX_MAP_PINS, MapBounds, MapHexCell, SavedMapView, ScopeFilter, type UserLocation } from '#shared/types';
 import { createNocturnalMap } from '#shared/utils/maps';
 import {
   computeSingleWorldMinZoom,
@@ -43,7 +43,7 @@ function persistMapView(key: string, map: L.Map): void {
 
 export interface UseDashboardMapInstanceParams {
   scope: ScopeFilter;
-  selectedCity?: CityOption;
+  selectedCity?: UserLocation;
   initialUrlBounds?: MapBounds;
   setMapBounds: (bounds: MapBounds | undefined) => void;
   isFullscreen: boolean;
@@ -97,11 +97,8 @@ export function useDashboardMapInstance({
   }, [onExitFullscreen]);
 
   const cityCenter = useMemo(
-    () =>
-      selectedCity?.lat !== undefined && selectedCity?.lng !== undefined
-        ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
-        : WORLDWIDE_INITIAL_VIEW,
-    [selectedCity?.lat, selectedCity?.lng],
+    () => (selectedCity ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 } : WORLDWIDE_INITIAL_VIEW),
+    [selectedCity],
   );
 
   const targetInitialView = useMemo(

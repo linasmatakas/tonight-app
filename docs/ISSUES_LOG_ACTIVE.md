@@ -24,15 +24,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## REFACTOR-011: Introduce Canonical `UserLocation` Interface & Narrow Member City Access
-- **Severity**: Medium / Architecture
-- **Area**: Shared Types / Auth / Places / Activities (`src/types/user.ts`, `src/types/city.ts`, `src/domains/places/store/useSelectedCity.ts`, `src/shell/useAuthSessionBridge.ts`, `src/domains/activities/`, `src/domains/places/`)
-- **Behavior**:
-  - `User` exposes 5 flat city fields (`city`, `cityRegion`, `cityCountry`, `cityLat`, `cityLng`) while `useSelectedCity` stores `CityOption | undefined` with optional `lat?`/`lng?`, forcing 24+ `selectedCity?` and coordinate guards across components even inside authenticated-only flows where location is guaranteed.
-- **Expected**:
-  - Define a strongly-typed `UserLocation` interface (`city`, `region`, `country`, `displayName`, `lat: number`, `lng: number` — all required) and expose it consistently on `User` / `useSelectedCity`.
-  - Keep `undefined` strictly at guest-capable boundaries (`AppHeader`, `ScopeFilterBar`, `NotificationModal`, Worldwide/Home feed) and pass narrowed non-optional `UserLocation` into member-only forms and widgets (`AddActivityModal`, `CitySelectorModal`, `VenuePickerWithMap`, `useVenuePickerMap`, `buildAddActivityRequest`).
-
 ## REFACTOR-012: Normalize Strings Once at Zod Schema Boundaries
 - **Severity**: Low / Tech Debt
 - **Area**: Schemas / Routes / Forms (`src/schemas/common.ts`, `src/schemas/auth.ts`, `src/schemas/activities.ts`, `src/schemas/places.ts`, `server/routes/`, `src/domains/auth/ui/`)

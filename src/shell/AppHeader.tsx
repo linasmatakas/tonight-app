@@ -69,7 +69,7 @@ export function AppHeader() {
         {/* Right Actions */}
         <Row sm className="min-w-0 justify-end">
           {/* Account City Selector Trigger (authenticated members only) */}
-          {user && selectedCity && (
+          {selectedCity && (
             <Tooltip placement={TooltipPlacement.BOTTOM} content="Switch city & location">
               <Button
                 variant={ButtonVariant.SECONDARY}

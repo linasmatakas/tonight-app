@@ -8,6 +8,7 @@ import {
   CityCategory,
   Coordinates,
   HomeCategory,
+  UserLocation,
   WebPushSubscription,
 } from '#shared/types';
 
@@ -67,6 +68,13 @@ export const coordinatesSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
 }) satisfies z.ZodType<Coordinates>;
+
+export const userLocationSchema = coordinatesSchema.extend({
+  city: z.string(),
+  region: z.string(),
+  country: z.string(),
+  displayName: z.string(),
+}) satisfies z.ZodType<UserLocation>;
 
 export const avatarColorSchema: z.ZodType<AvatarColor> = z.preprocess((val) => {
   if (typeof val === 'string') {

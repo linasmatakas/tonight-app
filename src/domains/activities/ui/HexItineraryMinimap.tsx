@@ -6,12 +6,12 @@ import {
   ButtonVariant,
   IconSize,
   RoutingSource,
-  type CityOption,
+  type UserLocation,
   type WalkingRouteResponse,
 } from '#shared/types';
 import { Icon, IconButton } from '#shared/ui';
 import { useBodyScrollLock } from '#shared/hooks/ui';
-import { formatRouteLegDistance, hasValidCoordinates } from '#shared/utils/geo';
+import { formatRouteLegDistance } from '#shared/utils/geo';
 import { useWalkingRoute } from '../state/useMapRouting';
 import {
   computeStaticMapViewport,
@@ -46,7 +46,7 @@ const EXPANDED_HEX_POINTS = buildHexPolygonPoints(EXPANDED_LOGICAL_SIZE_PX, 2.5)
 
 export interface HexItineraryMinimapProps {
   pinnedStops: readonly StaticMapStopInput[];
-  selectedCity?: CityOption;
+  selectedCity?: UserLocation;
 }
 
 interface HexMapCanvasProps {
@@ -200,10 +200,7 @@ export const HexItineraryMinimap: React.FC<HexItineraryMinimapProps> = ({ pinned
   const [isExpanded, setIsExpanded] = useState(false);
 
   const fallbackCenter = useMemo(
-    () =>
-      selectedCity && hasValidCoordinates(selectedCity)
-        ? { lat: selectedCity.lat, lng: selectedCity.lng }
-        : DEFAULT_FALLBACK_COORDS,
+    () => (selectedCity ? { lat: selectedCity.lat, lng: selectedCity.lng } : DEFAULT_FALLBACK_COORDS),
     [selectedCity],
   );
 

@@ -68,9 +68,14 @@ describe('PostgresPersistenceStore', () => {
     expect(user.id).toBe(42);
     expect(user.avatarColor).toBe(AvatarColor.VIOLET);
     expect(user.displayName).toBeUndefined();
-    expect(user.city).toBe('New York');
-    expect(user.cityLat).toBe(40.7128);
-    expect(user.cityLng).toBe(-74.006);
+    expect(user.location).toEqual({
+      city: 'New York',
+      region: 'New York',
+      country: 'United States',
+      displayName: 'New York, United States',
+      lat: 40.7128,
+      lng: -74.006,
+    });
     expect(insertedValues[0]).not.toHaveProperty('id');
 
     await store.close();
@@ -437,11 +442,14 @@ describe('PostgresPersistenceStore', () => {
         useAlias: true,
         isGuest: false,
         avatarColor: AvatarColor.VIOLET,
-        city: 'New York',
-        cityRegion: 'New York',
-        cityCountry: 'United States',
-        cityLat: 40.7128,
-        cityLng: -74.006,
+        location: {
+          city: 'New York',
+          region: 'New York',
+          country: 'United States',
+          displayName: 'New York, United States',
+          lat: 40.7128,
+          lng: -74.006,
+        },
         notificationsEnabled: false,
         createdAt: new Date('2026-12-08T10:00:00.000Z'),
       },

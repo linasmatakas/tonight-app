@@ -103,7 +103,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   const isDesktop = useViewport((s) => s.isDesktop);
 
   const isHomeScope = activeScope === ScopeFilter.HOME;
-  const cityTabLabel = user && selectedCity ? selectedCity.city : 'My City';
+  const cityTabLabel = selectedCity ? selectedCity.city : 'My City';
   const cityTabTitle = !user ? 'Sign in to filter tonight’s plans by your city' : undefined;
   const scopeOptions = useMemo(
     () => buildFeedScopeOptions(cityTabLabel, isMapView, cityTabTitle),

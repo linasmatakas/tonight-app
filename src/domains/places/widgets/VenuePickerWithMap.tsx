@@ -13,26 +13,26 @@ import {
   BadgeSize,
   type FormFieldBindingProps,
   type FormFieldStore,
+  type UserLocation,
 } from '#shared/types';
 import { useFormFieldProps, useFormFieldValue } from '#shared/hooks/ui';
 import { Autocomplete, Button, IconButton, Stack, Row, Badge, Icon } from '#shared/ui';
-import { useSelectedCity } from '../store/useSelectedCity';
 import { useVenueSearch } from '../state/usePlacesSearch';
 import { useVenuePickerMap } from './useVenuePickerMap';
 import { VenueMapCanvas } from './VenueMapCanvas';
 
 export interface VenuePickerWithMapProps extends FormFieldBindingProps<string> {
+  location: UserLocation;
   coordsStore: FormFieldStore<Coordinates | undefined>;
   onSelectVenue?: (address?: string, coords?: Coordinates) => void;
 }
 
 export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactElement {
-  const { coordsStore, onSelectVenue, ...fieldProps } = props;
+  const { location, coordsStore, onSelectVenue, ...fieldProps } = props;
   const { restProps } = useFormFieldProps(fieldProps);
   const { value: activeVenue = '', disabled, onChange } = restProps;
   const coords = useFormFieldValue(coordsStore);
-  const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const city = selectedCity?.city ?? '';
+  const { city } = location;
 
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
 
@@ -48,7 +48,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     clearPin,
     markManualNameEdit,
   } = useVenuePickerMap({
-    selectedCity,
+    location,
     activeVenue,
     coords,
     disabled,

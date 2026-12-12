@@ -86,6 +86,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { runAddActivity } = useActivityActions();
   const user = useAuth((s) => s.user);
+  const location = user?.location ?? selectedCity;
 
   const [isAdoptingPlan, setIsAdoptingPlan] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);
@@ -193,7 +194,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
           })}
           label="Where is this happening?"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
-          labelExtra={selectedCity ? <span className="text-caption font-medium">{selectedCity.city}</span> : undefined}
+          labelExtra={location ? <span className="text-caption font-medium">{location.city}</span> : undefined}
           variant={SelectableItemVariant.TILE}
           columns={2}
           options={PLAN_SCOPE_OPTIONS}
@@ -223,6 +224,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
             titleStore={form.getFieldStore('title')}
             venueStore={form.getFieldStore('venueOrPlace')}
             scope={scope}
+            city={location?.city}
             targetSlot={targetSlot}
             disabled={isDisabled}
             onAdoptingChange={actionAdoptingChange}
@@ -234,13 +236,14 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
         {/* Venue Autocomplete or Home Nook */}
         {scope === PlanScope.HOME ? (
           <HomeNookPicker {...form.getField('venueOrPlace')} />
-        ) : (
+        ) : location ? (
           <VenuePickerWithMap
             {...form.getField('venueOrPlace')}
+            location={location}
             coordsStore={form.getFieldStore('coords')}
             onSelectVenue={actionSelectVenue}
           />
-        )}
+        ) : undefined}
 
         {/* Time Slot & Vibe Selector */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-form">

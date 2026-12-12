@@ -1,6 +1,6 @@
 import { ActivityCategory, ScopeFilter } from './category';
 import { AddModalInitialData } from './activity';
-import { CityOption } from './city';
+import { CityOption, UserLocation } from './city';
 
 export interface BaseModalProps<T = undefined> {
   isOpen: boolean;
@@ -39,7 +39,7 @@ export enum AuthModalMode {
 
 export interface CitySwitchConfirmPayload {
   targetCity: CityOption;
-  currentCity: CityOption;
+  currentCity: UserLocation;
   venueName?: string;
   gateId?: number;
   afterConfirm?: () => void | Promise<void>;

@@ -3,23 +3,8 @@ import { subscribeAuthIdentity, useAuth } from '#domains/auth';
 import { resetActivityViewerCache } from '#domains/activities';
 import { useSelectedCity } from '#domains/places';
 import { useToast } from '#shared/store/ui';
-import { ToastVariant, type CityOption, type User } from '#shared/types';
-import { formatCityDisplayName } from '#shared/utils/geo';
+import { ToastVariant } from '#shared/types';
 import { appQueryClient } from './queryClient';
-
-function extractAccountCity(user: User): CityOption {
-  const region = user.cityRegion || user.city;
-  const country = user.cityCountry || '';
-  const displayName = formatCityDisplayName(user.city, region, country);
-  return {
-    city: user.city,
-    region,
-    country,
-    displayName,
-    lat: user.cityLat,
-    lng: user.cityLng,
-  };
-}
 
 /**
  * Shell-level lifecycle bridge wiring `#domains/auth` into app boot hydration,
@@ -30,9 +15,7 @@ export function useAuthSessionBridge(): void {
   useEffect(() => {
     const initialAuth = useAuth.getState();
     if (!initialAuth.loading) {
-      useSelectedCity
-        .getState()
-        .hydrateSelectedCity(initialAuth.user ? extractAccountCity(initialAuth.user) : undefined);
+      useSelectedCity.getState().hydrateSelectedCity(initialAuth.user?.location);
     }
 
     const unsubscribe = subscribeAuthIdentity(({ accountChanged, isInitialBoot }) => {
@@ -40,8 +23,7 @@ export function useAuthSessionBridge(): void {
         if (!isInitialBoot) {
           resetActivityViewerCache(appQueryClient);
         }
-        const nextUser = useAuth.getState().user;
-        useSelectedCity.getState().hydrateSelectedCity(nextUser ? extractAccountCity(nextUser) : undefined);
+        useSelectedCity.getState().hydrateSelectedCity(useAuth.getState().user?.location);
         return;
       }
       void appQueryClient.invalidateQueries();

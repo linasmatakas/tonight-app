@@ -10,6 +10,7 @@ import {
   type TimeSlot,
   type User,
 } from '#shared/types';
+import { formatCityDisplayName } from '#shared/utils/geo';
 import type { StoredActivity } from '../types';
 import { activitiesTable, activityPlusOnesTable, sessionsTable, userSlotsTable, usersTable } from './schema';
 
@@ -56,6 +57,8 @@ export function mapUserRow(row: UserRow): User {
   const displayName = row.displayName ?? undefined;
   const isEmailVerified = row.isEmailVerified ?? undefined;
   const notificationSettings = row.notificationSettings ?? undefined;
+  const region = row.cityRegion || row.city;
+  const country = row.cityCountry || '';
 
   return {
     id: row.id,
@@ -66,11 +69,14 @@ export function mapUserRow(row: UserRow): User {
     isGuest: row.isGuest,
     ...(isEmailVerified !== undefined ? { isEmailVerified } : {}),
     avatarColor: normalizeAvatarColor(row.avatarColor),
-    city: row.city,
-    cityRegion: row.cityRegion,
-    cityCountry: row.cityCountry,
-    cityLat: row.cityLat,
-    cityLng: row.cityLng,
+    location: {
+      city: row.city,
+      region,
+      country,
+      displayName: formatCityDisplayName(row.city, region, country),
+      lat: row.cityLat,
+      lng: row.cityLng,
+    },
     notificationsEnabled: row.notificationsEnabled,
     ...(notificationSettings !== undefined ? { notificationSettings } : {}),
     createdAt: row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt),

@@ -108,7 +108,7 @@ export async function checkScheduledNotifications(referenceDate: Date = new Date
     };
     await usersRepo.updateNotifications(user.id, true, updatedSettings);
 
-    const userCity = user.city || 'your city';
+    const userCity = user.location.city;
     const notification = buildEveningReminderNotification({
       time: settings.time,
       city: userCity,

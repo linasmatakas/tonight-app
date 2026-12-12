@@ -37,20 +37,15 @@ import { MapInteractionOverlays } from '../widgets/MapInteractionOverlays';
 const WORLD_FALLBACK_CENTER = { lat: 20, lng: 0, zoom: 2 } as const;
 
 function pickClosestCityOption(candidates: readonly CityOption[], targetCoords?: Coordinates): CityOption | undefined {
-  const withCoords = candidates.filter((c) => c.lat !== undefined && c.lng !== undefined);
-  const pool = withCoords.length > 0 ? withCoords : candidates;
-  if (pool.length === 0) {
+  if (candidates.length === 0) {
     return undefined;
   }
   if (!targetCoords) {
-    return pool[0];
+    return candidates[0];
   }
-  let best = pool[0];
+  let best = candidates[0];
   let bestDistSq = Number.POSITIVE_INFINITY;
-  for (const candidate of pool) {
-    if (candidate.lat === undefined || candidate.lng === undefined) {
-      continue;
-    }
+  for (const candidate of candidates) {
     const dLat = candidate.lat - targetCoords.lat;
     const dLng = candidate.lng - targetCoords.lng;
     const distSq = dLat * dLat + dLng * dLng;
@@ -89,12 +84,9 @@ async function resolveCanonicalVenueCity(
     return undefined;
   }
 
-  const verified = autoRes.data.filter(
-    (item) => Boolean(item.cityToken) && item.lat !== undefined && item.lng !== undefined,
-  );
   const normalized = cityName.toLowerCase();
-  const exactMatches = verified.filter((item) => item.city.toLowerCase() === normalized);
-  return pickClosestCityOption(exactMatches.length > 0 ? exactMatches : verified, venueCoords);
+  const exactMatches = autoRes.data.filter((item) => item.city.toLowerCase() === normalized);
+  return pickClosestCityOption(exactMatches.length > 0 ? exactMatches : autoRes.data, venueCoords);
 }
 
 export interface VenueMapModalProps extends BaseModalProps<VenueMapPayload> {
@@ -146,16 +138,10 @@ export function VenueMapModal({
   });
 
   // Only bias search & fallback center to selectedCity when the venue is actually in that city
-  const matchesSelectedCity = Boolean(
-    selectedCity &&
-    city.trim().length > 0 &&
-    selectedCity.city.toLowerCase() === city.trim().toLowerCase() &&
-    selectedCity.lat !== undefined &&
-    selectedCity.lng !== undefined,
-  );
-  const searchCenter: Coordinates | undefined = matchesSelectedCity
-    ? { lat: selectedCity!.lat!, lng: selectedCity!.lng! }
-    : undefined;
+  const searchCenter: Coordinates | undefined =
+    selectedCity && city.trim().length > 0 && selectedCity.city.toLowerCase() === city.trim().toLowerCase()
+      ? { lat: selectedCity.lat, lng: selectedCity.lng }
+      : undefined;
   const fallbackView = searchCenter
     ? { lat: searchCenter.lat, lng: searchCenter.lng, zoom: 12 }
     : WORLD_FALLBACK_CENTER;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type L from 'leaflet';
-import type { CityOption, Coordinates } from '#shared/types';
+import type { Coordinates, UserLocation } from '#shared/types';
 import { ANIMATION_DURATION } from '#shared/utils/animations';
 import { useMapWheelZoom } from '#shared/hooks/ui';
 import { useReverseGeocode } from '../state/usePlacesSearch';
@@ -11,7 +11,7 @@ type MapsModule = typeof import('#shared/utils/maps');
 const MODAL_SETTLE_DELAY_MS = Math.ceil(ANIMATION_DURATION.OVERLAY * 1000) + 20;
 
 export interface UseVenuePickerMapOptions {
-  selectedCity?: CityOption;
+  location: UserLocation;
   activeVenue: string;
   coords?: Coordinates;
   disabled?: boolean;
@@ -20,14 +20,14 @@ export interface UseVenuePickerMapOptions {
 }
 
 export function useVenuePickerMap({
-  selectedCity,
+  location,
   activeVenue,
   coords,
   disabled,
   onChange,
   onSelectVenue,
 }: UseVenuePickerMapOptions) {
-  const city = selectedCity?.city ?? '';
+  const { city, lat: cityLat, lng: cityLng } = location;
   const lat = coords?.lat;
   const lng = coords?.lng;
 
@@ -68,29 +68,15 @@ export function useVenuePickerMap({
     mapRef: mapInstanceRef,
   });
 
-  const hasCityCoords = selectedCity?.lat !== undefined && selectedCity?.lng !== undefined;
-  const cityMeta = useMemo(
-    () =>
-      hasCityCoords ? { lat: selectedCity!.lat!, lng: selectedCity!.lng!, zoom: 11 } : { lat: 20, lng: 0, zoom: 2 },
-    [hasCityCoords, selectedCity],
-  );
+  const cityCenter = useMemo(() => ({ lat: cityLat, lng: cityLng }), [cityLat, cityLng]);
 
-  const cityHexRing = useMemo(
-    () => (hasCityCoords ? buildCityHexRing({ lat: cityMeta.lat, lng: cityMeta.lng }) : undefined),
-    [hasCityCoords, cityMeta.lat, cityMeta.lng],
-  );
+  const cityHexRing = useMemo(() => buildCityHexRing(cityCenter), [cityCenter]);
 
-  const searchCenter = useMemo(
-    () => ({ lat: lat ?? cityMeta.lat, lng: lng ?? cityMeta.lng }),
-    [lat, lng, cityMeta.lat, cityMeta.lng],
-  );
+  const searchCenter = useMemo(() => ({ lat: lat ?? cityLat, lng: lng ?? cityLng }), [lat, lng, cityLat, cityLng]);
 
   const clampToCity = useCallback(
-    (point: Coordinates) =>
-      cityHexRing
-        ? clampPointToCityHex(point, { lat: cityMeta.lat, lng: cityMeta.lng }, cityHexRing)
-        : { coords: point, wasClamped: false },
-    [cityHexRing, cityMeta.lat, cityMeta.lng],
+    (point: Coordinates) => clampPointToCityHex(point, cityCenter, cityHexRing),
+    [cityCenter, cityHexRing],
   );
 
   const commitPinPosition = useCallback(
@@ -179,9 +165,9 @@ export function useVenuePickerMap({
 
     const initialPinLat = latRef.current;
     const initialPinLng = lngRef.current;
-    const initialLat = initialPinLat ?? cityMeta.lat;
-    const initialLng = initialPinLng ?? cityMeta.lng;
-    const initialZoom = initialPinLat !== undefined && initialPinLng !== undefined ? 15 : cityMeta.zoom;
+    const initialLat = initialPinLat ?? cityCenter.lat;
+    const initialLng = initialPinLng ?? cityCenter.lng;
+    const initialZoom = initialPinLat !== undefined && initialPinLng !== undefined ? 15 : 11;
 
     const fitInitialView = (map: L.Map, hexLayer: L.Polygon | undefined) => {
       if (latRef.current !== undefined && lngRef.current !== undefined) {
@@ -190,7 +176,7 @@ export function useVenuePickerMap({
       if (hexLayer) {
         map.fitBounds(hexLayer.getBounds(), { padding: [14, 14], animate: false });
       } else {
-        map.setView([cityMeta.lat, cityMeta.lng], cityMeta.zoom, { animate: false });
+        map.setView([cityCenter.lat, cityCenter.lng], 11, { animate: false });
       }
     };
 
@@ -208,15 +194,16 @@ export function useVenuePickerMap({
         return;
       }
 
+      const panBounds = buildCityPanBounds(cityCenter);
       if (!mapInstanceRef.current) {
-        const panBounds = hasCityCoords ? buildCityPanBounds({ lat: cityMeta.lat, lng: cityMeta.lng }) : undefined;
         const map = mapsModuleRef.current.createNocturnalMap(container, {
           center: [initialLat, initialLng],
           zoom: initialZoom,
-          minZoom: hasCityCoords ? 8 : 2,
+          minZoom: 8,
           zoomSnap: 0.25,
           attributionControl: false,
-          ...(panBounds ? { maxBounds: panBounds, maxBoundsViscosity: 0.85 } : {}),
+          maxBounds: panBounds,
+          maxBoundsViscosity: 0.85,
         });
 
         mapInstanceRef.current = map;
@@ -224,8 +211,8 @@ export function useVenuePickerMap({
         if (initialPinLat !== undefined && initialPinLng !== undefined) {
           updateMarker(map, initialPinLat, initialPinLng, activeVenueRef.current || 'Selected Venue');
         }
-      } else if (hasCityCoords) {
-        mapInstanceRef.current.setMaxBounds(buildCityPanBounds({ lat: cityMeta.lat, lng: cityMeta.lng }));
+      } else {
+        mapInstanceRef.current.setMaxBounds(panBounds);
         mapInstanceRef.current.setMinZoom(8);
       }
 
@@ -234,7 +221,7 @@ export function useVenuePickerMap({
         hexLayerRef.current.remove();
         hexLayerRef.current = undefined;
       }
-      if (currentMap && cityHexRing) {
+      if (currentMap) {
         hexLayerRef.current = L.polygon(cityHexRing, {
           color: 'var(--color-accent-fill)',
           weight: 2,
@@ -244,9 +231,7 @@ export function useVenuePickerMap({
           fillOpacity: 0.06,
           interactive: false,
         }).addTo(currentMap);
-      }
 
-      if (currentMap) {
         fitInitialView(currentMap, hexLayerRef.current);
 
         // Wait out the modal's CSS entrance animation before final Leaflet measurement
@@ -268,7 +253,7 @@ export function useVenuePickerMap({
         clearTimeout(settleTimer);
       }
     };
-  }, [city, cityHexRing, cityMeta.lat, cityMeta.lng, cityMeta.zoom, hasCityCoords, updateMarker]);
+  }, [city, cityCenter, cityHexRing, updateMarker]);
 
   // Sync map marker with form coordinates and venue name
   useEffect(() => {
