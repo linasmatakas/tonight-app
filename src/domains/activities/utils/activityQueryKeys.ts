@@ -154,7 +154,10 @@ export function matchesFeedQueryFilters(
   if (filters.scope === ScopeFilter.HOME && activity.scope !== PlanScope.HOME) {
     return false;
   }
-  if (filters.scope === ScopeFilter.CITY && activity.scope === PlanScope.HOME) {
+  if (
+    (filters.scope === ScopeFilter.CITY || filters.scope === ScopeFilter.WORLDWIDE) &&
+    activity.scope === PlanScope.HOME
+  ) {
     return false;
   }
   if (

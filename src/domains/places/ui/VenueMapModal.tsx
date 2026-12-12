@@ -11,7 +11,6 @@ import { confirmCitySwitch } from './confirmCitySwitch';
 import {
   ModalType,
   PlanScope,
-  ActivityCategory,
   CityCategory,
   CityOption,
   VenueMapPayload,
@@ -90,38 +89,18 @@ async function resolveCanonicalVenueCity(
   return pickClosestCityOption(exactMatches.length > 0 ? exactMatches : autoRes.data, venueCoords);
 }
 
-export interface VenueMapModalProps extends BaseModalProps<VenueMapPayload> {
-  venue?: string;
-  city?: string;
-  activityTitle?: string;
-  category?: ActivityCategory;
-  lat?: number;
-  lng?: number;
-  address?: string;
-}
+export type VenueMapModalProps = BaseModalProps<VenueMapPayload>;
 
-export function VenueMapModal({
-  isOpen,
-  onClose,
-  payload,
-  onExitComplete,
-  venue: propVenue,
-  city: propCity,
-  activityTitle: propActivityTitle,
-  category: propCategory,
-  lat: propLat,
-  lng: propLng,
-  address: propAddress,
-}: VenueMapModalProps) {
+export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: VenueMapModalProps) {
   const triggerToast = useToast((s) => s.triggerToast);
 
-  const venue = propVenue || payload?.venue || '';
-  const city = propCity || payload?.city || '';
-  const activityTitle = propActivityTitle || payload?.activityTitle;
-  const category = propCategory || payload?.category;
-  const lat = propLat ?? payload?.lat;
-  const lng = propLng ?? payload?.lng;
-  const address = propAddress || payload?.address;
+  const venue = payload?.venue || '';
+  const city = payload?.city || '';
+  const activityTitle = payload?.activityTitle;
+  const category = payload?.category;
+  const lat = payload?.lat;
+  const lng = payload?.lng;
+  const address = payload?.address;
 
   const canPlanHere = payload?.canPlanHere ?? true;
   const selectedCity = useSelectedCity((s) => s.selectedCity);

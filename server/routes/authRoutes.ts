@@ -22,6 +22,7 @@ import {
 } from '#shared/types';
 import { authContracts } from '#shared/schemas/auth';
 import { bindContractRoute } from '../middleware/contractMiddleware';
+import { isProductionAppEnv } from '../utils/appEnv';
 import { verifyCityToken } from '../utils/cityToken';
 
 const INVALID_CITY_TOKEN_ERROR = 'Invalid or expired city selection. Please choose a city from the search list.';
@@ -95,7 +96,9 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
     }
   }
 
-  console.log(`[AUTH] Verification code for ${email}: ${code} (Delivered via Resend: ${deliveredViaResend})`);
+  if (!isProductionAppEnv()) {
+    console.log(`[AUTH] Verification code for ${email}: ${code} (Delivered via Resend: ${deliveredViaResend})`);
+  }
 
   res.json({
     deliveredViaResend,

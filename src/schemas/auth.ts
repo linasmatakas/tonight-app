@@ -65,11 +65,11 @@ export const registerFormSchema = z.object({
 });
 
 export const updateProfileSchema = z.object({
-  displayName: optionalTrimmedString(
-    trimmedString()
-      .min(2, { message: 'Display name must be at least 2 characters' })
-      .max(30, { message: 'Display name cannot exceed 30 characters' }),
-  ),
+  displayName: trimmedString()
+    .max(30, { message: 'Display name cannot exceed 30 characters' })
+    .refine((val) => val.length === 0 || val.length >= 2, {
+      message: 'Display name must be at least 2 characters',
+    }),
   anonymousAlias: trimmedString()
     .min(2, { message: 'Alias must be at least 2 characters' })
     .max(30, { message: 'Alias cannot exceed 30 characters' }),

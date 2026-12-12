@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useRef, useState, useCallback, useId, useContext } from 'react';
+import React, { createContext, useEffect, useRef, useState, useCallback, useId, useContext, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronDown } from 'lucide-react';
 import { IconButton } from '../IconButton';
@@ -19,15 +19,30 @@ import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/u
 import { useBodyScrollLock, useEscapeLayer } from '#shared/hooks/ui';
 import { cn } from '#shared/utils/classNames';
 
-const ModalBackdropContext = createContext<boolean>(false);
+interface ModalHostContextValue {
+  hasSharedBackdrop: boolean;
+  isActiveLayer: boolean;
+}
+
+const ModalBackdropContext = createContext<ModalHostContextValue>({
+  hasSharedBackdrop: false,
+  isActiveLayer: true,
+});
 
 /**
  * Marks a parent modal host container as rendering a shared persistent backdrop
  * across lazy `<Suspense>` transitions so nested `<Modal>` instances suppress
- * their own standalone backdrop.
+ * their own standalone backdrop and pause interaction when occluded by a stacked prompt.
  */
-export function ModalBackdropProvider({ children }: { children: React.ReactNode }): React.ReactElement {
-  return <ModalBackdropContext.Provider value={true}>{children}</ModalBackdropContext.Provider>;
+export function ModalBackdropProvider({
+  children,
+  isActiveLayer = true,
+}: {
+  children: React.ReactNode;
+  isActiveLayer?: boolean;
+}): React.ReactElement {
+  const value = useMemo(() => ({ hasSharedBackdrop: true, isActiveLayer }), [isActiveLayer]);
+  return <ModalBackdropContext.Provider value={value}>{children}</ModalBackdropContext.Provider>;
 }
 
 export interface ModalProps {
@@ -119,7 +134,7 @@ export function Modal({
   hideBackdrop = false,
   id,
 }: ModalProps): React.ReactElement {
-  const hasSharedBackdrop = useContext(ModalBackdropContext);
+  const { hasSharedBackdrop, isActiveLayer } = useContext(ModalBackdropContext);
   const shouldRenderBackdrop = !hasSharedBackdrop && !hideBackdrop;
   useBodyScrollLock(isOpen);
   const reactId = useId();
@@ -136,7 +151,7 @@ export function Modal({
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  useEscapeLayer(isOpen && closeOnEsc, () => {
+  useEscapeLayer(isOpen && isActiveLayer && closeOnEsc, () => {
     onCloseRef.current();
   });
 
@@ -176,25 +191,38 @@ export function Modal({
     };
   }, [isOpen, scrollable, listenScrollCheck]);
 
-  // Focus preservation & trapping (runs ONLY on modal open/close transitions)
+  // Capture & restore prior focus strictly across open/close lifecycle (not layer occlusion)
   useEffect(() => {
     if (!isOpen) {
       return;
     }
 
-    // Capture the element that was focused BEFORE the modal opened
     const activeEl = document.activeElement;
     const previouslyFocused = activeEl instanceof HTMLElement ? activeEl : undefined;
+    const currentModalElement = modalRef.current;
 
-    // Focus whole modal container on open for screen readers and accessible context
+    return () => {
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        if (!currentModalElement?.contains(previouslyFocused)) {
+          previouslyFocused.focus({ preventScroll: true });
+        }
+      }
+    };
+  }, [isOpen]);
+
+  // Initial dialog focus & Tab focus trapping (active only while top-most layer)
+  useEffect(() => {
+    if (!isOpen || !isActiveLayer) {
+      return;
+    }
+
     const focusTimer = requestAnimationFrame(() => {
-      if (modalRef.current) {
+      if (modalRef.current && !modalRef.current.contains(document.activeElement)) {
         modalRef.current.focus({ preventScroll: true });
       }
     });
 
     const listenKeyDown = (e: KeyboardEvent) => {
-      // Trap focus
       if (e.key === 'Tab' && modalRef.current) {
         const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])',
@@ -208,13 +236,11 @@ export function Modal({
         const lastEl = focusableElements[focusableElements.length - 1];
 
         if (e.shiftKey) {
-          // If shift+tabbing from first element or from the modal container itself, cycle to last element
           if (document.activeElement === firstEl || document.activeElement === modalRef.current) {
             e.preventDefault();
             lastEl.focus();
           }
         } else {
-          // If tabbing from last element, cycle to first element
           if (document.activeElement === lastEl) {
             e.preventDefault();
             firstEl.focus();
@@ -225,19 +251,11 @@ export function Modal({
 
     window.addEventListener('keydown', listenKeyDown);
 
-    const currentModalElement = modalRef.current;
-
     return () => {
       cancelAnimationFrame(focusTimer);
       window.removeEventListener('keydown', listenKeyDown);
-      // Restore focus ONLY when modal closes, never during re-renders or typing
-      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
-        if (!currentModalElement?.contains(previouslyFocused)) {
-          previouslyFocused.focus({ preventScroll: true });
-        }
-      }
     };
-  }, [isOpen]);
+  }, [isOpen, isActiveLayer]);
 
   const actionBackdropClick = () => {
     if (closeOnOverlayClick) {
@@ -248,7 +266,12 @@ export function Modal({
   return (
     <AnimatePresence onExitComplete={onExitComplete}>
       {isOpen && (
-        <div id={id ? `${id}-overlay` : undefined} className="modal-overlay-frame">
+        <div
+          id={id ? `${id}-overlay` : undefined}
+          aria-hidden={!isActiveLayer || undefined}
+          inert={!isActiveLayer ? true : undefined}
+          className={cn('modal-overlay-frame', !isActiveLayer && 'invisible pointer-events-none')}
+        >
           {/* Backdrop (rendered only when not provided by shared ModalContainer) */}
           {shouldRenderBackdrop && (
             <motion.div

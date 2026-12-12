@@ -2,7 +2,7 @@ import React, { Suspense, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useBodyScrollLock } from '#shared/hooks/ui';
 import { useModal } from '#shared/store/ui';
-import { ActiveModal } from '#shared/types';
+import { ActiveModalState } from '#shared/types';
 import { ModalBackdropProvider } from '#shared/ui/overlays/Modal';
 import { MODAL_REGISTRY } from './modalRegistry';
 import { ModalSkeleton } from './ModalSkeleton';
@@ -10,43 +10,47 @@ import { ANIMATION_DURATION } from '#shared/utils/animations';
 
 export function ModalContainer() {
   const isDialogOpen = useModal((s) => s.isDialogOpen);
-  const activeModal = useModal((s) => s.activeModal);
+  const modalLayers = useModal((s) => s.modalLayers);
   const actionClose = useModal((s) => s.closeModal);
   const notifyExitComplete = useModal((s) => s.notifyExitComplete);
 
-  // Keep track of the currently rendering modal so that when activeModal becomes undefined,
-  // the modal component stays mounted while playing its exit animation.
-  const [renderedModal, setRenderedModal] = useState<ActiveModal>(activeModal);
+  // Retain the last top-most modal while the final overlay plays its exit transition.
+  const [exitingModal, setExitingModal] = useState<ActiveModalState | undefined>(modalLayers[modalLayers.length - 1]);
 
   useEffect(() => {
-    if (activeModal) {
-      setRenderedModal(activeModal);
+    if (modalLayers.length > 0) {
+      setExitingModal(modalLayers[modalLayers.length - 1]);
     } else if (!isDialogOpen) {
-      setRenderedModal(undefined);
+      setExitingModal(undefined);
     }
-  }, [activeModal, isDialogOpen]);
+  }, [modalLayers, isDialogOpen]);
 
   // Prevent background page scrolling and layout shifts while any modal is open or exiting
   useBodyScrollLock(isDialogOpen);
 
-  const currentModal = activeModal ?? (isDialogOpen ? renderedModal : undefined);
+  const isAnyOpen = modalLayers.length > 0;
+  const layersToRender: readonly ActiveModalState[] = isAnyOpen
+    ? modalLayers
+    : isDialogOpen && exitingModal
+      ? [exitingModal]
+      : [];
 
-  if (!currentModal) {
+  if (layersToRender.length === 0) {
     return undefined;
   }
 
-  const isOpen = Boolean(activeModal && activeModal.id === currentModal.id);
-
   const actionExitComplete = () => {
-    setRenderedModal((current) => (activeModal ? current : undefined));
+    if (useModal.getState().modalLayers.length === 0) {
+      setExitingModal(undefined);
+    }
     notifyExitComplete();
   };
 
   return (
-    <ModalBackdropProvider>
-      {/* 1. Shared Backdrop: Persists across Suspense fallback -> resolved modal transitions */}
+    <>
+      {/* 1. Shared Backdrop: Persists across Suspense and stacked prompt transitions */}
       <AnimatePresence>
-        {isOpen && (
+        {isAnyOpen && (
           <motion.div
             key="shared-modal-backdrop"
             initial={{ opacity: 0 }}
@@ -59,18 +63,25 @@ export function ModalContainer() {
         )}
       </AnimatePresence>
 
-      {/* 2. Dialog Card: Swaps from tall skeleton to resolved modal on top of the shared backdrop */}
-      <Suspense fallback={isOpen ? <ModalSkeleton onClose={actionClose} /> : undefined}>
-        {currentModal.renderWith((type, payload) =>
-          MODAL_REGISTRY[type]({
-            isOpen,
-            isPrompt: currentModal.isPrompt,
-            onClose: actionClose,
-            onExitComplete: actionExitComplete,
-            payload,
-          }),
-        )}
-      </Suspense>
-    </ModalBackdropProvider>
+      {/* 2. Mounted Overlay Stack: Underlying layers stay mounted (inert & hidden) while prompts stack above */}
+      {layersToRender.map((layer, index) => {
+        const isTopLayer = index === layersToRender.length - 1;
+        return (
+          <ModalBackdropProvider key={layer.id} isActiveLayer={isTopLayer}>
+            <Suspense fallback={isTopLayer && isAnyOpen ? <ModalSkeleton onClose={actionClose} /> : undefined}>
+              {layer.renderWith((type, payload) =>
+                MODAL_REGISTRY[type]({
+                  isOpen: isAnyOpen,
+                  isPrompt: layer.isPrompt,
+                  onClose: actionClose,
+                  onExitComplete: isTopLayer ? actionExitComplete : undefined,
+                  payload,
+                }),
+              )}
+            </Suspense>
+          </ModalBackdropProvider>
+        );
+      })}
+    </>
   );
 }

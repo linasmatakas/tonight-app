@@ -4,6 +4,8 @@ import { ActiveModal, ActiveModalState, ModalPayloadMap, ModalType } from '#shar
 export interface ModalStoreState {
   isDialogOpen: boolean;
   activeModal?: ActiveModal;
+  /** Ordered bottom-to-top active overlay layers (`routeModal` base + stacked imperative/prompt modals). */
+  modalLayers: readonly ActiveModalState[];
   /** Opens a modal as the active imperative overlay (dismissing any prior imperative modal/prompt). */
   openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => void;
   /** Closes the top-most modal (restoring any underlying modal or dismissing the active route modal). */
@@ -60,8 +62,8 @@ function createModalEntry<T extends ModalType>(
   };
 }
 
-function resolveActiveModal(): ActiveModal {
-  return modalStack.length > 0 ? modalStack[modalStack.length - 1] : activeRouteModal;
+function resolveModalLayers(): readonly ActiveModalState[] {
+  return activeRouteModal ? [activeRouteModal, ...modalStack] : [...modalStack];
 }
 
 function settlePromptResolver(entryId: number, value: unknown): void {
@@ -100,11 +102,12 @@ export const useModal = create<ModalStoreState>((set, get) => {
   };
 
   const syncActiveOverlay = () => {
-    const nextActive = resolveActiveModal();
-    if (nextActive) {
+    const layers = resolveModalLayers();
+    if (layers.length > 0) {
       clearExitSafetyTimer();
       set({
-        activeModal: nextActive,
+        activeModal: layers[layers.length - 1],
+        modalLayers: layers,
         isDialogOpen: true,
       });
       return;
@@ -113,6 +116,7 @@ export const useModal = create<ModalStoreState>((set, get) => {
     const wasOpen = get().isDialogOpen || Boolean(get().activeModal);
     set({
       activeModal: undefined,
+      modalLayers: [],
       isDialogOpen: wasOpen,
     });
     if (wasOpen) {
@@ -135,6 +139,7 @@ export const useModal = create<ModalStoreState>((set, get) => {
   return {
     isDialogOpen: false,
     activeModal: undefined,
+    modalLayers: [],
 
     openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => {
       const previousStack = modalStack;

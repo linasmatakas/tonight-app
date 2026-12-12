@@ -136,7 +136,8 @@ describe('activityQueryKeys & BUG-016 feed filter matching', () => {
     expect(matchesFeedQueryFilters(eatPlan, eatOnlyKey)).toBe(true);
     expect(matchesFeedQueryFilters(drinkPlan, eatOnlyKey)).toBe(false);
     expect(matchesFeedQueryFilters(homePlan, allCityKey)).toBe(false);
-    expect(matchesFeedQueryFilters(homePlan, worldwideKey)).toBe(true);
+    expect(matchesFeedQueryFilters(homePlan, worldwideKey)).toBe(false);
+    expect(matchesFeedQueryFilters(eatPlan, worldwideKey)).toBe(true);
   });
 
   it('prepends a newly created plan only into matching cached feeds', () => {

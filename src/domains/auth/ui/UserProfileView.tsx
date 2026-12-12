@@ -46,7 +46,7 @@ export interface UserProfileViewProps {
 }
 
 interface ProfileIdentityCardProps {
-  displayNameStore: FormFieldStore<string | undefined>;
+  displayNameStore: FormFieldStore<string>;
   aliasStore: FormFieldStore<string>;
   useAliasStore: FormFieldStore<boolean | undefined>;
   fallbackDisplayName?: string;

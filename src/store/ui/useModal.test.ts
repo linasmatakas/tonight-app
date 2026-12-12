@@ -39,10 +39,12 @@ describe('useModal overlay store', () => {
 
     expect(useModal.getState().activeModal?.type).toBe(ModalType.AUTH);
     expect(useModal.getState().activeModal?.isPrompt).toBe(true);
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([ModalType.NOTIFICATION, ModalType.AUTH]);
 
     useModal.getState().resolvePrompt(true);
     await expect(promptPromise).resolves.toBe(true);
     expect(useModal.getState().activeModal?.type).toBe(ModalType.NOTIFICATION);
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([ModalType.NOTIFICATION]);
     expect(useModal.getState().isDialogOpen).toBe(true);
   });
 
@@ -58,6 +60,7 @@ describe('useModal overlay store', () => {
     useModal.getState().openModal(ModalType.ADD_ACTIVITY);
     await expect(replacedPrompt).resolves.toBeUndefined();
     expect(useModal.getState().activeModal?.type).toBe(ModalType.ADD_ACTIVITY);
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([ModalType.ADD_ACTIVITY]);
   });
 
   it('layers modals above a routeModal, falls back on close, and clears orphaned overlays on route unmount', async () => {
@@ -67,17 +70,20 @@ describe('useModal overlay store', () => {
       .registerRouteModal(ModalType.ACTIVITY_DETAIL, { activityId: 42 }, onDismissRoute);
 
     expect(useModal.getState().activeModal?.type).toBe(ModalType.ACTIVITY_DETAIL);
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([ModalType.ACTIVITY_DETAIL]);
     expect(useModal.getState().isDialogOpen).toBe(true);
 
-    // Stacking a prompt on top of the route modal preserves the shared overlay host
+    // Stacking a prompt on top of the route modal preserves both layers in order
     const authPrompt = useModal.getState().promptModal(ModalType.AUTH, { reason: AuthPromptReason.PLUS_ONE });
     expect(useModal.getState().activeModal?.type).toBe(ModalType.AUTH);
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([ModalType.ACTIVITY_DETAIL, ModalType.AUTH]);
 
     // Closing the prompt restores the route modal without dismissing the route
     useModal.getState().closeModal();
     await expect(authPrompt).resolves.toBeUndefined();
     expect(onDismissRoute).not.toHaveBeenCalled();
     expect(useModal.getState().activeModal?.type).toBe(ModalType.ACTIVITY_DETAIL);
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([ModalType.ACTIVITY_DETAIL]);
 
     // Closing when only the route modal remains delegates to route dismissal
     useModal.getState().closeModal();
@@ -88,6 +94,7 @@ describe('useModal overlay store', () => {
     useModal.getState().unregisterRouteModal(routeId);
     await expect(orphanedPrompt).resolves.toBeUndefined();
     expect(useModal.getState().activeModal).toBeUndefined();
+    expect(useModal.getState().modalLayers).toEqual([]);
     useModal.getState().notifyExitComplete();
     expect(useModal.getState().isDialogOpen).toBe(false);
   });

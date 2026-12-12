@@ -150,10 +150,6 @@ export function useDropdownListbox({
 
   useEscapeLayer(isOpen && !disabled, () => {
     setIsOpen(false);
-    const activeEl = document.activeElement;
-    if (activeEl instanceof HTMLElement && containerRef.current?.contains(activeEl)) {
-      activeEl.blur();
-    }
   });
 
   // Automatically scroll highlighted option into view

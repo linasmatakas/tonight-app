@@ -2,6 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { haversineDistanceMeters } from '#shared/utils/geo';
 import type { Coordinates } from '../types';
+import { isProductionAppEnv } from './appEnv';
 
 const CITY_TOKEN_VERSION = 'v1';
 
@@ -33,6 +34,11 @@ function getCityTokenSecret(): Buffer {
   }
   if (!ephemeralSecret) {
     ephemeralSecret = randomBytes(32);
+    if (isProductionAppEnv() && process.env.NODE_ENV !== 'test') {
+      console.warn(
+        '[CITY_TOKEN] CITY_TOKEN_SECRET is not set in production; using an ephemeral per-process secret. City tokens will invalidate across restarts or multiple instances.',
+      );
+    }
   }
   return ephemeralSecret;
 }
