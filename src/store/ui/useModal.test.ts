@@ -98,4 +98,40 @@ describe('useModal overlay store', () => {
     useModal.getState().notifyExitComplete();
     expect(useModal.getState().isDialogOpen).toBe(false);
   });
+
+  it('deduplicates concurrent same-type prompts to prevent double-click stacking', async () => {
+    useModal.getState().openModal(ModalType.SUGGESTIONS);
+
+    const firstPrompt = useModal.getState().promptModal<ModalType.AUTH, boolean>(ModalType.AUTH, {
+      reason: AuthPromptReason.CREATE,
+    });
+    const duplicatePrompt = useModal.getState().promptModal<ModalType.AUTH, boolean>(ModalType.AUTH, {
+      reason: AuthPromptReason.CREATE,
+    });
+
+    await expect(duplicatePrompt).resolves.toBeUndefined();
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([ModalType.SUGGESTIONS, ModalType.AUTH]);
+
+    useModal.getState().resolvePrompt(true);
+    await expect(firstPrompt).resolves.toBe(true);
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([ModalType.SUGGESTIONS]);
+  });
+
+  it('closes only the targeted modal instance when entryId is passed and ignores stale IDs', () => {
+    useModal.getState().openModal(ModalType.SUGGESTIONS);
+    const suggestionsId = useModal.getState().activeModal?.id;
+    expect(suggestionsId).toBeDefined();
+
+    // Replacing with a newer modal makes the prior entryId stale
+    useModal.getState().openModal(ModalType.NOTIFICATION);
+    const notificationId = useModal.getState().activeModal?.id;
+
+    useModal.getState().closeModal(suggestionsId);
+    expect(useModal.getState().activeModal?.id).toBe(notificationId);
+    expect(useModal.getState().activeModal?.type).toBe(ModalType.NOTIFICATION);
+
+    // Closing with the active instance ID closes it cleanly
+    useModal.getState().closeModal(notificationId);
+    expect(useModal.getState().activeModal).toBeUndefined();
+  });
 });

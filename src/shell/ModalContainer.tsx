@@ -66,14 +66,17 @@ export function ModalContainer() {
       {/* 2. Mounted Overlay Stack: Underlying layers stay mounted (inert & hidden) while prompts stack above */}
       {layersToRender.map((layer, index) => {
         const isTopLayer = index === layersToRender.length - 1;
+        const actionCloseLayer = () => {
+          actionClose(layer.id);
+        };
         return (
           <ModalBackdropProvider key={layer.id} isActiveLayer={isTopLayer}>
-            <Suspense fallback={isTopLayer && isAnyOpen ? <ModalSkeleton onClose={actionClose} /> : undefined}>
+            <Suspense fallback={isTopLayer && isAnyOpen ? <ModalSkeleton onClose={actionCloseLayer} /> : undefined}>
               {layer.renderWith((type, payload) =>
                 MODAL_REGISTRY[type]({
                   isOpen: isAnyOpen,
                   isPrompt: layer.isPrompt,
-                  onClose: actionClose,
+                  onClose: actionCloseLayer,
                   onExitComplete: isTopLayer ? actionExitComplete : undefined,
                   payload,
                 }),

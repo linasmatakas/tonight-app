@@ -5,12 +5,11 @@ import {
   AuthPromptReason,
   FeedViewMode,
   MapBounds,
-  ModalType,
   PlanScope,
   PlusOneAction,
   ScopeFilter,
 } from '#shared/types';
-import { useModal, useToast } from '#shared/store/ui';
+import { useToast } from '#shared/store/ui';
 import { requireAuth, useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
@@ -124,7 +123,6 @@ export function useActivityActions() {
     myTonightActivities,
     addActivity,
   });
-  const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
 
   const syncScopeWithPlan = useCallback(
@@ -141,13 +139,13 @@ export function useActivityActions() {
   const dispatchFeedback = useCallback(
     (feedback: ActivityMutationFeedback) => {
       if (feedback.authPromptReason) {
-        openModal(ModalType.AUTH, { reason: feedback.authPromptReason });
+        void requireAuth(feedback.authPromptReason);
       }
       if (feedback.toast) {
         triggerToast(feedback.toast.title, feedback.toast.message, feedback.toast.variant);
       }
     },
-    [openModal, triggerToast],
+    [triggerToast],
   );
 
   const runAddActivity = useCallback(

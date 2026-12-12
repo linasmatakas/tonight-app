@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Sparkles, Shuffle, Home, Building2, Globe, RefreshCw } from 'lucide-react';
+import { useAsyncBusy } from '#shared/hooks/ui';
 import { useModal, useToast } from '#shared/store/ui';
 import { requireAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
@@ -54,7 +55,8 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { addActivity, mySlotsUsed, maxSlots, myTonightActivities, resolveAvailableSlot } = useTonightItinerary();
 
-  const [isLockingId, setIsLockingId] = useState<string>();
+  const { isBusy: isActionBusy, run: runCardAction } = useAsyncBusy();
+  const [lockingId, setLockingId] = useState<string>();
 
   const {
     modalScope,
@@ -95,66 +97,73 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
   }, [pickRandomSuggestion, triggerToast]);
 
   const actionLockIn = async (item: SuggestionItem) => {
-    if (!(await requireAuth(AuthPromptReason.CREATE))) {
-      return;
-    }
+    await runCardAction(async () => {
+      setLockingId(item.id);
+      try {
+        if (!(await requireAuth(AuthPromptReason.CREATE))) {
+          return;
+        }
 
-    const slotRes = await resolveAvailableSlot();
-    if (slotRes.status === SlotAvailabilityStatus.FULL) {
-      useToast
-        .getState()
-        .triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
-      return;
-    }
-    if (slotRes.status === SlotAvailabilityStatus.ERROR) {
-      useToast.getState().triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
-      return;
-    }
+        const slotRes = await resolveAvailableSlot();
+        if (slotRes.status === SlotAvailabilityStatus.FULL) {
+          useToast
+            .getState()
+            .triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+          return;
+        }
+        if (slotRes.status === SlotAvailabilityStatus.ERROR) {
+          useToast.getState().triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
+          return;
+        }
 
-    setIsLockingId(item.id);
-    const res = await addActivity({
-      title: item.title,
-      category: item.category,
-      scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
-      venueOrPlace: item.venueOrPlace,
-      vibe: item.vibe,
-      slot: slotRes.slot,
+        const res = await addActivity({
+          title: item.title,
+          category: item.category,
+          scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
+          venueOrPlace: item.venueOrPlace,
+          vibe: item.vibe,
+          slot: slotRes.slot,
+        });
+
+        if (res.ok) {
+          useToast
+            .getState()
+            .triggerToast('Locked in for tonite! 🌙', `"${item.title}" added to your 3 slots`, ToastVariant.SUCCESS);
+          onClose();
+        } else {
+          useToast.getState().triggerToast('Could not add plan', res.error || 'Please try again.', ToastVariant.ERROR);
+        }
+      } finally {
+        setLockingId(undefined);
+      }
     });
-    setIsLockingId(undefined);
-
-    if (res.ok) {
-      useToast
-        .getState()
-        .triggerToast('Locked in for tonite! 🌙', `"${item.title}" added to your 3 slots`, ToastVariant.SUCCESS);
-      useModal.getState().closeModal();
-    } else {
-      useToast.getState().triggerToast('Could not add plan', res.error || 'Please try again.', ToastVariant.ERROR);
-    }
   };
 
   const actionCustomize = async (item: SuggestionItem) => {
-    if (!(await requireAuth(AuthPromptReason.CREATE))) {
-      return;
-    }
+    await runCardAction(async () => {
+      if (!(await requireAuth(AuthPromptReason.CREATE))) {
+        return;
+      }
 
-    const slotRes = await resolveAvailableSlot();
-    if (slotRes.status === SlotAvailabilityStatus.FULL) {
-      useToast
-        .getState()
-        .triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
-      return;
-    }
-    if (slotRes.status === SlotAvailabilityStatus.ERROR) {
-      useToast.getState().triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
-      return;
-    }
+      const slotRes = await resolveAvailableSlot();
+      if (slotRes.status === SlotAvailabilityStatus.FULL) {
+        useToast
+          .getState()
+          .triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+        return;
+      }
+      if (slotRes.status === SlotAvailabilityStatus.ERROR) {
+        useToast.getState().triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
+        return;
+      }
 
-    useModal.getState().openModal(ModalType.ADD_ACTIVITY, {
-      title: item.title,
-      category: item.category,
-      venueOrPlace: item.venueOrPlace,
-      scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
-      slot: slotRes.slot,
+      useModal.getState().openModal(ModalType.ADD_ACTIVITY, {
+        title: item.title,
+        category: item.category,
+        venueOrPlace: item.venueOrPlace,
+        scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
+        slot: slotRes.slot,
+      });
     });
   };
 
@@ -306,8 +315,8 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
                 scope={modalScope}
                 isHighlighted={highlightedId === item.id}
                 alreadyInPlan={isSuggestionInPlans(item, myTonightActivities)}
-                isLocking={isLockingId === item.id}
-                isDisabled={mySlotsUsed >= maxSlots}
+                isLocking={lockingId === item.id}
+                isDisabled={mySlotsUsed >= maxSlots || isActionBusy}
                 onLockIn={actionLockIn}
                 onCustomize={actionCustomize}
               />

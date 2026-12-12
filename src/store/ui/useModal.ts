@@ -8,8 +8,11 @@ export interface ModalStoreState {
   modalLayers: readonly ActiveModalState[];
   /** Opens a modal as the active imperative overlay (dismissing any prior imperative modal/prompt). */
   openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => void;
-  /** Closes the top-most modal (restoring any underlying modal or dismissing the active route modal). */
-  closeModal: () => void;
+  /**
+   * Closes the top-most modal, or a specific modal instance when `entryId` is provided
+   * (safely no-oping if that instance was already dismissed or replaced).
+   */
+  closeModal: (entryId?: number) => void;
   /**
    * Stacks a blocking prompt modal on top of the current overlay and resolves when
    * settled via `resolvePrompt(value)`, or resolves `undefined` if dismissed/replaced.
@@ -148,14 +151,34 @@ export const useModal = create<ModalStoreState>((set, get) => {
       dismissPromptResolvers(previousStack);
     },
 
-    closeModal: () => {
-      popTop();
+    closeModal: (entryId?: number) => {
+      if (entryId === undefined) {
+        popTop();
+        return;
+      }
+
+      const target = modalStack.find((entry) => entry.id === entryId);
+      if (target) {
+        modalStack = modalStack.filter((entry) => entry.id !== entryId);
+        syncActiveOverlay();
+        settlePromptResolver(target.id, undefined);
+        return;
+      }
+
+      if (activeRouteModal?.id === entryId) {
+        activeRouteModal.onDismiss?.();
+      }
     },
 
     promptModal: <T extends ModalType, TResult = boolean>(
       type: T,
       payload?: ModalPayloadMap[T],
     ): Promise<TResult | undefined> => {
+      const top = modalStack[modalStack.length - 1];
+      if (top?.isPrompt && top.type === type) {
+        return Promise.resolve(undefined);
+      }
+
       const entry = createModalEntry(type, payload, { isPrompt: true });
       return new Promise<TResult | undefined>((resolve) => {
         promptResolvers.set(entry.id, (value) => resolve(value as TResult | undefined));
