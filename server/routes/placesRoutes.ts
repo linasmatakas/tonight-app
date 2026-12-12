@@ -5,6 +5,7 @@ import { getStore } from '../db';
 import { bindContractRoute } from '../middleware/contractMiddleware';
 import { fetchWalkIsochrone, fetchWalkingRoute } from '../services/openRouteService';
 import { autocompleteCities, reverseGeocode, searchPlaces } from '../services/placesService';
+import { signCityToken } from '../utils/cityToken';
 import type { RankedCityItem } from '../types';
 
 const ACTIVE_CITIES_CACHE_TTL_MS = 60_000;
@@ -50,11 +51,21 @@ bindContractRoute(placesRouter, placesContracts.reverseGeocode, async (_req, res
   res.json(payload);
 });
 
-// Dedicated Cities & Locations Autocomplete endpoint - English only, live active cities + Photon OSM
+// Dedicated Cities & Locations Autocomplete endpoint - English only, live active cities + Open-Meteo/Photon
 bindContractRoute(placesRouter, placesContracts.autocompleteCities, async (_req, res, { query: parsedQuery }) => {
   const activeCities = await getCachedActiveCities();
   const payload = await autocompleteCities(parsedQuery.q || '', activeCities);
-  res.json(payload);
+  const results = payload.results.map((item) => ({
+    ...item,
+    cityToken: signCityToken({
+      city: item.city,
+      region: item.region,
+      country: item.country,
+      lat: item.lat,
+      lng: item.lng,
+    }),
+  }));
+  res.json({ results });
 });
 
 // Pedestrian street routing between itinerary stops (OpenRouteService with graceful fallback)

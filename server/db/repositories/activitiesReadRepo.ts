@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { MAX_MAP_PINS, PlanScope, type ActivityCategory, type TimeSlot, type User } from '#shared/types';
 import { formatCityDisplayName } from '#shared/utils/geo';
 import { isUnpinnedActivityInBounds, isWithinBounds } from '../../services/activitySpatialService';
@@ -439,7 +439,8 @@ export class ActivitiesReadRepository {
   }
 
   /**
-   * Returns active cities with tonight's plans ordered by plan volume, including averaged coordinates.
+   * Returns active cities with tonight's plans ordered by plan volume,
+   * snapping coordinates to each city's canonical member center (falling back to averaged pins).
    */
   async listActiveCities(userDate: string, limit = 12): Promise<RankedCityItem[]> {
     const rows = await this.orm
@@ -460,22 +461,81 @@ export class ActivitiesReadRepository {
           sql`TRIM(${activitiesTable.city}) <> ''`,
         ),
       )
-      .groupBy(sql`LOWER(TRIM(${activitiesTable.city}))`)
+      .groupBy(sql`LOWER(TRIM(${activitiesTable.city}))`, sql`LOWER(TRIM(COALESCE(${activitiesTable.country}, '')))`)
       .orderBy(desc(count()))
       .limit(limit);
 
+    const normalizedCityNames = Array.from(
+      new Set(rows.map((row) => (row.city ?? '').trim().toLowerCase()).filter(Boolean)),
+    );
+    const canonicalByCityCountry = new Map<
+      string,
+      { city: string; region: string; country: string; lat: number; lng: number }
+    >();
+    const canonicalByCity = new Map<
+      string,
+      { city: string; region: string; country: string; lat: number; lng: number }
+    >();
+
+    if (normalizedCityNames.length > 0) {
+      const userCityRows = await this.orm
+        .select({
+          city: usersTable.city,
+          cityRegion: usersTable.cityRegion,
+          cityCountry: usersTable.cityCountry,
+          cityLat: usersTable.cityLat,
+          cityLng: usersTable.cityLng,
+        })
+        .from(usersTable)
+        .where(inArray(sql`LOWER(TRIM(${usersTable.city}))`, normalizedCityNames))
+        .orderBy(asc(usersTable.id));
+
+      for (const userRow of userCityRows) {
+        const cleanCity = userRow.city.trim();
+        const cleanCountry = userRow.cityCountry.trim();
+        if (!cleanCity || !Number.isFinite(userRow.cityLat) || !Number.isFinite(userRow.cityLng)) {
+          continue;
+        }
+        const entry = {
+          city: cleanCity,
+          region: userRow.cityRegion.trim() || cleanCity,
+          country: cleanCountry,
+          lat: userRow.cityLat,
+          lng: userRow.cityLng,
+        };
+        const cityKey = cleanCity.toLowerCase();
+        const fullKey = `${cityKey}|${cleanCountry.toLowerCase()}`;
+        if (!canonicalByCityCountry.has(fullKey)) {
+          canonicalByCityCountry.set(fullKey, entry);
+        }
+        if (!canonicalByCity.has(cityKey)) {
+          canonicalByCity.set(cityKey, entry);
+        }
+      }
+    }
+
     return rows
       .map((row): RankedCityItem | undefined => {
-        const rawLat = row.avgLat ?? undefined;
-        const rawLng = row.avgLng ?? undefined;
-        const lat = rawLat !== undefined ? Number(rawLat) : undefined;
-        const lng = rawLng !== undefined ? Number(rawLng) : undefined;
-        if (!row.city || lat === undefined || lng === undefined || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+        const rawCity = (row.city ?? '').trim();
+        if (!rawCity) {
           return undefined;
         }
-        const city = row.city.trim();
-        const region = (row.region ?? '').trim() || city;
-        const country = (row.country ?? '').trim();
+        const rawCountry = (row.country ?? '').trim();
+        const cityKey = rawCity.toLowerCase();
+        const canonical =
+          canonicalByCityCountry.get(`${cityKey}|${rawCountry.toLowerCase()}`) ??
+          (!rawCountry ? canonicalByCity.get(cityKey) : undefined);
+
+        const city = canonical?.city ?? rawCity;
+        const region = canonical?.region ?? ((row.region ?? '').trim() || city);
+        const country = canonical?.country ?? rawCountry;
+        const rawLat = canonical?.lat ?? row.avgLat ?? undefined;
+        const rawLng = canonical?.lng ?? row.avgLng ?? undefined;
+        const lat = rawLat !== undefined ? Number(rawLat) : undefined;
+        const lng = rawLng !== undefined ? Number(rawLng) : undefined;
+        if (lat === undefined || lng === undefined || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+          return undefined;
+        }
         const displayName = formatCityDisplayName(city, region, country);
         return {
           city,

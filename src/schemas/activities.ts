@@ -60,15 +60,16 @@ const tonightSlotSchema = z.number().int().min(1).max(3);
 
 export const addActivityRequestSchema = createActivityCommonSchema
   .extend({
-    lat: z.number().min(-90).max(90).optional(),
-    lng: z.number().min(-180).max(180).optional(),
-    city: z.string().trim().max(80).optional(),
-    region: z.string().trim().max(80).optional(),
-    country: z.string().trim().max(80).optional(),
+    lat: z.number().finite().min(-90).max(90).optional(),
+    lng: z.number().finite().min(-180).max(180).optional(),
     date: z.string().optional(),
     slot: tonightSlotSchema.optional(),
   })
-  .refine(validateScopeCategory, scopeCategoryError);
+  .refine(validateScopeCategory, scopeCategoryError)
+  .refine((data) => (data.lat === undefined) === (data.lng === undefined), {
+    path: ['lat'],
+    message: 'Latitude and longitude must both be provided together',
+  });
 
 export const activitySchema = z.object({
   id: z.number(),

@@ -249,3 +249,12 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Removed hardcoded `src/data/venues.ts` (`CITY_COORDINATES` & `CURATED_VENUES`), `VenueCuratedChips.tsx`, `cityMetadata.ts`, `SupportedCity`, `POPULAR_CITIES`, and `CURATED_CITIES_AUTOCOMPLETE`.
   - Added `city_region`, `city_country`, `city_lat`, and `city_lng` to `users` (`0002_user_city_coords.sql`) and wired bidirectional `selectedCity` <-> account sync in `useAuthSessionBridge.ts` + `useSelectedCity.ts`.
   - Added `ActivitiesReadRepository.listActiveCities()` so `GET /api/places/cities` returns live active cities with averaged coordinates and plan counts on empty queries.
+
+## SEC-001: Server-Side Canonical City & Venue Geo Validation
+- **Severity**: High / Security & Data Integrity
+- **Area**: Backend / Places, Auth & Activities (`server/utils/cityToken.ts`, `server/routes/placesRoutes.ts`, `server/routes/authRoutes.ts`, `server/routes/activityRoutes.ts`, `server/db/repositories/usersRepo.ts`, `server/db/repositories/activitiesReadRepo.ts`, `src/schemas/auth.ts`, `src/schemas/activities.ts`, `src/domains/places/store/useSelectedCity.ts`, `src/domains/places/ui/VenueMapModal.tsx`, `src/domains/auth/ui/RegisterForm.tsx`)
+- **Resolution**:
+  - Added HMAC-SHA256 `signCityToken` / `verifyCityToken` and `isVenueWithinCityRadius` (80 km metro limit) in `server/utils/cityToken.ts` with unit tests in `server/utils/cityToken.test.ts`.
+  - Signed every `CityOption` returned by `GET /api/places/cities-autocomplete` and replaced client-supplied `city`/`cityRegion`/`cityCountry`/`cityLat`/`cityLng` fields on `POST /api/auth/register` and `PUT /api/auth/profile` with a single verified `cityToken`.
+  - Added `UsersRepository.findCanonicalCity()` and updated `ActivitiesReadRepository.listActiveCities()` to group by `(city, country)` and snap active city coordinates to canonical member city centers so all users in the same city persist identical coordinates.
+  - Removed client-supplied `city`/`region`/`country` from `POST /api/activities` (`addActivityRequestSchema`, `AddActivityRequest`, `buildAddActivityRequest`, `adoptIdea`, `SuggestionsModal`), derived city metadata directly from the authenticated user, enforced paired finite `lat`/`lng` coordinates, and rejected venues outside the user's city metro radius.

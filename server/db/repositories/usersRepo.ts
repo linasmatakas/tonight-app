@@ -1,5 +1,6 @@
-import { and, count, eq, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
 import type { NotificationPreferences, User } from '#shared/types';
+import type { VerifiedCityLocation } from '../../utils/cityToken';
 import { mapUserRow, normalizeAvatarColor, type DrizzleDb } from '../client';
 import { activitiesTable, usersTable } from '../schema';
 import type { CreateUserInput, UpdateUserProfilePatch } from '../storeTypes';
@@ -107,6 +108,51 @@ export class UsersRepository {
       .where(sql`LOWER(${usersTable.email}) = ${cleanEmail}`)
       .limit(1);
     return row ? mapUserRow(row) : undefined;
+  }
+
+  /**
+   * Resolves the first persisted canonical `{ city, region, country, lat, lng }` record
+   * for a `(city, country)` pair so all members in the same city share identical coordinates.
+   */
+  async findCanonicalCity(city: string, country: string): Promise<VerifiedCityLocation | undefined> {
+    const cleanCity = city.trim().toLowerCase();
+    const cleanCountry = country.trim().toLowerCase();
+    if (!cleanCity) {
+      return undefined;
+    }
+
+    const whereClause = cleanCountry
+      ? and(
+          sql`LOWER(TRIM(${usersTable.city})) = ${cleanCity}`,
+          sql`LOWER(TRIM(${usersTable.cityCountry})) = ${cleanCountry}`,
+        )
+      : sql`LOWER(TRIM(${usersTable.city})) = ${cleanCity}`;
+
+    const [row] = await this.orm
+      .select({
+        city: usersTable.city,
+        cityRegion: usersTable.cityRegion,
+        cityCountry: usersTable.cityCountry,
+        cityLat: usersTable.cityLat,
+        cityLng: usersTable.cityLng,
+      })
+      .from(usersTable)
+      .where(whereClause)
+      .orderBy(asc(usersTable.id))
+      .limit(1);
+
+    if (!row || !Number.isFinite(row.cityLat) || !Number.isFinite(row.cityLng)) {
+      return undefined;
+    }
+
+    const canonicalCity = row.city.trim();
+    return {
+      city: canonicalCity,
+      region: row.cityRegion.trim() || canonicalCity,
+      country: row.cityCountry.trim(),
+      lat: row.cityLat,
+      lng: row.cityLng,
+    };
   }
 
   async getPasswordHash(userId: number): Promise<string | undefined> {

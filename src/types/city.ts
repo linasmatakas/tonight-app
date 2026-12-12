@@ -5,5 +5,6 @@ export interface CityOption {
   displayName: string;
   lat?: number;
   lng?: number;
+  cityToken?: string;
   planCount?: number;
 }

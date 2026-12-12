@@ -1,12 +1,4 @@
-import {
-  ActivityCategory,
-  ActivityVibe,
-  AddActivityRequest,
-  CityOption,
-  Coordinates,
-  PlanScope,
-  TimeSlot,
-} from '#shared/types';
+import { ActivityCategory, ActivityVibe, AddActivityRequest, Coordinates, PlanScope, TimeSlot } from '#shared/types';
 
 export interface ActivityFormValues {
   title: string;
@@ -21,13 +13,10 @@ export interface ActivityFormValues {
 }
 
 /**
- * Pure mapper converting validated AddActivityModal form values and active city
- * into a normalized AddActivityRequest payload.
+ * Pure mapper converting validated AddActivityModal form values
+ * into a normalized AddActivityRequest payload (city metadata is server-derived).
  */
-export const buildAddActivityRequest = (
-  data: ActivityFormValues,
-  selectedCity?: Pick<CityOption, 'city' | 'region' | 'country'>,
-): AddActivityRequest => {
+export const buildAddActivityRequest = (data: ActivityFormValues): AddActivityRequest => {
   const isHome = data.scope === PlanScope.HOME;
   return {
     title: data.title,
@@ -40,8 +29,5 @@ export const buildAddActivityRequest = (
     timeSlot: data.timeSlot && data.timeSlot !== TimeSlot.ANYTIME ? data.timeSlot : undefined,
     vibe: data.vibe,
     useAlias: data.useAlias,
-    city: isHome ? undefined : selectedCity?.city,
-    region: isHome ? undefined : selectedCity?.region,
-    country: isHome ? undefined : selectedCity?.country || undefined,
   };
 };

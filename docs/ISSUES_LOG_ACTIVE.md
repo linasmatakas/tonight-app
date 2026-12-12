@@ -24,19 +24,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## SEC-001: Server-Side Canonical City & Venue Geo Validation
-- **Severity**: High / Security & Data Integrity
-- **Area**: Backend / Places, Auth & Activities (`server/db/schema.ts`, `server/routes/authRoutes.ts`, `server/routes/activityRoutes.ts`, `server/services/placesService.ts`, `src/schemas/activities.ts`)
-- **Behavior**:
-  - `POST /api/auth/register`, `PUT /api/auth/profile`, and `POST /api/activities` only validate numeric coordinate bounds (`[-90, 90]` / `[-180, 180]`), allowing arbitrary mismatched `city` / `country` / `lat` / `lng` payloads (e.g. Paris coordinates labeled as Austin).
-  - Different users selecting the same city across Open-Meteo, Photon, or averaged active-city queries can persist slightly different coordinates/regions.
-  - `POST /api/activities` keeps defensive `if (!isHome && !cleanCity)` and nested `country` fallback checks because city-scoped plans trust client-sent city strings instead of canonical server data.
-- **Expected**:
-  - Introduce a canonical `cities` reference/cache table (or server-verified city resolver) so registration and city switches normalize to one canonical `{ city, region, country, lat, lng }` record shared by all users in that city and reject unverified/mismatched coordinates.
-  - Enforce scope-conditional city requirements in `addActivityRequestSchema`, derive city-plan `city`/`region`/`country` from the authenticated user's canonical location, and reject venue `lat`/`lng` outside a reasonable radius of the city center (via `haversineDistanceMeters`).
-- **Notes**:
-  - Eliminates the defensive `cleanCity` guard and `country` ternary in `server/routes/activityRoutes.ts` once canonical location is server-owned.
-
 ## REFACTOR-011: Introduce Canonical `UserLocation` Interface & Narrow Member City Access
 - **Severity**: Medium / Architecture
 - **Area**: Shared Types / Auth / Places / Activities (`src/types/user.ts`, `src/types/city.ts`, `src/domains/places/store/useSelectedCity.ts`, `src/shell/useAuthSessionBridge.ts`, `src/domains/activities/`, `src/domains/places/`)

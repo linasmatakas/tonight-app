@@ -217,9 +217,6 @@ export interface AddActivityRequest {
   lng?: number;
   timeSlot?: TimeSlot;
   vibe?: ActivityVibe;
-  city?: string;
-  region?: string;
-  country?: string;
   useAlias?: boolean;
   date?: string;
   slot?: number;

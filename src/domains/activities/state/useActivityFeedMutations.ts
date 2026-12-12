@@ -230,9 +230,6 @@ export function useActivityFeedMutations({
         lng: activity.lng,
         timeSlot: activity.timeSlot,
         vibe: activity.vibe,
-        city: activity.city,
-        region: activity.region,
-        country: activity.country,
         slot,
       });
     },

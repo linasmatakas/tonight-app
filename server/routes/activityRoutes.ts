@@ -20,6 +20,7 @@ import { parseMapBoundsParam } from '#shared/utils/geo';
 import { stringToDate } from '#shared/utils/date';
 import { bindContractRoute } from '../middleware/contractMiddleware';
 import { queryActivitiesMap } from '../services/activitySpatialService';
+import { isVenueWithinCityRadius } from '../utils/cityToken';
 
 export const activityRouter = Router();
 
@@ -277,9 +278,6 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
     venueAddress,
     lat,
     lng,
-    city,
-    region,
-    country,
     timeSlot,
     vibe,
     useAlias,
@@ -288,10 +286,18 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
   const cleanTitle = title.trim();
   const validatedCategory = toActivityCategory(category, CityCategory.EAT);
   const isHome = activityScope === PlanScope.HOME;
-  const cleanCity = city?.trim();
-  if (!isHome && !cleanCity) {
-    return res.status(400).json({ error: 'A valid city is required for city plans.' });
+
+  if (
+    !isHome &&
+    lat !== undefined &&
+    lng !== undefined &&
+    !isVenueWithinCityRadius({ lat: user.cityLat, lng: user.cityLng }, { lat, lng })
+  ) {
+    return res.status(400).json({
+      error: `Selected venue is too far from ${user.city}. Switch your city first or pick a local spot.`,
+    });
   }
+
   const useAliasForPost = useAlias !== undefined ? Boolean(useAlias) : user.useAlias !== false;
   const authorDisplayName = user.displayName || user.email.split('@')[0];
   const postAlias = user.anonymousAlias || 'Anonymous Night Owl';
@@ -306,16 +312,11 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
       category: validatedCategory,
       venueOrPlace: venueOrPlace?.trim() || undefined,
       venueAddress: isHome ? undefined : venueAddress?.trim() || undefined,
-      lat: isHome ? undefined : typeof lat === 'number' ? lat : undefined,
-      lng: isHome ? undefined : typeof lng === 'number' ? lng : undefined,
-      city: isHome ? undefined : cleanCity || undefined,
-      region: isHome ? undefined : region?.trim() || undefined,
-      country: isHome
-        ? undefined
-        : country?.trim() ||
-          (cleanCity && cleanCity.toLowerCase() === user.city.toLowerCase()
-            ? user.cityCountry.trim() || undefined
-            : undefined),
+      lat: isHome ? undefined : lat,
+      lng: isHome ? undefined : lng,
+      city: isHome ? undefined : user.city,
+      region: isHome ? undefined : user.cityRegion || user.city,
+      country: isHome ? undefined : user.cityCountry || undefined,
       scope: activityScope,
       timeSlot:
         timeSlot && timeSlot.trim() !== TimeSlot.ANYTIME && timeSlot.trim() !== ''

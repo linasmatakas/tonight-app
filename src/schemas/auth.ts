@@ -40,11 +40,7 @@ export const registerUserSchema = z.object({
   displayName: z.string().trim().min(2).max(30).optional(),
   alias: z.string().trim().min(2).max(30).optional(),
   useAlias: z.boolean().default(true),
-  city: z.string().trim().min(1, { message: 'Please select your home city' }).max(80),
-  cityRegion: z.string().trim().max(80).optional(),
-  cityCountry: z.string().trim().max(80).optional(),
-  cityLat: z.number().min(-90).max(90),
-  cityLng: z.number().min(-180).max(180),
+  cityToken: z.string().trim().min(1, { message: 'Please select a verified home city' }).max(1024),
 });
 
 export const registerFormSchema = z.object({
@@ -66,7 +62,6 @@ export const updateProfileSchema = z.object({
     .max(30, { message: 'Alias cannot exceed 30 characters' }),
   useAlias: z.boolean().default(true),
   avatarColor: z.string().optional(),
-  city: z.string().max(80).optional(),
 });
 
 export const updateProfileRequestSchema = z.object({
@@ -74,11 +69,7 @@ export const updateProfileRequestSchema = z.object({
   anonymousAlias: z.string().min(2).max(30).optional(),
   useAlias: z.boolean().optional(),
   avatarColor: avatarColorSchema.optional(),
-  city: z.string().max(80).optional(),
-  cityRegion: z.string().max(80).optional(),
-  cityCountry: z.string().max(80).optional(),
-  cityLat: z.number().min(-90).max(90).optional(),
-  cityLng: z.number().min(-180).max(180).optional(),
+  cityToken: z.string().trim().min(1).max(1024).optional(),
 });
 
 export const sendVerificationCodeRequestSchema = z.object({

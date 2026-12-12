@@ -20,6 +20,9 @@ import {
 } from '#shared/types';
 import { authContracts } from '#shared/schemas/auth';
 import { bindContractRoute } from '../middleware/contractMiddleware';
+import { verifyCityToken } from '../utils/cityToken';
+
+const INVALID_CITY_TOKEN_ERROR = 'Invalid or expired city selection. Please choose a city from the search list.';
 
 export const authRouter = Router();
 
@@ -104,25 +107,7 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
 bindContractRoute(
   authRouter,
   authContracts.registerWithEmail,
-  async (
-    _req,
-    res,
-    {
-      body: {
-        email,
-        password,
-        verificationCode,
-        displayName,
-        alias,
-        useAlias,
-        city,
-        cityRegion,
-        cityCountry,
-        cityLat,
-        cityLng,
-      },
-    },
-  ) => {
+  async (_req, res, { body: { email, password, verificationCode, displayName, alias, useAlias, cityToken } }) => {
     const { users } = getStore();
     const cleanEmail = (email || '').trim().toLowerCase();
 
@@ -196,7 +181,12 @@ bindContractRoute(
       chosenAlias = fallback.alias;
     }
 
-    const cleanCity = city.trim();
+    const verifiedCity = verifyCityToken(cityToken);
+    if (!verifiedCity) {
+      return res.status(400).json({ error: INVALID_CITY_TOKEN_ERROR });
+    }
+    const canonicalCity = (await users.findCanonicalCity(verifiedCity.city, verifiedCity.country)) ?? verifiedCity;
+
     const hashedPassword = await hashPassword(password);
     const newUser = await users.create(
       {
@@ -207,11 +197,11 @@ bindContractRoute(
         isGuest: false,
         isEmailVerified: true,
         avatarColor: fallback.avatarColor,
-        city: cleanCity,
-        cityRegion: (cityRegion || '').trim() || cleanCity,
-        cityCountry: (cityCountry || '').trim(),
-        cityLat,
-        cityLng,
+        city: canonicalCity.city,
+        cityRegion: canonicalCity.region,
+        cityCountry: canonicalCity.country,
+        cityLat: canonicalCity.lat,
+        cityLng: canonicalCity.lng,
         createdAt: new Date(),
         notificationsEnabled: false,
       },
@@ -274,14 +264,7 @@ bindContractRoute(authRouter, authContracts.getCurrentUser, (_req, res, { user }
 bindContractRoute(
   authRouter,
   authContracts.updateProfile,
-  async (
-    _req,
-    res,
-    {
-      user,
-      body: { displayName, anonymousAlias, useAlias, avatarColor, city, cityRegion, cityCountry, cityLat, cityLng },
-    },
-  ) => {
+  async (_req, res, { user, body: { displayName, anonymousAlias, useAlias, avatarColor, cityToken } }) => {
     const { users } = getStore();
 
     let nextDisplayName: string | undefined;
@@ -328,23 +311,18 @@ bindContractRoute(
         }
       | undefined;
 
-    if (
-      city !== undefined ||
-      cityRegion !== undefined ||
-      cityCountry !== undefined ||
-      cityLat !== undefined ||
-      cityLng !== undefined
-    ) {
-      const cleanCity = (city ?? '').trim();
-      if (!cleanCity || typeof cityLat !== 'number' || typeof cityLng !== 'number') {
-        return res.status(400).json({ error: 'Updating city requires a valid city name and coordinates.' });
+    if (cityToken !== undefined) {
+      const verifiedCity = verifyCityToken(cityToken);
+      if (!verifiedCity) {
+        return res.status(400).json({ error: INVALID_CITY_TOKEN_ERROR });
       }
+      const canonicalCity = (await users.findCanonicalCity(verifiedCity.city, verifiedCity.country)) ?? verifiedCity;
       nextCityPatch = {
-        city: cleanCity,
-        cityRegion: (cityRegion ?? '').trim() || cleanCity,
-        cityCountry: (cityCountry ?? '').trim(),
-        cityLat,
-        cityLng,
+        city: canonicalCity.city,
+        cityRegion: canonicalCity.region,
+        cityCountry: canonicalCity.country,
+        cityLat: canonicalCity.lat,
+        cityLng: canonicalCity.lng,
       };
     }
 

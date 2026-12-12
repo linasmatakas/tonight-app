@@ -8,6 +8,7 @@ export interface RankedCityItem extends Coordinates {
   region: string;
   country: string;
   displayName: string;
+  cityToken?: string;
   importance?: number;
   planCount?: number;
 }

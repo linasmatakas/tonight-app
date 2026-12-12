@@ -127,11 +127,7 @@ export interface RegisterRequestPayload {
   displayName?: string;
   alias?: string;
   useAlias?: boolean;
-  city: string;
-  cityRegion?: string;
-  cityCountry?: string;
-  cityLat: number;
-  cityLng: number;
+  cityToken: string;
 }
 
 export interface SendVerificationCodeResponse {
@@ -149,11 +145,7 @@ export interface UpdateProfilePayload {
   anonymousAlias?: string;
   useAlias?: boolean;
   avatarColor?: AvatarColor;
-  city?: string;
-  cityRegion?: string;
-  cityCountry?: string;
-  cityLat?: number;
-  cityLng?: number;
+  cityToken?: string;
 }
 
 export interface UpdateProfileResponse {

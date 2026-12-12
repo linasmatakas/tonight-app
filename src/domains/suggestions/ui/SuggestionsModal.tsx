@@ -118,15 +118,12 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
     if (!wasGuest) {
       setIsLockingId(item.id);
     }
-    const activeCity = useSelectedCity.getState().selectedCity;
     const res = await addActivity({
       title: item.title,
       category: item.category,
       scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
       venueOrPlace: item.venueOrPlace,
       vibe: item.vibe,
-      city: activeCity?.city,
-      region: activeCity?.region,
       slot: slotRes.slot,
     });
     if (!wasGuest) {

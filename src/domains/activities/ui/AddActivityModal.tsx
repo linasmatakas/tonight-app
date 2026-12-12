@@ -127,7 +127,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
     setErrorMsg(undefined);
 
     const res = await runAddActivity({
-      ...buildAddActivityRequest(data, selectedCity),
+      ...buildAddActivityRequest(data),
       slot: targetSlot,
     });
 

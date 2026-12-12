@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { useAuth } from '#domains/auth';
 import { CityOption } from '#shared/types';
+import { formatCityDisplayName } from '#shared/utils/geo';
 import { err, ok, type Result } from '#shared/utils/result';
 
 export interface SelectedCityState {
@@ -23,24 +24,32 @@ export const useSelectedCity = create<SelectedCityState>((set) => ({
     if (!auth.user || !auth.token) {
       return err('Please sign in to save your city.');
     }
-    if (city.lat === undefined || city.lng === undefined) {
-      return err('Please select a verified city with valid coordinates.');
+    if (!city.cityToken) {
+      return err('Please select a verified city from the search list.');
     }
 
     const res = await auth.updateProfile({
-      city: city.city,
-      cityRegion: city.region,
-      cityCountry: city.country,
-      cityLat: city.lat,
-      cityLng: city.lng,
+      cityToken: city.cityToken,
     });
 
     if (!res.ok) {
       return err(res.error);
     }
 
-    set({ selectedCity: city });
-    return ok(city);
+    const canonicalRegion = res.user.cityRegion || res.user.city;
+    const canonicalCountry = res.user.cityCountry || '';
+    const canonicalCity: CityOption = {
+      city: res.user.city,
+      region: canonicalRegion,
+      country: canonicalCountry,
+      displayName: formatCityDisplayName(res.user.city, canonicalRegion, canonicalCountry),
+      lat: res.user.cityLat,
+      lng: res.user.cityLng,
+      cityToken: city.cityToken,
+    };
+
+    set({ selectedCity: canonicalCity });
+    return ok(canonicalCity);
   },
   hydrateSelectedCity: (city: CityOption | undefined) => {
     set({ selectedCity: city });

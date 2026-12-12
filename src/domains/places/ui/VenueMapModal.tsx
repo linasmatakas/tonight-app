@@ -28,7 +28,6 @@ import {
   IconTone,
 } from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/common';
-import { formatCityDisplayName } from '#shared/utils/geo';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '#shared/utils/maps';
 import { useVenueSearch } from '../state/usePlacesSearch';
 import { Modal, Button, IconButton, Badge, Row, Icon } from '#shared/ui';
@@ -73,22 +72,11 @@ async function resolveCanonicalVenueCity(
   venueCoords?: Coordinates,
 ): Promise<CityOption | undefined> {
   let cityName = venueCity.trim();
-  let reverseFallback: CityOption | undefined;
 
   if (!cityName && venueCoords) {
     const revRes = await placesApi.reverseGeocode(venueCoords.lat, venueCoords.lng);
     if (revRes.ok && revRes.data.city) {
       cityName = revRes.data.city.trim();
-      const region = revRes.data.region || cityName;
-      const country = revRes.data.country || '';
-      reverseFallback = {
-        city: cityName,
-        region,
-        country,
-        displayName: revRes.data.displayName || formatCityDisplayName(cityName, region, country),
-        lat: venueCoords.lat,
-        lng: venueCoords.lng,
-      };
     }
   }
 
@@ -97,32 +85,16 @@ async function resolveCanonicalVenueCity(
   }
 
   const autoRes = await placesApi.autocompleteCities(cityName);
-  if (autoRes.ok && autoRes.data.length > 0) {
-    const verified = autoRes.data.filter((item) => item.lat !== undefined && item.lng !== undefined);
-    const normalized = cityName.toLowerCase();
-    const exactMatches = verified.filter((item) => item.city.toLowerCase() === normalized);
-    const picked = pickClosestCityOption(exactMatches.length > 0 ? exactMatches : verified, venueCoords);
-    if (picked) {
-      return picked;
-    }
-  }
-
-  if (reverseFallback) {
-    return reverseFallback;
-  }
-
-  if (!venueCoords) {
+  if (!autoRes.ok || autoRes.data.length === 0) {
     return undefined;
   }
 
-  return {
-    city: cityName,
-    region: cityName,
-    country: '',
-    displayName: cityName,
-    lat: venueCoords.lat,
-    lng: venueCoords.lng,
-  };
+  const verified = autoRes.data.filter(
+    (item) => Boolean(item.cityToken) && item.lat !== undefined && item.lng !== undefined,
+  );
+  const normalized = cityName.toLowerCase();
+  const exactMatches = verified.filter((item) => item.city.toLowerCase() === normalized);
+  return pickClosestCityOption(exactMatches.length > 0 ? exactMatches : verified, venueCoords);
 }
 
 export interface VenueMapModalProps extends BaseModalProps<VenueMapPayload> {

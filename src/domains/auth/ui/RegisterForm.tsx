@@ -212,7 +212,7 @@ export function RegisterForm({
   const actionSubmit = form.handleSubmit(async (data) => {
     setGeneralError(undefined);
 
-    if (!selectedCityOption || selectedCityOption.lat === undefined || selectedCityOption.lng === undefined) {
+    if (!selectedCityOption?.cityToken) {
       form.setError('city', { message: 'Please choose a verified city from the list' });
       return;
     }
@@ -224,11 +224,7 @@ export function RegisterForm({
       displayName: data.displayName?.trim() || undefined,
       alias: data.alias?.trim() || undefined,
       useAlias: data.useAlias ?? true,
-      city: selectedCityOption.city,
-      cityRegion: selectedCityOption.region,
-      cityCountry: selectedCityOption.country,
-      cityLat: selectedCityOption.lat,
-      cityLng: selectedCityOption.lng,
+      cityToken: selectedCityOption.cityToken,
     });
 
     if (!res.ok) {

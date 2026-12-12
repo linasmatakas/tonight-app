@@ -21,6 +21,7 @@ export const cityOptionSchema = z.object({
   displayName: z.string(),
   lat: z.number().optional(),
   lng: z.number().optional(),
+  cityToken: z.string().optional(),
   planCount: z.number().int().min(0).optional(),
 }) satisfies z.ZodType<CityOption>;
 
