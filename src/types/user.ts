@@ -36,6 +36,11 @@ export enum AuthFormField {
 export enum AuthErrorCode {
   REGISTRATION_REQUIRED = 'REGISTRATION_REQUIRED',
   EMAIL_VERIFICATION_REQUIRED = 'EMAIL_VERIFICATION_REQUIRED',
+  VERIFICATION_REQUIRED = 'VERIFICATION_REQUIRED',
+  VERIFICATION_EXPIRED = 'VERIFICATION_EXPIRED',
+  VERIFICATION_LOCKED = 'VERIFICATION_LOCKED',
+  VERIFICATION_INVALID = 'VERIFICATION_INVALID',
+  VERIFICATION_NOT_FOUND = 'VERIFICATION_NOT_FOUND',
   INVALID_CREDENTIALS = 'INVALID_CREDENTIALS',
   USER_EXISTS = 'USER_EXISTS',
   INVALID_CODE = 'INVALID_CODE',
@@ -53,7 +58,7 @@ export interface AuthDomainError {
 
 export interface AuthErrorPayload {
   error?: string;
-  code?: AuthErrorCode | string;
+  code?: AuthErrorCode;
   field?: AuthFormField | string;
   retryAfter?: number;
 }

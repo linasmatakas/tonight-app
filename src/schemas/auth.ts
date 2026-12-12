@@ -14,7 +14,14 @@ import {
   User,
   VerificationPurpose,
 } from '#shared/types';
-import { avatarColorSchema, pushSubscriptionSchema, userLocationSchema } from './common';
+import {
+  avatarColorSchema,
+  optionalTrimmedString,
+  pushSubscriptionSchema,
+  trimmedEmail,
+  trimmedString,
+  userLocationSchema,
+} from './common';
 import { ContractAuthLevel, ContractDomain, createContractGroup } from './contractDsl';
 
 export const passwordSchema = z
@@ -29,35 +36,41 @@ export const passwordSchema = z
   });
 
 export const loginUserSchema = z.object({
-  email: z.string().trim().email({ message: 'Please enter a valid email address' }),
+  email: trimmedEmail('Please enter a valid email address'),
   password: z.string().min(1, { message: 'Password is required' }),
 });
 
 export const registerUserSchema = z.object({
-  email: z.string().trim().email({ message: 'Please enter a valid email address' }),
+  email: trimmedEmail('Please enter a valid email address'),
   password: passwordSchema,
-  verificationCode: z.string().trim().length(6, { message: 'Verification code must be 6 digits' }),
-  displayName: z.string().trim().min(2).max(30).optional(),
-  alias: z.string().trim().min(2).max(30).optional(),
+  verificationCode: trimmedString().length(6, { message: 'Verification code must be 6 digits' }),
+  displayName: optionalTrimmedString(
+    trimmedString()
+      .min(2, { message: 'Display name must be between 2 and 30 characters' })
+      .max(30, { message: 'Display name must be between 2 and 30 characters' }),
+  ),
+  alias: optionalTrimmedString(trimmedString().min(2).max(30)),
   useAlias: z.boolean().default(true),
-  cityToken: z.string().trim().min(1, { message: 'Please select a verified home city' }).max(1024),
+  cityToken: trimmedString().min(1, { message: 'Please select a verified home city' }).max(1024),
 });
 
 export const registerFormSchema = z.object({
-  email: z.string().trim().email({ message: 'Please enter a valid email address' }),
+  email: trimmedEmail('Please enter a valid email address'),
   password: passwordSchema,
-  verificationCode: z.string().trim().length(6, { message: 'Verification code must be 6 digits' }),
-  city: z.string().trim().min(1, { message: 'Please select your home city' }).max(120),
-  displayName: z.string().trim().min(2).max(30).optional().or(z.literal('')),
-  alias: z.string().trim().min(2).max(30).optional().or(z.literal('')),
+  verificationCode: trimmedString().length(6, { message: 'Verification code must be 6 digits' }),
+  city: trimmedString().min(1, { message: 'Please select your home city' }).max(120),
+  displayName: optionalTrimmedString(trimmedString().min(2).max(30)),
+  alias: optionalTrimmedString(trimmedString().min(2).max(30)),
   useAlias: z.boolean().default(true),
 });
 
 export const updateProfileSchema = z.object({
-  displayName: z.string().max(30, { message: 'Display name cannot exceed 30 characters' }).optional().or(z.literal('')),
-  anonymousAlias: z
-    .string()
-    .trim()
+  displayName: optionalTrimmedString(
+    trimmedString()
+      .min(2, { message: 'Display name must be at least 2 characters' })
+      .max(30, { message: 'Display name cannot exceed 30 characters' }),
+  ),
+  anonymousAlias: trimmedString()
     .min(2, { message: 'Alias must be at least 2 characters' })
     .max(30, { message: 'Alias cannot exceed 30 characters' }),
   useAlias: z.boolean().default(true),
@@ -65,15 +78,23 @@ export const updateProfileSchema = z.object({
 });
 
 export const updateProfileRequestSchema = z.object({
-  displayName: z.string().max(30).optional(),
-  anonymousAlias: z.string().min(2).max(30).optional(),
+  displayName: trimmedString()
+    .max(30, { message: 'Display name must be between 2 and 30 characters.' })
+    .refine((val) => val.length === 0 || val.length >= 2, {
+      message: 'Display name must be between 2 and 30 characters.',
+    })
+    .optional(),
+  anonymousAlias: trimmedString()
+    .min(2, { message: 'Alias must be between 2 and 30 characters.' })
+    .max(30, { message: 'Alias must be between 2 and 30 characters.' })
+    .optional(),
   useAlias: z.boolean().optional(),
   avatarColor: avatarColorSchema.optional(),
-  cityToken: z.string().trim().min(1).max(1024).optional(),
+  cityToken: trimmedString().min(1).max(1024).optional(),
 });
 
 export const sendVerificationCodeRequestSchema = z.object({
-  email: z.string().trim().email({ message: 'Please enter a valid email address (e.g. user@example.com)' }),
+  email: trimmedEmail('Please enter a valid email address (e.g. user@example.com)'),
   purpose: z.nativeEnum(VerificationPurpose).optional(),
 });
 
@@ -85,7 +106,7 @@ const baseUpdateNotificationsSchema = z.object({
     .optional(),
   frequency: z.nativeEnum(NotificationFrequency).optional(),
   browserPermission: z.nativeEnum(NotificationPermissionState).optional(),
-  timezone: z.string().max(80).optional(),
+  timezone: optionalTrimmedString(trimmedString().max(80)),
   pushSubscription: pushSubscriptionSchema.optional(),
 });
 

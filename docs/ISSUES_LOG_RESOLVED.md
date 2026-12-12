@@ -266,3 +266,23 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Defined the canonical `UserLocation` interface (`city`, `region`, `country`, `displayName`, `lat`, `lng` — all required) in `src/types/city.ts` and `userLocationSchema` in `src/schemas/common.ts`, extended `CityOption` from `UserLocation` with required `cityToken`, and replaced the 5 flat city fields on `User` (`src/types/user.ts` / `src/schemas/auth.ts`) with `location: UserLocation` (mapped from existing DB columns in `server/db/client.ts` with zero schema changes).
   - Updated `useSelectedCity` to hold `UserLocation | undefined` and simplified `useAuthSessionBridge` to hydrate directly from `user?.location`.
   - Narrowed member-only widgets (`VenuePickerWithMap`, `useVenuePickerMap`, `CitySwitchConfirmModal`) to require non-optional `UserLocation`, removed redundant coordinate/optional checks across `VenueMapModal`, `HexItineraryMinimap`, `useDashboardMapInstance`, `AppHeader`, `ScopeFilterBar`, and `RegisterForm`, and passed `city` directly into `MatchingPlanNotice`.
+
+## REFACTOR-012: Normalize Strings Once at Zod Schema Boundaries
+- **Severity**: Low / Tech Debt
+- **Area**: Schemas / Routes / Forms (`src/schemas/common.ts`, `src/schemas/auth.ts`, `src/schemas/activities.ts`, `src/schemas/places.ts`, `src/schemas/suggestions.ts`, `src/schemas/routes.ts`, `server/routes/`, `src/domains/auth/ui/`, `src/domains/activities/utils/activityForm.ts`)
+- **Resolution**:
+  - Added reusable `trimmedString`, `optionalTrimmedString` (normalizing blank strings to `undefined` while preserving Zod v4 JSON Schema `minLength`/`maxLength` metadata), and `trimmedEmail` helpers in `src/schemas/common.ts` and applied them across auth, activity, places, suggestions, and URL route schemas.
+  - Removed duplicate `.trim()` and `|| ''` coercions from `authRoutes.ts`, `activityRoutes.ts`, `placesRoutes.ts`, `suggestionRoutes.ts`, `LoginForm.tsx`, `RegisterForm.tsx`, `UserProfileView.tsx`, and `activityForm.ts`, and stopped trimming passwords in `LoginForm`/`RegisterForm` so password whitespace semantics stay consistent with `passwordSchema`.
+
+## REFACTOR-013: Replace Loose API Error Code Strings with Shared Enums
+- **Severity**: Low / Tech Debt
+- **Area**: Shared Types / Activities / Auth (`src/types/activity.ts`, `src/types/user.ts`, `server/routes/activityRoutes.ts`, `server/routes/authRoutes.ts`, `src/domains/activities/state/useActivityFeedMutations.ts`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/auth/utils/authErrors.ts`)
+- **Resolution**:
+  - Added `ActivityApiErrorCode` (`LIMIT_REACHED`, `ACTIVITY_EXPIRED`) in `src/types/activity.ts` and completed `AuthErrorCode` in `src/types/user.ts` with all backend verification codes (`VERIFICATION_REQUIRED`, `VERIFICATION_EXPIRED`, `VERIFICATION_LOCKED`, `VERIFICATION_INVALID`, `VERIFICATION_NOT_FOUND`), tightening `AuthErrorPayload.code` to `AuthErrorCode`.
+  - Replaced all loose error-code string literals and the loose `'register'` purpose literal across `activityRoutes.ts`, `authRoutes.ts`, `useActivityFeedMutations.ts`, `useTonightItinerary.ts`, and `authErrors.ts`.
+
+## REFACTOR-016: Replace Raw `try/catch` in `useTonightItinerary` with Shared `tryAsync`
+- **Severity**: Low / Tech Debt
+- **Area**: Activities / Auth / Places (`src/domains/activities/store/useTonightItinerary.ts`, `src/domains/auth/ui/AuthModal.tsx`, `src/domains/places/ui/CitySwitchConfirmModal.tsx`)
+- **Resolution**:
+  - Replaced the raw `try/catch` in `resolveAvailableTonightSlot` with `tryAsync` from `#shared/utils/result` and migrated the remaining two `try/catch` blocks in `src/domains/**` (`AuthModal.tsx` and `CitySwitchConfirmModal.tsx`) onto `tryAsync`.

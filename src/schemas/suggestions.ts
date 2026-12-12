@@ -6,12 +6,12 @@ import {
   SuggestionItem,
   SuggestionType,
 } from '#shared/types';
-import { activityCategorySchema } from './common';
+import { activityCategorySchema, optionalTrimmedString } from './common';
 import { ContractDomain, createContractGroup } from './contractDsl';
 
 export const generateAiSuggestionsRequestSchema = z.object({
-  category: z.string().optional().default('movies'),
-  city: z.string().optional().default('New York'),
+  category: optionalTrimmedString(),
+  city: optionalTrimmedString(),
   vibe: z.nativeEnum(ActivityVibe).optional().default(ActivityVibe.CHILL),
   scope: z.nativeEnum(ScopeFilter).optional().default(ScopeFilter.CITY),
 });
@@ -34,8 +34,8 @@ export const generateAiSuggestionsResponseSchema = z.object({
 }) satisfies z.ZodType<GenerateAiSuggestionsResponse>;
 
 export const getSuggestionStatsQuerySchema = z.object({
-  city: z.string().optional(),
-  region: z.string().optional(),
+  city: optionalTrimmedString(),
+  region: optionalTrimmedString(),
 });
 
 export const getSuggestionStatsResponseSchema = z.object({

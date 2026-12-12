@@ -84,7 +84,7 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange, suppressSucce
   const actionSubmit = form.handleSubmit(async (data) => {
     setGeneralError(undefined);
 
-    const res = await loginWithEmail(data.email.trim(), data.password.trim());
+    const res = await loginWithEmail(data.email, data.password);
     if (!res.ok) {
       handleAuthError(res);
       return;

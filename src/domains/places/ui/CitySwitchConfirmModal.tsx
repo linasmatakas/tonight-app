@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { useModal, useToast } from '#shared/store/ui';
+import { tryAsync } from '#shared/utils/result';
 import {
   BaseModalProps,
   ButtonSize,
@@ -59,20 +60,20 @@ export function CitySwitchConfirmModal({ isOpen, onClose, payload, onExitComplet
     }
 
     const finishGate = detachCitySwitchConfirm(gateId);
-    try {
+    const confirmRes = await tryAsync(async () => {
       await afterConfirm?.();
-    } catch {
+    });
+    if (!confirmRes.ok) {
       triggerToast(
         'Something went wrong',
         'Your city was updated, please try opening the plan again.',
         ToastVariant.ERROR,
       );
-    } finally {
-      finishGate();
-      setIsSwitching(false);
-      if (useModal.getState().activeModal?.type === ModalType.CITY_SWITCH_CONFIRM) {
-        onClose();
-      }
+    }
+    finishGate();
+    setIsSwitching(false);
+    if (useModal.getState().activeModal?.type === ModalType.CITY_SWITCH_CONFIRM) {
+      onClose();
     }
   };
 

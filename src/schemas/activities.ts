@@ -24,21 +24,25 @@ import {
   TogglePlusOneResponse,
 } from '#shared/types';
 import { isCategoryValidForScope } from '#shared/data/categories';
-import { activityCategorySchema, anonymousAuthorSchema, coordinatesSchema } from './common';
+import {
+  activityCategorySchema,
+  anonymousAuthorSchema,
+  coordinatesSchema,
+  optionalTrimmedString,
+  trimmedString,
+} from './common';
 import { ContractAuthLevel, ContractDomain, createContractGroup } from './contractDsl';
 
 const createActivityCommonSchema = z.object({
-  title: z
-    .string()
-    .trim()
+  title: trimmedString()
     .min(3, { message: 'Plan must be at least 3 characters' })
     .max(140, { message: 'Plan must be 140 characters or less' }),
   category: z.nativeEnum(CityCategory).or(z.nativeEnum(HomeCategory)),
   scope: z.nativeEnum(PlanScope).default(PlanScope.CITY),
   vibe: z.nativeEnum(ActivityVibe).default(ActivityVibe.CHILL),
   timeSlot: z.nativeEnum(TimeSlot).optional(),
-  venueOrPlace: z.string().trim().max(100, { message: 'Location must be 100 characters or less' }).optional(),
-  venueAddress: z.string().trim().max(200, { message: 'Address must be 200 characters or less' }).optional(),
+  venueOrPlace: optionalTrimmedString(trimmedString().max(100, { message: 'Location must be 100 characters or less' })),
+  venueAddress: optionalTrimmedString(trimmedString().max(200, { message: 'Address must be 200 characters or less' })),
   useAlias: z.boolean().default(true),
 });
 
@@ -98,19 +102,19 @@ export const activitySchema = z.object({
 
 export const getActivitiesQuerySchema = z.object({
   scope: z.nativeEnum(ScopeFilter).optional(),
-  city: z.string().optional(),
-  region: z.string().optional(),
-  category: z.string().optional(),
+  city: optionalTrimmedString(),
+  region: optionalTrimmedString(),
+  category: optionalTrimmedString(),
   timeWindow: z.nativeEnum(FeedTimeWindow).optional(),
   sort: z.nativeEnum(FeedSortOrder).optional(),
-  q: z.string().optional(),
+  q: optionalTrimmedString(),
   includePast: z.union([z.boolean(), z.string()]).optional(),
   unpinned: z.union([z.boolean(), z.string()]).optional(),
-  bounds: z.string().optional(),
-  userDate: z.string().optional(),
-  userTonightDate: z.string().optional(),
+  bounds: optionalTrimmedString(),
+  userDate: optionalTrimmedString(),
+  userTonightDate: optionalTrimmedString(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
-  cursor: z.string().min(1).max(512).optional(),
+  cursor: optionalTrimmedString(trimmedString().min(1).max(512)),
 });
 
 export const getActivitiesResponseSchema = z.object({
@@ -181,14 +185,14 @@ export const getActivitiesMapQuerySchema = z.object({
   west: z.coerce.number().min(-180).max(180),
   zoom: z.coerce.number().min(0).max(22),
   scope: z.nativeEnum(ScopeFilter).optional(),
-  city: z.string().optional(),
-  region: z.string().optional(),
-  category: z.string().optional(),
+  city: optionalTrimmedString(),
+  region: optionalTrimmedString(),
+  category: optionalTrimmedString(),
   timeWindow: z.nativeEnum(FeedTimeWindow).optional(),
-  q: z.string().optional(),
+  q: optionalTrimmedString(),
   includePast: z.union([z.boolean(), z.string()]).optional(),
-  userDate: z.string().optional(),
-  userTonightDate: z.string().optional(),
+  userDate: optionalTrimmedString(),
+  userTonightDate: optionalTrimmedString(),
 });
 
 export const getActivitiesMapResponseSchema = z.discriminatedUnion('mode', [
@@ -213,8 +217,8 @@ export const getActivitiesMapResponseSchema = z.discriminatedUnion('mode', [
 ]) satisfies z.ZodType<GetActivitiesMapResponse>;
 
 export const getMyTonightActivitiesQuerySchema = z.object({
-  userDate: z.string().optional(),
-  userTonightDate: z.string().optional(),
+  userDate: optionalTrimmedString(),
+  userTonightDate: optionalTrimmedString(),
 });
 
 export const getMyTonightActivitiesResponseSchema = z.object({
@@ -224,7 +228,7 @@ export const getMyTonightActivitiesResponseSchema = z.object({
 export const moveTonightSlotRequestSchema = z.object({
   fromSlot: tonightSlotSchema,
   toSlot: tonightSlotSchema,
-  userDate: z.string().optional(),
+  userDate: optionalTrimmedString(),
 }) satisfies z.ZodType<MoveTonightSlotRequest>;
 
 export const addActivityResponseSchema = z.object({
@@ -233,7 +237,7 @@ export const addActivityResponseSchema = z.object({
   remaining: z.number().optional(),
 }) satisfies z.ZodType<AddActivityResponse>;
 
-const createIdParamSchema = () => z.object({ id: z.string().min(1) });
+const createIdParamSchema = () => z.object({ id: trimmedString().min(1) });
 
 export const getActivityByIdParamsSchema = createIdParamSchema();
 export const getActivityByIdResponseSchema = z.object({
@@ -243,7 +247,7 @@ export const getActivityByIdResponseSchema = z.object({
 export const togglePlusOneParamsSchema = createIdParamSchema();
 export const togglePlusOneRequestSchema = z.object({
   action: z.nativeEnum(PlusOneAction),
-  userDate: z.string().optional(),
+  userDate: optionalTrimmedString(),
 }) satisfies z.ZodType<TogglePlusOneRequest>;
 export const togglePlusOneResponseSchema = z.object({
   id: z.number().optional(),

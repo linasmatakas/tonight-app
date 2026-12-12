@@ -12,6 +12,27 @@ import {
   WebPushSubscription,
 } from '#shared/types';
 
+/**
+ * Trimmed string schema helper so whitespace is stripped once at the Zod boundary.
+ */
+export const trimmedString = (): z.ZodString => z.string().trim();
+
+/**
+ * Optional trimmed string schema helper that normalizes empty or whitespace-only
+ * strings to `undefined` while preserving JSON Schema metadata (`minLength`, `maxLength`).
+ */
+export const optionalTrimmedString = (
+  schema: z.ZodString = trimmedString(),
+): z.ZodOptional<z.ZodType<string | undefined, string | undefined>> =>
+  z
+    .preprocess((val) => (typeof val === 'string' && val.trim() === '' ? undefined : val), schema.optional())
+    .optional() as unknown as z.ZodOptional<z.ZodType<string | undefined, string | undefined>>;
+
+/**
+ * Trimmed, lowercased email schema helper for auth and verification boundaries.
+ */
+export const trimmedEmail = (message: string): z.ZodString => trimmedString().toLowerCase().email({ message });
+
 export function isActivityCategory(val: unknown): val is ActivityCategory {
   if (typeof val !== 'string') {
     return false;

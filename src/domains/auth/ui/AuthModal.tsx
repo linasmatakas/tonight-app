@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Save } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
+import { tryAsync } from '#shared/utils/result';
 import { useAuth } from '../store/useAuth';
 import {
   AuthModalMode,
@@ -61,16 +62,13 @@ export function AuthModal({ isOpen, onClose, payload, onExitComplete }: AuthModa
     const finishGate = detachAuthGate(gateId);
     if (afterAuth) {
       setIsContinuingAuth(true);
-      try {
+      await tryAsync(async () => {
         await afterAuth();
-      } catch {
-        // Post-auth continuation handles its own user-facing errors; ensure modal closes cleanly.
-      } finally {
-        finishGate();
-        setIsContinuingAuth(false);
-        if (useModal.getState().activeModal?.type === ModalType.AUTH) {
-          onClose();
-        }
+      });
+      finishGate();
+      setIsContinuingAuth(false);
+      if (useModal.getState().activeModal?.type === ModalType.AUTH) {
+        onClose();
       }
       return;
     }

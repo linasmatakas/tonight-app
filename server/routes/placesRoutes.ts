@@ -36,8 +36,8 @@ bindContractRoute(placesRouter, placesContracts.searchPlaces, async (_req, res, 
     typeof parsedQuery.lng === 'number' ? parsedQuery.lng : parsedQuery.lng ? parseFloat(parsedQuery.lng) : undefined;
 
   const payload = await searchPlaces({
-    query: (parsedQuery.query || '').trim(),
-    city: (parsedQuery.city || '').trim(),
+    query: parsedQuery.query ?? '',
+    city: parsedQuery.city ?? '',
     lat,
     lng,
   });
@@ -54,7 +54,7 @@ bindContractRoute(placesRouter, placesContracts.reverseGeocode, async (_req, res
 // Dedicated Cities & Locations Autocomplete endpoint - English only, live active cities + Open-Meteo/Photon
 bindContractRoute(placesRouter, placesContracts.autocompleteCities, async (_req, res, { query: parsedQuery }) => {
   const activeCities = await getCachedActiveCities();
-  const payload = await autocompleteCities(parsedQuery.q || '', activeCities);
+  const payload = await autocompleteCities(parsedQuery.q ?? '', activeCities);
   const results = payload.results.map((item) => ({
     ...item,
     cityToken: signCityToken({

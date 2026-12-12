@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { useMutation, useMutationState, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
+  ActivityApiErrorCode,
   AddActivityRequest,
   GetMyTonightActivitiesResponse,
   SlotAvailabilityStatus,
@@ -8,6 +9,7 @@ import {
 } from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
+import { tryAsync } from '#shared/utils/result';
 import { activitiesApi } from '../services/activitiesApi';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { useAuth } from '#domains/auth';
@@ -69,23 +71,27 @@ export async function resolveAvailableTonightSlot(
   const currentDate = getUserTonightDate();
   const queryKey = buildMyTonightQueryKey(activeUser.id, currentDate);
 
-  try {
-    const data = await queryClient.ensureQueryData<GetMyTonightActivitiesResponse>({
-      queryKey,
-      queryFn: () => fetchMyTonightItinerary(queryClient, currentDate),
-    });
+  const res = await tryAsync(
+    () =>
+      queryClient.ensureQueryData<GetMyTonightActivitiesResponse>({
+        queryKey,
+        queryFn: () => fetchMyTonightItinerary(queryClient, currentDate),
+      }),
+    (err) => extractErrorMessage(err, 'Could not verify your tonight slots. Please try again.'),
+  );
 
-    const availableSlot = findAvailableTonightSlot(data.activities, preferredSlot);
-    if (availableSlot === undefined) {
-      return { status: SlotAvailabilityStatus.FULL };
-    }
-    return { status: SlotAvailabilityStatus.AVAILABLE, slot: availableSlot };
-  } catch (err) {
+  if (!res.ok) {
     return {
       status: SlotAvailabilityStatus.ERROR,
-      error: extractErrorMessage(err, 'Could not verify your tonight slots. Please try again.'),
+      error: res.error,
     };
   }
+
+  const availableSlot = findAvailableTonightSlot(res.data.activities, preferredSlot);
+  if (availableSlot === undefined) {
+    return { status: SlotAvailabilityStatus.FULL };
+  }
+  return { status: SlotAvailabilityStatus.AVAILABLE, slot: availableSlot };
 }
 
 /**
@@ -192,7 +198,7 @@ export function useTonightItinerary() {
         return {
           ok: false,
           code:
-            addRes.error.data?.code === 'LIMIT_REACHED'
+            addRes.error.data?.code === ActivityApiErrorCode.LIMIT_REACHED
               ? ActivityMutationErrorCode.SLOTS_FULL
               : ActivityMutationErrorCode.REQUEST_FAILED,
           error: extractErrorMessage(addRes.error, 'Failed to add activity'),

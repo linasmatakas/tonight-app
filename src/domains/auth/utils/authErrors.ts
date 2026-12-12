@@ -5,7 +5,14 @@
  * using typed contracts and HTTP status codes.
  */
 
-import { AuthFormField, AuthErrorCode, AuthDomainError, AuthErrorPayload, ApiErrorShape } from '#shared/types';
+import {
+  AuthFormField,
+  AuthErrorCode,
+  AuthDomainError,
+  AuthErrorPayload,
+  ApiErrorPayload,
+  ApiErrorShape,
+} from '#shared/types';
 
 export const resolveAuthError = (
   error: ApiErrorShape<AuthErrorPayload> | ApiErrorShape | Error | string,
@@ -17,11 +24,11 @@ export const resolveAuthError = (
 
   const status = 'status' in error ? error.status : 0;
   const rawPayload = 'data' in error && error.data && typeof error.data === 'object' ? error.data : undefined;
-  const payload: AuthErrorPayload | undefined = rawPayload;
+  const payload: AuthErrorPayload | ApiErrorPayload | undefined = rawPayload;
   const message = payload?.error || error.message || fallbackMessage;
 
   // 1. Direct field assignment from structured backend response
-  if (payload?.field) {
+  if (payload && 'field' in payload && payload.field) {
     const fieldMap: Record<string, AuthFormField> = {
       email: AuthFormField.EMAIL,
       password: AuthFormField.PASSWORD,
@@ -37,7 +44,7 @@ export const resolveAuthError = (
 
   // 2. Structured error codes from verification and auth controllers
   if (payload?.code) {
-    if (payload.code === AuthErrorCode.CODE_EXPIRED || payload.code === 'VERIFICATION_EXPIRED') {
+    if (payload.code === AuthErrorCode.CODE_EXPIRED || payload.code === AuthErrorCode.VERIFICATION_EXPIRED) {
       return {
         field: AuthFormField.CODE,
         message,
@@ -47,9 +54,9 @@ export const resolveAuthError = (
     }
     if (
       payload.code === AuthErrorCode.INVALID_CODE ||
-      payload.code === 'VERIFICATION_INVALID' ||
-      payload.code === 'VERIFICATION_LOCKED' ||
-      payload.code === 'VERIFICATION_NOT_FOUND'
+      payload.code === AuthErrorCode.VERIFICATION_INVALID ||
+      payload.code === AuthErrorCode.VERIFICATION_LOCKED ||
+      payload.code === AuthErrorCode.VERIFICATION_NOT_FOUND
     ) {
       return {
         field: AuthFormField.CODE,
@@ -58,7 +65,10 @@ export const resolveAuthError = (
         requiresVerification: true,
       };
     }
-    if (payload.code === AuthErrorCode.EMAIL_VERIFICATION_REQUIRED || payload.code === 'VERIFICATION_REQUIRED') {
+    if (
+      payload.code === AuthErrorCode.EMAIL_VERIFICATION_REQUIRED ||
+      payload.code === AuthErrorCode.VERIFICATION_REQUIRED
+    ) {
       return {
         field: AuthFormField.CODE,
         message,

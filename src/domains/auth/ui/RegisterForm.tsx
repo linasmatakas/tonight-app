@@ -218,11 +218,11 @@ export function RegisterForm({
     }
 
     const res = await registerWithEmail({
-      email: data.email.trim(),
-      password: data.password.trim(),
-      verificationCode: data.verificationCode.trim(),
-      displayName: data.displayName?.trim() || undefined,
-      alias: data.alias?.trim() || undefined,
+      email: data.email,
+      password: data.password,
+      verificationCode: data.verificationCode,
+      displayName: data.displayName,
+      alias: data.alias,
       useAlias: data.useAlias ?? true,
       cityToken: selectedCityOption.cityToken,
     });

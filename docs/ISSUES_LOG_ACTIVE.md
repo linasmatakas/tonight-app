@@ -2,6 +2,16 @@
 
 Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RESOLVED.md](./ISSUES_LOG_RESOLVED.md) once fixed.
 
+## BUG-016: Creating a Plan Throws a Client Error Even Though the Plan Is Saved
+- **Severity**: High
+- **Area**: Activities / Cache (`src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/utils/activityCache.ts`)
+- **Behavior**:
+  - Submitting a new plan in `AddActivityModal` succeeds on the server (`POST /api/activities` creates the plan in PostgreSQL), but immediately throws a client-side error in the modal; refreshing the page reveals the created plan.
+- **Root Cause**:
+  - `buildActivitiesFeedQueryKey` stores a serialized `category: string` at `queryKey[2]` instead of `categories: readonly ActivityCategory[]`, while `useTonightItinerary.ts` casts `queryKey[2]` as `ActivitiesFeedQueryFilters` and passes it to `matchesFeedQueryFilters`, which reads `filters.categories.length` (`undefined.length`).
+- **Expected**:
+  - Align the feed query key filter type and `matchesFeedQueryFilters` so optimistic/post-create feed cache insertion parses the serialized `category` filter cleanly without throwing.
+
 ## FEAT-001: Add Undo Action Button to Activity Delete Toast
 - **Severity**: Enhancement
 - **Area**: Activities / Toasts (`src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/utils/activityFeedback.ts`)
@@ -24,23 +34,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## REFACTOR-012: Normalize Strings Once at Zod Schema Boundaries
-- **Severity**: Low / Tech Debt
-- **Area**: Schemas / Routes / Forms (`src/schemas/common.ts`, `src/schemas/auth.ts`, `src/schemas/activities.ts`, `src/schemas/places.ts`, `server/routes/`, `src/domains/auth/ui/`)
-- **Behavior**:
-  - Route handlers and form submit callbacks perform 50+ redundant `.trim()` and `|| ''` checks on fields already trimmed by Zod, while some query/profile schemas omit `.trim()` and `LoginForm`/`RegisterForm` trim `password` inconsistently with `passwordSchema`.
-- **Expected**:
-  - Add reusable `trimmedString` and `optionalTrimmedString` (`""` → `undefined`) helpers in `src/schemas/common.ts` and apply them across all request, query, and form schemas.
-  - Remove duplicate `.trim()` and `|| ''` coercions from route handlers and form submitters without altering password whitespace semantics.
-
-## REFACTOR-013: Replace Loose API Error Code Strings with Shared Enums
-- **Severity**: Low / Tech Debt
-- **Area**: Shared Types / Activities / Auth (`src/types/activity.ts`, `src/types/user.ts`, `server/routes/activityRoutes.ts`, `server/routes/authRoutes.ts`, `src/domains/activities/state/useActivityFeedMutations.ts`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/auth/utils/authErrors.ts`)
-- **Behavior**:
-  - Server routes and client error mappers compare raw string literals (`'LIMIT_REACHED'`, `'ACTIVITY_EXPIRED'`, `'VERIFICATION_REQUIRED'`, `'VERIFICATION_EXPIRED'`, `'VERIFICATION_LOCKED'`, `'VERIFICATION_INVALID'`, `'VERIFICATION_NOT_FOUND'`), violating the zero-loose-literals invariant.
-- **Expected**:
-  - Define an `ActivityApiErrorCode` enum in `src/types/activity.ts` and complete `AuthErrorCode` in `src/types/user.ts`, replacing all string literals across server responses and client checks.
-
 ## REFACTOR-014: Simplify `useModal` & Extract Auth/City Gate Workflows
 - **Severity**: Medium / Architecture
 - **Area**: Shared UI Store / Shell / Auth / Places / Activities (`src/store/ui/useModal.ts`, `src/shell/ModalContainer.tsx`, `src/domains/auth/ui/AuthModal.tsx`, `src/domains/places/ui/CitySwitchConfirmModal.tsx`, `src/domains/places/ui/VenueMapModal.tsx`, `src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/ui/ActivityDetailModal.tsx`, `src/domains/activities/ui/ScopeFilterBar.tsx`)
@@ -58,14 +51,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `useDropdownListbox`, `Modal`, and fullscreen map each manage separate `Escape` listeners, requiring `event.defaultPrevented`, `useModal.getState().isDialogOpen`, and `document.querySelector('[role="dialog"][aria-modal="true"]')` workarounds to avoid double-closing.
 - **Expected**:
   - Introduce a single LIFO `useEscapeLayer(enabled, handler)` hook backed by one `window` `keydown` listener that dispatches strictly to the top-most active layer (dropdown → modal → route modal → fullscreen map) and remove all DOM queries and cross-store `Escape` checks.
-
-## REFACTOR-016: Replace Raw `try/catch` in `useTonightItinerary` with Shared `tryAsync`
-- **Severity**: Low / Tech Debt
-- **Area**: Activities Store (`src/domains/activities/store/useTonightItinerary.ts`)
-- **Behavior**:
-  - `resolveAvailableTonightSlot` wraps `queryClient.ensureQueryData(...)` in a raw `try / catch` block instead of using the project's shared `tryAsync` boundary wrapper.
-- **Expected**:
-  - Use `tryAsync` from `#shared/utils/result` in `resolveAvailableTonightSlot` (and audit other non-boundary `try / catch` blocks in `src/domains/**` for consistency).
 
 ## REFACTOR-017: Split & Deduplicate `activityCache.ts` with Unit Tests
 - **Severity**: Medium / Maintainability

@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
+  ActivityApiErrorCode,
   ActivityMapMode,
   AddActivityRequest,
   GetActivitiesMapResponse,
@@ -156,9 +157,9 @@ export function useActivityFeedMutations({
         return {
           ok: false,
           code:
-            errorCode === 'LIMIT_REACHED'
+            errorCode === ActivityApiErrorCode.LIMIT_REACHED
               ? ActivityMutationErrorCode.SLOTS_FULL
-              : errorCode === 'ACTIVITY_EXPIRED'
+              : errorCode === ActivityApiErrorCode.ACTIVITY_EXPIRED
                 ? ActivityMutationErrorCode.PLAN_EXPIRED
                 : ActivityMutationErrorCode.REQUEST_FAILED,
           error: extractErrorMessage(plusRes.error, 'Failed to update plan'),

@@ -153,8 +153,8 @@ export function UserProfileView({ onLoggedOut, formId, onSavingChange, onDirtyCh
     setProfileSuccessMsg(undefined);
 
     const res = await updateProfile({
-      displayName: data.displayName?.trim() || undefined,
-      anonymousAlias: data.anonymousAlias.trim(),
+      displayName: data.displayName,
+      anonymousAlias: data.anonymousAlias,
       useAlias: data.useAlias !== false,
     });
 

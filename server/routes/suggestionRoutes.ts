@@ -106,9 +106,7 @@ Keep descriptions concise, engaging, and under 120 characters.`;
 
 // Trending stats
 bindContractRoute(suggestionRouter, suggestionsContracts.getSuggestionStats, async (_req, res, { query }) => {
-  const city = query.city?.trim() || undefined;
-  const region = query.region?.trim() || undefined;
-  const { cityCount, regionCount, worldwideCount } = await getStore().activities.getStats(city, region);
+  const { cityCount, regionCount, worldwideCount } = await getStore().activities.getStats(query.city, query.region);
 
   res.json({
     cityCount,

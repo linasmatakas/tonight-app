@@ -11,7 +11,7 @@ import {
   WalkingRouteRequest,
   WalkingRouteResponse,
 } from '#shared/types';
-import { coordinatesSchema, userLocationSchema } from './common';
+import { coordinatesSchema, optionalTrimmedString, userLocationSchema } from './common';
 import { ContractDomain, createContractGroup } from './contractDsl';
 
 export const cityOptionSchema = userLocationSchema.extend({
@@ -20,8 +20,8 @@ export const cityOptionSchema = userLocationSchema.extend({
 }) satisfies z.ZodType<CityOption>;
 
 export const searchPlacesQuerySchema = z.object({
-  query: z.string().optional(),
-  city: z.string().optional(),
+  query: optionalTrimmedString(),
+  city: optionalTrimmedString(),
   lat: z.union([z.number(), z.string()]).optional(),
   lng: z.union([z.number(), z.string()]).optional(),
 });
@@ -58,7 +58,7 @@ export const reverseGeocodeResponseSchema = z.object({
 }) satisfies z.ZodType<ReverseGeocodeResponse>;
 
 export const autocompleteCitiesQuerySchema = z.object({
-  q: z.string().optional(),
+  q: optionalTrimmedString(),
 });
 
 export const autocompleteCitiesResponseSchema = z.object({

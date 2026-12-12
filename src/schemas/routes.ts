@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { ALL_FILTER, FeedSortOrder, FeedTimeWindow, FeedViewMode, ScopeFilter } from '#shared/types';
-import { activityCategorySchema, parseCategoryFilterList, serializeCategoryFilter } from './common';
+import {
+  activityCategorySchema,
+  optionalTrimmedString,
+  parseCategoryFilterList,
+  serializeCategoryFilter,
+  trimmedString,
+} from './common';
 
 const FEED_QUERY_MAX_LENGTH = 100;
 
@@ -28,7 +34,7 @@ export const feedSearchSchema = z.object({
   category: categoryQueryParamSchema,
   timeWindow: z.nativeEnum(FeedTimeWindow).optional().catch(undefined),
   sort: z.nativeEnum(FeedSortOrder).optional().catch(undefined),
-  q: z.string().trim().max(FEED_QUERY_MAX_LENGTH).optional().catch(undefined),
+  q: optionalTrimmedString(trimmedString().max(FEED_QUERY_MAX_LENGTH)).catch(undefined),
   past: optionalBooleanParamSchema,
   unpinned: optionalBooleanParamSchema,
   view: z.nativeEnum(FeedViewMode).optional().catch(undefined),

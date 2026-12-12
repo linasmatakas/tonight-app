@@ -275,6 +275,11 @@ export interface AddActivityResponse {
   remaining?: number;
 }
 
+export enum ActivityApiErrorCode {
+  LIMIT_REACHED = 'LIMIT_REACHED',
+  ACTIVITY_EXPIRED = 'ACTIVITY_EXPIRED',
+}
+
 export enum PlusOneAction {
   JOIN = 'join',
   LEAVE = 'leave',

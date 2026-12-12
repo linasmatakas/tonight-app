@@ -13,10 +13,12 @@ import {
 import { generateUniqueAnonymousAlias } from '../utils/aliases';
 import { getResendClient } from '../services/resend';
 import {
+  AuthErrorCode,
   NotificationPreferences,
   NotificationPermissionState,
   NotificationTime,
   NotificationFrequency,
+  VerificationPurpose,
 } from '#shared/types';
 import { authContracts } from '#shared/schemas/auth';
 import { bindContractRoute } from '../middleware/contractMiddleware';
@@ -28,17 +30,15 @@ export const authRouter = Router();
 
 // Send 6-digit Email Verification Code
 bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, res, { body: { email, purpose } }) => {
-  const cleanEmail = (email || '').trim().toLowerCase();
-
-  if (purpose === 'register') {
-    const existing = await getStore().users.findByEmail(cleanEmail);
+  if (purpose === VerificationPurpose.REGISTER) {
+    const existing = await getStore().users.findByEmail(email);
     if (existing) {
       return res.status(400).json({ error: 'An account with this email already exists. Please sign in instead.' });
     }
   }
 
   const now = Date.now();
-  const existingCode = verificationCodes[cleanEmail];
+  const existingCode = verificationCodes[email];
 
   if (existingCode && now - existingCode.lastSentAt < 30 * 1000) {
     const waitSeconds = Math.ceil((30 * 1000 - (now - existingCode.lastSentAt)) / 1000);
@@ -51,7 +51,7 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
   const code = randomInt(100000, 999999).toString();
   const expiresAt = now + 10 * 60 * 1000; // 10 minutes
 
-  verificationCodes[cleanEmail] = {
+  verificationCodes[email] = {
     code,
     expiresAt,
     attempts: 0,
@@ -65,7 +65,7 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
     try {
       const emailResult = await resend.emails.send({
         from: 'Tonight App <onboarding@resend.dev>',
-        to: cleanEmail,
+        to: email,
         subject: `${code} is your Tonight verification code`,
         html: `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #09090b; color: #f4f4f5; border-radius: 16px; border: 1px solid #27272a;">
@@ -95,7 +95,7 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
     }
   }
 
-  console.log(`[AUTH] Verification code for ${cleanEmail}: ${code} (Delivered via Resend: ${deliveredViaResend})`);
+  console.log(`[AUTH] Verification code for ${email}: ${code} (Delivered via Resend: ${deliveredViaResend})`);
 
   res.json({
     deliveredViaResend,
@@ -109,69 +109,64 @@ bindContractRoute(
   authContracts.registerWithEmail,
   async (_req, res, { body: { email, password, verificationCode, displayName, alias, useAlias, cityToken } }) => {
     const { users } = getStore();
-    const cleanEmail = (email || '').trim().toLowerCase();
 
-    const existing = await users.findByEmail(cleanEmail);
+    const existing = await users.findByEmail(email);
     if (existing) {
       return res.status(400).json({ error: 'An account with this email already exists. Please sign in.' });
     }
 
     // Validate verification code
-    const record = verificationCodes[cleanEmail];
+    const record = verificationCodes[email];
     if (!record) {
       return res.status(400).json({
         error: 'Please request a verification code first.',
-        code: 'VERIFICATION_REQUIRED',
+        code: AuthErrorCode.VERIFICATION_REQUIRED,
       });
     }
 
     if (Date.now() > record.expiresAt) {
-      delete verificationCodes[cleanEmail];
+      delete verificationCodes[email];
       return res.status(400).json({
         error: 'Verification code has expired. Please request a new code.',
-        code: 'VERIFICATION_EXPIRED',
+        code: AuthErrorCode.VERIFICATION_EXPIRED,
       });
     }
 
-    const inputCode = String(verificationCode || '').trim();
-    if (inputCode !== record.code) {
+    if (verificationCode !== record.code) {
       record.attempts = (record.attempts || 0) + 1;
       if (record.attempts >= 5) {
-        delete verificationCodes[cleanEmail];
+        delete verificationCodes[email];
         return res.status(400).json({
           error:
             'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
-          code: 'VERIFICATION_LOCKED',
+          code: AuthErrorCode.VERIFICATION_LOCKED,
         });
       }
       const remaining = 5 - record.attempts;
       return res.status(400).json({
         error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
-        code: 'VERIFICATION_INVALID',
+        code: AuthErrorCode.VERIFICATION_INVALID,
       });
     }
 
     // Validate Display Name if provided
-    let cleanDisplayName = (displayName || '').trim();
-    if (cleanDisplayName) {
-      if (cleanDisplayName.length < 2 || cleanDisplayName.length > 30) {
-        return res.status(400).json({ error: 'Display name must be between 2 and 30 characters' });
-      }
-      const dispConflict = await users.findNameConflict(cleanDisplayName);
+    let resolvedDisplayName = displayName;
+    if (resolvedDisplayName) {
+      const dispConflict = await users.findNameConflict(resolvedDisplayName);
       if (dispConflict.conflict) {
         return res.status(400).json({ error: dispConflict.message });
       }
     } else {
-      const prefix = cleanEmail.split('@')[0];
+      const prefix = email.split('@')[0];
       const candidate = prefix.charAt(0).toUpperCase() + prefix.slice(1);
       if (!(await users.findNameConflict(candidate)).conflict) {
-        cleanDisplayName = candidate;
+        resolvedDisplayName = candidate;
       }
     }
 
     // Validate Alias if provided, otherwise generate guaranteed unique alias
-    let chosenAlias = (alias || '').trim();
     const fallback = await generateUniqueAnonymousAlias((candidates) => users.findTakenNames(candidates));
+    let chosenAlias = alias;
     if (chosenAlias) {
       const aliasConflict = await users.findNameConflict(chosenAlias);
       if (aliasConflict.conflict) {
@@ -190,8 +185,8 @@ bindContractRoute(
     const hashedPassword = await hashPassword(password);
     const newUser = await users.create(
       {
-        email: cleanEmail,
-        displayName: cleanDisplayName || undefined,
+        email,
+        displayName: resolvedDisplayName,
         anonymousAlias: chosenAlias,
         useAlias: useAlias !== undefined ? Boolean(useAlias) : true,
         isGuest: false,
@@ -208,7 +203,7 @@ bindContractRoute(
       hashedPassword,
     );
 
-    delete verificationCodes[cleanEmail];
+    delete verificationCodes[email];
 
     const token = await createSession(newUser.id);
     setSessionCookie(res, token);
@@ -220,9 +215,8 @@ bindContractRoute(
 // Login with Email strictly (Requires Password Verification, Secured with Bcrypt & Cryptographic Sessions)
 bindContractRoute(authRouter, authContracts.loginWithEmail, async (_req, res, { body: { email, password } }) => {
   const { users } = getStore();
-  const input = (email || '').trim().toLowerCase();
 
-  const user = await users.findByEmail(input);
+  const user = await users.findByEmail(email);
   if (!user) {
     return res.status(404).json({
       error: 'No account found for this email address. Please create an account.',
@@ -234,7 +228,7 @@ bindContractRoute(authRouter, authContracts.loginWithEmail, async (_req, res, { 
     return res.status(401).json({ error: 'No password set for this account. Please reset password.' });
   }
 
-  const isPasswordValid = await verifyPassword(password || '', expectedPassword);
+  const isPasswordValid = await verifyPassword(password, expectedPassword);
   if (!isPasswordValid) {
     return res.status(401).json({ error: 'Incorrect password.' });
   }
@@ -272,17 +266,13 @@ bindContractRoute(
     let syncDisplayNameOnActivities: string | undefined;
 
     if (displayName !== undefined) {
-      const cleanDisplay = String(displayName).trim();
-      if (cleanDisplay.length > 0) {
-        if (cleanDisplay.length < 2 || cleanDisplay.length > 30) {
-          return res.status(400).json({ error: 'Display name must be between 2 and 30 characters.' });
-        }
-        const conflict = await users.findNameConflict(cleanDisplay, user.id);
+      if (displayName.length > 0) {
+        const conflict = await users.findNameConflict(displayName, user.id);
         if (conflict.conflict) {
           return res.status(400).json({ error: conflict.message });
         }
-        nextDisplayName = cleanDisplay;
-        syncDisplayNameOnActivities = cleanDisplay;
+        nextDisplayName = displayName;
+        syncDisplayNameOnActivities = displayName;
       } else {
         clearDisplayName = true;
       }
@@ -290,15 +280,11 @@ bindContractRoute(
 
     let nextAlias: string | undefined;
     if (anonymousAlias !== undefined) {
-      const cleanAlias = String(anonymousAlias).trim();
-      if (cleanAlias.length < 2 || cleanAlias.length > 30) {
-        return res.status(400).json({ error: 'Alias must be between 2 and 30 characters.' });
-      }
-      const conflict = await users.findNameConflict(cleanAlias, user.id);
+      const conflict = await users.findNameConflict(anonymousAlias, user.id);
       if (conflict.conflict) {
         return res.status(400).json({ error: conflict.message });
       }
-      nextAlias = cleanAlias;
+      nextAlias = anonymousAlias;
     }
 
     let nextCityPatch:

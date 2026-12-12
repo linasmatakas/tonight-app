@@ -3,6 +3,7 @@ import { getStore } from '../db';
 import { StoredActivity } from '../types';
 import {
   ALL_FILTER,
+  ActivityApiErrorCode,
   CityCategory,
   FeedSortOrder,
   ScopeFilter,
@@ -82,7 +83,7 @@ bindContractRoute(
     const city = queryParams.city || '';
     const category = queryParams.category || ALL_FILTER;
     const sort = queryParams.sort || FeedSortOrder.TRENDING;
-    const q = (queryParams.q || '').trim().toLowerCase();
+    const q = queryParams.q?.toLowerCase() ?? '';
     const includePast = queryParams.includePast === true || queryParams.includePast === 'true';
     const unpinnedOnly = queryParams.unpinned === true || queryParams.unpinned === 'true';
     const userTonightDate = queryParams.userDate || queryParams.userTonightDate || getUserTonightDate();
@@ -169,7 +170,7 @@ bindContractRoute(
       city: queryParams.city,
       category: queryParams.category,
       timeWindow: queryParams.timeWindow,
-      normalizedQuery: (queryParams.q || '').trim().toLowerCase(),
+      normalizedQuery: queryParams.q?.toLowerCase() ?? '',
       includePast,
       userDate,
       currentUserId: user?.id,
@@ -283,7 +284,6 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
     useAlias,
   } = parsedBody;
 
-  const cleanTitle = title.trim();
   const validatedCategory = toActivityCategory(category, CityCategory.EAT);
   const isHome = activityScope === PlanScope.HOME;
 
@@ -303,20 +303,17 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
     preferredSlot: parsedBody.slot,
     input: {
       userId: user.id,
-      title: cleanTitle,
+      title,
       category: validatedCategory,
-      venueOrPlace: venueOrPlace?.trim() || undefined,
-      venueAddress: isHome ? undefined : venueAddress?.trim() || undefined,
+      venueOrPlace,
+      venueAddress: isHome ? undefined : venueAddress,
       lat: isHome ? undefined : lat,
       lng: isHome ? undefined : lng,
       city: isHome ? undefined : user.location.city,
       region: isHome ? undefined : user.location.region,
       country: isHome ? undefined : user.location.country || undefined,
       scope: activityScope,
-      timeSlot:
-        timeSlot && timeSlot.trim() !== TimeSlot.ANYTIME && timeSlot.trim() !== ''
-          ? (timeSlot.trim() as TimeSlot)
-          : undefined,
+      timeSlot: timeSlot && timeSlot !== TimeSlot.ANYTIME ? timeSlot : undefined,
       vibe: vibe as ActivityVibe | undefined,
       usedAlias: useAliasForPost,
       anonymousAuthor: {
@@ -332,7 +329,7 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
     return res.status(400).json({
       error:
         'Daily limit reached: You can only lock in up to 3 activities for tonight! Remove one of your current plans to make room.',
-      code: 'LIMIT_REACHED',
+      code: ActivityApiErrorCode.LIMIT_REACHED,
       maxDaily: 3,
     });
   }
@@ -410,13 +407,13 @@ bindContractRoute(
     if (outcome.kind === 'expired') {
       return res.status(400).json({
         error: 'This activity has ended and can no longer be joined.',
-        code: 'ACTIVITY_EXPIRED',
+        code: ActivityApiErrorCode.ACTIVITY_EXPIRED,
       });
     }
     if (outcome.kind === 'limit_reached') {
       return res.status(400).json({
         error: 'All 3 slots for tonight are locked in! Free up a slot in your itinerary if you want to do this too.',
-        code: 'LIMIT_REACHED',
+        code: ActivityApiErrorCode.LIMIT_REACHED,
         maxDaily: 3,
       });
     }
@@ -454,7 +451,7 @@ bindContractRoute(activityRouter, activitiesContracts.deleteActivity, async (_re
   if (outcome.kind === 'expired') {
     return res.status(400).json({
       error: 'Past plans can no longer be deleted.',
-      code: 'ACTIVITY_EXPIRED',
+      code: ActivityApiErrorCode.ACTIVITY_EXPIRED,
     });
   }
   if (outcome.kind === 'forbidden') {
