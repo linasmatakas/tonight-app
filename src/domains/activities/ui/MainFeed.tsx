@@ -13,6 +13,7 @@ import {
   ModalType,
   PlanScope,
   ScopeFilter,
+  SlotAvailabilityStatus,
   ToastVariant,
 } from '#shared/types';
 import { useTonightItinerary } from '../store/useTonightItinerary';
@@ -46,7 +47,7 @@ export function MainFeed() {
     refetch,
     activeTonightDate,
   } = useActivitiesFeedView();
-  const { mySlotsUsed, maxSlots } = useTonightItinerary();
+  const { resolveAvailableSlot } = useTonightItinerary();
   const { scope, view } = useFeedFilters();
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const openModal = useModal((s) => s.openModal);
@@ -89,22 +90,34 @@ export function MainFeed() {
     onRevealError: actionWaveRevealError,
   });
 
-  const actionOpenAuthCreate = () => {
-    openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-  };
-
   const actionRetryFeed = () => {
     void refetch();
   };
 
-  const actionOpenAddActivity = () => {
-    if (mySlotsUsed >= maxSlots) {
-      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+  const actionOpenAddActivity = async () => {
+    const continueOpenAddActivity = async () => {
+      const slotRes = await resolveAvailableSlot();
+      if (slotRes.status === SlotAvailabilityStatus.FULL) {
+        triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+        return;
+      }
+      if (slotRes.status === SlotAvailabilityStatus.ERROR) {
+        triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
+        return;
+      }
+
+      const planScope = scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY;
+      openModal(ModalType.ADD_ACTIVITY, { scope: planScope, slot: slotRes.slot });
+    };
+
+    if (!useAuth.getState().user) {
+      await useModal.getState().openAuthGate(AuthPromptReason.CREATE, {
+        afterAuth: continueOpenAddActivity,
+      });
       return;
     }
-    openModal(ModalType.ADD_ACTIVITY, {
-      scope: scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
-    });
+
+    await continueOpenAddActivity();
   };
 
   const showWaveDock = view === FeedViewMode.GRID && !loading && !loadError && activities.length > 0;
@@ -157,17 +170,21 @@ export function MainFeed() {
                 title={
                   scope === ScopeFilter.HOME
                     ? 'No staying-in plans posted yet tonight'
-                    : `No plans posted yet for tonight in ${selectedCity.city}`
+                    : scope === ScopeFilter.WORLDWIDE
+                      ? 'No plans posted yet tonight'
+                      : `No plans posted yet for tonight in ${selectedCity?.city ?? 'your city'}`
                 }
                 description={
                   scope === ScopeFilter.HOME
                     ? 'Be the first to share your cozy staying-in idea, movie marathon, or home feast!'
-                    : `Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight in ${selectedCity.displayName}!`
+                    : scope === ScopeFilter.WORLDWIDE
+                      ? 'Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight!'
+                      : `Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight in ${selectedCity?.displayName ?? 'your city'}!`
                 }
                 action={{
-                  label: isGuest ? 'Register to Post Plan' : 'Post Tonight’s Plan',
+                  label: isGuest ? 'Sign In to Post Plan' : 'Post Tonight’s Plan',
                   icon: <Icon icon={MoonStar} size={IconSize.SM} />,
-                  onClick: isGuest ? actionOpenAuthCreate : actionOpenAddActivity,
+                  onClick: actionOpenAddActivity,
                 }}
               />
             )}

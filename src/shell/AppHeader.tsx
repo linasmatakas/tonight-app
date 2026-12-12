@@ -7,7 +7,6 @@ import { useSelectedCity } from '#domains/places';
 import { Button, Dot, Icon, IconButton, Avatar, Tooltip, Row } from '#shared/ui';
 import {
   AppRoutePath,
-  AuthPromptReason,
   ModalType,
   ButtonVariant,
   ButtonSize,
@@ -42,7 +41,7 @@ export function AppHeader() {
   };
 
   const actionOpenAuth = () => {
-    openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
+    openModal(ModalType.AUTH);
   };
 
   return (
@@ -69,24 +68,26 @@ export function AppHeader() {
 
         {/* Right Actions */}
         <Row sm className="min-w-0 justify-end">
-          {/* Unified City Selector Trigger */}
-          <Tooltip placement={TooltipPlacement.BOTTOM} content="Switch city & location">
-            <Button
-              variant={ButtonVariant.SECONDARY}
-              size={ButtonSize.SM}
-              onClick={actionOpenCitySelector}
-              aria-label={`Switch city (${selectedCity.displayName})`}
-              className="h-control min-w-0 max-w-[132px] sm:max-w-[240px] px-2 sm:px-3 gap-1 sm:gap-1.5"
-            >
-              <Icon icon={MapPin} size={IconSize.SM} tone={IconTone.ACCENT} className="shrink-0" />
-              <span className="truncate text-body-small font-medium text-content-primary sm:hidden">
-                {selectedCity.city}
-              </span>
-              <span className="hidden sm:inline truncate text-body-small font-medium text-content-primary">
-                {selectedCity.displayName}
-              </span>
-            </Button>
-          </Tooltip>
+          {/* Account City Selector Trigger (authenticated members only) */}
+          {user && selectedCity && (
+            <Tooltip placement={TooltipPlacement.BOTTOM} content="Switch city & location">
+              <Button
+                variant={ButtonVariant.SECONDARY}
+                size={ButtonSize.SM}
+                onClick={actionOpenCitySelector}
+                aria-label={`Switch city (${selectedCity.displayName})`}
+                className="h-control min-w-0 max-w-[132px] sm:max-w-[240px] px-2 sm:px-3 gap-1 sm:gap-1.5"
+              >
+                <Icon icon={MapPin} size={IconSize.SM} tone={IconTone.ACCENT} className="shrink-0" />
+                <span className="truncate text-body-small font-medium text-content-primary sm:hidden">
+                  {selectedCity.city}
+                </span>
+                <span className="hidden sm:inline truncate text-body-small font-medium text-content-primary">
+                  {selectedCity.displayName}
+                </span>
+              </Button>
+            </Tooltip>
+          )}
 
           {/* Notification Button */}
           <Tooltip placement={TooltipPlacement.BOTTOM} content={notificationLabel}>

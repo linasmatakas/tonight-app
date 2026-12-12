@@ -1,5 +1,5 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { AvatarColor, type User } from '#shared/types';
+import { AvatarColor, PlusOneAction, type User } from '#shared/types';
 import { stringToDate } from '#shared/utils/date';
 import { isActivityExpired } from '#shared/utils/tonightCycle';
 import type { StoredActivity } from '../../types';
@@ -299,8 +299,9 @@ export class ActivitiesWriteRepository {
     user: User;
     userTonightDate: string;
     referenceDate: Date;
+    action: PlusOneAction;
   }): Promise<TogglePlusOneOutcome> {
-    const { activityId, user, userTonightDate, referenceDate } = params;
+    const { activityId, user, userTonightDate, referenceDate, action } = params;
 
     return await this.orm.transaction(async (tx) => {
       const [activityRow] = await tx.select().from(activitiesTable).where(eq(activitiesTable.id, activityId)).limit(1);
@@ -330,62 +331,73 @@ export class ActivitiesWriteRepository {
 
       const isAlreadyIn = planners.includes(user.id);
       let hasPlusOned: boolean;
+      let alreadyJoined: boolean | undefined;
       let assignedSlot: number | undefined;
       let nextPlusOnesCount = activity.plusOnesCount;
 
-      if (isAlreadyIn) {
-        const remainingPlanners = planners.filter((uid) => uid !== user.id);
-        if (remainingPlanners.length > 0) {
+      if (action === PlusOneAction.JOIN) {
+        if (isAlreadyIn) {
+          assignedSlot = await this.assignSlotInTx(tx, user.id, activity.date, activity.id);
+          hasPlusOned = true;
+          alreadyJoined = true;
+        } else {
+          const currentCount = await this.countUserTodayActivities(tx, user.id, userTonightDate);
+          if (currentCount >= 3) {
+            return { kind: 'limit_reached' };
+          }
+
           await tx
-            .delete(activityPlusOnesTable)
-            .where(and(eq(activityPlusOnesTable.activityId, activity.id), eq(activityPlusOnesTable.userId, user.id)));
+            .insert(activityPlusOnesTable)
+            .values({ activityId: activity.id, userId: user.id })
+            .onConflictDoNothing();
 
-          const authorPatch = await this.buildAuthorTransferPatch(tx, activity, user.id, remainingPlanners);
-          nextPlusOnesCount = remainingPlanners.length;
-
+          nextPlusOnesCount = planners.length + 1;
           await tx
             .update(activitiesTable)
-            .set({
-              plusOnesCount: nextPlusOnesCount,
-              userId: authorPatch.userId,
-              usedAlias: authorPatch.usedAlias,
-              anonymousAuthor: authorPatch.anonymousAuthor,
-            })
+            .set({ plusOnesCount: nextPlusOnesCount })
             .where(eq(activitiesTable.id, activity.id));
 
-          await tx
-            .delete(userSlotsTable)
-            .where(
-              and(
-                eq(userSlotsTable.userId, user.id),
-                eq(userSlotsTable.date, activity.date),
-                eq(userSlotsTable.activityId, activity.id),
-              ),
-            );
-        } else {
-          await tx.delete(activitiesTable).where(eq(activitiesTable.id, activity.id));
-          nextPlusOnesCount = 0;
+          assignedSlot = await this.assignSlotInTx(tx, user.id, activity.date, activity.id);
+          hasPlusOned = true;
         }
-        hasPlusOned = false;
       } else {
-        const currentCount = await this.countUserTodayActivities(tx, user.id, userTonightDate);
-        if (currentCount >= 3) {
-          return { kind: 'limit_reached' };
+        if (!isAlreadyIn) {
+          hasPlusOned = false;
+        } else {
+          const remainingPlanners = planners.filter((uid) => uid !== user.id);
+          if (remainingPlanners.length > 0) {
+            await tx
+              .delete(activityPlusOnesTable)
+              .where(and(eq(activityPlusOnesTable.activityId, activity.id), eq(activityPlusOnesTable.userId, user.id)));
+
+            const authorPatch = await this.buildAuthorTransferPatch(tx, activity, user.id, remainingPlanners);
+            nextPlusOnesCount = remainingPlanners.length;
+
+            await tx
+              .update(activitiesTable)
+              .set({
+                plusOnesCount: nextPlusOnesCount,
+                userId: authorPatch.userId,
+                usedAlias: authorPatch.usedAlias,
+                anonymousAuthor: authorPatch.anonymousAuthor,
+              })
+              .where(eq(activitiesTable.id, activity.id));
+
+            await tx
+              .delete(userSlotsTable)
+              .where(
+                and(
+                  eq(userSlotsTable.userId, user.id),
+                  eq(userSlotsTable.date, activity.date),
+                  eq(userSlotsTable.activityId, activity.id),
+                ),
+              );
+          } else {
+            await tx.delete(activitiesTable).where(eq(activitiesTable.id, activity.id));
+            nextPlusOnesCount = 0;
+          }
+          hasPlusOned = false;
         }
-
-        await tx
-          .insert(activityPlusOnesTable)
-          .values({ activityId: activity.id, userId: user.id })
-          .onConflictDoNothing();
-
-        nextPlusOnesCount = planners.length + 1;
-        await tx
-          .update(activitiesTable)
-          .set({ plusOnesCount: nextPlusOnesCount })
-          .where(eq(activitiesTable.id, activity.id));
-
-        assignedSlot = await this.assignSlotInTx(tx, user.id, activity.date, activity.id);
-        hasPlusOned = true;
       }
 
       const updatedCount = await this.countUserTodayActivities(tx, user.id, userTonightDate);
@@ -394,6 +406,7 @@ export class ActivitiesWriteRepository {
         id: activity.id,
         plusOnesCount: nextPlusOnesCount,
         hasPlusOned,
+        ...(alreadyJoined ? { alreadyJoined: true } : {}),
         slot: assignedSlot,
         currentCount: updatedCount,
       };

@@ -1,5 +1,6 @@
 import { ActivityCategory, ScopeFilter } from './category';
 import { AddModalInitialData } from './activity';
+import { CityOption } from './city';
 
 export interface BaseModalProps<T = undefined> {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export enum AuthPromptReason {
 export enum ModalType {
   ADD_ACTIVITY = 'add_activity',
   CITY_SELECTOR = 'city_selector',
+  CITY_SWITCH_CONFIRM = 'city_switch_confirm',
   AUTH = 'auth',
   NOTIFICATION = 'notification',
   VENUE_MAP = 'venue_map',
@@ -35,13 +37,28 @@ export enum AuthModalMode {
   REGISTER = 'register',
 }
 
-export interface CitySelectorPayload {
-  initialQuery?: string;
+export interface CitySwitchConfirmPayload {
+  targetCity: CityOption;
+  currentCity: CityOption;
+  venueName?: string;
+  gateId?: number;
+  afterConfirm?: () => void | Promise<void>;
 }
 
 export interface NotificationModalPayload {
   source?: NotificationModalSource;
 }
+
+export enum SlotAvailabilityStatus {
+  AVAILABLE = 'available',
+  FULL = 'full',
+  ERROR = 'error',
+}
+
+export type AvailableSlotResult =
+  | { status: SlotAvailabilityStatus.AVAILABLE; slot: number }
+  | { status: SlotAvailabilityStatus.FULL }
+  | { status: SlotAvailabilityStatus.ERROR; error: string };
 
 export interface VenueMapPayload {
   venue: string;
@@ -52,16 +69,24 @@ export interface VenueMapPayload {
   lng?: number;
   address?: string;
   canPlanHere?: boolean;
+  resolveAvailableSlot: () => Promise<AvailableSlotResult>;
 }
 
 export interface SuggestionsModalPayload {
   initialScope?: ScopeFilter;
 }
 
+export interface AuthModalPayload {
+  reason?: AuthPromptReason;
+  gateId?: number;
+  afterAuth?: () => Promise<void>;
+}
+
 export interface ModalPayloadMap {
   [ModalType.ADD_ACTIVITY]: AddModalInitialData | undefined;
-  [ModalType.CITY_SELECTOR]: CitySelectorPayload | undefined;
-  [ModalType.AUTH]: AuthPromptReason | undefined;
+  [ModalType.CITY_SELECTOR]: undefined;
+  [ModalType.CITY_SWITCH_CONFIRM]: CitySwitchConfirmPayload | undefined;
+  [ModalType.AUTH]: AuthModalPayload | undefined;
   [ModalType.NOTIFICATION]: NotificationModalPayload | undefined;
   [ModalType.VENUE_MAP]: VenueMapPayload | undefined;
   [ModalType.SUGGESTIONS]: SuggestionsModalPayload | undefined;

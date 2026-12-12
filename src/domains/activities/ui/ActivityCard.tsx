@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { MapPin, Clock, Check, History, Share2, Home, Users, Plus } from 'lucide-react';
 import {
   Activity,
   ActivityCardMode,
   ModalType,
   PlanScope,
+  PlusOneAction,
   ToastVariant,
   BadgeVariant,
   BadgeSize,
@@ -26,6 +28,7 @@ import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clip
 import { getCategoryMeta } from '#shared/data/categories';
 import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { useModal, useToast } from '#shared/store/ui';
+import { resolveAvailableTonightSlot } from '../store/useTonightItinerary';
 import { formatTimeAgo } from '#shared/utils/time';
 import { Card, Divider, Dot, Button, IconButton, Badge, Avatar, Stack, Row, Icon, Tooltip } from '#shared/ui';
 
@@ -35,7 +38,7 @@ export interface ActivityCardProps {
   isDoingThis: boolean;
   canPlanMore: boolean;
   isAuthenticated: boolean;
-  onTogglePlusOne: (id: number) => Promise<unknown>;
+  onTogglePlusOne: (id: number, action: PlusOneAction) => Promise<unknown>;
   key?: React.Key;
 }
 
@@ -47,6 +50,7 @@ export const ActivityCard = React.memo(function ActivityCard({
   isAuthenticated,
   onTogglePlusOne,
 }: ActivityCardProps) {
+  const queryClient = useQueryClient();
   const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
   const [copied, setCopied] = useState(false);
@@ -75,7 +79,7 @@ export const ActivityCard = React.memo(function ActivityCard({
         : undefined;
 
   const actionPlusOneClick = async () => {
-    await onTogglePlusOne(activity.id);
+    await onTogglePlusOne(activity.id, isDoingThis ? PlusOneAction.LEAVE : PlusOneAction.JOIN);
   };
 
   const actionShareClick = async () => {
@@ -115,6 +119,7 @@ export const ActivityCard = React.memo(function ActivityCard({
       address: activity.venueAddress,
       category: activity.category,
       canPlanHere: canPlanMore,
+      resolveAvailableSlot: () => resolveAvailableTonightSlot(queryClient),
     });
   };
 

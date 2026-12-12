@@ -55,11 +55,6 @@ export async function runPostgresMigrations(connectionString: string): Promise<v
 export function mapUserRow(row: UserRow): User {
   const displayName = row.displayName ?? undefined;
   const isEmailVerified = row.isEmailVerified ?? undefined;
-  const city = row.city ?? undefined;
-  const cityRegion = row.cityRegion ?? undefined;
-  const cityCountry = row.cityCountry ?? undefined;
-  const cityLat = row.cityLat ?? undefined;
-  const cityLng = row.cityLng ?? undefined;
   const notificationSettings = row.notificationSettings ?? undefined;
 
   return {
@@ -71,11 +66,11 @@ export function mapUserRow(row: UserRow): User {
     isGuest: row.isGuest,
     ...(isEmailVerified !== undefined ? { isEmailVerified } : {}),
     avatarColor: normalizeAvatarColor(row.avatarColor),
-    ...(city !== undefined ? { city } : {}),
-    ...(cityRegion !== undefined ? { cityRegion } : {}),
-    ...(cityCountry !== undefined ? { cityCountry } : {}),
-    ...(cityLat !== undefined ? { cityLat } : {}),
-    ...(cityLng !== undefined ? { cityLng } : {}),
+    city: row.city,
+    cityRegion: row.cityRegion,
+    cityCountry: row.cityCountry,
+    cityLat: row.cityLat,
+    cityLng: row.cityLng,
     notificationsEnabled: row.notificationsEnabled,
     ...(notificationSettings !== undefined ? { notificationSettings } : {}),
     createdAt: row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt),

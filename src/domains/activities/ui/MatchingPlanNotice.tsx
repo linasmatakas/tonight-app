@@ -54,7 +54,7 @@ export function MatchingPlanNotice({
     title,
     venueOrPlace,
     scope,
-    city: selectedCity.city,
+    city: selectedCity?.city,
     activities,
     excludeActivityIds: excludedTonightIds,
   });

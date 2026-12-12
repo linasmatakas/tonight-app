@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { AlertTriangle, Compass, RotateCcw } from 'lucide-react';
-import { ActivityCardMode, AppRoutePath, IconSize, IconTone, ModalMaxWidth } from '#shared/types';
+import { ActivityCardMode, AppRoutePath, IconSize, IconTone, ModalMaxWidth, PlusOneAction } from '#shared/types';
+import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { EmptyState, Icon, Modal, Row, Skeleton, Stack } from '#shared/ui';
 import { useActivityDetail } from '../state/useActivityDetail';
@@ -27,6 +28,7 @@ export function ActivityDetailModal({
     activityId?: string;
   };
   const navigate = useNavigate();
+  const isGlobalModalOpen = useModal((s) => s.isDialogOpen);
   const resolvedActivityId = activityIdProp ?? Number(paramId);
 
   const onClose = () => {
@@ -44,12 +46,17 @@ export function ActivityDetailModal({
   const user = useAuth((s) => s.user);
   const authLoading = useAuth((s) => s.loading);
   const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
-  const { runTogglePlusOne: actionTogglePlusOne } = useActivityActions();
+  const { runTogglePlusOne } = useActivityActions();
+  const actionTogglePlusOne = async (id: number, action: PlusOneAction) => {
+    const res = await runTogglePlusOne(id, action);
+    if (res.ok && res.deleted) {
+      onClose();
+    }
+  };
   const itineraryLookup = useMemo(() => buildTonightItineraryLookup(myTonightActivities), [myTonightActivities]);
 
   const { activity, loading, isFetching, isNotFound, loadError, refetch } = useActivityDetail({
     activityId: resolvedActivityId,
-    viewerKey: user?.id ?? 'guest',
     authLoading,
   });
 
@@ -61,7 +68,7 @@ export function ActivityDetailModal({
 
   return (
     <Modal
-      isOpen={true}
+      isOpen={!isGlobalModalOpen}
       onClose={onClose}
       maxWidth={ModalMaxWidth.XL}
       title={loading ? 'Loading plan...' : !hasActivity ? 'Plan unavailable' : undefined}

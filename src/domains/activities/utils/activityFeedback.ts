@@ -26,10 +26,12 @@ export type AddActivityResult =
     };
 
 export type TogglePlusOneResult =
-  | { ok: true; joined: boolean; code?: undefined; error?: undefined }
+  | { ok: true; joined: boolean; alreadyJoined?: boolean; deleted?: boolean; code?: undefined; error?: undefined }
   | {
       ok: false;
       joined?: undefined;
+      alreadyJoined?: undefined;
+      deleted?: undefined;
       code: ActivityMutationErrorCode;
       error: string;
     };
@@ -142,6 +144,26 @@ export function resolveAdoptIdeaFeedback(res: AddActivityResult): ActivityMutati
 
 export function resolveTogglePlusOneFeedback(res: TogglePlusOneResult): ActivityMutationFeedback {
   if (res.ok) {
+    if (res.alreadyJoined) {
+      return {
+        toast: {
+          title: 'Already in your plans 🌙',
+          message: 'You are already going to this tonight plan.',
+          variant: ToastVariant.INFO,
+        },
+      };
+    }
+
+    if (res.deleted) {
+      return {
+        toast: {
+          title: 'Plan deleted',
+          message: 'Your plan was removed from tonight.',
+          variant: ToastVariant.INFO,
+        },
+      };
+    }
+
     return res.joined
       ? {
           toast: {

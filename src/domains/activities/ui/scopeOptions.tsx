@@ -96,18 +96,22 @@ export const PLAN_SCOPE_OPTIONS: SelectableOption<PlanScope>[] = PLAN_SCOPES.map
 });
 
 /**
- * Maps shared scope metadata into filter toolbar segments with live city name.
+ * Maps shared scope metadata into filter toolbar segments with live city label.
  */
-export function buildFeedScopeOptions(cityName: string, isMapView = false): SegmentedControlOption<ScopeFilter>[] {
+export function buildFeedScopeOptions(
+  cityLabel: string,
+  isMapView = false,
+  cityTitle?: string,
+): SegmentedControlOption<ScopeFilter>[] {
   return SCOPE_FILTERS.map((scope) => {
     const meta = SCOPE_DESCRIPTORS[scope];
     const isDisabled = isMapView && scope === ScopeFilter.HOME;
     return {
       value: scope,
-      label: scope === ScopeFilter.CITY ? cityName : meta.filterLabel,
+      label: scope === ScopeFilter.CITY ? cityLabel : meta.filterLabel,
       icon: <Icon icon={meta.icon} size={IconSize.SM} />,
       disabled: isDisabled,
-      title: isDisabled ? 'Switch to Cards view for At Home plans' : undefined,
+      title: isDisabled ? 'Switch to Cards view for At Home plans' : scope === ScopeFilter.CITY ? cityTitle : undefined,
     };
   });
 }

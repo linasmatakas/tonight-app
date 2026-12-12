@@ -137,3 +137,52 @@ export function buildGeoUri({ lat, lng, label, query, hasPreciseCoords }: BuildE
   }
   return `geo:0,0?q=${encodeURIComponent(query)}`;
 }
+
+const STANDARD_STATE_COUNTRIES = new Set([
+  'united states',
+  'united states of america',
+  'usa',
+  'us',
+  'canada',
+  'australia',
+]);
+
+/**
+ * Formats a city's human-readable label consistently across server geocoding
+ * and client account hydration (including state/province for US, Canada, and Australia).
+ */
+export function formatCityDisplayName(city: string, region?: string, country?: string): string {
+  const c = (city || '').trim();
+  const s = (region || '').trim();
+  const co = (country || '').trim();
+  const lowerCountry = co.toLowerCase();
+  const lowerState = s.toLowerCase();
+  const lowerCity = c.toLowerCase();
+
+  const isStandardStateCountry = STANDARD_STATE_COUNTRIES.has(lowerCountry);
+  const isRedundantOrInconvenient =
+    !s ||
+    lowerState === lowerCity ||
+    lowerState === lowerCountry ||
+    lowerState.includes('region') ||
+    lowerState.includes('district') ||
+    lowerState.includes('administrative') ||
+    lowerState.includes('county') ||
+    lowerState.includes('prefecture') ||
+    lowerState.includes('kraj') ||
+    lowerState.includes('okres') ||
+    lowerState.includes('greater ') ||
+    lowerState.includes('île-de-france') ||
+    lowerState.includes('ile-de-france') ||
+    lowerState.includes('kanto') ||
+    lowerState.includes('lazio') ||
+    lowerState.includes('catalunya') ||
+    lowerState.includes('north holland') ||
+    lowerState.includes('leinster');
+
+  if (isStandardStateCountry && !isRedundantOrInconvenient) {
+    return co ? `${c}, ${s}, ${co}` : `${c}, ${s}`;
+  }
+
+  return co ? `${c}, ${co}` : c;
+}

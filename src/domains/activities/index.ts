@@ -1,1 +1,1 @@
-export { useTonightItinerary } from './store/useTonightItinerary';
+export { useTonightItinerary, resetActivityViewerCache } from './store/useTonightItinerary';

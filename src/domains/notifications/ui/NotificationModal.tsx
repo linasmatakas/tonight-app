@@ -33,7 +33,6 @@ import { NotificationToggleOutcome, useNotificationSettings } from '../state/use
 export type NotificationModalProps = BaseModalProps<NotificationModalPayload>;
 
 export function NotificationModal({ isOpen, onClose, onExitComplete }: NotificationModalProps) {
-  const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const user = useAuth((s) => s.user);
@@ -55,21 +54,23 @@ export function NotificationModal({ isOpen, onClose, onExitComplete }: Notificat
     saveSettings,
   } = useNotificationSettings({
     user,
-    city: selectedCity.city,
+    city: selectedCity?.city,
     onUserUpdated: syncUser,
   });
 
   const formattedReminderTime = formatReminderTime(reminderTime);
 
+  const actionSignInToEnable = async () => {
+    await useModal.getState().openAuthGate(AuthPromptReason.GENERAL, {
+      afterAuth: async () => {
+        useModal.getState().openModal(ModalType.NOTIFICATION);
+      },
+    });
+  };
+
   const actionToggleNotifications = async () => {
     if (isGuest) {
-      onClose();
-      openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-      triggerToast(
-        'Account Required',
-        'Please sign in or register to enable evening push reminders.',
-        ToastVariant.INFO,
-      );
+      await actionSignInToEnable();
       return;
     }
 
@@ -117,13 +118,7 @@ export function NotificationModal({ isOpen, onClose, onExitComplete }: Notificat
 
   const actionSaveSettings = async () => {
     if (isGuest) {
-      onClose();
-      openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-      triggerToast(
-        'Account Required',
-        'Please sign in or register to save notification preferences.',
-        ToastVariant.INFO,
-      );
+      await actionSignInToEnable();
       return;
     }
 
@@ -151,11 +146,6 @@ export function NotificationModal({ isOpen, onClose, onExitComplete }: Notificat
     }
   };
 
-  const actionSignInToEnable = () => {
-    onClose();
-    openModal(ModalType.AUTH, AuthPromptReason.GENERAL);
-  };
-
   const actionSelectReminderTime = (time: NotificationTime) => {
     setReminderTime(time);
   };
@@ -176,7 +166,11 @@ export function NotificationModal({ isOpen, onClose, onExitComplete }: Notificat
       maxWidth={ModalMaxWidth.MD}
       icon={<Icon icon={Bell} size={IconSize.MD} />}
       title="Evening Push Reminders"
-      subtitle={`Never miss an evening move. Get a gentle reminder to add your plans or see what's trending in ${selectedCity.displayName}.`}
+      subtitle={
+        selectedCity
+          ? `Never miss an evening move. Get a gentle reminder to add your plans or see what's trending in ${selectedCity.displayName}.`
+          : "Never miss an evening move. Get a gentle reminder to add your plans or see what's trending tonight."
+      }
       footer={
         <Row between fullWidth>
           <Button
@@ -382,7 +376,7 @@ export function NotificationModal({ isOpen, onClose, onExitComplete }: Notificat
                   <Stack xs>
                     <div className="text-body-strong">{NOTIFICATION_TITLE_EVENING}</div>
                     <p className="text-body-small text-content-secondary leading-relaxed">
-                      {buildEveningReminderBody({ time: reminderTime, city: selectedCity.city })}
+                      {buildEveningReminderBody({ time: reminderTime, city: selectedCity?.city })}
                     </p>
                   </Stack>
                 </Stack>

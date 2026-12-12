@@ -114,6 +114,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
 
   // Cascading resets when plan scope switches between At Home and City
   const actionPlanScopeChange = (newScope: PlanScope) => {
+    setErrorMsg(undefined);
     form.resetDependentFields({
       category: resolveCategoryForScope(undefined, newScope),
       venueOrPlace: '',
@@ -192,7 +193,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
           })}
           label="Where is this happening?"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
-          labelExtra={<span className="text-caption font-medium">{selectedCity.city}</span>}
+          labelExtra={selectedCity ? <span className="text-caption font-medium">{selectedCity.city}</span> : undefined}
           variant={SelectableItemVariant.TILE}
           columns={2}
           options={PLAN_SCOPE_OPTIONS}

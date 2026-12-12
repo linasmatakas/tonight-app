@@ -20,6 +20,11 @@ const sampleUser: User = {
   useAlias: true,
   isGuest: false,
   avatarColor: AvatarColor.VIOLET,
+  city: 'New York',
+  cityRegion: 'New York',
+  cityCountry: 'United States',
+  cityLat: 40.7128,
+  cityLng: -74.006,
   notificationsEnabled: false,
   createdAt: new Date('2026-12-08T00:00:00.000Z'),
 };

@@ -200,11 +200,13 @@ export const useAuth = create<AuthStoreState>((set, get) => ({
 interface AuthIdentityChange {
   /** True when the active account changed (login, logout, account switch); false for in-place profile/alias updates. */
   accountChanged: boolean;
+  /** True when initial persisted session hydration settles on app boot. */
+  isInitialBoot: boolean;
 }
 
 /**
- * Subscribes to settled auth identity changes (login, logout, display/alias updates)
- * so app-level caches can react once rather than per mounted hook instance.
+ * Subscribes to settled auth identity changes (initial boot, login, logout, display/alias updates)
+ * so app-level stores and caches can react synchronously without extra render frames.
  */
 export function subscribeAuthIdentity(listener: (change: AuthIdentityChange) => void): () => void {
   const initialState = useAuth.getState();
@@ -217,10 +219,17 @@ export function subscribeAuthIdentity(listener: (change: AuthIdentityChange) => 
     }
     const nextSignature = getAuthIdentitySignature(state.user);
     const nextUserId = state.user?.id;
-    if (lastSettledSignature !== undefined && lastSettledSignature !== nextSignature) {
-      listener({ accountChanged: lastSettledUserId !== nextUserId });
+    if (lastSettledSignature === undefined) {
+      lastSettledSignature = nextSignature;
+      lastSettledUserId = nextUserId;
+      listener({ accountChanged: true, isInitialBoot: true });
+      return;
     }
-    lastSettledSignature = nextSignature;
-    lastSettledUserId = nextUserId;
+    if (lastSettledSignature !== nextSignature) {
+      const accountChanged = lastSettledUserId !== nextUserId;
+      lastSettledSignature = nextSignature;
+      lastSettledUserId = nextUserId;
+      listener({ accountChanged, isInitialBoot: false });
+    }
   });
 }

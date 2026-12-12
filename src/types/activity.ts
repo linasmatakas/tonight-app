@@ -219,6 +219,7 @@ export interface AddActivityRequest {
   vibe?: ActivityVibe;
   city?: string;
   region?: string;
+  country?: string;
   useAlias?: boolean;
   date?: string;
   slot?: number;
@@ -277,10 +278,21 @@ export interface AddActivityResponse {
   remaining?: number;
 }
 
+export enum PlusOneAction {
+  JOIN = 'join',
+  LEAVE = 'leave',
+}
+
+export interface TogglePlusOneRequest {
+  action: PlusOneAction;
+  userDate?: string;
+}
+
 export interface TogglePlusOneResponse {
   id?: number;
   hasPlusOned: boolean;
   plusOnesCount: number;
+  alreadyJoined?: boolean;
   inMyTonight?: boolean;
   slot?: number;
   currentCount?: number;

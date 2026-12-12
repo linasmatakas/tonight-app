@@ -1,4 +1,4 @@
-import type { User } from '#shared/types';
+import type { PlusOneAction, User } from '#shared/types';
 import type { RankedCityItem, StoredActivity } from '../../types';
 import type { DrizzleDb } from '../client';
 import type {
@@ -79,6 +79,7 @@ export class ActivitiesRepository {
     user: User;
     userTonightDate: string;
     referenceDate: Date;
+    action: PlusOneAction;
   }): Promise<TogglePlusOneOutcome> {
     return this.writeRepo.togglePlusOne(params);
   }

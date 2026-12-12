@@ -1,25 +1,53 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { subscribeAuthIdentity, useAuth } from '#domains/auth';
+import { resetActivityViewerCache } from '#domains/activities';
 import { useSelectedCity } from '#domains/places';
 import { useToast } from '#shared/store/ui';
-import { ToastVariant } from '#shared/types';
+import { ToastVariant, type CityOption, type User } from '#shared/types';
+import { formatCityDisplayName } from '#shared/utils/geo';
 import { appQueryClient } from './queryClient';
+
+function extractAccountCity(user: User): CityOption {
+  const region = user.cityRegion || user.city;
+  const country = user.cityCountry || '';
+  const displayName = formatCityDisplayName(user.city, region, country);
+  return {
+    city: user.city,
+    region,
+    country,
+    displayName,
+    lat: user.cityLat,
+    lng: user.cityLng,
+  };
+}
 
 /**
  * Shell-level lifecycle bridge wiring `#domains/auth` into app boot hydration,
- * transient failure retry toasts, `appQueryClient` cache synchronization,
- * and bidirectional `selectedCity` <-> user account persistence.
+ * transient failure retry toasts, non-destructive `appQueryClient` sync,
+ * and synchronous account -> `selectedCity` hydration (clearing on logout).
  */
 export function useAuthSessionBridge(): void {
-  const user = useAuth((s) => s.user);
-  const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const userSelectionVersion = useSelectedCity((s) => s.userSelectionVersion);
-  const hydratedAccountIdRef = useRef<number | undefined>(undefined);
-  const lastPersistedVersionRef = useRef(0);
-
   useEffect(() => {
-    let active = true;
+    const initialAuth = useAuth.getState();
+    if (!initialAuth.loading) {
+      useSelectedCity
+        .getState()
+        .hydrateSelectedCity(initialAuth.user ? extractAccountCity(initialAuth.user) : undefined);
+    }
 
+    const unsubscribe = subscribeAuthIdentity(({ accountChanged, isInitialBoot }) => {
+      if (accountChanged) {
+        if (!isInitialBoot) {
+          resetActivityViewerCache(appQueryClient);
+        }
+        const nextUser = useAuth.getState().user;
+        useSelectedCity.getState().hydrateSelectedCity(nextUser ? extractAccountCity(nextUser) : undefined);
+        return;
+      }
+      void appQueryClient.invalidateQueries();
+    });
+
+    let active = true;
     const runHydrate = () => {
       void useAuth
         .getState()
@@ -37,68 +65,7 @@ export function useAuthSessionBridge(): void {
     runHydrate();
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
-
-  useEffect(() => {
-    return subscribeAuthIdentity(({ accountChanged }) => {
-      if (accountChanged) {
-        void appQueryClient.cancelQueries();
-        appQueryClient.removeQueries();
-        return;
-      }
-      void appQueryClient.invalidateQueries();
-    });
-  }, []);
-
-  // Hydrate selectedCity from the authenticated account once per signed-in user session
-  useEffect(() => {
-    if (!user) {
-      hydratedAccountIdRef.current = undefined;
-      return;
-    }
-    if (hydratedAccountIdRef.current === user.id) {
-      return;
-    }
-    hydratedAccountIdRef.current = user.id;
-
-    if (user.city && user.cityLat !== undefined && user.cityLng !== undefined) {
-      const region = user.cityRegion || user.city;
-      const country = user.cityCountry || '';
-      const displayName = country ? `${user.city}, ${country}` : user.city;
-      useSelectedCity.getState().hydrateSelectedCity({
-        city: user.city,
-        region,
-        country,
-        displayName,
-        lat: user.cityLat,
-        lng: user.cityLng,
-      });
-    }
-  }, [user]);
-
-  // Persist explicit user city selections back to the signed-in user's account
-  useEffect(() => {
-    if (!user || userSelectionVersion === 0 || userSelectionVersion === lastPersistedVersionRef.current) {
-      return;
-    }
-    lastPersistedVersionRef.current = userSelectionVersion;
-
-    const matchesAccount =
-      (user.city ?? '').toLowerCase() === selectedCity.city.toLowerCase() &&
-      user.cityLat === selectedCity.lat &&
-      user.cityLng === selectedCity.lng;
-
-    if (matchesAccount) {
-      return;
-    }
-
-    void useAuth.getState().updateProfile({
-      city: selectedCity.city,
-      cityRegion: selectedCity.region,
-      cityCountry: selectedCity.country,
-      ...(selectedCity.lat !== undefined ? { cityLat: selectedCity.lat } : {}),
-      ...(selectedCity.lng !== undefined ? { cityLng: selectedCity.lng } : {}),
-    });
-  }, [user, selectedCity, userSelectionVersion]);
 }

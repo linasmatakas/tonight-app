@@ -65,7 +65,7 @@ export function buildCleanFeedSearch(input: FeedFilterUrlInput): CleanFeedSearch
   const isUnpinnedOnly = !isMapView && input.scope !== ScopeFilter.HOME && input.unpinned;
   const serializedCategory = serializeCategoryFilter(input.categories);
   return {
-    scope: input.scope !== ScopeFilter.CITY ? input.scope : undefined,
+    scope: input.scope !== ScopeFilter.WORLDWIDE ? input.scope : undefined,
     category: serializedCategory !== ALL_FILTER ? serializedCategory : undefined,
     timeWindow: input.timeWindow !== FeedTimeWindow.ALL ? input.timeWindow : undefined,
     sort: input.sort !== FeedSortOrder.TRENDING ? input.sort : undefined,

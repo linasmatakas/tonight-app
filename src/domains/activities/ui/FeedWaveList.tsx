@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Divider } from '#shared/ui';
-import { Activity, DividerTone, type FeedWaveMilestone } from '#shared/types';
+import { Activity, DividerTone, PlusOneAction, type FeedWaveMilestone } from '#shared/types';
 import { cn } from '#shared/utils/classNames';
 import { useAuth } from '#domains/auth';
 import { useTonightItinerary } from '../store/useTonightItinerary';
@@ -22,7 +22,7 @@ interface FeedWaveRowGroupProps {
   itineraryLookup: TonightItineraryLookup;
   canPlanMore: boolean;
   isAuthenticated: boolean;
-  onTogglePlusOne: (id: number) => Promise<unknown>;
+  onTogglePlusOne: (id: number, action: PlusOneAction) => Promise<unknown>;
 }
 
 /**

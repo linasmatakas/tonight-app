@@ -1,3 +1,4 @@
+import { formatCityDisplayName } from '#shared/utils/geo';
 import type {
   GooglePlaceResult,
   GoogleSearchTextPayload,
@@ -5,51 +6,6 @@ import type {
   PhotonFeature,
   RankedCityItem,
 } from '../types';
-
-const STANDARD_STATE_COUNTRIES = new Set([
-  'united states',
-  'united states of america',
-  'usa',
-  'us',
-  'canada',
-  'australia',
-]);
-
-function formatCityStateCountry(city: string, state?: string, country?: string): string {
-  const c = (city || '').trim();
-  const s = (state || '').trim();
-  const co = (country || '').trim();
-  const lowerCountry = co.toLowerCase();
-  const lowerState = s.toLowerCase();
-  const lowerCity = c.toLowerCase();
-
-  const isStandardStateCountry = STANDARD_STATE_COUNTRIES.has(lowerCountry);
-  const isRedundantOrInconvenient =
-    !s ||
-    lowerState === lowerCity ||
-    lowerState === lowerCountry ||
-    lowerState.includes('region') ||
-    lowerState.includes('district') ||
-    lowerState.includes('administrative') ||
-    lowerState.includes('county') ||
-    lowerState.includes('prefecture') ||
-    lowerState.includes('kraj') ||
-    lowerState.includes('okres') ||
-    lowerState.includes('greater ') ||
-    lowerState.includes('île-de-france') ||
-    lowerState.includes('ile-de-france') ||
-    lowerState.includes('kanto') ||
-    lowerState.includes('lazio') ||
-    lowerState.includes('catalunya') ||
-    lowerState.includes('north holland') ||
-    lowerState.includes('leinster');
-
-  if (isStandardStateCountry && !isRedundantOrInconvenient) {
-    return co ? `${c}, ${s}, ${co}` : `${c}, ${s}`;
-  }
-
-  return co ? `${c}, ${co}` : c;
-}
 
 function normalizeSearchText(str: string): string {
   return (str || '')
@@ -302,7 +258,7 @@ export async function reverseGeocode(lat: number, lng: number) {
       const cityName = addr.city || addr.town || addr.village || addr.municipality || 'Nearby Location';
       const stateName = addr.state || addr.province || addr.county || '';
       const countryName = addr.country || 'Global';
-      const displayName = formatCityStateCountry(cityName, stateName, countryName);
+      const displayName = formatCityDisplayName(cityName, stateName, countryName);
       const fullAddress = data.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
 
       return {
@@ -369,7 +325,7 @@ async function fetchOpenMeteoCities(query: string): Promise<RankedCityItem[]> {
         city: cityName,
         region: stateName || cityName,
         country: countryName || 'Global',
-        displayName: formatCityStateCountry(cityName, stateName, countryName),
+        displayName: formatCityDisplayName(cityName, stateName, countryName),
         lat: item.latitude,
         lng: item.longitude,
         importance,
@@ -436,7 +392,7 @@ export async function autocompleteCities(
               const osmVal = (props.osm_value || '').toLowerCase();
               const importance = osmVal === 'city' ? 3 : osmVal === 'town' ? 2 : 1;
 
-              const displayName = formatCityStateCountry(cityName, stateName, countryName);
+              const displayName = formatCityDisplayName(cityName, stateName, countryName);
               return {
                 city: cityName,
                 region: stateName || cityName,

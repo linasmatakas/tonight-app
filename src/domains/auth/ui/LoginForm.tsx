@@ -17,12 +17,13 @@ import { Form, Icon, IconButton, InputField, FormErrorBanner } from '#shared/ui'
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 
 export interface LoginFormProps {
-  onSuccess: () => void;
+  onSuccess: () => void | Promise<void>;
   formId?: string;
   onSubmittingChange?: (submitting: boolean) => void;
+  suppressSuccessToast?: boolean;
 }
 
-export function LoginForm({ onSuccess, formId, onSubmittingChange }: LoginFormProps) {
+export function LoginForm({ onSuccess, formId, onSubmittingChange, suppressSuccessToast = false }: LoginFormProps) {
   const loginWithEmail = useAuth((s) => s.loginWithEmail);
   const triggerToast = useToast((s) => s.triggerToast);
 
@@ -64,15 +65,20 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange }: LoginFormPr
     setGeneralError(undefined);
     setIsQuickSigningIn(true);
 
-    const res = await loginWithEmail(testEmail, testPassword);
-    setIsQuickSigningIn(false);
-    if (!res.ok) {
-      handleAuthError(res);
-      return;
-    }
+    try {
+      const res = await loginWithEmail(testEmail, testPassword);
+      if (!res.ok) {
+        handleAuthError(res);
+        return;
+      }
 
-    triggerToast(`Signed in as ${label}! 🌙`, 'Welcome to Tonight.', ToastVariant.SUCCESS);
-    onSuccess();
+      if (!suppressSuccessToast) {
+        triggerToast(`Signed in as ${label}! 🌙`, 'Welcome to Tonight.', ToastVariant.SUCCESS);
+      }
+      await onSuccess();
+    } finally {
+      setIsQuickSigningIn(false);
+    }
   };
 
   const actionSubmit = form.handleSubmit(async (data) => {
@@ -84,8 +90,10 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange }: LoginFormPr
       return;
     }
 
-    triggerToast('Signed in successfully! 🌙', 'Welcome back to Tonight.', ToastVariant.SUCCESS);
-    onSuccess();
+    if (!suppressSuccessToast) {
+      triggerToast('Signed in successfully! 🌙', 'Welcome back to Tonight.', ToastVariant.SUCCESS);
+    }
+    await onSuccess();
   });
 
   const actionToggleShowPassword = () => {

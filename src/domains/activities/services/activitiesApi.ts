@@ -5,6 +5,7 @@ import {
   FetchActivitiesParams,
   AddActivityRequest,
   MoveTonightSlotRequest,
+  PlusOneAction,
 } from '#shared/types';
 
 export const activitiesApi = {
@@ -41,10 +42,13 @@ export const activitiesApi = {
       body: payload,
     }),
 
-  togglePlusOne: (id: number, userDate: string) =>
+  togglePlusOne: (id: number, userDate: string, action: PlusOneAction) =>
     api.call(activitiesContracts.togglePlusOne, {
       params: { id },
-      body: { userDate },
+      body: {
+        action,
+        userDate,
+      },
     }),
 
   deleteActivity: (id: number) =>

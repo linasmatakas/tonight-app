@@ -32,7 +32,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
   const { value: activeVenue = '', disabled, onChange } = restProps;
   const coords = useFormFieldValue(coordsStore);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const city = selectedCity.city;
+  const city = selectedCity?.city ?? '';
 
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
 

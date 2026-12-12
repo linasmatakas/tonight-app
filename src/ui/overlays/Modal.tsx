@@ -193,6 +193,10 @@ export function Modal({
 
     const listenKeyDown = (e: KeyboardEvent) => {
       if (closeOnEscRef.current && e.key === 'Escape') {
+        if (e.defaultPrevented) {
+          return;
+        }
+        e.preventDefault();
         onCloseRef.current();
         return;
       }

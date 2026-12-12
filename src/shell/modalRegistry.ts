@@ -29,6 +29,11 @@ export const MODAL_REGISTRY: ModalRegistryMap = {
       default: m.CitySelectorModal,
     })),
   ),
+  [ModalType.CITY_SWITCH_CONFIRM]: lazyModal(() =>
+    import('#domains/places/ui/CitySwitchConfirmModal').then((m) => ({
+      default: m.CitySwitchConfirmModal,
+    })),
+  ),
   [ModalType.VENUE_MAP]: lazyModal(() =>
     import('#domains/places/ui/VenueMapModal').then((m) => ({
       default: m.VenueMapModal,

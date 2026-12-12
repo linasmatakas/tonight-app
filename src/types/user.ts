@@ -101,11 +101,11 @@ export interface User {
   isGuest: boolean;
   isEmailVerified?: boolean;
   avatarColor: AvatarColor;
-  city?: string;
-  cityRegion?: string;
-  cityCountry?: string;
-  cityLat?: number;
-  cityLng?: number;
+  city: string;
+  cityRegion: string;
+  cityCountry: string;
+  cityLat: number;
+  cityLng: number;
   createdAt: Date;
   notificationsEnabled: boolean;
   notificationSettings?: NotificationPreferences;
@@ -127,6 +127,11 @@ export interface RegisterRequestPayload {
   displayName?: string;
   alias?: string;
   useAlias?: boolean;
+  city: string;
+  cityRegion?: string;
+  cityCountry?: string;
+  cityLat: number;
+  cityLng: number;
 }
 
 export interface SendVerificationCodeResponse {

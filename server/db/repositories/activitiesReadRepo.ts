@@ -1,5 +1,6 @@
 import { and, count, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { MAX_MAP_PINS, PlanScope, type ActivityCategory, type TimeSlot, type User } from '#shared/types';
+import { formatCityDisplayName } from '#shared/utils/geo';
 import { isUnpinnedActivityInBounds, isWithinBounds } from '../../services/activitySpatialService';
 import type { RankedCityItem, StoredActivity } from '../../types';
 import { encodeActivityCursor, isActivityAfterCursor } from '../../utils/activityCursor';
@@ -475,7 +476,7 @@ export class ActivitiesReadRepository {
         const city = row.city.trim();
         const region = (row.region ?? '').trim() || city;
         const country = (row.country ?? '').trim();
-        const displayName = country ? `${city}, ${country}` : city;
+        const displayName = formatCityDisplayName(city, region, country);
         return {
           city,
           region,

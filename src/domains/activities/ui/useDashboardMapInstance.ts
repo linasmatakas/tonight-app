@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { useBodyScrollLock } from '#shared/hooks/ui';
+import { useModal } from '#shared/store/ui';
 import { getMapPreferences, saveMapViewPreference } from '#shared/services/storageService';
 import { CityOption, MAX_MAP_PINS, MapBounds, MapHexCell, SavedMapView, ScopeFilter } from '#shared/types';
 import { createNocturnalMap } from '#shared/utils/maps';
@@ -42,7 +43,7 @@ function persistMapView(key: string, map: L.Map): void {
 
 export interface UseDashboardMapInstanceParams {
   scope: ScopeFilter;
-  selectedCity: CityOption;
+  selectedCity?: CityOption;
   initialUrlBounds?: MapBounds;
   setMapBounds: (bounds: MapBounds | undefined) => void;
   isFullscreen: boolean;
@@ -74,7 +75,9 @@ export function useDashboardMapInstance({
   const [viewport, setViewport] = useState<ViewportSnapshot>();
   const [isViewportPending, setIsViewportPending] = useState(false);
 
-  const mapViewKey = getMapViewStorageKey(scope, selectedCity.city);
+  const activeCity = scope === ScopeFilter.CITY ? (selectedCity?.city ?? '') : '';
+  const activeRegion = scope === ScopeFilter.CITY ? (selectedCity?.region ?? '') : '';
+  const mapViewKey = getMapViewStorageKey(scope, activeCity);
   const mapViewKeyRef = useRef(mapViewKey);
   const initialUrlBoundsRef = useRef(initialUrlBounds);
   const setMapBoundsRef = useRef(setMapBounds);
@@ -95,10 +98,10 @@ export function useDashboardMapInstance({
 
   const cityCenter = useMemo(
     () =>
-      selectedCity.lat !== undefined && selectedCity.lng !== undefined
+      selectedCity?.lat !== undefined && selectedCity?.lng !== undefined
         ? { lat: selectedCity.lat, lng: selectedCity.lng, zoom: 12 }
         : WORLDWIDE_INITIAL_VIEW,
-    [selectedCity.lat, selectedCity.lng],
+    [selectedCity?.lat, selectedCity?.lng],
   );
 
   const targetInitialView = useMemo(
@@ -160,7 +163,12 @@ export function useDashboardMapInstance({
     }
 
     const listenKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (
+        event.key === 'Escape' &&
+        !event.defaultPrevented &&
+        !useModal.getState().isDialogOpen &&
+        !document.querySelector('[role="dialog"][aria-modal="true"]')
+      ) {
         onExitFullscreenRef.current();
       }
     };
@@ -273,8 +281,8 @@ export function useDashboardMapInstance({
     return () => clearTimeout(timer);
   }, [
     scope,
-    selectedCity.city,
-    selectedCity.region,
+    activeCity,
+    activeRegion,
     mapViewKey,
     targetInitialView.lat,
     targetInitialView.lng,

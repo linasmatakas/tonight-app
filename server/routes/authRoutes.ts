@@ -104,7 +104,25 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
 bindContractRoute(
   authRouter,
   authContracts.registerWithEmail,
-  async (_req, res, { body: { email, password, verificationCode, displayName, alias, useAlias } }) => {
+  async (
+    _req,
+    res,
+    {
+      body: {
+        email,
+        password,
+        verificationCode,
+        displayName,
+        alias,
+        useAlias,
+        city,
+        cityRegion,
+        cityCountry,
+        cityLat,
+        cityLng,
+      },
+    },
+  ) => {
     const { users } = getStore();
     const cleanEmail = (email || '').trim().toLowerCase();
 
@@ -178,6 +196,7 @@ bindContractRoute(
       chosenAlias = fallback.alias;
     }
 
+    const cleanCity = city.trim();
     const hashedPassword = await hashPassword(password);
     const newUser = await users.create(
       {
@@ -188,7 +207,11 @@ bindContractRoute(
         isGuest: false,
         isEmailVerified: true,
         avatarColor: fallback.avatarColor,
-        city: 'New York',
+        city: cleanCity,
+        cityRegion: (cityRegion || '').trim() || cleanCity,
+        cityCountry: (cityCountry || '').trim(),
+        cityLat,
+        cityLng,
         createdAt: new Date(),
         notificationsEnabled: false,
       },
@@ -295,6 +318,36 @@ bindContractRoute(
       nextAlias = cleanAlias;
     }
 
+    let nextCityPatch:
+      | {
+          city: string;
+          cityRegion: string;
+          cityCountry: string;
+          cityLat: number;
+          cityLng: number;
+        }
+      | undefined;
+
+    if (
+      city !== undefined ||
+      cityRegion !== undefined ||
+      cityCountry !== undefined ||
+      cityLat !== undefined ||
+      cityLng !== undefined
+    ) {
+      const cleanCity = (city ?? '').trim();
+      if (!cleanCity || typeof cityLat !== 'number' || typeof cityLng !== 'number') {
+        return res.status(400).json({ error: 'Updating city requires a valid city name and coordinates.' });
+      }
+      nextCityPatch = {
+        city: cleanCity,
+        cityRegion: (cityRegion ?? '').trim() || cleanCity,
+        cityCountry: (cityCountry ?? '').trim(),
+        cityLat,
+        cityLng,
+      };
+    }
+
     const updatedUser = await users.updateProfile(user.id, {
       ...(clearDisplayName ? { clearDisplayName: true } : {}),
       ...(nextDisplayName !== undefined ? { displayName: nextDisplayName } : {}),
@@ -302,11 +355,7 @@ bindContractRoute(
       ...(nextAlias !== undefined ? { anonymousAlias: nextAlias } : {}),
       ...(useAlias !== undefined ? { useAlias: Boolean(useAlias) } : {}),
       ...(avatarColor ? { avatarColor } : {}),
-      ...(city ? { city: String(city).trim() } : {}),
-      ...(cityRegion !== undefined ? { cityRegion: String(cityRegion).trim() } : {}),
-      ...(cityCountry !== undefined ? { cityCountry: String(cityCountry).trim() } : {}),
-      ...(cityLat !== undefined ? { cityLat } : {}),
-      ...(cityLng !== undefined ? { cityLng } : {}),
+      ...(nextCityPatch ?? {}),
     });
 
     res.json({ user: updatedUser ?? user });

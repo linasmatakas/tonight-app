@@ -40,6 +40,21 @@ export const registerUserSchema = z.object({
   displayName: z.string().trim().min(2).max(30).optional(),
   alias: z.string().trim().min(2).max(30).optional(),
   useAlias: z.boolean().default(true),
+  city: z.string().trim().min(1, { message: 'Please select your home city' }).max(80),
+  cityRegion: z.string().trim().max(80).optional(),
+  cityCountry: z.string().trim().max(80).optional(),
+  cityLat: z.number().min(-90).max(90),
+  cityLng: z.number().min(-180).max(180),
+});
+
+export const registerFormSchema = z.object({
+  email: z.string().trim().email({ message: 'Please enter a valid email address' }),
+  password: passwordSchema,
+  verificationCode: z.string().trim().length(6, { message: 'Verification code must be 6 digits' }),
+  city: z.string().trim().min(1, { message: 'Please select your home city' }).max(120),
+  displayName: z.string().trim().min(2).max(30).optional().or(z.literal('')),
+  alias: z.string().trim().min(2).max(30).optional().or(z.literal('')),
+  useAlias: z.boolean().default(true),
 });
 
 export const updateProfileSchema = z.object({
@@ -115,11 +130,11 @@ export const userSchema = z.object({
   isGuest: z.boolean(),
   isEmailVerified: z.boolean().optional(),
   avatarColor: avatarColorSchema,
-  city: z.string().optional(),
-  cityRegion: z.string().optional(),
-  cityCountry: z.string().optional(),
-  cityLat: z.number().optional(),
-  cityLng: z.number().optional(),
+  city: z.string(),
+  cityRegion: z.string(),
+  cityCountry: z.string(),
+  cityLat: z.number(),
+  cityLng: z.number(),
   createdAt: z.coerce.date(),
   notificationsEnabled: z.boolean(),
   notificationSettings: notificationPreferencesSchema.optional(),

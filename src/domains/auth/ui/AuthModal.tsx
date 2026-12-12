@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ShieldCheck, Save } from 'lucide-react';
+import { useModal } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
 import {
   AuthModalMode,
-  AuthPromptReason,
+  AuthModalPayload,
   BaseModalProps,
   ModalMaxWidth,
+  ModalType,
   ButtonVariant,
   ButtonSize,
   SegmentedControlSize,
@@ -23,64 +25,82 @@ enum AuthFormId {
   PROFILE_SETTINGS = 'profile-settings-form',
 }
 
-export type AuthModalProps = BaseModalProps<AuthPromptReason>;
+export type AuthModalProps = BaseModalProps<AuthModalPayload>;
 
 export function AuthModal({ isOpen, onClose, payload, onExitComplete }: AuthModalProps) {
+  const detachAuthGate = useModal((s) => s.detachAuthGate);
+  const cancelAuthGate = useModal((s) => s.cancelAuthGate);
   const user = useAuth((s) => s.user);
+  const reason = payload?.reason;
+  const gateId = payload?.gateId;
+  const afterAuth = payload?.afterAuth;
+  const isAuthGate = gateId !== undefined;
 
-  // Track sub-component busy and dirty states to disable modal close / save button
-  const [isBusy, setIsBusy] = useState(false);
+  // Track sub-component busy/dirty states and post-auth continuation state
+  const [isFormBusy, setIsFormBusy] = useState(false);
+  const [isContinuingAuth, setIsContinuingAuth] = useState(false);
   const [isProfileDirty, setIsProfileDirty] = useState(false);
+  const isBusy = isFormBusy || isContinuingAuth;
 
-  // 'register' | 'login' | 'info'
-  const [mode, setMode] = useState<AuthModalMode>(() => {
-    if (user) {
-      return AuthModalMode.INFO;
-    }
-    if (payload) {
-      return AuthModalMode.REGISTER;
-    }
-    return AuthModalMode.LOGIN;
-  });
-
-  const isGuest = !user;
-
-  // Transition to profile view if user successfully signs in while modal is open
-  useEffect(() => {
-    if (user) {
-      setMode(AuthModalMode.INFO);
-    }
-    setIsBusy(false);
-  }, [user]);
+  // Guests always land on Sign In; authenticated members open Account & Identity Settings.
+  const [mode, setMode] = useState<AuthModalMode>(() =>
+    user && !isAuthGate ? AuthModalMode.INFO : AuthModalMode.LOGIN,
+  );
 
   const actionClose = () => {
     if (isBusy) {
       return;
     }
+    const restored = cancelAuthGate(gateId);
+    if (!restored) {
+      onClose();
+    }
+  };
+
+  const actionAuthSuccess = async () => {
+    const finishGate = detachAuthGate(gateId);
+    if (afterAuth) {
+      setIsContinuingAuth(true);
+      try {
+        await afterAuth();
+      } catch {
+        // Post-auth continuation handles its own user-facing errors; ensure modal closes cleanly.
+      } finally {
+        finishGate();
+        setIsContinuingAuth(false);
+        if (useModal.getState().activeModal?.type === ModalType.AUTH) {
+          onClose();
+        }
+      }
+      return;
+    }
+
+    finishGate();
     onClose();
   };
 
-  const actionBackToProfile = () => {
-    setMode(AuthModalMode.INFO);
-  };
-
   const actionChangeMode = (val: AuthModalMode) => {
+    if (isBusy) {
+      return;
+    }
+    setIsFormBusy(false);
     setMode(val);
   };
 
   const actionLoggedOut = () => {
+    setIsFormBusy(false);
     setMode(AuthModalMode.LOGIN);
   };
 
   const listenBusyChange = (busy: boolean) => {
-    setIsBusy(busy);
+    setIsFormBusy(busy);
   };
 
   const listenProfileDirtyChange = (dirty: boolean) => {
     setIsProfileDirty(dirty);
   };
 
-  const isProfileMode = Boolean(user && mode === AuthModalMode.INFO);
+  const isProfileMode = Boolean(user && !isAuthGate && mode === AuthModalMode.INFO);
 
   return (
     <Modal
@@ -90,18 +110,16 @@ export function AuthModal({ isOpen, onClose, payload, onExitComplete }: AuthModa
       maxWidth={ModalMaxWidth.LG}
       icon={<Icon icon={ShieldCheck} size={IconSize.LG} />}
       title={
-        isGuest
-          ? mode === AuthModalMode.REGISTER
+        isProfileMode
+          ? 'Account & Identity Settings'
+          : mode === AuthModalMode.REGISTER
             ? 'Create Account'
-            : mode === AuthModalMode.LOGIN
-              ? 'Sign In to Tonight'
-              : 'Sign In or Register'
-          : 'Account & Identity Settings'
+            : 'Sign In to Tonight'
       }
       subtitle={
-        isGuest
-          ? 'Register free to post evening plans, +1 activities, and customize your persona.'
-          : 'Manage your unique display name, unique alias, and privacy preferences.'
+        isProfileMode
+          ? 'Manage your unique display name, unique alias, and privacy preferences.'
+          : 'Sign in or register free to post evening plans, +1 activities, and customize your persona.'
       }
       footer={
         isProfileMode ? (
@@ -119,19 +137,7 @@ export function AuthModal({ isOpen, onClose, payload, onExitComplete }: AuthModa
             </Button>
           </Row>
         ) : (
-          <Row justify={user ? LayoutJustify.BETWEEN : LayoutJustify.END} sm fullWidth>
-            {user && (
-              <Button
-                variant={ButtonVariant.GHOST}
-                size={ButtonSize.SM}
-                type="button"
-                onClick={actionBackToProfile}
-                disabled={isBusy}
-              >
-                Back to Profile
-              </Button>
-            )}
-
+          <Row justify={LayoutJustify.END} sm fullWidth>
             <Button
               type="submit"
               form={AuthFormId.ACCOUNT}
@@ -155,31 +161,40 @@ export function AuthModal({ isOpen, onClose, payload, onExitComplete }: AuthModa
           onLoggedOut={actionLoggedOut}
         />
       ) : (
-        /* Guest / Unauthenticated Flow */
+        /* Guest / Auth-Gate Flow */
         <Stack md>
           {/* Action-Specific Anti-Spam Warning Banner */}
-          {isGuest && payload && <AuthSpamWarningBanner reason={payload} />}
+          {reason && <AuthSpamWarningBanner reason={reason} />}
 
           {/* Mode Segmented Control */}
-          {isGuest && (
-            <SegmentedControl<AuthModalMode>
-              value={mode}
-              onChange={actionChangeMode}
-              fullWidth
-              size={SegmentedControlSize.SM}
-              aria-label="Account authorization mode"
-              options={[
-                { value: AuthModalMode.REGISTER, label: 'Create Account' },
-                { value: AuthModalMode.LOGIN, label: 'Sign In' },
-              ]}
-            />
-          )}
+          <SegmentedControl<AuthModalMode>
+            value={mode}
+            onChange={actionChangeMode}
+            disabled={isBusy}
+            fullWidth
+            size={SegmentedControlSize.SM}
+            aria-label="Account authorization mode"
+            options={[
+              { value: AuthModalMode.LOGIN, label: 'Sign In' },
+              { value: AuthModalMode.REGISTER, label: 'Create Account' },
+            ]}
+          />
 
           {/* Login or Register Form */}
           {mode === AuthModalMode.LOGIN ? (
-            <LoginForm formId={AuthFormId.ACCOUNT} onSuccess={actionClose} onSubmittingChange={listenBusyChange} />
+            <LoginForm
+              formId={AuthFormId.ACCOUNT}
+              onSuccess={actionAuthSuccess}
+              onSubmittingChange={listenBusyChange}
+              suppressSuccessToast={isAuthGate}
+            />
           ) : (
-            <RegisterForm formId={AuthFormId.ACCOUNT} onSuccess={actionClose} onSubmittingChange={listenBusyChange} />
+            <RegisterForm
+              formId={AuthFormId.ACCOUNT}
+              onSuccess={actionAuthSuccess}
+              onSubmittingChange={listenBusyChange}
+              suppressSuccessToast={isAuthGate}
+            />
           )}
         </Stack>
       )}

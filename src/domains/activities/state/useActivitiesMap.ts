@@ -5,7 +5,7 @@ import { serializeCategoryFilter } from '#shared/schemas/common';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { activitiesApi } from '../services/activitiesApi';
-import { buildActivitiesMapQueryKey, type ViewerKey } from '../utils/activityCache';
+import { buildActivitiesMapQueryKey } from '../utils/activityCache';
 
 const ACTIVITIES_MAP_CANCEL_GROUP = 'activities:map';
 
@@ -20,7 +20,6 @@ export interface ActivitiesMapFilterInput {
 }
 
 export interface UseActivitiesMapParams {
-  viewerKey: ViewerKey;
   authLoading: boolean;
   filters: ActivitiesMapFilterInput;
   bounds?: MapBounds;
@@ -33,20 +32,13 @@ export interface UseActivitiesMapParams {
  * Fetches hex-grid metadata when matching plans exceed the pin cap and
  * switches to lightweight pins once zoomed into <= MAX_MAP_PINS.
  */
-export function useActivitiesMap({
-  viewerKey,
-  authLoading,
-  filters,
-  bounds,
-  zoom,
-  enabled = true,
-}: UseActivitiesMapParams) {
+export function useActivitiesMap({ authLoading, filters, bounds, zoom, enabled = true }: UseActivitiesMapParams) {
   const userDate = getUserTonightDate();
   const trimmedSearch = filters.q.trim() || undefined;
 
   const queryKey = useMemo(
     () =>
-      buildActivitiesMapQueryKey(viewerKey, {
+      buildActivitiesMapQueryKey({
         scope: filters.scope,
         city: filters.city,
         region: filters.region,
@@ -59,7 +51,6 @@ export function useActivitiesMap({
         zoom,
       }),
     [
-      viewerKey,
       filters.scope,
       filters.city,
       filters.region,

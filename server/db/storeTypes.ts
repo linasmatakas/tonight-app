@@ -24,7 +24,11 @@ export interface CreateUserInput {
   isGuest: boolean;
   isEmailVerified?: boolean;
   avatarColor: AvatarColor;
-  city?: string;
+  city: string;
+  cityRegion: string;
+  cityCountry: string;
+  cityLat: number;
+  cityLng: number;
   notificationsEnabled: boolean;
   createdAt: Date;
 }
@@ -150,6 +154,7 @@ export type TogglePlusOneOutcome =
       id: number;
       plusOnesCount: number;
       hasPlusOned: boolean;
+      alreadyJoined?: boolean;
       slot?: number;
       currentCount: number;
     };

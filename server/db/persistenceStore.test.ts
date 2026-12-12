@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AvatarColor, CityCategory, FeedSortOrder, PlanScope, ScopeFilter } from '#shared/types';
+import { AvatarColor, CityCategory, FeedSortOrder, PlanScope, PlusOneAction, ScopeFilter } from '#shared/types';
 import { MAX_HEX_ZOOM } from '../utils/hexGrid';
 import { PostgresPersistenceStore } from './postgresAdapter';
 
@@ -16,7 +16,11 @@ describe('PostgresPersistenceStore', () => {
         isGuest: false,
         isEmailVerified: true,
         avatarColor: 'invalid-color',
-        city: undefined,
+        city: 'New York',
+        cityRegion: 'New York',
+        cityCountry: 'United States',
+        cityLat: 40.7128,
+        cityLng: -74.006,
         passwordHash: 'hash-42',
         notificationsEnabled: false,
         notificationSettings: undefined,
@@ -50,6 +54,11 @@ describe('PostgresPersistenceStore', () => {
         isGuest: false,
         isEmailVerified: true,
         avatarColor: AvatarColor.CYAN,
+        city: 'New York',
+        cityRegion: 'New York',
+        cityCountry: 'United States',
+        cityLat: 40.7128,
+        cityLng: -74.006,
         notificationsEnabled: false,
         createdAt: new Date('2026-12-07T19:00:00.000Z'),
       },
@@ -59,7 +68,9 @@ describe('PostgresPersistenceStore', () => {
     expect(user.id).toBe(42);
     expect(user.avatarColor).toBe(AvatarColor.VIOLET);
     expect(user.displayName).toBeUndefined();
-    expect(user.city).toBeUndefined();
+    expect(user.city).toBe('New York');
+    expect(user.cityLat).toBe(40.7128);
+    expect(user.cityLng).toBe(-74.006);
     expect(insertedValues[0]).not.toHaveProperty('id');
 
     await store.close();
@@ -336,6 +347,120 @@ describe('PostgresPersistenceStore', () => {
     expect(result.activities).toHaveLength(75);
     expect(result.activities[0].title).toBe('Spot 1');
     expect(result.plusOnes['1']).toEqual([7]);
+  });
+
+  it('keeps an already-joined plan intact and flags alreadyJoined when togglePlusOne uses PlusOneAction.JOIN', async () => {
+    const deleteSpy = vi.fn();
+    const updateSpy = vi.fn();
+
+    let selectCall = 0;
+    const tx = {
+      select: vi.fn(() => ({
+        from: vi.fn(() => ({
+          where: vi.fn(() => {
+            selectCall += 1;
+            if (selectCall === 1) {
+              return {
+                limit: vi.fn().mockResolvedValue([
+                  {
+                    id: 55,
+                    userId: 7,
+                    title: 'Late Jazz',
+                    category: CityCategory.LISTEN,
+                    venueOrPlace: 'Blue Note',
+                    venueAddress: undefined,
+                    lat: 40.73,
+                    lng: -74.0,
+                    city: 'New York',
+                    region: 'NY',
+                    country: 'US',
+                    scope: PlanScope.CITY,
+                    timeSlot: undefined,
+                    vibe: undefined,
+                    plusOnesCount: 2,
+                    usedAlias: true,
+                    anonymousAuthor: { alias: 'Neon Owl', avatarColor: AvatarColor.VIOLET },
+                    createdAt: new Date('2026-12-08T19:00:00.000Z'),
+                    date: '2026-12-08',
+                  },
+                ]),
+              };
+            }
+            if (selectCall === 2) {
+              // activityPlusOnesTable: user 7 already joined
+              return Promise.resolve([{ userId: 7 }, { userId: 9 }]);
+            }
+            if (selectCall === 3) {
+              // assignSlotInTx -> userSlotsTable existing slot
+              return Promise.resolve([{ slot: 2, activityId: 55 }]);
+            }
+            if (selectCall === 4) {
+              // countUserTodayActivities -> authored
+              return Promise.resolve([{ id: 55 }]);
+            }
+            // countUserTodayActivities -> plusOned
+            return {
+              innerJoin: vi.fn(() => ({
+                where: vi.fn().mockResolvedValue([{ id: 55 }]),
+              })),
+            };
+          }),
+          innerJoin: vi.fn(() => ({
+            where: vi.fn().mockResolvedValue([{ id: 55 }]),
+          })),
+        })),
+      })),
+      delete: deleteSpy,
+      update: updateSpy,
+      insert: vi.fn(() => ({
+        values: vi.fn(() => ({
+          onConflictDoNothing: vi.fn().mockResolvedValue(undefined),
+        })),
+      })),
+    };
+
+    const fakeOrm = {
+      transaction: vi.fn(async (cb: (client: typeof tx) => Promise<unknown>) => await cb(tx)),
+    };
+
+    const store = new PostgresPersistenceStore(
+      fakeOrm as unknown as ConstructorParameters<typeof PostgresPersistenceStore>[0],
+      async () => undefined,
+    );
+
+    const outcome = await store.activities.togglePlusOne({
+      activityId: 55,
+      user: {
+        id: 7,
+        email: 'member@example.com',
+        anonymousAlias: 'Neon Owl',
+        useAlias: true,
+        isGuest: false,
+        avatarColor: AvatarColor.VIOLET,
+        city: 'New York',
+        cityRegion: 'New York',
+        cityCountry: 'United States',
+        cityLat: 40.7128,
+        cityLng: -74.006,
+        notificationsEnabled: false,
+        createdAt: new Date('2026-12-08T10:00:00.000Z'),
+      },
+      userTonightDate: '2026-12-08',
+      referenceDate: new Date('2026-12-08T20:00:00.000Z'),
+      action: PlusOneAction.JOIN,
+    });
+
+    expect(deleteSpy).not.toHaveBeenCalled();
+    expect(updateSpy).not.toHaveBeenCalled();
+    expect(outcome).toEqual({
+      kind: 'updated',
+      id: 55,
+      plusOnesCount: 2,
+      hasPlusOned: true,
+      alreadyJoined: true,
+      slot: 2,
+      currentCount: 1,
+    });
   });
 
   it('returns false from ping when PostgreSQL execute rejects', async () => {

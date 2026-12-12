@@ -1,4 +1,3 @@
-import { CityOption } from './city';
 import { ActivityCategory, ScopeFilter, CategoryFilter } from './category';
 
 export interface SavedMapView {
@@ -21,7 +20,6 @@ export interface MapPreferences {
  */
 export enum StorageKey {
   AUTH_TOKEN = 'tonight_auth_token',
-  SELECTED_CITY = 'tonight_selected_city',
   FILTER_SCOPE = 'tonight_filter_scope',
   FILTER_CATEGORY = 'tonight_filter_category',
   INTRO_SEEN_DATE = 'tonight_intro_seen_date',
@@ -30,7 +28,6 @@ export enum StorageKey {
 
 export interface StorageValueMap {
   [StorageKey.AUTH_TOKEN]: string;
-  [StorageKey.SELECTED_CITY]: CityOption;
   [StorageKey.FILTER_SCOPE]: ScopeFilter;
   [StorageKey.FILTER_CATEGORY]: CategoryFilter | ActivityCategory[];
   [StorageKey.INTRO_SEEN_DATE]: string;

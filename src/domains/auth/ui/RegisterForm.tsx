@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff, MapPin } from 'lucide-react';
 import { useAppForm, useFormFieldValue } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
 import { authApi } from '../services/authApi';
 import { useAuth } from '../store/useAuth';
+import { useRegistrationCitySearch } from '../state/useRegistrationCitySearch';
 import { resolveAuthError } from '../utils/authErrors';
 import {
   AuthFormField,
+  CityOption,
   VerificationPurpose,
   ToastVariant,
   TOAST_TIMING,
@@ -18,9 +20,29 @@ import {
   IconTone,
   type FormFieldStore,
 } from '#shared/types';
-import { registerUserSchema } from '#shared/schemas/auth';
-import { Form, Icon, InputField, Button, IconButton, Toggle, FormErrorBanner, Notice, Row, Stack } from '#shared/ui';
+import { registerFormSchema } from '#shared/schemas/auth';
+import {
+  Autocomplete,
+  Form,
+  Icon,
+  InputField,
+  Button,
+  IconButton,
+  Toggle,
+  FormErrorBanner,
+  Notice,
+  Row,
+  Stack,
+} from '#shared/ui';
 import { PasswordStrengthChecklist } from './PasswordStrengthChecklist';
+
+function getCityOptionKey(option: CityOption): string {
+  return `${option.city}|${option.region}|${option.country}|${option.lat ?? ''}|${option.lng ?? ''}`;
+}
+
+function getCityDisplayValue(option: CityOption): string {
+  return option.displayName;
+}
 
 interface SendVerificationCodeRowProps {
   emailStore: FormFieldStore<string>;
@@ -65,12 +87,18 @@ function SendVerificationCodeRow({
 }
 
 export interface RegisterFormProps {
-  onSuccess: () => void;
+  onSuccess: () => void | Promise<void>;
   formId?: string;
   onSubmittingChange?: (submitting: boolean) => void;
+  suppressSuccessToast?: boolean;
 }
 
-export function RegisterForm({ onSuccess, formId, onSubmittingChange }: RegisterFormProps) {
+export function RegisterForm({
+  onSuccess,
+  formId,
+  onSubmittingChange,
+  suppressSuccessToast = false,
+}: RegisterFormProps) {
   const registerWithEmail = useAuth((s) => s.registerWithEmail);
   const triggerToast = useToast((s) => s.triggerToast);
 
@@ -80,13 +108,16 @@ export function RegisterForm({ onSuccess, formId, onSubmittingChange }: Register
   const [resendCooldown, setResendCooldown] = useState<number>(0);
   const [deliveryNotice, setDeliveryNotice] = useState<string | undefined>(undefined);
   const [generalError, setGeneralError] = useState<string | undefined>(undefined);
+  const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
+  const [selectedCityOption, setSelectedCityOption] = useState<CityOption | undefined>(undefined);
 
   const form = useAppForm({
-    schema: registerUserSchema,
+    schema: registerFormSchema,
     defaultValues: {
       email: '',
       password: '',
       verificationCode: '',
+      city: '',
       displayName: '',
       alias: '',
       useAlias: true,
@@ -96,6 +127,15 @@ export function RegisterForm({ onSuccess, formId, onSubmittingChange }: Register
 
   const { isSubmitting, isDisabled } = form;
   const useAlias = form.useFieldValue('useAlias');
+  const cityInput = form.useFieldValue('city');
+  const cityField = form.getField('city');
+
+  const {
+    options: cityOptions,
+    isLoadingOptions: isLoadingCityOptions,
+    searchError: citySearchError,
+    refetchOptions: refetchCityOptions,
+  } = useRegistrationCitySearch(cityInput, isCityDropdownOpen);
 
   useEffect(() => {
     onSubmittingChange?.(isSubmitting);
@@ -148,8 +188,34 @@ export function RegisterForm({ onSuccess, formId, onSubmittingChange }: Register
     setSendingCode(false);
   };
 
+  const actionCityInputChange = (val: string) => {
+    cityField.onChange(val);
+    if (selectedCityOption && selectedCityOption.displayName !== val) {
+      setSelectedCityOption(undefined);
+    }
+  };
+
+  const actionSelectCity = (option: CityOption) => {
+    setSelectedCityOption(option);
+    cityField.onChange(option.displayName);
+    form.clearErrors('city');
+  };
+
+  const actionCityDropdownOpenChange = (open: boolean) => {
+    setIsCityDropdownOpen(open);
+  };
+
+  const actionRetryCitySearch = () => {
+    refetchCityOptions();
+  };
+
   const actionSubmit = form.handleSubmit(async (data) => {
     setGeneralError(undefined);
+
+    if (!selectedCityOption || selectedCityOption.lat === undefined || selectedCityOption.lng === undefined) {
+      form.setError('city', { message: 'Please choose a verified city from the list' });
+      return;
+    }
 
     const res = await registerWithEmail({
       email: data.email.trim(),
@@ -158,6 +224,11 @@ export function RegisterForm({ onSuccess, formId, onSubmittingChange }: Register
       displayName: data.displayName?.trim() || undefined,
       alias: data.alias?.trim() || undefined,
       useAlias: data.useAlias ?? true,
+      city: selectedCityOption.city,
+      cityRegion: selectedCityOption.region,
+      cityCountry: selectedCityOption.country,
+      cityLat: selectedCityOption.lat,
+      cityLng: selectedCityOption.lng,
     });
 
     if (!res.ok) {
@@ -179,8 +250,10 @@ export function RegisterForm({ onSuccess, formId, onSubmittingChange }: Register
       return;
     }
 
-    triggerToast('Account registered & verified! 🌙', 'Welcome! Your email has been verified.', ToastVariant.SUCCESS);
-    onSuccess();
+    if (!suppressSuccessToast) {
+      triggerToast('Account registered & verified! 🌙', 'Welcome! Your email has been verified.', ToastVariant.SUCCESS);
+    }
+    await onSuccess();
   });
 
   const actionToggleShowPassword = () => {
@@ -251,6 +324,45 @@ export function RegisterForm({ onSuccess, formId, onSubmittingChange }: Register
         />
         <PasswordStrengthChecklist passwordStore={form.getFieldStore('password')} />
       </Stack>
+
+      {/* Verified Home City Field */}
+      <Autocomplete<CityOption>
+        {...cityField}
+        label="Home City"
+        labelVariant={LabelVariant.UPPERCASE_MUTED}
+        labelExtra={<span className="text-micro text-content-muted">You can change this anytime</span>}
+        leftElement={<Icon icon={MapPin} size={IconSize.MD} tone={IconTone.MUTED} />}
+        placeholder="Search your city (e.g. Austin, Paris, Tokyo)..."
+        options={cityOptions}
+        isLoading={isLoadingCityOptions}
+        headerLabel={cityInput.trim() ? 'Matching Cities' : 'Active Cities Tonight'}
+        searchError={citySearchError}
+        onRetrySearch={actionRetryCitySearch}
+        emptyStateMessage={
+          cityInput.trim()
+            ? 'No matching verified cities found. Try another spelling.'
+            : 'No active cities tonight yet. Start typing your city to search.'
+        }
+        isOpen={isCityDropdownOpen}
+        onOpenChange={actionCityDropdownOpenChange}
+        onInputChange={actionCityInputChange}
+        onSelect={actionSelectCity}
+        getKey={getCityOptionKey}
+        getDisplayValue={getCityDisplayValue}
+        selectedOptionKey={selectedCityOption ? getCityOptionKey(selectedCityOption) : undefined}
+        renderOption={(option) => {
+          const subLabel = option.displayName.startsWith(`${option.city}, `)
+            ? option.displayName.slice(option.city.length + 2)
+            : option.country;
+          return (
+            <Row sm className="min-w-0 flex-1">
+              <Icon icon={MapPin} size={IconSize.XS} tone={IconTone.MUTED} />
+              <span className="truncate font-medium text-content-primary">{option.city}</span>
+              {subLabel && <span className="truncate text-caption">{subLabel}</span>}
+            </Row>
+          );
+        }}
+      />
 
       {/* Registration Persona Fields with Auto-Derived maxLength={30} */}
       <InputField

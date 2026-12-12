@@ -8,12 +8,7 @@ import { err, ok, type Result } from '#shared/utils/result';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
 import { FEED_WAVE_PAGE_SIZE } from '../utils/feedWaveConfig';
-import {
-  buildActivitiesFeedQueryKey,
-  flattenFeedPages,
-  type ActivitiesFeedInfiniteData,
-  type ViewerKey,
-} from '../utils/activityCache';
+import { buildActivitiesFeedQueryKey, flattenFeedPages, type ActivitiesFeedInfiniteData } from '../utils/activityCache';
 
 const ACTIVITIES_FEED_CANCEL_GROUP = 'activities:feed';
 
@@ -30,16 +25,11 @@ export interface ActivitiesFeedFilterInput {
   bounds?: string;
 }
 
-function useFeedQueryKey(
-  viewerKey: ViewerKey,
-  userDate: string,
-  filters: ActivitiesFeedFilterInput,
-  pageSize?: number,
-) {
+function useFeedQueryKey(userDate: string, filters: ActivitiesFeedFilterInput, pageSize?: number) {
   const trimmedSearch = filters.q.trim() || undefined;
   return useMemo(
     () =>
-      buildActivitiesFeedQueryKey(viewerKey, {
+      buildActivitiesFeedQueryKey({
         scope: filters.scope,
         city: filters.city,
         region: filters.region,
@@ -54,7 +44,6 @@ function useFeedQueryKey(
         pageSize,
       }),
     [
-      viewerKey,
       filters.scope,
       filters.city,
       filters.region,
@@ -72,7 +61,6 @@ function useFeedQueryKey(
 }
 
 export interface UseActivitiesFeedParams {
-  viewerKey: ViewerKey;
   authLoading: boolean;
   filters: ActivitiesFeedFilterInput;
   /** Disables feed fetching while another view (e.g. spatial map) owns data loading. */
@@ -88,7 +76,6 @@ export interface UseActivitiesFeedParams {
  * with keyset cursor pagination for wave-based infinite scrolling.
  */
 export function useActivitiesFeed({
-  viewerKey,
   authLoading,
   filters,
   enabled = true,
@@ -98,8 +85,8 @@ export function useActivitiesFeed({
   const userDate = getUserTonightDate();
   const trimmedSearch = filters.q.trim() || undefined;
   const pageSize = paginated ? requestedPageSize : undefined;
-  const feedQueryKey = useFeedQueryKey(viewerKey, userDate, filters, pageSize);
-  const canonicalFilterKey = useFeedQueryKey(viewerKey, userDate, filters, undefined);
+  const feedQueryKey = useFeedQueryKey(userDate, filters, pageSize);
+  const canonicalFilterKey = useFeedQueryKey(userDate, filters, undefined);
   const feedContextKey = useMemo(() => JSON.stringify(canonicalFilterKey), [canonicalFilterKey]);
 
   const feedQuery = useInfiniteQuery<

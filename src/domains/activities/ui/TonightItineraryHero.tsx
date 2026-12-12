@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Calendar, RotateCcw } from 'lucide-react';
-import { useModal, useViewport } from '#shared/store/ui';
+import { useModal, useToast, useViewport } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
@@ -12,6 +12,8 @@ import {
   ModalType,
   PlanScope,
   ScopeFilter,
+  SlotAvailabilityStatus,
+  ToastVariant,
   ButtonVariant,
   ButtonSize,
   BadgeVariant,
@@ -101,12 +103,14 @@ interface TonightItineraryHeroProps {
 }
 
 export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHeroProps) {
-  const { slotActivities, loading, isFetching, mySlotsUsed, maxSlots, loadError, refetch } = useTonightItinerary();
+  const { slotActivities, loading, isFetching, mySlotsUsed, maxSlots, loadError, refetch, resolveAvailableSlot } =
+    useTonightItinerary();
   const deletingActivityIds = useDeletingActivityIds();
   const { runDeleteActivity, runMoveSlot, isMovingSlot } = useActivityActions();
   const { scope } = useFeedFilters();
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const openModal = useModal((s) => s.openModal);
+  const triggerToast = useToast((s) => s.triggerToast);
   const user = useAuth((s) => s.user);
   const isGuest = !user;
 
@@ -169,6 +173,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
       address: activity.venueAddress,
       category: activity.category,
       canPlanHere: mySlotsUsed < maxSlots,
+      resolveAvailableSlot: () => resolveAvailableSlot(),
     });
   };
 
@@ -208,15 +213,33 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
     void refetch();
   };
 
-  const actionClickEmptySlot = (slotNumber: number) => () => {
-    if (isGuest) {
-      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
-    } else if (mySlotsUsed < maxSlots) {
+  const actionClickEmptySlot = (slotNumber: number) => async () => {
+    const continueOpenSlot = async () => {
+      const slotRes = await resolveAvailableSlot(slotNumber);
+      if (slotRes.status === SlotAvailabilityStatus.FULL) {
+        triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+        return;
+      }
+      if (slotRes.status === SlotAvailabilityStatus.ERROR) {
+        triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
+        return;
+      }
+
+      const planScope = scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY;
       openModal(ModalType.ADD_ACTIVITY, {
-        scope: scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
-        slot: slotNumber,
+        scope: planScope,
+        slot: slotRes.slot,
       });
+    };
+
+    if (!useAuth.getState().user) {
+      await useModal.getState().openAuthGate(AuthPromptReason.CREATE, {
+        afterAuth: continueOpenSlot,
+      });
+      return;
     }
+
+    await continueOpenSlot();
   };
 
   return (

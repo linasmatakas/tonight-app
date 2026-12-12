@@ -2,10 +2,12 @@ import { useCallback, useMemo } from 'react';
 import {
   Activity,
   AddActivityRequest,
+  AuthPromptReason,
   FeedViewMode,
   MapBounds,
   ModalType,
   PlanScope,
+  PlusOneAction,
   ScopeFilter,
 } from '#shared/types';
 import { useModal, useToast } from '#shared/store/ui';
@@ -17,6 +19,7 @@ import { useActivitiesFeed, type ActivitiesFeedFilterInput } from '../state/useA
 import { useActivitiesMap, type ActivitiesMapFilterInput } from '../state/useActivitiesMap';
 import { useActivityFeedMutations } from '../state/useActivityFeedMutations';
 import {
+  ActivityMutationErrorCode,
   resolveAddActivityFeedback,
   resolveAdoptIdeaFeedback,
   resolveDeleteActivityFeedback,
@@ -32,12 +35,15 @@ import {
 function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { scope, categories, timeWindow, sort, q, past, unpinned, mapBoundsParam } = useFeedFilters();
+  const isCityScope = scope === ScopeFilter.CITY;
+  const activeCity = isCityScope ? (selectedCity?.city ?? '') : '';
+  const activeRegion = isCityScope ? (selectedCity?.region ?? '') : '';
 
   return useMemo(
     () => ({
       scope,
-      city: selectedCity.city,
-      region: selectedCity.region,
+      city: activeCity,
+      region: activeRegion,
       categories,
       timeWindow,
       sort,
@@ -46,7 +52,7 @@ function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
       unpinned: Boolean(unpinned),
       bounds: unpinned ? mapBoundsParam : undefined,
     }),
-    [scope, selectedCity.city, selectedCity.region, categories, timeWindow, sort, q, past, unpinned, mapBoundsParam],
+    [scope, activeCity, activeRegion, categories, timeWindow, sort, q, past, unpinned, mapBoundsParam],
   );
 }
 
@@ -55,16 +61,14 @@ function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
  * the private `useActivitiesFeed` state hook for feed-rendering components.
  */
 export function useActivitiesFeedView() {
-  const user = useAuth((s) => s.user);
   const authLoading = useAuth((s) => s.loading);
   const filters = useActivitiesFeedFiltersInput();
   const { view } = useFeedFilters();
 
   return useActivitiesFeed({
-    viewerKey: user?.id ?? 'guest',
     authLoading,
     filters,
-    enabled: view !== FeedViewMode.MAP,
+    enabled: view !== FeedViewMode.MAP && (filters.scope !== ScopeFilter.CITY || Boolean(filters.city)),
     paginated: true,
   });
 }
@@ -74,31 +78,32 @@ export function useActivitiesFeedView() {
  * (excluding sort) into the private `useActivitiesMap` state hook.
  */
 export function useActivitiesMapView(bounds?: MapBounds, zoom?: number) {
-  const user = useAuth((s) => s.user);
   const authLoading = useAuth((s) => s.loading);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { scope, categories, timeWindow, q, past, view } = useFeedFilters();
+  const isCityScope = scope === ScopeFilter.CITY;
+  const activeCity = isCityScope ? (selectedCity?.city ?? '') : '';
+  const activeRegion = isCityScope ? (selectedCity?.region ?? '') : '';
 
   const filters: ActivitiesMapFilterInput = useMemo(
     () => ({
       scope,
-      city: selectedCity.city,
-      region: selectedCity.region,
+      city: activeCity,
+      region: activeRegion,
       categories,
       timeWindow,
       q,
       past: Boolean(past),
     }),
-    [scope, selectedCity.city, selectedCity.region, categories, timeWindow, q, past],
+    [scope, activeCity, activeRegion, categories, timeWindow, q, past],
   );
 
   return useActivitiesMap({
-    viewerKey: user?.id ?? 'guest',
     authLoading,
     filters,
     bounds,
     zoom,
-    enabled: view === FeedViewMode.MAP,
+    enabled: view === FeedViewMode.MAP && (filters.scope !== ScopeFilter.CITY || Boolean(filters.city)),
   });
 }
 
@@ -108,13 +113,14 @@ export function useActivitiesMapView(bounds?: MapBounds, zoom?: number) {
  * so individual UI components and headless stores stay cleanly decoupled.
  */
 export function useActivityActions() {
-  const user = useAuth((s) => s.user);
-  const token = useAuth((s) => s.token);
+  const getAuthSession = useCallback(() => {
+    const { user, token } = useAuth.getState();
+    return { user, token };
+  }, []);
   const { scope, setScope } = useFeedFilters();
   const { myTonightActivities, addActivity, deleteActivity, moveSlot, isMovingSlot } = useTonightItinerary();
   const { togglePlusOne, adoptIdea } = useActivityFeedMutations({
-    user,
-    token,
+    getAuthSession,
     myTonightActivities,
     addActivity,
   });
@@ -135,7 +141,7 @@ export function useActivityActions() {
   const dispatchFeedback = useCallback(
     (feedback: ActivityMutationFeedback) => {
       if (feedback.authPromptReason) {
-        openModal(ModalType.AUTH, feedback.authPromptReason);
+        openModal(ModalType.AUTH, { reason: feedback.authPromptReason });
       }
       if (feedback.toast) {
         triggerToast(feedback.toast.title, feedback.toast.message, feedback.toast.variant);
@@ -169,8 +175,34 @@ export function useActivityActions() {
   );
 
   const runTogglePlusOne = useCallback(
-    async (id: number): Promise<TogglePlusOneResult> => {
-      const res = await togglePlusOne(id);
+    async (id: number, action: PlusOneAction): Promise<TogglePlusOneResult> => {
+      const wasGuest = !useAuth.getState().user;
+      if (wasGuest) {
+        let postAuthResult: TogglePlusOneResult | undefined;
+        const authenticated = await useModal.getState().openAuthGate(AuthPromptReason.PLUS_ONE, {
+          afterAuth: async () => {
+            const res = await togglePlusOne(id, PlusOneAction.JOIN, { skipOptimistic: true });
+            dispatchFeedback(resolveTogglePlusOneFeedback(res));
+            postAuthResult = res;
+          },
+        });
+        if (!authenticated) {
+          return {
+            ok: false,
+            code: ActivityMutationErrorCode.AUTH_REQUIRED,
+            error: '',
+          };
+        }
+        return (
+          postAuthResult ?? {
+            ok: false,
+            code: ActivityMutationErrorCode.REQUEST_FAILED,
+            error: 'Could not complete +1 action.',
+          }
+        );
+      }
+
+      const res = await togglePlusOne(id, action);
       dispatchFeedback(resolveTogglePlusOneFeedback(res));
       return res;
     },

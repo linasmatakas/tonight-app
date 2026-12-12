@@ -17,8 +17,10 @@ import {
   MapCategoryGroup,
   MoveTonightSlotRequest,
   PlanScope,
+  PlusOneAction,
   ScopeFilter,
   TimeSlot,
+  TogglePlusOneRequest,
   TogglePlusOneResponse,
 } from '#shared/types';
 import { isCategoryValidForScope } from '#shared/data/categories';
@@ -239,12 +241,14 @@ export const getActivityByIdResponseSchema = z.object({
 
 export const togglePlusOneParamsSchema = createIdParamSchema();
 export const togglePlusOneRequestSchema = z.object({
+  action: z.nativeEnum(PlusOneAction),
   userDate: z.string().optional(),
-});
+}) satisfies z.ZodType<TogglePlusOneRequest>;
 export const togglePlusOneResponseSchema = z.object({
   id: z.number().optional(),
   hasPlusOned: z.boolean(),
   plusOnesCount: z.number(),
+  alreadyJoined: z.boolean().optional(),
   inMyTonight: z.boolean().optional(),
   slot: tonightSlotSchema.optional(),
   currentCount: z.number().optional(),

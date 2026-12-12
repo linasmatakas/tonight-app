@@ -2,12 +2,14 @@ import React, { useEffect, useMemo } from 'react';
 import { Clock, History, Search, X } from 'lucide-react';
 import { useDebouncedValue } from '#shared/hooks/useDebouncedValue';
 import { useAppForm, useFormSync } from '#shared/hooks/ui';
-import { useViewport } from '#shared/store/ui';
+import { useModal, useViewport } from '#shared/store/ui';
 import { feedFilterFormSchema, type FeedFilterFormValues } from '#shared/schemas/routes';
+import { useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { getCategoriesForScope } from '#shared/data/categories';
 import {
   type ActivityCategory,
+  AuthPromptReason,
   BadgeSize,
   BadgeVariant,
   ButtonSize,
@@ -62,6 +64,7 @@ export interface ScopeFilterBarProps {
 }
 
 export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
+  const user = useAuth((s) => s.user);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const { filters, updateFilters } = useFeedFilters();
 
@@ -100,9 +103,11 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
   const isDesktop = useViewport((s) => s.isDesktop);
 
   const isHomeScope = activeScope === ScopeFilter.HOME;
+  const cityTabLabel = user && selectedCity ? selectedCity.city : 'My City';
+  const cityTabTitle = !user ? 'Sign in to filter tonight’s plans by your city' : undefined;
   const scopeOptions = useMemo(
-    () => buildFeedScopeOptions(selectedCity.city, isMapView),
-    [selectedCity.city, isMapView],
+    () => buildFeedScopeOptions(cityTabLabel, isMapView, cityTabTitle),
+    [cityTabLabel, isMapView, cityTabTitle],
   );
   const viewOptions = useMemo(() => buildFeedViewOptions(isMobile, isHomeScope), [isMobile, isHomeScope]);
   const categoryOptions = useMemo(
@@ -117,6 +122,20 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
     if (filtered.length !== currentCategories.length) {
       form.resetDependentFields({ categories: filtered });
     }
+  };
+
+  const scopeField = form.getField('scope', { onCustomChange: actionScopeChange });
+
+  const actionSelectScope = (nextScope: ScopeFilter) => {
+    if (nextScope === ScopeFilter.CITY && !useAuth.getState().user) {
+      void useModal.getState().openAuthGate(AuthPromptReason.GENERAL, {
+        afterAuth: async () => {
+          scopeField.onChange(ScopeFilter.CITY);
+        },
+      });
+      return;
+    }
+    scopeField.onChange(nextScope);
   };
 
   const actionClearSearch = () => {
@@ -220,7 +239,8 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
         <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
           <div className="flex items-center lg:flex-1 min-w-0">
             <SegmentedControl<ScopeFilter>
-              {...form.getField('scope', { onCustomChange: actionScopeChange })}
+              {...scopeField}
+              onChange={actionSelectScope}
               aria-label="Activity scope filter"
               options={scopeOptions}
               size={SegmentedControlSize.SM}
@@ -247,7 +267,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
           <Row wrap between sm>
             <Row wrap sm className="min-w-0">
               <h2 className="text-subheading font-bold text-content-primary sm:text-heading">
-                {getFeedScopeHeading(activeScope, selectedCity.city)}
+                {getFeedScopeHeading(activeScope, selectedCity?.city ?? 'Your City')}
               </h2>
               <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS}>
                 {activitiesCount} ideas

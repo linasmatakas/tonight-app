@@ -72,7 +72,7 @@ export function useCityAutocomplete({ query, enabled, debounceMs = 180 }: UseCit
 export interface UseVenueSearchParams {
   query: string;
   city: string;
-  center: Coordinates;
+  center?: Coordinates;
   enabled?: boolean;
   debounceMs?: number;
 }
@@ -97,8 +97,8 @@ export function useVenueSearch({ query, city, center, enabled = true, debounceMs
       'venues',
       city.toLowerCase(),
       debouncedQuery.toLowerCase(),
-      Math.round(center.lat * 100),
-      Math.round(center.lng * 100),
+      center ? Math.round(center.lat * 100) : undefined,
+      center ? Math.round(center.lng * 100) : undefined,
     ],
     enabled: shouldFetch,
     staleTime: 60_000,

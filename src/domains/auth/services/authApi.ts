@@ -1,5 +1,6 @@
 import { api } from '#shared/services/apiClient';
 import { authContracts } from '#shared/schemas/auth';
+import { placesContracts } from '#shared/schemas/places';
 import { VerificationPurpose, RegisterRequestPayload, UpdateProfilePayload, AuthErrorPayload } from '#shared/types';
 
 export const authApi = {
@@ -29,4 +30,12 @@ export const authApi = {
   regenerateAlias: () => api.call(authContracts.regenerateAlias),
 
   logout: (token?: string) => api.call(authContracts.logout, { token }),
+
+  autocompleteCities: (query: string, cancelGroup?: string) => {
+    const trimmed = query.trim();
+    return api.call(placesContracts.autocompleteCities, {
+      query: trimmed ? { q: trimmed } : {},
+      cancelGroup,
+    });
+  },
 };

@@ -8,7 +8,7 @@ export interface AuthSpamWarningBannerProps {
 }
 
 export function AuthSpamWarningBanner({ reason }: AuthSpamWarningBannerProps) {
-  if (!reason) {
+  if (!reason || reason === AuthPromptReason.GENERAL) {
     return <></>;
   }
 

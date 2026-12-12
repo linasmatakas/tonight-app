@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Footprints, X } from 'lucide-react';
 import { useAuth } from '#domains/auth';
 import { ExternalMapLinksBar } from '#domains/places';
-import { ButtonSize, ButtonVariant, IconSize, MapPinItem, PlanScope } from '#shared/types';
+import { ButtonSize, ButtonVariant, IconSize, MapPinItem, PlanScope, PlusOneAction } from '#shared/types';
 import { Button, Icon, IconButton, Row } from '#shared/ui';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { buildTonightItineraryLookup, isActivityInTonightItinerary } from '../utils/activityCache';
@@ -30,7 +30,13 @@ export function MapPinPreviewCard({
 }: MapPinPreviewCardProps): React.ReactElement {
   const user = useAuth((s) => s.user);
   const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
-  const { runTogglePlusOne: actionTogglePlusOne } = useActivityActions();
+  const { runTogglePlusOne } = useActivityActions();
+  const actionTogglePlusOne = async (id: number, action: PlusOneAction) => {
+    const res = await runTogglePlusOne(id, action);
+    if (res.ok && res.deleted) {
+      onClose();
+    }
+  };
 
   const itineraryLookup = useMemo(() => buildTonightItineraryLookup(myTonightActivities), [myTonightActivities]);
   const isDoingThis = isActivityInTonightItinerary(pin, itineraryLookup);

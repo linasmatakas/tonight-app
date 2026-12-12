@@ -18,6 +18,10 @@ import { hasValidCoordinates } from '#shared/utils/geo';
 
 export const MAX_TONIGHT_SLOTS = 3;
 export const ACTIVITIES_QUERY_ROOT = ['activities'] as const;
+export const ACTIVITIES_FEED_PREFIX_KEY = ['activities', 'feed'] as const;
+export const ACTIVITIES_MAP_PREFIX_KEY = ['activities', 'map'] as const;
+export const ACTIVITIES_DETAIL_PREFIX_KEY = ['activities', 'detail'] as const;
+export const MY_TONIGHT_PREFIX_KEY = ['activities', 'my-tonight'] as const;
 
 export type ViewerKey = string | number;
 export type ActivitiesFeedInfiniteData = InfiniteData<GetActivitiesResponse, string | undefined>;
@@ -37,10 +41,6 @@ export interface ActivitiesFeedQueryFilters {
   pageSize?: number;
 }
 
-export function buildActivitiesFeedPrefixKey(viewerKey: ViewerKey) {
-  return ['activities', 'feed', viewerKey] as const;
-}
-
 export interface ActivitiesMapQueryFilters {
   scope: ScopeFilter;
   city: string;
@@ -54,13 +54,9 @@ export interface ActivitiesMapQueryFilters {
   zoom?: number;
 }
 
-export function buildActivitiesMapPrefixKey(viewerKey: ViewerKey) {
-  return ['activities', 'map', viewerKey] as const;
-}
-
-export function buildActivitiesMapQueryKey(viewerKey: ViewerKey, filters: ActivitiesMapQueryFilters) {
+export function buildActivitiesMapQueryKey(filters: ActivitiesMapQueryFilters) {
   return [
-    ...buildActivitiesMapPrefixKey(viewerKey),
+    ...ACTIVITIES_MAP_PREFIX_KEY,
     {
       scope: filters.scope,
       city: filters.city,
@@ -83,9 +79,9 @@ export function buildActivitiesMapQueryKey(viewerKey: ViewerKey, filters: Activi
   ] as const;
 }
 
-export function buildActivitiesFeedQueryKey(viewerKey: ViewerKey, filters: ActivitiesFeedQueryFilters) {
+export function buildActivitiesFeedQueryKey(filters: ActivitiesFeedQueryFilters) {
   return [
-    ...buildActivitiesFeedPrefixKey(viewerKey),
+    ...ACTIVITIES_FEED_PREFIX_KEY,
     {
       scope: filters.scope,
       city: filters.city,
@@ -124,15 +120,11 @@ export function flattenFeedPages(data: ActivitiesFeedInfiniteData | undefined): 
 }
 
 export function buildMyTonightQueryKey(viewerKey: ViewerKey, userDate: string) {
-  return ['activities', 'my-tonight', viewerKey, userDate] as const;
+  return [...MY_TONIGHT_PREFIX_KEY, viewerKey, userDate] as const;
 }
 
-export function buildActivityDetailPrefixKey(viewerKey: ViewerKey) {
-  return ['activities', 'detail', viewerKey] as const;
-}
-
-export function buildActivityDetailQueryKey(viewerKey: ViewerKey, activityId: number) {
-  return [...buildActivityDetailPrefixKey(viewerKey), activityId] as const;
+export function buildActivityDetailQueryKey(activityId: number) {
+  return [...ACTIVITIES_DETAIL_PREFIX_KEY, activityId] as const;
 }
 
 export function matchesFeedQueryFilters(activity: Activity, filters: ActivitiesFeedQueryFilters | undefined): boolean {
@@ -202,6 +194,26 @@ export function prependActivityToFeed(
 
 const TONIGHT_SLOTS = [1, 2, 3] as const;
 
+/**
+ * Resolves the target tonight slot (1–3): keeps `preferredSlot` when it is still
+ * open, otherwise selects the first available slot, or returns `undefined` when full.
+ */
+export function findAvailableTonightSlot(activities: readonly Activity[], preferredSlot?: number): number | undefined {
+  if (activities.length >= MAX_TONIGHT_SLOTS) {
+    return undefined;
+  }
+  const usedSlots = new Set(activities.map((item) => item.slot));
+  if (
+    preferredSlot !== undefined &&
+    preferredSlot >= 1 &&
+    preferredSlot <= MAX_TONIGHT_SLOTS &&
+    !usedSlots.has(preferredSlot)
+  ) {
+    return preferredSlot;
+  }
+  return TONIGHT_SLOTS.find((slot) => !usedSlots.has(slot));
+}
+
 export function upsertActivityInItinerary(
   prev: GetMyTonightActivitiesResponse | undefined,
   activity: Activity,
@@ -245,26 +257,21 @@ export function swapItinerarySlots(
 
 export interface TonightItineraryLookup {
   ids: ReadonlySet<number>;
-  titles: ReadonlySet<string>;
 }
 
 export function buildTonightItineraryLookup(activities: readonly Activity[]): TonightItineraryLookup {
   const ids = new Set<number>();
-  const titles = new Set<string>();
   for (const activity of activities) {
     ids.add(activity.id);
-    titles.add(activity.title.toLowerCase());
   }
-  return { ids, titles };
+  return { ids };
 }
 
 export function isActivityInTonightItinerary(activity: Activity, lookup: TonightItineraryLookup): boolean {
   if (activity.isExpired) {
     return false;
   }
-  return (
-    Boolean(activity.hasPlusOned) || lookup.ids.has(activity.id) || lookup.titles.has(activity.title.toLowerCase())
-  );
+  return Boolean(activity.hasPlusOned) || lookup.ids.has(activity.id);
 }
 
 function applyOptimisticPlusOneToFeed(
@@ -363,6 +370,46 @@ function applyServerPlusOneToMap(
   };
 }
 
+function removeActivityFromFeed(
+  prev: ActivitiesFeedInfiniteData | undefined,
+  activityId: number,
+): ActivitiesFeedInfiniteData | undefined {
+  if (!prev) {
+    return prev;
+  }
+  const wasPresent = prev.pages.some((page) => page.activities.some((activity) => activity.id === activityId));
+  if (!wasPresent) {
+    return prev;
+  }
+  return {
+    ...prev,
+    pages: prev.pages.map((page) => ({
+      ...page,
+      totalCount: typeof page.totalCount === 'number' ? Math.max(0, page.totalCount - 1) : page.totalCount,
+      activities: page.activities.filter((activity) => activity.id !== activityId),
+    })),
+  };
+}
+
+function removeActivityFromMap(
+  prev: GetActivitiesMapResponse | undefined,
+  activityId: number,
+): GetActivitiesMapResponse | undefined {
+  if (!prev || prev.mode !== ActivityMapMode.PINS) {
+    return prev;
+  }
+  const nextPins = prev.pins.filter((pin) => pin.id !== activityId);
+  if (nextPins.length === prev.pins.length) {
+    return prev;
+  }
+  return {
+    ...prev,
+    pins: nextPins,
+    totalCount: Math.max(0, prev.totalCount - 1),
+    totalInBounds: Math.max(0, prev.totalInBounds - 1),
+  };
+}
+
 export interface OptimisticPlusOneCacheParams {
   viewerKey: ViewerKey;
   activityId: number;
@@ -377,6 +424,206 @@ export interface OptimisticPlusOneCacheTransaction {
 }
 
 /**
+ * Writes authoritative server +1 counts and participation flags into all active
+ * feed, map, and detail caches in place (removing the item completely when
+ * leaving a solo plan deletes it on the server), then invalidates only the
+ * user's tonight itinerary so current feed ordering stays stable.
+ */
+export function commitServerPlusOneCache(
+  queryClient: QueryClient,
+  {
+    activityId,
+    viewerKey,
+    userDate,
+    plusOnesCount,
+    hasPlusOned,
+  }: {
+    activityId: number;
+    viewerKey: ViewerKey;
+    userDate: string;
+    plusOnesCount: number;
+    hasPlusOned: boolean;
+  },
+): void {
+  const detailQueryKey = buildActivityDetailQueryKey(activityId);
+  const itineraryQueryKey = buildMyTonightQueryKey(viewerKey, userDate);
+  const wasDeleted = !hasPlusOned && plusOnesCount === 0;
+
+  if (wasDeleted) {
+    queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: ACTIVITIES_FEED_PREFIX_KEY }, (prev) =>
+      removeActivityFromFeed(prev, activityId),
+    );
+    queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: ACTIVITIES_MAP_PREFIX_KEY }, (prev) =>
+      removeActivityFromMap(prev, activityId),
+    );
+    queryClient.removeQueries({ queryKey: detailQueryKey, exact: true });
+  } else {
+    queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: ACTIVITIES_FEED_PREFIX_KEY }, (prev) =>
+      applyServerPlusOneToFeed(prev, activityId, plusOnesCount, hasPlusOned),
+    );
+    queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: ACTIVITIES_MAP_PREFIX_KEY }, (prev) =>
+      applyServerPlusOneToMap(prev, activityId, plusOnesCount, hasPlusOned),
+    );
+    queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
+      prev
+        ? {
+            ...prev,
+            plusOnesCount,
+            hasPlusOned,
+          }
+        : prev,
+    );
+  }
+  void queryClient.invalidateQueries({
+    queryKey: itineraryQueryKey,
+  });
+}
+
+/**
+ * Syncs viewer-specific `hasPlusOned`, `isAuthor`, and `plusOnesCount` flags from
+ * the authoritative tonight itinerary into all cached feed, map, and detail queries
+ * in place — keeping current feed ordering and scroll position untouched.
+ */
+export function syncItineraryFlagsToFeedCache(
+  queryClient: QueryClient,
+  itineraryActivities: readonly Activity[],
+): void {
+  if (itineraryActivities.length === 0) {
+    return;
+  }
+
+  const byId = new Map<number, Activity>();
+  for (const item of itineraryActivities) {
+    byId.set(item.id, item);
+  }
+
+  queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: ACTIVITIES_FEED_PREFIX_KEY }, (prev) => {
+    if (!prev) {
+      return prev;
+    }
+    let changed = false;
+    const nextPages = prev.pages.map((page) => {
+      let pageChanged = false;
+      const nextActivities = page.activities.map((activity) => {
+        const match = byId.get(activity.id);
+        if (!match) {
+          return activity;
+        }
+        const nextIsAuthor = Boolean(match.isAuthor);
+        if (
+          activity.hasPlusOned === true &&
+          Boolean(activity.isAuthor) === nextIsAuthor &&
+          activity.plusOnesCount === match.plusOnesCount
+        ) {
+          return activity;
+        }
+        pageChanged = true;
+        changed = true;
+        return {
+          ...activity,
+          hasPlusOned: true,
+          isAuthor: nextIsAuthor,
+          plusOnesCount: match.plusOnesCount,
+        };
+      });
+      return pageChanged ? { ...page, activities: nextActivities } : page;
+    });
+    return changed ? { ...prev, pages: nextPages } : prev;
+  });
+
+  queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: ACTIVITIES_MAP_PREFIX_KEY }, (prev) => {
+    if (!prev || prev.mode !== ActivityMapMode.PINS) {
+      return prev;
+    }
+    let changed = false;
+    const nextPins = prev.pins.map((pin) => {
+      const match = byId.get(pin.id);
+      if (!match) {
+        return pin;
+      }
+      const nextIsAuthor = Boolean(match.isAuthor);
+      if (
+        pin.hasPlusOned === true &&
+        Boolean(pin.isAuthor) === nextIsAuthor &&
+        pin.plusOnesCount === match.plusOnesCount
+      ) {
+        return pin;
+      }
+      changed = true;
+      return {
+        ...pin,
+        hasPlusOned: true,
+        isAuthor: nextIsAuthor,
+        plusOnesCount: match.plusOnesCount,
+      };
+    });
+    return changed ? { ...prev, pins: nextPins } : prev;
+  });
+
+  for (const [id, match] of byId) {
+    queryClient.setQueryData<Activity>(buildActivityDetailQueryKey(id), (prev) => {
+      if (!prev) {
+        return prev;
+      }
+      const nextIsAuthor = Boolean(match.isAuthor);
+      if (
+        prev.hasPlusOned === true &&
+        Boolean(prev.isAuthor) === nextIsAuthor &&
+        prev.plusOnesCount === match.plusOnesCount
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        hasPlusOned: true,
+        isAuthor: nextIsAuthor,
+        plusOnesCount: match.plusOnesCount,
+      };
+    });
+  }
+}
+
+/**
+ * Clears viewer-specific `hasPlusOned` and `isAuthor` flags across public
+ * activity caches in place and removes private itinerary queries so login,
+ * logout, and account switches never flash stale ownership or reset scroll/waves.
+ */
+export function clearViewerActivityFlags(queryClient: QueryClient): void {
+  queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: ACTIVITIES_FEED_PREFIX_KEY }, (prev) => {
+    if (!prev) {
+      return prev;
+    }
+    return {
+      ...prev,
+      pages: prev.pages.map((page) => ({
+        ...page,
+        activities: page.activities.map((activity) =>
+          activity.hasPlusOned || activity.isAuthor ? { ...activity, hasPlusOned: false, isAuthor: false } : activity,
+        ),
+      })),
+    };
+  });
+
+  queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: ACTIVITIES_MAP_PREFIX_KEY }, (prev) => {
+    if (!prev || prev.mode !== ActivityMapMode.PINS) {
+      return prev;
+    }
+    return {
+      ...prev,
+      pins: prev.pins.map((pin) =>
+        pin.hasPlusOned || pin.isAuthor ? { ...pin, hasPlusOned: false, isAuthor: false } : pin,
+      ),
+    };
+  });
+
+  queryClient.setQueriesData<Activity>({ queryKey: ACTIVITIES_DETAIL_PREFIX_KEY }, (prev) =>
+    prev && (prev.hasPlusOned || prev.isAuthor) ? { ...prev, hasPlusOned: false, isAuthor: false } : prev,
+  );
+
+  queryClient.removeQueries({ queryKey: MY_TONIGHT_PREFIX_KEY });
+}
+
+/**
  * Snapshots matching feed, map, detail, and itinerary caches, applies optimistic +1 state
  * across all of them, and returns synchronous `rollback` and `commit` finalizers.
  */
@@ -384,24 +631,22 @@ export function applyOptimisticPlusOneCache(
   queryClient: QueryClient,
   { viewerKey, activityId, userDate, wasPlusOned, targetActivity }: OptimisticPlusOneCacheParams,
 ): OptimisticPlusOneCacheTransaction {
-  const feedPrefixKey = buildActivitiesFeedPrefixKey(viewerKey);
-  const mapPrefixKey = buildActivitiesMapPrefixKey(viewerKey);
-  const detailQueryKey = buildActivityDetailQueryKey(viewerKey, activityId);
+  const detailQueryKey = buildActivityDetailQueryKey(activityId);
   const itineraryQueryKey = buildMyTonightQueryKey(viewerKey, userDate);
 
   const previousFeeds = queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
-    queryKey: feedPrefixKey,
+    queryKey: ACTIVITIES_FEED_PREFIX_KEY,
   });
   const previousMaps = queryClient.getQueriesData<GetActivitiesMapResponse>({
-    queryKey: mapPrefixKey,
+    queryKey: ACTIVITIES_MAP_PREFIX_KEY,
   });
   const previousDetail = queryClient.getQueryData<Activity>(detailQueryKey);
   const previousItinerary = queryClient.getQueryData<GetMyTonightActivitiesResponse>(itineraryQueryKey);
 
-  queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
+  queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: ACTIVITIES_FEED_PREFIX_KEY }, (prev) =>
     applyOptimisticPlusOneToFeed(prev, activityId, wasPlusOned),
   );
-  queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: mapPrefixKey }, (prev) =>
+  queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: ACTIVITIES_MAP_PREFIX_KEY }, (prev) =>
     applyOptimisticPlusOneToMap(prev, activityId, wasPlusOned),
   );
   queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
@@ -442,22 +687,13 @@ export function applyOptimisticPlusOneCache(
       }
     },
     commit: (plusOnesCount, hasPlusOned) => {
-      queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: feedPrefixKey }, (prev) =>
-        applyServerPlusOneToFeed(prev, activityId, plusOnesCount, hasPlusOned),
-      );
-      queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: mapPrefixKey }, (prev) =>
-        applyServerPlusOneToMap(prev, activityId, plusOnesCount, hasPlusOned),
-      );
-      queryClient.setQueryData<Activity>(detailQueryKey, (prev) =>
-        prev
-          ? {
-              ...prev,
-              plusOnesCount,
-              hasPlusOned,
-            }
-          : prev,
-      );
-      void queryClient.invalidateQueries({ queryKey: itineraryQueryKey });
+      commitServerPlusOneCache(queryClient, {
+        activityId,
+        viewerKey,
+        userDate,
+        plusOnesCount,
+        hasPlusOned,
+      });
     },
   };
 }

@@ -33,7 +33,7 @@ export interface SaveNotificationSettingsOutcome {
 
 export interface UseNotificationSettingsParams {
   user?: User;
-  city: string;
+  city?: string;
   onUserUpdated: (user: User) => void;
 }
 
@@ -108,7 +108,7 @@ export function useNotificationSettings({ user, city, onUserUpdated }: UseNotifi
       }
 
       const res = await notificationsApi.sendTestNotification({
-        city,
+        city: city ?? '',
         time: reminderTime,
         subscription: currentSub,
       });

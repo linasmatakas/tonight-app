@@ -3,7 +3,6 @@ import { MapPin, Search, Check, Loader2, RotateCcw } from 'lucide-react';
 import { useToast } from '#shared/store/ui';
 import {
   CityOption,
-  CitySelectorPayload,
   BaseModalProps,
   ButtonVariant,
   ButtonSize,
@@ -23,14 +22,15 @@ import { useSelectedCity } from '../store/useSelectedCity';
 import { useCityAutocomplete } from '../state/usePlacesSearch';
 import { Modal, InputField, Label, SelectableItem, Badge, Button, Notice, Stack, Row, Icon } from '#shared/ui';
 
-export type CitySelectorModalProps = BaseModalProps<CitySelectorPayload>;
+export type CitySelectorModalProps = BaseModalProps;
 
-export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: CitySelectorModalProps) {
+export function CitySelectorModal({ isOpen, onClose, onExitComplete }: CitySelectorModalProps) {
   const triggerToast = useToast((s) => s.triggerToast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const setSelectedCity = useSelectedCity((s) => s.setSelectedCity);
+  const selectCity = useSelectedCity((s) => s.selectCity);
 
-  const [searchQuery, setSearchQuery] = useState(payload?.initialQuery || '');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [savingCityKey, setSavingCityKey] = useState<string | undefined>(undefined);
   const {
     results: autocompleteResults,
     isLoading,
@@ -42,8 +42,28 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
     debounceMs: 280,
   });
 
-  const actionSelectCity = (city: CityOption) => () => {
-    setSelectedCity(city);
+  const isSaving = savingCityKey !== undefined;
+
+  const actionClose = () => {
+    if (isSaving) {
+      return;
+    }
+    onClose();
+  };
+
+  const actionSelectCity = (city: CityOption, cityKey: string) => async () => {
+    if (isSaving) {
+      return;
+    }
+    setSavingCityKey(cityKey);
+    const res = await selectCity(city);
+    setSavingCityKey(undefined);
+
+    if (!res.ok) {
+      triggerToast('Couldn’t save city', res.error || 'Please try again.', ToastVariant.ERROR);
+      return;
+    }
+
     onClose();
     triggerToast(`Location updated to ${city.displayName} 📍`, undefined, ToastVariant.SUCCESS);
   };
@@ -59,7 +79,7 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={actionClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.MD}
       icon={<Icon icon={MapPin} size={IconSize.MD} />}
@@ -77,6 +97,7 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
           aria-label="Search destination city"
           value={searchQuery}
           onChange={actionChangeSearch}
+          disabled={isSaving}
           placeholder="Type city name (e.g. Austin, Paris, Tokyo)..."
           leftElement={<Icon icon={Search} size={IconSize.MD} tone={IconTone.MUTED} />}
           rightElement={isLoading ? <Icon icon={Loader2} size={IconSize.MD} tone={IconTone.ACCENT} spin /> : undefined}
@@ -121,22 +142,29 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
           <Stack xs>
             {autocompleteResults.length === 0 && !isLoading && !searchError ? (
               <div className="p-4 text-center text-body-muted">
-                No autocompleted cities match "{searchQuery}". Please search a recognized city or town.
+                {searchQuery.trim()
+                  ? `No autocompleted cities match "${searchQuery}". Please search a recognized city or town.`
+                  : 'No active cities tonight yet. Start typing above to search any city.'}
               </div>
             ) : (
               autocompleteResults.map((c, idx) => {
-                const isSelected =
+                const cityKey = `${c.city}-${c.region}-${c.country}-${idx}`;
+                const isSelected = Boolean(
+                  selectedCity &&
                   selectedCity.city.toLowerCase() === c.city.toLowerCase() &&
-                  selectedCity.country.toLowerCase() === c.country.toLowerCase();
+                  selectedCity.country.toLowerCase() === c.country.toLowerCase(),
+                );
+                const isSavingThis = savingCityKey === cityKey;
                 const subLabel = c.displayName.startsWith(`${c.city}, `)
                   ? c.displayName.slice(c.city.length + 2)
                   : c.country;
                 return (
                   <SelectableItem
-                    key={`${c.city}-${c.region}-${c.country}-${idx}`}
+                    key={cityKey}
                     variant={SelectableItemVariant.TILE}
                     isSelected={isSelected}
-                    onClick={actionSelectCity(c)}
+                    disabled={isSaving}
+                    onClick={actionSelectCity(c, cityKey)}
                     icon={
                       <Icon icon={MapPin} size={IconSize.SM} tone={isSelected ? IconTone.ACCENT : IconTone.MUTED} />
                     }
@@ -151,7 +179,13 @@ export function CitySelectorModal({ isOpen, onClose, payload, onExitComplete }: 
                       </Row>
                     }
                     sublabel={subLabel}
-                    badge={isSelected ? <Icon icon={Check} size={IconSize.MD} tone={IconTone.ACCENT} /> : undefined}
+                    badge={
+                      isSavingThis ? (
+                        <Icon icon={Loader2} size={IconSize.MD} tone={IconTone.ACCENT} spin />
+                      ) : isSelected ? (
+                        <Icon icon={Check} size={IconSize.MD} tone={IconTone.ACCENT} />
+                      ) : undefined
+                    }
                     className="w-full"
                   />
                 );

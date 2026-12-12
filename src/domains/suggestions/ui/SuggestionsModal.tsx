@@ -16,6 +16,7 @@ import {
   ButtonSize,
   SuggestionsModalPayload,
   BaseModalProps,
+  SlotAvailabilityStatus,
   ToastVariant,
   SegmentedControlSize,
   BadgeVariant,
@@ -49,12 +50,9 @@ const MOOD_CHIP_ACCENT = 'bg-content-primary text-app-surface font-semibold shad
 export type SuggestionsModalProps = BaseModalProps<SuggestionsModalPayload>;
 
 export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: SuggestionsModalProps) {
-  const openModal = useModal((s) => s.openModal);
   const triggerToast = useToast((s) => s.triggerToast);
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { addActivity, mySlotsUsed, maxSlots, myTonightActivities } = useTonightItinerary();
-  const user = useAuth((s) => s.user);
-  const isGuest = !user;
+  const { addActivity, mySlotsUsed, maxSlots, myTonightActivities, resolveAvailableSlot } = useTonightItinerary();
 
   const [isLockingId, setIsLockingId] = useState<string>();
 
@@ -71,7 +69,7 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
     selectMood,
     resetAi,
     viewAllMoves,
-  } = useSuggestionsState(payload?.initialScope ?? ScopeFilter.CITY, selectedCity.city);
+  } = useSuggestionsState(payload?.initialScope ?? ScopeFilter.CITY, selectedCity?.city ?? '');
 
   const actionGenerateAi = async () => {
     const outcome = await generateAi();
@@ -97,52 +95,83 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
   }, [pickRandomSuggestion, triggerToast]);
 
   const actionLockIn = async (item: SuggestionItem) => {
-    if (isGuest) {
-      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+    const wasGuest = !useAuth.getState().user;
+    if (wasGuest) {
+      const authenticated = await useModal.getState().openAuthGate(AuthPromptReason.CREATE);
+      if (!authenticated) {
+        return;
+      }
+    }
+
+    const slotRes = await resolveAvailableSlot();
+    if (slotRes.status === SlotAvailabilityStatus.FULL) {
+      useToast
+        .getState()
+        .triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+      return;
+    }
+    if (slotRes.status === SlotAvailabilityStatus.ERROR) {
+      useToast.getState().triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
       return;
     }
 
-    if (mySlotsUsed >= maxSlots) {
-      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
-      return;
+    if (!wasGuest) {
+      setIsLockingId(item.id);
     }
-
-    setIsLockingId(item.id);
+    const activeCity = useSelectedCity.getState().selectedCity;
     const res = await addActivity({
       title: item.title,
       category: item.category,
       scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
       venueOrPlace: item.venueOrPlace,
       vibe: item.vibe,
-      city: selectedCity.city,
-      region: selectedCity.region,
+      city: activeCity?.city,
+      region: activeCity?.region,
+      slot: slotRes.slot,
     });
-    setIsLockingId(undefined);
+    if (!wasGuest) {
+      setIsLockingId(undefined);
+    }
 
     if (res.ok) {
-      triggerToast('Locked in for tonite! 🌙', `"${item.title}" added to your 3 slots`, ToastVariant.SUCCESS);
-      onClose();
+      useToast
+        .getState()
+        .triggerToast('Locked in for tonite! 🌙', `"${item.title}" added to your 3 slots`, ToastVariant.SUCCESS);
+      if (!wasGuest) {
+        onClose();
+      }
     } else {
-      triggerToast('Could not add plan', res.error || 'Please try again.', ToastVariant.ERROR);
+      useToast.getState().triggerToast('Could not add plan', res.error || 'Please try again.', ToastVariant.ERROR);
     }
   };
 
-  const actionCustomize = (item: SuggestionItem) => {
-    if (isGuest) {
-      openModal(ModalType.AUTH, AuthPromptReason.CREATE);
+  const actionCustomize = async (item: SuggestionItem) => {
+    const wasGuest = !useAuth.getState().user;
+    if (wasGuest) {
+      const authenticated = await useModal.getState().openAuthGate(AuthPromptReason.CREATE);
+      if (!authenticated) {
+        return;
+      }
+    }
+
+    const slotRes = await resolveAvailableSlot();
+    if (slotRes.status === SlotAvailabilityStatus.FULL) {
+      useToast
+        .getState()
+        .triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+      return;
+    }
+    if (slotRes.status === SlotAvailabilityStatus.ERROR) {
+      useToast.getState().triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
       return;
     }
 
-    if (mySlotsUsed >= maxSlots) {
-      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
-      return;
-    }
-
-    openModal(ModalType.ADD_ACTIVITY, {
+    useModal.getState().openModal(ModalType.ADD_ACTIVITY, {
       title: item.title,
       category: item.category,
       venueOrPlace: item.venueOrPlace,
       scope: modalScope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY,
+      slot: slotRes.slot,
     });
   };
 
@@ -199,7 +228,7 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
               },
               {
                 value: ScopeFilter.CITY,
-                label: `Out in ${selectedCity.city}`,
+                label: selectedCity ? `Out in ${selectedCity.city}` : 'Out in My City',
                 icon: <Icon icon={Building2} size={IconSize.SM} />,
               },
               {

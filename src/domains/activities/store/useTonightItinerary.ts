@@ -1,20 +1,28 @@
 import { useCallback, useMemo, useRef } from 'react';
-import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AddActivityRequest, GetMyTonightActivitiesResponse } from '#shared/types';
+import { useMutation, useMutationState, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import {
+  AddActivityRequest,
+  GetMyTonightActivitiesResponse,
+  SlotAvailabilityStatus,
+  type AvailableSlotResult,
+} from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { activitiesApi } from '../services/activitiesApi';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { useAuth } from '#domains/auth';
 import {
+  ACTIVITIES_FEED_PREFIX_KEY,
   ACTIVITIES_QUERY_ROOT,
   MAX_TONIGHT_SLOTS,
-  buildActivitiesFeedPrefixKey,
   buildMyTonightQueryKey,
+  clearViewerActivityFlags,
+  findAvailableTonightSlot,
   matchesFeedQueryFilters,
   prependActivityToFeed,
   removeActivityFromItinerary,
   swapItinerarySlots,
+  syncItineraryFlagsToFeedCache,
   upsertActivityInItinerary,
   type ActivitiesFeedInfiniteData,
   type ActivitiesFeedQueryFilters,
@@ -28,6 +36,65 @@ import {
 
 const ACTIVITIES_MY_TONIGHT_CANCEL_GROUP = 'activities:my-tonight';
 const DELETE_ACTIVITY_MUTATION_KEY = ['activities', 'delete'] as const;
+
+async function fetchMyTonightItinerary(
+  queryClient: QueryClient,
+  userDate: string,
+): Promise<GetMyTonightActivitiesResponse> {
+  const res = await activitiesApi.getMyTonightActivities(userDate, ACTIVITIES_MY_TONIGHT_CANCEL_GROUP);
+  if (!res.ok) {
+    throw res.error;
+  }
+  syncItineraryFlagsToFeedCache(queryClient, res.data.activities);
+  return res.data;
+}
+
+/**
+ * Ensures the signed-in user's live tonight itinerary is loaded and resolves
+ * either the requested `preferredSlot` (when free) or the first available slot (1–3).
+ * Returns `SlotAvailabilityStatus.FULL` when all 3 slots are occupied.
+ */
+export async function resolveAvailableTonightSlot(
+  queryClient: QueryClient,
+  preferredSlot?: number,
+): Promise<AvailableSlotResult> {
+  const { user: activeUser, token: activeToken } = useAuth.getState();
+  if (!activeToken || !activeUser) {
+    return {
+      status: SlotAvailabilityStatus.ERROR,
+      error: 'Please sign in to check your tonight slots.',
+    };
+  }
+
+  const currentDate = getUserTonightDate();
+  const queryKey = buildMyTonightQueryKey(activeUser.id, currentDate);
+
+  try {
+    const data = await queryClient.ensureQueryData<GetMyTonightActivitiesResponse>({
+      queryKey,
+      queryFn: () => fetchMyTonightItinerary(queryClient, currentDate),
+    });
+
+    const availableSlot = findAvailableTonightSlot(data.activities, preferredSlot);
+    if (availableSlot === undefined) {
+      return { status: SlotAvailabilityStatus.FULL };
+    }
+    return { status: SlotAvailabilityStatus.AVAILABLE, slot: availableSlot };
+  } catch (err) {
+    return {
+      status: SlotAvailabilityStatus.ERROR,
+      error: extractErrorMessage(err, 'Could not verify your tonight slots. Please try again.'),
+    };
+  }
+}
+
+/**
+ * Resets viewer-specific participation flags and private itinerary queries
+ * when authentication identity changes, keeping public feed & map caches mounted.
+ */
+export function resetActivityViewerCache(queryClient: QueryClient): void {
+  clearViewerActivityFlags(queryClient);
+}
 
 /**
  * Subscribes strictly to currently pending itinerary delete mutation IDs
@@ -68,13 +135,7 @@ export function useTonightItinerary() {
   const myTonightQuery = useQuery<GetMyTonightActivitiesResponse>({
     queryKey: myTonightQueryKey,
     enabled: !authLoading && isAuthenticated,
-    queryFn: async () => {
-      const res = await activitiesApi.getMyTonightActivities(userDate, ACTIVITIES_MY_TONIGHT_CANCEL_GROUP);
-      if (!res.ok) {
-        throw res.error;
-      }
-      return res.data;
-    },
+    queryFn: () => fetchMyTonightItinerary(queryClient, userDate),
   });
 
   const myTonightActivities = useMemo(
@@ -91,9 +152,15 @@ export function useTonightItinerary() {
     await queryClient.invalidateQueries({ queryKey: ACTIVITIES_QUERY_ROOT });
   }, [queryClient]);
 
+  const resolveAvailableSlot = useCallback(
+    (preferredSlot?: number): Promise<AvailableSlotResult> => resolveAvailableTonightSlot(queryClient, preferredSlot),
+    [queryClient],
+  );
+
   const addActivityMutation = useMutation({
     mutationFn: async (payload: AddActivityRequest): Promise<AddActivityResult> => {
-      if (!token || !user) {
+      const { user: activeUser, token: activeToken } = useAuth.getState();
+      if (!activeToken || !activeUser) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,
@@ -101,7 +168,13 @@ export function useTonightItinerary() {
         };
       }
 
-      if (myTonightActivities.length >= MAX_TONIGHT_SLOTS) {
+      const currentDate = getUserTonightDate();
+      const activeViewerKey = activeUser.id;
+      const liveItinerary =
+        queryClient.getQueryData<GetMyTonightActivitiesResponse>(buildMyTonightQueryKey(activeViewerKey, currentDate))
+          ?.activities ?? [];
+
+      if (liveItinerary.length >= MAX_TONIGHT_SLOTS) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.SLOTS_FULL,
@@ -109,28 +182,29 @@ export function useTonightItinerary() {
         };
       }
 
-      const currentDate = getUserTonightDate();
       const addRes = await activitiesApi.addActivity({
         ...payload,
         date: currentDate,
-        useAlias: payload.useAlias !== undefined ? payload.useAlias : user.useAlias !== false,
+        useAlias: payload.useAlias !== undefined ? payload.useAlias : activeUser.useAlias !== false,
       });
 
       if (!addRes.ok) {
         return {
           ok: false,
-          code: ActivityMutationErrorCode.REQUEST_FAILED,
+          code:
+            addRes.error.data?.code === 'LIMIT_REACHED'
+              ? ActivityMutationErrorCode.SLOTS_FULL
+              : ActivityMutationErrorCode.REQUEST_FAILED,
           error: extractErrorMessage(addRes.error, 'Failed to add activity'),
         };
       }
 
       const created = addRes.data.activity;
 
-      const feedPrefix = buildActivitiesFeedPrefixKey(viewerKey);
       for (const [queryKey] of queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
-        queryKey: feedPrefix,
+        queryKey: ACTIVITIES_FEED_PREFIX_KEY,
       })) {
-        const cachedFilters = queryKey[3] as ActivitiesFeedQueryFilters | undefined;
+        const cachedFilters = queryKey[2] as ActivitiesFeedQueryFilters | undefined;
         if (matchesFeedQueryFilters(created, cachedFilters)) {
           queryClient.setQueryData<ActivitiesFeedInfiniteData>(queryKey, (prev) =>
             prependActivityToFeed(prev, created),
@@ -138,19 +212,26 @@ export function useTonightItinerary() {
         }
       }
 
-      queryClient.setQueryData<GetMyTonightActivitiesResponse>(buildMyTonightQueryKey(viewerKey, currentDate), (prev) =>
-        upsertActivityInItinerary(prev, {
-          ...created,
-          slot: created.slot ?? payload.slot,
-        }),
+      queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+        buildMyTonightQueryKey(activeViewerKey, currentDate),
+        (prev) =>
+          upsertActivityInItinerary(prev, {
+            ...created,
+            slot: created.slot ?? payload.slot,
+          }),
       );
 
       void queryClient.invalidateQueries({ queryKey: ACTIVITIES_QUERY_ROOT });
 
+      const slotsRemaining =
+        typeof addRes.data.remaining === 'number'
+          ? addRes.data.remaining
+          : Math.max(0, MAX_TONIGHT_SLOTS - (liveItinerary.length + 1));
+
       return {
         ok: true,
         activity: created,
-        slotsRemaining: Math.max(0, MAX_TONIGHT_SLOTS - (myTonightActivities.length + 1)),
+        slotsRemaining,
       };
     },
   });
@@ -160,7 +241,8 @@ export function useTonightItinerary() {
   const deleteActivityMutation = useMutation({
     mutationKey: DELETE_ACTIVITY_MUTATION_KEY,
     mutationFn: async (id: number): Promise<DeleteActivityResult> => {
-      if (!token || !user) {
+      const { user: activeUser, token: activeToken } = useAuth.getState();
+      if (!activeToken || !activeUser) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,
@@ -177,8 +259,10 @@ export function useTonightItinerary() {
         };
       }
 
-      queryClient.setQueryData<GetMyTonightActivitiesResponse>(myTonightQueryKey, (prev) =>
-        prev ? removeActivityFromItinerary(prev, id) : prev,
+      const currentDate = getUserTonightDate();
+      queryClient.setQueryData<GetMyTonightActivitiesResponse>(
+        buildMyTonightQueryKey(activeUser.id, currentDate),
+        (prev) => (prev ? removeActivityFromItinerary(prev, id) : prev),
       );
       void refreshActivities();
 
@@ -193,7 +277,8 @@ export function useTonightItinerary() {
 
   const moveSlotMutation = useMutation({
     mutationFn: async ({ fromSlot, toSlot }: { fromSlot: number; toSlot: number }): Promise<MoveSlotResult> => {
-      if (!token || !user) {
+      const { user: activeUser, token: activeToken } = useAuth.getState();
+      if (!activeToken || !activeUser) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,
@@ -206,7 +291,7 @@ export function useTonightItinerary() {
       }
 
       const currentDate = getUserTonightDate();
-      const targetKey = buildMyTonightQueryKey(viewerKey, currentDate);
+      const targetKey = buildMyTonightQueryKey(activeUser.id, currentDate);
       const previousData = queryClient.getQueryData<GetMyTonightActivitiesResponse>(targetKey);
 
       queryClient.setQueryData<GetMyTonightActivitiesResponse>(targetKey, (prev) =>
@@ -298,6 +383,7 @@ export function useTonightItinerary() {
     mySlotsRemaining,
     maxSlots,
     refreshActivities,
+    resolveAvailableSlot,
     addActivity,
     deleteActivity,
     moveSlot,

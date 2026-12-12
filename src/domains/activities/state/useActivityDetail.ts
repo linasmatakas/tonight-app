@@ -5,16 +5,15 @@ import { ApiError } from '#shared/services/apiClient';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { activitiesApi } from '../services/activitiesApi';
 import {
-  buildActivitiesFeedPrefixKey,
+  ACTIVITIES_FEED_PREFIX_KEY,
+  MY_TONIGHT_PREFIX_KEY,
   buildActivityDetailQueryKey,
   flattenFeedPages,
   type ActivitiesFeedInfiniteData,
-  type ViewerKey,
 } from '../utils/activityCache';
 
 export interface UseActivityDetailParams {
   activityId: number;
-  viewerKey: ViewerKey;
   authLoading: boolean;
 }
 
@@ -22,11 +21,11 @@ export interface UseActivityDetailParams {
  * Private domain state hook loading a single activity by ID for deep links,
  * seeded instantaneously from any already-fetched feed or itinerary cache.
  */
-export function useActivityDetail({ activityId, viewerKey, authLoading }: UseActivityDetailParams) {
+export function useActivityDetail({ activityId, authLoading }: UseActivityDetailParams) {
   const queryClient = useQueryClient();
   const isValidId = Number.isInteger(activityId) && activityId > 0;
 
-  const detailQueryKey = useMemo(() => buildActivityDetailQueryKey(viewerKey, activityId), [viewerKey, activityId]);
+  const detailQueryKey = useMemo(() => buildActivityDetailQueryKey(activityId), [activityId]);
 
   const query = useQuery<Activity>({
     queryKey: detailQueryKey,
@@ -37,7 +36,7 @@ export function useActivityDetail({ activityId, viewerKey, authLoading }: UseAct
       }
 
       const cachedFeeds = queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
-        queryKey: buildActivitiesFeedPrefixKey(viewerKey),
+        queryKey: ACTIVITIES_FEED_PREFIX_KEY,
       });
       for (const [, feedData] of cachedFeeds) {
         const match = flattenFeedPages(feedData).find((item) => item.id === activityId);
@@ -47,7 +46,7 @@ export function useActivityDetail({ activityId, viewerKey, authLoading }: UseAct
       }
 
       const cachedItineraries = queryClient.getQueriesData<GetMyTonightActivitiesResponse>({
-        queryKey: ['activities', 'my-tonight', viewerKey],
+        queryKey: MY_TONIGHT_PREFIX_KEY,
       });
       for (const [, itineraryData] of cachedItineraries) {
         const match = itineraryData?.activities.find((item) => item.id === activityId);

@@ -46,7 +46,7 @@ const EXPANDED_HEX_POINTS = buildHexPolygonPoints(EXPANDED_LOGICAL_SIZE_PX, 2.5)
 
 export interface HexItineraryMinimapProps {
   pinnedStops: readonly StaticMapStopInput[];
-  selectedCity: CityOption;
+  selectedCity?: CityOption;
 }
 
 interface HexMapCanvasProps {
@@ -201,7 +201,9 @@ export const HexItineraryMinimap: React.FC<HexItineraryMinimapProps> = ({ pinned
 
   const fallbackCenter = useMemo(
     () =>
-      hasValidCoordinates(selectedCity) ? { lat: selectedCity.lat, lng: selectedCity.lng } : DEFAULT_FALLBACK_COORDS,
+      selectedCity && hasValidCoordinates(selectedCity)
+        ? { lat: selectedCity.lat, lng: selectedCity.lng }
+        : DEFAULT_FALLBACK_COORDS,
     [selectedCity],
   );
 
@@ -259,7 +261,9 @@ export const HexItineraryMinimap: React.FC<HexItineraryMinimapProps> = ({ pinned
     pinnedStops.length >= 2 && summaryDistance > 0 ? ` · ${formatRouteLegDistance(summaryDistance)}` : '';
   const tooltipText = isActive
     ? `${stopLabel}${distLabel} — Click to enlarge hex map`
-    : `${selectedCity.city} — Add a pinned plan to activate Night Crawl map`;
+    : selectedCity
+      ? `${selectedCity.city} — Add a pinned plan to activate Night Crawl map`
+      : 'Add a pinned plan to activate Night Crawl map';
 
   const actionOpenExpanded = () => {
     setIsExpanded(true);

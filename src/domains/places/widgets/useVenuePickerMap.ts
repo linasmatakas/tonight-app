@@ -11,7 +11,7 @@ type MapsModule = typeof import('#shared/utils/maps');
 const MODAL_SETTLE_DELAY_MS = Math.ceil(ANIMATION_DURATION.OVERLAY * 1000) + 20;
 
 export interface UseVenuePickerMapOptions {
-  selectedCity: CityOption;
+  selectedCity?: CityOption;
   activeVenue: string;
   coords?: Coordinates;
   disabled?: boolean;
@@ -27,7 +27,7 @@ export function useVenuePickerMap({
   onChange,
   onSelectVenue,
 }: UseVenuePickerMapOptions) {
-  const city = selectedCity.city;
+  const city = selectedCity?.city ?? '';
   const lat = coords?.lat;
   const lng = coords?.lng;
 
@@ -68,10 +68,11 @@ export function useVenuePickerMap({
     mapRef: mapInstanceRef,
   });
 
-  const hasCityCoords = selectedCity.lat !== undefined && selectedCity.lng !== undefined;
+  const hasCityCoords = selectedCity?.lat !== undefined && selectedCity?.lng !== undefined;
   const cityMeta = useMemo(
-    () => (hasCityCoords ? { lat: selectedCity.lat!, lng: selectedCity.lng!, zoom: 11 } : { lat: 20, lng: 0, zoom: 2 }),
-    [hasCityCoords, selectedCity.lat, selectedCity.lng],
+    () =>
+      hasCityCoords ? { lat: selectedCity!.lat!, lng: selectedCity!.lng!, zoom: 11 } : { lat: 20, lng: 0, zoom: 2 },
+    [hasCityCoords, selectedCity],
   );
 
   const cityHexRing = useMemo(
