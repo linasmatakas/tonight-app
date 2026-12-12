@@ -1,13 +1,12 @@
 import React from 'react';
 import { Bell, CheckCircle2, AlertCircle, Send, Smartphone, Lock, Clock } from 'lucide-react';
-import { useModal, useToast } from '#shared/store/ui';
-import { useAuth } from '#domains/auth';
+import { useToast } from '#shared/store/ui';
+import { requireAuth, useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import {
   NotificationFrequency,
   NotificationPermissionState,
   NotificationTime,
-  ModalType,
   AuthPromptReason,
   NotificationModalPayload,
   BaseModalProps,
@@ -61,11 +60,7 @@ export function NotificationModal({ isOpen, onClose, onExitComplete }: Notificat
   const formattedReminderTime = formatReminderTime(reminderTime);
 
   const actionSignInToEnable = async () => {
-    await useModal.getState().openAuthGate(AuthPromptReason.GENERAL, {
-      afterAuth: async () => {
-        useModal.getState().openModal(ModalType.NOTIFICATION);
-      },
-    });
+    await requireAuth(AuthPromptReason.GENERAL);
   };
 
   const actionToggleNotifications = async () => {

@@ -11,7 +11,7 @@ import {
   ScopeFilter,
 } from '#shared/types';
 import { useModal, useToast } from '#shared/store/ui';
-import { useAuth } from '#domains/auth';
+import { requireAuth, useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
 import { useTonightItinerary } from '../store/useTonightItinerary';
@@ -176,30 +176,17 @@ export function useActivityActions() {
 
   const runTogglePlusOne = useCallback(
     async (id: number, action: PlusOneAction): Promise<TogglePlusOneResult> => {
-      const wasGuest = !useAuth.getState().user;
-      if (wasGuest) {
-        let postAuthResult: TogglePlusOneResult | undefined;
-        const authenticated = await useModal.getState().openAuthGate(AuthPromptReason.PLUS_ONE, {
-          afterAuth: async () => {
-            const res = await togglePlusOne(id, PlusOneAction.JOIN, { skipOptimistic: true });
-            dispatchFeedback(resolveTogglePlusOneFeedback(res));
-            postAuthResult = res;
-          },
-        });
-        if (!authenticated) {
+      if (!useAuth.getState().user) {
+        if (!(await requireAuth(AuthPromptReason.PLUS_ONE))) {
           return {
             ok: false,
             code: ActivityMutationErrorCode.AUTH_REQUIRED,
             error: '',
           };
         }
-        return (
-          postAuthResult ?? {
-            ok: false,
-            code: ActivityMutationErrorCode.REQUEST_FAILED,
-            error: 'Could not complete +1 action.',
-          }
-        );
+        const res = await togglePlusOne(id, PlusOneAction.JOIN, { skipOptimistic: true });
+        dispatchFeedback(resolveTogglePlusOneFeedback(res));
+        return res;
       }
 
       const res = await togglePlusOne(id, action);

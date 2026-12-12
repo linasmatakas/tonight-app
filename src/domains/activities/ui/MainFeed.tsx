@@ -2,7 +2,7 @@ import React, { Suspense, useCallback, useState } from 'react';
 import { Outlet } from '@tanstack/react-router';
 import { AlertTriangle, Compass, MoonStar, RotateCcw } from 'lucide-react';
 import { useModal, useToast } from '#shared/store/ui';
-import { useAuth } from '#domains/auth';
+import { requireAuth, useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { EmptyState, Icon, Skeleton, Stack } from '#shared/ui';
 import {
@@ -95,29 +95,22 @@ export function MainFeed() {
   };
 
   const actionOpenAddActivity = async () => {
-    const continueOpenAddActivity = async () => {
-      const slotRes = await resolveAvailableSlot();
-      if (slotRes.status === SlotAvailabilityStatus.FULL) {
-        triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
-        return;
-      }
-      if (slotRes.status === SlotAvailabilityStatus.ERROR) {
-        triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
-        return;
-      }
-
-      const planScope = scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY;
-      openModal(ModalType.ADD_ACTIVITY, { scope: planScope, slot: slotRes.slot });
-    };
-
-    if (!useAuth.getState().user) {
-      await useModal.getState().openAuthGate(AuthPromptReason.CREATE, {
-        afterAuth: continueOpenAddActivity,
-      });
+    if (!(await requireAuth(AuthPromptReason.CREATE))) {
       return;
     }
 
-    await continueOpenAddActivity();
+    const slotRes = await resolveAvailableSlot();
+    if (slotRes.status === SlotAvailabilityStatus.FULL) {
+      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+      return;
+    }
+    if (slotRes.status === SlotAvailabilityStatus.ERROR) {
+      triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
+      return;
+    }
+
+    const planScope = scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY;
+    openModal(ModalType.ADD_ACTIVITY, { scope: planScope, slot: slotRes.slot });
   };
 
   const showWaveDock = view === FeedViewMode.GRID && !loading && !loadError && activities.length > 0;

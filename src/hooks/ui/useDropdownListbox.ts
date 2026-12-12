@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useEscapeLayer } from './useEscapeLayer';
 
 export interface UseDropdownListboxOptions {
   optionsCount: number;
@@ -147,6 +148,14 @@ export function useDropdownListbox({
     };
   }, [isOpen, setIsOpen]);
 
+  useEscapeLayer(isOpen && !disabled, () => {
+    setIsOpen(false);
+    const activeEl = document.activeElement;
+    if (activeEl instanceof HTMLElement && containerRef.current?.contains(activeEl)) {
+      activeEl.blur();
+    }
+  });
+
   // Automatically scroll highlighted option into view
   useEffect(() => {
     if (isOpen && itemRefs.current[safeHighlightedIndex]) {
@@ -220,12 +229,6 @@ export function useDropdownListbox({
           e.preventDefault();
           actionSelectIndex(safeHighlightedIndex);
         }
-        break;
-      case 'Escape':
-        e.preventDefault();
-        e.stopPropagation();
-        setIsOpen(false);
-        e.currentTarget.blur();
         break;
       case 'Tab':
         setIsOpen(false);

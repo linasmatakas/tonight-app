@@ -10,7 +10,7 @@ import {
   type WalkingRouteResponse,
 } from '#shared/types';
 import { Icon, IconButton } from '#shared/ui';
-import { useBodyScrollLock } from '#shared/hooks/ui';
+import { useBodyScrollLock, useEscapeLayer } from '#shared/hooks/ui';
 import { formatRouteLegDistance } from '#shared/utils/geo';
 import { useWalkingRoute } from '../state/useMapRouting';
 import {
@@ -240,18 +240,9 @@ export const HexItineraryMinimap: React.FC<HexItineraryMinimapProps> = ({ pinned
     }
   }, [isActive, isExpanded]);
 
-  useEffect(() => {
-    if (!isExpanded) {
-      return undefined;
-    }
-    const listenKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsExpanded(false);
-      }
-    };
-    window.addEventListener('keydown', listenKeyDown);
-    return () => window.removeEventListener('keydown', listenKeyDown);
-  }, [isExpanded]);
+  useEscapeLayer(isExpanded, () => {
+    setIsExpanded(false);
+  });
 
   const stopLabel = `${pinnedStops.length} ${pinnedStops.length === 1 ? 'stop' : 'stops'}`;
   const distLabel =

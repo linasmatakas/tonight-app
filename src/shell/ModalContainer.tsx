@@ -35,7 +35,7 @@ export function ModalContainer() {
     return undefined;
   }
 
-  const isOpen = Boolean(activeModal && activeModal.type === currentModal.type);
+  const isOpen = Boolean(activeModal && activeModal.id === currentModal.id);
 
   const actionExitComplete = () => {
     setRenderedModal((current) => (activeModal ? current : undefined));
@@ -64,6 +64,7 @@ export function ModalContainer() {
         {currentModal.renderWith((type, payload) =>
           MODAL_REGISTRY[type]({
             isOpen,
+            isPrompt: currentModal.isPrompt,
             onClose: actionClose,
             onExitComplete: actionExitComplete,
             payload,

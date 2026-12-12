@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Save } from 'lucide-react';
 import { useModal } from '#shared/store/ui';
-import { tryAsync } from '#shared/utils/result';
 import { useAuth } from '../store/useAuth';
 import {
   AuthModalMode,
   AuthModalPayload,
   BaseModalProps,
   ModalMaxWidth,
-  ModalType,
   ButtonVariant,
   ButtonSize,
   SegmentedControlSize,
@@ -28,22 +26,18 @@ enum AuthFormId {
 
 export type AuthModalProps = BaseModalProps<AuthModalPayload>;
 
-export function AuthModal({ isOpen, onClose, payload, onExitComplete }: AuthModalProps) {
-  const detachAuthGate = useModal((s) => s.detachAuthGate);
-  const cancelAuthGate = useModal((s) => s.cancelAuthGate);
+export function AuthModal({ isOpen, isPrompt, onClose, payload, onExitComplete }: AuthModalProps) {
+  const resolvePrompt = useModal((s) => s.resolvePrompt);
   const user = useAuth((s) => s.user);
   const reason = payload?.reason;
-  const gateId = payload?.gateId;
-  const afterAuth = payload?.afterAuth;
-  const isAuthGate = gateId !== undefined;
+  const isAuthGate = Boolean(isPrompt);
 
-  // Track sub-component busy/dirty states and post-auth continuation state
+  // Track sub-component busy and profile dirty states
   const [isFormBusy, setIsFormBusy] = useState(false);
-  const [isContinuingAuth, setIsContinuingAuth] = useState(false);
   const [isProfileDirty, setIsProfileDirty] = useState(false);
-  const isBusy = isFormBusy || isContinuingAuth;
+  const isBusy = isFormBusy;
 
-  // Guests always land on Sign In; authenticated members open Account & Identity Settings.
+  // Guests and auth prompts always land on Sign In; authenticated members open Account & Identity Settings.
   const [mode, setMode] = useState<AuthModalMode>(() =>
     user && !isAuthGate ? AuthModalMode.INFO : AuthModalMode.LOGIN,
   );
@@ -52,28 +46,14 @@ export function AuthModal({ isOpen, onClose, payload, onExitComplete }: AuthModa
     if (isBusy) {
       return;
     }
-    const restored = cancelAuthGate(gateId);
-    if (!restored) {
-      onClose();
-    }
+    onClose();
   };
 
-  const actionAuthSuccess = async () => {
-    const finishGate = detachAuthGate(gateId);
-    if (afterAuth) {
-      setIsContinuingAuth(true);
-      await tryAsync(async () => {
-        await afterAuth();
-      });
-      finishGate();
-      setIsContinuingAuth(false);
-      if (useModal.getState().activeModal?.type === ModalType.AUTH) {
-        onClose();
-      }
+  const actionAuthSuccess = () => {
+    if (isAuthGate) {
+      resolvePrompt(true);
       return;
     }
-
-    finishGate();
     onClose();
   };
 

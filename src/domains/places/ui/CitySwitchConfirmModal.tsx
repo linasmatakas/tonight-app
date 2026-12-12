@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { MapPin } from 'lucide-react';
+import { useAsyncBusy } from '#shared/hooks/ui';
 import { useModal, useToast } from '#shared/store/ui';
-import { tryAsync } from '#shared/utils/result';
 import {
   BaseModalProps,
   ButtonSize,
@@ -11,7 +11,6 @@ import {
   IconTone,
   LayoutJustify,
   ModalMaxWidth,
-  ModalType,
   ToastVariant,
 } from '#shared/types';
 import { Button, Icon, Modal, Row, Stack } from '#shared/ui';
@@ -24,57 +23,34 @@ export type CitySwitchConfirmModalProps = BaseModalProps<CitySwitchConfirmPayloa
  * outside the user's current profile city.
  */
 export function CitySwitchConfirmModal({ isOpen, onClose, payload, onExitComplete }: CitySwitchConfirmModalProps) {
-  const detachCitySwitchConfirm = useModal((s) => s.detachCitySwitchConfirm);
-  const cancelCitySwitchConfirm = useModal((s) => s.cancelCitySwitchConfirm);
+  const resolvePrompt = useModal((s) => s.resolvePrompt);
   const triggerToast = useToast((s) => s.triggerToast);
   const selectCity = useSelectedCity((s) => s.selectCity);
-  const [isSwitching, setIsSwitching] = useState(false);
+  const { isBusy: isSwitching, run: runSwitch } = useAsyncBusy();
 
   if (!payload) {
     return undefined;
   }
 
-  const { targetCity, currentCity, venueName, gateId, afterConfirm } = payload;
+  const { targetCity, currentCity, venueName } = payload;
 
   const actionKeepCurrentCity = () => {
     if (isSwitching) {
       return;
     }
-    const restored = cancelCitySwitchConfirm(gateId);
-    if (!restored) {
-      onClose();
-    }
+    onClose();
   };
 
   const actionConfirmSwitch = async () => {
-    if (isSwitching) {
-      return;
-    }
-    setIsSwitching(true);
-    const res = await selectCity(targetCity);
+    await runSwitch(async () => {
+      const res = await selectCity(targetCity);
+      if (!res.ok) {
+        triggerToast('Couldn’t switch city', res.error || 'Please try again.', ToastVariant.ERROR);
+        return;
+      }
 
-    if (!res.ok) {
-      setIsSwitching(false);
-      triggerToast('Couldn’t switch city', res.error || 'Please try again.', ToastVariant.ERROR);
-      return;
-    }
-
-    const finishGate = detachCitySwitchConfirm(gateId);
-    const confirmRes = await tryAsync(async () => {
-      await afterConfirm?.();
+      resolvePrompt(true);
     });
-    if (!confirmRes.ok) {
-      triggerToast(
-        'Something went wrong',
-        'Your city was updated, please try opening the plan again.',
-        ToastVariant.ERROR,
-      );
-    }
-    finishGate();
-    setIsSwitching(false);
-    if (useModal.getState().activeModal?.type === ModalType.CITY_SWITCH_CONFIRM) {
-      onClose();
-    }
   };
 
   return (

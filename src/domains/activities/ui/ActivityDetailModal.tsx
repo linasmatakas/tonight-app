@@ -1,7 +1,17 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { AlertTriangle, Compass, RotateCcw } from 'lucide-react';
-import { ActivityCardMode, AppRoutePath, IconSize, IconTone, ModalMaxWidth, PlusOneAction } from '#shared/types';
+import {
+  ActivityCardMode,
+  ActivityDetailModalPayload,
+  AppRoutePath,
+  BaseModalProps,
+  IconSize,
+  IconTone,
+  ModalMaxWidth,
+  ModalType,
+  PlusOneAction,
+} from '#shared/types';
 import { useModal } from '#shared/store/ui';
 import { useAuth } from '#domains/auth';
 import { EmptyState, Icon, Modal, Row, Skeleton, Stack } from '#shared/ui';
@@ -11,48 +21,31 @@ import { buildTonightItineraryLookup, isActivityInTonightItinerary } from '../ut
 import { ActivityCard } from './ActivityCard';
 import { useActivityActions } from './useActivityActions';
 
-export interface ActivityDetailModalProps {
-  activityId?: number;
-  onClose?: () => void;
-}
+export type ActivityDetailModalDialogProps = BaseModalProps<ActivityDetailModalPayload>;
 
 /**
- * Route-driven detail modal for `/activities/:id`, rendering `ActivityCard`
- * directly inside the standard dialog shell.
+ * Dialog presentation for `/activities/:id`, hosted inside the shared `ModalContainer`
+ * overlay stack so stacked modals (Auth, Venue Map, City Switch) share one backdrop and focus host.
  */
-export function ActivityDetailModal({
-  activityId: activityIdProp,
-  onClose: onCloseProp,
-}: ActivityDetailModalProps = {}): React.ReactElement {
-  const { activityId: paramId } = useParams({ strict: false }) as {
-    activityId?: string;
-  };
-  const navigate = useNavigate();
-  const isGlobalModalOpen = useModal((s) => s.isDialogOpen);
-  const resolvedActivityId = activityIdProp ?? Number(paramId);
-
-  const onClose = () => {
-    if (onCloseProp) {
-      onCloseProp();
-      return;
-    }
-    void navigate({
-      to: AppRoutePath.HOME,
-      search: true,
-      resetScroll: false,
-    });
-  };
-
+export function ActivityDetailModalDialog({
+  isOpen,
+  onClose,
+  payload,
+  onExitComplete,
+}: ActivityDetailModalDialogProps): React.ReactElement {
+  const resolvedActivityId = payload?.activityId ?? Number.NaN;
   const user = useAuth((s) => s.user);
   const authLoading = useAuth((s) => s.loading);
   const { myTonightActivities, mySlotsRemaining } = useTonightItinerary();
   const { runTogglePlusOne } = useActivityActions();
+
   const actionTogglePlusOne = async (id: number, action: PlusOneAction) => {
     const res = await runTogglePlusOne(id, action);
     if (res.ok && res.deleted) {
       onClose();
     }
   };
+
   const itineraryLookup = useMemo(() => buildTonightItineraryLookup(myTonightActivities), [myTonightActivities]);
 
   const { activity, loading, isFetching, isNotFound, loadError, refetch } = useActivityDetail({
@@ -68,8 +61,9 @@ export function ActivityDetailModal({
 
   return (
     <Modal
-      isOpen={!isGlobalModalOpen}
+      isOpen={isOpen}
       onClose={onClose}
+      onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.XL}
       title={loading ? 'Loading plan...' : !hasActivity ? 'Plan unavailable' : undefined}
     >
@@ -120,4 +114,41 @@ export function ActivityDetailModal({
       )}
     </Modal>
   );
+}
+
+/**
+ * Route-driven bridge for `/activities/:id` that registers `ActivityDetailModalDialog`
+ * as the base overlay under the shared `ModalContainer` host.
+ */
+export function ActivityDetailModal(): undefined {
+  const { activityId: paramId } = useParams({ strict: false }) as {
+    activityId?: string;
+  };
+  const navigate = useNavigate();
+  const resolvedActivityId = Number(paramId);
+  const navigateRef = useRef(navigate);
+
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
+
+  useEffect(() => {
+    const actionDismissRoute = () => {
+      void navigateRef.current({
+        to: AppRoutePath.HOME,
+        search: true,
+        resetScroll: false,
+      });
+    };
+
+    const entryId = useModal
+      .getState()
+      .registerRouteModal(ModalType.ACTIVITY_DETAIL, { activityId: resolvedActivityId }, actionDismissRoute);
+
+    return () => {
+      useModal.getState().unregisterRouteModal(entryId);
+    };
+  }, [resolvedActivityId]);
+
+  return undefined;
 }

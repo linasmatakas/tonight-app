@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Sparkles, MapPin, Clock, Plus } from 'lucide-react';
-import { useFormFieldValue } from '#shared/hooks/ui';
+import { useAsyncBusy, useFormFieldValue } from '#shared/hooks/ui';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { useActivitiesFeedView, useActivityActions } from './useActivityActions';
 import { usePlanMatching } from '../state/usePlanMatching';
@@ -45,8 +45,12 @@ export function MatchingPlanNotice({
   const { myTonightActivities } = useTonightItinerary();
   const { runAdoptIdea } = useActivityActions();
 
-  const [isAdopting, setIsAdopting] = useState(false);
+  const { isBusy: isAdopting, run: runAdopt } = useAsyncBusy();
   const [dismissedMatchId, setDismissedMatchId] = useState<number | undefined>(undefined);
+
+  useEffect(() => {
+    onAdoptingChange?.(isAdopting);
+  }, [isAdopting, onAdoptingChange]);
 
   const excludedTonightIds = useMemo(() => myTonightActivities.map((m) => m.id), [myTonightActivities]);
 
@@ -79,11 +83,10 @@ export function MatchingPlanNotice({
       return;
     }
     onError(undefined);
-    setIsAdopting(true);
-    onAdoptingChange?.(true);
-    const res = await runAdoptIdea(matchingPlan, targetSlot);
-    setIsAdopting(false);
-    onAdoptingChange?.(false);
+    const res = await runAdopt(() => runAdoptIdea(matchingPlan, targetSlot));
+    if (!res) {
+      return;
+    }
 
     if (res.ok) {
       onAdoptSuccess();

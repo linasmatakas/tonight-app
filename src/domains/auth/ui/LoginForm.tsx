@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { useAppForm } from '#shared/hooks/ui';
+import { useAppForm, useAsyncBusy } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
 import {
@@ -28,7 +28,7 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange, suppressSucce
   const triggerToast = useToast((s) => s.triggerToast);
 
   const [showPassword, setShowPassword] = useState(false);
-  const [isQuickSigningIn, setIsQuickSigningIn] = useState(false);
+  const { isBusy: isQuickSigningIn, run: runQuickSignIn } = useAsyncBusy();
   const [generalError, setGeneralError] = useState<string | undefined>(undefined);
 
   const form = useAppForm({
@@ -63,9 +63,8 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange, suppressSucce
     form.setValue('password', testPassword);
     form.clearErrors();
     setGeneralError(undefined);
-    setIsQuickSigningIn(true);
 
-    try {
+    await runQuickSignIn(async () => {
       const res = await loginWithEmail(testEmail, testPassword);
       if (!res.ok) {
         handleAuthError(res);
@@ -76,9 +75,7 @@ export function LoginForm({ onSuccess, formId, onSubmittingChange, suppressSucce
         triggerToast(`Signed in as ${label}! 🌙`, 'Welcome to Tonight.', ToastVariant.SUCCESS);
       }
       await onSuccess();
-    } finally {
-      setIsQuickSigningIn(false);
-    }
+    });
   };
 
   const actionSubmit = form.handleSubmit(async (data) => {

@@ -13,6 +13,11 @@ const lazyModal = <P>(
 };
 
 export const MODAL_REGISTRY: ModalRegistryMap = {
+  [ModalType.ACTIVITY_DETAIL]: lazyModal(() =>
+    import('#domains/activities/ui/ActivityDetailModal').then((m) => ({
+      default: m.ActivityDetailModalDialog,
+    })),
+  ),
   [ModalType.AUTH]: lazyModal(() => import('#domains/auth/ui/AuthModal').then((m) => ({ default: m.AuthModal }))),
   [ModalType.ADD_ACTIVITY]: lazyModal(() =>
     import('#domains/activities/ui/AddActivityModal').then((m) => ({

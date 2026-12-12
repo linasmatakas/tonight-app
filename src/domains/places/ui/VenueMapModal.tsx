@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { MapPin, Copy, Check, MoonStar, Star } from 'lucide-react';
-import { useMapWheelZoom } from '#shared/hooks/ui';
+import { useAsyncBusy, useMapWheelZoom } from '#shared/hooks/ui';
 import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { useModal, useToast } from '#shared/store/ui';
-import { useAuth } from '#domains/auth';
+import { requireAuth } from '#domains/auth';
 import { useSelectedCity } from '../store/useSelectedCity';
 import { placesApi } from '../services/placesApi';
+import { confirmCitySwitch } from './confirmCitySwitch';
 import {
   ModalType,
   PlanScope,
@@ -125,7 +126,7 @@ export function VenueMapModal({
   const canPlanHere = payload?.canPlanHere ?? true;
   const selectedCity = useSelectedCity((s) => s.selectedCity);
   const [copied, setCopied] = useState(false);
-  const [isPreparingPlan, setIsPreparingPlan] = useState(false);
+  const { isBusy: isPreparingPlan, run: runPreparePlan } = useAsyncBusy();
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);
@@ -239,16 +240,16 @@ export function VenueMapModal({
   };
 
   const actionPlanHere = async () => {
-    if (isPreparingPlan) {
-      return;
-    }
-
     const resolveSlot = payload?.resolveAvailableSlot;
     if (!resolveSlot) {
       return;
     }
 
-    const continuePlanHere = async () => {
+    await runPreparePlan(async () => {
+      if (!(await requireAuth(AuthPromptReason.CREATE))) {
+        return;
+      }
+
       const slotRes = await resolveSlot();
       if (slotRes.status === SlotAvailabilityStatus.FULL) {
         useToast
@@ -260,21 +261,6 @@ export function VenueMapModal({
         useToast.getState().triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
         return;
       }
-
-      const resolvedSlot = slotRes.slot;
-      const openDraftModal = () => {
-        useModal.getState().openModal(ModalType.ADD_ACTIVITY, {
-          venueOrPlace: venue,
-          venueAddress: activeAddress || city,
-          coords: hasPreciseCoords ? mapCoords : undefined,
-          scope: PlanScope.CITY,
-          category: toActivityCategory(category, CityCategory.EAT),
-          slot: resolvedSlot,
-        });
-        useToast
-          .getState()
-          .triggerToast('Venue Selected 📍', `Prefilled ${venue} in your new activity plan.`, ToastVariant.SUCCESS);
-      };
 
       const accountCity = useSelectedCity.getState().selectedCity;
       const trimmedVenueCity = city.trim();
@@ -300,32 +286,30 @@ export function VenueMapModal({
         }
 
         if (canonicalTargetCity.city.toLowerCase() !== accountCity.city.toLowerCase()) {
-          await useModal.getState().openCitySwitchConfirm({
-            targetCity: canonicalTargetCity,
-            currentCity: accountCity,
-            venueName: activeVenue,
-            afterConfirm: openDraftModal,
-          });
-          return;
+          if (
+            !(await confirmCitySwitch({
+              targetCity: canonicalTargetCity,
+              currentCity: accountCity,
+              venueName: activeVenue,
+            }))
+          ) {
+            return;
+          }
         }
       }
 
-      openDraftModal();
-    };
-
-    if (!useAuth.getState().user) {
-      await useModal.getState().openAuthGate(AuthPromptReason.CREATE, {
-        afterAuth: continuePlanHere,
+      useModal.getState().openModal(ModalType.ADD_ACTIVITY, {
+        venueOrPlace: venue,
+        venueAddress: activeAddress || city,
+        coords: hasPreciseCoords ? mapCoords : undefined,
+        scope: PlanScope.CITY,
+        category: toActivityCategory(category, CityCategory.EAT),
+        slot: slotRes.slot,
       });
-      return;
-    }
-
-    setIsPreparingPlan(true);
-    try {
-      await continuePlanHere();
-    } finally {
-      setIsPreparingPlan(false);
-    }
+      useToast
+        .getState()
+        .triggerToast('Venue Selected 📍', `Prefilled ${venue} in your new activity plan.`, ToastVariant.SUCCESS);
+    });
   };
 
   return (

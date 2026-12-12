@@ -1,107 +1,135 @@
 import { create } from 'zustand';
-import { ActiveModal, AuthPromptReason, CitySwitchConfirmPayload, ModalPayloadMap, ModalType } from '#shared/types';
-
-export interface OpenAuthGateOptions {
-  afterAuth?: () => Promise<void>;
-}
+import { ActiveModal, ActiveModalState, ModalPayloadMap, ModalType } from '#shared/types';
 
 export interface ModalStoreState {
   isDialogOpen: boolean;
   activeModal?: ActiveModal;
+  /** Opens a modal as the active imperative overlay (dismissing any prior imperative modal/prompt). */
   openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => void;
-  openAuthGate: (reason?: AuthPromptReason, options?: OpenAuthGateOptions) => Promise<boolean>;
-  detachAuthGate: (gateId: number | undefined) => () => void;
-  cancelAuthGate: (gateId: number | undefined) => boolean;
-  openCitySwitchConfirm: (payload: Omit<CitySwitchConfirmPayload, 'gateId'>) => Promise<boolean>;
-  detachCitySwitchConfirm: (gateId: number | undefined) => () => void;
-  cancelCitySwitchConfirm: (gateId: number | undefined) => boolean;
+  /** Closes the top-most modal (restoring any underlying modal or dismissing the active route modal). */
   closeModal: () => void;
+  /**
+   * Stacks a blocking prompt modal on top of the current overlay and resolves when
+   * settled via `resolvePrompt(value)`, or resolves `undefined` if dismissed/replaced.
+   */
+  promptModal: <T extends ModalType, TResult = boolean>(
+    type: T,
+    payload?: ModalPayloadMap[T],
+  ) => Promise<TResult | undefined>;
+  /** Settles the top-most prompt modal with `value` and pops it from the overlay stack. */
+  resolvePrompt: <TResult = boolean>(value: TResult) => void;
+  /** Registers a URL route-driven dialog as the base overlay under `ModalContainer`. */
+  registerRouteModal: <T extends ModalType>(
+    type: T,
+    payload: ModalPayloadMap[T] | undefined,
+    onDismiss: () => void,
+  ) => number;
+  /** Unregisters a route-driven dialog on route unmount, clearing any overlays opened on top of it. */
+  unregisterRouteModal: (id: number) => void;
+  /** Called by `ModalContainer` once the active modal finishes its exit transition. */
   notifyExitComplete: () => void;
 }
 
-interface PendingModalGate {
-  id: number;
-  resolve: (accepted: boolean) => void;
-}
+const EXIT_SAFETY_TIMEOUT_MS = 600;
 
+let nextModalEntryId = 1;
 let exitSafetyTimer: ReturnType<typeof setTimeout> | undefined;
-let nextModalGateId = 1;
-let pendingModalGate: PendingModalGate | undefined;
-let suspendedModal: ActiveModal;
+let modalStack: readonly ActiveModalState[] = [];
+let activeRouteModal: ActiveModalState | undefined;
+const promptResolvers = new Map<number, (value: unknown) => void>();
 
-function isGateModalType(type: ModalType): boolean {
-  return type === ModalType.AUTH || type === ModalType.CITY_SWITCH_CONFIRM;
-}
-
-function clearExitSafetyTimer() {
+function clearExitSafetyTimer(): void {
   if (exitSafetyTimer !== undefined) {
     clearTimeout(exitSafetyTimer);
     exitSafetyTimer = undefined;
   }
 }
 
-function dismissPendingModalGate() {
-  if (!pendingModalGate) {
-    return;
-  }
-  const previous = pendingModalGate;
-  pendingModalGate = undefined;
-  previous.resolve(false);
+function createModalEntry<T extends ModalType>(
+  type: T,
+  payload?: ModalPayloadMap[T],
+  options?: { isPrompt?: boolean; onDismiss?: () => void },
+): ActiveModalState {
+  const id = nextModalEntryId++;
+  return {
+    id,
+    type,
+    isPrompt: options?.isPrompt,
+    onDismiss: options?.onDismiss,
+    renderWith: (renderModal) => renderModal(type, payload),
+  };
 }
 
-function settlePendingModalGate(gateId: number | undefined, accepted: boolean): boolean {
-  if (gateId === undefined || !pendingModalGate || pendingModalGate.id !== gateId) {
-    return false;
+function resolveActiveModal(): ActiveModal {
+  return modalStack.length > 0 ? modalStack[modalStack.length - 1] : activeRouteModal;
+}
+
+function settlePromptResolver(entryId: number, value: unknown): void {
+  const resolver = promptResolvers.get(entryId);
+  if (!resolver) {
+    return;
   }
-  const current = pendingModalGate;
-  pendingModalGate = undefined;
-  current.resolve(accepted);
-  return true;
+  promptResolvers.delete(entryId);
+  resolver(value);
+}
+
+function dismissPromptResolvers(entries: readonly ActiveModalState[]): void {
+  for (let i = entries.length - 1; i >= 0; i--) {
+    settlePromptResolver(entries[i].id, undefined);
+  }
 }
 
 /**
- * Global Zustand store orchestrating active modal overlays and exit transitions.
+ * Global modal overlay store with three clear surfaces:
+ * - Normal modals: `openModal` / `closeModal`
+ * - Stacked workflow prompts: `promptModal` / `resolvePrompt`
+ * - Route-driven base dialogs: `registerRouteModal` / `unregisterRouteModal`
+ *
  * Use selectors (`useModal((s) => s.openModal)`) in trigger-only callers so
  * opening or closing modals never re-renders the surrounding UI tree.
  */
 export const useModal = create<ModalStoreState>((set, get) => {
-  const detachGate = (gateId: number | undefined, preserveSuspendedModal: boolean) => {
-    if (!preserveSuspendedModal) {
-      suspendedModal = undefined;
-    }
-    if (gateId === undefined || !pendingModalGate || pendingModalGate.id !== gateId) {
-      return () => {
-        if (preserveSuspendedModal && get().activeModal?.type === ModalType.AUTH) {
-          suspendedModal = undefined;
-        }
-      };
-    }
-    const current = pendingModalGate;
-    pendingModalGate = undefined;
-    let settled = false;
-    return () => {
-      if (settled) {
-        return;
+  const scheduleExitSafetyFallback = () => {
+    clearExitSafetyTimer();
+    exitSafetyTimer = setTimeout(() => {
+      exitSafetyTimer = undefined;
+      if (!get().activeModal) {
+        set({ isDialogOpen: false });
       }
-      settled = true;
-      if (preserveSuspendedModal && get().activeModal?.type === ModalType.AUTH) {
-        suspendedModal = undefined;
-      }
-      current.resolve(true);
-    };
+    }, EXIT_SAFETY_TIMEOUT_MS);
   };
 
-  const cancelGate = (gateId: number | undefined): boolean => {
-    const settled = settlePendingModalGate(gateId, false);
-    if (settled && suspendedModal) {
-      const modalToRestore = suspendedModal;
-      suspendedModal = undefined;
+  const syncActiveOverlay = () => {
+    const nextActive = resolveActiveModal();
+    if (nextActive) {
       clearExitSafetyTimer();
-      set({ isDialogOpen: true, activeModal: modalToRestore });
-      return true;
+      set({
+        activeModal: nextActive,
+        isDialogOpen: true,
+      });
+      return;
     }
-    suspendedModal = undefined;
-    return false;
+
+    const wasOpen = get().isDialogOpen || Boolean(get().activeModal);
+    set({
+      activeModal: undefined,
+      isDialogOpen: wasOpen,
+    });
+    if (wasOpen) {
+      scheduleExitSafetyFallback();
+    }
+  };
+
+  const popTop = (resolvedValue?: unknown, hasResolvedValue = false) => {
+    if (modalStack.length === 0) {
+      activeRouteModal?.onDismiss?.();
+      return;
+    }
+
+    const top = modalStack[modalStack.length - 1];
+    modalStack = modalStack.slice(0, -1);
+    syncActiveOverlay();
+    settlePromptResolver(top.id, hasResolvedValue ? resolvedValue : undefined);
   };
 
   return {
@@ -109,99 +137,52 @@ export const useModal = create<ModalStoreState>((set, get) => {
     activeModal: undefined,
 
     openModal: <T extends ModalType>(type: T, payload?: ModalPayloadMap[T]) => {
-      suspendedModal = undefined;
-      dismissPendingModalGate();
-      clearExitSafetyTimer();
-      set({
-        isDialogOpen: true,
-        activeModal: {
-          type,
-          renderWith: (renderModal) => renderModal(type, payload),
-        },
-      });
+      const previousStack = modalStack;
+      modalStack = [createModalEntry(type, payload)];
+      syncActiveOverlay();
+      dismissPromptResolvers(previousStack);
     },
-
-    openAuthGate: (reason?: AuthPromptReason, options?: OpenAuthGateOptions) => {
-      const callerModal = get().activeModal;
-      if (callerModal && !isGateModalType(callerModal.type)) {
-        suspendedModal = callerModal;
-      }
-      dismissPendingModalGate();
-      clearExitSafetyTimer();
-      const gateId = nextModalGateId++;
-      return new Promise<boolean>((resolve) => {
-        pendingModalGate = { id: gateId, resolve };
-        const payload: ModalPayloadMap[ModalType.AUTH] = {
-          reason,
-          gateId,
-          afterAuth: options?.afterAuth,
-        };
-        set({
-          isDialogOpen: true,
-          activeModal: {
-            type: ModalType.AUTH,
-            renderWith: (renderModal) => renderModal(ModalType.AUTH, payload),
-          },
-        });
-      });
-    },
-
-    detachAuthGate: (gateId: number | undefined) => detachGate(gateId, true),
-
-    cancelAuthGate: (gateId: number | undefined) => cancelGate(gateId),
-
-    openCitySwitchConfirm: (options: Omit<CitySwitchConfirmPayload, 'gateId'>) => {
-      const callerModal = get().activeModal;
-      if (callerModal && !isGateModalType(callerModal.type)) {
-        suspendedModal = callerModal;
-      }
-      dismissPendingModalGate();
-      clearExitSafetyTimer();
-      const gateId = nextModalGateId++;
-      return new Promise<boolean>((resolve) => {
-        pendingModalGate = { id: gateId, resolve };
-        const payload: ModalPayloadMap[ModalType.CITY_SWITCH_CONFIRM] = {
-          ...options,
-          gateId,
-        };
-        set({
-          isDialogOpen: true,
-          activeModal: {
-            type: ModalType.CITY_SWITCH_CONFIRM,
-            renderWith: (renderModal) => renderModal(ModalType.CITY_SWITCH_CONFIRM, payload),
-          },
-        });
-      });
-    },
-
-    detachCitySwitchConfirm: (gateId: number | undefined) => detachGate(gateId, false),
-
-    cancelCitySwitchConfirm: (gateId: number | undefined) => cancelGate(gateId),
 
     closeModal: () => {
-      const current = get().activeModal;
-      if (!current) {
+      popTop();
+    },
+
+    promptModal: <T extends ModalType, TResult = boolean>(
+      type: T,
+      payload?: ModalPayloadMap[T],
+    ): Promise<TResult | undefined> => {
+      const entry = createModalEntry(type, payload, { isPrompt: true });
+      return new Promise<TResult | undefined>((resolve) => {
+        promptResolvers.set(entry.id, (value) => resolve(value as TResult | undefined));
+        modalStack = [...modalStack, entry];
+        syncActiveOverlay();
+      });
+    },
+
+    resolvePrompt: <TResult = boolean>(value: TResult) => {
+      popTop(value, true);
+    },
+
+    registerRouteModal: <T extends ModalType>(
+      type: T,
+      payload: ModalPayloadMap[T] | undefined,
+      onDismiss: () => void,
+    ): number => {
+      const entry = createModalEntry(type, payload, { onDismiss });
+      activeRouteModal = entry;
+      syncActiveOverlay();
+      return entry.id;
+    },
+
+    unregisterRouteModal: (id: number) => {
+      if (!activeRouteModal || activeRouteModal.id !== id) {
         return;
       }
-      const wasActiveGate = isGateModalType(current.type) && pendingModalGate !== undefined;
-      dismissPendingModalGate();
-      if (wasActiveGate && suspendedModal) {
-        const modalToRestore = suspendedModal;
-        suspendedModal = undefined;
-        clearExitSafetyTimer();
-        set({ isDialogOpen: true, activeModal: modalToRestore });
-        return;
-      }
-      suspendedModal = undefined;
-      clearExitSafetyTimer();
-      set({ activeModal: undefined, isDialogOpen: true });
-      // Safety fallback: ensure exiting state clears if animation complete callback fails
-      exitSafetyTimer = setTimeout(() => {
-        exitSafetyTimer = undefined;
-        if (!get().activeModal) {
-          set({ isDialogOpen: false });
-        }
-      }, 600);
+      const orphanedStack = modalStack;
+      activeRouteModal = undefined;
+      modalStack = [];
+      syncActiveOverlay();
+      dismissPromptResolvers(orphanedStack);
     },
 
     notifyExitComplete: () => {

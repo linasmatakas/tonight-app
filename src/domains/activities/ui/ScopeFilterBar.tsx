@@ -2,9 +2,9 @@ import React, { useEffect, useMemo } from 'react';
 import { Clock, History, Search, X } from 'lucide-react';
 import { useDebouncedValue } from '#shared/hooks/useDebouncedValue';
 import { useAppForm, useFormSync } from '#shared/hooks/ui';
-import { useModal, useViewport } from '#shared/store/ui';
+import { useViewport } from '#shared/store/ui';
 import { feedFilterFormSchema, type FeedFilterFormValues } from '#shared/schemas/routes';
-import { useAuth } from '#domains/auth';
+import { requireAuth, useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { getCategoriesForScope } from '#shared/data/categories';
 import {
@@ -126,13 +126,8 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
 
   const scopeField = form.getField('scope', { onCustomChange: actionScopeChange });
 
-  const actionSelectScope = (nextScope: ScopeFilter) => {
-    if (nextScope === ScopeFilter.CITY && !useAuth.getState().user) {
-      void useModal.getState().openAuthGate(AuthPromptReason.GENERAL, {
-        afterAuth: async () => {
-          scopeField.onChange(ScopeFilter.CITY);
-        },
-      });
+  const actionSelectScope = async (nextScope: ScopeFilter) => {
+    if (nextScope === ScopeFilter.CITY && !(await requireAuth(AuthPromptReason.GENERAL))) {
       return;
     }
     scopeField.onChange(nextScope);

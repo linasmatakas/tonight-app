@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Loader2, X } from 'lucide-react';
+import { useEscapeLayer } from '#shared/hooks/ui';
 import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
 import { Icon, IconButton, Row, Skeleton, Stack } from '#shared/ui';
 import { ButtonSize, ButtonVariant, IconSize, IconTone, LayoutAlign, LayoutJustify } from '#shared/types';
@@ -10,6 +11,10 @@ export interface ModalSkeletonProps {
 }
 
 export function ModalSkeleton({ onClose }: ModalSkeletonProps): React.ReactElement {
+  useEscapeLayer(Boolean(onClose), () => {
+    onClose?.();
+  });
+
   return (
     <div role="dialog" aria-modal="true" aria-busy="true" aria-label="Loading dialog" className="modal-overlay-frame">
       {/* Skeleton Card Dialog:

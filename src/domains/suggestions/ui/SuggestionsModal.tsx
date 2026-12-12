@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Sparkles, Shuffle, Home, Building2, Globe, RefreshCw } from 'lucide-react';
 import { useModal, useToast } from '#shared/store/ui';
-import { useAuth } from '#domains/auth';
+import { requireAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useTonightItinerary } from '#domains/activities';
 import {
@@ -95,12 +95,8 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
   }, [pickRandomSuggestion, triggerToast]);
 
   const actionLockIn = async (item: SuggestionItem) => {
-    const wasGuest = !useAuth.getState().user;
-    if (wasGuest) {
-      const authenticated = await useModal.getState().openAuthGate(AuthPromptReason.CREATE);
-      if (!authenticated) {
-        return;
-      }
+    if (!(await requireAuth(AuthPromptReason.CREATE))) {
+      return;
     }
 
     const slotRes = await resolveAvailableSlot();
@@ -115,9 +111,7 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
       return;
     }
 
-    if (!wasGuest) {
-      setIsLockingId(item.id);
-    }
+    setIsLockingId(item.id);
     const res = await addActivity({
       title: item.title,
       category: item.category,
@@ -126,29 +120,21 @@ export function SuggestionsModal({ isOpen, onClose, payload, onExitComplete }: S
       vibe: item.vibe,
       slot: slotRes.slot,
     });
-    if (!wasGuest) {
-      setIsLockingId(undefined);
-    }
+    setIsLockingId(undefined);
 
     if (res.ok) {
       useToast
         .getState()
         .triggerToast('Locked in for tonite! 🌙', `"${item.title}" added to your 3 slots`, ToastVariant.SUCCESS);
-      if (!wasGuest) {
-        onClose();
-      }
+      useModal.getState().closeModal();
     } else {
       useToast.getState().triggerToast('Could not add plan', res.error || 'Please try again.', ToastVariant.ERROR);
     }
   };
 
   const actionCustomize = async (item: SuggestionItem) => {
-    const wasGuest = !useAuth.getState().user;
-    if (wasGuest) {
-      const authenticated = await useModal.getState().openAuthGate(AuthPromptReason.CREATE);
-      if (!authenticated) {
-        return;
-      }
+    if (!(await requireAuth(AuthPromptReason.CREATE))) {
+      return;
     }
 
     const slotRes = await resolveAvailableSlot();

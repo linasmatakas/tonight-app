@@ -12,7 +12,13 @@ export default defineConfig((configEnv) =>
       },
       test: {
         environment: 'jsdom',
-        include: ['src/stories/**/*.test.{ts,tsx}', 'src/domains/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
+        include: [
+          'src/stories/**/*.test.{ts,tsx}',
+          'src/domains/**/*.test.{ts,tsx}',
+          'src/hooks/**/*.test.{ts,tsx}',
+          'src/store/**/*.test.{ts,tsx}',
+          'server/**/*.test.ts',
+        ],
         restoreMocks: true,
         reporters: ['default', 'json'],
         outputFile: {

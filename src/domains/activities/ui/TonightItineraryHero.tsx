@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Calendar, RotateCcw } from 'lucide-react';
 import { useModal, useToast, useViewport } from '#shared/store/ui';
-import { useAuth } from '#domains/auth';
+import { requireAuth, useAuth } from '#domains/auth';
 import { useSelectedCity } from '#domains/places';
 import { useFeedFilters } from './useFeedFilters';
 import { useDeletingActivityIds, useTonightItinerary } from '../store/useTonightItinerary';
@@ -214,32 +214,25 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
   };
 
   const actionClickEmptySlot = (slotNumber: number) => async () => {
-    const continueOpenSlot = async () => {
-      const slotRes = await resolveAvailableSlot(slotNumber);
-      if (slotRes.status === SlotAvailabilityStatus.FULL) {
-        triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
-        return;
-      }
-      if (slotRes.status === SlotAvailabilityStatus.ERROR) {
-        triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
-        return;
-      }
-
-      const planScope = scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY;
-      openModal(ModalType.ADD_ACTIVITY, {
-        scope: planScope,
-        slot: slotRes.slot,
-      });
-    };
-
-    if (!useAuth.getState().user) {
-      await useModal.getState().openAuthGate(AuthPromptReason.CREATE, {
-        afterAuth: continueOpenSlot,
-      });
+    if (!(await requireAuth(AuthPromptReason.CREATE))) {
       return;
     }
 
-    await continueOpenSlot();
+    const slotRes = await resolveAvailableSlot(slotNumber);
+    if (slotRes.status === SlotAvailabilityStatus.FULL) {
+      triggerToast('All 3 slots locked', 'Your tonight itinerary is full (3 max).', ToastVariant.WARNING);
+      return;
+    }
+    if (slotRes.status === SlotAvailabilityStatus.ERROR) {
+      triggerToast('Couldn’t verify tonight slots', slotRes.error, ToastVariant.ERROR);
+      return;
+    }
+
+    const planScope = scope === ScopeFilter.HOME ? PlanScope.HOME : PlanScope.CITY;
+    openModal(ModalType.ADD_ACTIVITY, {
+      scope: planScope,
+      slot: slotRes.slot,
+    });
   };
 
   return (

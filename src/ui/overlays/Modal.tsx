@@ -16,7 +16,7 @@ import {
   LayoutAlign,
 } from '#shared/types';
 import { ANIMATION_DURATION, ANIMATION_SCALE, ANIMATION_EASING } from '#shared/utils/animations';
-import { useBodyScrollLock } from '#shared/hooks/ui';
+import { useBodyScrollLock, useEscapeLayer } from '#shared/hooks/ui';
 import { cn } from '#shared/utils/classNames';
 
 const ModalBackdropContext = createContext<boolean>(false);
@@ -131,12 +131,14 @@ export function Modal({
   const scrollContainerRef = useRef<HTMLDivElement>(undefined);
 
   const onCloseRef = useRef(onClose);
-  const closeOnEscRef = useRef(closeOnEsc);
 
   useEffect(() => {
     onCloseRef.current = onClose;
-    closeOnEscRef.current = closeOnEsc;
-  }, [onClose, closeOnEsc]);
+  }, [onClose]);
+
+  useEscapeLayer(isOpen && closeOnEsc, () => {
+    onCloseRef.current();
+  });
 
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
@@ -174,7 +176,7 @@ export function Modal({
     };
   }, [isOpen, scrollable, listenScrollCheck]);
 
-  // Focus preservation & trapping + ESC handling (runs ONLY on modal open/close transitions)
+  // Focus preservation & trapping (runs ONLY on modal open/close transitions)
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -192,15 +194,6 @@ export function Modal({
     });
 
     const listenKeyDown = (e: KeyboardEvent) => {
-      if (closeOnEscRef.current && e.key === 'Escape') {
-        if (e.defaultPrevented) {
-          return;
-        }
-        e.preventDefault();
-        onCloseRef.current();
-        return;
-      }
-
       // Trap focus
       if (e.key === 'Tab' && modalRef.current) {
         const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(

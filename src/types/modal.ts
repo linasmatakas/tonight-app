@@ -4,6 +4,7 @@ import { CityOption, UserLocation } from './city';
 
 export interface BaseModalProps<T = undefined> {
   isOpen: boolean;
+  isPrompt?: boolean;
   onClose: () => void;
   payload?: T;
   onExitComplete?: () => void;
@@ -16,6 +17,7 @@ export enum AuthPromptReason {
 }
 
 export enum ModalType {
+  ACTIVITY_DETAIL = 'activity_detail',
   ADD_ACTIVITY = 'add_activity',
   CITY_SELECTOR = 'city_selector',
   CITY_SWITCH_CONFIRM = 'city_switch_confirm',
@@ -37,12 +39,14 @@ export enum AuthModalMode {
   REGISTER = 'register',
 }
 
+export interface ActivityDetailModalPayload {
+  activityId: number;
+}
+
 export interface CitySwitchConfirmPayload {
   targetCity: CityOption;
   currentCity: UserLocation;
   venueName?: string;
-  gateId?: number;
-  afterConfirm?: () => void | Promise<void>;
 }
 
 export interface NotificationModalPayload {
@@ -78,11 +82,10 @@ export interface SuggestionsModalPayload {
 
 export interface AuthModalPayload {
   reason?: AuthPromptReason;
-  gateId?: number;
-  afterAuth?: () => Promise<void>;
 }
 
 export interface ModalPayloadMap {
+  [ModalType.ACTIVITY_DETAIL]: ActivityDetailModalPayload | undefined;
   [ModalType.ADD_ACTIVITY]: AddModalInitialData | undefined;
   [ModalType.CITY_SELECTOR]: undefined;
   [ModalType.CITY_SWITCH_CONFIRM]: CitySwitchConfirmPayload | undefined;
@@ -93,7 +96,10 @@ export interface ModalPayloadMap {
 }
 
 export interface ActiveModalState {
+  readonly id: number;
   readonly type: ModalType;
+  readonly isPrompt?: boolean;
+  readonly onDismiss?: () => void;
   readonly renderWith: <R>(renderModal: <K extends ModalType>(type: K, payload?: ModalPayloadMap[K]) => R) => R;
 }
 

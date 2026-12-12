@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
-import { useTouchLongPress } from '#shared/hooks/ui';
+import { useEscapeLayer, useTouchLongPress } from '#shared/hooks/ui';
 import { TooltipPlacement } from '#shared/types';
 import { cn } from '#shared/utils/classNames';
 import { isRectOffscreen } from '#shared/utils/viewport';
@@ -204,6 +204,8 @@ export function Tooltip({
     }
   }, [disabled, content, dismissTooltip]);
 
+  useEscapeLayer(isVisible, dismissTooltip);
+
   useEffect(() => {
     if (!isVisible) {
       return;
@@ -213,22 +215,14 @@ export function Tooltip({
       updatePosition();
     };
 
-    const listenKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        dismissTooltip();
-      }
-    };
-
     window.addEventListener('resize', listenScrollOrResize);
     window.addEventListener('scroll', listenScrollOrResize, true);
-    window.addEventListener('keydown', listenKeyDown);
 
     return () => {
       window.removeEventListener('resize', listenScrollOrResize);
       window.removeEventListener('scroll', listenScrollOrResize, true);
-      window.removeEventListener('keydown', listenKeyDown);
     };
-  }, [isVisible, updatePosition, dismissTooltip]);
+  }, [isVisible, updatePosition]);
 
   const isMountedRef = useRef(true);
 
