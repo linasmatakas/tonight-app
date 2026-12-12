@@ -2,16 +2,6 @@
 
 Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RESOLVED.md](./ISSUES_LOG_RESOLVED.md) once fixed.
 
-## BUG-016: Creating a Plan Throws a Client Error Even Though the Plan Is Saved
-- **Severity**: High
-- **Area**: Activities / Cache (`src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/utils/activityCache.ts`)
-- **Behavior**:
-  - Submitting a new plan in `AddActivityModal` succeeds on the server (`POST /api/activities` creates the plan in PostgreSQL), but immediately throws a client-side error in the modal; refreshing the page reveals the created plan.
-- **Root Cause**:
-  - `buildActivitiesFeedQueryKey` stores a serialized `category: string` at `queryKey[2]` instead of `categories: readonly ActivityCategory[]`, while `useTonightItinerary.ts` casts `queryKey[2]` as `ActivitiesFeedQueryFilters` and passes it to `matchesFeedQueryFilters`, which reads `filters.categories.length` (`undefined.length`).
-- **Expected**:
-  - Align the feed query key filter type and `matchesFeedQueryFilters` so optimistic/post-create feed cache insertion parses the serialized `category` filter cleanly without throwing.
-
 ## FEAT-001: Add Undo Action Button to Activity Delete Toast
 - **Severity**: Enhancement
 - **Area**: Activities / Toasts (`src/domains/activities/ui/useActivityActions.ts`, `src/domains/activities/store/useTonightItinerary.ts`, `src/domains/activities/utils/activityFeedback.ts`)
@@ -51,12 +41,3 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - `useDropdownListbox`, `Modal`, and fullscreen map each manage separate `Escape` listeners, requiring `event.defaultPrevented`, `useModal.getState().isDialogOpen`, and `document.querySelector('[role="dialog"][aria-modal="true"]')` workarounds to avoid double-closing.
 - **Expected**:
   - Introduce a single LIFO `useEscapeLayer(enabled, handler)` hook backed by one `window` `keydown` listener that dispatches strictly to the top-most active layer (dropdown → modal → route modal → fullscreen map) and remove all DOM queries and cross-store `Escape` checks.
-
-## REFACTOR-017: Split & Deduplicate `activityCache.ts` with Unit Tests
-- **Severity**: Medium / Maintainability
-- **Area**: Activities Utils (`src/domains/activities/utils/activityCache.ts`)
-- **Behavior**:
-  - `activityCache.ts` has grown to ~700 lines, combining query keys, itinerary slot helpers, and 4 repeated feed/map/detail cache-traversal loops (`commitServerPlusOneCache`, `syncItineraryFlagsToFeedCache`, `clearViewerActivityFlags`, `applyOptimisticPlusOneCache`).
-- **Expected**:
-  - Deduplicate feed/map/detail traversal behind a single structurally-sharing `patchActivityAcrossCaches` helper and split the file by responsibility (`activityQueryKeys.ts`, `itinerarySlots.ts`, `activityCacheMutations.ts`).
-  - Add unit tests covering optimistic `+1` rollback, server commit, solo-plan deletion, and viewer flag reset to guarantee zero regressions.

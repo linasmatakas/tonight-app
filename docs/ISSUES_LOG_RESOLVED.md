@@ -286,3 +286,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Area**: Activities / Auth / Places (`src/domains/activities/store/useTonightItinerary.ts`, `src/domains/auth/ui/AuthModal.tsx`, `src/domains/places/ui/CitySwitchConfirmModal.tsx`)
 - **Resolution**:
   - Replaced the raw `try/catch` in `resolveAvailableTonightSlot` with `tryAsync` from `#shared/utils/result` and migrated the remaining two `try/catch` blocks in `src/domains/**` (`AuthModal.tsx` and `CitySwitchConfirmModal.tsx`) onto `tryAsync`.
+
+## BUG-016 & REFACTOR-017: Fix Post-Create Feed Cache Crash & Split `activityCache.ts` with Unit Tests
+- **Severity**: High / Maintainability
+- **Area**: Activities Utils & Store (`src/domains/activities/utils/activityQueryKeys.ts`, `src/domains/activities/utils/itinerarySlots.ts`, `src/domains/activities/utils/activityCacheMutations.ts`, `src/domains/activities/utils/activityCacheMutations.test.ts`, `src/domains/activities/store/useTonightItinerary.ts`)
+- **Resolution**:
+  - Split the 700-line `activityCache.ts` into three focused modules (`activityQueryKeys.ts`, `itinerarySlots.ts`, `activityCacheMutations.ts`) and deduplicated all 4 feed/map/detail cache update flows behind a single structurally-sharing `patchActivityAcrossCaches` helper.
+  - Fixed `BUG-016` by typing the cached feed query key tuple (`ActivitiesFeedQueryKeyParams`), parsing serialized `filters.category` via `parseCategoryFilterList`, scoping city filtering to `ScopeFilter.CITY`, and replacing the unsafe `queryKey[2]` cast in `useTonightItinerary.ts` with `prependActivityToMatchingFeeds`.
+  - Added unit tests in `activityCacheMutations.test.ts` covering post-create feed matching, optimistic `+1` rollback and structural sharing, server commit, solo-plan deletion, itinerary sync, viewer flag reset, and itinerary slot helpers.

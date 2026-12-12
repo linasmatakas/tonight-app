@@ -13,22 +13,19 @@ import { tryAsync } from '#shared/utils/result';
 import { activitiesApi } from '../services/activitiesApi';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { useAuth } from '#domains/auth';
+import { ACTIVITIES_QUERY_ROOT, buildMyTonightQueryKey } from '../utils/activityQueryKeys';
 import {
-  ACTIVITIES_FEED_PREFIX_KEY,
-  ACTIVITIES_QUERY_ROOT,
   MAX_TONIGHT_SLOTS,
-  buildMyTonightQueryKey,
-  clearViewerActivityFlags,
   findAvailableTonightSlot,
-  matchesFeedQueryFilters,
-  prependActivityToFeed,
   removeActivityFromItinerary,
   swapItinerarySlots,
-  syncItineraryFlagsToFeedCache,
   upsertActivityInItinerary,
-  type ActivitiesFeedInfiniteData,
-  type ActivitiesFeedQueryFilters,
-} from '../utils/activityCache';
+} from '../utils/itinerarySlots';
+import {
+  clearViewerActivityFlags,
+  prependActivityToMatchingFeeds,
+  syncItineraryFlagsToFeedCache,
+} from '../utils/activityCacheMutations';
 import {
   ActivityMutationErrorCode,
   type AddActivityResult,
@@ -207,16 +204,7 @@ export function useTonightItinerary() {
 
       const created = addRes.data.activity;
 
-      for (const [queryKey] of queryClient.getQueriesData<ActivitiesFeedInfiniteData>({
-        queryKey: ACTIVITIES_FEED_PREFIX_KEY,
-      })) {
-        const cachedFilters = queryKey[2] as ActivitiesFeedQueryFilters | undefined;
-        if (matchesFeedQueryFilters(created, cachedFilters)) {
-          queryClient.setQueryData<ActivitiesFeedInfiniteData>(queryKey, (prev) =>
-            prependActivityToFeed(prev, created),
-          );
-        }
-      }
+      prependActivityToMatchingFeeds(queryClient, created);
 
       queryClient.setQueryData<GetMyTonightActivitiesResponse>(
         buildMyTonightQueryKey(activeViewerKey, currentDate),

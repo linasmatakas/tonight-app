@@ -17,13 +17,12 @@ import { activitiesApi } from '../services/activitiesApi';
 import {
   ACTIVITIES_FEED_PREFIX_KEY,
   ACTIVITIES_MAP_PREFIX_KEY,
-  MAX_TONIGHT_SLOTS,
-  applyOptimisticPlusOneCache,
   buildActivityDetailQueryKey,
   buildMyTonightQueryKey,
-  commitServerPlusOneCache,
   type ActivitiesFeedInfiniteData,
-} from '../utils/activityCache';
+} from '../utils/activityQueryKeys';
+import { MAX_TONIGHT_SLOTS } from '../utils/itinerarySlots';
+import { applyOptimisticPlusOneCache, commitServerPlusOneCache } from '../utils/activityCacheMutations';
 import { ActivityMutationErrorCode, type AddActivityResult, type TogglePlusOneResult } from '../utils/activityFeedback';
 
 const PLUS_ONE_MUTATION_KEY = ['activities', 'plus-one'] as const;

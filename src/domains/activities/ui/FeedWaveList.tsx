@@ -8,7 +8,7 @@ import {
   buildTonightItineraryLookup,
   isActivityInTonightItinerary,
   type TonightItineraryLookup,
-} from '../utils/activityCache';
+} from '../utils/itinerarySlots';
 import { FEED_WAVE_TIMING, resolveWaveMilestone } from '../utils/feedWaveConfig';
 import { ActivityCard } from './ActivityCard';
 import { useActivityActions } from './useActivityActions';

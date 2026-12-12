@@ -5,7 +5,7 @@ import { ExternalMapLinksBar } from '#domains/places';
 import { ButtonSize, ButtonVariant, IconSize, MapPinItem, PlanScope, PlusOneAction } from '#shared/types';
 import { Button, Icon, IconButton, Row } from '#shared/ui';
 import { useTonightItinerary } from '../store/useTonightItinerary';
-import { buildTonightItineraryLookup, isActivityInTonightItinerary } from '../utils/activityCache';
+import { buildTonightItineraryLookup, isActivityInTonightItinerary } from '../utils/itinerarySlots';
 import { ActivityCard } from './ActivityCard';
 import { useActivityActions } from './useActivityActions';
 

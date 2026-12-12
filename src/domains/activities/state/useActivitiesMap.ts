@@ -5,7 +5,7 @@ import { serializeCategoryFilter } from '#shared/schemas/common';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { resolveLoadError } from '#shared/utils/queryError';
 import { activitiesApi } from '../services/activitiesApi';
-import { buildActivitiesMapQueryKey } from '../utils/activityCache';
+import { buildActivitiesMapQueryKey } from '../utils/activityQueryKeys';
 
 const ACTIVITIES_MAP_CANCEL_GROUP = 'activities:map';
 

@@ -8,7 +8,11 @@ import { err, ok, type Result } from '#shared/utils/result';
 import { extractErrorMessage } from '#shared/services/apiClient';
 import { activitiesApi } from '../services/activitiesApi';
 import { FEED_WAVE_PAGE_SIZE } from '../utils/feedWaveConfig';
-import { buildActivitiesFeedQueryKey, flattenFeedPages, type ActivitiesFeedInfiniteData } from '../utils/activityCache';
+import {
+  buildActivitiesFeedQueryKey,
+  flattenFeedPages,
+  type ActivitiesFeedInfiniteData,
+} from '../utils/activityQueryKeys';
 
 const ACTIVITIES_FEED_CANCEL_GROUP = 'activities:feed';
 

@@ -7,7 +7,7 @@ import { useAuth } from '#domains/auth';
 import { EmptyState, Icon, Modal, Row, Skeleton, Stack } from '#shared/ui';
 import { useActivityDetail } from '../state/useActivityDetail';
 import { useTonightItinerary } from '../store/useTonightItinerary';
-import { buildTonightItineraryLookup, isActivityInTonightItinerary } from '../utils/activityCache';
+import { buildTonightItineraryLookup, isActivityInTonightItinerary } from '../utils/itinerarySlots';
 import { ActivityCard } from './ActivityCard';
 import { useActivityActions } from './useActivityActions';
 

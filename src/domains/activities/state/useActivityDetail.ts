@@ -10,7 +10,7 @@ import {
   buildActivityDetailQueryKey,
   flattenFeedPages,
   type ActivitiesFeedInfiniteData,
-} from '../utils/activityCache';
+} from '../utils/activityQueryKeys';
 
 export interface UseActivityDetailParams {
   activityId: number;
