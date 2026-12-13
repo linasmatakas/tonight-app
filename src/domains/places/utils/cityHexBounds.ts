@@ -1,6 +1,7 @@
 import type { Coordinates } from '#shared/types';
+import { buildCityHexRing, CITY_HEX_RADIUS_METERS } from '#shared/utils/geo';
 
-export const CITY_HEX_RADIUS_METERS = 15_000;
+export { buildCityHexRing, CITY_HEX_RADIUS_METERS };
 const METERS_PER_DEGREE_LAT = 111_320;
 
 function metersToLatDeg(meters: number): number {
@@ -10,22 +11,6 @@ function metersToLatDeg(meters: number): number {
 function metersToLngDeg(meters: number, lat: number): number {
   const cosLat = Math.max(0.15, Math.cos((lat * Math.PI) / 180));
   return meters / (METERS_PER_DEGREE_LAT * cosLat);
-}
-
-/**
- * Builds a pointy-top regular hexagon ring (`[lat, lng][]`) centered on `center`
- * with visually uniform radius on Web Mercator maps.
- */
-export function buildCityHexRing(center: Coordinates, radiusMeters = CITY_HEX_RADIUS_METERS): [number, number][] {
-  const ring: [number, number][] = [];
-  for (let i = 0; i < 6; i += 1) {
-    // Pointy-top vertices: 90°, 30°, -30°, -90°, -150°, 150°
-    const angleRad = ((90 - i * 60) * Math.PI) / 180;
-    const dNorthMeters = Math.sin(angleRad) * radiusMeters;
-    const dEastMeters = Math.cos(angleRad) * radiusMeters;
-    ring.push([center.lat + metersToLatDeg(dNorthMeters), center.lng + metersToLngDeg(dEastMeters, center.lat)]);
-  }
-  return ring;
 }
 
 /**

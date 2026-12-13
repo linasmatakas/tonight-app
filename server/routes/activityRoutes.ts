@@ -11,6 +11,7 @@ import {
   TimeSlot,
   ActivityVibe,
   AvatarColor,
+  LocationKind,
   type User,
 } from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/common';
@@ -50,6 +51,7 @@ function formatActivityResponse(
     category: act.category,
     ...(act.venueOrPlace !== undefined ? { venueOrPlace: act.venueOrPlace } : {}),
     ...(act.venueAddress !== undefined ? { venueAddress: act.venueAddress } : {}),
+    ...(act.locationKind !== undefined ? { locationKind: act.locationKind } : {}),
     ...(act.lat !== undefined ? { lat: act.lat } : {}),
     ...(act.lng !== undefined ? { lng: act.lng } : {}),
     ...(act.city !== undefined ? { city: act.city } : {}),
@@ -277,6 +279,7 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
     scope: activityScope = PlanScope.CITY,
     venueOrPlace,
     venueAddress,
+    locationKind,
     lat,
     lng,
     timeSlot,
@@ -293,6 +296,16 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
     });
   }
 
+  const normalizedLocationKind: LocationKind | undefined = isHome
+    ? undefined
+    : lat !== undefined && lng !== undefined
+      ? locationKind === LocationKind.CUSTOM_PIN || !venueOrPlace
+        ? LocationKind.CUSTOM_PIN
+        : LocationKind.VENUE
+      : venueOrPlace
+        ? LocationKind.TEXT_ONLY
+        : undefined;
+
   const useAliasForPost = useAlias !== undefined ? Boolean(useAlias) : user.useAlias !== false;
   const authorDisplayName = user.displayName || user.email.split('@')[0];
   const postAlias = user.anonymousAlias || 'Anonymous Night Owl';
@@ -307,6 +320,7 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
       category: validatedCategory,
       venueOrPlace,
       venueAddress: isHome ? undefined : venueAddress,
+      locationKind: normalizedLocationKind,
       lat: isHome ? undefined : lat,
       lng: isHome ? undefined : lng,
       city: isHome ? undefined : user.location.city,

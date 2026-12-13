@@ -1,9 +1,21 @@
 import React from 'react';
-import { MoonStar, Trash2, Clock, MapPin, Flame, Home, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  MoonStar,
+  Trash2,
+  Clock,
+  MapPin,
+  LocateFixed,
+  Flame,
+  Home,
+  Lock,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { getCategoryMeta } from '#shared/data/categories';
 import { getCategoryIcon } from '#shared/data/categoryIcons';
 import {
   Activity,
+  LocationKind,
   PlanScope,
   ButtonVariant,
   ButtonSize,
@@ -13,7 +25,7 @@ import {
   IconSize,
   IconTone,
 } from '#shared/types';
-import { getHomeSpaceDisplay } from '#shared/utils/activity';
+import { getHomeSpaceDisplay, resolveActivityLocationDisplay } from '#shared/utils/activity';
 import { Badge, Button, IconButton, Card, Divider, Stack, Row, Icon } from '#shared/ui';
 
 interface EmptySlotCardProps {
@@ -74,6 +86,8 @@ export function FilledSlotCard({
   onDelete,
 }: FilledSlotCardProps) {
   const catMeta = getCategoryMeta(activity.category, activity.scope);
+  const locationDisplay = resolveActivityLocationDisplay(activity);
+  const isCustomPin = locationDisplay.kind === LocationKind.CUSTOM_PIN;
 
   return (
     <Card compact className="h-full min-h-[125px] shadow-sm">
@@ -130,18 +144,28 @@ export function FilledSlotCard({
               >
                 <span className="truncate max-w-[120px]">{getHomeSpaceDisplay(activity.venueOrPlace)}</span>
               </Badge>
-            ) : activity.venueOrPlace ? (
+            ) : locationDisplay.hasCoords && locationDisplay.label ? (
               <Button
                 variant={ButtonVariant.WARNING_SOFT}
                 size={ButtonSize.XS}
                 compact
-                leftIcon={<Icon icon={MapPin} size={IconSize.XS} tone={IconTone.WARNING} />}
+                leftIcon={
+                  <Icon
+                    icon={isCustomPin ? LocateFixed : MapPin}
+                    size={IconSize.XS}
+                    tone={isCustomPin ? IconTone.ACCENT : IconTone.WARNING}
+                  />
+                }
                 onClick={onOpenVenueMap}
-                title="View venue location & map"
+                title={isCustomPin ? 'View custom pin on map' : 'View venue location & map'}
               >
-                <span className="truncate max-w-[110px]">{activity.venueOrPlace}</span>
+                <span className="truncate max-w-[110px]">{locationDisplay.label}</span>
                 <span className="text-micro text-warning-content underline">Map</span>
               </Button>
+            ) : locationDisplay.label ? (
+              <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS} compact>
+                <span className="truncate max-w-[120px]">{locationDisplay.label}</span>
+              </Badge>
             ) : undefined}
             <Row xs>
               <Icon icon={Clock} size={IconSize.XS} tone={IconTone.MUTED} />

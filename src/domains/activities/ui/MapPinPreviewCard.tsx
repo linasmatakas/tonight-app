@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { Footprints, X } from 'lucide-react';
 import { useAuth } from '#domains/auth';
 import { ExternalMapLinksBar } from '#domains/places';
-import { ButtonSize, ButtonVariant, IconSize, MapPinItem, PlanScope, PlusOneAction } from '#shared/types';
+import { ButtonSize, ButtonVariant, IconSize, LocationKind, MapPinItem, PlanScope, PlusOneAction } from '#shared/types';
+import { PINNED_SPOT_LABEL } from '#shared/utils/activity';
 import { Button, Icon, IconButton, Row } from '#shared/ui';
 import { useTonightItinerary } from '../store/useTonightItinerary';
 import { buildTonightItineraryLookup, isActivityInTonightItinerary } from '../utils/itinerarySlots';
@@ -42,7 +43,7 @@ export function MapPinPreviewCard({
   const isDoingThis = isActivityInTonightItinerary(pin, itineraryLookup);
 
   const isOutAndAbout = pin.scope !== PlanScope.HOME;
-  const venueLabel = pin.venueOrPlace || pin.title;
+  const venueLabel = pin.venueOrPlace || (pin.locationKind === LocationKind.CUSTOM_PIN ? PINNED_SPOT_LABEL : pin.title);
   const venueQuery = pin.venueAddress
     ? `${venueLabel}, ${pin.venueAddress}`
     : pin.city

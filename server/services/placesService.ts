@@ -1,4 +1,4 @@
-import { formatCityDisplayName } from '#shared/utils/geo';
+import { CITY_VENUE_RADIUS_METERS, formatCityDisplayName } from '#shared/utils/geo';
 import type {
   GooglePlaceResult,
   GoogleSearchTextPayload,
@@ -127,7 +127,7 @@ export async function searchPlaces(params: SearchPlacesParams) {
         payload.locationBias = {
           circle: {
             center: { latitude: lat, longitude: lng },
-            radius: 25000.0,
+            radius: CITY_VENUE_RADIUS_METERS,
           },
         };
       }

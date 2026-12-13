@@ -1,4 +1,12 @@
-import { ActivityCategory, ActivityVibe, AddActivityRequest, Coordinates, PlanScope, TimeSlot } from '#shared/types';
+import {
+  ActivityCategory,
+  ActivityVibe,
+  AddActivityRequest,
+  Coordinates,
+  LocationKind,
+  PlanScope,
+  TimeSlot,
+} from '#shared/types';
 
 export interface ActivityFormValues {
   title: string;
@@ -6,6 +14,7 @@ export interface ActivityFormValues {
   scope: PlanScope;
   venueOrPlace?: string;
   venueAddress?: string;
+  locationKind?: LocationKind;
   coords?: Coordinates;
   timeSlot?: TimeSlot;
   vibe: ActivityVibe;
@@ -24,6 +33,7 @@ export const buildAddActivityRequest = (data: ActivityFormValues): AddActivityRe
     scope: data.scope,
     venueOrPlace: data.venueOrPlace,
     venueAddress: isHome ? undefined : data.venueAddress,
+    locationKind: isHome ? undefined : data.locationKind,
     lat: isHome ? undefined : data.coords?.lat,
     lng: isHome ? undefined : data.coords?.lng,
     timeSlot: data.timeSlot && data.timeSlot !== TimeSlot.ANYTIME ? data.timeSlot : undefined,

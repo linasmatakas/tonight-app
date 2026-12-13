@@ -4,6 +4,7 @@ import { drizzle, type NeonDatabase } from 'drizzle-orm/neon-serverless';
 import { migrate } from 'drizzle-orm/neon-serverless/migrator';
 import {
   AvatarColor,
+  LocationKind,
   type ActivityCategory,
   type ActivityVibe,
   type PlanScope,
@@ -16,6 +17,7 @@ import { activitiesTable, activityPlusOnesTable, sessionsTable, userSlotsTable, 
 
 const MIGRATIONS_FOLDER = path.join(process.cwd(), 'server', 'db', 'migrations');
 const VALID_AVATAR_COLORS = new Set<string>(Object.values(AvatarColor));
+const VALID_LOCATION_KINDS = new Set<string>(Object.values(LocationKind));
 
 export const DB_SCHEMA = {
   usersTable,
@@ -86,6 +88,10 @@ export function mapUserRow(row: UserRow): User {
 export function mapActivityRow(row: ActivityRow): StoredActivity {
   const venueOrPlace = row.venueOrPlace ?? undefined;
   const venueAddress = row.venueAddress ?? undefined;
+  const locationKind =
+    typeof row.locationKind === 'string' && VALID_LOCATION_KINDS.has(row.locationKind)
+      ? (row.locationKind as LocationKind)
+      : undefined;
   const lat = row.lat ?? undefined;
   const lng = row.lng ?? undefined;
   const city = row.city ?? undefined;
@@ -104,6 +110,7 @@ export function mapActivityRow(row: ActivityRow): StoredActivity {
     category: row.category as ActivityCategory,
     ...(venueOrPlace !== undefined ? { venueOrPlace } : {}),
     ...(venueAddress !== undefined ? { venueAddress } : {}),
+    ...(locationKind !== undefined ? { locationKind } : {}),
     ...(lat !== undefined ? { lat } : {}),
     ...(lng !== undefined ? { lng } : {}),
     ...(city !== undefined ? { city } : {}),

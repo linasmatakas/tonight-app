@@ -1,18 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
-import { MapPin, Copy, Check, MoonStar, Star } from 'lucide-react';
+import { MapPin, LocateFixed, Copy, Check, MoonStar, Star } from 'lucide-react';
 import { useAsyncBusy, useMapWheelZoom } from '#shared/hooks/ui';
 import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { useModal, useToast } from '#shared/store/ui';
 import { requireAuth } from '#domains/auth';
 import { useSelectedCity } from '../store/useSelectedCity';
-import { placesApi } from '../services/placesApi';
-import { confirmCitySwitch } from './confirmCitySwitch';
+import { isSameCityLocation, resolveCanonicalVenueCity } from '../services/resolveCanonicalVenueCity';
+import { buildCityHexRing, isPointInHex } from '../utils/cityHexBounds';
+import { confirmCitySwitch } from '../widgets/confirmCitySwitch';
 import {
   ModalType,
   PlanScope,
   CityCategory,
-  CityOption,
+  LocationKind,
   VenueMapPayload,
   BaseModalProps,
   Coordinates,
@@ -28,6 +29,7 @@ import {
   IconTone,
 } from '#shared/types';
 import { toActivityCategory } from '#shared/schemas/common';
+import { PINNED_SPOT_LABEL } from '#shared/utils/activity';
 import { createNocturnalMap, createOrUpdateVenueMarker } from '#shared/utils/maps';
 import { useVenueSearch } from '../state/usePlacesSearch';
 import { Modal, Button, IconButton, Badge, Row, Icon } from '#shared/ui';
@@ -35,59 +37,6 @@ import { ExternalMapLinksBar } from '../widgets/ExternalMapLinksBar';
 import { MapInteractionOverlays } from '../widgets/MapInteractionOverlays';
 
 const WORLD_FALLBACK_CENTER = { lat: 20, lng: 0, zoom: 2 } as const;
-
-function pickClosestCityOption(candidates: readonly CityOption[], targetCoords?: Coordinates): CityOption | undefined {
-  if (candidates.length === 0) {
-    return undefined;
-  }
-  if (!targetCoords) {
-    return candidates[0];
-  }
-  let best = candidates[0];
-  let bestDistSq = Number.POSITIVE_INFINITY;
-  for (const candidate of candidates) {
-    const dLat = candidate.lat - targetCoords.lat;
-    const dLng = candidate.lng - targetCoords.lng;
-    const distSq = dLat * dLat + dLng * dLng;
-    if (distSq < bestDistSq) {
-      bestDistSq = distSq;
-      best = candidate;
-    }
-  }
-  return best;
-}
-
-/**
- * Resolves a venue's city name into a verified `CityOption` (with full country, region,
- * displayName, and true city-center coordinates) so profile switches never overwrite
- * account city metadata with raw venue coordinates.
- */
-async function resolveCanonicalVenueCity(
-  venueCity: string,
-  venueCoords?: Coordinates,
-): Promise<CityOption | undefined> {
-  let cityName = venueCity.trim();
-
-  if (!cityName && venueCoords) {
-    const revRes = await placesApi.reverseGeocode(venueCoords.lat, venueCoords.lng);
-    if (revRes.ok && revRes.data.city) {
-      cityName = revRes.data.city.trim();
-    }
-  }
-
-  if (!cityName) {
-    return undefined;
-  }
-
-  const autoRes = await placesApi.autocompleteCities(cityName);
-  if (!autoRes.ok || autoRes.data.length === 0) {
-    return undefined;
-  }
-
-  const normalized = cityName.toLowerCase();
-  const exactMatches = autoRes.data.filter((item) => item.city.toLowerCase() === normalized);
-  return pickClosestCityOption(exactMatches.length > 0 ? exactMatches : autoRes.data, venueCoords);
-}
 
 export type VenueMapModalProps = BaseModalProps<VenueMapPayload>;
 
@@ -101,6 +50,8 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
   const lat = payload?.lat;
   const lng = payload?.lng;
   const address = payload?.address;
+  const locationKind = payload?.locationKind;
+  const isCustomPin = locationKind === LocationKind.CUSTOM_PIN;
 
   const canPlanHere = payload?.canPlanHere ?? true;
   const selectedCity = useSelectedCity((s) => s.selectedCity);
@@ -127,7 +78,7 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
     : WORLD_FALLBACK_CENTER;
 
   const hasExplicitCoords = lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng);
-  const needsGeocodeLookup = isOpen && !hasExplicitCoords && venue.trim().length > 1;
+  const needsGeocodeLookup = isOpen && !hasExplicitCoords && !isCustomPin && venue.trim().length > 1;
 
   const { results: geocodedResults } = useVenueSearch({
     query: venue,
@@ -148,9 +99,9 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
   const initialMapZoom = hasPreciseCoords ? 15 : fallbackView.zoom;
 
   const activeAddress = hasExplicitCoords ? address || '' : bestGeocoded?.address || address || '';
-  const activeRating = bestGeocoded?.rating;
+  const activeRating = isCustomPin ? undefined : bestGeocoded?.rating;
 
-  const activeVenue = venue || city;
+  const activeVenue = venue || (isCustomPin ? PINNED_SPOT_LABEL : city);
   const fullSearchQuery = activeAddress ? `${activeVenue}, ${activeAddress}` : `${activeVenue}, ${city}`;
 
   // Initialize or update Leaflet Map
@@ -243,9 +194,15 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
 
       const accountCity = useSelectedCity.getState().selectedCity;
       const trimmedVenueCity = city.trim();
-      const isDifferentCity = Boolean(
+      const isOutsideAccountCity = Boolean(
+        accountCity &&
+        hasPreciseCoords &&
+        !isPointInHex(mapCoords, buildCityHexRing({ lat: accountCity.lat, lng: accountCity.lng })),
+      );
+      const isDifferentCityName = Boolean(
         accountCity && trimmedVenueCity.length > 0 && trimmedVenueCity.toLowerCase() !== accountCity.city.toLowerCase(),
       );
+      const isDifferentCity = isOutsideAccountCity || isDifferentCityName;
 
       if (accountCity && isDifferentCity) {
         const canonicalTargetCity = await resolveCanonicalVenueCity(
@@ -258,13 +215,13 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
             .getState()
             .triggerToast(
               'Couldn’t verify venue city',
-              `Could not resolve ${trimmedVenueCity}. Switch your city from the header and try again.`,
+              `Could not resolve ${trimmedVenueCity || 'this location'}. Switch your city from the header and try again.`,
               ToastVariant.WARNING,
             );
           return;
         }
 
-        if (canonicalTargetCity.city.toLowerCase() !== accountCity.city.toLowerCase()) {
+        if (!isSameCityLocation(canonicalTargetCity, accountCity)) {
           if (
             !(await confirmCitySwitch({
               targetCity: canonicalTargetCity,
@@ -277,9 +234,17 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
         }
       }
 
+      const prefillName = isCustomPin && venue === PINNED_SPOT_LABEL ? '' : venue;
+      const prefillKind = isCustomPin
+        ? LocationKind.CUSTOM_PIN
+        : hasPreciseCoords
+          ? LocationKind.VENUE
+          : LocationKind.TEXT_ONLY;
+
       useModal.getState().openModal(ModalType.ADD_ACTIVITY, {
-        venueOrPlace: venue,
+        venueOrPlace: prefillName,
         venueAddress: activeAddress || city,
+        locationKind: prefillKind,
         coords: hasPreciseCoords ? mapCoords : undefined,
         scope: PlanScope.CITY,
         category: toActivityCategory(category, CityCategory.EAT),
@@ -287,7 +252,11 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
       });
       useToast
         .getState()
-        .triggerToast('Venue Selected 📍', `Prefilled ${venue} in your new activity plan.`, ToastVariant.SUCCESS);
+        .triggerToast(
+          isCustomPin ? 'Pin Selected 📍' : 'Venue Selected 📍',
+          `Prefilled ${activeVenue} in your new activity plan.`,
+          ToastVariant.SUCCESS,
+        );
     });
   };
 
@@ -299,10 +268,14 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
       maxWidth={ModalMaxWidth.TWO_XL}
       noPadding={true}
       scrollable={false}
-      icon={<Icon icon={MapPin} size={IconSize.LG} tone={IconTone.WARNING} />}
+      icon={<Icon icon={isCustomPin ? LocateFixed : MapPin} size={IconSize.LG} tone={IconTone.WARNING} />}
       title={activeVenue}
       badge={
-        activeRating ? (
+        isCustomPin ? (
+          <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
+            Custom pin
+          </Badge>
+        ) : activeRating ? (
           <Badge
             variant={BadgeVariant.WARNING}
             size={BadgeSize.XS}

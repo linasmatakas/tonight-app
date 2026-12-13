@@ -1,13 +1,13 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
-import { haversineDistanceMeters } from '#shared/utils/geo';
+import { CITY_VENUE_RADIUS_METERS, haversineDistanceMeters } from '#shared/utils/geo';
 import type { Coordinates } from '../types';
 import { isProductionAppEnv } from './appEnv';
 
 const CITY_TOKEN_VERSION = 'v1';
 
-/** Maximum distance (in meters) a pinned venue can sit from the user's canonical city center. */
-export const MAX_VENUE_DISTANCE_FROM_CITY_METERS = 80_000;
+/** Maximum distance (in meters) a pinned venue can sit from the user's canonical city center (40 km radius = 80 km across). */
+export const MAX_VENUE_DISTANCE_FROM_CITY_METERS = CITY_VENUE_RADIUS_METERS;
 
 export interface VerifiedCityLocation {
   city: string;

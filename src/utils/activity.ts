@@ -1,4 +1,51 @@
-import { FeedTimeWindow, TimeSlot } from '#shared/types';
+import { FeedTimeWindow, LocationKind, TimeSlot } from '#shared/types';
+import { hasValidCoordinates } from './geo';
+
+export const PINNED_SPOT_LABEL = 'Pinned spot';
+
+export interface ActivityLocationDisplay {
+  hasCoords: boolean;
+  kind?: LocationKind;
+  label?: string;
+}
+
+/**
+ * Resolves consistent location kind, coordinate availability, and display label
+ * across Feed cards, Tonight Itinerary slots, and Map overlays.
+ */
+export function resolveActivityLocationDisplay(activity: {
+  venueOrPlace?: string;
+  lat?: number;
+  lng?: number;
+  locationKind?: LocationKind;
+}): ActivityLocationDisplay {
+  const hasCoords = hasValidCoordinates(activity);
+  const trimmedPlace = activity.venueOrPlace?.trim();
+
+  if (hasCoords) {
+    const kind =
+      activity.locationKind === LocationKind.CUSTOM_PIN || activity.locationKind === LocationKind.VENUE
+        ? activity.locationKind
+        : trimmedPlace
+          ? LocationKind.VENUE
+          : LocationKind.CUSTOM_PIN;
+    return {
+      hasCoords: true,
+      kind,
+      label: trimmedPlace || PINNED_SPOT_LABEL,
+    };
+  }
+
+  if (trimmedPlace) {
+    return {
+      hasCoords: false,
+      kind: LocationKind.TEXT_ONLY,
+      label: trimmedPlace,
+    };
+  }
+
+  return { hasCoords: false };
+}
 
 /**
  * Universal helper: Resolves the display label for an at-home space or cozy nook.

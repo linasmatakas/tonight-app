@@ -1,15 +1,16 @@
 import React, { useCallback, useState } from 'react';
-import { DotSize, DotTone } from '#shared/types';
-import { Dot } from '#shared/ui';
+import { DotTone } from '#shared/types';
 import { DraggableMapPinControl, type PinDragState } from './DraggableMapPinControl';
+import { MapAreaBadge } from './MapAreaBadge';
 import { MapInteractionOverlays } from './MapInteractionOverlays';
 
 export interface VenueMapCanvasProps {
   containerRef: React.RefObject<HTMLDivElement | undefined>;
   city: string;
-  query: string;
   hasPin: boolean;
+  isPinLocked?: boolean;
   isReverseGeocoding: boolean;
+  isResolvingCitySwitch?: boolean;
   wasClampedToCity: boolean;
   showScrollZoomHint: boolean;
   disabled?: boolean;
@@ -23,9 +24,10 @@ const IDLE_DRAG_STATE: PinDragState = { isDragging: false, isOverMap: false };
 export function VenueMapCanvas({
   containerRef,
   city,
-  query,
   hasPin,
+  isPinLocked = false,
   isReverseGeocoding,
+  isResolvingCitySwitch = false,
   wasClampedToCity,
   showScrollZoomHint,
   disabled = false,
@@ -46,19 +48,17 @@ export function VenueMapCanvas({
     [containerRef],
   );
 
-  const statusText = isReverseGeocoding
-    ? 'Finding street address...'
-    : wasClampedToCity
-      ? `Pin kept inside ${city} hex`
-      : dragState.isDragging
-        ? dragState.isOverMap
-          ? `Release to drop pin in ${city}`
-          : 'Drag onto map to place pin'
-        : hasPin
-          ? query
-            ? `${query} (${city})`
-            : `Pinned in ${city} — drag pin to adjust`
-          : `Drag pin onto map inside ${city} hex`;
+  const isBusyLookup = isResolvingCitySwitch || isReverseGeocoding;
+
+  const statusText = isResolvingCitySwitch
+    ? 'Checking venue city...'
+    : isReverseGeocoding
+      ? 'Finding street address...'
+      : wasClampedToCity
+        ? `Pin kept inside ${city} area`
+        : `${city} area`;
+
+  const leadingTip = isPinLocked ? 'Venue pin locked' : hasPin ? 'Drag pin to move' : undefined;
 
   return (
     <div
@@ -68,21 +68,18 @@ export function VenueMapCanvas({
     >
       <div ref={attachMapContainer} className="w-full h-48 sm:h-52 z-0" />
 
-      {/* Map Header / Location Indicator Badge */}
-      <div className="absolute top-control-x left-control-x z-10 bg-surface-secondary/90 backdrop-blur-md px-2.5 py-1 rounded-compact border border-line-strong text-micro text-content-primary flex items-center gap-1.5 shadow-md max-w-[76%] truncate">
-        <Dot
-          size={DotSize.SM}
-          tone={isReverseGeocoding || wasClampedToCity ? DotTone.WARNING : DotTone.SUCCESS}
-          pulse={isReverseGeocoding || hasPin}
-        />
-        <span className="truncate">{statusText}</span>
-      </div>
+      <MapAreaBadge
+        label={statusText}
+        tone={isBusyLookup || wasClampedToCity ? DotTone.WARNING : DotTone.SUCCESS}
+        pulse={isBusyLookup || hasPin}
+      />
 
       <DraggableMapPinControl
         mapContainerRef={containerRef}
         city={city}
         hasPin={hasPin}
-        disabled={disabled}
+        isPinLocked={isPinLocked}
+        disabled={disabled || isResolvingCitySwitch}
         onDragStateChange={actionDragStateChange}
         onDropAtClientPoint={onDropPinAtClientPoint}
         onDropAtCenter={onDropPinAtCenter}
@@ -92,7 +89,7 @@ export function VenueMapCanvas({
       <MapInteractionOverlays
         showScrollZoomHint={showScrollZoomHint}
         tipPositionClassName="bottom-control-x left-control-x"
-        leadingTip={hasPin ? 'Drag pin to move' : 'Drag pin onto map'}
+        leadingTip={leadingTip}
       />
     </div>
   );

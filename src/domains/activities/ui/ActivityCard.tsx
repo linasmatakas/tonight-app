@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { MapPin, Clock, Check, History, Share2, Home, Users, Plus } from 'lucide-react';
+import { MapPin, LocateFixed, Clock, Check, History, Share2, Home, Users, Plus } from 'lucide-react';
 import {
   Activity,
   ActivityCardMode,
+  LocationKind,
   ModalType,
   PlanScope,
   PlusOneAction,
@@ -22,7 +23,7 @@ import {
   IconTone,
   TooltipPlacement,
 } from '#shared/types';
-import { getHomeSpaceDisplay } from '#shared/utils/activity';
+import { getHomeSpaceDisplay, resolveActivityLocationDisplay } from '#shared/utils/activity';
 import { ActivitiesRoutePath, buildActivityShareUrl } from '../utils/activityRoutes';
 import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { getCategoryMeta } from '#shared/data/categories';
@@ -106,17 +107,21 @@ export const ActivityCard = React.memo(function ActivityCard({
     triggerToast('Could not copy to clipboard', 'Permission denied or clipboard unavailable', ToastVariant.ERROR);
   };
 
+  const locationDisplay = resolveActivityLocationDisplay(activity);
+  const isCustomPin = locationDisplay.kind === LocationKind.CUSTOM_PIN;
+
   const actionOpenVenueMap = () => {
-    if (!activity.venueOrPlace) {
+    if (!locationDisplay.hasCoords || !locationDisplay.label) {
       return;
     }
     openModal(ModalType.VENUE_MAP, {
-      venue: activity.venueOrPlace,
+      venue: locationDisplay.label,
       city: activity.city ?? '',
       activityTitle: activity.title,
       lat: activity.lat,
       lng: activity.lng,
       address: activity.venueAddress,
+      locationKind: locationDisplay.kind,
       category: activity.category,
       canPlanHere: canPlanMore,
       resolveAvailableSlot: () => resolveAvailableTonightSlot(queryClient),
@@ -185,33 +190,37 @@ export const ActivityCard = React.memo(function ActivityCard({
         <Row wrap sm>
           {!isHome ? (
             <>
-              {activity.venueOrPlace && (
+              {locationDisplay.hasCoords && locationDisplay.label ? (
                 <Button
                   variant={ButtonVariant.SECONDARY}
                   size={ButtonSize.XS}
                   compact
                   onClick={actionOpenVenueMap}
                   className="group/map"
-                  title="View venue location & map"
+                  title={isCustomPin ? 'View custom pin on map' : 'View venue location & map'}
                   leftIcon={
                     <Icon
-                      icon={MapPin}
+                      icon={isCustomPin ? LocateFixed : MapPin}
                       size={IconSize.XS}
-                      tone={IconTone.MUTED}
+                      tone={isCustomPin ? IconTone.ACCENT : IconTone.MUTED}
                       className="group-hover/map:scale-110 transition-transform"
                     />
                   }
                 >
-                  <span className="truncate max-w-[200px]">{activity.venueOrPlace}</span>
+                  <span className="truncate max-w-[200px]">{locationDisplay.label}</span>
                   <span className="text-micro text-content-muted font-normal underline decoration-line-default">
                     Map
                   </span>
                 </Button>
-              )}
+              ) : locationDisplay.label ? (
+                <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.SM} compact>
+                  <span className="truncate max-w-[200px]">{locationDisplay.label}</span>
+                </Badge>
+              ) : undefined}
 
               {activity.city && (
                 <Row xs>
-                  {activity.venueOrPlace && <Dot size={DotSize.MICRO} tone={DotTone.LINE} />}
+                  {locationDisplay.label && <Dot size={DotSize.MICRO} tone={DotTone.LINE} />}
                   <span className="text-body-muted">{activity.city}</span>
                 </Row>
               )}

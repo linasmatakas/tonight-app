@@ -1,5 +1,5 @@
 import { ActivityCategory, ScopeFilter } from './category';
-import { AddModalInitialData } from './activity';
+import { AddModalInitialData, LocationKind } from './activity';
 import { CityOption, UserLocation } from './city';
 
 export interface BaseModalProps<T = undefined> {
@@ -72,6 +72,7 @@ export interface VenueMapPayload {
   lat?: number;
   lng?: number;
   address?: string;
+  locationKind?: LocationKind;
   canPlanHere?: boolean;
   resolveAvailableSlot: () => Promise<AvailableSlotResult>;
 }

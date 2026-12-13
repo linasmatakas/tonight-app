@@ -55,10 +55,14 @@ describe('cityToken', () => {
   it('validates venue coordinates against the canonical city metro radius', () => {
     const austin = { lat: 30.26715, lng: -97.74306 };
     const localVenue = { lat: 30.295, lng: -97.742 }; // ~3 km north
+    const outerMetroVenue = { lat: 30.58, lng: -97.74306 }; // ~34.8 km north (inside 40 km radius)
+    const beyondMetroVenue = { lat: 30.72, lng: -97.74306 }; // ~50.4 km north (outside 40 km radius)
     const parisVenue = { lat: 48.8566, lng: 2.3522 }; // ~8,200 km away
 
-    expect(MAX_VENUE_DISTANCE_FROM_CITY_METERS).toBe(80_000);
+    expect(MAX_VENUE_DISTANCE_FROM_CITY_METERS).toBe(40_000);
     expect(isVenueWithinCityRadius(austin, localVenue)).toBe(true);
+    expect(isVenueWithinCityRadius(austin, outerMetroVenue)).toBe(true);
+    expect(isVenueWithinCityRadius(austin, beyondMetroVenue)).toBe(false);
     expect(isVenueWithinCityRadius(austin, parisVenue)).toBe(false);
   });
 });

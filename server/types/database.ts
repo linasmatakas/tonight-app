@@ -1,4 +1,4 @@
-import type { ActivityCategory, ActivityVibe, AnonymousAuthor, PlanScope, TimeSlot } from '#shared/types';
+import type { ActivityCategory, ActivityVibe, AnonymousAuthor, LocationKind, PlanScope, TimeSlot } from '#shared/types';
 
 export interface StoredActivity {
   id: number;
@@ -7,6 +7,7 @@ export interface StoredActivity {
   category: ActivityCategory;
   venueOrPlace?: string;
   venueAddress?: string;
+  locationKind?: LocationKind;
   lat?: number;
   lng?: number;
   city?: string;

@@ -43,6 +43,7 @@ export const activitiesTable = pgTable(
     category: text('category').notNull(),
     venueOrPlace: text('venue_or_place'),
     venueAddress: text('venue_address'),
+    locationKind: text('location_kind'),
     lat: doublePrecision('lat'),
     lng: doublePrecision('lng'),
     city: text('city'),

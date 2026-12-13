@@ -13,6 +13,7 @@ export interface DraggableMapPinControlProps {
   mapContainerRef: React.RefObject<HTMLDivElement | undefined>;
   city: string;
   hasPin: boolean;
+  isPinLocked?: boolean;
   disabled?: boolean;
   onDragStateChange: (state: PinDragState) => void;
   onDropAtClientPoint: (clientX: number, clientY: number) => void;
@@ -32,6 +33,7 @@ export function DraggableMapPinControl({
   mapContainerRef,
   city,
   hasPin,
+  isPinLocked = false,
   disabled = false,
   onDragStateChange,
   onDropAtClientPoint,
@@ -143,22 +145,21 @@ export function DraggableMapPinControl({
             leftIcon={<Icon icon={X} size={IconSize.XS} />}
             onClick={onClearPin}
           >
-            Clear pin
+            {isPinLocked ? 'Clear venue' : 'Clear pin'}
           </Button>
         ) : (
           <Button
             type="button"
             variant={ButtonVariant.PRIMARY}
-            size={ButtonSize.XS}
-            compact
+            size={ButtonSize.SM}
             pill
             disabled={disabled}
             onPointerDown={actionStartPinDrag}
             onKeyDown={actionPinKeyDown}
             title={`Drag onto the map to place a pin inside ${city}`}
-            leftIcon={<Icon icon={GripHorizontal} size={IconSize.XS} />}
-            rightIcon={<Icon icon={MapPin} size={IconSize.XS} />}
-            className="touch-none cursor-grab active:cursor-grabbing shadow-md"
+            leftIcon={<Icon icon={GripHorizontal} size={IconSize.SM} />}
+            rightIcon={<Icon icon={MapPin} size={IconSize.SM} />}
+            className="touch-none cursor-grab active:cursor-grabbing px-3.5 py-2 shadow-lg"
           >
             Drag pin
           </Button>

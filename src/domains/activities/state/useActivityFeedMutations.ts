@@ -226,6 +226,7 @@ export function useActivityFeedMutations({
         scope: activity.scope,
         venueOrPlace: activity.venueOrPlace,
         venueAddress: activity.venueAddress,
+        locationKind: activity.locationKind,
         lat: activity.lat,
         lng: activity.lng,
         timeSlot: activity.timeSlot,

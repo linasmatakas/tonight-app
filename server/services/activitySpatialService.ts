@@ -359,6 +359,7 @@ export function queryActivitiesMap(
         lng,
         ...(activity.venueOrPlace !== undefined ? { venueOrPlace: activity.venueOrPlace } : {}),
         ...(activity.venueAddress !== undefined ? { venueAddress: activity.venueAddress } : {}),
+        ...(activity.locationKind !== undefined ? { locationKind: activity.locationKind } : {}),
         ...(activity.city !== undefined ? { city: activity.city } : {}),
         ...(activity.scope !== undefined ? { scope: activity.scope } : {}),
         ...(activity.timeSlot !== undefined ? { timeSlot: activity.timeSlot } : {}),

@@ -1,8 +1,41 @@
-import { MapBounds } from '#shared/types';
+import { Coordinates, MapBounds } from '#shared/types';
 
 const EARTH_RADIUS_METERS = 6_371_000;
+const METERS_PER_DEGREE_LAT = 111_320;
 const WALKING_METERS_PER_MIN = 80;
 const MAX_WALK_ESTIMATE_MINUTES = 45;
+
+/**
+ * Unified city venue circumradius in meters (40 km radius = 80 km across) shared by
+ * places search bias and server submit validation.
+ */
+export const CITY_VENUE_RADIUS_METERS = 40_000;
+
+/**
+ * Slightly inset client hex circumradius (39.5 km) so flat-Mercator hex vertices
+ * stay strictly inside the 40 km spherical haversine limit even at high latitudes.
+ */
+export const CITY_HEX_RADIUS_METERS = 39_500;
+
+/**
+ * Builds a pointy-top regular hexagon ring (`[lat, lng][]`) centered on `center`
+ * with visually uniform radius on Web Mercator maps.
+ */
+export function buildCityHexRing(center: Coordinates, radiusMeters = CITY_HEX_RADIUS_METERS): [number, number][] {
+  const cosLat = Math.max(0.15, Math.cos((center.lat * Math.PI) / 180));
+  const ring: [number, number][] = [];
+  for (let i = 0; i < 6; i += 1) {
+    // Pointy-top vertices: 90°, 30°, -30°, -90°, -150°, 150°
+    const angleRad = ((90 - i * 60) * Math.PI) / 180;
+    const dNorthMeters = Math.sin(angleRad) * radiusMeters;
+    const dEastMeters = Math.cos(angleRad) * radiusMeters;
+    ring.push([
+      center.lat + dNorthMeters / METERS_PER_DEGREE_LAT,
+      center.lng + dEastMeters / (METERS_PER_DEGREE_LAT * cosLat),
+    ]);
+  }
+  return ring;
+}
 
 /**
  * Type guard verifying that an object carries finite numeric WGS84 coordinates.

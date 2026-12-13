@@ -4,6 +4,7 @@ import { getCategoryMeta } from '#shared/data/categories';
 import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { BadgeSize, BadgeVariant, ButtonSize, ButtonVariant, IconSize, MapPinItem } from '#shared/types';
 import { Badge, Button, Icon } from '#shared/ui';
+import { resolveActivityLocationDisplay } from '#shared/utils/activity';
 import { cn } from '#shared/utils/classNames';
 import { getPinSpotKey } from '../utils/mapRendering';
 
@@ -147,7 +148,9 @@ export function MapPinListDrawer({
 
                 {/* Row 2: Venue + Time */}
                 <div className="flex items-center justify-between gap-2 min-w-0 text-body-small">
-                  <span className="truncate text-content-primary/90">{pin.venueOrPlace || pin.city || 'Nearby'}</span>
+                  <span className="truncate text-content-primary/90">
+                    {resolveActivityLocationDisplay(pin).label || pin.city || 'Nearby'}
+                  </span>
                   {pin.timeSlot && <span className="shrink-0 text-content-secondary">{pin.timeSlot}</span>}
                 </div>
               </div>

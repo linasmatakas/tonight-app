@@ -14,6 +14,7 @@ import {
   GetActivityByIdResponse,
   GetMyTonightActivitiesResponse,
   HomeCategory,
+  LocationKind,
   MapCategoryGroup,
   MoveTonightSlotRequest,
   PlanScope,
@@ -43,6 +44,7 @@ const createActivityCommonSchema = z.object({
   timeSlot: z.nativeEnum(TimeSlot).optional(),
   venueOrPlace: optionalTrimmedString(trimmedString().max(100, { message: 'Location must be 100 characters or less' })),
   venueAddress: optionalTrimmedString(trimmedString().max(200, { message: 'Address must be 200 characters or less' })),
+  locationKind: z.nativeEnum(LocationKind).optional(),
   useAlias: z.boolean().default(true),
 });
 
@@ -81,6 +83,7 @@ export const activitySchema = z.object({
   category: activityCategorySchema,
   venueOrPlace: z.string().optional(),
   venueAddress: z.string().optional(),
+  locationKind: z.nativeEnum(LocationKind).optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
   city: z.string().optional(),
@@ -165,6 +168,7 @@ export const mapPinItemSchema = z.object({
   lng: z.number().min(-180).max(180),
   venueOrPlace: z.string().optional(),
   venueAddress: z.string().optional(),
+  locationKind: z.nativeEnum(LocationKind).optional(),
   city: z.string().optional(),
   scope: z.nativeEnum(PlanScope).optional(),
   timeSlot: z.nativeEnum(TimeSlot).optional(),

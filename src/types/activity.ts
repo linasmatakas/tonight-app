@@ -58,6 +58,12 @@ export enum HexDensityTier {
   HOT = 'hot',
 }
 
+export enum LocationKind {
+  VENUE = 'venue',
+  CUSTOM_PIN = 'custom_pin',
+  TEXT_ONLY = 'text_only',
+}
+
 export const MAX_MAP_PINS = 60;
 
 export interface MapBounds {
@@ -97,6 +103,7 @@ export interface MapPinItem {
   lng: number;
   venueOrPlace?: string;
   venueAddress?: string;
+  locationKind?: LocationKind;
   city?: string;
   scope?: PlanScope;
   timeSlot?: TimeSlot;
@@ -178,6 +185,7 @@ export interface Activity {
   category: ActivityCategory;
   venueOrPlace?: string;
   venueAddress?: string;
+  locationKind?: LocationKind;
   lat?: number;
   lng?: number;
   city?: string;
@@ -202,6 +210,7 @@ export interface AddModalInitialData {
   category?: ActivityCategory;
   venueOrPlace?: string;
   venueAddress?: string;
+  locationKind?: LocationKind;
   coords?: Coordinates;
   scope?: PlanScope;
   slot?: number;
@@ -213,6 +222,7 @@ export interface AddActivityRequest {
   scope?: PlanScope;
   venueOrPlace?: string;
   venueAddress?: string;
+  locationKind?: LocationKind;
   lat?: number;
   lng?: number;
   timeSlot?: TimeSlot;

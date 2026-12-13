@@ -1,28 +1,58 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type L from 'leaflet';
-import type { Coordinates, UserLocation } from '#shared/types';
+import { LocationKind, type Coordinates, type UserLocation } from '#shared/types';
+import { PINNED_SPOT_LABEL } from '#shared/utils/activity';
 import { ANIMATION_DURATION } from '#shared/utils/animations';
 import { useMapWheelZoom } from '#shared/hooks/ui';
 import { useReverseGeocode } from '../state/usePlacesSearch';
-import { buildCityHexRing, buildCityPanBounds, clampPointToCityHex } from '../utils/cityHexBounds';
+import { buildCityHexRing, buildCityPanBounds, clampPointToCityHex, isPointInHex } from '../utils/cityHexBounds';
 
 type MapsModule = typeof import('#shared/utils/maps');
 
 const MODAL_SETTLE_DELAY_MS = Math.ceil(ANIMATION_DURATION.OVERLAY * 1000) + 20;
+const INITIAL_CITY_ZOOM = 11;
+const MIN_CITY_HEX_ZOOM = 6;
+
+export enum VenueSelectionMode {
+  EMPTY = 'empty',
+  TEXT_ONLY = 'text_only',
+  CUSTOM_PIN = 'custom_pin',
+  SELECTED_VENUE = 'selected_venue',
+}
+
+function resolveInitialSelectionMode(
+  activeVenue: string,
+  coords?: Coordinates,
+  initialLocationKind?: LocationKind,
+): VenueSelectionMode {
+  const hasName = activeVenue.trim().length > 0;
+  if (coords !== undefined) {
+    if (initialLocationKind === LocationKind.CUSTOM_PIN) {
+      return VenueSelectionMode.CUSTOM_PIN;
+    }
+    if (initialLocationKind === LocationKind.VENUE || hasName) {
+      return VenueSelectionMode.SELECTED_VENUE;
+    }
+    return VenueSelectionMode.CUSTOM_PIN;
+  }
+  return hasName ? VenueSelectionMode.TEXT_ONLY : VenueSelectionMode.EMPTY;
+}
 
 export interface UseVenuePickerMapOptions {
   location: UserLocation;
   activeVenue: string;
   coords?: Coordinates;
+  initialLocationKind?: LocationKind;
   disabled?: boolean;
   onChange?: (value: string) => void;
-  onSelectVenue?: (address?: string, coords?: Coordinates) => void;
+  onSelectVenue?: (address?: string, coords?: Coordinates, locationKind?: LocationKind) => void;
 }
 
 export function useVenuePickerMap({
   location,
   activeVenue,
   coords,
+  initialLocationKind,
   disabled,
   onChange,
   onSelectVenue,
@@ -31,14 +61,19 @@ export function useVenuePickerMap({
   const lat = coords?.lat;
   const lng = coords?.lng;
 
+  const [selectionMode, setSelectionMode] = useState<VenueSelectionMode>(() =>
+    resolveInitialSelectionMode(activeVenue, coords, initialLocationKind),
+  );
   const [wasClampedToCity, setWasClampedToCity] = useState(false);
+  const [activeGeocodeId, setActiveGeocodeId] = useState<number | undefined>(undefined);
 
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);
   const markerRef = useRef<L.Marker>(undefined);
   const hexLayerRef = useRef<L.Polygon>(undefined);
   const mapsModuleRef = useRef<MapsModule>(undefined);
-  const lastAutoFilledNameRef = useRef<string | undefined>(undefined);
+  const modeRef = useRef<VenueSelectionMode>(selectionMode);
+  const isCustomPinLabelRef = useRef(selectionMode === VenueSelectionMode.CUSTOM_PIN && activeVenue.trim().length > 0);
   const geocodeRequestIdRef = useRef(0);
 
   const latRef = useRef(lat);
@@ -57,7 +92,7 @@ export function useVenuePickerMap({
     onSelectVenueRef.current = onSelectVenue;
   }, [lat, lng, disabled, activeVenue, onChange, onSelectVenue]);
 
-  const { reverseGeocode, isReverseGeocoding } = useReverseGeocode();
+  const { reverseGeocode } = useReverseGeocode();
   const reverseGeocodeRef = useRef(reverseGeocode);
   useEffect(() => {
     reverseGeocodeRef.current = reverseGeocode;
@@ -79,55 +114,22 @@ export function useVenuePickerMap({
     [cityCenter, cityHexRing],
   );
 
-  const commitPinPosition = useCallback(
-    async (rawCoords: Coordinates, map: L.Map) => {
-      const requestId = ++geocodeRequestIdRef.current;
-      const clamped = clampToCity(rawCoords);
-      setWasClampedToCity(clamped.wasClamped);
-      const nextCoords = clamped.coords;
+  const isWithinCityHex = useCallback((point: Coordinates) => isPointInHex(point, cityHexRing), [cityHexRing]);
 
-      markerRef.current?.setLatLng([nextCoords.lat, nextCoords.lng]);
+  const updateSelectionMode = useCallback((nextMode: VenueSelectionMode) => {
+    modeRef.current = nextMode;
+    setSelectionMode(nextMode);
+  }, []);
 
-      const currentName = activeVenueRef.current.trim();
-      const isCustomUserName = currentName.length > 0 && currentName !== lastAutoFilledNameRef.current;
+  const cancelPendingGeocode = useCallback(() => {
+    geocodeRequestIdRef.current += 1;
+    setActiveGeocodeId(undefined);
+  }, []);
 
-      const revRes = await reverseGeocodeRef.current(nextCoords);
-      if (requestId !== geocodeRequestIdRef.current) {
-        return;
-      }
-      if (revRes.ok) {
-        const revData = revRes.data;
-        const resolvedName = isCustomUserName
-          ? activeVenueRef.current
-          : revData.name || revData.displayName || 'Pinned Spot';
-        if (!isCustomUserName) {
-          lastAutoFilledNameRef.current = resolvedName;
-        }
-        const resolvedAddress = revData.address || `${nextCoords.lat.toFixed(4)}, ${nextCoords.lng.toFixed(4)}`;
-        onChangeRef.current?.(resolvedName);
-        onSelectVenueRef.current?.(resolvedAddress, nextCoords);
-        return;
-      }
-
-      const fallbackAddress = `Near ${nextCoords.lat.toFixed(4)}, ${nextCoords.lng.toFixed(4)}`;
-      const fallbackName = isCustomUserName ? activeVenueRef.current : `${city} Spot`;
-      if (!isCustomUserName) {
-        lastAutoFilledNameRef.current = fallbackName;
-      }
-      onChangeRef.current?.(fallbackName);
-      onSelectVenueRef.current?.(fallbackAddress, nextCoords);
-      map.panTo([nextCoords.lat, nextCoords.lng], { animate: true });
-    },
-    [city, clampToCity],
-  );
-
-  const commitPinRef = useRef(commitPinPosition);
-  useEffect(() => {
-    commitPinRef.current = commitPinPosition;
-  }, [commitPinPosition]);
+  const commitPinRef = useRef<(rawCoords: Coordinates, map: L.Map) => Promise<void>>(async () => undefined);
 
   const updateMarker = useCallback(
-    (map: L.Map, markerLat: number, markerLng: number, titleText: string) => {
+    (map: L.Map, markerLat: number, markerLng: number, titleText: string, draggable: boolean) => {
       const mapsMod = mapsModuleRef.current;
       if (!mapsMod) {
         return;
@@ -137,21 +139,85 @@ export function useVenuePickerMap({
         subtitle: city,
         lat: markerLat,
         lng: markerLng,
-        draggable: !disabledRef.current,
+        draggable,
       });
 
-      nextMarker.on('dragend', () => {
-        if (disabledRef.current) {
-          return;
-        }
-        const pos = nextMarker.getLatLng();
-        void commitPinRef.current({ lat: pos.lat, lng: pos.lng }, map);
-      });
+      if (draggable) {
+        nextMarker.on('dragend', () => {
+          if (disabledRef.current || modeRef.current !== VenueSelectionMode.CUSTOM_PIN) {
+            return;
+          }
+          const pos = nextMarker.getLatLng();
+          void commitPinRef.current({ lat: pos.lat, lng: pos.lng }, map);
+        });
+      }
 
       markerRef.current = nextMarker;
     },
     [city],
   );
+
+  const commitPinPosition = useCallback(
+    async (rawCoords: Coordinates, map: L.Map) => {
+      const requestId = ++geocodeRequestIdRef.current;
+      setActiveGeocodeId(requestId);
+
+      const clamped = clampToCity(rawCoords);
+      const nextCoords = clamped.coords;
+      setWasClampedToCity(clamped.wasClamped);
+
+      const currentName = activeVenueRef.current.trim();
+      const shouldPreserveName =
+        currentName.length > 0 && (modeRef.current === VenueSelectionMode.TEXT_ONLY || isCustomPinLabelRef.current);
+
+      updateSelectionMode(VenueSelectionMode.CUSTOM_PIN);
+      isCustomPinLabelRef.current = shouldPreserveName;
+
+      // Commit coordinates immediately so hasPin, Clear pin, and form submission stay in sync during lookup
+      latRef.current = nextCoords.lat;
+      lngRef.current = nextCoords.lng;
+      updateMarker(
+        map,
+        nextCoords.lat,
+        nextCoords.lng,
+        shouldPreserveName ? activeVenueRef.current : 'Finding address...',
+        !disabledRef.current,
+      );
+      onSelectVenueRef.current?.(undefined, nextCoords, LocationKind.CUSTOM_PIN);
+
+      if (clamped.wasClamped) {
+        map.panTo([nextCoords.lat, nextCoords.lng], { animate: true });
+      }
+
+      const revRes = await reverseGeocodeRef.current(nextCoords);
+      if (requestId !== geocodeRequestIdRef.current) {
+        return;
+      }
+      setActiveGeocodeId(undefined);
+
+      const resolvedAddress = revRes.ok
+        ? revRes.data.address || `${nextCoords.lat.toFixed(4)}, ${nextCoords.lng.toFixed(4)}`
+        : `Near ${nextCoords.lat.toFixed(4)}, ${nextCoords.lng.toFixed(4)}`;
+
+      // Re-evaluate after await so any custom name typed while geocoding is never overwritten
+      if (!isCustomPinLabelRef.current) {
+        const resolvedName = revRes.ok
+          ? revRes.data.name || revRes.data.displayName || PINNED_SPOT_LABEL
+          : `${city} Spot`;
+        activeVenueRef.current = resolvedName;
+        onChangeRef.current?.(resolvedName);
+      }
+
+      onSelectVenueRef.current?.(resolvedAddress, nextCoords, LocationKind.CUSTOM_PIN);
+    },
+    [city, clampToCity, updateMarker, updateSelectionMode],
+  );
+
+  useEffect(() => {
+    commitPinRef.current = commitPinPosition;
+  }, [commitPinPosition]);
+
+  const isPinDraggable = !disabled && selectionMode === VenueSelectionMode.CUSTOM_PIN;
 
   // Initialize Leaflet map, render city hex boundary, and settle cleanly after modal entrance animation
   useEffect(() => {
@@ -167,17 +233,13 @@ export function useVenuePickerMap({
     const initialPinLng = lngRef.current;
     const initialLat = initialPinLat ?? cityCenter.lat;
     const initialLng = initialPinLng ?? cityCenter.lng;
-    const initialZoom = initialPinLat !== undefined && initialPinLng !== undefined ? 15 : 11;
+    const initialZoom = initialPinLat !== undefined && initialPinLng !== undefined ? 15 : INITIAL_CITY_ZOOM;
 
-    const fitInitialView = (map: L.Map, hexLayer: L.Polygon | undefined) => {
+    const fitInitialView = (map: L.Map) => {
       if (latRef.current !== undefined && lngRef.current !== undefined) {
         return;
       }
-      if (hexLayer) {
-        map.fitBounds(hexLayer.getBounds(), { padding: [14, 14], animate: false });
-      } else {
-        map.setView([cityCenter.lat, cityCenter.lng], 11, { animate: false });
-      }
+      map.setView([cityCenter.lat, cityCenter.lng], INITIAL_CITY_ZOOM, { animate: false });
     };
 
     const initOrSyncMap = async () => {
@@ -199,7 +261,7 @@ export function useVenuePickerMap({
         const map = mapsModuleRef.current.createNocturnalMap(container, {
           center: [initialLat, initialLng],
           zoom: initialZoom,
-          minZoom: 8,
+          minZoom: MIN_CITY_HEX_ZOOM,
           zoomSnap: 0.25,
           attributionControl: false,
           maxBounds: panBounds,
@@ -209,11 +271,17 @@ export function useVenuePickerMap({
         mapInstanceRef.current = map;
 
         if (initialPinLat !== undefined && initialPinLng !== undefined) {
-          updateMarker(map, initialPinLat, initialPinLng, activeVenueRef.current || 'Selected Venue');
+          updateMarker(
+            map,
+            initialPinLat,
+            initialPinLng,
+            activeVenueRef.current || 'Selected Venue',
+            !disabledRef.current && modeRef.current === VenueSelectionMode.CUSTOM_PIN,
+          );
         }
       } else {
         mapInstanceRef.current.setMaxBounds(panBounds);
-        mapInstanceRef.current.setMinZoom(8);
+        mapInstanceRef.current.setMinZoom(MIN_CITY_HEX_ZOOM);
       }
 
       const currentMap = mapInstanceRef.current;
@@ -232,7 +300,7 @@ export function useVenuePickerMap({
           interactive: false,
         }).addTo(currentMap);
 
-        fitInitialView(currentMap, hexLayerRef.current);
+        fitInitialView(currentMap);
 
         // Wait out the modal's CSS entrance animation before final Leaflet measurement
         settleTimer = setTimeout(() => {
@@ -240,7 +308,7 @@ export function useVenuePickerMap({
             return;
           }
           mapInstanceRef.current.invalidateSize({ animate: false });
-          fitInitialView(mapInstanceRef.current, hexLayerRef.current);
+          fitInitialView(mapInstanceRef.current);
         }, MODAL_SETTLE_DELAY_MS);
       }
     };
@@ -255,7 +323,7 @@ export function useVenuePickerMap({
     };
   }, [city, cityCenter, cityHexRing, updateMarker]);
 
-  // Sync map marker with form coordinates and venue name
+  // Sync map marker with form coordinates, venue name, and locked/draggable state
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) {
@@ -263,12 +331,12 @@ export function useVenuePickerMap({
     }
 
     if (lat !== undefined && lng !== undefined) {
-      updateMarker(map, lat, lng, activeVenue || 'Selected Venue');
+      updateMarker(map, lat, lng, activeVenue || 'Selected Venue', isPinDraggable);
     } else if (markerRef.current) {
       markerRef.current.remove();
       markerRef.current = undefined;
     }
-  }, [lat, lng, activeVenue, updateMarker]);
+  }, [lat, lng, activeVenue, isPinDraggable, updateMarker]);
 
   // Cleanup map instance on unmount
   useEffect(() => {
@@ -283,69 +351,145 @@ export function useVenuePickerMap({
     };
   }, []);
 
-  const focusSelectedPlace = (name: string, rawCoords: Coordinates): Coordinates => {
-    geocodeRequestIdRef.current += 1;
-    lastAutoFilledNameRef.current = undefined;
-    const clamped = clampToCity(rawCoords);
-    setWasClampedToCity(clamped.wasClamped);
+  const selectVerifiedVenue = useCallback(
+    (name: string, address: string, exactCoords: Coordinates, overrideCityCenter?: Coordinates) => {
+      cancelPendingGeocode();
+      setWasClampedToCity(false);
+      isCustomPinLabelRef.current = false;
+      updateSelectionMode(VenueSelectionMode.SELECTED_VENUE);
 
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([clamped.coords.lat, clamped.coords.lng], 16, { duration: 1.2 });
-      updateMarker(mapInstanceRef.current, clamped.coords.lat, clamped.coords.lng, name);
-    }
-    return clamped.coords;
-  };
+      latRef.current = exactCoords.lat;
+      lngRef.current = exactCoords.lng;
+      activeVenueRef.current = name;
+
+      if (mapInstanceRef.current) {
+        if (overrideCityCenter) {
+          mapInstanceRef.current.setMaxBounds(buildCityPanBounds(overrideCityCenter));
+        }
+        mapInstanceRef.current.flyTo([exactCoords.lat, exactCoords.lng], 16, { duration: 1.2 });
+        updateMarker(mapInstanceRef.current, exactCoords.lat, exactCoords.lng, name, false);
+      }
+
+      onChangeRef.current?.(name);
+      onSelectVenueRef.current?.(address, exactCoords, LocationKind.VENUE);
+    },
+    [cancelPendingGeocode, updateMarker, updateSelectionMode],
+  );
 
   const dropPinAtClientPoint = (clientX: number, clientY: number) => {
     const map = mapInstanceRef.current;
     const container = mapContainerRef.current;
-    if (!map || !container || disabled) {
+    if (!map || !container || disabled || modeRef.current === VenueSelectionMode.SELECTED_VENUE) {
       return;
     }
     const rect = container.getBoundingClientRect();
     const latLng = map.containerPointToLatLng([clientX - rect.left, clientY - rect.top]);
-    const clamped = clampToCity({ lat: latLng.lat, lng: latLng.lng });
-    updateMarker(map, clamped.coords.lat, clamped.coords.lng, activeVenueRef.current || 'Finding address...');
-    void commitPinPosition(clamped.coords, map);
+    void commitPinPosition({ lat: latLng.lat, lng: latLng.lng }, map);
   };
 
   const dropPinAtCenter = () => {
     const map = mapInstanceRef.current;
-    if (!map || disabled) {
+    if (!map || disabled || modeRef.current === VenueSelectionMode.SELECTED_VENUE) {
       return;
     }
     const center = map.getCenter();
-    const clamped = clampToCity({ lat: center.lat, lng: center.lng });
-    updateMarker(map, clamped.coords.lat, clamped.coords.lng, activeVenueRef.current || 'Finding address...');
-    void commitPinPosition(clamped.coords, map);
+    void commitPinPosition({ lat: center.lat, lng: center.lng }, map);
+  };
+
+  const handleTextInputChange = (nextValue: string) => {
+    const hasText = nextValue.trim().length > 0;
+    activeVenueRef.current = nextValue;
+    onChange?.(nextValue);
+
+    if (modeRef.current === VenueSelectionMode.CUSTOM_PIN) {
+      isCustomPinLabelRef.current = true;
+      return;
+    }
+
+    if (modeRef.current === VenueSelectionMode.SELECTED_VENUE) {
+      cancelPendingGeocode();
+      setWasClampedToCity(false);
+      isCustomPinLabelRef.current = false;
+      latRef.current = undefined;
+      lngRef.current = undefined;
+      onSelectVenue?.(undefined, undefined, hasText ? LocationKind.TEXT_ONLY : undefined);
+      updateSelectionMode(hasText ? VenueSelectionMode.TEXT_ONLY : VenueSelectionMode.EMPTY);
+      return;
+    }
+
+    setWasClampedToCity(false);
+    onSelectVenue?.(undefined, undefined, hasText ? LocationKind.TEXT_ONLY : undefined);
+    updateSelectionMode(hasText ? VenueSelectionMode.TEXT_ONLY : VenueSelectionMode.EMPTY);
+  };
+
+  const handleUseCustomText = () => {
+    const hasText = activeVenueRef.current.trim().length > 0;
+    if (modeRef.current === VenueSelectionMode.CUSTOM_PIN) {
+      isCustomPinLabelRef.current = true;
+      return;
+    }
+    if (modeRef.current === VenueSelectionMode.SELECTED_VENUE) {
+      cancelPendingGeocode();
+      setWasClampedToCity(false);
+      latRef.current = undefined;
+      lngRef.current = undefined;
+      onSelectVenue?.(undefined, undefined, hasText ? LocationKind.TEXT_ONLY : undefined);
+      updateSelectionMode(hasText ? VenueSelectionMode.TEXT_ONLY : VenueSelectionMode.EMPTY);
+    }
   };
 
   const clearPin = () => {
-    geocodeRequestIdRef.current += 1;
+    cancelPendingGeocode();
     setWasClampedToCity(false);
-    if (lastAutoFilledNameRef.current && activeVenueRef.current.trim() === lastAutoFilledNameRef.current) {
+    latRef.current = undefined;
+    lngRef.current = undefined;
+
+    if (modeRef.current === VenueSelectionMode.SELECTED_VENUE) {
+      isCustomPinLabelRef.current = false;
+      activeVenueRef.current = '';
+      onChange?.('');
+      onSelectVenue?.(undefined, undefined, undefined);
+      updateSelectionMode(VenueSelectionMode.EMPTY);
+      return;
+    }
+
+    const keepCustomName = isCustomPinLabelRef.current && activeVenueRef.current.trim().length > 0;
+    isCustomPinLabelRef.current = false;
+
+    if (!keepCustomName) {
+      activeVenueRef.current = '';
       onChange?.('');
     }
-    lastAutoFilledNameRef.current = undefined;
-    onSelectVenue?.(undefined, undefined);
+    onSelectVenue?.(undefined, undefined, keepCustomName ? LocationKind.TEXT_ONLY : undefined);
+    updateSelectionMode(keepCustomName ? VenueSelectionMode.TEXT_ONLY : VenueSelectionMode.EMPTY);
   };
 
-  const markManualNameEdit = (nextValue?: string) => {
-    if (nextValue === undefined || nextValue.trim() !== lastAutoFilledNameRef.current) {
-      lastAutoFilledNameRef.current = undefined;
-    }
+  const clearAll = () => {
+    cancelPendingGeocode();
+    setWasClampedToCity(false);
+    isCustomPinLabelRef.current = false;
+    latRef.current = undefined;
+    lngRef.current = undefined;
+    activeVenueRef.current = '';
+    onChange?.('');
+    onSelectVenue?.(undefined, undefined, undefined);
+    updateSelectionMode(VenueSelectionMode.EMPTY);
   };
 
   return {
     mapContainerRef,
     searchCenter,
-    isReverseGeocoding,
+    selectionMode,
+    isReverseGeocoding: activeGeocodeId !== undefined,
     wasClampedToCity,
     showScrollZoomHint,
-    focusSelectedPlace,
+    isWithinCityHex,
+    selectVerifiedVenue,
     dropPinAtClientPoint,
     dropPinAtCenter,
+    handleTextInputChange,
+    handleUseCustomText,
     clearPin,
-    markManualNameEdit,
+    clearAll,
   };
 }

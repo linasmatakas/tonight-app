@@ -3,6 +3,7 @@ import L from 'leaflet';
 import { useBodyScrollLock, useEscapeLayer } from '#shared/hooks/ui';
 import { getMapPreferences, saveMapViewPreference } from '#shared/services/storageService';
 import { MAX_MAP_PINS, MapBounds, MapHexCell, SavedMapView, ScopeFilter, type UserLocation } from '#shared/types';
+import { buildCityHexRing } from '#shared/utils/geo';
 import { createNocturnalMap } from '#shared/utils/maps';
 import {
   computeSingleWorldMinZoom,
@@ -63,6 +64,7 @@ export function useDashboardMapInstance({
 }: UseDashboardMapInstanceParams) {
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);
+  const cityBoundaryLayerRef = useRef<L.LayerGroup>(undefined);
   const markersLayerRef = useRef<L.LayerGroup>(undefined);
   const focusHexLayerRef = useRef<L.LayerGroup>(undefined);
   const crawlLayerRef = useRef<L.LayerGroup>(undefined);
@@ -76,6 +78,8 @@ export function useDashboardMapInstance({
 
   const activeCity = scope === ScopeFilter.CITY ? (selectedCity?.city ?? '') : '';
   const activeRegion = scope === ScopeFilter.CITY ? (selectedCity?.region ?? '') : '';
+  const selectedCityLat = selectedCity?.lat;
+  const selectedCityLng = selectedCity?.lng;
   const mapViewKey = getMapViewStorageKey(scope, activeCity);
   const mapViewKeyRef = useRef(mapViewKey);
   const initialUrlBoundsRef = useRef(initialUrlBounds);
@@ -230,6 +234,7 @@ export function useDashboardMapInstance({
         );
       }
 
+      cityBoundaryLayerRef.current = L.layerGroup().addTo(map);
       walkHaloLayerRef.current = L.layerGroup().addTo(map);
       markersLayerRef.current = L.layerGroup().addTo(map);
       focusHexLayerRef.current = L.layerGroup().addTo(map);
@@ -250,6 +255,23 @@ export function useDashboardMapInstance({
       });
     }
 
+    const boundaryLayer = cityBoundaryLayerRef.current;
+    if (boundaryLayer) {
+      boundaryLayer.clearLayers();
+      if (scope === ScopeFilter.CITY && selectedCityLat !== undefined && selectedCityLng !== undefined) {
+        const hexRing = buildCityHexRing({ lat: selectedCityLat, lng: selectedCityLng });
+        L.polygon(hexRing, {
+          color: 'var(--color-accent-fill)',
+          weight: 2,
+          opacity: 0.6,
+          dashArray: '6 5',
+          fillColor: 'var(--color-accent-fill)',
+          fillOpacity: 0.04,
+          interactive: false,
+        }).addTo(boundaryLayer);
+      }
+    }
+
     const timer = setTimeout(() => {
       mapInstanceRef.current?.invalidateSize();
       syncViewportImmediate();
@@ -258,6 +280,8 @@ export function useDashboardMapInstance({
     return () => clearTimeout(timer);
   }, [
     scope,
+    selectedCityLat,
+    selectedCityLng,
     activeCity,
     activeRegion,
     mapViewKey,
@@ -290,6 +314,7 @@ export function useDashboardMapInstance({
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = undefined;
+        cityBoundaryLayerRef.current = undefined;
         walkHaloLayerRef.current = undefined;
         markersLayerRef.current = undefined;
         focusHexLayerRef.current = undefined;

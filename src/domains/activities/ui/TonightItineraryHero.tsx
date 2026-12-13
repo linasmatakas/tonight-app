@@ -23,6 +23,7 @@ import {
   IconTone,
   NoticeVariant,
 } from '#shared/types';
+import { resolveActivityLocationDisplay } from '#shared/utils/activity';
 import { ANIMATION_DURATION, ANIMATION_EASING } from '#shared/utils/animations';
 import { stringToDate } from '#shared/utils/date';
 import { hasValidCoordinates } from '#shared/utils/geo';
@@ -161,16 +162,18 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
   };
 
   const actionOpenVenueMap = (activity: NonNullable<(typeof slotActivities)[number]>) => () => {
-    if (!activity.venueOrPlace) {
+    const locationDisplay = resolveActivityLocationDisplay(activity);
+    if (!locationDisplay.hasCoords || !locationDisplay.label) {
       return;
     }
     openModal(ModalType.VENUE_MAP, {
-      venue: activity.venueOrPlace,
+      venue: locationDisplay.label,
       city: activity.city ?? '',
       activityTitle: activity.title,
       lat: activity.lat,
       lng: activity.lng,
       address: activity.venueAddress,
+      locationKind: locationDisplay.kind,
       category: activity.category,
       canPlanHere: mySlotsUsed < maxSlots,
       resolveAvailableSlot: () => resolveAvailableSlot(),

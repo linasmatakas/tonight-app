@@ -107,8 +107,8 @@ export function CitySwitchConfirmModal({ isOpen, onClose, payload, onExitComplet
         </div>
         <p className="text-body-muted">
           Switching updates your profile to <strong className="text-content-primary">{targetCity.city}</strong> so you
-          can create a plan here. Keeping <strong className="text-content-primary">{currentCity.city}</strong> cancels
-          this draft.
+          can plan here. Keeping <strong className="text-content-primary">{currentCity.city}</strong> leaves your
+          current city unchanged.
         </p>
       </Stack>
     </Modal>

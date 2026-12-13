@@ -10,6 +10,7 @@ import {
   ActivityVibe,
   ACTIVITY_VIBES,
   PlanScope,
+  LocationKind,
   AddModalInitialData,
   BaseModalProps,
   Coordinates,
@@ -102,6 +103,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
       scope: initialScope,
       venueOrPlace: payload?.venueOrPlace ?? '',
       venueAddress: payload?.venueAddress ?? '',
+      locationKind: payload?.locationKind,
       coords: payload?.coords,
       timeSlot: TimeSlot.ANYTIME,
       vibe: ActivityVibe.CHILL,
@@ -120,6 +122,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
       category: resolveCategoryForScope(undefined, newScope),
       venueOrPlace: '',
       venueAddress: '',
+      locationKind: undefined,
       coords: undefined,
     });
   };
@@ -140,9 +143,10 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
     setErrorMsg(res.error || 'Failed to save tonight plan.');
   });
 
-  const actionSelectVenue = (selectedAddr?: string, selectedCoords?: Coordinates) => {
+  const actionSelectVenue = (selectedAddr?: string, selectedCoords?: Coordinates, selectedKind?: LocationKind) => {
     form.setValue('venueAddress', selectedAddr ?? '');
     form.setValue('coords', selectedCoords);
+    form.setValue('locationKind', selectedKind);
   };
 
   const actionAdoptingChange = (adopting: boolean) => {
@@ -241,6 +245,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
             {...form.getField('venueOrPlace')}
             location={location}
             coordsStore={form.getFieldStore('coords')}
+            initialLocationKind={payload?.locationKind}
             onSelectVenue={actionSelectVenue}
           />
         ) : undefined}

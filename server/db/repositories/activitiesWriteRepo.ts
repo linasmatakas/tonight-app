@@ -264,6 +264,7 @@ export class ActivitiesWriteRepository {
           category: input.category,
           venueOrPlace: input.venueOrPlace,
           venueAddress: input.venueAddress,
+          locationKind: input.locationKind,
           lat: input.lat,
           lng: input.lng,
           city: input.city,

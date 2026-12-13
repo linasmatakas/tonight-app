@@ -5,6 +5,7 @@ import type {
   AvatarColor,
   FeedSortOrder,
   FeedTimeWindow,
+  LocationKind,
   MapBounds,
   PlanScope,
   ScopeFilter,
@@ -53,6 +54,7 @@ export interface CreateActivityInput {
   category: ActivityCategory;
   venueOrPlace?: string;
   venueAddress?: string;
+  locationKind?: LocationKind;
   lat?: number;
   lng?: number;
   city?: string;
