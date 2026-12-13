@@ -46,13 +46,15 @@ export function useFeedFilters() {
   const isAuthenticated = useAuth((s) => Boolean(s.user));
 
   const canUseCityScope = authLoading || isAuthenticated;
-  if (!authLoading && settledDefaultScope === undefined) {
-    settledDefaultScope = resolveInitialScope(isAuthenticated);
-  }
-
   const fallbackScope = settledDefaultScope ?? resolveInitialScope(canUseCityScope);
   const rawScope = search.scope ?? fallbackScope;
   const scope = rawScope === ScopeFilter.CITY && !canUseCityScope ? ScopeFilter.WORLDWIDE : rawScope;
+
+  useEffect(() => {
+    if (!authLoading && settledDefaultScope === undefined) {
+      settledDefaultScope = resolveInitialScope(isAuthenticated);
+    }
+  }, [authLoading, isAuthenticated]);
 
   const categoryKey = useMemo(() => {
     const validIds = new Set(getCategoriesForScope(scope).map((c) => c.id));

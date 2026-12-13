@@ -469,61 +469,10 @@ export function getCategoryMeta(id: ActivityCategory, scope?: ScopeFilter | Plan
   );
 }
 
-const STANDARD_STATE_COUNTRIES = new Set([
-  'united states',
-  'united states of america',
-  'usa',
-  'us',
-  'canada',
-  'australia',
-]);
-
-export function formatPlaceDisplayName(city: string, state?: string, country?: string): string {
-  const c = (city || '').trim();
-  const s = (state || '').trim();
-  const co = (country || '').trim();
-  const lowerCountry = co.toLowerCase();
-  const lowerState = s.toLowerCase();
-  const lowerCity = c.toLowerCase();
-
-  const isStandardStateCountry = STANDARD_STATE_COUNTRIES.has(lowerCountry);
-  const isRedundantOrInconvenient =
-    !s ||
-    lowerState === lowerCity ||
-    lowerState === lowerCountry ||
-    lowerState.includes('region') ||
-    lowerState.includes('district') ||
-    lowerState.includes('administrative') ||
-    lowerState.includes('county') ||
-    lowerState.includes('prefecture') ||
-    lowerState.includes('kraj') ||
-    lowerState.includes('okres') ||
-    lowerState.includes('greater ') ||
-    lowerState.includes('île-de-france') ||
-    lowerState.includes('ile-de-france') ||
-    lowerState.includes('kanto') ||
-    lowerState.includes('lazio') ||
-    lowerState.includes('catalunya') ||
-    lowerState.includes('north holland') ||
-    lowerState.includes('leinster');
-
-  if (isStandardStateCountry && !isRedundantOrInconvenient) {
-    return co ? `${c}, ${s}, ${co}` : `${c}, ${s}`;
-  }
-
-  return co ? `${c}, ${co}` : c;
-}
-
 // ----------------------------------------------------
 // AT HOME IDEAS POOL
-// Simple, dedicated staying-in sub categories:
-// - Relax & Unwind ('relax')
-// - Movies & Shows ('movies')
-// - Food & Cooking ('cooking')
-// - Gaming ('gaming')
-// - Music & Audio ('music')
-// - Hobbies & Crafts ('creative')
-// NO live gigs, clubs, or external city venues!
+// Dedicated staying-in ideas mapped to HomeCategory verbs
+// (NO live gigs, clubs, or external city venues).
 // ----------------------------------------------------
 export const HOME_SUGGESTIONS: SuggestionItem[] = [
   // Relax & Unwind

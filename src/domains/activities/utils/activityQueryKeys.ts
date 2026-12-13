@@ -167,6 +167,17 @@ export function matchesFeedQueryFilters(
   ) {
     return false;
   }
+  if (
+    filters.scope === ScopeFilter.CITY &&
+    filters.region &&
+    activity.region &&
+    activity.region.toLowerCase() !== filters.region.toLowerCase()
+  ) {
+    return false;
+  }
+  if (filters.userDate && activity.date && activity.date !== filters.userDate) {
+    return false;
+  }
   const activeCategories = parseCategoryFilterList(filters.category);
   if (activeCategories.length > 0 && !activeCategories.includes(activity.category)) {
     return false;

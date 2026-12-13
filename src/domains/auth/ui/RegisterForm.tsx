@@ -138,8 +138,8 @@ export function RegisterForm({
   } = useRegistrationCitySearch(cityInput, isCityDropdownOpen);
 
   useEffect(() => {
-    onSubmittingChange?.(isSubmitting);
-  }, [isSubmitting, onSubmittingChange]);
+    onSubmittingChange?.(isSubmitting || sendingCode);
+  }, [isSubmitting, sendingCode, onSubmittingChange]);
 
   // 60-second cooldown timer countdown
   useEffect(() => {
