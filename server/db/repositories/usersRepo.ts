@@ -167,6 +167,10 @@ export class UsersRepository {
     return row?.passwordHash || undefined;
   }
 
+  async updatePasswordHash(userId: number, passwordHash: string): Promise<void> {
+    await this.orm.update(usersTable).set({ passwordHash }).where(eq(usersTable.id, userId));
+  }
+
   async create(input: CreateUserInput, passwordHash: string): Promise<User> {
     const [inserted] = await this.orm
       .insert(usersTable)

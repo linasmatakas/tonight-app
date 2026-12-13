@@ -16,6 +16,7 @@ import { Modal, Button, Icon, SegmentedControl, Stack, Row } from '#shared/ui';
 import { AuthSpamWarningBanner } from './AuthSpamWarningBanner';
 import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
+import { ResetPasswordForm } from './ResetPasswordForm';
 import { UserProfileView } from './UserProfileView';
 
 enum AuthFormId {
@@ -33,6 +34,8 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
   // Track sub-component busy and profile dirty states
   const [isFormBusy, setIsFormBusy] = useState(false);
   const [isProfileDirty, setIsProfileDirty] = useState(false);
+  const [loginSubmitLabel, setLoginSubmitLabel] = useState('Sign In');
+  const [carryEmail, setCarryEmail] = useState('');
   const isBusy = isFormBusy;
 
   // Guests and auth prompts always land on Sign In; authenticated members open Account & Identity Settings.
@@ -76,7 +79,30 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
     setIsProfileDirty(dirty);
   };
 
+  const listenLoginSubmitLabelChange = (label: string) => {
+    setLoginSubmitLabel(label);
+  };
+
+  const actionOpenResetPassword = (email: string) => {
+    if (isBusy) {
+      return;
+    }
+    setCarryEmail(email);
+    setIsFormBusy(false);
+    setMode(AuthModalMode.RESET_PASSWORD);
+  };
+
+  const actionBackToLogin = (email: string) => {
+    if (isBusy) {
+      return;
+    }
+    setCarryEmail(email);
+    setIsFormBusy(false);
+    setMode(AuthModalMode.LOGIN);
+  };
+
   const isProfileMode = Boolean(user && !isAuthGate && mode === AuthModalMode.INFO);
+  const isResetPasswordMode = mode === AuthModalMode.RESET_PASSWORD;
 
   return (
     <Modal
@@ -88,14 +114,18 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
       title={
         isProfileMode
           ? 'Account & Identity Settings'
-          : mode === AuthModalMode.REGISTER
-            ? 'Create Account'
-            : 'Sign In to Tonight'
+          : isResetPasswordMode
+            ? 'Reset Password'
+            : mode === AuthModalMode.REGISTER
+              ? 'Create Account'
+              : 'Sign In to Tonight'
       }
       subtitle={
         isProfileMode
           ? 'Manage your unique display name, unique alias, and privacy preferences.'
-          : 'Sign in or register free to post evening plans, +1 activities, and customize your persona.'
+          : isResetPasswordMode
+            ? 'Enter your email for a 6-digit code to choose a new password.'
+            : 'Sign in or register free to post evening plans, +1 activities, and customize your persona.'
       }
       footer={
         isProfileMode ? (
@@ -122,7 +152,13 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
               disabled={isBusy}
               isLoading={isBusy}
             >
-              {isBusy ? 'Please wait...' : mode === AuthModalMode.LOGIN ? 'Sign In' : 'Verify & Create Account'}
+              {isBusy
+                ? 'Please wait...'
+                : isResetPasswordMode
+                  ? 'Reset Password & Sign In'
+                  : mode === AuthModalMode.LOGIN
+                    ? loginSubmitLabel
+                    : 'Verify & Create Account'}
             </Button>
           </Row>
         )
@@ -143,25 +179,39 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
           {reason && <AuthSpamWarningBanner reason={reason} />}
 
           {/* Mode Segmented Control */}
-          <SegmentedControl<AuthModalMode>
-            value={mode}
-            onChange={actionChangeMode}
-            disabled={isBusy}
-            fullWidth
-            size={SegmentedControlSize.SM}
-            aria-label="Account authorization mode"
-            options={[
-              { value: AuthModalMode.LOGIN, label: 'Sign In' },
-              { value: AuthModalMode.REGISTER, label: 'Create Account' },
-            ]}
-          />
+          {!isResetPasswordMode && (
+            <SegmentedControl<AuthModalMode>
+              value={mode}
+              onChange={actionChangeMode}
+              disabled={isBusy}
+              fullWidth
+              size={SegmentedControlSize.SM}
+              aria-label="Account authorization mode"
+              options={[
+                { value: AuthModalMode.LOGIN, label: 'Sign In' },
+                { value: AuthModalMode.REGISTER, label: 'Create Account' },
+              ]}
+            />
+          )}
 
-          {/* Login or Register Form */}
-          {mode === AuthModalMode.LOGIN ? (
-            <LoginForm
+          {/* Login, Reset Password, or Register Form */}
+          {isResetPasswordMode ? (
+            <ResetPasswordForm
+              initialEmail={carryEmail}
               formId={AuthFormId.ACCOUNT}
               onSuccess={actionAuthSuccess}
+              onBackToLogin={actionBackToLogin}
               onSubmittingChange={listenBusyChange}
+              suppressSuccessToast={isAuthGate}
+            />
+          ) : mode === AuthModalMode.LOGIN ? (
+            <LoginForm
+              initialEmail={carryEmail}
+              formId={AuthFormId.ACCOUNT}
+              onSuccess={actionAuthSuccess}
+              onForgotPassword={actionOpenResetPassword}
+              onSubmittingChange={listenBusyChange}
+              onSubmitLabelChange={listenLoginSubmitLabelChange}
               suppressSuccessToast={isAuthGate}
             />
           ) : (

@@ -26,33 +26,122 @@ import { isProductionAppEnv } from '../utils/appEnv';
 import { verifyCityToken } from '../utils/cityToken';
 
 const INVALID_CITY_TOKEN_ERROR = 'Invalid or expired city selection. Please choose a city from the search list.';
+const INVALID_EMAIL_CODE_ERROR = 'Invalid or expired verification code. Please check the code or request a new one.';
+
+/** Per-(purpose, email) send cooldown timestamps so unknown emails enforce identical 429 timing. */
+const verificationSendCooldowns: Record<string, number> = {};
+
+const VERIFICATION_EMAIL_COPY: Record<
+  VerificationPurpose,
+  { subjectSuffix: string; heading: string; subtitle: string }
+> = {
+  [VerificationPurpose.REGISTER]: {
+    subjectSuffix: 'is your Tonight verification code',
+    heading: 'Tonight Verification',
+    subtitle: 'Enter this code to verify your account',
+  },
+  [VerificationPurpose.LOGIN_CODE]: {
+    subjectSuffix: 'is your Tonight sign-in code',
+    heading: 'Sign In to Tonight',
+    subtitle: 'Enter this one-time code to sign in to your account',
+  },
+  [VerificationPurpose.RESET_PASSWORD]: {
+    subjectSuffix: 'is your Tonight password reset code',
+    heading: 'Reset Your Tonight Password',
+    subtitle: 'Enter this code to choose a new password for your account',
+  },
+};
+
+function getVerificationKey(email: string, purpose: VerificationPurpose): string {
+  return `${purpose}:${email.toLowerCase()}`;
+}
+
+type VerificationCheckResult = { ok: true; key: string } | { ok: false; error: string; code: AuthErrorCode };
+
+function checkVerificationCode(
+  email: string,
+  purpose: VerificationPurpose,
+  submittedCode: string,
+): VerificationCheckResult {
+  const key = getVerificationKey(email, purpose);
+  const record = verificationCodes[key];
+  if (!record) {
+    return {
+      ok: false,
+      error: 'Please request a verification code first.',
+      code: AuthErrorCode.VERIFICATION_REQUIRED,
+    };
+  }
+
+  if (Date.now() > record.expiresAt) {
+    delete verificationCodes[key];
+    return {
+      ok: false,
+      error: 'Verification code has expired. Please request a new code.',
+      code: AuthErrorCode.VERIFICATION_EXPIRED,
+    };
+  }
+
+  if (submittedCode !== record.code) {
+    record.attempts = (record.attempts || 0) + 1;
+    if (record.attempts >= 5) {
+      delete verificationCodes[key];
+      return {
+        ok: false,
+        error:
+          'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
+        code: AuthErrorCode.VERIFICATION_LOCKED,
+      };
+    }
+    const remaining = 5 - record.attempts;
+    return {
+      ok: false,
+      error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
+      code: AuthErrorCode.VERIFICATION_INVALID,
+    };
+  }
+
+  return { ok: true, key };
+}
 
 export const authRouter = Router();
 
 // Send 6-digit Email Verification Code
 bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, res, { body: { email, purpose } }) => {
-  if (purpose === VerificationPurpose.REGISTER) {
-    const existing = await getStore().users.findByEmail(email);
-    if (existing) {
-      return res.status(400).json({ error: 'An account with this email already exists. Please sign in instead.' });
-    }
+  const effectivePurpose = purpose ?? VerificationPurpose.REGISTER;
+  const isAccountLookupFlow =
+    effectivePurpose === VerificationPurpose.LOGIN_CODE || effectivePurpose === VerificationPurpose.RESET_PASSWORD;
+  const existing = await getStore().users.findByEmail(email);
+
+  if (effectivePurpose === VerificationPurpose.REGISTER && existing) {
+    return res.status(400).json({ error: 'An account with this email already exists. Please sign in instead.' });
   }
 
   const now = Date.now();
-  const existingCode = verificationCodes[email];
+  const key = getVerificationKey(email, effectivePurpose);
+  const lastSentAt = verificationSendCooldowns[key] ?? verificationCodes[key]?.lastSentAt;
 
-  if (existingCode && now - existingCode.lastSentAt < 30 * 1000) {
-    const waitSeconds = Math.ceil((30 * 1000 - (now - existingCode.lastSentAt)) / 1000);
+  if (lastSentAt !== undefined && now - lastSentAt < 30 * 1000) {
+    const waitSeconds = Math.ceil((30 * 1000 - (now - lastSentAt)) / 1000);
     return res.status(429).json({
       error: `Please wait ${waitSeconds} seconds before requesting another verification code.`,
       retryAfter: waitSeconds,
     });
   }
 
+  verificationSendCooldowns[key] = now;
+
+  if (isAccountLookupFlow && !existing) {
+    // Return an indistinguishable success response to prevent account email enumeration
+    return res.json({
+      expiresInSeconds: 600,
+    });
+  }
+
   const code = randomInt(100000, 999999).toString();
   const expiresAt = now + 10 * 60 * 1000; // 10 minutes
 
-  verificationCodes[email] = {
+  verificationCodes[key] = {
     code,
     expiresAt,
     attempts: 0,
@@ -60,6 +149,7 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
   };
 
   const resend = getResendClient();
+  const emailCopy = VERIFICATION_EMAIL_COPY[effectivePurpose];
   let deliveredViaResend = false;
 
   if (resend) {
@@ -67,13 +157,13 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
       const emailResult = await resend.emails.send({
         from: 'Tonight App <onboarding@resend.dev>',
         to: email,
-        subject: `${code} is your Tonight verification code`,
+        subject: `${code} ${emailCopy.subjectSuffix}`,
         html: `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #09090b; color: #f4f4f5; border-radius: 16px; border: 1px solid #27272a;">
             <div style="text-align: center; margin-bottom: 24px;">
               <span style="font-size: 28px;">🌙</span>
-              <h1 style="font-size: 20px; font-weight: 700; color: #ffffff; margin: 8px 0 0 0;">Tonight Verification</h1>
-              <p style="font-size: 13px; color: #a1a1aa; margin-top: 4px;">Enter this code to verify your account</p>
+              <h1 style="font-size: 20px; font-weight: 700; color: #ffffff; margin: 8px 0 0 0;">${emailCopy.heading}</h1>
+              <p style="font-size: 13px; color: #a1a1aa; margin-top: 4px;">${emailCopy.subtitle}</p>
             </div>
             <div style="background: #18181b; border: 1px solid #3f3f46; border-radius: 12px; padding: 20px; text-align: center; margin: 20px 0;">
               <span style="font-family: monospace; font-size: 36px; font-weight: 800; letter-spacing: 8px; color: #a855f7; display: block;">${code}</span>
@@ -97,13 +187,19 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
   }
 
   if (!isProductionAppEnv()) {
-    console.log(`[AUTH] Verification code for ${email}: ${code} (Delivered via Resend: ${deliveredViaResend})`);
+    console.log(
+      `[AUTH] Verification code (${effectivePurpose}) for ${email}: ${code} (Delivered via Resend: ${deliveredViaResend})`,
+    );
   }
 
-  res.json({
-    deliveredViaResend,
-    expiresInSeconds: 600,
-  });
+  res.json(
+    isAccountLookupFlow
+      ? { expiresInSeconds: 600 }
+      : {
+          deliveredViaResend,
+          expiresInSeconds: 600,
+        },
+  );
 });
 
 // Register with Email (Requires Email Verification, Secured with Bcrypt & Cryptographic Sessions)
@@ -118,38 +214,9 @@ bindContractRoute(
       return res.status(400).json({ error: 'An account with this email already exists. Please sign in.' });
     }
 
-    // Validate verification code
-    const record = verificationCodes[email];
-    if (!record) {
-      return res.status(400).json({
-        error: 'Please request a verification code first.',
-        code: AuthErrorCode.VERIFICATION_REQUIRED,
-      });
-    }
-
-    if (Date.now() > record.expiresAt) {
-      delete verificationCodes[email];
-      return res.status(400).json({
-        error: 'Verification code has expired. Please request a new code.',
-        code: AuthErrorCode.VERIFICATION_EXPIRED,
-      });
-    }
-
-    if (verificationCode !== record.code) {
-      record.attempts = (record.attempts || 0) + 1;
-      if (record.attempts >= 5) {
-        delete verificationCodes[email];
-        return res.status(400).json({
-          error:
-            'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
-          code: AuthErrorCode.VERIFICATION_LOCKED,
-        });
-      }
-      const remaining = 5 - record.attempts;
-      return res.status(400).json({
-        error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
-        code: AuthErrorCode.VERIFICATION_INVALID,
-      });
+    const verificationCheck = checkVerificationCode(email, VerificationPurpose.REGISTER, verificationCode);
+    if (!verificationCheck.ok) {
+      return res.status(400).json({ error: verificationCheck.error, code: verificationCheck.code });
     }
 
     // Validate Display Name if provided
@@ -207,7 +274,7 @@ bindContractRoute(
       hashedPassword,
     );
 
-    delete verificationCodes[email];
+    delete verificationCodes[verificationCheck.key];
 
     const token = await createSession(newUser.id);
     setSessionCookie(res, token);
@@ -242,6 +309,59 @@ bindContractRoute(authRouter, authContracts.loginWithEmail, async (_req, res, { 
 
   res.json({ user, token });
 });
+
+// Passwordless Login with 6-digit Email Verification Code
+bindContractRoute(authRouter, authContracts.loginWithCode, async (_req, res, { body: { email, verificationCode } }) => {
+  const { users } = getStore();
+
+  const user = await users.findByEmail(email);
+  const verificationCheck = user
+    ? checkVerificationCode(email, VerificationPurpose.LOGIN_CODE, verificationCode)
+    : undefined;
+  if (!user || !verificationCheck?.ok) {
+    return res.status(400).json({
+      error: INVALID_EMAIL_CODE_ERROR,
+      code: AuthErrorCode.VERIFICATION_INVALID,
+    });
+  }
+
+  delete verificationCodes[verificationCheck.key];
+
+  const token = await createSession(user.id);
+  setSessionCookie(res, token);
+
+  res.json({ user, token });
+});
+
+// Reset Password with 6-digit Email Verification Code (revokes all prior sessions)
+bindContractRoute(
+  authRouter,
+  authContracts.resetPassword,
+  async (_req, res, { body: { email, verificationCode, newPassword } }) => {
+    const { users, sessions } = getStore();
+
+    const user = await users.findByEmail(email);
+    const verificationCheck = user
+      ? checkVerificationCode(email, VerificationPurpose.RESET_PASSWORD, verificationCode)
+      : undefined;
+    if (!user || !verificationCheck?.ok) {
+      return res.status(400).json({
+        error: INVALID_EMAIL_CODE_ERROR,
+        code: AuthErrorCode.VERIFICATION_INVALID,
+      });
+    }
+
+    const hashedPassword = await hashPassword(newPassword);
+    await users.updatePasswordHash(user.id, hashedPassword);
+    await sessions.deleteByUserId(user.id);
+    delete verificationCodes[verificationCheck.key];
+
+    const token = await createSession(user.id);
+    setSessionCookie(res, token);
+
+    res.json({ user, token });
+  },
+);
 
 // Logout & invalidate session token
 bindContractRoute(authRouter, authContracts.logout, async (req, res) => {

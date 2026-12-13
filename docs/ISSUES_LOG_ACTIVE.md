@@ -24,16 +24,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## FEAT-011: Password Reset & Passwordless Email-Code Login
-- **Severity**: Enhancement
-- **Area**: Auth (`server/routes/authRoutes.ts`, `src/schemas/auth.ts`, `src/domains/auth/ui/LoginForm.tsx`, `src/domains/auth/ui/AuthModal.tsx`)
-- **Behavior**:
-  - Users can only sign in with email + password and have no way to recover a forgotten password or sign in via a one-time email code.
-- **Expected**:
-  - Extend `VerificationPurpose` (`LOGIN_CODE`, `RESET_PASSWORD`) and reuse `sendVerificationCode` + Resend delivery and rate limiting.
-  - Support passwordless 6-digit email-code sign-in directly from `LoginForm`.
-  - Support forgot-password verification via 6-digit email code to set a new password and revoke existing sessions.
-
 ## FEAT-012: Solo-Only Plan Editing & Editability Notice
 - **Severity**: Enhancement
 - **Area**: Activities (`server/routes/activityRoutes.ts`, `server/db/repositories/activitiesWriteRepo.ts`, `src/domains/activities/ui/AddActivityModal.tsx`, `src/domains/activities/ui/TonightSlotCard.tsx`, `src/domains/activities/ui/ActivityCard.tsx`)

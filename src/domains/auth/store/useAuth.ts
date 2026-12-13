@@ -1,5 +1,14 @@
 import { create } from 'zustand';
-import { User, AuthFormField, StorageKey, RegisterRequestPayload, UpdateProfilePayload } from '#shared/types';
+import {
+  User,
+  AuthFormField,
+  StorageKey,
+  RegisterRequestPayload,
+  UpdateProfilePayload,
+  type LoginResponse,
+  type AuthErrorPayload,
+  type ApiErrorShape,
+} from '#shared/types';
 import { err, ok, type Result } from '#shared/utils/result';
 import { authApi } from '../services/authApi';
 import { resolveAuthError } from '../utils/authErrors';
@@ -21,6 +30,8 @@ export interface AuthStoreState {
   loading: boolean;
   hydrateSession: () => Promise<Result<void, string>>;
   loginWithEmail: (email: string, password?: string) => Promise<AuthActionResult>;
+  loginWithCode: (email: string, verificationCode: string) => Promise<AuthActionResult>;
+  resetPassword: (email: string, verificationCode: string, newPassword: string) => Promise<AuthActionResult>;
   registerWithEmail: (data: RegisterRequestPayload) => Promise<AuthActionResult>;
   updateProfile: (data: UpdateProfilePayload) => Promise<AuthActionResult>;
   syncUser: (user: User) => void;
@@ -44,158 +55,161 @@ const initialToken = getStorageItem(StorageKey.AUTH_TOKEN) || undefined;
  * Call `useAuth.getState().hydrateSession()` once at app boot (`AppWorkspace`)
  * so stories and unit tests never trigger unexpected `/api/auth/me` requests on import.
  */
-export const useAuth = create<AuthStoreState>((set, get) => ({
-  user: undefined,
-  token: initialToken,
-  loading: Boolean(initialToken),
-
-  hydrateSession: (): Promise<Result<void, string>> => {
-    if (initPromise) {
-      return initPromise;
+export const useAuth = create<AuthStoreState>((set, get) => {
+  const commitAuthResponse = (
+    res: Result<LoginResponse, ApiErrorShape<AuthErrorPayload>>,
+    fallbackMessage: string,
+  ): AuthActionResult => {
+    if (!res.ok) {
+      const resolved = resolveAuthError(res.error, fallbackMessage);
+      return { ok: false, error: resolved.message, field: resolved.field };
     }
 
-    const storedToken = getStorageItem(StorageKey.AUTH_TOKEN);
-    if (!storedToken) {
-      if (get().loading) {
-        set({ loading: false });
-      }
-      initPromise = Promise.resolve(ok(undefined));
-      return initPromise;
-    }
+    sessionRevision += 1;
+    initPromise = Promise.resolve(ok(undefined));
+    setStorageItem(StorageKey.AUTH_TOKEN, res.data.token);
+    set({ user: res.data.user, token: res.data.token, loading: false });
+    return { ok: true, user: res.data.user };
+  };
 
-    if (!get().loading) {
-      set({ loading: true });
-    }
+  return {
+    user: undefined,
+    token: initialToken,
+    loading: Boolean(initialToken),
 
-    const startRevision = sessionRevision;
-    initPromise = (async (): Promise<Result<void, string>> => {
-      const res = await authApi.getCurrentUser(AUTH_ME_CANCEL_GROUP);
-      if (sessionRevision !== startRevision) {
-        return ok(undefined);
+    hydrateSession: (): Promise<Result<void, string>> => {
+      if (initPromise) {
+        return initPromise;
       }
 
-      if (res.ok) {
-        set({
-          user: res.data.user,
-          token: storedToken,
-          loading: false,
-        });
-        return ok(undefined);
+      const storedToken = getStorageItem(StorageKey.AUTH_TOKEN);
+      if (!storedToken) {
+        if (get().loading) {
+          set({ loading: false });
+        }
+        initPromise = Promise.resolve(ok(undefined));
+        return initPromise;
       }
 
-      if (res.error.isAborted) {
+      if (!get().loading) {
+        set({ loading: true });
+      }
+
+      const startRevision = sessionRevision;
+      initPromise = (async (): Promise<Result<void, string>> => {
+        const res = await authApi.getCurrentUser(AUTH_ME_CANCEL_GROUP);
+        if (sessionRevision !== startRevision) {
+          return ok(undefined);
+        }
+
+        if (res.ok) {
+          set({
+            user: res.data.user,
+            token: storedToken,
+            loading: false,
+          });
+          return ok(undefined);
+        }
+
+        if (res.error.isAborted) {
+          initPromise = undefined;
+          set({ loading: false });
+          return ok(undefined);
+        }
+
+        const isRejectedToken = res.error.status === 401 || res.error.status === 403;
+        if (isRejectedToken) {
+          removeStorageItem(StorageKey.AUTH_TOKEN);
+          set({
+            user: undefined,
+            token: undefined,
+            loading: false,
+          });
+          return ok(undefined);
+        }
+
+        // Transient network or 5xx error: keep stored token intact so a brief outage does not log the user out
         initPromise = undefined;
-        set({ loading: false });
-        return ok(undefined);
-      }
-
-      const isRejectedToken = res.error.status === 401 || res.error.status === 403;
-      if (isRejectedToken) {
-        removeStorageItem(StorageKey.AUTH_TOKEN);
         set({
           user: undefined,
-          token: undefined,
           loading: false,
         });
-        return ok(undefined);
+        return err(res.error.message || 'Could not restore your session.');
+      })();
+
+      return initPromise;
+    },
+
+    loginWithEmail: async (email: string, password?: string): Promise<AuthActionResult> =>
+      commitAuthResponse(await authApi.loginWithEmail(email, password), 'Failed to sign in'),
+
+    loginWithCode: async (email: string, verificationCode: string): Promise<AuthActionResult> =>
+      commitAuthResponse(await authApi.loginWithCode(email, verificationCode), 'Failed to sign in with code'),
+
+    resetPassword: async (email: string, verificationCode: string, newPassword: string): Promise<AuthActionResult> =>
+      commitAuthResponse(await authApi.resetPassword(email, verificationCode, newPassword), 'Failed to reset password'),
+
+    registerWithEmail: async (payload: RegisterRequestPayload): Promise<AuthActionResult> =>
+      commitAuthResponse(
+        await authApi.registerWithEmail({
+          ...payload,
+          useAlias: payload.useAlias ?? true,
+        }),
+        'Failed to register',
+      ),
+
+    updateProfile: async (data: UpdateProfilePayload): Promise<AuthActionResult> => {
+      const { token, user } = get();
+      if (!token || !user) {
+        return {
+          ok: false,
+          error: 'Not authenticated',
+          field: AuthFormField.GENERAL,
+        };
       }
 
-      // Transient network or 5xx error: keep stored token intact so a brief outage does not log the user out
-      initPromise = undefined;
-      set({
-        user: undefined,
-        loading: false,
-      });
-      return err(res.error.message || 'Could not restore your session.');
-    })();
+      const res = await authApi.updateProfile(data);
+      if (!res.ok) {
+        const resolved = resolveAuthError(res.error, 'Network error updating profile');
+        return { ok: false, error: resolved.message, field: resolved.field };
+      }
 
-    return initPromise;
-  },
+      set({ user: res.data.user });
+      return { ok: true, user: res.data.user };
+    },
 
-  loginWithEmail: async (email: string, password?: string): Promise<AuthActionResult> => {
-    const res = await authApi.loginWithEmail(email, password);
+    syncUser: (user: User) => {
+      set((state) => (state.token ? { user } : state));
+    },
 
-    if (!res.ok) {
-      const resolved = resolveAuthError(res.error, 'Failed to sign in');
-      return { ok: false, error: resolved.message, field: resolved.field };
-    }
+    logout: () => {
+      const prevToken = get().token;
+      sessionRevision += 1;
+      initPromise = Promise.resolve(ok(undefined));
+      removeStorageItem(StorageKey.AUTH_TOKEN);
+      set({ token: undefined, user: undefined, loading: false });
+      if (prevToken) {
+        void authApi.logout(prevToken);
+      }
+    },
 
-    sessionRevision += 1;
-    initPromise = Promise.resolve(ok(undefined));
-    setStorageItem(StorageKey.AUTH_TOKEN, res.data.token);
-    set({ user: res.data.user, token: res.data.token, loading: false });
-    return { ok: true, user: res.data.user };
-  },
-
-  registerWithEmail: async (payload: RegisterRequestPayload): Promise<AuthActionResult> => {
-    const res = await authApi.registerWithEmail({
-      ...payload,
-      useAlias: payload.useAlias ?? true,
-    });
-
-    if (!res.ok) {
-      const resolved = resolveAuthError(res.error, 'Failed to register');
-      return { ok: false, error: resolved.message, field: resolved.field };
-    }
-
-    sessionRevision += 1;
-    initPromise = Promise.resolve(ok(undefined));
-    setStorageItem(StorageKey.AUTH_TOKEN, res.data.token);
-    set({ user: res.data.user, token: res.data.token, loading: false });
-    return { ok: true, user: res.data.user };
-  },
-
-  updateProfile: async (data: UpdateProfilePayload): Promise<AuthActionResult> => {
-    const { token, user } = get();
-    if (!token || !user) {
-      return {
-        ok: false,
-        error: 'Not authenticated',
-        field: AuthFormField.GENERAL,
-      };
-    }
-
-    const res = await authApi.updateProfile(data);
-    if (!res.ok) {
-      const resolved = resolveAuthError(res.error, 'Network error updating profile');
-      return { ok: false, error: resolved.message, field: resolved.field };
-    }
-
-    set({ user: res.data.user });
-    return { ok: true, user: res.data.user };
-  },
-
-  syncUser: (user: User) => {
-    set((state) => (state.token ? { user } : state));
-  },
-
-  logout: () => {
-    const prevToken = get().token;
-    sessionRevision += 1;
-    initPromise = Promise.resolve(ok(undefined));
-    removeStorageItem(StorageKey.AUTH_TOKEN);
-    set({ token: undefined, user: undefined, loading: false });
-    if (prevToken) {
-      void authApi.logout(prevToken);
-    }
-  },
-
-  regenerateAlias: async (): Promise<RegenerateAliasResult> => {
-    const { token, user } = get();
-    if (!user || !token) {
-      return { ok: false, error: 'Authentication required' };
-    }
-    const res = await authApi.regenerateAlias();
-    if (!res.ok) {
-      return { ok: false, error: res.error.message };
-    }
-    const nextAlias = res.data.alias;
-    set((state) => ({
-      user: state.user ? { ...state.user, anonymousAlias: nextAlias } : undefined,
-    }));
-    return { ok: true, alias: nextAlias };
-  },
-}));
+    regenerateAlias: async (): Promise<RegenerateAliasResult> => {
+      const { token, user } = get();
+      if (!user || !token) {
+        return { ok: false, error: 'Authentication required' };
+      }
+      const res = await authApi.regenerateAlias();
+      if (!res.ok) {
+        return { ok: false, error: res.error.message };
+      }
+      const nextAlias = res.data.alias;
+      set((state) => ({
+        user: state.user ? { ...state.user, anonymousAlias: nextAlias } : undefined,
+      }));
+      return { ok: true, alias: nextAlias };
+    },
+  };
+});
 
 interface AuthIdentityChange {
   /** True when the active account changed (login, logout, account switch); false for in-place profile/alias updates. */

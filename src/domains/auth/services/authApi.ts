@@ -14,6 +14,16 @@ export const authApi = {
       body: { email, password: password ?? '' },
     }),
 
+  loginWithCode: (email: string, verificationCode: string) =>
+    api.call<typeof authContracts.loginWithCode, AuthErrorPayload>(authContracts.loginWithCode, {
+      body: { email, verificationCode },
+    }),
+
+  resetPassword: (email: string, verificationCode: string, newPassword: string) =>
+    api.call<typeof authContracts.resetPassword, AuthErrorPayload>(authContracts.resetPassword, {
+      body: { email, verificationCode, newPassword },
+    }),
+
   registerWithEmail: (data: RegisterRequestPayload) =>
     api.call<typeof authContracts.registerWithEmail, AuthErrorPayload>(authContracts.registerWithEmail, { body: data }),
 

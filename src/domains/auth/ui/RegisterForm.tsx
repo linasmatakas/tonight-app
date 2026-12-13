@@ -1,24 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff, MapPin } from 'lucide-react';
-import { useAppForm, useFormFieldValue } from '#shared/hooks/ui';
+import { useAppForm } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
-import { authApi } from '../services/authApi';
 import { useAuth } from '../store/useAuth';
+import { useEmailVerificationCode } from './useEmailVerificationCode';
 import { useRegistrationCitySearch } from '../state/useRegistrationCitySearch';
-import { resolveAuthError } from '../utils/authErrors';
 import {
   AuthFormField,
   CityOption,
   VerificationPurpose,
   ToastVariant,
-  TOAST_TIMING,
   ButtonVariant,
   ButtonSize,
   LabelVariant,
   NoticeVariant,
   IconSize,
   IconTone,
-  type FormFieldStore,
 } from '#shared/types';
 import { registerFormSchema } from '#shared/schemas/auth';
 import {
@@ -26,7 +23,6 @@ import {
   Form,
   Icon,
   InputField,
-  Button,
   IconButton,
   Toggle,
   FormErrorBanner,
@@ -35,6 +31,7 @@ import {
   Stack,
 } from '#shared/ui';
 import { PasswordStrengthChecklist } from './PasswordStrengthChecklist';
+import { SendVerificationCodeRow } from './SendVerificationCodeRow';
 
 function getCityOptionKey(option: CityOption): string {
   return `${option.city}|${option.region}|${option.country}|${option.lat}|${option.lng}`;
@@ -42,48 +39,6 @@ function getCityOptionKey(option: CityOption): string {
 
 function getCityDisplayValue(option: CityOption): string {
   return option.displayName;
-}
-
-interface SendVerificationCodeRowProps {
-  emailStore: FormFieldStore<string>;
-  codeSent: boolean;
-  sendingCode: boolean;
-  resendCooldown: number;
-  disabled: boolean;
-  onSendCode: () => void;
-}
-
-function SendVerificationCodeRow({
-  emailStore,
-  codeSent,
-  sendingCode,
-  resendCooldown,
-  disabled,
-  onSendCode,
-}: SendVerificationCodeRowProps) {
-  const email = useFormFieldValue(emailStore);
-  return (
-    <Row between>
-      <span className="text-body-muted">
-        {codeSent ? 'Verification code sent to email.' : 'Step 1: Get 6-digit verification code'}
-      </span>
-      <Button
-        type="button"
-        variant={ButtonVariant.ACCENT_SOFT}
-        size={ButtonSize.XS}
-        onClick={onSendCode}
-        disabled={disabled || resendCooldown > 0 || !email.trim()}
-      >
-        {sendingCode
-          ? 'Sending...'
-          : resendCooldown > 0
-            ? `Resend in ${resendCooldown}s`
-            : codeSent
-              ? 'Resend Code'
-              : 'Send Verification Code'}
-      </Button>
-    </Row>
-  );
 }
 
 export interface RegisterFormProps {
@@ -103,13 +58,16 @@ export function RegisterForm({
   const triggerToast = useToast((s) => s.triggerToast);
 
   const [showPassword, setShowPassword] = useState(false);
-  const [codeSent, setCodeSent] = useState(false);
-  const [sendingCode, setSendingCode] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState<number>(0);
-  const [deliveryNotice, setDeliveryNotice] = useState<string | undefined>(undefined);
   const [generalError, setGeneralError] = useState<string | undefined>(undefined);
   const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
   const [selectedCityOption, setSelectedCityOption] = useState<CityOption | undefined>(undefined);
+
+  const { sendingCode, codeSent, resendCooldown, deliveryNotice, sendCode } = useEmailVerificationCode({
+    purpose: VerificationPurpose.REGISTER,
+    sentToastTitle: 'Verification code sent! ✉️',
+    getSentToastDescription: (email) => `Check ${email} for your 6-digit code`,
+    errorFallback: 'Failed to send verification code',
+  });
 
   const form = useAppForm({
     schema: registerFormSchema,
@@ -141,17 +99,6 @@ export function RegisterForm({
     onSubmittingChange?.(isSubmitting || sendingCode);
   }, [isSubmitting, sendingCode, onSubmittingChange]);
 
-  // 60-second cooldown timer countdown
-  useEffect(() => {
-    if (resendCooldown <= 0) {
-      return;
-    }
-    const interval = setInterval(() => {
-      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [resendCooldown]);
-
   const actionSendCode = async () => {
     const cleanEmail = form.getValue('email').trim();
     const isEmailValid = await form.trigger('email');
@@ -160,32 +107,10 @@ export function RegisterForm({
     }
 
     setGeneralError(undefined);
-    setDeliveryNotice(undefined);
-    setSendingCode(true);
-
-    const res = await authApi.sendVerificationCode(cleanEmail, VerificationPurpose.REGISTER);
-    if (!res.ok) {
-      const resolved = resolveAuthError(res.error, 'Network error sending verification code');
-      form.setError('email', { message: resolved.message || 'Failed to send verification code' });
-      triggerToast(
-        'Could not send code',
-        resolved.message || 'Failed to deliver verification code.',
-        ToastVariant.ERROR,
-      );
-      if (res.error.data?.retryAfter) {
-        setResendCooldown(res.error.data.retryAfter);
-      }
-    } else {
-      setCodeSent(true);
-      setResendCooldown(60);
-      if (res.data.deliveryWarning) {
-        setDeliveryNotice(res.data.deliveryWarning);
-      }
-      triggerToast('Verification code sent! ✉️', `Check ${cleanEmail} for your 6-digit code`, ToastVariant.INFO, {
-        duration: TOAST_TIMING.PERSISTENT_NOTICE,
-      });
+    const outcome = await sendCode(cleanEmail);
+    if (!outcome.ok) {
+      form.setError('email', { message: outcome.message });
     }
-    setSendingCode(false);
   };
 
   const actionCityInputChange = (val: string) => {

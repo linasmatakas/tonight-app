@@ -55,6 +55,10 @@ export class SessionsRepository {
     return deleted.length > 0;
   }
 
+  async deleteByUserId(userId: number): Promise<void> {
+    await this.orm.delete(sessionsTable).where(eq(sessionsTable.userId, userId));
+  }
+
   async pruneExpired(now: number): Promise<void> {
     await this.orm.delete(sessionsTable).where(lte(sessionsTable.expiresAt, now));
   }

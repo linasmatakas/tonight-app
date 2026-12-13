@@ -14,6 +14,13 @@ export enum NotificationPermissionState {
 
 export enum VerificationPurpose {
   REGISTER = 'register',
+  LOGIN_CODE = 'login_code',
+  RESET_PASSWORD = 'reset_password',
+}
+
+export enum LoginFlowMode {
+  PASSWORD = 'password',
+  EMAIL_CODE = 'email_code',
 }
 
 export enum PasswordStrengthLabel {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   AuthUserResponse,
+  LoginFlowMode,
   LoginResponse,
   LogoutResponse,
   NotificationFrequency,
@@ -39,6 +40,41 @@ export const loginUserSchema = z.object({
   email: trimmedEmail('Please enter a valid email address'),
   password: z.string().min(1, { message: 'Password is required' }),
 });
+
+export const loginWithCodeSchema = z.object({
+  email: trimmedEmail('Please enter a valid email address'),
+  verificationCode: trimmedString().length(6, { message: 'Verification code must be 6 digits' }),
+});
+
+export const resetPasswordSchema = z.object({
+  email: trimmedEmail('Please enter a valid email address'),
+  verificationCode: trimmedString().length(6, { message: 'Verification code must be 6 digits' }),
+  newPassword: passwordSchema,
+});
+
+export const loginFormSchema = z
+  .object({
+    mode: z.nativeEnum(LoginFlowMode),
+    email: trimmedEmail('Please enter a valid email address'),
+    password: z.string(),
+    verificationCode: trimmedString().max(6, { message: 'Verification code must be 6 digits' }),
+  })
+  .superRefine((data, ctx) => {
+    if (data.mode === LoginFlowMode.PASSWORD) {
+      if (data.password.length === 0) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: 'Password is required' });
+      }
+      return;
+    }
+
+    if (data.verificationCode.length !== 6) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['verificationCode'],
+        message: 'Verification code must be 6 digits',
+      });
+    }
+  });
 
 export const registerUserSchema = z.object({
   email: trimmedEmail('Please enter a valid email address'),
@@ -198,6 +234,16 @@ export const authContracts = createContractGroup(ContractDomain.AUTH, '/api/auth
     body: loginUserSchema,
     response: loginResponseSchema,
     errorStatusCodes: [401, 404],
+  }),
+  loginWithCode: r.post('/login-code', 'Authenticate with email and 6-digit verification code', {
+    body: loginWithCodeSchema,
+    response: loginResponseSchema,
+    errorStatusCodes: [400],
+  }),
+  resetPassword: r.post('/reset-password', 'Reset password with 6-digit verification code and create a fresh session', {
+    body: resetPasswordSchema,
+    response: loginResponseSchema,
+    errorStatusCodes: [400],
   }),
   logout: r.post('/logout', 'Logout and invalidate bearer session token', {
     response: logoutResponseSchema,
