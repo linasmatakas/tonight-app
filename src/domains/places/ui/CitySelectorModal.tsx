@@ -18,6 +18,7 @@ import {
   IconSize,
   IconTone,
 } from '#shared/types';
+import { isSameCityLocation } from '../services/resolveCanonicalVenueCity';
 import { useSelectedCity } from '../store/useSelectedCity';
 import { useCityAutocomplete } from '../state/usePlacesSearch';
 import { Modal, InputField, Label, SelectableItem, Badge, Button, Notice, Stack, Row, Icon } from '#shared/ui';
@@ -149,11 +150,7 @@ export function CitySelectorModal({ isOpen, onClose, onExitComplete }: CitySelec
             ) : (
               autocompleteResults.map((c, idx) => {
                 const cityKey = `${c.city}-${c.region}-${c.country}-${idx}`;
-                const isSelected = Boolean(
-                  selectedCity &&
-                  selectedCity.city.toLowerCase() === c.city.toLowerCase() &&
-                  selectedCity.country.toLowerCase() === c.country.toLowerCase(),
-                );
+                const isSelected = Boolean(selectedCity && isSameCityLocation(selectedCity, c));
                 const isSavingThis = savingCityKey === cityKey;
                 const subLabel = c.displayName.startsWith(`${c.city}, `)
                   ? c.displayName.slice(c.city.length + 2)

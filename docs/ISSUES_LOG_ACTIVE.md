@@ -24,15 +24,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## BUG-017: Canonical City Resolution & City Selector Ignore `region`
-- **Severity**: High
-- **Area**: Server / Places (`server/db/repositories/usersRepo.ts`, `server/routes/authRoutes.ts`, `server/db/repositories/activitiesReadRepo.ts`, `src/domains/places/ui/CitySelectorModal.tsx`)
-- **Behavior**:
-  - `findCanonicalCity(city, country)` queries `users` by `(city, country)` ordered by `id ASC`, ignoring `city_region`. A user registering or switching to a same-name city in a different region of the same country (e.g., Portland, ME after Portland, OR) is snapped to the first city's `region`/`lat`/`lng`, causing local venue pins to fail with HTTP `400` (`isVenueWithinCityRadius`).
-  - `listActiveCities` groups by `(city, country)` and `CitySelectorModal` matches selected checkmarks by `(city, country)`, merging distinct same-name cities within a country.
-- **Expected**:
-  - Key canonical city lookup and active-city grouping on `(city, region, country)` (or guard snapping by `CITY_VENUE_RADIUS_METERS`), and use `isSameCityLocation` in `CitySelectorModal`.
-
 ## BUG-018: `resolvePrompt` Can Dismiss Non-Prompt or Underlying Route Modals
 - **Severity**: Medium
 - **Area**: Shared UI / Modal Store (`src/store/ui/useModal.ts`)
@@ -57,11 +48,3 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Expected**:
   - Add `inert={showIntro ? true : undefined}` to the `{children}` wrapper (matching `Modal.tsx`).
 
-## PERF-004: `listActiveCities` Full User-Row Scan & `signCityToken` Length Validation
-- **Severity**: Low
-- **Area**: Server / Places (`server/db/repositories/activitiesReadRepo.ts`, `server/utils/cityToken.ts`)
-- **Behavior**:
-  - `listActiveCities` runs `SELECT ... FROM users WHERE LOWER(TRIM(city)) IN (...) ORDER BY id ASC` without `DISTINCT ON` or `LIMIT`, loading every user row in the top 12 cities into Node memory on each cache miss just to take the first user per city.
-  - `signCityToken` signs unbounded `city`/`region`/`country` strings even though `verifyCityToken` rejects values > 80 chars, which can emit tokens that `/api/auth/register` and `/api/auth/profile` reject with HTTP `400`.
-- **Expected**:
-  - Use `SELECT DISTINCT ON (...)` in `listActiveCities` and enforce `verifiedCityPayloadSchema` bounds in `signCityToken` before signing.

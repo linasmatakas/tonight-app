@@ -112,21 +112,24 @@ export class UsersRepository {
 
   /**
    * Resolves the first persisted canonical `{ city, region, country, lat, lng }` record
-   * for a `(city, country)` pair so all members in the same city share identical coordinates.
+   * for a `(city, region, country)` tuple so all members in the same city share identical coordinates
+   * without colliding same-name cities in different regions.
    */
-  async findCanonicalCity(city: string, country: string): Promise<VerifiedCityLocation | undefined> {
+  async findCanonicalCity(city: string, region: string, country: string): Promise<VerifiedCityLocation | undefined> {
     const cleanCity = city.trim().toLowerCase();
+    const cleanRegion = region.trim().toLowerCase();
     const cleanCountry = country.trim().toLowerCase();
     if (!cleanCity) {
       return undefined;
     }
 
-    const whereClause = cleanCountry
-      ? and(
-          sql`LOWER(TRIM(${usersTable.city})) = ${cleanCity}`,
-          sql`LOWER(TRIM(${usersTable.cityCountry})) = ${cleanCountry}`,
-        )
-      : sql`LOWER(TRIM(${usersTable.city})) = ${cleanCity}`;
+    const conditions = [sql`LOWER(TRIM(${usersTable.city})) = ${cleanCity}`];
+    if (cleanRegion) {
+      conditions.push(sql`LOWER(TRIM(${usersTable.cityRegion})) = ${cleanRegion}`);
+    }
+    if (cleanCountry) {
+      conditions.push(sql`LOWER(TRIM(${usersTable.cityCountry})) = ${cleanCountry}`);
+    }
 
     const [row] = await this.orm
       .select({
@@ -137,7 +140,7 @@ export class UsersRepository {
         cityLng: usersTable.cityLng,
       })
       .from(usersTable)
-      .where(whereClause)
+      .where(and(...conditions))
       .orderBy(asc(usersTable.id))
       .limit(1);
 

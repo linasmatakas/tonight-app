@@ -65,4 +65,20 @@ describe('cityToken', () => {
     expect(isVenueWithinCityRadius(austin, beyondMetroVenue)).toBe(false);
     expect(isVenueWithinCityRadius(austin, parisVenue)).toBe(false);
   });
+
+  it('clamps overly long geocoder strings so signed tokens always pass verifyCityToken', () => {
+    const longRegion = 'A'.repeat(110);
+    const token = signCityToken({
+      city: 'Portland',
+      region: longRegion,
+      country: 'United States',
+      lat: 43.6591,
+      lng: -70.2568,
+    });
+
+    const verified = verifyCityToken(token);
+    expect(verified).toBeDefined();
+    expect(verified?.region).toHaveLength(80);
+    expect(verified?.city).toBe('Portland');
+  });
 });

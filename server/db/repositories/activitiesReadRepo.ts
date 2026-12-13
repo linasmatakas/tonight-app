@@ -461,13 +461,21 @@ export class ActivitiesReadRepository {
           sql`TRIM(${activitiesTable.city}) <> ''`,
         ),
       )
-      .groupBy(sql`LOWER(TRIM(${activitiesTable.city}))`, sql`LOWER(TRIM(COALESCE(${activitiesTable.country}, '')))`)
+      .groupBy(
+        sql`LOWER(TRIM(${activitiesTable.city}))`,
+        sql`LOWER(TRIM(COALESCE(${activitiesTable.region}, '')))`,
+        sql`LOWER(TRIM(COALESCE(${activitiesTable.country}, '')))`,
+      )
       .orderBy(desc(count()))
       .limit(limit);
 
     const normalizedCityNames = Array.from(
       new Set(rows.map((row) => (row.city ?? '').trim().toLowerCase()).filter(Boolean)),
     );
+    const canonicalByCityRegionCountry = new Map<
+      string,
+      { city: string; region: string; country: string; lat: number; lng: number }
+    >();
     const canonicalByCityCountry = new Map<
       string,
       { city: string; region: string; country: string; lat: number; lng: number }
@@ -478,8 +486,12 @@ export class ActivitiesReadRepository {
     >();
 
     if (normalizedCityNames.length > 0) {
+      const cityKeyExpr = sql`LOWER(TRIM(${usersTable.city}))`;
+      const regionKeyExpr = sql`LOWER(TRIM(${usersTable.cityRegion}))`;
+      const countryKeyExpr = sql`LOWER(TRIM(${usersTable.cityCountry}))`;
+
       const userCityRows = await this.orm
-        .select({
+        .selectDistinctOn([cityKeyExpr, regionKeyExpr, countryKeyExpr], {
           city: usersTable.city,
           cityRegion: usersTable.cityRegion,
           cityCountry: usersTable.cityCountry,
@@ -487,26 +499,33 @@ export class ActivitiesReadRepository {
           cityLng: usersTable.cityLng,
         })
         .from(usersTable)
-        .where(inArray(sql`LOWER(TRIM(${usersTable.city}))`, normalizedCityNames))
-        .orderBy(asc(usersTable.id));
+        .where(inArray(cityKeyExpr, normalizedCityNames))
+        .orderBy(cityKeyExpr, regionKeyExpr, countryKeyExpr, asc(usersTable.id));
 
       for (const userRow of userCityRows) {
         const cleanCity = userRow.city.trim();
+        const cleanRegion = userRow.cityRegion.trim() || cleanCity;
         const cleanCountry = userRow.cityCountry.trim();
         if (!cleanCity || !Number.isFinite(userRow.cityLat) || !Number.isFinite(userRow.cityLng)) {
           continue;
         }
         const entry = {
           city: cleanCity,
-          region: userRow.cityRegion.trim() || cleanCity,
+          region: cleanRegion,
           country: cleanCountry,
           lat: userRow.cityLat,
           lng: userRow.cityLng,
         };
         const cityKey = cleanCity.toLowerCase();
-        const fullKey = `${cityKey}|${cleanCountry.toLowerCase()}`;
-        if (!canonicalByCityCountry.has(fullKey)) {
-          canonicalByCityCountry.set(fullKey, entry);
+        const regionKey = cleanRegion.toLowerCase();
+        const countryKey = cleanCountry.toLowerCase();
+        const fullKey = `${cityKey}|${regionKey}|${countryKey}`;
+        const cityCountryKey = `${cityKey}|${countryKey}`;
+        if (!canonicalByCityRegionCountry.has(fullKey)) {
+          canonicalByCityRegionCountry.set(fullKey, entry);
+        }
+        if (!canonicalByCityCountry.has(cityCountryKey)) {
+          canonicalByCityCountry.set(cityCountryKey, entry);
         }
         if (!canonicalByCity.has(cityKey)) {
           canonicalByCity.set(cityKey, entry);
@@ -520,11 +539,15 @@ export class ActivitiesReadRepository {
         if (!rawCity) {
           return undefined;
         }
+        const rawRegion = (row.region ?? '').trim();
         const rawCountry = (row.country ?? '').trim();
         const cityKey = rawCity.toLowerCase();
+        const regionKey = rawRegion.toLowerCase();
+        const countryKey = rawCountry.toLowerCase();
         const canonical =
-          canonicalByCityCountry.get(`${cityKey}|${rawCountry.toLowerCase()}`) ??
-          (!rawCountry ? canonicalByCity.get(cityKey) : undefined);
+          (rawRegion ? canonicalByCityRegionCountry.get(`${cityKey}|${regionKey}|${countryKey}`) : undefined) ??
+          (!rawRegion && rawCountry ? canonicalByCityCountry.get(`${cityKey}|${countryKey}`) : undefined) ??
+          (!rawRegion && !rawCountry ? canonicalByCity.get(cityKey) : undefined);
 
         const city = canonical?.city ?? rawCity;
         const region = canonical?.region ?? ((row.region ?? '').trim() || city);

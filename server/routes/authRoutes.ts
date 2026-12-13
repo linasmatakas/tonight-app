@@ -183,7 +183,8 @@ bindContractRoute(
     if (!verifiedCity) {
       return res.status(400).json({ error: INVALID_CITY_TOKEN_ERROR });
     }
-    const canonicalCity = (await users.findCanonicalCity(verifiedCity.city, verifiedCity.country)) ?? verifiedCity;
+    const canonicalCity =
+      (await users.findCanonicalCity(verifiedCity.city, verifiedCity.region, verifiedCity.country)) ?? verifiedCity;
 
     const hashedPassword = await hashPassword(password);
     const newUser = await users.create(
@@ -305,7 +306,8 @@ bindContractRoute(
       if (!verifiedCity) {
         return res.status(400).json({ error: INVALID_CITY_TOKEN_ERROR });
       }
-      const canonicalCity = (await users.findCanonicalCity(verifiedCity.city, verifiedCity.country)) ?? verifiedCity;
+      const canonicalCity =
+        (await users.findCanonicalCity(verifiedCity.city, verifiedCity.region, verifiedCity.country)) ?? verifiedCity;
       nextCityPatch = {
         city: canonicalCity.city,
         cityRegion: canonicalCity.region,

@@ -5,6 +5,7 @@ import type { Coordinates } from '../types';
 import { isProductionAppEnv } from './appEnv';
 
 const CITY_TOKEN_VERSION = 'v1';
+const MAX_CITY_FIELD_LENGTH = 80;
 
 /** Maximum distance (in meters) a pinned venue can sit from the user's canonical city center (40 km radius = 80 km across). */
 export const MAX_VENUE_DISTANCE_FROM_CITY_METERS = CITY_VENUE_RADIUS_METERS;
@@ -18,9 +19,9 @@ export interface VerifiedCityLocation {
 }
 
 const verifiedCityPayloadSchema = z.object({
-  city: z.string().trim().min(1).max(80),
-  region: z.string().trim().max(80),
-  country: z.string().trim().max(80),
+  city: z.string().trim().min(1).max(MAX_CITY_FIELD_LENGTH),
+  region: z.string().trim().max(MAX_CITY_FIELD_LENGTH),
+  country: z.string().trim().max(MAX_CITY_FIELD_LENGTH),
   lat: z.number().finite().min(-90).max(90),
   lng: z.number().finite().min(-180).max(180),
 });
@@ -51,19 +52,23 @@ function computeSignature(message: string): Buffer {
   return createHmac('sha256', getCityTokenSecret()).update(message).digest();
 }
 
+function clampCityField(value: string): string {
+  return value.trim().slice(0, MAX_CITY_FIELD_LENGTH).trim();
+}
+
 /**
  * Signs a server-resolved city record into an opaque HMAC-SHA256 token so clients
  * cannot forge arbitrary or mismatched city names and coordinates.
  */
 export function signCityToken(location: VerifiedCityLocation): string {
-  const cleanCity = location.city.trim();
-  const normalized: VerifiedCityLocation = {
+  const cleanCity = clampCityField(location.city);
+  const normalized = verifiedCityPayloadSchema.parse({
     city: cleanCity,
-    region: location.region.trim() || cleanCity,
-    country: location.country.trim(),
+    region: clampCityField(location.region) || cleanCity,
+    country: clampCityField(location.country),
     lat: normalizeCoord(location.lat),
     lng: normalizeCoord(location.lng),
-  };
+  });
 
   const payloadB64 = Buffer.from(JSON.stringify(normalized), 'utf8').toString('base64url');
   const signingInput = `${CITY_TOKEN_VERSION}.${payloadB64}`;
