@@ -7,8 +7,29 @@ An evening-planning web app where people build a 3-slot tonight itinerary, explo
 
 | | |
 | :---: | :---: |
-| ![App Dashboard](./docs/screenshots/1_App-Dashboard.png)<br><sub>Tonight feed, itinerary slots & map view</sub> | ![App Modal Form](./docs/screenshots/2_App-Modal-Form.png)<br><sub>Contract-validated plan creation modal</sub> |
-| ![Storybook Overview Graph](./docs/screenshots/3_Storybook-Overview-Graph.png)<br><sub>System Observatory dependency & lineage graph</sub> | ![Storybook Playground Autocomplete](./docs/screenshots/4_Storybook-Playground-Autocomplete.png)<br><sub>Interactive primitive stories & `.play.ts` checks</sub> |
+| <img src="./docs/screenshots/1_App-Dashboard.png" alt="App Dashboard" height="320" /><br><sub>Tonight itinerary slots, city feed filters & activity cards</sub> | <img src="./docs/screenshots/2_App-Modal-Form.png" alt="App Modal Form" height="320" /><br><sub>Plan creation modal with category picker, interactive hex map & alias toggle</sub> |
+| <img src="./docs/screenshots/3_Storybook-Overview-Graph.png" alt="Storybook Overview Graph" height="240" /><br><sub>Architecture & module dependency map inside Storybook</sub> | <img src="./docs/screenshots/4_Storybook-Playground-Autocomplete.png" alt="Storybook Playground Autocomplete" height="240" /><br><sub>Storybook Autocomplete playground, JSX usage & typed controls</sub> |
+
+### Walkthrough Videos
+
+<table>
+  <tr>
+    <td width="74%" align="center" valign="top">
+
+https://github.com/user-attachments/assets/6601bcb9-742b-4939-893f-d864c003775c
+
+<sub><b>Desktop:</b> Switching to Tonight Map, zooming into New York pins, browsing the list & previewing a plan</sub>
+
+</td>
+    <td width="26%" align="center" valign="top">
+
+https://github.com/user-attachments/assets/f9ec1d2d-6ae5-44e8-85cd-713ab693ee5c
+
+<sub><b>Mobile:</b> Animated intro, 1-click sign-in, itinerary & feed scroll, and <code>+ I'm in</code> confirmation</sub>
+
+</td>
+  </tr>
+</table>
 
 ## Why It's Built This Way
 
