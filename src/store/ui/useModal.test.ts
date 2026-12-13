@@ -134,4 +134,75 @@ describe('useModal overlay store', () => {
     useModal.getState().closeModal(notificationId);
     expect(useModal.getState().activeModal).toBeUndefined();
   });
+
+  it('ignores resolvePrompt when no prompt is on top of the modal stack', () => {
+    const onDismissRoute = vi.fn();
+    const routeId = useModal
+      .getState()
+      .registerRouteModal(ModalType.ACTIVITY_DETAIL, { activityId: 7 }, onDismissRoute);
+
+    // Must not dismiss the underlying route modal
+    useModal.getState().resolvePrompt(true);
+    expect(onDismissRoute).not.toHaveBeenCalled();
+    expect(useModal.getState().activeModal?.type).toBe(ModalType.ACTIVITY_DETAIL);
+
+    // Must not dismiss a non-prompt modal on top of modalStack
+    useModal.getState().openModal(ModalType.SUGGESTIONS);
+    const suggestionsId = useModal.getState().activeModal?.id;
+    useModal.getState().resolvePrompt(true);
+    useModal.getState().resolvePrompt(true, suggestionsId);
+    expect(useModal.getState().activeModal?.type).toBe(ModalType.SUGGESTIONS);
+
+    useModal.getState().unregisterRouteModal(routeId);
+  });
+
+  it('resolves only the targeted prompt instance when entryId is passed', async () => {
+    useModal.getState().openModal(ModalType.ADD_ACTIVITY);
+
+    const authPrompt = useModal.getState().promptModal<ModalType.AUTH, boolean>(ModalType.AUTH, {
+      reason: AuthPromptReason.CREATE,
+    });
+    const authEntryId = useModal.getState().activeModal?.id;
+
+    const cityPrompt = useModal
+      .getState()
+      .promptModal<ModalType.CITY_SWITCH_CONFIRM, boolean>(ModalType.CITY_SWITCH_CONFIRM, {
+        targetCity: {
+          city: 'Paris',
+          region: 'Ile-de-France',
+          country: 'France',
+          displayName: 'Paris, France',
+          lat: 48.8566,
+          lng: 2.3522,
+          cityToken: 'tok-paris',
+        },
+        currentCity: {
+          city: 'Austin',
+          region: 'Texas',
+          country: 'United States',
+          displayName: 'Austin, Texas, United States',
+          lat: 30.2672,
+          lng: -97.7431,
+        },
+        venueName: 'Le Baron',
+      });
+    const cityEntryId = useModal.getState().activeModal?.id;
+
+    // Resolving the lower prompt by ID settles only that prompt and leaves the top prompt intact
+    useModal.getState().resolvePrompt(true, authEntryId);
+    await expect(authPrompt).resolves.toBe(true);
+    expect(useModal.getState().activeModal?.id).toBe(cityEntryId);
+    expect(useModal.getState().modalLayers.map((m) => m.type)).toEqual([
+      ModalType.ADD_ACTIVITY,
+      ModalType.CITY_SWITCH_CONFIRM,
+    ]);
+
+    // Stale ID is ignored; active prompt resolves cleanly by its own ID
+    useModal.getState().resolvePrompt(false, authEntryId);
+    expect(useModal.getState().activeModal?.id).toBe(cityEntryId);
+
+    useModal.getState().resolvePrompt(true, cityEntryId);
+    await expect(cityPrompt).resolves.toBe(true);
+    expect(useModal.getState().activeModal?.type).toBe(ModalType.ADD_ACTIVITY);
+  });
 });

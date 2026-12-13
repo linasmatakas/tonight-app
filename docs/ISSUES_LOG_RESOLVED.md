@@ -318,3 +318,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Updated `findCanonicalCity` in `usersRepo.ts` and its callers in `authRoutes.ts` to match `(city, region, country)` so same-name cities in different regions of the same country (e.g., Portland, ME vs Portland, OR) never collide or overwrite coordinates.
   - Updated `listActiveCities` in `activitiesReadRepo.ts` to group activities by `(city, region, country)` and query `users` with `selectDistinctOn([city, region, country])` ordered by `id ASC` so Postgres returns one canonical row per city instead of scanning all matching user rows into memory.
   - Updated `signCityToken` in `cityToken.ts` to clamp `city`/`region`/`country` to 80 chars and validate against `verifiedCityPayloadSchema` before signing (with a regression test in `cityToken.test.ts`), and updated `CitySelectorModal.tsx` to use `isSameCityLocation`.
+
+## BUG-018, BUG-019 & BUG-020: Harden `resolvePrompt`, `VenueMapModal` Async Lifecycle, and `AppIntroGate` Focus Containment
+- **Severity**: Medium / Accessibility
+- **Area**: Shared UI / Places / Intro (`src/store/ui/useModal.ts`, `src/store/ui/useModal.test.ts`, `src/domains/places/ui/VenueMapModal.tsx`, `src/domains/intro/ui/AppIntroGate.tsx`)
+- **Resolution**:
+  - Upgraded `resolvePrompt(value, entryId?)` in `useModal.ts` to resolve by specific prompt `entryId` (mirroring `closeModal(entryId?)`) while guarding `isPrompt`, wired a bound `onResolve` prop through `ModalContainer.tsx` and `BaseModalProps`, and migrated `AuthModal.tsx` and `CitySwitchConfirmModal.tsx` off direct `useModal` calls (with unit test coverage in `useModal.test.ts`).
+  - Guarded `VenueMapModal` `onClose` while `isPreparingPlan` is active and added `isMountedRef` checks after each async step in `actionPlanHere` so unmounted continuations never open follow-up modals or toasts.
+  - Added `inert={showIntro ? true : undefined}` to the `{children}` viewport wrapper in `AppIntroGate.tsx` to block keyboard Tab focus from leaking into the live app while the intro overlay is active.

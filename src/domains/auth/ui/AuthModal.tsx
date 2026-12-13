@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Save } from 'lucide-react';
-import { useModal } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
 import {
   AuthModalMode,
@@ -26,8 +25,7 @@ enum AuthFormId {
 
 export type AuthModalProps = BaseModalProps<AuthModalPayload>;
 
-export function AuthModal({ isOpen, isPrompt, onClose, payload, onExitComplete }: AuthModalProps) {
-  const resolvePrompt = useModal((s) => s.resolvePrompt);
+export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExitComplete }: AuthModalProps) {
   const user = useAuth((s) => s.user);
   const reason = payload?.reason;
   const isAuthGate = Boolean(isPrompt);
@@ -50,8 +48,8 @@ export function AuthModal({ isOpen, isPrompt, onClose, payload, onExitComplete }
   };
 
   const actionAuthSuccess = () => {
-    if (isAuthGate) {
-      resolvePrompt(true);
+    if (isAuthGate && onResolve) {
+      onResolve(true);
       return;
     }
     onClose();

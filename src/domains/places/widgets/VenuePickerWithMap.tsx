@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Search, Check, ChevronDown, Loader2, Star, X } from 'lucide-react';
 import {
   PlaceSearchResult,
@@ -17,7 +17,7 @@ import {
   type FormFieldStore,
   type UserLocation,
 } from '#shared/types';
-import { useAsyncBusy, useFormFieldProps, useFormFieldValue } from '#shared/hooks/ui';
+import { useAsyncBusy, useFormFieldProps, useFormFieldValue, useIsMounted } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
 import { Autocomplete, Button, IconButton, Stack, Row, Badge, Icon } from '#shared/ui';
 import { isSameCityLocation, resolveCanonicalVenueCity } from '../services/resolveCanonicalVenueCity';
@@ -43,14 +43,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
 
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
   const { isBusy: isResolvingCitySwitch, run: runResolveCitySwitch } = useAsyncBusy();
-  const isMountedRef = useRef(true);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
+  const isMounted = useIsMounted();
 
   const {
     mapContainerRef,
@@ -105,7 +98,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
 
     void runResolveCitySwitch(async () => {
       const targetCity = await resolveCanonicalVenueCity('', placeCoords);
-      if (!isMountedRef.current) {
+      if (!isMounted()) {
         return;
       }
       const targetHexRing = targetCity ? buildCityHexRing({ lat: targetCity.lat, lng: targetCity.lng }) : undefined;
@@ -128,7 +121,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
         venueName: place.name,
       });
 
-      if (!switched || !isMountedRef.current) {
+      if (!switched || !isMounted()) {
         return;
       }
 

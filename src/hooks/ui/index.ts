@@ -5,6 +5,7 @@ export * from './useDropdownListbox';
 export * from './useEscapeLayer';
 export * from './useFormField';
 export * from './useFormSync';
+export * from './useIsMounted';
 export * from './useMapWheelZoom';
 export * from './useRovingOptionSelect';
 export * from './useScrollUpIntent';

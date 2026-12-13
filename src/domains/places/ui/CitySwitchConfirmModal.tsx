@@ -1,7 +1,7 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 import { useAsyncBusy } from '#shared/hooks/ui';
-import { useModal, useToast } from '#shared/store/ui';
+import { useToast } from '#shared/store/ui';
 import {
   BaseModalProps,
   ButtonSize,
@@ -22,8 +22,13 @@ export type CitySwitchConfirmModalProps = BaseModalProps<CitySwitchConfirmPayloa
  * Single-responsibility confirmation modal shown when creating a plan at a venue
  * outside the user's current profile city.
  */
-export function CitySwitchConfirmModal({ isOpen, onClose, payload, onExitComplete }: CitySwitchConfirmModalProps) {
-  const resolvePrompt = useModal((s) => s.resolvePrompt);
+export function CitySwitchConfirmModal({
+  isOpen,
+  onClose,
+  onResolve,
+  payload,
+  onExitComplete,
+}: CitySwitchConfirmModalProps) {
   const triggerToast = useToast((s) => s.triggerToast);
   const selectCity = useSelectedCity((s) => s.selectCity);
   const { isBusy: isSwitching, run: runSwitch } = useAsyncBusy();
@@ -49,7 +54,7 @@ export function CitySwitchConfirmModal({ isOpen, onClose, payload, onExitComplet
         return;
       }
 
-      resolvePrompt(true);
+      onResolve?.(true);
     });
   };
 

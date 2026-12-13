@@ -12,6 +12,7 @@ export function ModalContainer() {
   const isDialogOpen = useModal((s) => s.isDialogOpen);
   const modalLayers = useModal((s) => s.modalLayers);
   const actionClose = useModal((s) => s.closeModal);
+  const actionResolve = useModal((s) => s.resolvePrompt);
   const notifyExitComplete = useModal((s) => s.notifyExitComplete);
 
   // Retain the last top-most modal while the final overlay plays its exit transition.
@@ -69,6 +70,11 @@ export function ModalContainer() {
         const actionCloseLayer = () => {
           actionClose(layer.id);
         };
+        const actionResolveLayer = layer.isPrompt
+          ? <TResult = boolean,>(value: TResult) => {
+              actionResolve(value, layer.id);
+            }
+          : undefined;
         return (
           <ModalBackdropProvider key={layer.id} isActiveLayer={isTopLayer}>
             <Suspense fallback={isTopLayer && isAnyOpen ? <ModalSkeleton onClose={actionCloseLayer} /> : undefined}>
@@ -77,6 +83,7 @@ export function ModalContainer() {
                   isOpen: isAnyOpen,
                   isPrompt: layer.isPrompt,
                   onClose: actionCloseLayer,
+                  onResolve: actionResolveLayer,
                   onExitComplete: isTopLayer ? actionExitComplete : undefined,
                   payload,
                 }),

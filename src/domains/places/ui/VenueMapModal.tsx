@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { MapPin, LocateFixed, Copy, Check, MoonStar, Star } from 'lucide-react';
-import { useAsyncBusy, useMapWheelZoom } from '#shared/hooks/ui';
+import { useAsyncBusy, useIsMounted, useMapWheelZoom } from '#shared/hooks/ui';
 import { ClipboardErrorReason, copyTextToClipboard } from '#shared/services/clipboardService';
 import { useModal, useToast } from '#shared/store/ui';
 import { requireAuth } from '#domains/auth';
@@ -61,6 +61,7 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
   const mapContainerRef = useRef<HTMLDivElement>(undefined);
   const mapInstanceRef = useRef<L.Map>(undefined);
   const markerRef = useRef<L.Marker>(undefined);
+  const isMounted = useIsMounted();
 
   const { showScrollZoomHint } = useMapWheelZoom({
     containerRef: mapContainerRef,
@@ -176,11 +177,14 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
     }
 
     await runPreparePlan(async () => {
-      if (!(await requireAuth(AuthPromptReason.CREATE))) {
+      if (!(await requireAuth(AuthPromptReason.CREATE)) || !isMounted()) {
         return;
       }
 
       const slotRes = await resolveSlot();
+      if (!isMounted()) {
+        return;
+      }
       if (slotRes.status === SlotAvailabilityStatus.FULL) {
         useToast
           .getState()
@@ -209,6 +213,9 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
           trimmedVenueCity,
           hasPreciseCoords ? mapCoords : undefined,
         );
+        if (!isMounted()) {
+          return;
+        }
 
         if (!canonicalTargetCity) {
           useToast
@@ -227,7 +234,8 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
               targetCity: canonicalTargetCity,
               currentCity: accountCity,
               venueName: activeVenue,
-            }))
+            })) ||
+            !isMounted()
           ) {
             return;
           }
@@ -260,10 +268,16 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
     });
   };
 
+  const actionClose = () => {
+    if (!isPreparingPlan) {
+      onClose();
+    }
+  };
+
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={actionClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.TWO_XL}
       noPadding={true}

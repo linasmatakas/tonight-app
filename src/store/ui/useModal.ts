@@ -21,8 +21,11 @@ export interface ModalStoreState {
     type: T,
     payload?: ModalPayloadMap[T],
   ) => Promise<TResult | undefined>;
-  /** Settles the top-most prompt modal with `value` and pops it from the overlay stack. */
-  resolvePrompt: <TResult = boolean>(value: TResult) => void;
+  /**
+   * Settles a stacked prompt modal with `value`. When `entryId` is provided, resolves
+   * only that specific prompt instance (ignoring stale or non-prompt IDs).
+   */
+  resolvePrompt: <TResult = boolean>(value: TResult, entryId?: number) => void;
   /** Registers a URL route-driven dialog as the base overlay under `ModalContainer`. */
   registerRouteModal: <T extends ModalType>(
     type: T,
@@ -187,8 +190,24 @@ export const useModal = create<ModalStoreState>((set, get) => {
       });
     },
 
-    resolvePrompt: <TResult = boolean>(value: TResult) => {
-      popTop(value, true);
+    resolvePrompt: <TResult = boolean>(value: TResult, entryId?: number) => {
+      if (entryId === undefined) {
+        const top = modalStack[modalStack.length - 1];
+        if (!top?.isPrompt) {
+          return;
+        }
+        popTop(value, true);
+        return;
+      }
+
+      const target = modalStack.find((entry) => entry.id === entryId);
+      if (!target?.isPrompt) {
+        return;
+      }
+
+      modalStack = modalStack.filter((entry) => entry.id !== entryId);
+      syncActiveOverlay();
+      settlePromptResolver(target.id, value);
     },
 
     registerRouteModal: <T extends ModalType>(

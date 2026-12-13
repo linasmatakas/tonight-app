@@ -6,6 +6,7 @@ export interface BaseModalProps<T = undefined> {
   isOpen: boolean;
   isPrompt?: boolean;
   onClose: () => void;
+  onResolve?: <TResult = boolean>(value: TResult) => void;
   payload?: T;
   onExitComplete?: () => void;
 }

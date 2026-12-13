@@ -63,6 +63,7 @@ export function AppIntroGate({ isAppReady, children }: AppIntroGateProps) {
             : undefined
         }
         aria-hidden={showIntro}
+        inert={showIntro ? true : undefined}
       >
         {children}
       </div>
