@@ -119,6 +119,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-console': 'error',
+    },
+  },
+  {
     files: ['src/domains/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [

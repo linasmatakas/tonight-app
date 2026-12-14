@@ -13,14 +13,10 @@ When tasked with creating or modifying code (features, bug fixes, or refactors),
 - Implement minimal, surgical code edits aligned with task requirements.
 - Verify changes with full validation (`bun run lint:all`, `bun run test`, and `bun run prod:build`). Run `bun run prod:build-storybook` only when explicitly requested or when Storybook is in scope.
 - Resolve test, lint, and boundary/contract/dead-code failures at their root cause—never by weakening assertions, adding ignore/suppression rules, or skipping checks (report suspected false positives for approval instead).
+- Before committing, self-review your diff against all applicable loaded docs.
 
 ## 3. Explain Findings
-Before asking for merge approval, summarize the change (for trivial edits, 1–2 sentences suffice; for non-trivial changes, include a structured breakdown):
-- **Root Cause / Context**: Underlying problem or architectural context.
-- **Conflict Analysis**: Whether existing patterns or recent edits clash.
-- **Resolution**: What changed and why it satisfies the requirements.
-- **Verification Findings**: Any issues caught by lint, tests, or build and how they were resolved.
-- **Observations**: Edge cases, risks, or performance considerations.
+- Before asking for merge approval, concisely summarize what changed, why, and any notable risks or verification findings.
 
 ## 4. Commit Changes
 - Stage modified files and commit following [COMMIT_CONVENTIONS.md](./COMMIT_CONVENTIONS.md).

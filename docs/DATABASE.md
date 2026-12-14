@@ -19,7 +19,7 @@ Use one Neon project with three branches, each with its own **Pooled** (`-pooler
 Use Neon copy-on-write branching (or `pg_dump` / `pg_restore`) to clone or reset databases between environments without custom seed scripts.
 
 ## Changing the Schema (Adding, Renaming, or Removing Columns)
-1. Edit `server/db/schema.ts` (and update row mappers in `server/db/postgresAdapter.ts` if needed).
+1. Edit `server/db/schema.ts` (and update row mappers in `server/db/client.ts` if needed).
 2. Generate a versioned SQL migration:
    ```bash
    bun run db:generate

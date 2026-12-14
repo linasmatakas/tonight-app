@@ -4,6 +4,7 @@ Use this workflow when executing lint, tests, or production builds inside a Linu
 
 ## Invariants
 - **Never run package-manager installs inside the Windows-mounted workspace**: Installing from Linux overwrites Windows native binaries and `.bin/*.exe` shims.
+- **Git object cache on mounted repos**: If `git commit`, `git checkout`, or `git diff` fails with `invalid object` or `unable to read tree`, warm the mounted dentry cache (`ls .git/objects/?? >/dev/null`) and use Git plumbing (`git write-tree` + `git commit-tree` + `git update-ref`) as a fallback.
 - **Isolate Linux dependencies on container overlay**: Run verification inside a container-local directory (e.g., `/home/agent/runner`).
 - **Require both `bun` and `node` in `PATH`**: Install `bun` and `node` in user-space (e.g., `~/.bun/bin` and `~/.local/bin`) if missing; Vitest requires `node` for Zod/ESM-CJS interop.
 

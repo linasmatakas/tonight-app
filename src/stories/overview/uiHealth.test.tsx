@@ -449,5 +449,18 @@ describe('Design System Health & Architecture Guardian', () => {
         expect(util.name.startsWith('modal-')).toBe(false);
       }
     });
+
+    it('pins all package.json dependency versions without range prefixes', () => {
+      const pkgPath = path.resolve(process.cwd(), 'package.json');
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8')) as {
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+      };
+      const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
+      const unpinned = Object.entries(allDeps)
+        .filter(([, version]) => /^[~^*]/.test(version.trim()))
+        .map(([name, version]) => `${name}@${version}`);
+      expect(unpinned, `Unpinned package.json dependencies: ${unpinned.join(', ')}`).toEqual([]);
+    });
   });
 });
