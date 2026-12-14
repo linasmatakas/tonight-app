@@ -8,6 +8,25 @@ import { resolveActivityLocationDisplay } from '#shared/utils/activity';
 import { cn } from '#shared/utils/classNames';
 import { getPinSpotKey } from '../utils/mapRendering';
 
+function getPinCountBadgeMeta(isDoing: boolean | undefined, isExpired: boolean): { className: string; prefix: string } {
+  if (isDoing) {
+    return {
+      className: 'bg-success-surface border-success-line text-success-content',
+      prefix: '✓ ',
+    };
+  }
+  if (isExpired) {
+    return {
+      className: 'bg-surface-primary/85 border-line-subtle text-content-muted',
+      prefix: '',
+    };
+  }
+  return {
+    className: 'bg-surface-primary/85 border-line-default text-content-primary',
+    prefix: '+',
+  };
+}
+
 export interface MapPinListDrawerProps {
   drawerRef: React.RefObject<HTMLDivElement | undefined>;
   scrollRef: React.RefObject<HTMLDivElement | undefined>;
@@ -74,6 +93,7 @@ export function MapPinListDrawer({
         {drawerPins.map((pin) => {
           const catMeta = getCategoryMeta(pin.category, pin.scope);
           const isDoing = !pin.isExpired && pin.hasPlusOned;
+          const countBadge = getPinCountBadgeMeta(isDoing, Boolean(pin.isExpired));
           const spotKey = getPinSpotKey(pin.lat, pin.lng);
           const isSpotHighlighted = highlightedSpotKey === spotKey;
           const isFirstInSpot = !registeredSpotKeys.has(spotKey);
@@ -133,14 +153,10 @@ export function MapPinListDrawer({
                     <span
                       className={cn(
                         'font-mono text-micro font-bold px-1.5 py-0.5 rounded-full border',
-                        isDoing
-                          ? 'bg-success-surface border-success-line text-success-content'
-                          : pin.isExpired
-                            ? 'bg-surface-primary/85 border-line-subtle text-content-muted'
-                            : 'bg-surface-primary/85 border-line-default text-content-primary',
+                        countBadge.className,
                       )}
                     >
-                      {isDoing ? '✓ ' : pin.isExpired ? '' : '+'}
+                      {countBadge.prefix}
                       {pin.plusOnesCount}
                     </span>
                   </div>

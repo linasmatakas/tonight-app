@@ -65,6 +65,12 @@ const INTRO_CONTINUOUS_ROLL_MS = 3140;
 const INTRO_MINI_EXPAND_MS = 360;
 const INTRO_QUICK_SKIP_MS = 180;
 
+const BACKDROP_FADE_CLASS: Record<IntroPhase, string> = {
+  [IntroPhase.REEL]: 'opacity-100',
+  [IntroPhase.EXPANDING]: 'duration-[320ms] opacity-0',
+  [IntroPhase.QUICK_SKIP]: 'duration-[180ms] opacity-0',
+};
+
 export function AppIntroScreen({ onComplete, onPhaseChange, isAppReady = true }: AppIntroScreenProps) {
   const [statusIndex, setStatusIndex] = useState(0);
   const [rollComplete, setRollComplete] = useState(false);
@@ -171,7 +177,7 @@ export function AppIntroScreen({ onComplete, onPhaseChange, isAppReady = true }:
         aria-hidden="true"
         className={cn(
           'pointer-events-none fixed inset-0 z-[40] overflow-hidden bg-app-surface transition-opacity ease-out motion-reduce:transition-none',
-          isQuickSkipping ? 'duration-[180ms] opacity-0' : isExpanding ? 'duration-[320ms] opacity-0' : 'opacity-100',
+          BACKDROP_FADE_CLASS[phase],
         )}
       >
         <div className="absolute top-1/4 left-1/4 -translate-x-1/2 w-[560px] h-[420px] bg-accent-fill/10 blur-[150px] rounded-full" />

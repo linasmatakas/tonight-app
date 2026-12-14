@@ -46,6 +46,7 @@ export default tseslint.config(
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       curly: ['error', 'all'],
       'no-debugger': 'error',
+      'no-nested-ternary': 'error',
       'no-var': 'error',
       'prefer-const': 'error',
 

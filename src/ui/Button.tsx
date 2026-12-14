@@ -104,18 +104,21 @@ export function Button({
   disabled = false,
   ...rest
 }: ButtonProps): React.ReactElement {
+  let sizeClass = sizeStyles[size];
+  if (variant === ButtonVariant.LINK) {
+    sizeClass = cn(
+      'p-0 h-auto rounded-compact font-medium',
+      size === ButtonSize.XS && 'text-micro',
+      size === ButtonSize.SM && 'text-body-small',
+    );
+  } else if (compact) {
+    sizeClass = 'px-2 py-0.5 text-micro font-medium rounded-compact gap-1';
+  }
+
   const baseClasses = cn(
     'inline-flex items-center justify-center font-medium transition-all select-none focus-ring',
     variantStyles[variant],
-    variant === ButtonVariant.LINK
-      ? cn(
-          'p-0 h-auto rounded-compact font-medium',
-          size === ButtonSize.XS && 'text-micro',
-          size === ButtonSize.SM && 'text-body-small',
-        )
-      : compact
-        ? 'px-2 py-0.5 text-micro font-medium rounded-compact gap-1'
-        : sizeStyles[size],
+    sizeClass,
     pill && 'rounded-full',
     fullWidth && 'w-full',
     disabled || isLoading ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer',

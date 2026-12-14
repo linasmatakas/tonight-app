@@ -38,12 +38,12 @@ export function CharacterCount({
   const warnThreshold = Math.round(resolvedThreshold + range * (5 / 12));
   const dangerThreshold = Math.round(resolvedThreshold + range * (5 / 6));
 
-  const colorClass =
-    current >= dangerThreshold
-      ? 'text-danger-content font-semibold'
-      : current >= warnThreshold
-        ? 'text-warning-content'
-        : 'text-content-muted';
+  let colorClass = 'text-content-muted';
+  if (current >= dangerThreshold) {
+    colorClass = 'text-danger-content font-semibold';
+  } else if (current >= warnThreshold) {
+    colorClass = 'text-warning-content';
+  }
 
   return (
     <span

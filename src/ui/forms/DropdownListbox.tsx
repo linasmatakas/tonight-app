@@ -240,6 +240,13 @@ export function DropdownOptionItem({
   children,
   className = '',
 }: DropdownOptionItemProps): React.ReactElement {
+  let optionStateClass = 'text-content-secondary hover:bg-surface-secondary';
+  if (isHighlighted) {
+    optionStateClass = 'bg-accent-surface text-content-primary border border-accent-line';
+  } else if (isSelected) {
+    optionStateClass = 'bg-surface-secondary text-accent-content';
+  }
+
   return (
     <button
       id={id}
@@ -253,11 +260,7 @@ export function DropdownOptionItem({
       onMouseEnter={onMouseEnter}
       className={cn(
         'flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left cursor-pointer transition text-body-small',
-        isHighlighted
-          ? 'bg-accent-surface text-content-primary border border-accent-line'
-          : isSelected
-            ? 'bg-surface-secondary text-accent-content'
-            : 'text-content-secondary hover:bg-surface-secondary',
+        optionStateClass,
         disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
         className,
       )}

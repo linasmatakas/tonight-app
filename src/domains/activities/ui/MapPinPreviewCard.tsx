@@ -44,11 +44,8 @@ export function MapPinPreviewCard({
 
   const isOutAndAbout = pin.scope !== PlanScope.HOME;
   const venueLabel = pin.venueOrPlace || (pin.locationKind === LocationKind.CUSTOM_PIN ? PINNED_SPOT_LABEL : pin.title);
-  const venueQuery = pin.venueAddress
-    ? `${venueLabel}, ${pin.venueAddress}`
-    : pin.city
-      ? `${venueLabel}, ${pin.city}`
-      : venueLabel;
+  const venueSuffix = pin.venueAddress || pin.city;
+  const venueQuery = venueSuffix ? `${venueLabel}, ${venueSuffix}` : venueLabel;
 
   return (
     <div className="absolute bottom-control-x left-control-x right-control-x sm:right-auto sm:w-[400px] sm:max-w-[calc(100%-2*var(--spacing-control-x))] max-h-[calc(100%-2*var(--spacing-control-x))] z-20 flex flex-col gap-1.5">

@@ -44,6 +44,16 @@ function buildHexPolygonPoints(size: number, inset: number): string {
 const THUMB_HEX_POINTS = buildHexPolygonPoints(THUMB_LOGICAL_SIZE_PX, 1.5);
 const EXPANDED_HEX_POINTS = buildHexPolygonPoints(EXPANDED_LOGICAL_SIZE_PX, 2.5);
 
+function getMinimapTooltipText(isActive: boolean, stopLabel: string, distLabel: string, cityName?: string): string {
+  if (isActive) {
+    return `${stopLabel}${distLabel} — Click to enlarge hex map`;
+  }
+  if (cityName) {
+    return `${cityName} — Add a pinned plan to activate Night Crawl map`;
+  }
+  return 'Add a pinned plan to activate Night Crawl map';
+}
+
 export interface HexItineraryMinimapProps {
   pinnedStops: readonly StaticMapStopInput[];
   selectedCity?: UserLocation;
@@ -83,6 +93,18 @@ const HexMapCanvas: React.FC<HexMapCanvasProps> = ({
     .join(' ');
   const pinRadius = showLabels ? 13 : 7.5;
   const pinFontSize = showLabels ? 12 : 8.5;
+  let routeStrokeWidth = '2';
+  if (showLabels) {
+    routeStrokeWidth = hasRealStreetRoute ? '3.5' : '3';
+  }
+  let routeDashArray: string | undefined;
+  if (!hasRealStreetRoute) {
+    routeDashArray = showLabels ? '7 5' : '3.5 2.5';
+  }
+  let hexBorderWidth = isActive ? '2.25' : '1.5';
+  if (showLabels) {
+    hexBorderWidth = '3';
+  }
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-surface-secondary hex-minimap-clip">
@@ -128,17 +150,17 @@ const HexMapCanvas: React.FC<HexMapCanvasProps> = ({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full"
       >
-        {viewport.projectedStops.length >= 2 ? (
+        {viewport.projectedStops.length >= 2 && (
           <polyline
             points={routePolylinePoints}
             fill="none"
             stroke="var(--color-accent-fill)"
-            strokeWidth={showLabels ? (hasRealStreetRoute ? '3.5' : '3') : '2'}
+            strokeWidth={routeStrokeWidth}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeDasharray={hasRealStreetRoute ? undefined : showLabels ? '7 5' : '3.5 2.5'}
+            strokeDasharray={routeDashArray}
           />
-        ) : undefined}
+        )}
 
         {viewport.projectedStops.map((stop) => {
           const shortTitle = stop.title.length > 22 ? `${stop.title.slice(0, 21)}…` : stop.title;
@@ -183,7 +205,7 @@ const HexMapCanvas: React.FC<HexMapCanvasProps> = ({
           points={hexPoints}
           fill="none"
           stroke={isActive ? 'var(--color-accent-fill)' : 'var(--color-line-default)'}
-          strokeWidth={showLabels ? '3' : isActive ? '2.25' : '1.5'}
+          strokeWidth={hexBorderWidth}
         />
       </svg>
     </div>
@@ -247,11 +269,7 @@ export const HexItineraryMinimap: React.FC<HexItineraryMinimapProps> = ({ pinned
   const stopLabel = `${pinnedStops.length} ${pinnedStops.length === 1 ? 'stop' : 'stops'}`;
   const distLabel =
     pinnedStops.length >= 2 && summaryDistance > 0 ? ` · ${formatRouteLegDistance(summaryDistance)}` : '';
-  const tooltipText = isActive
-    ? `${stopLabel}${distLabel} — Click to enlarge hex map`
-    : selectedCity
-      ? `${selectedCity.city} — Add a pinned plan to activate Night Crawl map`
-      : 'Add a pinned plan to activate Night Crawl map';
+  const tooltipText = getMinimapTooltipText(isActive, stopLabel, distLabel, selectedCity?.city);
 
   const actionOpenExpanded = () => {
     setIsExpanded(true);

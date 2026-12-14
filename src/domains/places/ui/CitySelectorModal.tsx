@@ -155,6 +155,12 @@ export function CitySelectorModal({ isOpen, onClose, onExitComplete }: CitySelec
                 const subLabel = c.displayName.startsWith(`${c.city}, `)
                   ? c.displayName.slice(c.city.length + 2)
                   : c.country;
+                let itemBadge: React.ReactNode;
+                if (isSavingThis) {
+                  itemBadge = <Icon icon={Loader2} size={IconSize.MD} tone={IconTone.ACCENT} spin />;
+                } else if (isSelected) {
+                  itemBadge = <Icon icon={Check} size={IconSize.MD} tone={IconTone.ACCENT} />;
+                }
                 return (
                   <SelectableItem
                     key={cityKey}
@@ -176,13 +182,7 @@ export function CitySelectorModal({ isOpen, onClose, onExitComplete }: CitySelec
                       </Row>
                     }
                     sublabel={subLabel}
-                    badge={
-                      isSavingThis ? (
-                        <Icon icon={Loader2} size={IconSize.MD} tone={IconTone.ACCENT} spin />
-                      ) : isSelected ? (
-                        <Icon icon={Check} size={IconSize.MD} tone={IconTone.ACCENT} />
-                      ) : undefined
-                    }
+                    badge={itemBadge}
                     className="w-full"
                   />
                 );

@@ -59,14 +59,12 @@ function registerNestedModel(
   parentName: string | undefined,
   buildFields: () => TsPropertyField[],
 ): string {
-  const tier =
-    kind === TypeModelKind.INTERFACE
-      ? isDirect
-        ? TypeModelRelationTier.DIRECT_INTERFACE
-        : TypeModelRelationTier.SECONDARY_INTERFACE
-      : isDirect
-        ? TypeModelRelationTier.DIRECT_ENUM
-        : TypeModelRelationTier.SECONDARY_ENUM;
+  let tier: TypeModelRelationTier;
+  if (kind === TypeModelKind.INTERFACE) {
+    tier = isDirect ? TypeModelRelationTier.DIRECT_INTERFACE : TypeModelRelationTier.SECONDARY_INTERFACE;
+  } else {
+    tier = isDirect ? TypeModelRelationTier.DIRECT_ENUM : TypeModelRelationTier.SECONDARY_ENUM;
+  }
 
   const builtFields = buildFields();
   const sig = fieldsKey(builtFields);

@@ -31,6 +31,29 @@ const TonightDashboardMap = React.lazy(() =>
   import('./TonightDashboardMap').then((m) => ({ default: m.TonightDashboardMap })),
 );
 
+function getEmptyFeedCopy(
+  scope: ScopeFilter,
+  selectedCity?: { city: string; displayName: string },
+): { title: string; description: string } {
+  switch (scope) {
+    case ScopeFilter.HOME:
+      return {
+        title: 'No staying-in plans posted yet tonight',
+        description: 'Be the first to share your cozy staying-in idea, movie marathon, or home feast!',
+      };
+    case ScopeFilter.WORLDWIDE:
+      return {
+        title: 'No plans posted yet tonight',
+        description: 'Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight!',
+      };
+    default:
+      return {
+        title: `No plans posted yet for tonight in ${selectedCity?.city ?? 'your city'}`,
+        description: `Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight in ${selectedCity?.displayName ?? 'your city'}!`,
+      };
+  }
+}
+
 export function MainFeed() {
   const {
     activities,
@@ -115,6 +138,69 @@ export function MainFeed() {
 
   const showWaveDock = view === FeedViewMode.GRID && !loading && !loadError && activities.length > 0;
 
+  const renderFeedContent = (): React.ReactNode => {
+    if (view === FeedViewMode.MAP) {
+      return (
+        <Suspense fallback={<Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />}>
+          <TonightDashboardMap onTotalCountChange={actionMapTotalCountChange} />
+        </Suspense>
+      );
+    }
+
+    if (loading) {
+      return (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <ActivityCardSkeleton key={i} />
+          ))}
+        </div>
+      );
+    }
+
+    if (loadError) {
+      return (
+        <EmptyState
+          icon={<Icon icon={AlertTriangle} size={IconSize.XL} tone={IconTone.DANGER} />}
+          title="Couldn’t load tonight’s plans"
+          description={loadError}
+          action={{
+            label: isFetching ? 'Retrying...' : 'Try Again',
+            icon: <Icon icon={RotateCcw} size={IconSize.SM} />,
+            onClick: actionRetryFeed,
+            isLoading: isFetching,
+          }}
+        />
+      );
+    }
+
+    if (activities.length > 0) {
+      return (
+        <FeedWaveList
+          waves={visibleWaves}
+          feedKey={feedContextKey}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          animateFromWaveIndex={animateFromWaveIndex}
+          onWaveSettled={actionWaveSettled}
+        />
+      );
+    }
+
+    const emptyCopy = getEmptyFeedCopy(scope, selectedCity);
+    return (
+      <EmptyState
+        icon={<Icon icon={Compass} size={IconSize.XL} tone={IconTone.ACCENT} />}
+        title={emptyCopy.title}
+        description={emptyCopy.description}
+        action={{
+          label: isGuest ? 'Sign In to Post Plan' : 'Post Tonight’s Plan',
+          icon: <Icon icon={MoonStar} size={IconSize.SM} />,
+          onClick: actionOpenAddActivity,
+        }}
+      />
+    );
+  };
+
   return (
     <div className="flex flex-1 flex-col justify-between gap-section">
       <Stack section>
@@ -125,62 +211,7 @@ export function MainFeed() {
         <section>
           <Stack lg>
             <ScopeFilterBar activitiesCount={view === FeedViewMode.MAP ? (mapTotalCount ?? totalCount) : totalCount} />
-
-            {view === FeedViewMode.MAP ? (
-              <Suspense fallback={<Skeleton className="h-[480px] sm:h-[540px] w-full rounded-surface" />}>
-                <TonightDashboardMap onTotalCountChange={actionMapTotalCountChange} />
-              </Suspense>
-            ) : loading ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <ActivityCardSkeleton key={i} />
-                ))}
-              </div>
-            ) : loadError ? (
-              <EmptyState
-                icon={<Icon icon={AlertTriangle} size={IconSize.XL} tone={IconTone.DANGER} />}
-                title="Couldn’t load tonight’s plans"
-                description={loadError}
-                action={{
-                  label: isFetching ? 'Retrying...' : 'Try Again',
-                  icon: <Icon icon={RotateCcw} size={IconSize.SM} />,
-                  onClick: actionRetryFeed,
-                  isLoading: isFetching,
-                }}
-              />
-            ) : activities.length > 0 ? (
-              <FeedWaveList
-                waves={visibleWaves}
-                feedKey={feedContextKey}
-                pageSize={pageSize}
-                totalCount={totalCount}
-                animateFromWaveIndex={animateFromWaveIndex}
-                onWaveSettled={actionWaveSettled}
-              />
-            ) : (
-              <EmptyState
-                icon={<Icon icon={Compass} size={IconSize.XL} tone={IconTone.ACCENT} />}
-                title={
-                  scope === ScopeFilter.HOME
-                    ? 'No staying-in plans posted yet tonight'
-                    : scope === ScopeFilter.WORLDWIDE
-                      ? 'No plans posted yet tonight'
-                      : `No plans posted yet for tonight in ${selectedCity?.city ?? 'your city'}`
-                }
-                description={
-                  scope === ScopeFilter.HOME
-                    ? 'Be the first to share your cozy staying-in idea, movie marathon, or home feast!'
-                    : scope === ScopeFilter.WORLDWIDE
-                      ? 'Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight!'
-                      : `Yesterday’s plans concluded at 6:00 AM sunrise. Be the first to share what you’re doing tonight in ${selectedCity?.displayName ?? 'your city'}!`
-                }
-                action={{
-                  label: isGuest ? 'Sign In to Post Plan' : 'Post Tonight’s Plan',
-                  icon: <Icon icon={MoonStar} size={IconSize.SM} />,
-                  onClick: actionOpenAddActivity,
-                }}
-              />
-            )}
+            {renderFeedContent()}
           </Stack>
         </section>
 

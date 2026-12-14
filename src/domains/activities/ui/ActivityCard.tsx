@@ -71,13 +71,14 @@ export const ActivityCard = React.memo(function ActivityCard({
   const isMine = !!activity.isAuthor;
   const isSlotsFull = isAuthenticated && !isDoingThis && !canPlanMore;
   const goingLabel = activity.isExpired ? `${activity.plusOnesCount} went` : `${activity.plusOnesCount} going`;
-  const joinTooltipContent = !isAuthenticated
-    ? 'Sign in to join tonight plans'
-    : isDoingThis
-      ? 'In your tonight itinerary — click to leave'
-      : isSlotsFull
-        ? 'All 3 tonight slots are full — free one in your itinerary to join'
-        : undefined;
+  let joinTooltipContent: string | undefined;
+  if (!isAuthenticated) {
+    joinTooltipContent = 'Sign in to join tonight plans';
+  } else if (isDoingThis) {
+    joinTooltipContent = 'In your tonight itinerary — click to leave';
+  } else if (isSlotsFull) {
+    joinTooltipContent = 'All 3 tonight slots are full — free one in your itinerary to join';
+  }
 
   const actionPlusOneClick = async () => {
     await onTogglePlusOne(activity.id, isDoingThis ? PlusOneAction.LEAVE : PlusOneAction.JOIN);
@@ -126,6 +127,40 @@ export const ActivityCard = React.memo(function ActivityCard({
       canPlanHere: canPlanMore,
       resolveAvailableSlot: () => resolveAvailableTonightSlot(queryClient),
     });
+  };
+
+  const renderVenueChip = (): React.ReactNode => {
+    if (locationDisplay.hasCoords && locationDisplay.label) {
+      return (
+        <Button
+          variant={ButtonVariant.SECONDARY}
+          size={ButtonSize.XS}
+          compact
+          onClick={actionOpenVenueMap}
+          className="group/map"
+          title={isCustomPin ? 'View custom pin on map' : 'View venue location & map'}
+          leftIcon={
+            <Icon
+              icon={isCustomPin ? LocateFixed : MapPin}
+              size={IconSize.XS}
+              tone={isCustomPin ? IconTone.ACCENT : IconTone.MUTED}
+              className="group-hover/map:scale-110 transition-transform"
+            />
+          }
+        >
+          <span className="truncate max-w-[200px]">{locationDisplay.label}</span>
+          <span className="text-micro text-content-muted font-normal underline decoration-line-default">Map</span>
+        </Button>
+      );
+    }
+    if (locationDisplay.label) {
+      return (
+        <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.SM} compact>
+          <span className="truncate max-w-[200px]">{locationDisplay.label}</span>
+        </Badge>
+      );
+    }
+    return undefined;
   };
 
   const content = (
@@ -190,33 +225,7 @@ export const ActivityCard = React.memo(function ActivityCard({
         <Row wrap sm>
           {!isHome ? (
             <>
-              {locationDisplay.hasCoords && locationDisplay.label ? (
-                <Button
-                  variant={ButtonVariant.SECONDARY}
-                  size={ButtonSize.XS}
-                  compact
-                  onClick={actionOpenVenueMap}
-                  className="group/map"
-                  title={isCustomPin ? 'View custom pin on map' : 'View venue location & map'}
-                  leftIcon={
-                    <Icon
-                      icon={isCustomPin ? LocateFixed : MapPin}
-                      size={IconSize.XS}
-                      tone={isCustomPin ? IconTone.ACCENT : IconTone.MUTED}
-                      className="group-hover/map:scale-110 transition-transform"
-                    />
-                  }
-                >
-                  <span className="truncate max-w-[200px]">{locationDisplay.label}</span>
-                  <span className="text-micro text-content-muted font-normal underline decoration-line-default">
-                    Map
-                  </span>
-                </Button>
-              ) : locationDisplay.label ? (
-                <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.SM} compact>
-                  <span className="truncate max-w-[200px]">{locationDisplay.label}</span>
-                </Badge>
-              ) : undefined}
+              {renderVenueChip()}
 
               {activity.city && (
                 <Row xs>

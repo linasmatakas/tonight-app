@@ -24,21 +24,19 @@ export function apiRequestLogger(req: Request, res: Response, next: NextFunction
     const status = res.statusCode;
 
     if (process.env.NODE_ENV === 'production') {
-      const level = status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info';
-      const entry = JSON.stringify({
-        level,
+      const payload = {
         requestId,
         method: req.method,
         path: req.path,
         status,
         durationMs,
-      });
+      };
       if (status >= 500) {
-        console.error(entry);
+        console.error(JSON.stringify({ ...payload, level: 'error' }));
       } else if (status >= 400) {
-        console.warn(entry);
+        console.warn(JSON.stringify({ ...payload, level: 'warn' }));
       } else {
-        console.log(entry);
+        console.log(JSON.stringify({ ...payload, level: 'info' }));
       }
       return;
     }

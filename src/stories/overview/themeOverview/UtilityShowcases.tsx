@@ -29,6 +29,34 @@ export function RadiusShowcaseGrid({ tokens }: { tokens: ScrapedThemeToken[] }) 
   );
 }
 
+function FocusRingStage({ name }: { name: string }) {
+  if (name === 'focus-ring-active') {
+    return (
+      <div className="flex h-control w-full items-center justify-center rounded-control border border-line-focus bg-surface-secondary font-mono text-xs text-content-primary focus-ring-active">
+        Active focus state
+      </div>
+    );
+  }
+  if (name === 'focus-ring-control') {
+    return (
+      <input
+        type="text"
+        readOnly
+        value="Click or tab to focus"
+        className="h-control w-full rounded-control border border-line-default bg-surface-secondary px-3 text-center font-mono text-xs text-content-secondary focus-ring-control"
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="h-control w-full cursor-pointer rounded-control border border-line-default bg-surface-secondary px-3 font-mono text-xs text-content-secondary focus-ring"
+    >
+      Tab to preview focus-visible
+    </button>
+  );
+}
+
 export function FocusRingShowcaseGrid({ utilities }: { utilities: ScrapedCssUtility[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -39,25 +67,7 @@ export function FocusRingShowcaseGrid({ utilities }: { utilities: ScrapedCssUtil
           description={util.comment}
           stage={
             <div className="flex h-20 items-center justify-center rounded-md border border-zinc-800/80 bg-zinc-950 p-4">
-              {util.name === 'focus-ring-active' ? (
-                <div className="flex h-control w-full items-center justify-center rounded-control border border-line-focus bg-surface-secondary font-mono text-xs text-content-primary focus-ring-active">
-                  Active focus state
-                </div>
-              ) : util.name === 'focus-ring-control' ? (
-                <input
-                  type="text"
-                  readOnly
-                  value="Click or tab to focus"
-                  className="h-control w-full rounded-control border border-line-default bg-surface-secondary px-3 text-center font-mono text-xs text-content-secondary focus-ring-control"
-                />
-              ) : (
-                <button
-                  type="button"
-                  className="h-control w-full cursor-pointer rounded-control border border-line-default bg-surface-secondary px-3 font-mono text-xs text-content-secondary focus-ring"
-                >
-                  Tab to preview focus-visible
-                </button>
-              )}
+              <FocusRingStage name={util.name} />
             </div>
           }
         />

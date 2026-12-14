@@ -18,6 +18,12 @@ export interface SelectableOption<T extends string = string> {
 
 export type SelectableGroupColumns = 2 | 3 | 4;
 
+const VARIANT_GRID_CLASSES: Record<SelectableItemVariant, string> = {
+  [SelectableItemVariant.CHIP]: 'flex flex-wrap gap-1.5',
+  [SelectableItemVariant.TILE]: 'grid gap-2',
+  [SelectableItemVariant.CARD]: 'grid grid-cols-2 sm:grid-cols-4 gap-2',
+};
+
 const COLUMNS_GRID_CLASSES: Record<SelectableGroupColumns, string> = {
   2: 'grid grid-cols-2 gap-2',
   3: 'grid grid-cols-3 gap-1.5',
@@ -115,13 +121,7 @@ export function SelectableGroup<T extends string = string>(props: SelectableGrou
     onActiveOptionChangeRef.current?.(selectedIndex >= 0 ? itemRefs.current[selectedIndex] : undefined);
   }, [options, value, itemRefs]);
 
-  const defaultGridClass = columns
-    ? COLUMNS_GRID_CLASSES[columns]
-    : variant === SelectableItemVariant.CHIP
-      ? 'flex flex-wrap gap-1.5'
-      : variant === SelectableItemVariant.TILE
-        ? 'grid gap-2'
-        : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+  const defaultGridClass = columns ? COLUMNS_GRID_CLASSES[columns] : VARIANT_GRID_CLASSES[variant];
 
   const actionSelect = (optionValue: T) => () => {
     if (disabled) {

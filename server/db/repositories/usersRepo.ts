@@ -226,14 +226,16 @@ export class UsersRepository {
       }
 
       const nextAvatarColor = patch.avatarColor ?? normalizeAvatarColor(existing.avatarColor);
+      let displayNamePatch: { displayName: ReturnType<typeof sql> | string } | Record<string, never> = {};
+      if (patch.clearDisplayName) {
+        displayNamePatch = { displayName: sql`NULL` };
+      } else if (patch.displayName !== undefined) {
+        displayNamePatch = { displayName: patch.displayName };
+      }
       const [updated] = await tx
         .update(usersTable)
         .set({
-          ...(patch.clearDisplayName
-            ? { displayName: sql`NULL` }
-            : patch.displayName !== undefined
-              ? { displayName: patch.displayName }
-              : {}),
+          ...displayNamePatch,
           ...(patch.anonymousAlias !== undefined ? { anonymousAlias: patch.anonymousAlias } : {}),
           ...(patch.useAlias !== undefined ? { useAlias: patch.useAlias } : {}),
           ...(patch.avatarColor !== undefined ? { avatarColor: patch.avatarColor } : {}),

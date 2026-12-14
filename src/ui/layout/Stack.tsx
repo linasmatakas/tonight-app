@@ -4,6 +4,7 @@ import { cn } from '#shared/utils/classNames';
 import {
   type LayoutGapFlags,
   resolveLayoutGap,
+  resolveLayoutJustify,
   layoutGapClasses,
   layoutAlignClasses,
   layoutJustifyClasses,
@@ -52,8 +53,7 @@ export function Stack({
 }: StackProps): React.ReactElement {
   const resolvedGap = resolveLayoutGap({ gap, none, xs, sm, md, lg, xl, form, section }, LayoutGap.MD);
   const resolvedAlign = align ?? (center ? LayoutAlign.CENTER : LayoutAlign.STRETCH);
-  const resolvedJustify =
-    justify ?? (between ? LayoutJustify.BETWEEN : center ? LayoutJustify.CENTER : LayoutJustify.START);
+  const resolvedJustify = resolveLayoutJustify(justify, between, center);
 
   return (
     <div

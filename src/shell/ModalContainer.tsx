@@ -30,11 +30,12 @@ export function ModalContainer() {
   useBodyScrollLock(isDialogOpen);
 
   const isAnyOpen = modalLayers.length > 0;
-  const layersToRender: readonly ActiveModalState[] = isAnyOpen
-    ? modalLayers
-    : isDialogOpen && exitingModal
-      ? [exitingModal]
-      : [];
+  let layersToRender: readonly ActiveModalState[] = [];
+  if (isAnyOpen) {
+    layersToRender = modalLayers;
+  } else if (isDialogOpen && exitingModal) {
+    layersToRender = [exitingModal];
+  }
 
   if (layersToRender.length === 0) {
     return undefined;

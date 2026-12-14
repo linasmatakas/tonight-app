@@ -162,6 +162,35 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
 
   const activeDescendantId = isOpen && options.length > 0 ? `${id}-option-${safeHighlightedIndex}` : undefined;
 
+  const renderTrailingControl = (): React.ReactNode => {
+    if (isLoading) {
+      return (
+        <span className={cn('inline-flex items-center justify-center shrink-0', compact ? 'h-6 w-6' : 'h-7 w-7')}>
+          <Icon icon={Loader2} size={IconSize.SM} tone={IconTone.ACCENT} spin />
+        </span>
+      );
+    }
+    if (isOpen && value) {
+      return (
+        <button
+          type="button"
+          onClick={actionClearInput}
+          className={cn(
+            'inline-flex items-center justify-center rounded-compact text-content-muted hover:text-content-secondary hover:bg-surface-tertiary cursor-pointer transition shrink-0',
+            compact ? 'h-6 w-6' : 'h-7 w-7',
+          )}
+          aria-label="Clear search input"
+        >
+          <Icon icon={X} size={IconSize.SM} />
+        </button>
+      );
+    }
+    if (rightElement) {
+      return <span className="inline-flex items-center justify-center shrink-0">{rightElement}</span>;
+    }
+    return undefined;
+  };
+
   return (
     <FormFieldWrapper {...wrapperProps}>
       <div ref={setContainerRef} className={cn('relative w-full', className)}>
@@ -209,25 +238,7 @@ export function Autocomplete<T>(props: AutocompleteProps<T>): React.ReactElement
             )}
           />
 
-          {isLoading ? (
-            <span className={cn('inline-flex items-center justify-center shrink-0', compact ? 'h-6 w-6' : 'h-7 w-7')}>
-              <Icon icon={Loader2} size={IconSize.SM} tone={IconTone.ACCENT} spin />
-            </span>
-          ) : isOpen && value ? (
-            <button
-              type="button"
-              onClick={actionClearInput}
-              className={cn(
-                'inline-flex items-center justify-center rounded-compact text-content-muted hover:text-content-secondary hover:bg-surface-tertiary cursor-pointer transition shrink-0',
-                compact ? 'h-6 w-6' : 'h-7 w-7',
-              )}
-              aria-label="Clear search input"
-            >
-              <Icon icon={X} size={IconSize.SM} />
-            </button>
-          ) : (
-            rightElement && <span className="inline-flex items-center justify-center shrink-0">{rightElement}</span>
-          )}
+          {renderTrailingControl()}
         </div>
 
         <DropdownListbox

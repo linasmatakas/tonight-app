@@ -106,12 +106,18 @@ export function buildFeedScopeOptions(
   return SCOPE_FILTERS.map((scope) => {
     const meta = SCOPE_DESCRIPTORS[scope];
     const isDisabled = isMapView && scope === ScopeFilter.HOME;
+    let title: string | undefined;
+    if (isDisabled) {
+      title = 'Switch to Cards view for At Home plans';
+    } else if (scope === ScopeFilter.CITY) {
+      title = cityTitle;
+    }
     return {
       value: scope,
       label: scope === ScopeFilter.CITY ? cityLabel : meta.filterLabel,
       icon: <Icon icon={meta.icon} size={IconSize.SM} />,
       disabled: isDisabled,
-      title: isDisabled ? 'Switch to Cards view for At Home plans' : scope === ScopeFilter.CITY ? cityTitle : undefined,
+      title,
     };
   });
 }

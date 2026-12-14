@@ -150,11 +150,7 @@ export function useActivitiesFeed({
     : undefined;
   const activeTonightDate = latestPage?.activeTonightDate ?? firstPage?.activeTonightDate ?? userDate;
   const cutoffHoursRemaining =
-    typeof latestPage?.cutoffHoursRemaining === 'number'
-      ? latestPage.cutoffHoursRemaining
-      : typeof firstPage?.cutoffHoursRemaining === 'number'
-        ? firstPage.cutoffHoursRemaining
-        : getTimeUntilLocalCutoff().hours;
+    latestPage?.cutoffHoursRemaining ?? firstPage?.cutoffHoursRemaining ?? getTimeUntilLocalCutoff().hours;
 
   const { fetchNextPage: runFetchNextPage } = feedQuery;
   const isFetchingNextPageRef = useRef(feedQuery.isFetchingNextPage);

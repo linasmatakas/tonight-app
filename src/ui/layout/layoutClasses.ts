@@ -50,6 +50,20 @@ export function resolveLayoutGap(flags: LayoutGapFlags & { gap?: LayoutGap }, fa
   return fallback;
 }
 
+export function resolveLayoutJustify(
+  justify: LayoutJustify | undefined,
+  between: boolean,
+  center: boolean,
+): LayoutJustify {
+  if (justify !== undefined) {
+    return justify;
+  }
+  if (between) {
+    return LayoutJustify.BETWEEN;
+  }
+  return center ? LayoutJustify.CENTER : LayoutJustify.START;
+}
+
 export const layoutGapClasses: Record<LayoutGap, string> = {
   [LayoutGap.NONE]: 'gap-0',
   [LayoutGap.XS]: 'gap-1',

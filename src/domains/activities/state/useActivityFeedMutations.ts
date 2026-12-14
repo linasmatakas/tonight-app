@@ -38,6 +38,17 @@ export interface UseActivityFeedMutationsParams {
  * an existing matching plan) standardized on TanStack `useMutation` with
  * shared in-flight deduplication across feed cards, map preview, and detail modal.
  */
+function mapPlusOneApiErrorCode(code: string | undefined): ActivityMutationErrorCode {
+  switch (code) {
+    case ActivityApiErrorCode.LIMIT_REACHED:
+      return ActivityMutationErrorCode.SLOTS_FULL;
+    case ActivityApiErrorCode.ACTIVITY_EXPIRED:
+      return ActivityMutationErrorCode.PLAN_EXPIRED;
+    default:
+      return ActivityMutationErrorCode.REQUEST_FAILED;
+  }
+}
+
 export function useActivityFeedMutations({
   getAuthSession,
   myTonightActivities,
@@ -152,15 +163,9 @@ export function useActivityFeedMutations({
 
       if (!plusRes.ok) {
         optimisticTx?.rollback();
-        const errorCode = plusRes.error.data?.code;
         return {
           ok: false,
-          code:
-            errorCode === ActivityApiErrorCode.LIMIT_REACHED
-              ? ActivityMutationErrorCode.SLOTS_FULL
-              : errorCode === ActivityApiErrorCode.ACTIVITY_EXPIRED
-                ? ActivityMutationErrorCode.PLAN_EXPIRED
-                : ActivityMutationErrorCode.REQUEST_FAILED,
+          code: mapPlusOneApiErrorCode(plusRes.error.data?.code),
           error: extractErrorMessage(plusRes.error, 'Failed to update plan'),
         };
       }

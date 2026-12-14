@@ -96,6 +96,19 @@ export function Avatar({
   const activeColorKey = color || (isAnonymous ? AvatarColor.INDIGO : AvatarColor.VIOLET);
   const resolvedColor = avatarColorClasses[activeColorKey] || avatarColorClasses[AvatarColor.VIOLET];
 
+  const renderContent = (): React.ReactNode => {
+    if (src) {
+      return <img src={src} alt={name} referrerPolicy="no-referrer" className="h-full w-full object-cover" />;
+    }
+    if (isAnonymous) {
+      return <Shield className={cn(icon, 'text-content-secondary')} />;
+    }
+    if (name) {
+      return <span className={text}>{getInitials(name)}</span>;
+    }
+    return <User className={cn(icon, 'text-content-secondary')} />;
+  };
+
   return (
     <div className={cn('relative inline-flex shrink-0 select-none', className)} title={title || name}>
       <div
@@ -105,15 +118,7 @@ export function Avatar({
           resolvedColor,
         )}
       >
-        {src ? (
-          <img src={src} alt={name} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
-        ) : isAnonymous ? (
-          <Shield className={cn(icon, 'text-content-secondary')} />
-        ) : name ? (
-          <span className={text}>{getInitials(name)}</span>
-        ) : (
-          <User className={cn(icon, 'text-content-secondary')} />
-        )}
+        {renderContent()}
       </div>
 
       {isOnline !== undefined && (

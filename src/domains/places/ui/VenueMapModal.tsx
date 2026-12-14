@@ -92,11 +92,12 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
 
   const hasGeocodedCoords = bestGeocoded?.lat !== undefined && bestGeocoded?.lng !== undefined;
   const hasPreciseCoords = hasExplicitCoords || hasGeocodedCoords;
-  const mapCoords: Coordinates = hasExplicitCoords
-    ? { lat, lng }
-    : hasGeocodedCoords
-      ? { lat: bestGeocoded.lat, lng: bestGeocoded.lng }
-      : { lat: fallbackView.lat, lng: fallbackView.lng };
+  let mapCoords: Coordinates = { lat: fallbackView.lat, lng: fallbackView.lng };
+  if (hasExplicitCoords) {
+    mapCoords = { lat, lng };
+  } else if (hasGeocodedCoords) {
+    mapCoords = { lat: bestGeocoded.lat, lng: bestGeocoded.lng };
+  }
   const initialMapZoom = hasPreciseCoords ? 15 : fallbackView.zoom;
 
   const activeAddress = hasExplicitCoords ? address || '' : bestGeocoded?.address || address || '';
@@ -243,11 +244,12 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
       }
 
       const prefillName = isCustomPin && venue === PINNED_SPOT_LABEL ? '' : venue;
-      const prefillKind = isCustomPin
-        ? LocationKind.CUSTOM_PIN
-        : hasPreciseCoords
-          ? LocationKind.VENUE
-          : LocationKind.TEXT_ONLY;
+      let prefillKind = LocationKind.TEXT_ONLY;
+      if (isCustomPin) {
+        prefillKind = LocationKind.CUSTOM_PIN;
+      } else if (hasPreciseCoords) {
+        prefillKind = LocationKind.VENUE;
+      }
 
       useModal.getState().openModal(ModalType.ADD_ACTIVITY, {
         venueOrPlace: prefillName,
@@ -274,6 +276,25 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
     }
   };
 
+  let headerBadge: React.ReactNode;
+  if (isCustomPin) {
+    headerBadge = (
+      <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
+        Custom pin
+      </Badge>
+    );
+  } else if (activeRating) {
+    headerBadge = (
+      <Badge
+        variant={BadgeVariant.WARNING}
+        size={BadgeSize.XS}
+        leftIcon={<Icon icon={Star} size={IconSize.XS} className="fill-warning-content" />}
+      >
+        {activeRating}
+      </Badge>
+    );
+  }
+
   return (
     <Modal
       isOpen={isOpen}
@@ -284,21 +305,7 @@ export function VenueMapModal({ isOpen, onClose, payload, onExitComplete }: Venu
       scrollable={false}
       icon={<Icon icon={isCustomPin ? LocateFixed : MapPin} size={IconSize.LG} tone={IconTone.WARNING} />}
       title={activeVenue}
-      badge={
-        isCustomPin ? (
-          <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
-            Custom pin
-          </Badge>
-        ) : activeRating ? (
-          <Badge
-            variant={BadgeVariant.WARNING}
-            size={BadgeSize.XS}
-            leftIcon={<Icon icon={Star} size={IconSize.XS} className="fill-warning-content" />}
-          >
-            {activeRating}
-          </Badge>
-        ) : undefined
-      }
+      badge={headerBadge}
       subtitle={
         <Row sm>
           <span>{activeAddress || city}</span>

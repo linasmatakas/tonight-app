@@ -64,8 +64,12 @@ export function DevNetworkPanel() {
 
   const hasDelay = minDelayMs !== DevNetworkDelay.OFF;
   const hasActiveRule = hasDelay || failNext || holdRequests || heldRequests.length > 0;
-  const activeDotTone =
-    failNext || heldRequests.length > 0 ? DotTone.DANGER : hasDelay || holdRequests ? DotTone.WARNING : DotTone.MUTED;
+  let activeDotTone = DotTone.MUTED;
+  if (failNext || heldRequests.length > 0) {
+    activeDotTone = DotTone.DANGER;
+  } else if (hasDelay || holdRequests) {
+    activeDotTone = DotTone.WARNING;
+  }
 
   const actionToggleOpen = () => {
     setIsOpen((prev) => !prev);

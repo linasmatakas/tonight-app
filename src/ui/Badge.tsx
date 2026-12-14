@@ -49,6 +49,15 @@ const sizeStyles: Record<BadgeSize, string> = {
   [BadgeSize.MD]: 'px-2.5 py-1 text-body-small gap-1.5 font-semibold',
 };
 
+const dotToneByVariant: Record<BadgeVariant, DotTone> = {
+  [BadgeVariant.DEFAULT]: DotTone.MUTED,
+  [BadgeVariant.MUTED]: DotTone.MUTED,
+  [BadgeVariant.ACCENT]: DotTone.ACCENT,
+  [BadgeVariant.SUCCESS]: DotTone.SUCCESS,
+  [BadgeVariant.WARNING]: DotTone.WARNING,
+  [BadgeVariant.DANGER]: DotTone.DANGER,
+};
+
 /**
  * Status pill and filter tag primitive supporting semantic color palettes,
  * status dots, icons, and dismissible `onRemove` actions.
@@ -84,23 +93,7 @@ export function Badge({
         className,
       )}
     >
-      {dot && (
-        <Dot
-          size={DotSize.XS}
-          tone={
-            variant === BadgeVariant.SUCCESS
-              ? DotTone.SUCCESS
-              : variant === BadgeVariant.WARNING
-                ? DotTone.WARNING
-                : variant === BadgeVariant.DANGER
-                  ? DotTone.DANGER
-                  : variant === BadgeVariant.ACCENT
-                    ? DotTone.ACCENT
-                    : DotTone.MUTED
-          }
-          className={dotColor}
-        />
-      )}
+      {dot && <Dot size={DotSize.XS} tone={dotToneByVariant[variant]} className={dotColor} />}
       {leftIcon && <span className="shrink-0 inline-flex items-center">{leftIcon}</span>}
       {children && <span className="truncate">{children}</span>}
       {rightIcon && <span className="shrink-0 inline-flex items-center">{rightIcon}</span>}

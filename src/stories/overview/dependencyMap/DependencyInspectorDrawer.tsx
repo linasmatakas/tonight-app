@@ -49,13 +49,16 @@ const NeighborColumn: React.FC<NeighborColumnProps> = ({
     : 'border-cyan-500/40 bg-cyan-950/30 text-cyan-200 hover:border-cyan-400';
   const transitiveHopColor = isIncoming ? 'text-teal-400' : 'text-cyan-400';
 
-  const heading = isIncoming
-    ? showTransitive
+  let heading: string;
+  if (isIncoming) {
+    heading = showTransitive
       ? `Blast Radius (${directIds.length} direct · ${transitiveEntries.length} transitive)`
-      : `Used By (${directIds.length} direct callers)`
-    : showTransitive
+      : `Used By (${directIds.length} direct callers)`;
+  } else {
+    heading = showTransitive
       ? `Dependency Tree (${directIds.length} direct · ${transitiveEntries.length} transitive)`
       : `Depends On (${directIds.length} direct modules)`;
+  }
 
   const renderDirectButtons = (ids: string[]) => (
     <div className="flex flex-wrap gap-1.5">
@@ -86,6 +89,68 @@ const NeighborColumn: React.FC<NeighborColumnProps> = ({
     </div>
   );
 
+  const renderNeighborList = (): React.ReactNode => {
+    if (activeIds.length === 0) {
+      return <span className="text-xs text-zinc-500">{emptyText}</span>;
+    }
+    if (showTransitive && transitiveEntries.length > 0) {
+      return (
+        <div className="space-y-2">
+          <div>
+            <div
+              className={`pb-1 text-[10px] font-bold uppercase tracking-wider ${
+                isIncoming ? 'text-emerald-400/80' : 'text-cyan-400/80'
+              }`}
+            >
+              {isIncoming ? `Direct Callers (${directIds.length})` : `Direct Dependencies (${directIds.length})`}
+            </div>
+            {renderDirectButtons(directIds)}
+          </div>
+
+          <div>
+            <div
+              className={`pb-1 text-[10px] font-bold uppercase tracking-wider ${
+                isIncoming ? 'text-teal-300/80' : 'text-sky-300/80'
+              }`}
+            >
+              {isIncoming
+                ? `Transitive Cascades (${transitiveEntries.length} indirect)`
+                : `Transitive Imports (${transitiveEntries.length} indirect)`}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {transitiveEntries.map(({ nodeId, hopDistance }) => {
+                const neighbor = nodeById.get(nodeId);
+                if (!neighbor) {
+                  return undefined;
+                }
+                return (
+                  <button
+                    key={neighbor.id}
+                    type="button"
+                    onClick={actionSelectNode(neighbor.id)}
+                    title={
+                      isIncoming
+                        ? `Indirect upstream dependent (${hopDistance} hops away)`
+                        : `Indirect downstream dependency (${hopDistance} hops deep)`
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded border border-dashed px-2 py-0.5 font-mono text-[11px] cursor-pointer ${transitiveBadgeStyle}`}
+                  >
+                    <span className={`font-semibold ${transitiveHopColor}`}>+{hopDistance - 1}h</span>
+                    {getNodeIcon(neighbor, 'h-3 w-3 shrink-0')}
+                    <span>
+                      {arrowSymbol} {neighbor.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return renderDirectButtons(activeIds);
+  };
+
   return (
     <div
       className={`flex min-h-0 min-w-[200px] flex-col ${
@@ -102,68 +167,22 @@ const NeighborColumn: React.FC<NeighborColumnProps> = ({
         {headerBadge}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-        {activeIds.length === 0 ? (
-          <span className="text-xs text-zinc-500">{emptyText}</span>
-        ) : showTransitive && transitiveEntries.length > 0 ? (
-          <div className="space-y-2">
-            <div>
-              <div
-                className={`pb-1 text-[10px] font-bold uppercase tracking-wider ${
-                  isIncoming ? 'text-emerald-400/80' : 'text-cyan-400/80'
-                }`}
-              >
-                {isIncoming ? `Direct Callers (${directIds.length})` : `Direct Dependencies (${directIds.length})`}
-              </div>
-              {renderDirectButtons(directIds)}
-            </div>
-
-            <div>
-              <div
-                className={`pb-1 text-[10px] font-bold uppercase tracking-wider ${
-                  isIncoming ? 'text-teal-300/80' : 'text-sky-300/80'
-                }`}
-              >
-                {isIncoming
-                  ? `Transitive Cascades (${transitiveEntries.length} indirect)`
-                  : `Transitive Imports (${transitiveEntries.length} indirect)`}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {transitiveEntries.map(({ nodeId, hopDistance }) => {
-                  const neighbor = nodeById.get(nodeId);
-                  if (!neighbor) {
-                    return undefined;
-                  }
-                  return (
-                    <button
-                      key={neighbor.id}
-                      type="button"
-                      onClick={actionSelectNode(neighbor.id)}
-                      title={
-                        isIncoming
-                          ? `Indirect upstream dependent (${hopDistance} hops away)`
-                          : `Indirect downstream dependency (${hopDistance} hops deep)`
-                      }
-                      className={`inline-flex items-center gap-1.5 rounded border border-dashed px-2 py-0.5 font-mono text-[11px] cursor-pointer ${transitiveBadgeStyle}`}
-                    >
-                      <span className={`font-semibold ${transitiveHopColor}`}>+{hopDistance - 1}h</span>
-                      {getNodeIcon(neighbor, 'h-3 w-3 shrink-0')}
-                      <span>
-                        {arrowSymbol} {neighbor.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ) : (
-          renderDirectButtons(activeIds)
-        )}
-      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">{renderNeighborList()}</div>
     </div>
   );
 };
+
+function getDynamicImportBadgeLabel(node: SrcGraphNode, showLoc: boolean): string {
+  if (!node.dynamicFiles || node.dynamicFiles.length === 0) {
+    return 'Dynamic Import';
+  }
+  const locSuffix = showLoc && node.dynamicLoc ? ` · ${node.dynamicLoc}L` : '';
+  if (node.dynamicFiles.length === node.memberFiles.length) {
+    const plural = node.dynamicFiles.length > 1 ? 's' : '';
+    return `Lazy Chunk (${node.dynamicFiles.length} file${plural}${locSuffix})`;
+  }
+  return `Lazy Split (${node.dynamicFiles.length}/${node.memberFiles.length} files${locSuffix})`;
+}
 
 export interface DependencyInspectorDrawerProps {
   nodeById: Map<string, SrcGraphNode>;
@@ -252,12 +271,7 @@ export const DependencyInspectorDrawer: React.FC<DependencyInspectorDrawerProps>
 
                   {selectedNode.isDynamicImport ? (
                     <span className="shrink-0 rounded border border-amber-500/40 bg-amber-950/40 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-amber-300">
-                      ⚡{' '}
-                      {selectedNode.dynamicFiles && selectedNode.dynamicFiles.length > 0
-                        ? selectedNode.dynamicFiles.length === selectedNode.memberFiles.length
-                          ? `Lazy Chunk (${selectedNode.dynamicFiles.length} file${selectedNode.dynamicFiles.length > 1 ? 's' : ''}${showLoc && selectedNode.dynamicLoc ? ` · ${selectedNode.dynamicLoc}L` : ''})`
-                          : `Lazy Split (${selectedNode.dynamicFiles.length}/${selectedNode.memberFiles.length} files${showLoc && selectedNode.dynamicLoc ? ` · ${selectedNode.dynamicLoc}L` : ''})`
-                        : 'Dynamic Import'}
+                      ⚡ {getDynamicImportBadgeLabel(selectedNode, showLoc)}
                     </span>
                   ) : undefined}
                 </div>
@@ -281,18 +295,19 @@ export const DependencyInspectorDrawer: React.FC<DependencyInspectorDrawerProps>
                     );
                     const isModalRoute = matchedRoute?.presentation === RoutePresentation.MODAL;
 
+                    let fileBadgeClass = 'border-zinc-800 bg-zinc-950/90 text-zinc-300';
+                    if (matchedRoute) {
+                      fileBadgeClass = isModalRoute
+                        ? 'border-fuchsia-500/50 bg-fuchsia-950/35 text-fuchsia-100'
+                        : 'border-sky-500/50 bg-sky-950/35 text-sky-100';
+                    } else if (entry.isDynamic) {
+                      fileBadgeClass = 'border-amber-500/50 bg-amber-950/40 text-amber-200';
+                    }
+
                     return (
                       <code
                         key={entry.fullPath}
-                        className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${
-                          matchedRoute
-                            ? isModalRoute
-                              ? 'border-fuchsia-500/50 bg-fuchsia-950/35 text-fuchsia-100'
-                              : 'border-sky-500/50 bg-sky-950/35 text-sky-100'
-                            : entry.isDynamic
-                              ? 'border-amber-500/50 bg-amber-950/40 text-amber-200'
-                              : 'border-zinc-800 bg-zinc-950/90 text-zinc-300'
-                        }`}
+                        className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${fileBadgeClass}`}
                       >
                         {matchedRoute ? (
                           <span className={`mr-1 font-semibold ${isModalRoute ? 'text-fuchsia-300' : 'text-sky-300'}`}>

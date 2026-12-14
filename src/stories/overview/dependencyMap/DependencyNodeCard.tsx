@@ -71,11 +71,78 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
 
   const dynamicCount = node.dynamicFiles?.length ?? 1;
   const isMultiFile = node.memberFiles.length > 1;
-  const lazyLabel = isMultiFile
-    ? showLoc && node.dynamicLoc
-      ? `lazy (${dynamicCount}f · ${node.dynamicLoc}L)`
-      : `lazy (${dynamicCount}f)`
-    : 'lazy';
+  let lazyLabel = 'lazy';
+  if (isMultiFile) {
+    lazyLabel =
+      showLoc && node.dynamicLoc ? `lazy (${dynamicCount}f · ${node.dynamicLoc}L)` : `lazy (${dynamicCount}f)`;
+  }
+
+  const renderStatusBadge = (): React.ReactNode => {
+    if (isSelected) {
+      return (
+        <span className="shrink-0 rounded bg-white/15 px-1.5 py-0.5 font-mono text-[11px] font-bold leading-tight text-white">
+          Selected
+        </span>
+      );
+    }
+    if (violationRule) {
+      return (
+        <span
+          title={`Violates rule: ${violationRule}`}
+          className="shrink-0 rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[11px] font-bold leading-tight text-rose-300"
+        >
+          ! Violation
+        </span>
+      );
+    }
+    if (isTransitiveCaller) {
+      return (
+        <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-teal-300">
+          ← +{callerHop - 1}h
+        </span>
+      );
+    }
+    if (isUsedBy) {
+      return (
+        <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-emerald-400">← Caller</span>
+      );
+    }
+    if (isTransitiveDep) {
+      return (
+        <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-cyan-300">
+          → +{depHop - 1}h
+        </span>
+      );
+    }
+    if (isDependsOn) {
+      return <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-cyan-300">→ Dep</span>;
+    }
+    return undefined;
+  };
+
+  const renderScopeStatus = (): React.ReactNode => {
+    switch (node.scopeStatus) {
+      case ScopeHealthStatus.CONSUMER:
+        return (
+          <span className="text-cyan-300/90">
+            {isMultiFile ? `${visibleDepsCount} deps · ${node.memberFiles.length} files` : `${visibleDepsCount} deps`}
+          </span>
+        );
+      case ScopeHealthStatus.SINGLE_CALLER:
+        return (
+          <span
+            title={`${node.scopeBadgeLabel} — only 1 module imports this`}
+            className="font-semibold text-yellow-300"
+          >
+            {node.scopeBadgeLabel}
+          </span>
+        );
+      case ScopeHealthStatus.SHARED:
+        return <span className="text-emerald-400">{node.scopeBadgeLabel}</span>;
+      default:
+        return <span className="font-semibold text-rose-400">{node.scopeBadgeLabel}</span>;
+    }
+  };
 
   return (
     <button
@@ -94,30 +161,7 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
           <span className="truncate font-mono text-xs font-semibold text-zinc-100">{node.label}</span>
         </div>
 
-        {isSelected ? (
-          <span className="shrink-0 rounded bg-white/15 px-1.5 py-0.5 font-mono text-[11px] font-bold leading-tight text-white">
-            Selected
-          </span>
-        ) : violationRule ? (
-          <span
-            title={`Violates rule: ${violationRule}`}
-            className="shrink-0 rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[11px] font-bold leading-tight text-rose-300"
-          >
-            ! Violation
-          </span>
-        ) : isTransitiveCaller ? (
-          <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-teal-300">
-            ← +{callerHop - 1}h
-          </span>
-        ) : isUsedBy ? (
-          <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-emerald-400">← Caller</span>
-        ) : isTransitiveDep ? (
-          <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-cyan-300">
-            → +{depHop - 1}h
-          </span>
-        ) : isDependsOn ? (
-          <span className="shrink-0 font-mono text-[11px] font-semibold leading-tight text-cyan-300">→ Dep</span>
-        ) : undefined}
+        {renderStatusBadge()}
       </div>
 
       {/* Row 2+: Sublabel, Metrics, Dynamic Import Chunks & Scope Badges (wraps flexibly) */}
@@ -128,22 +172,7 @@ export const DependencyNodeCard: React.FC<DependencyNodeCardProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums">
-          {node.scopeStatus === ScopeHealthStatus.CONSUMER ? (
-            <span className="text-cyan-300/90">
-              {isMultiFile ? `${visibleDepsCount} deps · ${node.memberFiles.length} files` : `${visibleDepsCount} deps`}
-            </span>
-          ) : node.scopeStatus === ScopeHealthStatus.SINGLE_CALLER ? (
-            <span
-              title={`${node.scopeBadgeLabel} — only 1 module imports this`}
-              className="font-semibold text-yellow-300"
-            >
-              {node.scopeBadgeLabel}
-            </span>
-          ) : node.scopeStatus === ScopeHealthStatus.SHARED ? (
-            <span className="text-emerald-400">{node.scopeBadgeLabel}</span>
-          ) : (
-            <span className="font-semibold text-rose-400">{node.scopeBadgeLabel}</span>
-          )}
+          {renderScopeStatus()}
 
           {node.isDynamicImport ? (
             <span

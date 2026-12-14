@@ -80,6 +80,13 @@ function ErrorsCard({
   );
 }
 
+function getEndpointStatusClass(status: ContractAlignmentStatus, hasClientViolation: boolean): string {
+  if (status === ContractAlignmentStatus.MATCHED) {
+    return 'text-indigo-400';
+  }
+  return hasClientViolation ? 'font-medium text-rose-400' : 'text-zinc-400';
+}
+
 export interface EndpointInspectorProps {
   selectedEndpoint: ApiEndpointContractItem | undefined;
   dbLineage?: DbEndpointLineage;
@@ -142,15 +149,7 @@ export const EndpointInspector: React.FC<EndpointInspectorProps> = ({
                   <span aria-hidden="true">·</span>
                 </>
               )}
-              <span
-                className={
-                  selectedEndpoint.status === ContractAlignmentStatus.MATCHED
-                    ? 'text-indigo-400'
-                    : hasClientViolation
-                      ? 'font-medium text-rose-400'
-                      : 'text-zinc-400'
-                }
-              >
+              <span className={getEndpointStatusClass(selectedEndpoint.status, hasClientViolation)}>
                 {STATUS_LABELS[selectedEndpoint.status]}
               </span>
             </div>
@@ -376,17 +375,18 @@ export const EndpointInspector: React.FC<EndpointInspectorProps> = ({
 
                   <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                     {call.responseTypeName && <span className="text-zinc-300">→ {call.responseTypeName}</span>}
-                    {call.hasSchemaDrift ? (
+                    {call.hasSchemaDrift && (
                       <span className="flex items-center gap-1 text-rose-400">
                         <AlertTriangle className="h-3.5 w-3.5" />
                         <span>{call.zodSchemaName ?? 'No client schema'} (drift)</span>
                       </span>
-                    ) : call.zodSchemaName ? (
+                    )}
+                    {!call.hasSchemaDrift && call.zodSchemaName && (
                       <span className="flex items-center gap-1 text-emerald-400">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         <span>{call.zodSchemaName}</span>
                       </span>
-                    ) : undefined}
+                    )}
                   </div>
                 </div>
               ))}

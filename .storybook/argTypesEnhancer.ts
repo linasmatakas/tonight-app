@@ -78,12 +78,12 @@ export function getComponentDisplayName(component: unknown): string | undefined 
 export const enhanceUiArgTypes: ArgTypesEnhancer = (context) => {
   const rawComponentName = getComponentDisplayName(context.component);
   const titleLeafName = context.title?.split('/').pop()?.trim();
-  const componentName =
-    rawComponentName && uiArgTypesMeta[rawComponentName]
-      ? rawComponentName
-      : titleLeafName && uiArgTypesMeta[titleLeafName]
-        ? titleLeafName
-        : rawComponentName;
+  let componentName = rawComponentName;
+  if (rawComponentName && uiArgTypesMeta[rawComponentName]) {
+    componentName = rawComponentName;
+  } else if (titleLeafName && uiArgTypesMeta[titleLeafName]) {
+    componentName = titleLeafName;
+  }
   const meta = componentName ? uiArgTypesMeta[componentName] : undefined;
   const isFormControl = Boolean(meta?.isFormControl || 'fieldStore' in context.argTypes);
 

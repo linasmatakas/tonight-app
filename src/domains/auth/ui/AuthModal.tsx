@@ -28,6 +28,50 @@ enum AuthFormId {
   DELETE_ACCOUNT = 'delete-account-form',
 }
 
+const AUTH_MODAL_COPY: Record<AuthModalMode, { title: string; subtitle: string }> = {
+  [AuthModalMode.LOGIN]: {
+    title: 'Sign In to Tonite',
+    subtitle: 'Sign in or register free to post evening plans, +1 activities, and customize your persona.',
+  },
+  [AuthModalMode.REGISTER]: {
+    title: 'Create Account',
+    subtitle: 'Sign in or register free to post evening plans, +1 activities, and customize your persona.',
+  },
+  [AuthModalMode.RESET_PASSWORD]: {
+    title: 'Reset Password',
+    subtitle: 'Enter your email for a 6-digit code to choose a new password.',
+  },
+  [AuthModalMode.INFO]: {
+    title: 'Identity & Account',
+    subtitle: 'Choose how you appear on Tonite.',
+  },
+  [AuthModalMode.DELETE_ACCOUNT]: {
+    title: 'Delete Account',
+    subtitle: 'Confirm your email address to permanently scrub your personal data.',
+  },
+};
+
+function resolveActiveMode(mode: AuthModalMode, isAuthenticatedProfileAllowed: boolean): AuthModalMode {
+  if (!isAuthenticatedProfileAllowed && (mode === AuthModalMode.INFO || mode === AuthModalMode.DELETE_ACCOUNT)) {
+    return AuthModalMode.LOGIN;
+  }
+  return mode;
+}
+
+function getGuestSubmitLabel(mode: AuthModalMode, isBusy: boolean): string {
+  if (isBusy) {
+    return 'Please wait...';
+  }
+  switch (mode) {
+    case AuthModalMode.RESET_PASSWORD:
+      return 'Reset Password & Sign In';
+    case AuthModalMode.REGISTER:
+      return 'Create Account';
+    default:
+      return 'Sign In';
+  }
+}
+
 export type AuthModalProps = BaseModalProps<AuthModalPayload>;
 
 export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExitComplete }: AuthModalProps) {
@@ -44,7 +88,7 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
   const [carryEmail, setCarryEmail] = useState('');
   const isBusy = isFormBusy;
 
-  // Guests and auth prompts always land on Sign In; authenticated members open Account & Identity Settings.
+  // Guests and auth prompts always land on Sign In; authenticated members open Identity & Account.
   const [mode, setMode] = useState<AuthModalMode>(() =>
     user && !isAuthGate ? AuthModalMode.INFO : AuthModalMode.LOGIN,
   );
@@ -137,39 +181,13 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
     setCanConfirmDelete(canConfirm);
   };
 
-  const isProfileMode = Boolean(user && !isAuthGate && mode === AuthModalMode.INFO);
-  const isDeleteAccountMode = Boolean(user && !isAuthGate && mode === AuthModalMode.DELETE_ACCOUNT);
-  const isResetPasswordMode = mode === AuthModalMode.RESET_PASSWORD;
+  const activeMode = resolveActiveMode(mode, Boolean(user && !isAuthGate));
+  const { title, subtitle } = AUTH_MODAL_COPY[activeMode];
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={actionClose}
-      onExitComplete={onExitComplete}
-      maxWidth={ModalMaxWidth.LG}
-      icon={<Icon icon={ShieldCheck} size={IconSize.LG} />}
-      title={
-        isDeleteAccountMode
-          ? 'Delete Account'
-          : isProfileMode
-            ? 'Identity & Account'
-            : isResetPasswordMode
-              ? 'Reset Password'
-              : mode === AuthModalMode.REGISTER
-                ? 'Create Account'
-                : 'Sign In to Tonite'
-      }
-      subtitle={
-        isDeleteAccountMode
-          ? 'Confirm your email address to permanently scrub your personal data.'
-          : isProfileMode
-            ? 'Choose how you appear on Tonite.'
-            : isResetPasswordMode
-              ? 'Enter your email for a 6-digit code to choose a new password.'
-              : 'Sign in or register free to post evening plans, +1 activities, and customize your persona.'
-      }
-      footer={
-        isDeleteAccountMode ? (
+  const renderFooter = (): React.ReactNode => {
+    switch (activeMode) {
+      case AuthModalMode.DELETE_ACCOUNT:
+        return (
           <Row justify={LayoutJustify.END} sm fullWidth>
             <Button
               type="submit"
@@ -183,7 +201,9 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
               {isBusy ? 'Deleting...' : 'Permanently Delete Account'}
             </Button>
           </Row>
-        ) : isProfileMode ? (
+        );
+      case AuthModalMode.INFO:
+        return (
           <Row between sm fullWidth>
             <Button
               type="button"
@@ -206,7 +226,9 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
               {isBusy ? 'Saving...' : 'Save Changes'}
             </Button>
           </Row>
-        ) : (
+        );
+      default:
+        return (
           <Row justify={LayoutJustify.END} sm fullWidth>
             <Button
               type="submit"
@@ -216,85 +238,108 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
               disabled={isBusy}
               isLoading={isBusy}
             >
-              {isBusy
-                ? 'Please wait...'
-                : isResetPasswordMode
-                  ? 'Reset Password & Sign In'
-                  : mode === AuthModalMode.LOGIN
-                    ? 'Sign In'
-                    : 'Create Account'}
+              {getGuestSubmitLabel(activeMode, isBusy)}
             </Button>
           </Row>
-        )
-      }
+        );
+    }
+  };
+
+  const renderGuestForm = (): React.ReactNode => {
+    switch (activeMode) {
+      case AuthModalMode.RESET_PASSWORD:
+        return (
+          <ResetPasswordForm
+            initialEmail={carryEmail}
+            formId={AuthFormId.ACCOUNT}
+            onSuccess={actionAuthSuccess}
+            onBackToLogin={actionBackToLogin}
+            onSubmittingChange={listenBusyChange}
+            suppressSuccessToast={isAuthGate}
+          />
+        );
+      case AuthModalMode.REGISTER:
+        return (
+          <RegisterForm
+            formId={AuthFormId.ACCOUNT}
+            onSuccess={actionAuthSuccess}
+            onSubmittingChange={listenBusyChange}
+            suppressSuccessToast={isAuthGate}
+          />
+        );
+      default:
+        return (
+          <LoginForm
+            initialEmail={carryEmail}
+            formId={AuthFormId.ACCOUNT}
+            onSuccess={actionAuthSuccess}
+            onForgotPassword={actionOpenResetPassword}
+            onSubmittingChange={listenBusyChange}
+            suppressSuccessToast={isAuthGate}
+          />
+        );
+    }
+  };
+
+  const renderBody = (): React.ReactNode => {
+    switch (activeMode) {
+      case AuthModalMode.DELETE_ACCOUNT:
+        return (
+          <DeleteAccountForm
+            formId={AuthFormId.DELETE_ACCOUNT}
+            onBack={actionBackToProfile}
+            onDeleted={actionLoggedOut}
+            onSubmittingChange={listenBusyChange}
+            onCanConfirmChange={listenCanConfirmDeleteChange}
+          />
+        );
+      case AuthModalMode.INFO:
+        return (
+          <UserProfileView
+            formId={AuthFormId.PROFILE_SETTINGS}
+            onSavingChange={listenBusyChange}
+            onDirtyChange={listenProfileDirtyChange}
+            onRequestDeleteAccount={actionOpenDeleteAccount}
+          />
+        );
+      default:
+        return (
+          <Stack md>
+            {reason && <AuthSpamWarningBanner reason={reason} />}
+
+            {activeMode !== AuthModalMode.RESET_PASSWORD && (
+              <SegmentedControl<AuthModalMode>
+                value={activeMode}
+                onChange={actionChangeMode}
+                disabled={isBusy}
+                fullWidth
+                size={SegmentedControlSize.SM}
+                aria-label="Account authorization mode"
+                options={[
+                  { value: AuthModalMode.LOGIN, label: 'Sign In' },
+                  { value: AuthModalMode.REGISTER, label: 'Create Account' },
+                ]}
+              />
+            )}
+
+            {renderGuestForm()}
+          </Stack>
+        );
+    }
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={actionClose}
+      onExitComplete={onExitComplete}
+      maxWidth={ModalMaxWidth.LG}
+      icon={<Icon icon={ShieldCheck} size={IconSize.LG} />}
+      title={title}
+      subtitle={subtitle}
+      footer={renderFooter()}
     >
-      {/* Authenticated User Delete Account or Profile View */}
-      {isDeleteAccountMode ? (
-        <DeleteAccountForm
-          formId={AuthFormId.DELETE_ACCOUNT}
-          onBack={actionBackToProfile}
-          onDeleted={actionLoggedOut}
-          onSubmittingChange={listenBusyChange}
-          onCanConfirmChange={listenCanConfirmDeleteChange}
-        />
-      ) : isProfileMode ? (
-        <UserProfileView
-          formId={AuthFormId.PROFILE_SETTINGS}
-          onSavingChange={listenBusyChange}
-          onDirtyChange={listenProfileDirtyChange}
-          onRequestDeleteAccount={actionOpenDeleteAccount}
-        />
-      ) : (
-        /* Guest / Auth-Gate Flow */
-        <Stack md>
-          {/* Action-Specific Anti-Spam Warning Banner */}
-          {reason && <AuthSpamWarningBanner reason={reason} />}
-
-          {/* Mode Segmented Control */}
-          {!isResetPasswordMode && (
-            <SegmentedControl<AuthModalMode>
-              value={mode}
-              onChange={actionChangeMode}
-              disabled={isBusy}
-              fullWidth
-              size={SegmentedControlSize.SM}
-              aria-label="Account authorization mode"
-              options={[
-                { value: AuthModalMode.LOGIN, label: 'Sign In' },
-                { value: AuthModalMode.REGISTER, label: 'Create Account' },
-              ]}
-            />
-          )}
-
-          {/* Login, Reset Password, or Register Form */}
-          {isResetPasswordMode ? (
-            <ResetPasswordForm
-              initialEmail={carryEmail}
-              formId={AuthFormId.ACCOUNT}
-              onSuccess={actionAuthSuccess}
-              onBackToLogin={actionBackToLogin}
-              onSubmittingChange={listenBusyChange}
-              suppressSuccessToast={isAuthGate}
-            />
-          ) : mode === AuthModalMode.LOGIN ? (
-            <LoginForm
-              initialEmail={carryEmail}
-              formId={AuthFormId.ACCOUNT}
-              onSuccess={actionAuthSuccess}
-              onForgotPassword={actionOpenResetPassword}
-              onSubmittingChange={listenBusyChange}
-              suppressSuccessToast={isAuthGate}
-            />
-          ) : (
-            <RegisterForm
-              formId={AuthFormId.ACCOUNT}
-              onSuccess={actionAuthSuccess}
-              onSubmittingChange={listenBusyChange}
-              suppressSuccessToast={isAuthGate}
-            />
-          )}
-        </Stack>
-      )}
+      {renderBody()}
     </Modal>
   );
 }

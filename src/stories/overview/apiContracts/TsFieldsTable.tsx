@@ -82,11 +82,12 @@ export function TsFieldsTable({
             <tr key={`${f.source ?? 'res'}-${f.name}`} className="hover:bg-zinc-900/50">
               <td className="whitespace-nowrap px-4 py-2 text-zinc-100">
                 <span>{f.name}</span>
-                {isEnumModel ? undefined : f.optional ? (
-                  <span className="text-zinc-500">?</span>
-                ) : (
-                  <span className="ml-0.5 text-zinc-400">*</span>
-                )}
+                {!isEnumModel &&
+                  (f.optional ? (
+                    <span className="text-zinc-500">?</span>
+                  ) : (
+                    <span className="ml-0.5 text-zinc-400">*</span>
+                  ))}
               </td>
               <td className="px-4 py-2">
                 {isEnumModel ? (
@@ -118,18 +119,18 @@ export function TypeModelCard({
   onJumpToModel: (modelName: string) => void;
 }): React.ReactElement {
   const isEnum = model.kind === TypeModelKind.ENUM;
+  let cardBorderClass: string;
+  if (isHighlighted) {
+    cardBorderClass = isEnum
+      ? 'border-amber-400 ring-2 ring-amber-400/40'
+      : 'border-violet-400 ring-2 ring-violet-400/40';
+  } else {
+    cardBorderClass = isEnum ? 'border-amber-500/25' : 'border-violet-500/25';
+  }
   return (
     <div
       id={getModelElementId(model.name)}
-      className={`overflow-hidden rounded-xl border bg-zinc-900/40 transition-all ${
-        isHighlighted
-          ? isEnum
-            ? 'border-amber-400 ring-2 ring-amber-400/40'
-            : 'border-violet-400 ring-2 ring-violet-400/40'
-          : isEnum
-            ? 'border-amber-500/25'
-            : 'border-violet-500/25'
-      }`}
+      className={`overflow-hidden rounded-xl border bg-zinc-900/40 transition-all ${cardBorderClass}`}
     >
       <div
         className={`flex items-center justify-between border-b px-4 py-2.5 ${

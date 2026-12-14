@@ -89,6 +89,50 @@ export function FilledSlotCard({
   const locationDisplay = resolveActivityLocationDisplay(activity);
   const isCustomPin = locationDisplay.kind === LocationKind.CUSTOM_PIN;
 
+  const renderLocationChip = (): React.ReactNode => {
+    if (activity.scope === PlanScope.HOME) {
+      return (
+        <Badge
+          variant={BadgeVariant.WARNING}
+          size={BadgeSize.XS}
+          compact
+          leftIcon={<Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />}
+        >
+          <span className="truncate max-w-[120px]">{getHomeSpaceDisplay(activity.venueOrPlace)}</span>
+        </Badge>
+      );
+    }
+    if (locationDisplay.hasCoords && locationDisplay.label) {
+      return (
+        <Button
+          variant={ButtonVariant.WARNING_SOFT}
+          size={ButtonSize.XS}
+          compact
+          leftIcon={
+            <Icon
+              icon={isCustomPin ? LocateFixed : MapPin}
+              size={IconSize.XS}
+              tone={isCustomPin ? IconTone.ACCENT : IconTone.WARNING}
+            />
+          }
+          onClick={onOpenVenueMap}
+          title={isCustomPin ? 'View custom pin on map' : 'View venue location & map'}
+        >
+          <span className="truncate max-w-[110px]">{locationDisplay.label}</span>
+          <span className="text-micro text-warning-content underline">Map</span>
+        </Button>
+      );
+    }
+    if (locationDisplay.label) {
+      return (
+        <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS} compact>
+          <span className="truncate max-w-[120px]">{locationDisplay.label}</span>
+        </Badge>
+      );
+    }
+    return undefined;
+  };
+
   return (
     <Card compact className="h-full min-h-[125px] shadow-sm">
       <Stack md between className="h-full">
@@ -135,38 +179,7 @@ export function FilledSlotCard({
           </h3>
 
           <Row wrap sm>
-            {activity.scope === PlanScope.HOME ? (
-              <Badge
-                variant={BadgeVariant.WARNING}
-                size={BadgeSize.XS}
-                compact
-                leftIcon={<Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />}
-              >
-                <span className="truncate max-w-[120px]">{getHomeSpaceDisplay(activity.venueOrPlace)}</span>
-              </Badge>
-            ) : locationDisplay.hasCoords && locationDisplay.label ? (
-              <Button
-                variant={ButtonVariant.WARNING_SOFT}
-                size={ButtonSize.XS}
-                compact
-                leftIcon={
-                  <Icon
-                    icon={isCustomPin ? LocateFixed : MapPin}
-                    size={IconSize.XS}
-                    tone={isCustomPin ? IconTone.ACCENT : IconTone.WARNING}
-                  />
-                }
-                onClick={onOpenVenueMap}
-                title={isCustomPin ? 'View custom pin on map' : 'View venue location & map'}
-              >
-                <span className="truncate max-w-[110px]">{locationDisplay.label}</span>
-                <span className="text-micro text-warning-content underline">Map</span>
-              </Button>
-            ) : locationDisplay.label ? (
-              <Badge variant={BadgeVariant.DEFAULT} size={BadgeSize.XS} compact>
-                <span className="truncate max-w-[120px]">{locationDisplay.label}</span>
-              </Badge>
-            ) : undefined}
+            {renderLocationChip()}
             <Row xs>
               <Icon icon={Clock} size={IconSize.XS} tone={IconTone.MUTED} />
               <span className="text-caption">{activity.timeSlot || 'Anytime'}</span>

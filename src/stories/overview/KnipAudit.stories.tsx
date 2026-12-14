@@ -17,6 +17,42 @@ function KnipAuditDashboard(): React.ReactElement {
     [generatedAt],
   );
 
+  const renderContent = (): React.ReactNode => {
+    if (errorMessage) {
+      return (
+        <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-xs text-rose-200">
+          {errorMessage}
+        </div>
+      );
+    }
+    if (rows.length === 0) {
+      return (
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-8 text-center text-xs text-zinc-400">
+          No dead code findings reported by Knip.
+        </div>
+      );
+    }
+    return (
+      <OverviewTable
+        columns={[
+          { key: 'type', label: 'Type' },
+          { key: 'file', label: 'File' },
+          { key: 'symbol', label: 'Symbol' },
+          { key: 'line', label: 'Line', className: 'text-right' },
+        ]}
+      >
+        {rows.map((row) => (
+          <tr key={row.id} className="transition-colors hover:bg-zinc-900/60">
+            <td className="px-4 py-2.5 font-mono whitespace-nowrap text-amber-300">{row.type}</td>
+            <td className="px-4 py-2.5 font-mono text-zinc-300">{row.file}</td>
+            <td className="px-4 py-2.5 font-mono font-medium text-zinc-100">{row.symbol}</td>
+            <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-400">{row.line ?? '—'}</td>
+          </tr>
+        ))}
+      </OverviewTable>
+    );
+  };
+
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100">
       <OverviewHeader
@@ -37,35 +73,7 @@ function KnipAuditDashboard(): React.ReactElement {
         }
       />
 
-      <div className="min-h-0 flex-1 overflow-auto p-5">
-        {errorMessage ? (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-xs text-rose-200">
-            {errorMessage}
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-8 text-center text-xs text-zinc-400">
-            No dead code findings reported by Knip.
-          </div>
-        ) : (
-          <OverviewTable
-            columns={[
-              { key: 'type', label: 'Type' },
-              { key: 'file', label: 'File' },
-              { key: 'symbol', label: 'Symbol' },
-              { key: 'line', label: 'Line', className: 'text-right' },
-            ]}
-          >
-            {rows.map((row) => (
-              <tr key={row.id} className="transition-colors hover:bg-zinc-900/60">
-                <td className="px-4 py-2.5 font-mono whitespace-nowrap text-amber-300">{row.type}</td>
-                <td className="px-4 py-2.5 font-mono text-zinc-300">{row.file}</td>
-                <td className="px-4 py-2.5 font-mono font-medium text-zinc-100">{row.symbol}</td>
-                <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-400">{row.line ?? '—'}</td>
-              </tr>
-            ))}
-          </OverviewTable>
-        )}
-      </div>
+      <div className="min-h-0 flex-1 overflow-auto p-5">{renderContent()}</div>
     </div>
   );
 }

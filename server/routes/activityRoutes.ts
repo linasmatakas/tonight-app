@@ -296,15 +296,15 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
     });
   }
 
-  const normalizedLocationKind: LocationKind | undefined = isHome
-    ? undefined
-    : lat !== undefined && lng !== undefined
-      ? locationKind === LocationKind.CUSTOM_PIN || !venueOrPlace
-        ? LocationKind.CUSTOM_PIN
-        : LocationKind.VENUE
-      : venueOrPlace
-        ? LocationKind.TEXT_ONLY
-        : undefined;
+  let normalizedLocationKind: LocationKind | undefined;
+  if (!isHome) {
+    if (lat !== undefined && lng !== undefined) {
+      normalizedLocationKind =
+        locationKind === LocationKind.CUSTOM_PIN || !venueOrPlace ? LocationKind.CUSTOM_PIN : LocationKind.VENUE;
+    } else if (venueOrPlace) {
+      normalizedLocationKind = LocationKind.TEXT_ONLY;
+    }
+  }
 
   const useAliasForPost = useAlias !== undefined ? Boolean(useAlias) : user.useAlias !== false;
   const authorDisplayName = user.displayName || user.email.split('@')[0];

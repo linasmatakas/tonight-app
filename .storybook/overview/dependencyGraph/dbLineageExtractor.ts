@@ -462,11 +462,12 @@ function buildImportMap(sf: ts.SourceFile, absPath: string, rootDir: string): Ma
       continue;
     }
     const base = path.resolve(dir, stmt.moduleSpecifier.text);
-    const target = fs.existsSync(`${base}.ts`)
-      ? `${base}.ts`
-      : fs.existsSync(path.join(base, 'index.ts'))
-        ? path.join(base, 'index.ts')
-        : undefined;
+    let target: string | undefined;
+    if (fs.existsSync(`${base}.ts`)) {
+      target = `${base}.ts`;
+    } else if (fs.existsSync(path.join(base, 'index.ts'))) {
+      target = path.join(base, 'index.ts');
+    }
     const bindings = stmt.importClause?.namedBindings;
     if (!target || !bindings || !ts.isNamedImports(bindings)) {
       continue;

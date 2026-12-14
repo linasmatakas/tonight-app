@@ -14,6 +14,16 @@ export interface SendVerificationCodeRowProps {
   sentHint?: string;
 }
 
+function getSendCodeButtonLabel(sendingCode: boolean, resendCooldown: number, codeSent: boolean): string {
+  if (sendingCode) {
+    return 'Sending...';
+  }
+  if (resendCooldown > 0) {
+    return `Resend in ${resendCooldown}s`;
+  }
+  return codeSent ? 'Resend Code' : 'Send Verification Code';
+}
+
 export function SendVerificationCodeRow({
   emailStore,
   codeSent,
@@ -35,13 +45,7 @@ export function SendVerificationCodeRow({
         onClick={onSendCode}
         disabled={disabled || resendCooldown > 0 || !email.trim()}
       >
-        {sendingCode
-          ? 'Sending...'
-          : resendCooldown > 0
-            ? `Resend in ${resendCooldown}s`
-            : codeSent
-              ? 'Resend Code'
-              : 'Send Verification Code'}
+        {getSendCodeButtonLabel(sendingCode, resendCooldown, codeSent)}
       </Button>
     </Row>
   );

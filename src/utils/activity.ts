@@ -23,12 +23,12 @@ export function resolveActivityLocationDisplay(activity: {
   const trimmedPlace = activity.venueOrPlace?.trim();
 
   if (hasCoords) {
-    const kind =
-      activity.locationKind === LocationKind.CUSTOM_PIN || activity.locationKind === LocationKind.VENUE
-        ? activity.locationKind
-        : trimmedPlace
-          ? LocationKind.VENUE
-          : LocationKind.CUSTOM_PIN;
+    let kind: LocationKind;
+    if (activity.locationKind === LocationKind.CUSTOM_PIN || activity.locationKind === LocationKind.VENUE) {
+      kind = activity.locationKind;
+    } else {
+      kind = trimmedPlace ? LocationKind.VENUE : LocationKind.CUSTOM_PIN;
+    }
     return {
       hasCoords: true,
       kind,

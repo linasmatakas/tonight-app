@@ -28,8 +28,12 @@ function tagAccent(tag: string): (typeof TAG_ACCENTS)[number] {
   return TAG_ACCENTS[hash % TAG_ACCENTS.length]!;
 }
 
-const fmtMs = (ms: number | undefined): string =>
-  ms === undefined ? '—' : ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${ms}ms`;
+const fmtMs = (ms: number | undefined): string => {
+  if (ms === undefined) {
+    return '—';
+  }
+  return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${ms}ms`;
+};
 
 const fmtBytes = (bytes: number | undefined): string => {
   if (bytes === undefined) {

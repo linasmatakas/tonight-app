@@ -16,6 +16,18 @@ import {
 } from './database/databaseUiUtils';
 import { TableSchemaInspector } from './database/TableSchemaInspector';
 
+function getLineageCardClass(
+  isSelected: boolean,
+  isConnected: boolean,
+  connectedClass: string,
+  dimmedClass: string,
+): string {
+  if (isSelected) {
+    return 'border-zinc-300 bg-zinc-800/80 ring-1 ring-zinc-300/30';
+  }
+  return isConnected ? connectedClass : dimmedClass;
+}
+
 function DatabaseLineageDashboard(): React.ReactElement {
   const { tables, repositories, endpoints, migrations, summary } = dbLineage;
 
@@ -195,18 +207,19 @@ function DatabaseLineageDashboard(): React.ReactElement {
               const fkCount = table.columns.filter((c) => c.references !== undefined).length;
               const hasIdentity = table.columns.some((c) => c.isIdentity);
 
+              const tableCardClass = getLineageCardClass(
+                isSelected,
+                isConnected,
+                'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700',
+                'border-zinc-900 bg-zinc-950/50 opacity-35 hover:opacity-75',
+              );
+
               return (
                 <button
                   key={table.name}
                   type="button"
                   onClick={actionToggleSelection(LineageSelectionKind.TABLE, table.name)}
-                  className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-all ${
-                    isSelected
-                      ? 'border-zinc-300 bg-zinc-800/80 ring-1 ring-zinc-300/30'
-                      : isConnected
-                        ? 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700'
-                        : 'border-zinc-900 bg-zinc-950/50 opacity-35 hover:opacity-75'
-                  }`}
+                  className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-all ${tableCardClass}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-zinc-100">{table.name}</span>
@@ -258,17 +271,15 @@ function DatabaseLineageDashboard(): React.ReactElement {
               const isSelected = selection?.kind === LineageSelectionKind.REPO && selection.id === repo.name;
               const isConnected = !connected || connected.repos.has(repo.name);
 
+              const repoCardClass = getLineageCardClass(
+                isSelected,
+                isConnected,
+                'border-zinc-800 bg-zinc-900/40',
+                'border-zinc-900 bg-zinc-950/50 opacity-35',
+              );
+
               return (
-                <div
-                  key={repo.name}
-                  className={`rounded-xl border transition-all ${
-                    isSelected
-                      ? 'border-zinc-300 bg-zinc-800/80 ring-1 ring-zinc-300/30'
-                      : isConnected
-                        ? 'border-zinc-800 bg-zinc-900/40'
-                        : 'border-zinc-900 bg-zinc-950/50 opacity-35'
-                  }`}
-                >
+                <div key={repo.name} className={`rounded-xl border transition-all ${repoCardClass}`}>
                   <button
                     type="button"
                     onClick={actionToggleSelection(LineageSelectionKind.REPO, repo.name)}
@@ -348,18 +359,19 @@ function DatabaseLineageDashboard(): React.ReactElement {
               const isSelected = selection?.kind === LineageSelectionKind.ENDPOINT && selection.id === ep.id;
               const isConnected = !connected || connected.endpoints.has(ep.id);
 
+              const endpointCardClass = getLineageCardClass(
+                isSelected,
+                isConnected,
+                'border-zinc-800 bg-zinc-900/40 hover:border-zinc-700',
+                'border-zinc-900 bg-zinc-950/50 opacity-30 hover:opacity-75',
+              );
+
               return (
                 <button
                   key={ep.id}
                   type="button"
                   onClick={actionToggleSelection(LineageSelectionKind.ENDPOINT, ep.id)}
-                  className={`w-full cursor-pointer rounded-xl border p-2.5 text-left transition-all ${
-                    isSelected
-                      ? 'border-zinc-300 bg-zinc-800/80 ring-1 ring-zinc-300/30'
-                      : isConnected
-                        ? 'border-zinc-800 bg-zinc-900/40 hover:border-zinc-700'
-                        : 'border-zinc-900 bg-zinc-950/50 opacity-30 hover:opacity-75'
-                  }`}
+                  className={`w-full cursor-pointer rounded-xl border p-2.5 text-left transition-all ${endpointCardClass}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
@@ -376,31 +388,33 @@ function DatabaseLineageDashboard(): React.ReactElement {
 
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {visibleTables.length > 0 ? (
-                      visibleTables.map((t) => (
-                        <span
-                          key={t.table}
-                          className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] ${
-                            t.viaAuth
-                              ? 'border-dashed border-zinc-600 bg-zinc-900 text-zinc-400'
-                              : t.modes.includes(DbAccessMode.WRITE)
-                                ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
-                                : 'border-sky-500/30 bg-sky-500/10 text-sky-300'
-                          }`}
-                        >
-                          {t.viaAuth ? (
-                            <Lock className="h-2.5 w-2.5 opacity-75" />
-                          ) : (
-                            <ArrowRight className="h-2.5 w-2.5 opacity-70" />
-                          )}
-                          <span>{t.table}</span>
-                          <span className="text-[9px] uppercase opacity-75">
-                            {t.modes.map((m) => (m === DbAccessMode.WRITE ? 'W' : 'R')).join('/')}
+                      visibleTables.map((t) => {
+                        let tablePillClass = 'border-sky-500/30 bg-sky-500/10 text-sky-300';
+                        if (t.viaAuth) {
+                          tablePillClass = 'border-dashed border-zinc-600 bg-zinc-900 text-zinc-400';
+                        } else if (t.modes.includes(DbAccessMode.WRITE)) {
+                          tablePillClass = 'border-amber-500/35 bg-amber-500/10 text-amber-300';
+                        }
+                        return (
+                          <span
+                            key={t.table}
+                            className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] ${tablePillClass}`}
+                          >
+                            {t.viaAuth ? (
+                              <Lock className="h-2.5 w-2.5 opacity-75" />
+                            ) : (
+                              <ArrowRight className="h-2.5 w-2.5 opacity-70" />
+                            )}
+                            <span>{t.table}</span>
+                            <span className="text-[9px] uppercase opacity-75">
+                              {t.modes.map((m) => (m === DbAccessMode.WRITE ? 'W' : 'R')).join('/')}
+                            </span>
+                            {t.viaTransaction ? (
+                              <span className="rounded bg-violet-500/20 px-1 text-[9px] text-violet-300">TX</span>
+                            ) : undefined}
                           </span>
-                          {t.viaTransaction ? (
-                            <span className="rounded bg-violet-500/20 px-1 text-[9px] text-violet-300">TX</span>
-                          ) : undefined}
-                        </span>
-                      ))
+                        );
+                      })
                     ) : (
                       <span className="font-mono text-[10px] text-zinc-500">No direct DB queries</span>
                     )}

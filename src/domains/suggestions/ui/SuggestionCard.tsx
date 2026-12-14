@@ -19,6 +19,12 @@ import { getCategoryMeta } from '#shared/data/categories';
 import { getCategoryIcon } from '#shared/data/categoryIcons';
 import { Badge, Button, Card, Divider, Icon, IconButton, Label, Stack, Row } from '#shared/ui';
 
+const SCOPE_LOCATION_ICON: Record<ScopeFilter, { icon: typeof Home; tone: IconTone }> = {
+  [ScopeFilter.HOME]: { icon: Home, tone: IconTone.WARNING },
+  [ScopeFilter.WORLDWIDE]: { icon: Globe, tone: IconTone.ACCENT },
+  [ScopeFilter.CITY]: { icon: MapPin, tone: IconTone.DANGER },
+};
+
 export interface SuggestionCardProps {
   key?: React.Key;
   suggestion: SuggestionItem;
@@ -44,6 +50,8 @@ export function SuggestionCard({
   id,
 }: SuggestionCardProps) {
   const catMeta = getCategoryMeta(suggestion.category, scope);
+  const effectiveLocationScope = suggestion.scope === ScopeFilter.HOME ? ScopeFilter.HOME : scope;
+  const locationIcon = SCOPE_LOCATION_ICON[effectiveLocationScope];
 
   const actionCustomize = () => {
     onCustomize?.(suggestion);
@@ -92,15 +100,9 @@ export function SuggestionCard({
           {/* Venue or Location */}
           {suggestion.venueOrPlace && (
             <Row xs className="min-w-0">
-              {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME ? (
-                <Icon icon={Home} size={IconSize.XS} tone={IconTone.WARNING} />
-              ) : scope === ScopeFilter.WORLDWIDE ? (
-                <Icon icon={Globe} size={IconSize.XS} tone={IconTone.ACCENT} />
-              ) : (
-                <Icon icon={MapPin} size={IconSize.XS} tone={IconTone.DANGER} />
-              )}
+              <Icon icon={locationIcon.icon} size={IconSize.XS} tone={locationIcon.tone} />
               <span className="text-caption truncate">
-                {scope === ScopeFilter.HOME || suggestion.scope === ScopeFilter.HOME
+                {effectiveLocationScope === ScopeFilter.HOME
                   ? getHomeSpaceDisplay(suggestion.venueOrPlace)
                   : suggestion.venueOrPlace}
               </span>

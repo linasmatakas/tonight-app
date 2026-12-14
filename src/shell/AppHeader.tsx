@@ -26,11 +26,12 @@ export function AppHeader() {
   const canSetupNotifications = !user?.notificationsEnabled;
   const notificationLabel = canSetupNotifications ? 'Set up evening reminders' : 'Evening push reminders';
   const isAnonymous = user?.useAlias !== false;
-  const userDisplayName = !user
-    ? 'Guest'
-    : isAnonymous
+  let userDisplayName = 'Guest';
+  if (user) {
+    userDisplayName = isAnonymous
       ? user.anonymousAlias || 'Member'
       : user.displayName || user.email?.split('@')[0] || 'Member';
+  }
 
   const actionOpenCitySelector = () => {
     openModal(ModalType.CITY_SELECTOR);

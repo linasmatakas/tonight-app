@@ -57,6 +57,45 @@ function CassetteReelRing({ tone, rolling, fast }: CassetteReelRingProps) {
   );
 }
 
+const RIGHT_REEL_CONFIG: Record<FeedWaveStatus, { label: string; icon: typeof ArrowUp }> = {
+  [FeedWaveStatus.COMPLETE]: { label: 'Back to top', icon: ArrowUp },
+  [FeedWaveStatus.ERROR]: { label: 'Retry wave', icon: RotateCcw },
+  [FeedWaveStatus.COUNTDOWN]: { label: 'Skip wait', icon: FastForward },
+  [FeedWaveStatus.PAUSED]: { label: 'Load next wave', icon: FastForward },
+  [FeedWaveStatus.LOADING]: { label: 'Load next wave', icon: FastForward },
+  [FeedWaveStatus.IDLE]: { label: 'Load next wave', icon: FastForward },
+};
+
+function getLeftReelState(status: FeedWaveStatus, isPaused: boolean): { label: string; className: string } {
+  if (status === FeedWaveStatus.COMPLETE) {
+    return {
+      label: 'All plans loaded',
+      className: 'bg-surface-secondary text-content-muted opacity-50',
+    };
+  }
+  if (isPaused) {
+    return {
+      label: 'Resume auto-load',
+      className: 'bg-accent-fill text-content-on-accent hover:bg-accent-fill-hover neon-glow-accent',
+    };
+  }
+  return {
+    label: 'Pause auto-load',
+    className: 'bg-accent-surface text-accent-content hover:bg-accent-surface-hover',
+  };
+}
+
+function getStatusDotTone(status: FeedWaveStatus): DotTone {
+  switch (status) {
+    case FeedWaveStatus.ERROR:
+      return DotTone.DANGER;
+    case FeedWaveStatus.PAUSED:
+      return DotTone.WARNING;
+    default:
+      return DotTone.ACCENT;
+  }
+}
+
 interface FeedWaveDockProps {
   loadedCount: number;
   totalCount: number;
@@ -127,18 +166,8 @@ export function FeedWaveDock({
   const showLeftReel = status !== FeedWaveStatus.ERROR;
   const showRightReel = hasNextPage || loadedWavesCount > 1;
 
-  const rightLabel =
-    status === FeedWaveStatus.COMPLETE
-      ? 'Back to top'
-      : status === FeedWaveStatus.ERROR
-        ? 'Retry wave'
-        : status === FeedWaveStatus.COUNTDOWN
-          ? 'Skip wait'
-          : 'Load next wave';
-
-  const rightIcon =
-    status === FeedWaveStatus.COMPLETE ? ArrowUp : status === FeedWaveStatus.ERROR ? RotateCcw : FastForward;
-
+  const { label: rightLabel, icon: rightIcon } = RIGHT_REEL_CONFIG[status];
+  const leftReelState = getLeftReelState(status, isPaused);
   const actionRightPrimary = status === FeedWaveStatus.COMPLETE ? actionBackToTop : actionLoadNow;
 
   return (
@@ -216,36 +245,14 @@ export function FeedWaveDock({
               {showLeftReel ? (
                 <div className="relative flex items-center justify-center">
                   <CassetteReelRing tone={CassetteReelTone.CYAN} rolling={isTapeRolling} fast={isTapeFast} />
-                  <Tooltip
-                    placement={TooltipPlacement.TOP}
-                    content={
-                      status === FeedWaveStatus.COMPLETE
-                        ? 'All plans loaded'
-                        : isPaused
-                          ? 'Resume auto-load'
-                          : 'Pause auto-load'
-                    }
-                  >
+                  <Tooltip placement={TooltipPlacement.TOP} content={leftReelState.label}>
                     <IconButton
                       variant={ButtonVariant.GHOST}
                       size={ButtonSize.LG}
                       disabled={isLeftDisabled}
                       onClick={actionTogglePause}
-                      aria-label={
-                        status === FeedWaveStatus.COMPLETE
-                          ? 'All plans loaded'
-                          : isPaused
-                            ? 'Resume auto-load'
-                            : 'Pause auto-load'
-                      }
-                      className={cn(
-                        'rounded-full',
-                        status === FeedWaveStatus.COMPLETE
-                          ? 'bg-surface-secondary text-content-muted opacity-50'
-                          : isPaused
-                            ? 'bg-accent-fill text-content-on-accent hover:bg-accent-fill-hover neon-glow-accent'
-                            : 'bg-accent-surface text-accent-content hover:bg-accent-surface-hover',
-                      )}
+                      aria-label={leftReelState.label}
+                      className={cn('rounded-full', leftReelState.className)}
                       icon={<Icon icon={isPaused && hasNextPage ? Play : Pause} size={IconSize.MD} />}
                     />
                   </Tooltip>
@@ -299,13 +306,7 @@ export function FeedWaveDock({
                 {status !== FeedWaveStatus.LOADING && status !== FeedWaveStatus.COMPLETE && (
                   <Dot
                     size={DotSize.XS}
-                    tone={
-                      status === FeedWaveStatus.ERROR
-                        ? DotTone.DANGER
-                        : status === FeedWaveStatus.PAUSED
-                          ? DotTone.WARNING
-                          : DotTone.ACCENT
-                    }
+                    tone={getStatusDotTone(status)}
                     pulse={status === FeedWaveStatus.COUNTDOWN && !isHovered}
                   />
                 )}

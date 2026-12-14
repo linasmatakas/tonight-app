@@ -29,6 +29,34 @@ import {
 } from '#shared/utils/notificationMessage';
 import { NotificationToggleOutcome, useNotificationSettings } from '../state/useNotificationSettings';
 
+function getPushStatusMeta(
+  isEnabled: boolean,
+  permissionState: NotificationPermissionState,
+): { icon: typeof Bell; tone: IconTone; title: string; description: string } {
+  if (isEnabled && permissionState === NotificationPermissionState.GRANTED) {
+    return {
+      icon: CheckCircle2,
+      tone: IconTone.SUCCESS,
+      title: 'Push Reminders: Active',
+      description: 'System browser alerts will trigger at your chosen check-in time.',
+    };
+  }
+  if (isEnabled) {
+    return {
+      icon: AlertCircle,
+      tone: IconTone.WARNING,
+      title: 'Push Reminders: Enabled on Account',
+      description: `Reminders scheduled on server. (Browser permission: ${permissionState})`,
+    };
+  }
+  return {
+    icon: Bell,
+    tone: IconTone.MUTED,
+    title: 'Push Reminders: Disabled',
+    description: "Turn on to get reminders when tonight's activities go live.",
+  };
+}
+
 export type NotificationModalProps = BaseModalProps<NotificationModalPayload>;
 
 export function NotificationModal({ isOpen, onClose, onExitComplete }: NotificationModalProps) {
@@ -58,6 +86,7 @@ export function NotificationModal({ isOpen, onClose, onExitComplete }: Notificat
   });
 
   const formattedReminderTime = formatReminderTime(reminderTime);
+  const pushStatus = getPushStatusMeta(isEnabled, permissionState);
 
   const actionSignInToEnable = async () => {
     await requireAuth(AuthPromptReason.GENERAL);
@@ -224,30 +253,10 @@ export function NotificationModal({ isOpen, onClose, onExitComplete }: Notificat
           <Card compact>
             <Row between lg>
               <Row md className="min-w-0 flex-1">
-                {isEnabled ? (
-                  permissionState === NotificationPermissionState.GRANTED ? (
-                    <Icon icon={CheckCircle2} size={IconSize.MD} tone={IconTone.SUCCESS} />
-                  ) : (
-                    <Icon icon={AlertCircle} size={IconSize.MD} tone={IconTone.WARNING} />
-                  )
-                ) : (
-                  <Icon icon={Bell} size={IconSize.MD} tone={IconTone.MUTED} />
-                )}
+                <Icon icon={pushStatus.icon} size={IconSize.MD} tone={pushStatus.tone} />
                 <Stack none className="min-w-0 flex-1">
-                  <span className="text-body-strong">
-                    {isEnabled
-                      ? permissionState === NotificationPermissionState.GRANTED
-                        ? 'Push Reminders: Active'
-                        : 'Push Reminders: Enabled on Account'
-                      : 'Push Reminders: Disabled'}
-                  </span>
-                  <p className="text-caption leading-normal">
-                    {isEnabled
-                      ? permissionState === NotificationPermissionState.GRANTED
-                        ? 'System browser alerts will trigger at your chosen check-in time.'
-                        : `Reminders scheduled on server. (Browser permission: ${permissionState})`
-                      : "Turn on to get reminders when tonight's activities go live."}
-                  </p>
+                  <span className="text-body-strong">{pushStatus.title}</span>
+                  <p className="text-caption leading-normal">{pushStatus.description}</p>
                 </Stack>
               </Row>
               <Button

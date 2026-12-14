@@ -55,7 +55,12 @@ export const evaluatePassword = (password: string): PasswordValidationResult => 
   ];
 
   const metCount = rules.filter((r) => r.met).length;
-  const score = trimmed.length === 0 ? 0 : metCount === 4 && trimmed.length >= 12 ? 4 : Math.min(metCount, 3);
+  let score = Math.min(metCount, 3);
+  if (trimmed.length === 0) {
+    score = 0;
+  } else if (metCount === 4 && trimmed.length >= 12) {
+    score = 4;
+  }
   const strengthLabel = STRENGTH_LABELS_BY_SCORE[score] ?? PasswordStrengthLabel.TOO_WEAK;
 
   let errorMessage: string | undefined;

@@ -34,6 +34,17 @@ export const DomainRoutesStrip: React.FC<DomainRoutesStripProps> = ({ domainKey,
           const isModal = route.presentation === RoutePresentation.MODAL;
           const isSelected = selectedNodeId === route.targetNodeId;
 
+          let routeCardClass: string;
+          if (isSelected) {
+            routeCardClass = isModal
+              ? 'border-fuchsia-400/80 bg-fuchsia-950/35 ring-1 ring-fuchsia-400/30'
+              : 'border-sky-400/80 bg-sky-950/40 ring-1 ring-sky-400/30';
+          } else {
+            routeCardClass = isModal
+              ? 'border-fuchsia-500/30 bg-zinc-900/85 hover:border-fuchsia-400/70'
+              : 'border-sky-500/30 bg-zinc-900/85 hover:border-sky-400/70';
+          }
+
           return (
             <button
               key={route.id}
@@ -41,15 +52,7 @@ export const DomainRoutesStrip: React.FC<DomainRoutesStripProps> = ({ domainKey,
               type="button"
               onClick={actions.actionSelectNode(route.targetNodeId)}
               title={`${route.title} — mounts ${route.componentFile}`}
-              className={`w-full rounded-md border px-2 py-1.5 text-left transition-colors cursor-pointer ${
-                isSelected
-                  ? isModal
-                    ? 'border-fuchsia-400/80 bg-fuchsia-950/35 ring-1 ring-fuchsia-400/30'
-                    : 'border-sky-400/80 bg-sky-950/40 ring-1 ring-sky-400/30'
-                  : isModal
-                    ? 'border-fuchsia-500/30 bg-zinc-900/85 hover:border-fuchsia-400/70'
-                    : 'border-sky-500/30 bg-zinc-900/85 hover:border-sky-400/70'
-              }`}
+              className={`w-full rounded-md border px-2 py-1.5 text-left transition-colors cursor-pointer ${routeCardClass}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1 min-w-0">

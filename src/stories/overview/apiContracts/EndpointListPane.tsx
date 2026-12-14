@@ -15,6 +15,19 @@ import {
   formatRequestSchemasSummary,
 } from './apiContractsUiUtils';
 
+function renderEndpointSchemaTag(
+  server: { validationMode: ServerValidationMode; responseZodSchemaName?: string },
+  reqSchemaSummary: string,
+) {
+  if (server.validationMode === ServerValidationMode.ZOD_SCHEMA) {
+    return <span className="text-sky-400">Payload ({reqSchemaSummary})</span>;
+  }
+  if (server.responseZodSchemaName) {
+    return <span className="text-emerald-400">Response ({server.responseZodSchemaName})</span>;
+  }
+  return <span className="text-zinc-500">No request input</span>;
+}
+
 export interface EndpointListPaneProps {
   groupedByDomain: Array<[ApiEndpointDomain, ApiEndpointContractItem[]]>;
   domainLabels?: Partial<Record<ApiEndpointDomain, string>>;
@@ -97,13 +110,7 @@ export const EndpointListPane: React.FC<EndpointListPaneProps> = ({
                         <>
                           <span className={AUTH_TEXT_COLORS[server.authPolicy]}>{AUTH_LABELS[server.authPolicy]}</span>
                           <span aria-hidden="true">·</span>
-                          {server.validationMode === ServerValidationMode.ZOD_SCHEMA ? (
-                            <span className="text-sky-400">Payload ({reqSchemaSummary})</span>
-                          ) : server.responseZodSchemaName ? (
-                            <span className="text-emerald-400">Response ({server.responseZodSchemaName})</span>
-                          ) : (
-                            <span className="text-zinc-500">No request input</span>
-                          )}
+                          {renderEndpointSchemaTag(server, reqSchemaSummary)}
                         </>
                       ) : (
                         <span className="text-rose-400">Missing on server</span>

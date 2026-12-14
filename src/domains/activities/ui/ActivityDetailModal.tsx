@@ -58,16 +58,16 @@ export function ActivityDetailModalDialog({
   };
 
   const hasActivity = !loading && !isNotFound && !loadError && Boolean(activity);
+  let modalTitle: string | undefined;
+  if (loading) {
+    modalTitle = 'Loading plan...';
+  } else if (!hasActivity) {
+    modalTitle = 'Plan unavailable';
+  }
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      onExitComplete={onExitComplete}
-      maxWidth={ModalMaxWidth.XL}
-      title={loading ? 'Loading plan...' : !hasActivity ? 'Plan unavailable' : undefined}
-    >
-      {loading ? (
+  const renderBody = (): React.ReactNode => {
+    if (loading) {
+      return (
         <Stack md>
           <Row sm>
             <Skeleton className="h-6 w-28 rounded-full" />
@@ -76,7 +76,11 @@ export function ActivityDetailModalDialog({
           <Skeleton className="h-20 w-full rounded-control" />
           <Skeleton className="h-12 w-full rounded-control" />
         </Stack>
-      ) : isNotFound ? (
+      );
+    }
+
+    if (isNotFound) {
+      return (
         <EmptyState
           icon={<Icon icon={Compass} size={IconSize.XL} tone={IconTone.ACCENT} />}
           title="We couldn't find this tonight plan"
@@ -86,7 +90,11 @@ export function ActivityDetailModalDialog({
             onClick: onClose,
           }}
         />
-      ) : loadError || !activity ? (
+      );
+    }
+
+    if (loadError || !activity) {
+      return (
         <EmptyState
           icon={<Icon icon={AlertTriangle} size={IconSize.XL} tone={IconTone.DANGER} />}
           title="Couldn’t load this tonight plan"
@@ -102,16 +110,30 @@ export function ActivityDetailModalDialog({
             onClick: onClose,
           }}
         />
-      ) : (
-        <ActivityCard
-          activity={activity}
-          mode={ActivityCardMode.DETAIL}
-          isDoingThis={isActivityInTonightItinerary(activity, itineraryLookup)}
-          canPlanMore={mySlotsRemaining > 0}
-          isAuthenticated={Boolean(user)}
-          onTogglePlusOne={actionTogglePlusOne}
-        />
-      )}
+      );
+    }
+
+    return (
+      <ActivityCard
+        activity={activity}
+        mode={ActivityCardMode.DETAIL}
+        isDoingThis={isActivityInTonightItinerary(activity, itineraryLookup)}
+        canPlanMore={mySlotsRemaining > 0}
+        isAuthenticated={Boolean(user)}
+        onTogglePlusOne={actionTogglePlusOne}
+      />
+    );
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      onExitComplete={onExitComplete}
+      maxWidth={ModalMaxWidth.XL}
+      title={modalTitle}
+    >
+      {renderBody()}
     </Modal>
   );
 }

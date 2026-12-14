@@ -50,15 +50,21 @@ export function VenueMapCanvas({
 
   const isBusyLookup = isResolvingCitySwitch || isReverseGeocoding;
 
-  const statusText = isResolvingCitySwitch
-    ? 'Checking venue city...'
-    : isReverseGeocoding
-      ? 'Finding street address...'
-      : wasClampedToCity
-        ? `Pin kept inside ${city} area`
-        : `${city} area`;
+  let statusText = `${city} area`;
+  if (isResolvingCitySwitch) {
+    statusText = 'Checking venue city...';
+  } else if (isReverseGeocoding) {
+    statusText = 'Finding street address...';
+  } else if (wasClampedToCity) {
+    statusText = `Pin kept inside ${city} area`;
+  }
 
-  const leadingTip = isPinLocked ? 'Venue pin locked' : hasPin ? 'Drag pin to move' : undefined;
+  let leadingTip: string | undefined;
+  if (isPinLocked) {
+    leadingTip = 'Venue pin locked';
+  } else if (hasPin) {
+    leadingTip = 'Drag pin to move';
+  }
 
   return (
     <div

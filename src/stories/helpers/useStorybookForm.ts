@@ -51,11 +51,14 @@ export function useStorybookForm<TProps extends StorybookFormControlArgs<unknown
     });
   }, [isBooleanField, required, maxLength, requiredMessage, maxLengthMessage]);
 
-  const resolvedValue = isBooleanField
-    ? Boolean(value ?? options?.defaultValue ?? false)
-    : value !== undefined
-      ? String(value)
-      : (options?.defaultValue as string | undefined);
+  let resolvedValue: boolean | string | undefined;
+  if (isBooleanField) {
+    resolvedValue = Boolean(value ?? options?.defaultValue ?? false);
+  } else if (value !== undefined) {
+    resolvedValue = String(value);
+  } else {
+    resolvedValue = options?.defaultValue as string | undefined;
+  }
 
   const form = useAppForm<{ field: string }>({
     schema: schema as unknown as UseAppFormOptions<{ field: string }>['schema'],

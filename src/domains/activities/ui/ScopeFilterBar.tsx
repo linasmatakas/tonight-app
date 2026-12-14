@@ -213,6 +213,13 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
     />
   );
 
+  let pastToggleLabel = 'Include past night';
+  if (isMobile) {
+    pastToggleLabel = 'Past';
+  } else if (activePast) {
+    pastToggleLabel = 'Showing Past';
+  }
+
   const pastToggleNode = (
     <SelectableItem
       role={SelectableItemRole.CHECKBOX}
@@ -220,12 +227,27 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
       isSelected={activePast}
       onClick={actionTogglePast}
       icon={<Icon icon={History} size={IconSize.XS} />}
-      label={isMobile ? 'Past' : activePast ? 'Showing Past' : 'Include past night'}
+      label={pastToggleLabel}
       title={activePast ? 'Hide past archived plans' : 'Show past plans'}
       className={cn('rounded-full py-0.5 text-micro', isMobile && 'shrink-0')}
       accentColor="bg-warning-surface border-warning-line text-warning-content hover:border-warning-fill"
     />
   );
+
+  const renderRightControls = (): React.ReactNode => {
+    if (isMobile) {
+      return pastToggleNode;
+    }
+    if (isDesktop) {
+      return (
+        <Row wrap sm>
+          {timeWindowControlNode}
+          {viewControlNode}
+        </Row>
+      );
+    }
+    return timeWindowControlNode;
+  };
 
   return (
     <Form onSubmit={actionSubmitFilters} className="gap-0">
@@ -294,16 +316,7 @@ export function ScopeFilterBar({ activitiesCount }: ScopeFilterBarProps) {
               {!isMobile && pastToggleNode}
             </Row>
 
-            {isMobile ? (
-              pastToggleNode
-            ) : isDesktop ? (
-              <Row wrap sm>
-                {timeWindowControlNode}
-                {viewControlNode}
-              </Row>
-            ) : (
-              timeWindowControlNode
-            )}
+            {renderRightControls()}
           </Row>
 
           {/* Compact bottom utility row on mobile & tablet: Time (mobile) + Sort (left) + Cards/Map (right) */}

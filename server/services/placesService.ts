@@ -320,7 +320,14 @@ async function fetchOpenMeteoCities(query: string): Promise<RankedCityItem[]> {
         return undefined;
       }
       const pop = item.population ?? 0;
-      const importance = pop >= 500_000 ? 4 : pop >= 100_000 ? 3 : pop >= 20_000 ? 2 : 1;
+      let importance = 1;
+      if (pop >= 500_000) {
+        importance = 4;
+      } else if (pop >= 100_000) {
+        importance = 3;
+      } else if (pop >= 20_000) {
+        importance = 2;
+      }
       return {
         city: cityName,
         region: stateName || cityName,
@@ -390,7 +397,12 @@ export async function autocompleteCities(
               }
 
               const osmVal = (props.osm_value || '').toLowerCase();
-              const importance = osmVal === 'city' ? 3 : osmVal === 'town' ? 2 : 1;
+              let importance = 1;
+              if (osmVal === 'city') {
+                importance = 3;
+              } else if (osmVal === 'town') {
+                importance = 2;
+              }
 
               const displayName = formatCityDisplayName(cityName, stateName, countryName);
               return {

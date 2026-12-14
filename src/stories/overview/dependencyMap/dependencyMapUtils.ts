@@ -355,12 +355,15 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
   if (node.category === SrcLayerCategory.SHELL) {
     return {
       folderPrefix: 'src/App.tsx + src/shell/',
-      fileEntries: files.map((f) =>
-        toEntry(
-          f,
-          f.startsWith('src/shell/') ? f.slice('src/shell/'.length) : f.startsWith('src/') ? f.slice('src/'.length) : f,
-        ),
-      ),
+      fileEntries: files.map((f) => {
+        let shortName = f;
+        if (f.startsWith('src/shell/')) {
+          shortName = f.slice('src/shell/'.length);
+        } else if (f.startsWith('src/')) {
+          shortName = f.slice('src/'.length);
+        }
+        return toEntry(f, shortName);
+      }),
     };
   }
 
@@ -396,6 +399,21 @@ export function extractFolderPrefixAndFiles(node: SrcGraphNode): {
   };
 }
 
+function resolveFlexWeight(
+  count: number,
+  highThreshold: number,
+  midThreshold: number,
+  tiers: [string, string, string],
+): string {
+  if (count > highThreshold) {
+    return tiers[0];
+  }
+  if (count > midThreshold) {
+    return tiers[1];
+  }
+  return tiers[2];
+}
+
 export function computeInspectorFlexWeights(params: {
   fileAndViolationWeight: number;
   usedByCount: number;
@@ -407,12 +425,13 @@ export function computeInspectorFlexWeights(params: {
 } {
   const { fileAndViolationWeight, usedByCount, dependsOnCount } = params;
 
-  const col1FlexWeight =
-    fileAndViolationWeight > 8 ? 'lg:flex-[1.6]' : fileAndViolationWeight > 3 ? 'lg:flex-[1.3]' : 'lg:flex-[1.1]';
-
-  const col2FlexWeight = usedByCount > 8 ? 'lg:flex-[1.8]' : usedByCount > 3 ? 'lg:flex-[1.3]' : 'lg:flex-[0.9]';
-
-  const col3FlexWeight = dependsOnCount > 10 ? 'lg:flex-[2.2]' : dependsOnCount > 4 ? 'lg:flex-[1.5]' : 'lg:flex-[1]';
+  const col1FlexWeight = resolveFlexWeight(fileAndViolationWeight, 8, 3, [
+    'lg:flex-[1.6]',
+    'lg:flex-[1.3]',
+    'lg:flex-[1.1]',
+  ]);
+  const col2FlexWeight = resolveFlexWeight(usedByCount, 8, 3, ['lg:flex-[1.8]', 'lg:flex-[1.3]', 'lg:flex-[0.9]']);
+  const col3FlexWeight = resolveFlexWeight(dependsOnCount, 10, 4, ['lg:flex-[2.2]', 'lg:flex-[1.5]', 'lg:flex-[1]']);
 
   return { col1FlexWeight, col2FlexWeight, col3FlexWeight };
 }
@@ -481,15 +500,14 @@ export function computeConnectorBezierLines(params: {
       d = `M ${startX} ${startY} C ${ctrl1X} ${startY}, ${ctrl2X} ${endY}, ${endX} ${endY}`;
     }
 
-    const relation: ConnectorRelation = edge.isViolation
-      ? isConnectedToSelected
-        ? ConnectorRelation.VIOLATION_ACTIVE
-        : ConnectorRelation.VIOLATION_AMBIENT
-      : isIncomingToSelected
-        ? ConnectorRelation.USED_BY
-        : isOutgoingFromSelected
-          ? ConnectorRelation.DEPENDS_ON
-          : ConnectorRelation.AMBIENT;
+    let relation: ConnectorRelation = ConnectorRelation.AMBIENT;
+    if (edge.isViolation) {
+      relation = isConnectedToSelected ? ConnectorRelation.VIOLATION_ACTIVE : ConnectorRelation.VIOLATION_AMBIENT;
+    } else if (isIncomingToSelected) {
+      relation = ConnectorRelation.USED_BY;
+    } else if (isOutgoingFromSelected) {
+      relation = ConnectorRelation.DEPENDS_ON;
+    }
 
     nextLines.push({
       id: edge.id,

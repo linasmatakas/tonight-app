@@ -177,6 +177,31 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
     clearPin();
   };
 
+  const renderEmptyStateMessage = (): React.ReactNode => {
+    if (isPinLocked) {
+      return 'Venue pinned. Type to search a different place or clear to reset.';
+    }
+    if (activeVenue.trim().length > 0) {
+      return (
+        <div className="py-1 text-center">
+          <Stack center sm>
+            <span className="text-body-muted truncate">No match for "{activeVenue}"</span>
+            <Button
+              type="button"
+              variant={ButtonVariant.PRIMARY}
+              size={ButtonSize.XS}
+              leftIcon={<Icon icon={Check} size={IconSize.XS} />}
+              onClick={actionCustomUse}
+            >
+              Use "{activeVenue}"
+            </Button>
+          </Stack>
+        </div>
+      );
+    }
+    return 'Search any venue, restaurant, or landmark...';
+  };
+
   return (
     <Stack sm>
       {/* Free Search Autocomplete Input */}
@@ -196,28 +221,7 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
         isLoading={isSearchingLive || isResolvingCitySwitch}
         searchError={liveSearchError ? 'Live search unavailable' : undefined}
         onRetrySearch={actionRetryLiveSearch}
-        emptyStateMessage={
-          isPinLocked ? (
-            'Venue pinned. Type to search a different place or clear to reset.'
-          ) : activeVenue.trim().length > 0 ? (
-            <div className="py-1 text-center">
-              <Stack center sm>
-                <span className="text-body-muted truncate">No match for "{activeVenue}"</span>
-                <Button
-                  type="button"
-                  variant={ButtonVariant.PRIMARY}
-                  size={ButtonSize.XS}
-                  leftIcon={<Icon icon={Check} size={IconSize.XS} />}
-                  onClick={actionCustomUse}
-                >
-                  Use "{activeVenue}"
-                </Button>
-              </Stack>
-            </div>
-          ) : (
-            'Search any venue, restaurant, or landmark...'
-          )
-        }
+        emptyStateMessage={renderEmptyStateMessage()}
         placeholder={`Search any venue, restaurant, bar, address, or landmark in ${city}...`}
         leftElement={
           isSearchingLive || isResolvingCitySwitch ? (

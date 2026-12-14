@@ -128,14 +128,14 @@ function mergeDomainGroupNode(
   };
 
   const meta = kindMeta[kind];
-  const scopeStatus =
-    kind === DomainGroupKind.UI
-      ? ScopeHealthStatus.CONSUMER
-      : usedByIds.length === 0
-        ? ScopeHealthStatus.UNUSED
-        : usedByIds.length === 1
-          ? ScopeHealthStatus.SINGLE_CALLER
-          : ScopeHealthStatus.SHARED;
+  let scopeStatus = ScopeHealthStatus.SHARED;
+  if (kind === DomainGroupKind.UI) {
+    scopeStatus = ScopeHealthStatus.CONSUMER;
+  } else if (usedByIds.length === 0) {
+    scopeStatus = ScopeHealthStatus.UNUSED;
+  } else if (usedByIds.length === 1) {
+    scopeStatus = ScopeHealthStatus.SINGLE_CALLER;
+  }
 
   return {
     id,

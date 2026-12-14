@@ -66,6 +66,32 @@ interface SlotCardAnimationContext {
   skipEnter: boolean;
 }
 
+function resolveSlotEnterTransition(ctx: SlotCardAnimationContext) {
+  if (ctx.slideFromX || ctx.slideFromY) {
+    return SLOT_TRANSITION;
+  }
+  if (ctx.skipEnter) {
+    return { duration: 0 };
+  }
+  return { ...SLOT_TRANSITION, delay: NEW_SLOT_ENTER_DELAY };
+}
+
+function resolveSlotSlideOffset(
+  activityId: number | undefined,
+  lastMove: LastSlotMove | undefined,
+): string | undefined {
+  if (activityId === undefined || !lastMove) {
+    return undefined;
+  }
+  if (activityId === lastMove.movedId) {
+    return lastMove.delta > 0 ? SLIDE_OFFSET_FORWARD : SLIDE_OFFSET_BACKWARD;
+  }
+  if (activityId === lastMove.swappedId) {
+    return lastMove.delta > 0 ? SLIDE_OFFSET_BACKWARD : SLIDE_OFFSET_FORWARD;
+  }
+  return undefined;
+}
+
 const slotCardVariants = {
   initial: (ctx: SlotCardAnimationContext) => {
     if (ctx.slideFromX || ctx.slideFromY) {
@@ -86,12 +112,7 @@ const slotCardVariants = {
     scale: 1,
     x: 0,
     y: 0,
-    transition:
-      ctx.slideFromX || ctx.slideFromY
-        ? SLOT_TRANSITION
-        : ctx.skipEnter
-          ? { duration: 0 }
-          : { ...SLOT_TRANSITION, delay: NEW_SLOT_ENTER_DELAY },
+    transition: resolveSlotEnterTransition(ctx),
   }),
   exit: (ctx: SlotCardAnimationContext) =>
     ctx.isMoveExit
@@ -238,6 +259,109 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
     });
   };
 
+  const renderSlotsGrid = (): React.ReactNode => {
+    if (loading) {
+      return (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-busy="true" aria-label="Loading tonight itinerary">
+          {slots.map((index) => (
+            <Card key={index} compact className="min-h-[125px]">
+              <Stack md between className="h-full">
+                <Stack sm>
+                  <Row between>
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Row xs>
+                      <Skeleton className="h-6 w-6 rounded-compact" />
+                      <Skeleton className="h-6 w-6 rounded-compact" />
+                    </Row>
+                  </Row>
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-3.5 w-3/5" />
+                </Stack>
+                <Row between>
+                  <Skeleton className="h-3.5 w-24" />
+                  <Skeleton className="h-5 w-14" />
+                </Row>
+              </Stack>
+            </Card>
+          ))}
+        </div>
+      );
+    }
+
+    if (loadError) {
+      return (
+        <Notice variant={NoticeVariant.DANGER} title="Couldn’t load your tonight itinerary">
+          <Row between wrap sm>
+            <span>{loadError}</span>
+            <Button
+              variant={ButtonVariant.SECONDARY}
+              size={ButtonSize.XS}
+              isLoading={isFetching}
+              leftIcon={<Icon icon={RotateCcw} size={IconSize.XS} />}
+              onClick={actionRetryItinerary}
+            >
+              {isFetching ? 'Retrying...' : 'Retry'}
+            </Button>
+          </Row>
+        </Notice>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {slots.map((index) => {
+          const activity = slotActivities[index];
+          const slotNumber = index + 1;
+          const slideOffset = resolveSlotSlideOffset(activity?.id, lastMove);
+          const animationContext: SlotCardAnimationContext = {
+            slideFromX: lastMove?.axis === MoveAxis.X ? slideOffset : undefined,
+            slideFromY: lastMove?.axis === MoveAxis.Y ? slideOffset : undefined,
+            isMoveExit: Boolean(lastMove && (lastMove.fromSlot === slotNumber || lastMove.toSlot === slotNumber)),
+            skipEnter: !hasHydrated,
+          };
+
+          return (
+            <div key={slotNumber} className="relative min-h-[125px]">
+              <EmptySlotCard
+                isGuest={isGuest}
+                isOccupied={Boolean(activity)}
+                onClick={actionClickEmptySlot(slotNumber)}
+              />
+
+              <AnimatePresence mode="popLayout" initial={false} custom={animationContext}>
+                {activity && (
+                  <motion.div
+                    key={activity.id}
+                    custom={animationContext}
+                    variants={slotCardVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    className="relative z-10 h-full"
+                  >
+                    <FilledSlotCard
+                      activity={activity}
+                      canMovePrevious={index > 0}
+                      canMoveNext={index < maxSlots - 1}
+                      isMovingSlot={isMovingSlot}
+                      isDeleting={deletingActivityIds.has(activity.id)}
+                      previousButtonRef={setMoveButtonRef(activity.id, MoveDirection.PREVIOUS)}
+                      nextButtonRef={setMoveButtonRef(activity.id, MoveDirection.NEXT)}
+                      onMovePrevious={actionMoveSlot(slotNumber, slotNumber - 1)}
+                      onMoveNext={actionMoveSlot(slotNumber, slotNumber + 1)}
+                      onOpenVenueMap={actionOpenVenueMap(activity)}
+                      onDelete={actionDeleteSlotActivity(activity.id)}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
     <Card
       variant={CardVariant.SUBTLE}
@@ -275,113 +399,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
         </div>
 
         {/* 3 Slots Grid */}
-        {loading ? (
-          <div
-            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-            aria-busy="true"
-            aria-label="Loading tonight itinerary"
-          >
-            {slots.map((index) => (
-              <Card key={index} compact className="min-h-[125px]">
-                <Stack md between className="h-full">
-                  <Stack sm>
-                    <Row between>
-                      <Skeleton className="h-5 w-20 rounded-full" />
-                      <Row xs>
-                        <Skeleton className="h-6 w-6 rounded-compact" />
-                        <Skeleton className="h-6 w-6 rounded-compact" />
-                      </Row>
-                    </Row>
-                    <Skeleton className="h-4 w-4/5" />
-                    <Skeleton className="h-3.5 w-3/5" />
-                  </Stack>
-                  <Row between>
-                    <Skeleton className="h-3.5 w-24" />
-                    <Skeleton className="h-5 w-14" />
-                  </Row>
-                </Stack>
-              </Card>
-            ))}
-          </div>
-        ) : loadError ? (
-          <Notice variant={NoticeVariant.DANGER} title="Couldn’t load your tonight itinerary">
-            <Row between wrap sm>
-              <span>{loadError}</span>
-              <Button
-                variant={ButtonVariant.SECONDARY}
-                size={ButtonSize.XS}
-                isLoading={isFetching}
-                leftIcon={<Icon icon={RotateCcw} size={IconSize.XS} />}
-                onClick={actionRetryItinerary}
-              >
-                {isFetching ? 'Retrying...' : 'Retry'}
-              </Button>
-            </Row>
-          </Notice>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {slots.map((index) => {
-              const activity = slotActivities[index];
-              const slotNumber = index + 1;
-              const slideOffset =
-                activity && lastMove
-                  ? activity.id === lastMove.movedId
-                    ? lastMove.delta > 0
-                      ? SLIDE_OFFSET_FORWARD
-                      : SLIDE_OFFSET_BACKWARD
-                    : activity.id === lastMove.swappedId
-                      ? lastMove.delta > 0
-                        ? SLIDE_OFFSET_BACKWARD
-                        : SLIDE_OFFSET_FORWARD
-                      : undefined
-                  : undefined;
-              const animationContext: SlotCardAnimationContext = {
-                slideFromX: lastMove?.axis === MoveAxis.X ? slideOffset : undefined,
-                slideFromY: lastMove?.axis === MoveAxis.Y ? slideOffset : undefined,
-                isMoveExit: Boolean(lastMove && (lastMove.fromSlot === slotNumber || lastMove.toSlot === slotNumber)),
-                skipEnter: !hasHydrated,
-              };
-
-              return (
-                <div key={slotNumber} className="relative min-h-[125px]">
-                  <EmptySlotCard
-                    isGuest={isGuest}
-                    isOccupied={Boolean(activity)}
-                    onClick={actionClickEmptySlot(slotNumber)}
-                  />
-
-                  <AnimatePresence mode="popLayout" initial={false} custom={animationContext}>
-                    {activity && (
-                      <motion.div
-                        key={activity.id}
-                        custom={animationContext}
-                        variants={slotCardVariants}
-                        initial="initial"
-                        animate="animate"
-                        exit="exit"
-                        className="relative z-10 h-full"
-                      >
-                        <FilledSlotCard
-                          activity={activity}
-                          canMovePrevious={index > 0}
-                          canMoveNext={index < maxSlots - 1}
-                          isMovingSlot={isMovingSlot}
-                          isDeleting={deletingActivityIds.has(activity.id)}
-                          previousButtonRef={setMoveButtonRef(activity.id, MoveDirection.PREVIOUS)}
-                          nextButtonRef={setMoveButtonRef(activity.id, MoveDirection.NEXT)}
-                          onMovePrevious={actionMoveSlot(slotNumber, slotNumber - 1)}
-                          onMoveNext={actionMoveSlot(slotNumber, slotNumber + 1)}
-                          onOpenVenueMap={actionOpenVenueMap(activity)}
-                          onDelete={actionDeleteSlotActivity(activity.id)}
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {renderSlotsGrid()}
       </Stack>
     </Card>
   );

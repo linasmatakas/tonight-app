@@ -238,9 +238,8 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
         </Stack>
 
         {/* Venue Autocomplete or Home Nook */}
-        {scope === PlanScope.HOME ? (
-          <HomeNookPicker {...form.getField('venueOrPlace')} />
-        ) : location ? (
+        {scope === PlanScope.HOME && <HomeNookPicker {...form.getField('venueOrPlace')} />}
+        {scope !== PlanScope.HOME && location && (
           <VenuePickerWithMap
             {...form.getField('venueOrPlace')}
             location={location}
@@ -248,7 +247,7 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
             initialLocationKind={payload?.locationKind}
             onSelectVenue={actionSelectVenue}
           />
-        ) : undefined}
+        )}
 
         {/* Time Slot & Vibe Selector */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-form">

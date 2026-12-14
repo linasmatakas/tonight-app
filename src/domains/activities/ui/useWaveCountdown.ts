@@ -109,17 +109,18 @@ export function useWaveCountdown({
     };
   }, [shouldRunCountdown, countdownDurationSec, countdownProgress]);
 
-  const status: FeedWaveStatus = !hasNextPage
-    ? FeedWaveStatus.COMPLETE
-    : isFetchingNextPage
-      ? FeedWaveStatus.LOADING
-      : fetchNextPageError
-        ? FeedWaveStatus.ERROR
-        : isPaused
-          ? FeedWaveStatus.PAUSED
-          : isCountdownArmed
-            ? FeedWaveStatus.COUNTDOWN
-            : FeedWaveStatus.IDLE;
+  let status: FeedWaveStatus = FeedWaveStatus.IDLE;
+  if (!hasNextPage) {
+    status = FeedWaveStatus.COMPLETE;
+  } else if (isFetchingNextPage) {
+    status = FeedWaveStatus.LOADING;
+  } else if (fetchNextPageError) {
+    status = FeedWaveStatus.ERROR;
+  } else if (isPaused) {
+    status = FeedWaveStatus.PAUSED;
+  } else if (isCountdownArmed) {
+    status = FeedWaveStatus.COUNTDOWN;
+  }
 
   const togglePause = useCallback(() => {
     setIsPaused((prev) => !prev);

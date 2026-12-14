@@ -18,6 +18,91 @@ import {
   WORLD_WRAP_MAX_ZOOM,
 } from './mapRendering';
 
+function resolveCellCategorySlices(cell: MapHexCell): MapHexCategorySlice[] {
+  if (cell.categoryMix && cell.categoryMix.length > 0) {
+    return cell.categoryMix;
+  }
+  if (cell.topCategory) {
+    return [{ category: cell.topCategory, share: 1 }];
+  }
+  return [{ category: MapCategoryGroup.MIXED, share: 1 }];
+}
+
+function buildHexBadgeIcon(params: {
+  useSingleRow: boolean;
+  useStacked: boolean;
+  tier: string;
+  categoryClass: string;
+  badgeTitle: string;
+  topIconHtml: string;
+  plansLabel: string;
+  goersLabel: string;
+}): L.DivIcon {
+  const { useSingleRow, useStacked, tier, categoryClass, badgeTitle, topIconHtml, plansLabel, goersLabel } = params;
+  if (useSingleRow) {
+    return L.divIcon({
+      className: 'tonight-hex-badge-host',
+      html: `
+        <div class="tonight-hex-badge tonight-hex-badge--${tier}${categoryClass}" title="${badgeTitle}">
+          ${topIconHtml}
+          <span>${plansLabel}</span>
+          <span class="tonight-hex-goers">${GOERS_MINI_SVG}<span>${goersLabel}</span></span>
+        </div>
+      `,
+      iconSize: [86, 28],
+      iconAnchor: [43, 14],
+    });
+  }
+  if (useStacked) {
+    return L.divIcon({
+      className: 'tonight-hex-badge-host',
+      html: `
+        <div class="tonight-hex-badge tonight-hex-badge--stacked tonight-hex-badge--${tier}${categoryClass}" title="${badgeTitle}">
+          <span class="tonight-hex-primary">${topIconHtml}<span>${plansLabel}</span></span>
+          <span class="tonight-hex-goers">${GOERS_MINI_SVG}<span>${goersLabel}</span></span>
+        </div>
+      `,
+      iconSize: [64, 36],
+      iconAnchor: [32, 18],
+    });
+  }
+  return L.divIcon({
+    className: 'tonight-hex-badge-host',
+    html: `
+      <div class="tonight-hex-badge tonight-hex-badge--compact tonight-hex-badge--${tier}${categoryClass}" title="${badgeTitle}">
+        <span>${plansLabel}</span>
+      </div>
+    `,
+    iconSize: [40, 24],
+    iconAnchor: [20, 12],
+  });
+}
+
+function resolvePinStateModifiers(
+  isDoing: boolean,
+  isPast: boolean,
+  isSelected: boolean,
+): { pillModifier: string; pointerModifier: string; zIndexOffset: number } {
+  let pillModifier = '';
+  let pointerModifier = '';
+  if (isDoing) {
+    pillModifier = ' tonight-pin-pill--doing';
+    pointerModifier = ' tonight-pin-pointer--doing';
+  } else if (isPast) {
+    pillModifier = ' tonight-pin-pill--past';
+    pointerModifier = ' tonight-pin-pointer--past';
+  }
+
+  let zIndexOffset = 0;
+  if (isSelected) {
+    zIndexOffset = 2000;
+  } else if (isDoing) {
+    zIndexOffset = 100;
+  }
+
+  return { pillModifier, pointerModifier, zIndexOffset };
+}
+
 export interface RenderHexGridLayerParams {
   map: L.Map;
   layerGroup: L.LayerGroup;
@@ -50,12 +135,7 @@ export function renderHexGridLayer({ map, layerGroup, cells, onSelectHex }: Rend
     const hasLeader = cell.topCategory !== undefined;
     const leaderColorGroup = cell.topCategory ? getMapColorGroup(cell.topCategory) : MapCategoryGroup.MIXED;
     const categoryClass = ` tonight-map-pin--${leaderColorGroup}`;
-    const categorySlices: MapHexCategorySlice[] =
-      cell.categoryMix && cell.categoryMix.length > 0
-        ? cell.categoryMix
-        : cell.topCategory
-          ? [{ category: cell.topCategory, share: 1 }]
-          : [{ category: MapCategoryGroup.MIXED, share: 1 }];
+    const categorySlices = resolveCellCategorySlices(cell);
     const hasPieWedges = categorySlices.length >= 2;
 
     // If 2–4 explicitly filtered categories come from the same macro group (e.g. Eat + Drink),
@@ -92,32 +172,15 @@ export function renderHexGridLayer({ map, layerGroup, cells, onSelectHex }: Rend
     const useSingleRow = singleRowWidthPx <= hexPixelWidth - 6;
     const useStacked = !useSingleRow && hexPixelRadius >= 24 && stackedWidthPx <= hexPixelWidth - 4;
 
-    const badgeHtml = useSingleRow
-      ? `
-        <div class="tonight-hex-badge tonight-hex-badge--${tier}${categoryClass}" title="${badgeTitle}">
-          ${topIconHtml}
-          <span>${plansLabel}</span>
-          <span class="tonight-hex-goers">${GOERS_MINI_SVG}<span>${goersLabel}</span></span>
-        </div>
-      `
-      : useStacked
-        ? `
-          <div class="tonight-hex-badge tonight-hex-badge--stacked tonight-hex-badge--${tier}${categoryClass}" title="${badgeTitle}">
-            <span class="tonight-hex-primary">${topIconHtml}<span>${plansLabel}</span></span>
-            <span class="tonight-hex-goers">${GOERS_MINI_SVG}<span>${goersLabel}</span></span>
-          </div>
-        `
-        : `
-          <div class="tonight-hex-badge tonight-hex-badge--compact tonight-hex-badge--${tier}${categoryClass}" title="${badgeTitle}">
-            <span>${plansLabel}</span>
-          </div>
-        `;
-
-    const badgeIcon = L.divIcon({
-      className: 'tonight-hex-badge-host',
-      html: badgeHtml,
-      iconSize: useStacked ? [64, 36] : useSingleRow ? [86, 28] : [40, 24],
-      iconAnchor: useStacked ? [32, 18] : useSingleRow ? [43, 14] : [20, 12],
+    const badgeIcon = buildHexBadgeIcon({
+      useSingleRow,
+      useStacked,
+      tier,
+      categoryClass,
+      badgeTitle,
+      topIconHtml,
+      plansLabel,
+      goersLabel,
     });
 
     for (const lngOffset of worldOffsets) {
@@ -269,18 +332,19 @@ export function renderPinMarkersLayer({
 
     const pin = group.pins[0];
     const isPast = Boolean(pin.isExpired);
-    const isDoing = !isPast && pin.hasPlusOned;
+    const isDoing = !isPast && Boolean(pin.hasPlusOned);
     const isSelected = selectedPinId === pin.id;
     const pinColorGroup = getMapColorGroup(pin.category);
     const pinIconHtml = `<span class="tonight-hex-icon"${isDoing ? ' style="color: var(--color-app-surface);"' : ''}>${getCategoryMarkerSvg(pin.category)}</span>`;
 
+    const { pillModifier, pointerModifier, zIndexOffset } = resolvePinStateModifiers(isDoing, isPast, isSelected);
     const markerHtml = `
       <div class="tonight-pin-shell">
-        <div class="tonight-pin-pill${isDoing ? ' tonight-pin-pill--doing' : isPast ? ' tonight-pin-pill--past' : ''}${isSelected ? ' tonight-pin-pill--selected' : ''}">
+        <div class="tonight-pin-pill${pillModifier}${isSelected ? ' tonight-pin-pill--selected' : ''}">
           ${pinIconHtml}
           <span>${pin.plusOnesCount}</span>
         </div>
-        <div class="tonight-pin-pointer${isDoing ? ' tonight-pin-pointer--doing' : isPast ? ' tonight-pin-pointer--past' : ''}"></div>
+        <div class="tonight-pin-pointer${pointerModifier}"></div>
       </div>
     `;
 
@@ -294,7 +358,7 @@ export function renderPinMarkersLayer({
     for (const lngOffset of worldOffsets) {
       const marker = L.marker([pin.lat, pin.lng + lngOffset], {
         icon,
-        zIndexOffset: isSelected ? 2000 : isDoing ? 100 : 0,
+        zIndexOffset,
       }).addTo(layerGroup);
 
       registerSpotMarker(group.spotKey, marker);

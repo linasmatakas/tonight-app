@@ -45,6 +45,17 @@ export interface SelectableItemProps {
  * Interactive selection primitive supporting `CARD`, `TILE`, and `CHIP` geometries
  * across `radio`, `checkbox`, `tab`, or `button` ARIA roles.
  */
+function getAriaStateProps(role: SelectableItemRole, isSelected: boolean): Record<string, boolean> {
+  switch (role) {
+    case SelectableItemRole.BUTTON:
+      return { 'aria-pressed': isSelected };
+    case SelectableItemRole.TAB:
+      return { 'aria-selected': isSelected };
+    default:
+      return { 'aria-checked': isSelected };
+  }
+}
+
 export function SelectableItem({
   ref,
   id,
@@ -69,13 +80,7 @@ export function SelectableItem({
 
   const itemRole =
     role || (variant === SelectableItemVariant.CHIP ? SelectableItemRole.CHECKBOX : SelectableItemRole.RADIO);
-  const isButton = itemRole === SelectableItemRole.BUTTON;
-  const isTab = itemRole === SelectableItemRole.TAB;
-  const ariaStateProps = isButton
-    ? { 'aria-pressed': isSelected }
-    : isTab
-      ? { 'aria-selected': isSelected }
-      : { 'aria-checked': isSelected };
+  const ariaStateProps = getAriaStateProps(itemRole, isSelected);
 
   // 1. Chip variant: compact inline pill/tag (vibes, filter tags)
   if (variant === SelectableItemVariant.CHIP) {

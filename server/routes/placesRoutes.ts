@@ -26,14 +26,19 @@ async function getCachedActiveCities(): Promise<RankedCityItem[]> {
   }
 }
 
+function parseOptionalCoord(value: number | string | undefined): number | undefined {
+  if (typeof value === 'number') {
+    return value;
+  }
+  return value ? parseFloat(value) : undefined;
+}
+
 export const placesRouter = Router();
 
 // Places Search: Google Places API (New) with resilient OpenStreetMap Photon fallback
 bindContractRoute(placesRouter, placesContracts.searchPlaces, async (_req, res, { query: parsedQuery }) => {
-  const lat =
-    typeof parsedQuery.lat === 'number' ? parsedQuery.lat : parsedQuery.lat ? parseFloat(parsedQuery.lat) : undefined;
-  const lng =
-    typeof parsedQuery.lng === 'number' ? parsedQuery.lng : parsedQuery.lng ? parseFloat(parsedQuery.lng) : undefined;
+  const lat = parseOptionalCoord(parsedQuery.lat);
+  const lng = parseOptionalCoord(parsedQuery.lng);
 
   const payload = await searchPlaces({
     query: parsedQuery.query ?? '',

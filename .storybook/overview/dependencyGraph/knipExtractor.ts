@@ -4,16 +4,19 @@ import type { KnipAuditPayload, KnipRow } from '#storybook/overview/knipTypes';
 
 function toKnipRow(rootDir: string, issue: Issue): KnipRow | undefined {
   const file = path.relative(rootDir, issue.filePath).replace(/\\/g, '/');
-  const symbol = issue.symbols
-    ? issue.symbols
-        .map((s) => s.symbol)
-        .filter(Boolean)
-        .join(' | ')
-    : issue.type === 'files'
-      ? path.basename(issue.symbol || file)
-      : issue.parentSymbol
-        ? `${issue.parentSymbol}.${issue.symbol}`
-        : issue.symbol;
+  let symbol: string;
+  if (issue.symbols) {
+    symbol = issue.symbols
+      .map((s) => s.symbol)
+      .filter(Boolean)
+      .join(' | ');
+  } else if (issue.type === 'files') {
+    symbol = path.basename(issue.symbol || file);
+  } else if (issue.parentSymbol) {
+    symbol = `${issue.parentSymbol}.${issue.symbol}`;
+  } else {
+    symbol = issue.symbol;
+  }
 
   if (!symbol) {
     return undefined;

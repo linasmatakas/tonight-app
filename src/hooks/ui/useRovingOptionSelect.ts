@@ -32,7 +32,12 @@ export const useRovingOptionSelect = <T extends string = string>({
   const selectedIndex = options.findIndex((opt) => opt.value === value && !opt.disabled);
 
   // The roving focus target: selected item if valid & enabled, otherwise the first enabled option
-  const activeFocusIndex = selectedIndex !== -1 ? selectedIndex : enabledList.length > 0 ? enabledList[0].index : -1;
+  let activeFocusIndex = -1;
+  if (selectedIndex !== -1) {
+    activeFocusIndex = selectedIndex;
+  } else if (enabledList.length > 0) {
+    activeFocusIndex = enabledList[0].index;
+  }
 
   const getTabIndex = useCallback(
     (optionValue: T, index: number): number => {
