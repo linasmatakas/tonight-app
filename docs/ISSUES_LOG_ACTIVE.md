@@ -33,13 +33,13 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Allow authors to edit their own plan **only while it has no other joiners** (`plusOnesCount <= 1` on both client and server), preventing bait-and-switch edits after others `+1`.
   - Include a lightweight preview/warning notice during creation/editing clarifying that details lock once another person joins, and disable editing with an explanatory tooltip once `plusOnesCount > 1`.
 
-## FEAT-013: Account Deletion via Anonymized Ghost User
-- **Severity**: Enhancement
-- **Area**: Auth / DB (`server/db/schema.ts`, `server/db/repositories/usersRepo.ts`, `server/routes/authRoutes.ts`, `src/domains/auth/ui/UserProfileView.tsx`)
+## FEAT-014: Harden 6-Digit Email Verification Code Limits & Memory Pruning
+- **Severity**: Enhancement / Security
+- **Area**: Auth (`server/routes/authRoutes.ts`, `src/domains/auth/ui/useEmailVerificationCode.ts`)
 - **Behavior**:
-  - Members have no self-service way to delete their account and scrub personal data.
+  - Verification codes currently allow 5 wrong attempts per code and a 30-second per-email cooldown with no hourly per-email send cap, allowing up to 120 emails/hour from distributed IPs and unbounded growth of in-memory code/cooldown maps.
 - **Expected**:
-  - Provide a confirmed "Delete Account" action in `UserProfileView` that converts the user record into an anonymized ghost/tombstone user inside a single DB transaction:
-    - Scrub all PII: replace `email` with a unique non-loginable tombstone (freeing the real email for future sign-ups), clear `displayName`, `passwordHash`, and push subscription, disable notifications, set `anonymousAlias = 'Former Night Owl'`, and mark the account deleted so login/sessions are blocked.
-    - Hard-delete all `sessions`, `verification_codes`, and `user_slots`; remove the user's `+1` from active tonight plans (decrementing `plusOnesCount`) while preserving existing/shared plans and foreign-key integrity intact (updating `usedAlias = true` / anonymized author attribution where needed).
+  - Tighten per-code lockout from 5 attempts to **3 attempts** and compare codes using `timingSafeEqual`.
+  - Align server send cooldown to **60 seconds** (matching the client timer in `useEmailVerificationCode.ts`) and enforce a **5 sends / hour per `(purpose, email)`** sliding-window cap regardless of IP.
+  - Prune expired entries and cap map size on `verificationCodes` and `verificationSendCooldowns` to prevent memory leaks from random-email spraying.
 

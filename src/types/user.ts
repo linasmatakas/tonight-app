@@ -182,3 +182,4 @@ export interface RegenerateAliasResponse {
 }
 
 export type LogoutResponse = Record<string, never>;
+export type DeleteAccountResponse = Record<string, never>;

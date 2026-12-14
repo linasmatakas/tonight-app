@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Save } from 'lucide-react';
+import { ShieldCheck, Save, Trash2 } from 'lucide-react';
 import { useAuth } from '../store/useAuth';
 import {
   AuthModalMode,
@@ -14,6 +14,7 @@ import {
 } from '#shared/types';
 import { Modal, Button, Icon, SegmentedControl, Stack, Row } from '#shared/ui';
 import { AuthSpamWarningBanner } from './AuthSpamWarningBanner';
+import { DeleteAccountForm } from './DeleteAccountForm';
 import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
 import { ResetPasswordForm } from './ResetPasswordForm';
@@ -22,6 +23,7 @@ import { UserProfileView } from './UserProfileView';
 enum AuthFormId {
   ACCOUNT = 'auth-account-form',
   PROFILE_SETTINGS = 'profile-settings-form',
+  DELETE_ACCOUNT = 'delete-account-form',
 }
 
 export type AuthModalProps = BaseModalProps<AuthModalPayload>;
@@ -34,6 +36,7 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
   // Track sub-component busy and profile dirty states
   const [isFormBusy, setIsFormBusy] = useState(false);
   const [isProfileDirty, setIsProfileDirty] = useState(false);
+  const [canConfirmDelete, setCanConfirmDelete] = useState(false);
   const [loginSubmitLabel, setLoginSubmitLabel] = useState('Sign In');
   const [carryEmail, setCarryEmail] = useState('');
   const isBusy = isFormBusy;
@@ -101,7 +104,30 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
     setMode(AuthModalMode.LOGIN);
   };
 
+  const actionOpenDeleteAccount = () => {
+    if (isBusy) {
+      return;
+    }
+    setCanConfirmDelete(false);
+    setIsFormBusy(false);
+    setMode(AuthModalMode.DELETE_ACCOUNT);
+  };
+
+  const actionBackToProfile = () => {
+    if (isBusy) {
+      return;
+    }
+    setCanConfirmDelete(false);
+    setIsFormBusy(false);
+    setMode(AuthModalMode.INFO);
+  };
+
+  const listenCanConfirmDeleteChange = (canConfirm: boolean) => {
+    setCanConfirmDelete(canConfirm);
+  };
+
   const isProfileMode = Boolean(user && !isAuthGate && mode === AuthModalMode.INFO);
+  const isDeleteAccountMode = Boolean(user && !isAuthGate && mode === AuthModalMode.DELETE_ACCOUNT);
   const isResetPasswordMode = mode === AuthModalMode.RESET_PASSWORD;
 
   return (
@@ -112,23 +138,41 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
       maxWidth={ModalMaxWidth.LG}
       icon={<Icon icon={ShieldCheck} size={IconSize.LG} />}
       title={
-        isProfileMode
-          ? 'Account & Identity Settings'
-          : isResetPasswordMode
-            ? 'Reset Password'
-            : mode === AuthModalMode.REGISTER
-              ? 'Create Account'
-              : 'Sign In to Tonight'
+        isDeleteAccountMode
+          ? 'Delete Account'
+          : isProfileMode
+            ? 'Account & Identity Settings'
+            : isResetPasswordMode
+              ? 'Reset Password'
+              : mode === AuthModalMode.REGISTER
+                ? 'Create Account'
+                : 'Sign In to Tonight'
       }
       subtitle={
-        isProfileMode
-          ? 'Manage your unique display name, unique alias, and privacy preferences.'
-          : isResetPasswordMode
-            ? 'Enter your email for a 6-digit code to choose a new password.'
-            : 'Sign in or register free to post evening plans, +1 activities, and customize your persona.'
+        isDeleteAccountMode
+          ? 'Confirm your email address to permanently scrub your personal data.'
+          : isProfileMode
+            ? 'Manage your unique display name, unique alias, and privacy preferences.'
+            : isResetPasswordMode
+              ? 'Enter your email for a 6-digit code to choose a new password.'
+              : 'Sign in or register free to post evening plans, +1 activities, and customize your persona.'
       }
       footer={
-        isProfileMode ? (
+        isDeleteAccountMode ? (
+          <Row justify={LayoutJustify.END} sm fullWidth>
+            <Button
+              type="submit"
+              form={AuthFormId.DELETE_ACCOUNT}
+              variant={ButtonVariant.DANGER}
+              size={ButtonSize.SM}
+              disabled={isBusy || !canConfirmDelete}
+              isLoading={isBusy}
+              leftIcon={<Icon icon={Trash2} size={IconSize.SM} />}
+            >
+              {isBusy ? 'Deleting...' : 'Permanently Delete Account'}
+            </Button>
+          </Row>
+        ) : isProfileMode ? (
           <Row justify={LayoutJustify.END} sm fullWidth>
             <Button
               type="submit"
@@ -164,13 +208,22 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
         )
       }
     >
-      {/* Authenticated User Profile View */}
-      {isProfileMode ? (
+      {/* Authenticated User Delete Account or Profile View */}
+      {isDeleteAccountMode ? (
+        <DeleteAccountForm
+          formId={AuthFormId.DELETE_ACCOUNT}
+          onBack={actionBackToProfile}
+          onDeleted={actionLoggedOut}
+          onSubmittingChange={listenBusyChange}
+          onCanConfirmChange={listenCanConfirmDeleteChange}
+        />
+      ) : isProfileMode ? (
         <UserProfileView
           formId={AuthFormId.PROFILE_SETTINGS}
           onSavingChange={listenBusyChange}
           onDirtyChange={listenProfileDirtyChange}
           onLoggedOut={actionLoggedOut}
+          onRequestDeleteAccount={actionOpenDeleteAccount}
         />
       ) : (
         /* Guest / Auth-Gate Flow */

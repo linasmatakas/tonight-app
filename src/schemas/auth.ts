@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   AuthUserResponse,
+  DeleteAccountResponse,
   LoginFlowMode,
   LoginResponse,
   LogoutResponse,
@@ -218,7 +219,12 @@ export const regenerateAliasResponseSchema = z.object({
   user: userSchema.optional(),
 }) satisfies z.ZodType<RegenerateAliasResponse>;
 
+export const deleteAccountRequestSchema = z.object({
+  confirmEmail: trimmedEmail('Please enter your account email address to confirm'),
+});
+
 export const logoutResponseSchema = z.object({}) satisfies z.ZodType<LogoutResponse>;
+export const deleteAccountResponseSchema = z.object({}) satisfies z.ZodType<DeleteAccountResponse>;
 
 export const authContracts = createContractGroup(ContractDomain.AUTH, '/api/auth', (r) => ({
   sendVerificationCode: r.post('/send-verification', 'Send 6-digit email verification code via Resend', {
@@ -265,5 +271,11 @@ export const authContracts = createContractGroup(ContractDomain.AUTH, '/api/auth
     auth: ContractAuthLevel.REQUIRED,
     body: updateNotificationsRequestSchema,
     response: updateNotificationsResponseSchema,
+  }),
+  deleteAccount: r.post('/delete-account', 'Delete account by scrubbing PII and anonymizing as a ghost user', {
+    auth: ContractAuthLevel.REQUIRED,
+    body: deleteAccountRequestSchema,
+    response: deleteAccountResponseSchema,
+    errorStatusCodes: [400],
   }),
 }));

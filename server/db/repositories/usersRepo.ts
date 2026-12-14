@@ -1,9 +1,11 @@
-import { and, asc, count, eq, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
-import type { NotificationPreferences, User } from '#shared/types';
+import { and, asc, count, eq, gte, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
+import { AvatarColor, type NotificationPreferences, type User } from '#shared/types';
 import type { VerifiedCityLocation } from '../../utils/cityToken';
 import { mapUserRow, normalizeAvatarColor, type DrizzleDb } from '../client';
-import { activitiesTable, usersTable } from '../schema';
+import { activitiesTable, activityPlusOnesTable, sessionsTable, userSlotsTable, usersTable } from '../schema';
 import type { CreateUserInput, UpdateUserProfilePatch } from '../storeTypes';
+
+const GHOST_USER_ALIAS = 'Former Night Owl';
 
 export class UsersRepository {
   constructor(private readonly orm: DrizzleDb) {}
@@ -22,7 +24,11 @@ export class UsersRepository {
       sql`LOWER(TRIM(${usersTable.anonymousAlias})) = ${clean}`,
       sql`LOWER(TRIM(${usersTable.displayName})) = ${clean}`,
     );
-    const whereClause = excludeUserId !== undefined ? and(ne(usersTable.id, excludeUserId), nameMatch) : nameMatch;
+    const activeCondition = isNull(usersTable.deletedAt);
+    const whereClause =
+      excludeUserId !== undefined
+        ? and(activeCondition, ne(usersTable.id, excludeUserId), nameMatch)
+        : and(activeCondition, nameMatch);
 
     const [row] = await this.orm
       .select({
@@ -60,7 +66,11 @@ export class UsersRepository {
       inArray(sql`LOWER(TRIM(${usersTable.anonymousAlias}))`, normalized),
       inArray(sql`LOWER(TRIM(${usersTable.displayName}))`, normalized),
     );
-    const whereClause = excludeUserId !== undefined ? and(ne(usersTable.id, excludeUserId), nameMatch) : nameMatch;
+    const activeCondition = isNull(usersTable.deletedAt);
+    const whereClause =
+      excludeUserId !== undefined
+        ? and(activeCondition, ne(usersTable.id, excludeUserId), nameMatch)
+        : and(activeCondition, nameMatch);
 
     const rows = await this.orm
       .select({
@@ -88,7 +98,13 @@ export class UsersRepository {
     const rows = await this.orm
       .select()
       .from(usersTable)
-      .where(and(eq(usersTable.notificationsEnabled, true), isNotNull(usersTable.notificationSettings)));
+      .where(
+        and(
+          isNull(usersTable.deletedAt),
+          eq(usersTable.notificationsEnabled, true),
+          isNotNull(usersTable.notificationSettings),
+        ),
+      );
     return rows.map((row) => mapUserRow(row));
   }
 
@@ -96,7 +112,13 @@ export class UsersRepository {
     const [row] = await this.orm
       .select({ total: count() })
       .from(usersTable)
-      .where(and(eq(usersTable.notificationsEnabled, true), isNotNull(usersTable.notificationSettings)));
+      .where(
+        and(
+          isNull(usersTable.deletedAt),
+          eq(usersTable.notificationsEnabled, true),
+          isNotNull(usersTable.notificationSettings),
+        ),
+      );
     return Number(row?.total ?? 0);
   }
 
@@ -105,7 +127,7 @@ export class UsersRepository {
     const [row] = await this.orm
       .select()
       .from(usersTable)
-      .where(sql`LOWER(${usersTable.email}) = ${cleanEmail}`)
+      .where(and(isNull(usersTable.deletedAt), sql`LOWER(${usersTable.email}) = ${cleanEmail}`))
       .limit(1);
     return row ? mapUserRow(row) : undefined;
   }
@@ -123,7 +145,7 @@ export class UsersRepository {
       return undefined;
     }
 
-    const conditions = [sql`LOWER(TRIM(${usersTable.city})) = ${cleanCity}`];
+    const conditions = [isNull(usersTable.deletedAt), sql`LOWER(TRIM(${usersTable.city})) = ${cleanCity}`];
     if (cleanRegion) {
       conditions.push(sql`LOWER(TRIM(${usersTable.cityRegion})) = ${cleanRegion}`);
     }
@@ -261,5 +283,80 @@ export class UsersRepository {
       .returning();
 
     return updated ? mapUserRow(updated) : undefined;
+  }
+
+  /**
+   * Converts a user account into an anonymized ghost/tombstone record inside a single
+   * transaction: revokes sessions, clears tonight's slots, removes active `+1`s, anonymizes
+   * authored plans, and scrubs all PII while preserving shared/historical plans and FK integrity.
+   */
+  async deleteAsGhost(userId: number, activeDate: string): Promise<boolean> {
+    return await this.orm.transaction(async (tx) => {
+      const [existing] = await tx
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(and(eq(usersTable.id, userId), isNull(usersTable.deletedAt)))
+        .limit(1);
+
+      if (!existing) {
+        return false;
+      }
+
+      // 1. Revoke all active sessions and clear user itinerary slots
+      await tx.delete(sessionsTable).where(eq(sessionsTable.userId, userId));
+      await tx.delete(userSlotsTable).where(eq(userSlotsTable.userId, userId));
+
+      // 2. Remove user's +1 from active tonight plans and decrement headcounts (keeping plans alive)
+      const activeJoinedRows = await tx
+        .select({ activityId: activityPlusOnesTable.activityId })
+        .from(activityPlusOnesTable)
+        .innerJoin(activitiesTable, eq(activityPlusOnesTable.activityId, activitiesTable.id))
+        .where(and(eq(activityPlusOnesTable.userId, userId), gte(activitiesTable.date, activeDate)));
+
+      const activeActivityIds = activeJoinedRows.map((row) => row.activityId);
+      if (activeActivityIds.length > 0) {
+        await tx
+          .delete(activityPlusOnesTable)
+          .where(
+            and(eq(activityPlusOnesTable.userId, userId), inArray(activityPlusOnesTable.activityId, activeActivityIds)),
+          );
+
+        await tx
+          .update(activitiesTable)
+          .set({ plusOnesCount: sql`GREATEST(0, ${activitiesTable.plusOnesCount} - 1)` })
+          .where(inArray(activitiesTable.id, activeActivityIds));
+      }
+
+      // 3. Anonymize author attribution across all plans authored by this user
+      await tx
+        .update(activitiesTable)
+        .set({
+          usedAlias: true,
+          anonymousAuthor: {
+            alias: GHOST_USER_ALIAS,
+            avatarColor: AvatarColor.ZINC,
+          },
+        })
+        .where(eq(activitiesTable.userId, userId));
+
+      // 4. Scrub PII on the user record and mark deleted (frees real email for future sign-ups)
+      await tx
+        .update(usersTable)
+        .set({
+          email: `deleted-${userId}@deleted.invalid`,
+          displayName: sql`NULL`,
+          anonymousAlias: GHOST_USER_ALIAS,
+          useAlias: true,
+          isEmailVerified: false,
+          avatarColor: AvatarColor.ZINC,
+          passwordHash: '',
+          notificationsEnabled: false,
+          notificationSettings: sql`NULL`,
+          deletedAt: new Date(),
+        })
+        .where(eq(usersTable.id, userId));
+
+      return true;
+    });
   }
 }

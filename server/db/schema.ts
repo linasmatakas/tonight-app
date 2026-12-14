@@ -30,6 +30,7 @@ export const usersTable = pgTable('users', {
   notificationsEnabled: boolean('notifications_enabled').notNull().default(false),
   notificationSettings: jsonb('notification_settings').$type<NotificationPreferences>(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
 });
 
 export const activitiesTable = pgTable(

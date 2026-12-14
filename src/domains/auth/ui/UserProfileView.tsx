@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, Sparkles, CheckCircle2, User as UserIcon, RefreshCw } from 'lucide-react';
+import { LogOut, Sparkles, CheckCircle2, User as UserIcon, RefreshCw, Trash2 } from 'lucide-react';
 import { useAppForm, useFormFieldValue } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
@@ -40,6 +40,7 @@ import {
 
 export interface UserProfileViewProps {
   onLoggedOut: () => void;
+  onRequestDeleteAccount?: () => void;
   formId?: string;
   onSavingChange?: (saving: boolean) => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -116,7 +117,13 @@ function ProfileIdentityCard({
   );
 }
 
-export function UserProfileView({ onLoggedOut, formId, onSavingChange, onDirtyChange }: UserProfileViewProps) {
+export function UserProfileView({
+  onLoggedOut,
+  onRequestDeleteAccount,
+  formId,
+  onSavingChange,
+  onDirtyChange,
+}: UserProfileViewProps) {
   const user = useAuth((s) => s.user);
   const updateProfile = useAuth((s) => s.updateProfile);
   const logout = useAuth((s) => s.logout);
@@ -298,6 +305,23 @@ export function UserProfileView({ onLoggedOut, formId, onSavingChange, onDirtyCh
             Must be unique across all users and cannot match anyone's display name.
           </p>
         </Stack>
+
+        {onRequestDeleteAccount && (
+          <Row between sm className="pt-2 border-t border-line-subtle">
+            <span className="text-caption text-content-muted">Want to permanently remove your account?</span>
+            <Button
+              type="button"
+              variant={ButtonVariant.DANGER}
+              size={ButtonSize.XS}
+              disabled={isDisabled}
+              onClick={onRequestDeleteAccount}
+              leftIcon={<Icon icon={Trash2} size={IconSize.XS} />}
+              className="shrink-0"
+            >
+              Delete Account
+            </Button>
+          </Row>
+        )}
       </Stack>
     </Form>
   );

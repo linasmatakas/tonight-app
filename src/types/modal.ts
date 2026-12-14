@@ -39,6 +39,7 @@ export enum AuthModalMode {
   LOGIN = 'login',
   REGISTER = 'register',
   RESET_PASSWORD = 'reset_password',
+  DELETE_ACCOUNT = 'delete_account',
 }
 
 export interface ActivityDetailModalPayload {

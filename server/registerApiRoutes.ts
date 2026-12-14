@@ -25,6 +25,7 @@ export function registerApiRoutes(app: Express): void {
   app.use(`${authContracts.mountPath}/login-code`, authCredentialsRateLimiter);
   app.use(`${authContracts.mountPath}/reset-password`, authCredentialsRateLimiter);
   app.use(`${authContracts.mountPath}/register`, authCredentialsRateLimiter);
+  app.use(`${authContracts.mountPath}/delete-account`, authCredentialsRateLimiter);
   app.use(`${suggestionsContracts.mountPath}/generate`, aiSuggestionsRateLimiter);
   app.use(placesContracts.mountPath, placesRateLimiter);
 

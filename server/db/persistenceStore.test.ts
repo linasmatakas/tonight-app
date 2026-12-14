@@ -483,4 +483,74 @@ describe('PostgresPersistenceStore', () => {
 
     expect(await store.ping()).toBe(false);
   });
+
+  it('scrubs PII, revokes sessions/slots/active +1s, and anonymizes plans in users.deleteAsGhost', async () => {
+    const deleteWhereSpy = vi.fn().mockResolvedValue(undefined);
+    const updateSetPayloads: Record<string, unknown>[] = [];
+    let selectCall = 0;
+
+    const tx = {
+      select: vi.fn(() => ({
+        from: vi.fn(() => {
+          selectCall += 1;
+          if (selectCall === 1) {
+            return {
+              where: vi.fn(() => ({
+                limit: vi.fn().mockResolvedValue([{ id: 7 }]),
+              })),
+            };
+          }
+          return {
+            innerJoin: vi.fn(() => ({
+              where: vi.fn().mockResolvedValue([{ activityId: 55 }, { activityId: 56 }]),
+            })),
+          };
+        }),
+      })),
+      delete: vi.fn(() => ({
+        where: deleteWhereSpy,
+      })),
+      update: vi.fn(() => ({
+        set: vi.fn((payload: Record<string, unknown>) => {
+          updateSetPayloads.push(payload);
+          return {
+            where: vi.fn().mockResolvedValue(undefined),
+          };
+        }),
+      })),
+    };
+
+    const fakeOrm = {
+      transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
+    };
+
+    const store = new PostgresPersistenceStore(
+      fakeOrm as unknown as ConstructorParameters<typeof PostgresPersistenceStore>[0],
+      async () => undefined,
+    );
+
+    const deleted = await store.users.deleteAsGhost(7, '2026-12-13');
+    expect(deleted).toBe(true);
+    // Deletes: sessions, user_slots, active activity_plus_ones
+    expect(deleteWhereSpy).toHaveBeenCalledTimes(3);
+    // Updates: decrement plusOnesCount, anonymize authored activities, scrub user PII
+    expect(updateSetPayloads).toHaveLength(3);
+    expect(updateSetPayloads[1]).toEqual({
+      usedAlias: true,
+      anonymousAuthor: {
+        alias: 'Former Night Owl',
+        avatarColor: AvatarColor.ZINC,
+      },
+    });
+    expect(updateSetPayloads[2]).toMatchObject({
+      email: 'deleted-7@deleted.invalid',
+      anonymousAlias: 'Former Night Owl',
+      useAlias: true,
+      isEmailVerified: false,
+      avatarColor: AvatarColor.ZINC,
+      passwordHash: '',
+      notificationsEnabled: false,
+    });
+    expect(updateSetPayloads[2].deletedAt).toBeInstanceOf(Date);
+  });
 });

@@ -1,4 +1,4 @@
-import { eq, lte } from 'drizzle-orm';
+import { and, eq, isNull, lte } from 'drizzle-orm';
 import type { User } from '#shared/types';
 import type { SessionRecord } from '../../types';
 import { mapUserRow, type DrizzleDb } from '../client';
@@ -25,7 +25,7 @@ export class SessionsRepository {
       })
       .from(sessionsTable)
       .innerJoin(usersTable, eq(sessionsTable.userId, usersTable.id))
-      .where(eq(sessionsTable.token, token))
+      .where(and(eq(sessionsTable.token, token), isNull(usersTable.deletedAt)))
       .limit(1);
 
     if (!row) {

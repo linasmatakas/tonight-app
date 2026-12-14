@@ -41,6 +41,11 @@ export const authApi = {
 
   logout: (token?: string) => api.call(authContracts.logout, { token }),
 
+  deleteAccount: (confirmEmail: string) =>
+    api.call<typeof authContracts.deleteAccount, AuthErrorPayload>(authContracts.deleteAccount, {
+      body: { confirmEmail },
+    }),
+
   autocompleteCities: (query: string, cancelGroup?: string) => {
     const trimmed = query.trim();
     return api.call(placesContracts.autocompleteCities, {

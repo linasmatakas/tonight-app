@@ -499,7 +499,7 @@ export class ActivitiesReadRepository {
           cityLng: usersTable.cityLng,
         })
         .from(usersTable)
-        .where(inArray(cityKeyExpr, normalizedCityNames))
+        .where(and(isNull(usersTable.deletedAt), inArray(cityKeyExpr, normalizedCityNames)))
         .orderBy(cityKeyExpr, regionKeyExpr, countryKeyExpr, asc(usersTable.id));
 
       for (const userRow of userCityRows) {

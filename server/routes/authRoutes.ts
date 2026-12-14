@@ -21,6 +21,7 @@ import {
   VerificationPurpose,
 } from '#shared/types';
 import { authContracts } from '#shared/schemas/auth';
+import { getUserTonightDate } from '#shared/utils/tonightCycle';
 import { bindContractRoute } from '../middleware/contractMiddleware';
 import { isProductionAppEnv } from '../utils/appEnv';
 import { verifyCityToken } from '../utils/cityToken';
@@ -31,22 +32,19 @@ const INVALID_EMAIL_CODE_ERROR = 'Invalid or expired verification code. Please c
 /** Per-(purpose, email) send cooldown timestamps so unknown emails enforce identical 429 timing. */
 const verificationSendCooldowns: Record<string, number> = {};
 
-const VERIFICATION_EMAIL_COPY: Record<
-  VerificationPurpose,
-  { subjectSuffix: string; heading: string; subtitle: string }
-> = {
+const VERIFICATION_EMAIL_COPY: Record<VerificationPurpose, { subject: string; heading: string; subtitle: string }> = {
   [VerificationPurpose.REGISTER]: {
-    subjectSuffix: 'is your Tonight verification code',
+    subject: 'Your Tonight verification code',
     heading: 'Tonight Verification',
     subtitle: 'Enter this code to verify your account',
   },
   [VerificationPurpose.LOGIN_CODE]: {
-    subjectSuffix: 'is your Tonight sign-in code',
+    subject: 'Your Tonight sign-in code',
     heading: 'Sign In to Tonight',
     subtitle: 'Enter this one-time code to sign in to your account',
   },
   [VerificationPurpose.RESET_PASSWORD]: {
-    subjectSuffix: 'is your Tonight password reset code',
+    subject: 'Reset your Tonight password',
     heading: 'Reset Your Tonight Password',
     subtitle: 'Enter this code to choose a new password for your account',
   },
@@ -157,7 +155,7 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
       const emailResult = await resend.emails.send({
         from: 'Tonight App <onboarding@resend.dev>',
         to: email,
-        subject: `${code} ${emailCopy.subjectSuffix}`,
+        subject: emailCopy.subject,
         html: `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #09090b; color: #f4f4f5; border-radius: 16px; border: 1px solid #27272a;">
             <div style="text-align: center; margin-bottom: 24px;">
@@ -506,3 +504,25 @@ bindContractRoute(
     });
   },
 );
+
+// Delete current account via anonymized ghost/tombstone record
+bindContractRoute(authRouter, authContracts.deleteAccount, async (_req, res, { body: { confirmEmail }, user }) => {
+  if (confirmEmail.toLowerCase() !== user.email.trim().toLowerCase()) {
+    return res.status(400).json({
+      error: 'Entered email does not match your account email.',
+      field: 'email',
+    });
+  }
+
+  const { users } = getStore();
+  await users.deleteAsGhost(user.id, getUserTonightDate());
+
+  for (const purpose of Object.values(VerificationPurpose)) {
+    const key = getVerificationKey(user.email, purpose);
+    delete verificationCodes[key];
+    delete verificationSendCooldowns[key];
+  }
+
+  clearSessionCookie(res);
+  res.json({});
+});

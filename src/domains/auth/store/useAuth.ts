@@ -36,6 +36,7 @@ export interface AuthStoreState {
   updateProfile: (data: UpdateProfilePayload) => Promise<AuthActionResult>;
   syncUser: (user: User) => void;
   logout: () => void;
+  deleteAccount: (confirmEmail: string) => Promise<Result<void, string>>;
   regenerateAlias: () => Promise<RegenerateAliasResult>;
 }
 
@@ -191,6 +192,22 @@ export const useAuth = create<AuthStoreState>((set, get) => {
       if (prevToken) {
         void authApi.logout(prevToken);
       }
+    },
+
+    deleteAccount: async (confirmEmail: string): Promise<Result<void, string>> => {
+      const { token, user } = get();
+      if (!user || !token) {
+        return err('Authentication required');
+      }
+      const res = await authApi.deleteAccount(confirmEmail);
+      if (!res.ok) {
+        return err(res.error.message || 'Could not delete account');
+      }
+      sessionRevision += 1;
+      initPromise = Promise.resolve(ok(undefined));
+      removeStorageItem(StorageKey.AUTH_TOKEN);
+      set({ token: undefined, user: undefined, loading: false });
+      return ok(undefined);
     },
 
     regenerateAlias: async (): Promise<RegenerateAliasResult> => {
