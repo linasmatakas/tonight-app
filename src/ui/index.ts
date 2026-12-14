@@ -22,6 +22,7 @@ export * from './Button';
 export * from './IconButton';
 export * from './Icon';
 export * from './Card';
+export * from './Section';
 export * from './Divider';
 export * from './Dot';
 export * from './Badge';

@@ -34,18 +34,18 @@ const verificationSendCooldowns: Record<string, number> = {};
 
 const VERIFICATION_EMAIL_COPY: Record<VerificationPurpose, { subject: string; heading: string; subtitle: string }> = {
   [VerificationPurpose.REGISTER]: {
-    subject: 'Your Tonight verification code',
-    heading: 'Tonight Verification',
+    subject: 'Your Tonite verification code',
+    heading: 'Tonite Verification',
     subtitle: 'Enter this code to verify your account',
   },
   [VerificationPurpose.LOGIN_CODE]: {
-    subject: 'Your Tonight sign-in code',
-    heading: 'Sign In to Tonight',
+    subject: 'Your Tonite sign-in code',
+    heading: 'Sign In to Tonite',
     subtitle: 'Enter this one-time code to sign in to your account',
   },
   [VerificationPurpose.RESET_PASSWORD]: {
-    subject: 'Reset your Tonight password',
-    heading: 'Reset Your Tonight Password',
+    subject: 'Reset your Tonite password',
+    heading: 'Reset Your Tonite Password',
     subtitle: 'Enter this code to choose a new password for your account',
   },
 };
@@ -153,7 +153,7 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
   if (resend) {
     try {
       const emailResult = await resend.emails.send({
-        from: 'Tonight App <onboarding@resend.dev>',
+        from: 'Tonite <onboarding@resend.dev>',
         to: email,
         subject: emailCopy.subject,
         html: `

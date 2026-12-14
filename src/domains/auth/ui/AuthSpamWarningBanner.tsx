@@ -22,7 +22,7 @@ export function AuthSpamWarningBanner({ reason }: AuthSpamWarningBannerProps) {
     >
       <p>
         {isCreate
-          ? 'To protect Tonight from commercial advertising and spam, creating new plans is reserved for verified registered accounts.'
+          ? 'To protect Tonite from commercial advertising and spam, creating new plans is reserved for verified registered accounts.'
           : 'To keep trends genuine, only registered members can +1 activities into their nightly itinerary.'}
       </p>
     </Notice>

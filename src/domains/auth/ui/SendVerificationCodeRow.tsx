@@ -21,7 +21,7 @@ export function SendVerificationCodeRow({
   resendCooldown,
   disabled,
   onSendCode,
-  idleHint = 'Step 1: Get 6-digit verification code',
+  idleHint = 'Get 6-digit verification code',
   sentHint = 'Verification code sent to email.',
 }: SendVerificationCodeRowProps) {
   const email = useFormFieldValue(emailStore);

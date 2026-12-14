@@ -43,3 +43,21 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Align server send cooldown to **60 seconds** (matching the client timer in `useEmailVerificationCode.ts`) and enforce a **5 sends / hour per `(purpose, email)`** sliding-window cap regardless of IP.
   - Prune expired entries and cap map size on `verificationCodes` and `verificationSendCooldowns` to prevent memory leaks from random-email spraying.
 
+## FEAT-015: Revoke Existing Sessions on Password Reset
+- **Severity**: Enhancement / Security
+- **Area**: Auth (`server/routes/authRoutes.ts`, `server/db/repositories/sessionsRepo.ts`)
+- **Behavior**:
+  - Completing `POST /api/auth/reset-password` updates the user's password hash and issues a new session token, but leaves previously issued sessions active.
+- **Expected**:
+  - Revoke all existing sessions for the user (`DELETE FROM sessions WHERE user_id = ?`) inside the password-reset flow before creating the new session, so any stolen or forgotten session is immediately invalidated.
+
+## FEAT-016: Migrate Session Auth from `localStorage` to `HttpOnly` Cookies
+- **Severity**: Enhancement / Security
+- **Area**: Auth (`server/auth.ts`, `server/routes/authRoutes.ts`, `server/middleware/securityMiddleware.ts`, `src/services/apiClient.ts`, `src/domains/auth/store/useAuth.ts`)
+- **Behavior**:
+  - Session bearer tokens are persisted in `localStorage` (`StorageKey.AUTH_TOKEN`) and sent via the `Authorization: Bearer` header, making them readable by JavaScript if an XSS vulnerability ever occurs.
+- **Expected**:
+  - Issue session tokens via `Set-Cookie` with `HttpOnly`, `SameSite=Lax`, `Path=/`, and `Secure` (in production) flags, clear the cookie on logout/account deletion, and read the session cookie server-side in `server/auth.ts` with `credentials: 'same-origin'` on client fetches.
+- **Notes**:
+  - Verify CSRF posture (with `SameSite=Lax` + JSON `Content-Type` / `Origin` check on state-changing routes) and remove `StorageKey.AUTH_TOKEN` once migrated.
+

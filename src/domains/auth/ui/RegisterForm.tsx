@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, Lock, ShieldCheck, User as UserIcon, Sparkles, Eye, EyeOff, MapPin } from 'lucide-react';
+import { Mail, Lock, ShieldCheck, User as UserIcon, VenetianMask, Eye, EyeOff, MapPin } from 'lucide-react';
 import { useAppForm } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
 import { useAuth } from '../store/useAuth';
@@ -190,9 +190,8 @@ export function RegisterForm({
           type="email"
           label="Email"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
-          labelExtra={<span className="text-micro text-accent-content font-medium">Must be verified</span>}
           leftElement={<Icon icon={Mail} size={IconSize.MD} tone={IconTone.MUTED} />}
-          placeholder="e.g. your@email.com"
+          placeholder="your@email.com"
         />
         <SendVerificationCodeRow
           emailStore={form.getFieldStore('email')}
@@ -209,10 +208,12 @@ export function RegisterForm({
         <InputField
           {...form.getField('verificationCode')}
           type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
           label="Verification Code (6 Digits)"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           leftElement={<Icon icon={ShieldCheck} size={IconSize.MD} tone={IconTone.MUTED} />}
-          placeholder="Enter 6-digit code"
+          placeholder="000000"
           className="font-mono tracking-widest text-center"
         />
         {deliveryNotice && (
@@ -289,19 +290,19 @@ export function RegisterForm({
       <InputField
         {...form.getField('displayName')}
         type="text"
-        label="Display Name (Unique)"
+        label="Display Name"
         labelVariant={LabelVariant.UPPERCASE_MUTED}
         leftElement={<Icon icon={UserIcon} size={IconSize.MD} tone={IconTone.MUTED} />}
-        placeholder="e.g. Alex Rivera (must be unique)"
+        placeholder="e.g. Alex Rivera"
       />
 
       <InputField
         {...form.getField('alias')}
         type="text"
-        label="Anonymous Alias (Unique)"
+        label="Anonymous Alias"
         labelVariant={LabelVariant.UPPERCASE_MUTED}
-        leftElement={<Icon icon={Sparkles} size={IconSize.MD} tone={IconTone.MUTED} />}
-        placeholder="Leave empty for unique random persona"
+        leftElement={<Icon icon={VenetianMask} size={IconSize.MD} tone={IconTone.MUTED} />}
+        placeholder="Auto-generated if left blank"
       />
 
       {/* Universal Toggle Field Binding */}

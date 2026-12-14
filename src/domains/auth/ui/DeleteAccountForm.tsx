@@ -89,7 +89,7 @@ export function DeleteAccountForm({
           onClick={onBack}
           leftIcon={<Icon icon={ArrowLeft} size={IconSize.XS} />}
         >
-          Back to Account Settings
+          Back to Identity & Account
         </Button>
       </Row>
 

@@ -20,18 +20,12 @@ import { useAuth } from '../store/useAuth';
 import { QuickTestUsersSwitcher } from './QuickTestUsersSwitcher';
 import { SendVerificationCodeRow } from './SendVerificationCodeRow';
 
-const LOGIN_SUBMIT_LABELS: Record<LoginFlowMode, string> = {
-  [LoginFlowMode.PASSWORD]: 'Sign In',
-  [LoginFlowMode.EMAIL_CODE]: 'Verify & Sign In',
-};
-
 export interface LoginFormProps {
   initialEmail?: string;
   onSuccess: () => void | Promise<void>;
   onForgotPassword?: (email: string) => void;
   formId?: string;
   onSubmittingChange?: (submitting: boolean) => void;
-  onSubmitLabelChange?: (label: string) => void;
   suppressSuccessToast?: boolean;
 }
 
@@ -41,7 +35,6 @@ export function LoginForm({
   onForgotPassword,
   formId,
   onSubmittingChange,
-  onSubmitLabelChange,
   suppressSuccessToast = false,
 }: LoginFormProps) {
   const loginWithEmail = useAuth((s) => s.loginWithEmail);
@@ -79,10 +72,6 @@ export function LoginForm({
   const { isSubmitting, isDisabled } = form;
   const mode = form.useFieldValue('mode');
   const isCodeFlow = mode === LoginFlowMode.EMAIL_CODE;
-
-  useEffect(() => {
-    onSubmitLabelChange?.(LOGIN_SUBMIT_LABELS[mode]);
-  }, [mode, onSubmitLabelChange]);
 
   useEffect(() => {
     onSubmittingChange?.(isSubmitting || isQuickSigningIn || sendingCode);
@@ -143,7 +132,7 @@ export function LoginForm({
       }
 
       if (!suppressSuccessToast) {
-        triggerToast(`Signed in as ${label}! 🌙`, 'Welcome to Tonight.', ToastVariant.SUCCESS);
+        triggerToast(`Signed in as ${label}! 🌙`, 'Welcome to Tonite.', ToastVariant.SUCCESS);
       }
       await onSuccess();
     });
@@ -163,7 +152,7 @@ export function LoginForm({
     }
 
     if (!suppressSuccessToast) {
-      triggerToast('Signed in successfully! 🌙', 'Welcome back to Tonight.', ToastVariant.SUCCESS);
+      triggerToast('Signed in successfully! 🌙', 'Welcome back to Tonite.', ToastVariant.SUCCESS);
     }
     await onSuccess();
   });
@@ -185,7 +174,7 @@ export function LoginForm({
           label="Email"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           leftElement={<Icon icon={Mail} size={IconSize.MD} tone={IconTone.MUTED} />}
-          placeholder="e.g. your@email.com"
+          placeholder="your@email.com"
         />
         {isCodeFlow && (
           <SendVerificationCodeRow
@@ -195,7 +184,6 @@ export function LoginForm({
             resendCooldown={resendCooldown}
             disabled={isDisabled}
             onSendCode={actionSendCode}
-            idleHint="Get 6-digit email code"
             sentHint="If an account exists, a code was sent."
           />
         )}
@@ -210,7 +198,7 @@ export function LoginForm({
           label="Verification Code (6 Digits)"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           leftElement={<Icon icon={ShieldCheck} size={IconSize.MD} tone={IconTone.MUTED} />}
-          placeholder="Enter 6-digit code"
+          placeholder="000000"
           className="font-mono tracking-widest text-center"
         />
       ) : (
@@ -261,7 +249,7 @@ export function LoginForm({
             Sign in with email code
           </Button>
         )}
-        {onForgotPassword && (
+        {!isCodeFlow && onForgotPassword && (
           <Button
             type="button"
             variant={ButtonVariant.GHOST}

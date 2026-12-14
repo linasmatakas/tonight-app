@@ -135,7 +135,7 @@ export function ResetPasswordForm({
           label="Email"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           leftElement={<Icon icon={Mail} size={IconSize.MD} tone={IconTone.MUTED} />}
-          placeholder="e.g. your@email.com"
+          placeholder="your@email.com"
         />
         <SendVerificationCodeRow
           emailStore={form.getFieldStore('email')}
@@ -144,7 +144,6 @@ export function ResetPasswordForm({
           resendCooldown={resendCooldown}
           disabled={isDisabled}
           onSendCode={actionSendCode}
-          idleHint="Step 1: Get 6-digit reset code"
           sentHint="If an account exists, a code was sent."
         />
       </Stack>
@@ -157,7 +156,7 @@ export function ResetPasswordForm({
         label="Verification Code (6 Digits)"
         labelVariant={LabelVariant.UPPERCASE_MUTED}
         leftElement={<Icon icon={ShieldCheck} size={IconSize.MD} tone={IconTone.MUTED} />}
-        placeholder="Enter 6-digit code"
+        placeholder="000000"
         className="font-mono tracking-widest text-center"
       />
 
