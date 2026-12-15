@@ -14,12 +14,19 @@ export interface SendVerificationCodeRowProps {
   sentHint?: string;
 }
 
+function formatCooldown(seconds: number): string {
+  if (seconds > 60) {
+    return `${Math.ceil(seconds / 60)}m`;
+  }
+  return `${seconds}s`;
+}
+
 function getSendCodeButtonLabel(sendingCode: boolean, resendCooldown: number, codeSent: boolean): string {
   if (sendingCode) {
     return 'Sending...';
   }
   if (resendCooldown > 0) {
-    return `Resend in ${resendCooldown}s`;
+    return `Resend in ${formatCooldown(resendCooldown)}`;
   }
   return codeSent ? 'Resend Code' : 'Send Verification Code';
 }

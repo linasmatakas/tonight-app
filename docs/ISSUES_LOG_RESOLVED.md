@@ -342,3 +342,17 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
   - Added nullable `deleted_at` column via migration `0007_user_deleted_at` and filtered `isNull(usersTable.deletedAt)` across user, session, notification, and canonical city queries so ghost users can never sign in, trigger name conflicts, or supply canonical city centers.
   - Implemented `UsersRepository.deleteAsGhost(userId, activeDate)` inside a single transaction to revoke all sessions, clear `user_slots`, remove active tonight `+1`s while decrementing `plusOnesCount`, anonymize authored activities to `'Former Night Owl'` (`AvatarColor.ZINC`), and scrub all user PII (tombstoning `email` to `deleted-<id>@deleted.invalid` so the real email is freed for future sign-ups).
   - Added `POST /api/auth/delete-account` (rate-limited via `authCredentialsRateLimiter` and requiring server-verified `confirmEmail`), removed the 6-digit code from email subjects, added dedicated `DeleteAccountForm` (`AuthModalMode.DELETE_ACCOUNT`) with full explanation and email confirmation, simplified `UserProfileView`, and added unit test coverage in `persistenceStore.test.ts`.
+
+## FEAT-014: Harden 6-Digit Email Verification Code Limits & Memory Pruning
+- **Severity**: Enhancement / Security
+- **Area**: Auth (`server/utils/verificationCodeStore.ts`, `server/utils/verificationCodeStore.test.ts`, `server/routes/authRoutes.ts`, `server/db.ts`)
+- **Resolution**:
+  - Extracted ephemeral OTP storage and rate-limiting into `server/utils/verificationCodeStore.ts` (replacing the unbounded `verificationCodes` map in `server/db.ts`).
+  - Tightened per-code lockout to **3 attempts**, switched code verification to constant-time `crypto.timingSafeEqual`, aligned server send cooldown to **60 seconds** (matching the client timer), enforced a **5 sends / hour per `(purpose, email)`** sliding-window cap regardless of IP, and added expired-entry pruning + `10,000`-entry eviction cap.
+  - Added unit tests in `server/utils/verificationCodeStore.test.ts` covering lockout, expiration, re-issue overwrite, cooldown, hourly cap, pruning, cap eviction, and email cleanup.
+
+## FEAT-015: Revoke Existing Sessions on Password Reset
+- **Severity**: Enhancement / Security
+- **Area**: Auth (`server/routes/authRoutes.ts`, `server/db/repositories/sessionsRepo.ts`)
+- **Resolution**:
+  - Verified `POST /api/auth/reset-password` already revokes all existing user sessions via `sessions.deleteByUserId(user.id)` before issuing the fresh session token (introduced alongside `FEAT-011`).

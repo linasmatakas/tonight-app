@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { randomInt } from 'crypto';
-import { getStore, verificationCodes } from '../db';
+import { getStore } from '../db';
+import { OTP_TTL_MS, verificationCodeStore } from '../utils/verificationCodeStore';
 import {
   clearSessionCookie,
   createSession,
@@ -29,9 +30,6 @@ import { verifyCityToken } from '../utils/cityToken';
 const INVALID_CITY_TOKEN_ERROR = 'Invalid or expired city selection. Please choose a city from the search list.';
 const INVALID_EMAIL_CODE_ERROR = 'Invalid or expired verification code. Please check the code or request a new one.';
 
-/** Per-(purpose, email) send cooldown timestamps so unknown emails enforce identical 429 timing. */
-const verificationSendCooldowns: Record<string, number> = {};
-
 const VERIFICATION_EMAIL_COPY: Record<VerificationPurpose, { subject: string; heading: string; subtitle: string }> = {
   [VerificationPurpose.REGISTER]: {
     subject: 'Your Tonite verification code',
@@ -50,58 +48,6 @@ const VERIFICATION_EMAIL_COPY: Record<VerificationPurpose, { subject: string; he
   },
 };
 
-function getVerificationKey(email: string, purpose: VerificationPurpose): string {
-  return `${purpose}:${email.toLowerCase()}`;
-}
-
-type VerificationCheckResult = { ok: true; key: string } | { ok: false; error: string; code: AuthErrorCode };
-
-function checkVerificationCode(
-  email: string,
-  purpose: VerificationPurpose,
-  submittedCode: string,
-): VerificationCheckResult {
-  const key = getVerificationKey(email, purpose);
-  const record = verificationCodes[key];
-  if (!record) {
-    return {
-      ok: false,
-      error: 'Please request a verification code first.',
-      code: AuthErrorCode.VERIFICATION_REQUIRED,
-    };
-  }
-
-  if (Date.now() > record.expiresAt) {
-    delete verificationCodes[key];
-    return {
-      ok: false,
-      error: 'Verification code has expired. Please request a new code.',
-      code: AuthErrorCode.VERIFICATION_EXPIRED,
-    };
-  }
-
-  if (submittedCode !== record.code) {
-    record.attempts = (record.attempts || 0) + 1;
-    if (record.attempts >= 5) {
-      delete verificationCodes[key];
-      return {
-        ok: false,
-        error:
-          'Too many incorrect code attempts. For your security, this code has been invalidated. Please request a new code.',
-        code: AuthErrorCode.VERIFICATION_LOCKED,
-      };
-    }
-    const remaining = 5 - record.attempts;
-    return {
-      ok: false,
-      error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
-      code: AuthErrorCode.VERIFICATION_INVALID,
-    };
-  }
-
-  return { ok: true, key };
-}
-
 export const authRouter = Router();
 
 // Send 6-digit Email Verification Code
@@ -115,36 +61,24 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
     return res.status(400).json({ error: 'An account with this email already exists. Please sign in instead.' });
   }
 
-  const now = Date.now();
-  const key = getVerificationKey(email, effectivePurpose);
-  const lastSentAt = verificationSendCooldowns[key] ?? verificationCodes[key]?.lastSentAt;
-
-  if (lastSentAt !== undefined && now - lastSentAt < 30 * 1000) {
-    const waitSeconds = Math.ceil((30 * 1000 - (now - lastSentAt)) / 1000);
+  const sendLimit = verificationCodeStore.checkAndRecordSend(email, effectivePurpose);
+  if (!sendLimit.ok) {
     return res.status(429).json({
-      error: `Please wait ${waitSeconds} seconds before requesting another verification code.`,
-      retryAfter: waitSeconds,
+      error: sendLimit.error,
+      retryAfter: sendLimit.retryAfter,
     });
   }
 
-  verificationSendCooldowns[key] = now;
-
+  const expiresInSeconds = Math.round(OTP_TTL_MS / 1000);
   if (isAccountLookupFlow && !existing) {
     // Return an indistinguishable success response to prevent account email enumeration
     return res.json({
-      expiresInSeconds: 600,
+      expiresInSeconds,
     });
   }
 
-  const code = randomInt(100000, 999999).toString();
-  const expiresAt = now + 10 * 60 * 1000; // 10 minutes
-
-  verificationCodes[key] = {
-    code,
-    expiresAt,
-    attempts: 0,
-    lastSentAt: now,
-  };
+  const code = randomInt(100000, 1_000_000).toString();
+  verificationCodeStore.issueCode(email, effectivePurpose, code);
 
   const resend = getResendClient();
   const emailCopy = VERIFICATION_EMAIL_COPY[effectivePurpose];
@@ -192,10 +126,10 @@ bindContractRoute(authRouter, authContracts.sendVerificationCode, async (_req, r
 
   res.json(
     isAccountLookupFlow
-      ? { expiresInSeconds: 600 }
+      ? { expiresInSeconds }
       : {
           deliveredViaResend,
-          expiresInSeconds: 600,
+          expiresInSeconds,
         },
   );
 });
@@ -212,7 +146,7 @@ bindContractRoute(
       return res.status(400).json({ error: 'An account with this email already exists. Please sign in.' });
     }
 
-    const verificationCheck = checkVerificationCode(email, VerificationPurpose.REGISTER, verificationCode);
+    const verificationCheck = verificationCodeStore.verifyCode(email, VerificationPurpose.REGISTER, verificationCode);
     if (!verificationCheck.ok) {
       return res.status(400).json({ error: verificationCheck.error, code: verificationCheck.code });
     }
@@ -272,7 +206,7 @@ bindContractRoute(
       hashedPassword,
     );
 
-    delete verificationCodes[verificationCheck.key];
+    verificationCodeStore.consume(verificationCheck.key);
 
     const token = await createSession(newUser.id);
     setSessionCookie(res, token);
@@ -314,7 +248,7 @@ bindContractRoute(authRouter, authContracts.loginWithCode, async (_req, res, { b
 
   const user = await users.findByEmail(email);
   const verificationCheck = user
-    ? checkVerificationCode(email, VerificationPurpose.LOGIN_CODE, verificationCode)
+    ? verificationCodeStore.verifyCode(email, VerificationPurpose.LOGIN_CODE, verificationCode)
     : undefined;
   if (!user || !verificationCheck?.ok) {
     return res.status(400).json({
@@ -323,7 +257,7 @@ bindContractRoute(authRouter, authContracts.loginWithCode, async (_req, res, { b
     });
   }
 
-  delete verificationCodes[verificationCheck.key];
+  verificationCodeStore.consume(verificationCheck.key);
 
   const token = await createSession(user.id);
   setSessionCookie(res, token);
@@ -340,7 +274,7 @@ bindContractRoute(
 
     const user = await users.findByEmail(email);
     const verificationCheck = user
-      ? checkVerificationCode(email, VerificationPurpose.RESET_PASSWORD, verificationCode)
+      ? verificationCodeStore.verifyCode(email, VerificationPurpose.RESET_PASSWORD, verificationCode)
       : undefined;
     if (!user || !verificationCheck?.ok) {
       return res.status(400).json({
@@ -352,7 +286,7 @@ bindContractRoute(
     const hashedPassword = await hashPassword(newPassword);
     await users.updatePasswordHash(user.id, hashedPassword);
     await sessions.deleteByUserId(user.id);
-    delete verificationCodes[verificationCheck.key];
+    verificationCodeStore.consume(verificationCheck.key);
 
     const token = await createSession(user.id);
     setSessionCookie(res, token);
@@ -517,11 +451,7 @@ bindContractRoute(authRouter, authContracts.deleteAccount, async (_req, res, { b
   const { users } = getStore();
   await users.deleteAsGhost(user.id, getUserTonightDate());
 
-  for (const purpose of Object.values(VerificationPurpose)) {
-    const key = getVerificationKey(user.email, purpose);
-    delete verificationCodes[key];
-    delete verificationSendCooldowns[key];
-  }
+  verificationCodeStore.clearEmail(user.email);
 
   clearSessionCookie(res);
   res.json({});

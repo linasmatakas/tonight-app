@@ -33,24 +33,6 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Allow authors to edit their own plan **only while it has no other joiners** (`plusOnesCount <= 1` on both client and server), preventing bait-and-switch edits after others `+1`.
   - Include a lightweight preview/warning notice during creation/editing clarifying that details lock once another person joins, and disable editing with an explanatory tooltip once `plusOnesCount > 1`.
 
-## FEAT-014: Harden 6-Digit Email Verification Code Limits & Memory Pruning
-- **Severity**: Enhancement / Security
-- **Area**: Auth (`server/routes/authRoutes.ts`, `src/domains/auth/ui/useEmailVerificationCode.ts`)
-- **Behavior**:
-  - Verification codes currently allow 5 wrong attempts per code and a 30-second per-email cooldown with no hourly per-email send cap, allowing up to 120 emails/hour from distributed IPs and unbounded growth of in-memory code/cooldown maps.
-- **Expected**:
-  - Tighten per-code lockout from 5 attempts to **3 attempts** and compare codes using `timingSafeEqual`.
-  - Align server send cooldown to **60 seconds** (matching the client timer in `useEmailVerificationCode.ts`) and enforce a **5 sends / hour per `(purpose, email)`** sliding-window cap regardless of IP.
-  - Prune expired entries and cap map size on `verificationCodes` and `verificationSendCooldowns` to prevent memory leaks from random-email spraying.
-
-## FEAT-015: Revoke Existing Sessions on Password Reset
-- **Severity**: Enhancement / Security
-- **Area**: Auth (`server/routes/authRoutes.ts`, `server/db/repositories/sessionsRepo.ts`)
-- **Behavior**:
-  - Completing `POST /api/auth/reset-password` updates the user's password hash and issues a new session token, but leaves previously issued sessions active.
-- **Expected**:
-  - Revoke all existing sessions for the user (`DELETE FROM sessions WHERE user_id = ?`) inside the password-reset flow before creating the new session, so any stolen or forgotten session is immediately invalidated.
-
 ## FEAT-016: Migrate Session Auth from `localStorage` to `HttpOnly` Cookies
 - **Severity**: Enhancement / Security
 - **Area**: Auth (`server/auth.ts`, `server/routes/authRoutes.ts`, `server/middleware/securityMiddleware.ts`, `src/services/apiClient.ts`, `src/domains/auth/store/useAuth.ts`)

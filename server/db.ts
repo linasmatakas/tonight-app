@@ -1,11 +1,7 @@
 import { StorageMode } from '#shared/schemas/system';
-import type { VerificationRecord } from './types';
 import { createPostgresStore, runPostgresMigrations, type PostgresPersistenceStore } from './db/postgresAdapter';
 
 let activeStore: PostgresPersistenceStore | undefined;
-
-/** Ephemeral 10-minute email verification codes (never persisted to PostgreSQL). */
-export const verificationCodes: Record<string, VerificationRecord> = {};
 
 /**
  * Returns the initialized PostgreSQL persistence store.

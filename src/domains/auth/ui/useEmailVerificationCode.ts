@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useIsMounted } from '#shared/hooks/ui';
 import { useToast } from '#shared/store/ui';
 import { TOAST_TIMING, ToastVariant, VerificationPurpose } from '#shared/types';
 import { authApi } from '../services/authApi';
@@ -24,6 +25,7 @@ export function useEmailVerificationCode({
   errorFallback,
 }: UseEmailVerificationCodeOptions) {
   const triggerToast = useToast((s) => s.triggerToast);
+  const isMounted = useIsMounted();
   const [sendingCode, setSendingCode] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -45,6 +47,10 @@ export function useEmailVerificationCode({
       setSendingCode(true);
 
       const res = await authApi.sendVerificationCode(cleanEmail, purpose);
+      if (!isMounted()) {
+        // Component unmounted while in-flight; avoid setting state, toasts, or caller form errors
+        return { ok: true };
+      }
       setSendingCode(false);
 
       if (!res.ok) {
@@ -67,7 +73,7 @@ export function useEmailVerificationCode({
       });
       return { ok: true };
     },
-    [purpose, sentToastTitle, getSentToastDescription, errorFallback, triggerToast],
+    [purpose, sentToastTitle, getSentToastDescription, errorFallback, triggerToast, isMounted],
   );
 
   const reset = useCallback(() => {
