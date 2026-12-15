@@ -20,7 +20,7 @@ export const useSelectedCity = create<SelectedCityState>((set) => ({
   selectedCity: undefined,
   selectCity: async (city: CityOption): Promise<Result<UserLocation, string>> => {
     const auth = useAuth.getState();
-    if (!auth.user || !auth.token) {
+    if (!auth.user) {
       return err('Please sign in to save your city.');
     }
 

@@ -39,7 +39,7 @@ export const authApi = {
 
   regenerateAlias: () => api.call(authContracts.regenerateAlias),
 
-  logout: (token?: string) => api.call(authContracts.logout, { token }),
+  logout: () => api.call(authContracts.logout, { keepalive: true }),
 
   deleteAccount: (confirmEmail: string) =>
     api.call<typeof authContracts.deleteAccount, AuthErrorPayload>(authContracts.deleteAccount, {

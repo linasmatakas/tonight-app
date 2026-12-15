@@ -28,7 +28,7 @@ import { ActivityMutationErrorCode, type AddActivityResult, type TogglePlusOneRe
 const PLUS_ONE_MUTATION_KEY = ['activities', 'plus-one'] as const;
 
 export interface UseActivityFeedMutationsParams {
-  getAuthSession: () => { user?: User; token?: string };
+  getAuthSession: () => { user?: User };
   myTonightActivities: Activity[];
   addActivity: (payload: AddActivityRequest) => Promise<AddActivityResult>;
 }
@@ -107,8 +107,8 @@ export function useActivityFeedMutations({
       action: PlusOneAction;
       skipOptimistic?: boolean;
     }): Promise<TogglePlusOneResult> => {
-      const { user: activeUser, token: activeToken } = getAuthSession();
-      if (!activeToken || !activeUser) {
+      const { user: activeUser } = getAuthSession();
+      if (!activeUser) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,
@@ -194,8 +194,8 @@ export function useActivityFeedMutations({
 
   const adoptIdeaMutation = useMutation({
     mutationFn: async ({ activity, slot }: { activity: Activity; slot?: number }): Promise<AddActivityResult> => {
-      const { user: activeUser, token: activeToken } = getAuthSession();
-      if (!activeToken || !activeUser) {
+      const { user: activeUser } = getAuthSession();
+      if (!activeUser) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,

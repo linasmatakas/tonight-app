@@ -75,14 +75,54 @@ describe('securityMiddleware & session extraction', () => {
     );
     expect(allowed.headers.get('access-control-allow-origin')).toBe('https://tonight.example.com');
     expect(allowed.headers.get('access-control-allow-credentials')).toBe('true');
+    expect(allowed.headers.get('access-control-allow-headers')).toBe('Content-Type');
     expect(allowed.status).toHaveBeenCalledWith(204);
+
+    const csrfBlocked = createMockRes();
+    const csrfNext = vi.fn() as unknown as NextFunction;
+    strictCorsMiddleware(
+      { method: 'POST', path: '/api/activities', headers: { origin: 'https://evil.example.com' } } as Request,
+      csrfBlocked.res,
+      csrfNext,
+    );
+    expect(csrfBlocked.status).toHaveBeenCalledWith(403);
+    expect(csrfNext).not.toHaveBeenCalled();
+
+    const csrfAllowed = createMockRes();
+    const csrfAllowedNext = vi.fn() as unknown as NextFunction;
+    strictCorsMiddleware(
+      { method: 'POST', path: '/api/activities', headers: { origin: 'https://tonight.example.com' } } as Request,
+      csrfAllowed.res,
+      csrfAllowedNext,
+    );
+    expect(csrfAllowed.status).not.toHaveBeenCalled();
+    expect(csrfAllowedNext).toHaveBeenCalledTimes(1);
+
+    // Same-origin mutations must succeed in production even if CORS_ALLOWED_ORIGINS / APP_URL are unset
+    process.env.CORS_ALLOWED_ORIGINS = '';
+    process.env.APP_URL = '';
+    const sameOriginRes = createMockRes();
+    const sameOriginNext = vi.fn() as unknown as NextFunction;
+    strictCorsMiddleware(
+      {
+        method: 'POST',
+        path: '/api/activities',
+        protocol: 'https',
+        headers: { origin: 'https://preview.onrender.com', host: 'preview.onrender.com' },
+      } as Request,
+      sameOriginRes.res,
+      sameOriginNext,
+    );
+    expect(sameOriginRes.status).not.toHaveBeenCalled();
+    expect(sameOriginNext).toHaveBeenCalledTimes(1);
+    expect(sameOriginRes.headers.has('access-control-allow-origin')).toBe(false);
   });
 
-  it('extracts session tokens from Bearer header or HttpOnly session cookie', () => {
+  it('extracts session tokens strictly from the HttpOnly session cookie and ignores Bearer headers', () => {
     const bearerReq = { headers: { authorization: 'Bearer tok_from_header' } } as Request;
     const cookieReq = { headers: { cookie: `other=1; ${SESSION_COOKIE_NAME}=tok_from_cookie` } } as Request;
 
-    expect(extractSessionToken(bearerReq)).toBe('tok_from_header');
+    expect(extractSessionToken(bearerReq)).toBeUndefined();
     expect(extractSessionToken(cookieReq)).toBe('tok_from_cookie');
   });
 });

@@ -211,7 +211,7 @@ bindContractRoute(
     const token = await createSession(newUser.id);
     setSessionCookie(res, token);
 
-    res.json({ user: newUser, token });
+    res.json({ user: newUser });
   },
 );
 
@@ -239,7 +239,7 @@ bindContractRoute(authRouter, authContracts.loginWithEmail, async (_req, res, { 
   const token = await createSession(user.id);
   setSessionCookie(res, token);
 
-  res.json({ user, token });
+  res.json({ user });
 });
 
 // Passwordless Login with 6-digit Email Verification Code
@@ -262,7 +262,7 @@ bindContractRoute(authRouter, authContracts.loginWithCode, async (_req, res, { b
   const token = await createSession(user.id);
   setSessionCookie(res, token);
 
-  res.json({ user, token });
+  res.json({ user });
 });
 
 // Reset Password with 6-digit Email Verification Code (revokes all prior sessions)
@@ -291,7 +291,7 @@ bindContractRoute(
     const token = await createSession(user.id);
     setSessionCookie(res, token);
 
-    res.json({ user, token });
+    res.json({ user });
   },
 );
 
@@ -305,8 +305,11 @@ bindContractRoute(authRouter, authContracts.logout, async (req, res) => {
   res.json({});
 });
 
-// Get Current Authenticated User
-bindContractRoute(authRouter, authContracts.getCurrentUser, (_req, res, { user }) => {
+// Get Current Authenticated User (returns `{}` cleanly for guests without triggering 401 noise)
+bindContractRoute(authRouter, authContracts.getCurrentUser, (req, res, { user }) => {
+  if (!user && extractSessionToken(req)) {
+    clearSessionCookie(res);
+  }
   res.json({ user });
 });
 

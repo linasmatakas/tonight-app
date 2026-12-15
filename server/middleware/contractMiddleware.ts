@@ -41,13 +41,13 @@ export function bindContractRoute<TContract extends AnyApiEndpointContract>(
     void (async () => {
       let validatedUser: User | undefined;
       if (contract.auth === ContractAuthLevel.REQUIRED) {
-        validatedUser = await getAuthenticatedUser(req);
+        validatedUser = await getAuthenticatedUser(req, res);
         if (!validatedUser) {
           res.status(401).json({ error: 'Not authenticated' });
           return;
         }
       } else if (contract.auth === ContractAuthLevel.OPTIONAL) {
-        validatedUser = await getAuthenticatedUser(req);
+        validatedUser = await getAuthenticatedUser(req, res);
       }
 
       let validatedParams: unknown = req.params;

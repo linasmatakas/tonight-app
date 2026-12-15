@@ -19,7 +19,6 @@ export interface MapPreferences {
  * Type-safe Storage Keys and corresponding Value map
  */
 export enum StorageKey {
-  AUTH_TOKEN = 'tonight_auth_token',
   FILTER_SCOPE = 'tonight_filter_scope',
   FILTER_CATEGORY = 'tonight_filter_category',
   INTRO_SEEN_DATE = 'tonight_intro_seen_date',
@@ -27,7 +26,6 @@ export enum StorageKey {
 }
 
 export interface StorageValueMap {
-  [StorageKey.AUTH_TOKEN]: string;
   [StorageKey.FILTER_SCOPE]: ScopeFilter;
   [StorageKey.FILTER_CATEGORY]: CategoryFilter | ActivityCategory[];
   [StorageKey.INTRO_SEEN_DATE]: string;

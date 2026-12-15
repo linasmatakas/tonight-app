@@ -186,12 +186,11 @@ export const userSchema = z.object({
 }) satisfies z.ZodType<User>;
 
 export const getCurrentUserResponseSchema = z.object({
-  user: userSchema,
+  user: userSchema.optional(),
 }) satisfies z.ZodType<AuthUserResponse>;
 
 export const loginResponseSchema = z.object({
   user: userSchema,
-  token: z.string(),
 }) satisfies z.ZodType<LoginResponse>;
 
 export const sendVerificationCodeResponseSchema = z.object({
@@ -251,11 +250,11 @@ export const authContracts = createContractGroup(ContractDomain.AUTH, '/api/auth
     response: loginResponseSchema,
     errorStatusCodes: [400],
   }),
-  logout: r.post('/logout', 'Logout and invalidate bearer session token', {
+  logout: r.post('/logout', 'Logout and invalidate HttpOnly session cookie', {
     response: logoutResponseSchema,
   }),
-  getCurrentUser: r.get('/me', 'Get current authenticated user profile', {
-    auth: ContractAuthLevel.REQUIRED,
+  getCurrentUser: r.get('/me', 'Get current authenticated user profile if signed in', {
+    auth: ContractAuthLevel.OPTIONAL,
     response: getCurrentUserResponseSchema,
   }),
   updateProfile: r.put('/profile', 'Update user display name, anonymous alias, avatar color, or city', {

@@ -37,24 +37,23 @@ function readCookieValue(cookieHeader: string | undefined, name: string): string
     const key = part.slice(0, eqIdx).trim();
     if (key === name) {
       const value = part.slice(eqIdx + 1).trim();
-      return value ? decodeURIComponent(value) : undefined;
+      if (!value) {
+        return undefined;
+      }
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return undefined;
+      }
     }
   }
   return undefined;
 }
 
 /**
- * Extracts a session token from either the `Authorization: Bearer` header
- * or the `HttpOnly` session cookie.
+ * Extracts a session token strictly from the `HttpOnly` session cookie.
  */
 export function extractSessionToken(req: Request): string | undefined {
-  const authHeader = req.headers.authorization;
-  if (authHeader) {
-    const bearer = authHeader.replace(/^Bearer\s+/i, '').trim();
-    if (bearer) {
-      return bearer;
-    }
-  }
   return readCookieValue(req.headers.cookie, SESSION_COOKIE_NAME);
 }
 
@@ -103,8 +102,8 @@ export async function invalidateSession(token: string): Promise<boolean> {
   return await getStore().sessions.delete(token);
 }
 
-// Authenticate user from Bearer header or HttpOnly cookie with expiry & sliding refresh
-export async function getAuthenticatedUser(req: Request): Promise<User | undefined> {
+// Authenticate user from HttpOnly session cookie with expiry & sliding refresh
+export async function getAuthenticatedUser(req: Request, res?: Response): Promise<User | undefined> {
   const token = extractSessionToken(req);
   if (!token) {
     return undefined;
@@ -125,6 +124,9 @@ export async function getAuthenticatedUser(req: Request): Promise<User | undefin
   // Throttle sliding expiration writes to once per 15 minutes of active usage
   if (now - found.session.lastUsedAt >= SESSION_TOUCH_INTERVAL_MS) {
     await sessions.touch(token, now, now + SESSION_TTL_MS);
+    if (res) {
+      setSessionCookie(res, token);
+    }
   }
 
   return found.user;

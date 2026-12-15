@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 
 const LOCALHOST_ORIGIN_PATTERN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 function parseAllowedOrigins(): Set<string> {
   const origins = new Set<string>();
@@ -14,11 +15,23 @@ function parseAllowedOrigins(): Set<string> {
   return origins;
 }
 
+function normalizeOrigin(origin: string): string {
+  return origin.trim().replace(/\/+$/, '').toLowerCase();
+}
+
+function isSameOriginRequest(req: Request, origin: string): boolean {
+  const host = req.headers.host?.trim();
+  if (!host || !req.protocol) {
+    return false;
+  }
+  return normalizeOrigin(origin) === `${req.protocol.toLowerCase()}://${host.toLowerCase()}`;
+}
+
 export function isOriginAllowed(origin: string | undefined, isProduction: boolean): boolean {
   if (!origin) {
     return true;
   }
-  const normalized = origin.trim().replace(/\/+$/, '').toLowerCase();
+  const normalized = normalizeOrigin(origin);
   if (!isProduction && LOCALHOST_ORIGIN_PATTERN.test(normalized)) {
     return true;
   }
@@ -54,7 +67,7 @@ export function strictCorsMiddleware(req: Request, res: Response, next: NextFunc
   }
 
   const origin = req.headers.origin;
-  if (!origin) {
+  if (!origin || isSameOriginRequest(req, origin)) {
     next();
     return;
   }
@@ -64,7 +77,7 @@ export function strictCorsMiddleware(req: Request, res: Response, next: NextFunc
   res.setHeader('Vary', 'Origin');
 
   if (!allowed) {
-    if (req.method === 'OPTIONS') {
+    if (req.method === 'OPTIONS' || STATE_CHANGING_METHODS.has(req.method)) {
       res.status(403).json({ error: 'Origin not allowed by CORS policy' });
       return;
     }
@@ -75,7 +88,7 @@ export function strictCorsMiddleware(req: Request, res: Response, next: NextFunc
   res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();

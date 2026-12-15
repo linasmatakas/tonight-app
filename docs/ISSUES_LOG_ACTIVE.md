@@ -33,13 +33,3 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
   - Allow authors to edit their own plan **only while it has no other joiners** (`plusOnesCount <= 1` on both client and server), preventing bait-and-switch edits after others `+1`.
   - Include a lightweight preview/warning notice during creation/editing clarifying that details lock once another person joins, and disable editing with an explanatory tooltip once `plusOnesCount > 1`.
 
-## FEAT-016: Migrate Session Auth from `localStorage` to `HttpOnly` Cookies
-- **Severity**: Enhancement / Security
-- **Area**: Auth (`server/auth.ts`, `server/routes/authRoutes.ts`, `server/middleware/securityMiddleware.ts`, `src/services/apiClient.ts`, `src/domains/auth/store/useAuth.ts`)
-- **Behavior**:
-  - Session bearer tokens are persisted in `localStorage` (`StorageKey.AUTH_TOKEN`) and sent via the `Authorization: Bearer` header, making them readable by JavaScript if an XSS vulnerability ever occurs.
-- **Expected**:
-  - Issue session tokens via `Set-Cookie` with `HttpOnly`, `SameSite=Lax`, `Path=/`, and `Secure` (in production) flags, clear the cookie on logout/account deletion, and read the session cookie server-side in `server/auth.ts` with `credentials: 'same-origin'` on client fetches.
-- **Notes**:
-  - Verify CSRF posture (with `SameSite=Lax` + JSON `Content-Type` / `Origin` check on state-changing routes) and remove `StorageKey.AUTH_TOKEN` once migrated.
-

@@ -356,3 +356,11 @@ Archive of resolved bugs moved from [ISSUES_LOG_ACTIVE.md](./ISSUES_LOG_ACTIVE.m
 - **Area**: Auth (`server/routes/authRoutes.ts`, `server/db/repositories/sessionsRepo.ts`)
 - **Resolution**:
   - Verified `POST /api/auth/reset-password` already revokes all existing user sessions via `sessions.deleteByUserId(user.id)` before issuing the fresh session token (introduced alongside `FEAT-011`).
+
+## FEAT-016: Migrate Session Auth from `localStorage` to `HttpOnly` Cookies
+- **Severity**: Enhancement / Security
+- **Area**: Auth (`server/auth.ts`, `server/routes/authRoutes.ts`, `server/middleware/securityMiddleware.ts`, `src/services/apiClient.ts`, `src/domains/auth/store/useAuth.ts`, `src/types/storage.ts`, `src/schemas/auth.ts`)
+- **Resolution**:
+  - Restricted `extractSessionToken` in `server/auth.ts` strictly to the `HttpOnly` `tonight_session` cookie (removing `Authorization: Bearer`), stopped returning `token` in auth JSON responses, and updated `GET /api/auth/me` to `ContractAuthLevel.OPTIONAL` (returning `200 { user }` or `200 {}` cleanly for guests while clearing stale session cookies).
+  - Hardened `strictCorsMiddleware` in `server/middleware/securityMiddleware.ts` to reject disallowed `Origin` headers with `403` on state-changing `/api/*` requests (`POST`, `PUT`, `PATCH`, `DELETE`) and removed `Authorization` from `Access-Control-Allow-Headers`.
+  - Removed `StorageKey.AUTH_TOKEN`, `getStoredToken`, `Authorization: Bearer` header injection, and client `token` state across `apiClient.ts`, `useAuth.ts`, `authApi.ts`, and domain callers; added `credentials: 'same-origin'` on `fetch` and updated `server/auth.test.ts` and `server/middleware/securityMiddleware.test.ts`.

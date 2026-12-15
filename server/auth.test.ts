@@ -1,7 +1,13 @@
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AvatarColor, type User } from '#shared/types';
-import { getAuthenticatedUser, SESSION_TOUCH_INTERVAL_MS, SESSION_TTL_MS } from './auth';
+import {
+  extractSessionToken,
+  getAuthenticatedUser,
+  SESSION_COOKIE_NAME,
+  SESSION_TOUCH_INTERVAL_MS,
+  SESSION_TTL_MS,
+} from './auth';
 
 const mockSessions = {
   getWithUser: vi.fn(),
@@ -34,7 +40,7 @@ const sampleUser: User = {
 
 function createAuthReq(token: string): Request {
   return {
-    headers: { authorization: `Bearer ${token}` },
+    headers: { cookie: `${SESSION_COOKIE_NAME}=${token}` },
   } as unknown as Request;
 }
 
@@ -55,12 +61,14 @@ describe('getAuthenticatedUser session touch throttling', () => {
       user: sampleUser,
     });
 
-    const user = await getAuthenticatedUser(createAuthReq('tok_fresh'));
+    const mockRes = { cookie: vi.fn() } as unknown as Response;
+    const user = await getAuthenticatedUser(createAuthReq('tok_fresh'), mockRes);
     expect(user).toEqual(sampleUser);
     expect(mockSessions.touch).not.toHaveBeenCalled();
+    expect(mockRes.cookie).not.toHaveBeenCalled();
   });
 
-  it('calls touchSession UPDATE when lastUsedAt exceeds the 15-minute throttle window', async () => {
+  it('calls touchSession UPDATE and slides the session cookie when lastUsedAt exceeds the 15-minute throttle window', async () => {
     const now = Date.now();
     mockSessions.getWithUser.mockResolvedValue({
       session: {
@@ -72,10 +80,23 @@ describe('getAuthenticatedUser session touch throttling', () => {
       user: sampleUser,
     });
 
-    const user = await getAuthenticatedUser(createAuthReq('tok_stale'));
+    const mockRes = { cookie: vi.fn() } as unknown as Response;
+    const user = await getAuthenticatedUser(createAuthReq('tok_stale'), mockRes);
     expect(user).toEqual(sampleUser);
     expect(mockSessions.touch).toHaveBeenCalledOnce();
     expect(mockSessions.touch).toHaveBeenCalledWith('tok_stale', expect.any(Number), expect.any(Number));
+    expect(mockRes.cookie).toHaveBeenCalledWith(
+      SESSION_COOKIE_NAME,
+      'tok_stale',
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax', maxAge: SESSION_TTL_MS, path: '/' }),
+    );
+  });
+
+  it('returns undefined instead of throwing when the session cookie contains malformed percent-encoding', () => {
+    const malformedReq = {
+      headers: { cookie: `${SESSION_COOKIE_NAME}=%E0%A4%A` },
+    } as unknown as Request;
+    expect(extractSessionToken(malformedReq)).toBeUndefined();
   });
 
   it('deletes expired session and returns undefined', async () => {

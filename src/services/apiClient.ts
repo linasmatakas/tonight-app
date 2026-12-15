@@ -2,7 +2,7 @@
  * Centralized API Client & Service Layer
  *
  * Provides typed, secure, and resilient HTTP request handling:
- * - Automatic Authorization token injection from localStorage
+ * - Automatic same-origin HttpOnly session cookie forwarding (`credentials: 'same-origin'`)
  * - Centralized JSON parsing & HTTP error throwing (ApiError)
  * - Structured error handling with status codes and backend error messages
  * - Type-safe endpoint wrappers with Zod response schema validation
@@ -11,9 +11,8 @@
 
 import type { z } from 'zod';
 import type { AnyApiEndpointContract } from '#shared/schemas/contractDsl';
-import { getStorageItem } from './storageService';
 import { withDevNetworkIntercept } from '../dev/devNetworkInterceptor';
-import { StorageKey, HttpResult, ApiErrorShape, ApiErrorPayload, QueryParams } from '#shared/types';
+import { HttpResult, ApiErrorShape, ApiErrorPayload, QueryParams } from '#shared/types';
 import { err, ok, toErrorMessage, tryAsync } from '#shared/utils/result';
 
 export const DEFAULT_REQUEST_TIMEOUT_MS = 20000;
@@ -84,19 +83,11 @@ type SchemaValidator<T> = {
 interface RequestOptions<T = unknown, _EData = unknown> extends Omit<RequestInit, 'body' | 'signal'> {
   schema: SchemaValidator<T>;
   params?: QueryParams;
-  token?: string;
   body?: unknown;
   signal?: AbortSignal;
   cancelGroup?: string;
   timeoutMs?: number;
 }
-
-/**
- * Gets the stored authentication token directly from getStorageItem
- */
-export const getStoredToken = (): string | undefined => {
-  return getStorageItem(StorageKey.AUTH_TOKEN);
-};
 
 /**
  * Core HTTP Request Handler - inherently safe, never throws, returns ApiResult<T, EData>
@@ -107,7 +98,6 @@ const apiRequest = async <T, EData = unknown>(
 ): Promise<ApiResult<T, EData>> => {
   const {
     params,
-    token,
     headers: customHeaders,
     body,
     signal: callerSignal,
@@ -168,9 +158,6 @@ const apiRequest = async <T, EData = unknown>(
     }
   }
 
-  // Determine Auth token
-  const authToken = token !== undefined ? token : getStoredToken();
-
   // Assemble Headers
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -179,10 +166,6 @@ const apiRequest = async <T, EData = unknown>(
 
   if (body && !(body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
-  }
-
-  if (authToken) {
-    headers['Authorization'] = `Bearer ${authToken}`;
   }
 
   const executeFetch = async () => {
@@ -204,6 +187,7 @@ const apiRequest = async <T, EData = unknown>(
 
     const response = await fetch(url, {
       ...fetchConfig,
+      credentials: 'same-origin',
       headers,
       body: requestBody,
       signal: effectiveSignal,
@@ -335,8 +319,8 @@ export type ContractCallOptions<TContract extends AnyApiEndpointContract> = {
   cancelGroup?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
-  token?: string;
   headers?: HeadersInit;
+  keepalive?: boolean;
 } & (HasContractSchema<TContract['params']> extends true
   ? { params: ContractPathParams<TContract> }
   : { params?: ContractPathParams<TContract> }) &
@@ -389,8 +373,8 @@ export const api = {
           cancelGroup?: string;
           signal?: AbortSignal;
           timeoutMs?: number;
-          token?: string;
           headers?: HeadersInit;
+          keepalive?: boolean;
         }
       | undefined;
 
@@ -411,8 +395,8 @@ export const api = {
       cancelGroup: options?.cancelGroup,
       signal: options?.signal,
       timeoutMs: options?.timeoutMs,
-      token: options?.token,
       headers: options?.headers,
+      keepalive: options?.keepalive,
       schema,
     });
   },

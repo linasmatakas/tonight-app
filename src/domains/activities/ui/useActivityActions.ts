@@ -113,8 +113,8 @@ export function useActivitiesMapView(bounds?: MapBounds, zoom?: number) {
  */
 export function useActivityActions() {
   const getAuthSession = useCallback(() => {
-    const { user, token } = useAuth.getState();
-    return { user, token };
+    const { user } = useAuth.getState();
+    return { user };
   }, []);
   const { scope, setScope } = useFeedFilters();
   const { myTonightActivities, addActivity, deleteActivity, moveSlot, isMovingSlot } = useTonightItinerary();

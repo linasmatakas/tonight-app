@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import {
   User,
   AuthFormField,
-  StorageKey,
   RegisterRequestPayload,
   UpdateProfilePayload,
   type LoginResponse,
@@ -12,7 +11,6 @@ import {
 import { err, ok, type Result } from '#shared/utils/result';
 import { authApi } from '../services/authApi';
 import { resolveAuthError } from '../utils/authErrors';
-import { getStorageItem, setStorageItem, removeStorageItem } from '#shared/services/storageService';
 
 const AUTH_ME_CANCEL_GROUP = 'auth:me';
 
@@ -25,8 +23,7 @@ export type RegenerateAliasResult =
 
 export interface AuthStoreState {
   user?: User;
-  token?: string;
-  /** True only while validating a persisted session token on initial app boot. */
+  /** True while checking the HttpOnly session cookie on initial app boot. */
   loading: boolean;
   hydrateSession: () => Promise<Result<void, string>>;
   loginWithEmail: (email: string, password?: string) => Promise<AuthActionResult>;
@@ -49,10 +46,8 @@ function getAuthIdentitySignature(user?: User): string {
     : 'guest';
 }
 
-const initialToken = getStorageItem(StorageKey.AUTH_TOKEN) || undefined;
-
 /**
- * Global Zustand store owning the authenticated user session.
+ * Global Zustand store owning the authenticated user session backed by an HttpOnly cookie.
  * Call `useAuth.getState().hydrateSession()` once at app boot (`AppWorkspace`)
  * so stories and unit tests never trigger unexpected `/api/auth/me` requests on import.
  */
@@ -68,27 +63,16 @@ export const useAuth = create<AuthStoreState>((set, get) => {
 
     sessionRevision += 1;
     initPromise = Promise.resolve(ok(undefined));
-    setStorageItem(StorageKey.AUTH_TOKEN, res.data.token);
-    set({ user: res.data.user, token: res.data.token, loading: false });
+    set({ user: res.data.user, loading: false });
     return { ok: true, user: res.data.user };
   };
 
   return {
     user: undefined,
-    token: initialToken,
-    loading: Boolean(initialToken),
+    loading: false,
 
     hydrateSession: (): Promise<Result<void, string>> => {
       if (initPromise) {
-        return initPromise;
-      }
-
-      const storedToken = getStorageItem(StorageKey.AUTH_TOKEN);
-      if (!storedToken) {
-        if (get().loading) {
-          set({ loading: false });
-        }
-        initPromise = Promise.resolve(ok(undefined));
         return initPromise;
       }
 
@@ -106,7 +90,6 @@ export const useAuth = create<AuthStoreState>((set, get) => {
         if (res.ok) {
           set({
             user: res.data.user,
-            token: storedToken,
             loading: false,
           });
           return ok(undefined);
@@ -118,18 +101,16 @@ export const useAuth = create<AuthStoreState>((set, get) => {
           return ok(undefined);
         }
 
-        const isRejectedToken = res.error.status === 401 || res.error.status === 403;
-        if (isRejectedToken) {
-          removeStorageItem(StorageKey.AUTH_TOKEN);
+        const isRejectedSession = res.error.status === 401 || res.error.status === 403;
+        if (isRejectedSession) {
           set({
             user: undefined,
-            token: undefined,
             loading: false,
           });
           return ok(undefined);
         }
 
-        // Transient network or 5xx error: keep stored token intact so a brief outage does not log the user out
+        // Transient network or 5xx error: allow retry on next hydrate call
         initPromise = undefined;
         set({
           user: undefined,
@@ -160,8 +141,8 @@ export const useAuth = create<AuthStoreState>((set, get) => {
       ),
 
     updateProfile: async (data: UpdateProfilePayload): Promise<AuthActionResult> => {
-      const { token, user } = get();
-      if (!token || !user) {
+      const { user } = get();
+      if (!user) {
         return {
           ok: false,
           error: 'Not authenticated',
@@ -180,23 +161,22 @@ export const useAuth = create<AuthStoreState>((set, get) => {
     },
 
     syncUser: (user: User) => {
-      set((state) => (state.token ? { user } : state));
+      set((state) => (state.user ? { user } : state));
     },
 
     logout: () => {
-      const prevToken = get().token;
+      const wasSignedIn = Boolean(get().user);
       sessionRevision += 1;
       initPromise = Promise.resolve(ok(undefined));
-      removeStorageItem(StorageKey.AUTH_TOKEN);
-      set({ token: undefined, user: undefined, loading: false });
-      if (prevToken) {
-        void authApi.logout(prevToken);
+      set({ user: undefined, loading: false });
+      if (wasSignedIn) {
+        void authApi.logout();
       }
     },
 
     deleteAccount: async (confirmEmail: string): Promise<Result<void, string>> => {
-      const { token, user } = get();
-      if (!user || !token) {
+      const { user } = get();
+      if (!user) {
         return err('Authentication required');
       }
       const res = await authApi.deleteAccount(confirmEmail);
@@ -205,14 +185,13 @@ export const useAuth = create<AuthStoreState>((set, get) => {
       }
       sessionRevision += 1;
       initPromise = Promise.resolve(ok(undefined));
-      removeStorageItem(StorageKey.AUTH_TOKEN);
-      set({ token: undefined, user: undefined, loading: false });
+      set({ user: undefined, loading: false });
       return ok(undefined);
     },
 
     regenerateAlias: async (): Promise<RegenerateAliasResult> => {
-      const { token, user } = get();
-      if (!user || !token) {
+      const { user } = get();
+      if (!user) {
         return { ok: false, error: 'Authentication required' };
       }
       const res = await authApi.regenerateAlias();

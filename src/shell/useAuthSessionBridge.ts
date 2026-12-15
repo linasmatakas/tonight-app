@@ -13,6 +13,25 @@ import { appQueryClient } from './queryClient';
  */
 export function useAuthSessionBridge(): void {
   useEffect(() => {
+    let active = true;
+    const runHydrate = () => {
+      void useAuth
+        .getState()
+        .hydrateSession()
+        .then((res) => {
+          if (!active || res.ok) {
+            return;
+          }
+          useToast.getState().triggerToast('Couldn’t restore session', res.error, ToastVariant.WARNING, {
+            action: { label: 'Retry', onClick: runHydrate },
+          });
+        });
+    };
+
+    // Kick off session hydration first so `loading` transitions to `true` synchronously
+    // before `subscribeAuthIdentity` records its initial settled signature.
+    runHydrate();
+
     const initialAuth = useAuth.getState();
     if (!initialAuth.loading) {
       useSelectedCity.getState().hydrateSelectedCity(initialAuth.user?.location);
@@ -29,22 +48,6 @@ export function useAuthSessionBridge(): void {
       void appQueryClient.invalidateQueries();
     });
 
-    let active = true;
-    const runHydrate = () => {
-      void useAuth
-        .getState()
-        .hydrateSession()
-        .then((res) => {
-          if (!active || res.ok) {
-            return;
-          }
-          useToast.getState().triggerToast('Couldn’t restore session', res.error, ToastVariant.WARNING, {
-            action: { label: 'Retry', onClick: runHydrate },
-          });
-        });
-    };
-
-    runHydrate();
     return () => {
       active = false;
       unsubscribe();

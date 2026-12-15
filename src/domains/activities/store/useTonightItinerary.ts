@@ -57,8 +57,8 @@ export async function resolveAvailableTonightSlot(
   queryClient: QueryClient,
   preferredSlot?: number,
 ): Promise<AvailableSlotResult> {
-  const { user: activeUser, token: activeToken } = useAuth.getState();
-  if (!activeToken || !activeUser) {
+  const { user: activeUser } = useAuth.getState();
+  if (!activeUser) {
     return {
       status: SlotAvailabilityStatus.ERROR,
       error: 'Please sign in to check your tonight slots.',
@@ -126,12 +126,11 @@ interface ActivitySlots {
 export function useTonightItinerary() {
   const queryClient = useQueryClient();
   const user = useAuth((s) => s.user);
-  const token = useAuth((s) => s.token);
   const authLoading = useAuth((s) => s.loading);
 
   const userDate = getUserTonightDate();
   const viewerKey = user?.id ?? 'guest';
-  const isAuthenticated = Boolean(token && user);
+  const isAuthenticated = Boolean(user);
 
   const myTonightQueryKey = useMemo(() => buildMyTonightQueryKey(viewerKey, userDate), [viewerKey, userDate]);
 
@@ -162,8 +161,8 @@ export function useTonightItinerary() {
 
   const addActivityMutation = useMutation({
     mutationFn: async (payload: AddActivityRequest): Promise<AddActivityResult> => {
-      const { user: activeUser, token: activeToken } = useAuth.getState();
-      if (!activeToken || !activeUser) {
+      const { user: activeUser } = useAuth.getState();
+      if (!activeUser) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,
@@ -235,8 +234,8 @@ export function useTonightItinerary() {
   const deleteActivityMutation = useMutation({
     mutationKey: DELETE_ACTIVITY_MUTATION_KEY,
     mutationFn: async (id: number): Promise<DeleteActivityResult> => {
-      const { user: activeUser, token: activeToken } = useAuth.getState();
-      if (!activeToken || !activeUser) {
+      const { user: activeUser } = useAuth.getState();
+      if (!activeUser) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,
@@ -271,8 +270,8 @@ export function useTonightItinerary() {
 
   const moveSlotMutation = useMutation({
     mutationFn: async ({ fromSlot, toSlot }: { fromSlot: number; toSlot: number }): Promise<MoveSlotResult> => {
-      const { user: activeUser, token: activeToken } = useAuth.getState();
-      if (!activeToken || !activeUser) {
+      const { user: activeUser } = useAuth.getState();
+      if (!activeUser) {
         return {
           ok: false,
           code: ActivityMutationErrorCode.AUTH_REQUIRED,

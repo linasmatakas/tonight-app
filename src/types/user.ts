@@ -121,12 +121,11 @@ export interface User {
 }
 
 export interface AuthUserResponse {
-  user: User;
+  user?: User;
 }
 
 export interface LoginResponse {
   user: User;
-  token: string;
 }
 
 export interface RegisterRequestPayload {
