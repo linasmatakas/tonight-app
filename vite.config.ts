@@ -20,7 +20,7 @@ export default defineConfig(({ command, mode }) => {
   const enableQuickLogin = appEnv !== AppEnv.PRODUCTION;
 
   return {
-    plugins: [react(), tailwindcss(), ...(appEnv === AppEnv.PRODUCTION ? [appMetricsPlugin()] : [])],
+    plugins: [react(), tailwindcss(), appMetricsPlugin()],
     define: {
       'import.meta.env.APP_ENV': JSON.stringify(appEnv),
       'import.meta.env.ENABLE_DEV_TOOLS': JSON.stringify(enableDevTools),
