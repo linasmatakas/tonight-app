@@ -188,7 +188,7 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
     switch (activeMode) {
       case AuthModalMode.DELETE_ACCOUNT:
         return (
-          <Row justify={LayoutJustify.END} sm fullWidth>
+          <Row key={AuthModalMode.DELETE_ACCOUNT} justify={LayoutJustify.END} sm fullWidth>
             <Button
               type="submit"
               form={AuthFormId.DELETE_ACCOUNT}
@@ -204,7 +204,7 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
         );
       case AuthModalMode.INFO:
         return (
-          <Row between sm fullWidth>
+          <Row key={AuthModalMode.INFO} between sm fullWidth>
             <Button
               type="button"
               variant={ButtonVariant.GHOST}
@@ -229,7 +229,7 @@ export function AuthModal({ isOpen, isPrompt, onClose, onResolve, payload, onExi
         );
       default:
         return (
-          <Row justify={LayoutJustify.END} sm fullWidth>
+          <Row key={activeMode} justify={LayoutJustify.END} sm fullWidth>
             <Button
               type="submit"
               form={AuthFormId.ACCOUNT}
