@@ -205,7 +205,8 @@ export interface Activity {
   slot?: number; // Assigned itinerary slot (1..3) when returned in user's tonight itinerary
 }
 
-export interface AddModalInitialData {
+export interface CreateActivityModalPayload {
+  editActivity?: undefined;
   title?: string;
   category?: ActivityCategory;
   venueOrPlace?: string;
@@ -215,6 +216,13 @@ export interface AddModalInitialData {
   scope?: PlanScope;
   slot?: number;
 }
+
+export interface EditActivityModalPayload {
+  editActivity: Activity;
+  slot?: number;
+}
+
+export type AddModalInitialData = CreateActivityModalPayload | EditActivityModalPayload;
 
 export interface AddActivityRequest {
   title: string;
@@ -231,6 +239,10 @@ export interface AddActivityRequest {
   date?: string;
   slot?: number;
 }
+
+export type UpdateActivityRequest = Omit<AddActivityRequest, 'date' | 'slot'> & {
+  userDate?: string;
+};
 
 export interface MoveTonightSlotRequest {
   fromSlot: number;
@@ -285,9 +297,14 @@ export interface AddActivityResponse {
   remaining?: number;
 }
 
+export interface UpdateActivityResponse {
+  activity: Activity;
+}
+
 export enum ActivityApiErrorCode {
   LIMIT_REACHED = 'LIMIT_REACHED',
   ACTIVITY_EXPIRED = 'ACTIVITY_EXPIRED',
+  EDIT_LOCKED = 'EDIT_LOCKED',
 }
 
 export enum PlusOneAction {

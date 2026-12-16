@@ -201,6 +201,13 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
     });
   };
 
+  const actionEditSlotActivity = (activity: NonNullable<(typeof slotActivities)[number]>, slotNumber: number) => () => {
+    openModal(ModalType.ADD_ACTIVITY, {
+      editActivity: activity,
+      slot: slotNumber,
+    });
+  };
+
   const actionDeleteSlotActivity = (activityId: number) => async () => {
     setLastMove(undefined);
     pendingFocusRef.current = undefined;
@@ -341,6 +348,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
                   >
                     <FilledSlotCard
                       activity={activity}
+                      currentLocation={user?.location}
                       canMovePrevious={index > 0}
                       canMoveNext={index < maxSlots - 1}
                       isMovingSlot={isMovingSlot}
@@ -350,6 +358,7 @@ export function TonightItineraryHero({ activeTonightDate }: TonightItineraryHero
                       onMovePrevious={actionMoveSlot(slotNumber, slotNumber - 1)}
                       onMoveNext={actionMoveSlot(slotNumber, slotNumber + 1)}
                       onOpenVenueMap={actionOpenVenueMap(activity)}
+                      onEdit={actionEditSlotActivity(activity, slotNumber)}
                       onDelete={actionDeleteSlotActivity(activity.id)}
                     />
                   </motion.div>

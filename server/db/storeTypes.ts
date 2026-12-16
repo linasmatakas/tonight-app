@@ -69,6 +69,8 @@ export interface CreateActivityInput {
   date: string;
 }
 
+export type UpdateActivityInput = Omit<CreateActivityInput, 'userId' | 'createdAt' | 'date'>;
+
 export interface ActivityDetailBundle {
   activity: StoredActivity;
   plusOneUserIds: number[];
@@ -167,6 +169,21 @@ export type DeleteActivityOutcome =
   | { kind: 'forbidden' }
   | { kind: 'freed'; remainingCount: number }
   | { kind: 'deleted'; deletedId: number };
+
+export type UpdateActivityOutcome =
+  | { kind: 'not_found' }
+  | { kind: 'expired' }
+  | { kind: 'forbidden' }
+  | { kind: 'locked'; plusOnesCount: number }
+  | { kind: 'scope_locked' }
+  | { kind: 'wrong_city'; planCity: string }
+  | {
+      kind: 'updated';
+      activity: StoredActivity;
+      plusOneUserIds: number[];
+      authorUser: User;
+      slot?: number;
+    };
 
 export interface ActivityStatsCounts {
   cityCount: number;

@@ -5,6 +5,7 @@ import {
   AddActivityRequest,
   GetMyTonightActivitiesResponse,
   SlotAvailabilityStatus,
+  UpdateActivityRequest,
   type AvailableSlotResult,
 } from '#shared/types';
 import { getUserTonightDate } from '#shared/utils/tonightCycle';
@@ -25,12 +26,14 @@ import {
   clearViewerActivityFlags,
   prependActivityToMatchingFeeds,
   syncItineraryFlagsToFeedCache,
+  syncUpdatedActivityToCaches,
 } from '../utils/activityCacheMutations';
 import {
   ActivityMutationErrorCode,
   type AddActivityResult,
   type DeleteActivityResult,
   type MoveSlotResult,
+  type UpdateActivityResult,
 } from '../utils/activityFeedback';
 
 const ACTIVITIES_MY_TONIGHT_CANCEL_GROUP = 'activities:my-tonight';
@@ -229,6 +232,58 @@ export function useTonightItinerary() {
     },
   });
 
+  const updateActivityMutation = useMutation({
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: number;
+      payload: UpdateActivityRequest;
+    }): Promise<UpdateActivityResult> => {
+      const { user: activeUser } = useAuth.getState();
+      if (!activeUser) {
+        return {
+          ok: false,
+          code: ActivityMutationErrorCode.AUTH_REQUIRED,
+          error: 'Only registered accounts can edit tonight plans.',
+        };
+      }
+
+      const currentDate = getUserTonightDate();
+      const updateRes = await activitiesApi.updateActivity(id, {
+        ...payload,
+        userDate: currentDate,
+        useAlias: payload.useAlias !== undefined ? payload.useAlias : activeUser.useAlias !== false,
+      });
+
+      if (!updateRes.ok) {
+        const apiCode = updateRes.error.data?.code;
+        let code = ActivityMutationErrorCode.REQUEST_FAILED;
+        if (apiCode === ActivityApiErrorCode.EDIT_LOCKED) {
+          code = ActivityMutationErrorCode.EDIT_LOCKED;
+          void queryClient.invalidateQueries({ queryKey: ACTIVITIES_QUERY_ROOT });
+        } else if (apiCode === ActivityApiErrorCode.ACTIVITY_EXPIRED) {
+          code = ActivityMutationErrorCode.PLAN_EXPIRED;
+          void queryClient.invalidateQueries({ queryKey: ACTIVITIES_QUERY_ROOT });
+        }
+        return {
+          ok: false,
+          code,
+          error: extractErrorMessage(updateRes.error, 'Failed to update plan'),
+        };
+      }
+
+      const updated = updateRes.data.activity;
+      syncUpdatedActivityToCaches(queryClient, updated, activeUser.id, currentDate);
+      void queryClient.invalidateQueries({ queryKey: ACTIVITIES_QUERY_ROOT });
+
+      return {
+        ok: true,
+        activity: updated,
+      };
+    },
+  });
+
   const pendingDeleteIdsRef = useRef<Set<number>>(new Set());
 
   const deleteActivityMutation = useMutation({
@@ -319,12 +374,18 @@ export function useTonightItinerary() {
   });
 
   const { mutateAsync: runAddMutation } = addActivityMutation;
+  const { mutateAsync: runUpdateMutation } = updateActivityMutation;
   const { mutateAsync: runDeleteMutation } = deleteActivityMutation;
   const { mutateAsync: runMoveSlotMutation } = moveSlotMutation;
 
   const addActivity = useCallback(
     (payload: AddActivityRequest): Promise<AddActivityResult> => runAddMutation(payload),
     [runAddMutation],
+  );
+
+  const updateActivity = useCallback(
+    (id: number, payload: UpdateActivityRequest): Promise<UpdateActivityResult> => runUpdateMutation({ id, payload }),
+    [runUpdateMutation],
   );
 
   const deleteActivity = useCallback(
@@ -378,6 +439,7 @@ export function useTonightItinerary() {
     refreshActivities,
     resolveAvailableSlot,
     addActivity,
+    updateActivity,
     deleteActivity,
     moveSlot,
   };

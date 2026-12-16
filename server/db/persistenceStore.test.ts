@@ -366,29 +366,31 @@ describe('PostgresPersistenceStore', () => {
             selectCall += 1;
             if (selectCall === 1) {
               return {
-                limit: vi.fn().mockResolvedValue([
-                  {
-                    id: 55,
-                    userId: 7,
-                    title: 'Late Jazz',
-                    category: CityCategory.LISTEN,
-                    venueOrPlace: 'Blue Note',
-                    venueAddress: undefined,
-                    lat: 40.73,
-                    lng: -74.0,
-                    city: 'New York',
-                    region: 'NY',
-                    country: 'US',
-                    scope: PlanScope.CITY,
-                    timeSlot: undefined,
-                    vibe: undefined,
-                    plusOnesCount: 2,
-                    usedAlias: true,
-                    anonymousAuthor: { alias: 'Neon Owl', avatarColor: AvatarColor.VIOLET },
-                    createdAt: new Date('2026-12-08T19:00:00.000Z'),
-                    date: '2026-12-08',
-                  },
-                ]),
+                limit: vi.fn(() => ({
+                  for: vi.fn().mockResolvedValue([
+                    {
+                      id: 55,
+                      userId: 7,
+                      title: 'Late Jazz',
+                      category: CityCategory.LISTEN,
+                      venueOrPlace: 'Blue Note',
+                      venueAddress: undefined,
+                      lat: 40.73,
+                      lng: -74.0,
+                      city: 'New York',
+                      region: 'NY',
+                      country: 'US',
+                      scope: PlanScope.CITY,
+                      timeSlot: undefined,
+                      vibe: undefined,
+                      plusOnesCount: 2,
+                      usedAlias: true,
+                      anonymousAuthor: { alias: 'Neon Owl', avatarColor: AvatarColor.VIOLET },
+                      createdAt: new Date('2026-12-08T19:00:00.000Z'),
+                      date: '2026-12-08',
+                    },
+                  ]),
+                })),
               };
             }
             if (selectCall === 2) {
@@ -552,5 +554,254 @@ describe('PostgresPersistenceStore', () => {
       notificationsEnabled: false,
     });
     expect(updateSetPayloads[2].deletedAt).toBeInstanceOf(Date);
+  });
+
+  it('updates a solo-authored activity and locks editing once another user joins', async () => {
+    const authorUser = {
+      id: 7,
+      email: 'owl@example.com',
+      anonymousAlias: 'Neon Owl #7',
+      useAlias: true,
+      isGuest: false,
+      avatarColor: AvatarColor.VIOLET,
+      location: {
+        city: 'Vilnius',
+        region: 'Vilnius County',
+        country: 'Lithuania',
+        displayName: 'Vilnius, Lithuania',
+        lat: 54.6872,
+        lng: 25.2797,
+      },
+      notificationsEnabled: false,
+      createdAt: new Date('2026-12-08T00:00:00.000Z'),
+    };
+
+    const existingRow = {
+      id: 42,
+      userId: 7,
+      title: 'Late-night ramen',
+      category: CityCategory.EAT,
+      venueOrPlace: 'Ramen Bar',
+      venueAddress: 'Main St 1',
+      locationKind: 'venue',
+      lat: 54.6872,
+      lng: 25.2797,
+      city: 'Vilnius',
+      region: 'Vilnius County',
+      country: 'Lithuania',
+      scope: PlanScope.CITY,
+      timeSlot: '8:00 PM',
+      vibe: 'Chill',
+      plusOnesCount: 1,
+      usedAlias: true,
+      anonymousAuthor: { alias: 'Neon Owl #7', avatarColor: AvatarColor.VIOLET },
+      createdAt: new Date('2026-12-15T18:00:00.000Z'),
+      date: '2026-12-15',
+    };
+
+    const buildStoreForUpdate = (
+      plusOneRows: Array<{ userId: number }>,
+      options: {
+        rowOverride?: typeof existingRow | undefined;
+        updateReturnsEmpty?: boolean;
+      } = {},
+    ) => {
+      const hasRowOverride = 'rowOverride' in options;
+      const resolvedRow = hasRowOverride ? options.rowOverride : existingRow;
+      let selectCall = 0;
+      const updateSetPayloads: Record<string, unknown>[] = [];
+      const tx = {
+        select: vi.fn(() => ({
+          from: vi.fn(() => {
+            selectCall += 1;
+            if (selectCall === 1) {
+              return {
+                where: vi.fn(() => ({
+                  limit: vi.fn(() => ({
+                    for: vi.fn().mockResolvedValue(resolvedRow ? [resolvedRow] : []),
+                  })),
+                })),
+              };
+            }
+            if (selectCall === 2) {
+              return {
+                where: vi.fn().mockResolvedValue(plusOneRows),
+              };
+            }
+            return {
+              where: vi.fn(() => ({
+                limit: vi.fn().mockResolvedValue([{ slot: 2 }]),
+              })),
+            };
+          }),
+        })),
+        update: vi.fn(() => ({
+          set: vi.fn((payload: Record<string, unknown>) => {
+            updateSetPayloads.push(payload);
+            return {
+              where: vi.fn(() => ({
+                returning: vi
+                  .fn()
+                  .mockResolvedValue(
+                    options.updateReturnsEmpty || !resolvedRow ? [] : [{ ...resolvedRow, ...payload }],
+                  ),
+              })),
+            };
+          }),
+        })),
+      };
+      const fakeOrm = {
+        transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
+      };
+      return {
+        store: new PostgresPersistenceStore(
+          fakeOrm as unknown as ConstructorParameters<typeof PostgresPersistenceStore>[0],
+          async () => undefined,
+        ),
+        updateSetPayloads,
+      };
+    };
+
+    // 1. Solo author can edit within the same scope & city and clear optional fields
+    const solo = buildStoreForUpdate([{ userId: 7 }]);
+    const soloRes = await solo.store.activities.updateActivity({
+      activityId: 42,
+      user: authorUser,
+      referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+      input: {
+        title: 'Midnight ramen walk',
+        category: CityCategory.EAT,
+        scope: PlanScope.CITY,
+        city: 'Vilnius',
+        region: 'Vilnius County',
+        country: 'Lithuania',
+        usedAlias: true,
+        anonymousAuthor: { alias: 'Neon Owl #7', avatarColor: AvatarColor.VIOLET },
+      },
+    });
+    expect(soloRes.kind).toBe('updated');
+    if (soloRes.kind === 'updated') {
+      expect(soloRes.slot).toBe(2);
+      expect(soloRes.activity.title).toBe('Midnight ramen walk');
+    }
+    expect(solo.updateSetPayloads[0]).toMatchObject({
+      title: 'Midnight ramen walk',
+      scope: PlanScope.CITY,
+      venueOrPlace: null,
+      lat: null,
+      lng: null,
+      timeSlot: null,
+    });
+
+    // 2. Scope changes (City <-> Home) are rejected
+    const scopeLocked = buildStoreForUpdate([{ userId: 7 }]);
+    const scopeLockedRes = await scopeLocked.store.activities.updateActivity({
+      activityId: 42,
+      user: authorUser,
+      referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+      input: { title: 'Move home', category: CityCategory.EAT, scope: PlanScope.HOME },
+    });
+    expect(scopeLockedRes).toEqual({ kind: 'scope_locked' });
+    expect(scopeLocked.updateSetPayloads).toHaveLength(0);
+
+    // 3. Cross-city edits are rejected when user switched cities
+    const wrongCity = buildStoreForUpdate([{ userId: 7 }]);
+    const wrongCityRes = await wrongCity.store.activities.updateActivity({
+      activityId: 42,
+      user: { ...authorUser, location: { ...authorUser.location, city: 'Kaunas' } },
+      referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+      input: { title: 'Edit from Kaunas', category: CityCategory.EAT, scope: PlanScope.CITY },
+    });
+    expect(wrongCityRes).toEqual({ kind: 'wrong_city', planCity: 'Vilnius' });
+    expect(wrongCity.updateSetPayloads).toHaveLength(0);
+
+    // 4. Same-name city in a different region is also rejected
+    const wrongRegion = buildStoreForUpdate([{ userId: 7 }]);
+    const wrongRegionRes = await wrongRegion.store.activities.updateActivity({
+      activityId: 42,
+      user: { ...authorUser, location: { ...authorUser.location, region: 'Other Region' } },
+      referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+      input: { title: 'Edit from different region', category: CityCategory.EAT, scope: PlanScope.CITY },
+    });
+    expect(wrongRegionRes).toEqual({ kind: 'wrong_city', planCity: 'Vilnius' });
+    expect(wrongRegion.updateSetPayloads).toHaveLength(0);
+
+    // 5. Locked once another user joins
+    const locked = buildStoreForUpdate([{ userId: 7 }, { userId: 99 }], {
+      rowOverride: { ...existingRow, plusOnesCount: 2 },
+    });
+    const lockedRes = await locked.store.activities.updateActivity({
+      activityId: 42,
+      user: authorUser,
+      referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+      input: { title: 'Bait and switch', category: CityCategory.EAT, scope: PlanScope.CITY },
+    });
+    expect(lockedRes).toEqual({ kind: 'locked', plusOnesCount: 2 });
+    expect(locked.updateSetPayloads).toHaveLength(0);
+
+    // 6. Atomic fallback locks if a concurrent join bumped plusOnesCount before UPDATE
+    const raceLocked = buildStoreForUpdate([{ userId: 7 }], { updateReturnsEmpty: true });
+    const raceLockedRes = await raceLocked.store.activities.updateActivity({
+      activityId: 42,
+      user: authorUser,
+      referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+      input: { title: 'Concurrent join race', category: CityCategory.EAT, scope: PlanScope.CITY },
+    });
+    expect(raceLockedRes).toEqual({ kind: 'locked', plusOnesCount: 2 });
+
+    // 7. Forbidden for non-author
+    const forbidden = buildStoreForUpdate([{ userId: 7 }]);
+    const forbiddenRes = await forbidden.store.activities.updateActivity({
+      activityId: 42,
+      user: { ...authorUser, id: 99 },
+      referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+      input: { title: 'Hijack', category: CityCategory.EAT, scope: PlanScope.CITY },
+    });
+    expect(forbiddenRes).toEqual({ kind: 'forbidden' });
+
+    // 8. Not found and expired plans are rejected
+    const missing = buildStoreForUpdate([], { rowOverride: undefined });
+    expect(
+      await missing.store.activities.updateActivity({
+        activityId: 999,
+        user: authorUser,
+        referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+        input: { title: 'Missing', category: CityCategory.EAT, scope: PlanScope.CITY },
+      }),
+    ).toEqual({ kind: 'not_found' });
+
+    const expired = buildStoreForUpdate([{ userId: 7 }]);
+    expect(
+      await expired.store.activities.updateActivity({
+        activityId: 42,
+        user: authorUser,
+        referenceDate: new Date('2026-12-16T12:00:00.000Z'),
+        input: { title: 'Too late', category: CityCategory.EAT, scope: PlanScope.CITY },
+      }),
+    ).toEqual({ kind: 'expired' });
+
+    // 9. Home-scoped plans stay editable even after switching cities
+    const homeEdit = buildStoreForUpdate([{ userId: 7 }], {
+      rowOverride: {
+        ...existingRow,
+        scope: PlanScope.HOME,
+        city: undefined as unknown as string,
+        region: undefined as unknown as string,
+        country: undefined as unknown as string,
+      },
+    });
+    const homeRes = await homeEdit.store.activities.updateActivity({
+      activityId: 42,
+      user: { ...authorUser, location: { ...authorUser.location, city: 'Kaunas' } },
+      referenceDate: new Date('2026-12-15T12:00:00.000Z'),
+      input: { title: 'Cozy reading', category: CityCategory.EAT, scope: PlanScope.HOME },
+    });
+    expect(homeRes.kind).toBe('updated');
+    expect(homeEdit.updateSetPayloads[0]).toMatchObject({
+      scope: PlanScope.HOME,
+      city: null,
+      region: null,
+      country: null,
+    });
   });
 });

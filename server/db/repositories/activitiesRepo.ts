@@ -12,6 +12,8 @@ import type {
   DeleteActivityOutcome,
   TogglePlusOneOutcome,
   TonightSlotActivity,
+  UpdateActivityInput,
+  UpdateActivityOutcome,
 } from '../storeTypes';
 import { ActivitiesReadRepository } from './activitiesReadRepo';
 import { ActivitiesWriteRepository } from './activitiesWriteRepo';
@@ -86,5 +88,14 @@ export class ActivitiesRepository {
 
   deleteOrLeave(params: { activityId: number; user: User; referenceDate: Date }): Promise<DeleteActivityOutcome> {
     return this.writeRepo.deleteOrLeave(params);
+  }
+
+  updateActivity(params: {
+    activityId: number;
+    user: User;
+    input: UpdateActivityInput;
+    referenceDate: Date;
+  }): Promise<UpdateActivityOutcome> {
+    return this.writeRepo.updateActivity(params);
   }
 }

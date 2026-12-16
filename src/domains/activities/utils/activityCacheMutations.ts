@@ -6,6 +6,7 @@ import {
   type GetMyTonightActivitiesResponse,
   type MapPinItem,
 } from '#shared/types';
+import { hasValidCoordinates } from '#shared/utils/geo';
 import {
   ACTIVITIES_DETAIL_PREFIX_KEY,
   ACTIVITIES_FEED_PREFIX_KEY,
@@ -359,4 +360,62 @@ export function applyOptimisticPlusOneCache(
       });
     },
   };
+}
+
+/**
+ * Replaces an edited activity in-place across feed, map pins, detail, and itinerary caches
+ * so cleared optional fields and updated metadata reflect immediately before background invalidation.
+ */
+export function syncUpdatedActivityToCaches(
+  queryClient: QueryClient,
+  updated: Activity,
+  viewerKey: ViewerKey,
+  userDate: string,
+): void {
+  queryClient.setQueriesData<ActivitiesFeedInfiniteData>({ queryKey: ACTIVITIES_FEED_PREFIX_KEY }, (prev) => {
+    if (!prev) {
+      return prev;
+    }
+    let changed = false;
+    const nextPages = prev.pages.map((page) => {
+      let pageChanged = false;
+      const nextActivities = page.activities.map((activity) => {
+        if (activity.id !== updated.id) {
+          return activity;
+        }
+        pageChanged = true;
+        changed = true;
+        return updated.slot !== undefined || activity.slot === undefined
+          ? updated
+          : { ...updated, slot: activity.slot };
+      });
+      return pageChanged ? { ...page, activities: nextActivities } : page;
+    });
+    return changed ? { ...prev, pages: nextPages } : prev;
+  });
+
+  queryClient.setQueriesData<GetActivitiesMapResponse>({ queryKey: ACTIVITIES_MAP_PREFIX_KEY }, (prev) => {
+    if (!prev || prev.mode !== ActivityMapMode.PINS) {
+      return prev;
+    }
+    if (!prev.pins.some((pin) => pin.id === updated.id)) {
+      return prev;
+    }
+    if (!hasValidCoordinates(updated)) {
+      return removeActivityFromMap(prev, updated.id);
+    }
+    const nextPin: MapPinItem = updated;
+    return { ...prev, pins: prev.pins.map((pin) => (pin.id === updated.id ? nextPin : pin)) };
+  });
+
+  queryClient.setQueryData<Activity>(buildActivityDetailQueryKey(updated.id), (prev) => {
+    if (!prev) {
+      return prev;
+    }
+    return updated.slot !== undefined || prev.slot === undefined ? updated : { ...updated, slot: prev.slot };
+  });
+
+  queryClient.setQueryData<GetMyTonightActivitiesResponse>(buildMyTonightQueryKey(viewerKey, userDate), (prev) =>
+    prev ? upsertActivityInItinerary(prev, updated) : prev,
+  );
 }

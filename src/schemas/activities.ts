@@ -23,6 +23,7 @@ import {
   TimeSlot,
   TogglePlusOneRequest,
   TogglePlusOneResponse,
+  UpdateActivityResponse,
 } from '#shared/types';
 import { isCategoryValidForScope } from '#shared/data/categories';
 import {
@@ -63,6 +64,18 @@ export const createActivityFormSchema = createActivityCommonSchema
   .refine(validateScopeCategory, scopeCategoryError);
 
 const tonightSlotSchema = z.number().int().min(1).max(3);
+const createIdParamSchema = () => z.object({ id: trimmedString().min(1) });
+const plainDateStringSchema = trimmedString().regex(/^\d{4}-\d{2}-\d{2}$/, {
+  message: 'Date must be in YYYY-MM-DD format',
+});
+
+const latLngPairedRefine = {
+  check: (data: { lat?: number; lng?: number }) => (data.lat === undefined) === (data.lng === undefined),
+  error: {
+    path: ['lat'],
+    message: 'Latitude and longitude must both be provided together',
+  },
+};
 
 export const addActivityRequestSchema = createActivityCommonSchema
   .extend({
@@ -72,10 +85,18 @@ export const addActivityRequestSchema = createActivityCommonSchema
     slot: tonightSlotSchema.optional(),
   })
   .refine(validateScopeCategory, scopeCategoryError)
-  .refine((data) => (data.lat === undefined) === (data.lng === undefined), {
-    path: ['lat'],
-    message: 'Latitude and longitude must both be provided together',
-  });
+  .refine(latLngPairedRefine.check, latLngPairedRefine.error);
+
+export const updateActivityParamsSchema = createIdParamSchema();
+
+export const updateActivityRequestSchema = createActivityCommonSchema
+  .extend({
+    lat: z.number().finite().min(-90).max(90).optional(),
+    lng: z.number().finite().min(-180).max(180).optional(),
+    userDate: optionalTrimmedString(plainDateStringSchema),
+  })
+  .refine(validateScopeCategory, scopeCategoryError)
+  .refine(latLngPairedRefine.check, latLngPairedRefine.error);
 
 export const activitySchema = z.object({
   id: z.number(),
@@ -241,7 +262,9 @@ export const addActivityResponseSchema = z.object({
   remaining: z.number().optional(),
 }) satisfies z.ZodType<AddActivityResponse>;
 
-const createIdParamSchema = () => z.object({ id: trimmedString().min(1) });
+export const updateActivityResponseSchema = z.object({
+  activity: activitySchema,
+}) satisfies z.ZodType<UpdateActivityResponse>;
 
 export const getActivityByIdParamsSchema = createIdParamSchema();
 export const getActivityByIdResponseSchema = z.object({
@@ -305,6 +328,13 @@ export const activitiesContracts = createContractGroup(ContractDomain.ACTIVITIES
     response: addActivityResponseSchema,
     successStatusCodes: [200, 201],
     errorStatusCodes: [403],
+  }),
+  updateActivity: r.put('/:id', 'Edit a solo-authored tonight plan (locked once another user joins)', {
+    auth: ContractAuthLevel.REQUIRED,
+    params: updateActivityParamsSchema,
+    body: updateActivityRequestSchema,
+    response: updateActivityResponseSchema,
+    errorStatusCodes: [400, 403, 404, 409],
   }),
   togglePlusOne: r.post('/:id/plus-one', 'Toggle +1 participation on an evening activity', {
     auth: ContractAuthLevel.REQUIRED,

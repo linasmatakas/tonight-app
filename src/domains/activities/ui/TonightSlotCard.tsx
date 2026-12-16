@@ -8,6 +8,7 @@ import {
   Flame,
   Home,
   Lock,
+  Pencil,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -24,9 +25,12 @@ import {
   CardVariant,
   IconSize,
   IconTone,
+  TooltipPlacement,
+  type UserLocation,
 } from '#shared/types';
 import { getHomeSpaceDisplay, resolveActivityLocationDisplay } from '#shared/utils/activity';
-import { Badge, Button, IconButton, Card, Divider, Stack, Row, Icon } from '#shared/ui';
+import { Badge, Button, IconButton, Card, Divider, Stack, Row, Icon, Tooltip } from '#shared/ui';
+import { ActivityEditState, getActivityEditState, getActivityEditTooltip } from '../utils/activityForm';
 
 interface EmptySlotCardProps {
   isGuest: boolean;
@@ -60,6 +64,7 @@ export function EmptySlotCard({ isGuest, isOccupied, onClick }: EmptySlotCardPro
 
 interface FilledSlotCardProps {
   activity: Activity;
+  currentLocation?: Pick<UserLocation, 'city' | 'region'>;
   canMovePrevious: boolean;
   canMoveNext: boolean;
   isMovingSlot: boolean;
@@ -69,11 +74,13 @@ interface FilledSlotCardProps {
   onMovePrevious: () => void;
   onMoveNext: () => void;
   onOpenVenueMap: () => void;
+  onEdit: () => void;
   onDelete: () => void;
 }
 
 export function FilledSlotCard({
   activity,
+  currentLocation,
   canMovePrevious,
   canMoveNext,
   isMovingSlot,
@@ -83,11 +90,15 @@ export function FilledSlotCard({
   onMovePrevious,
   onMoveNext,
   onOpenVenueMap,
+  onEdit,
   onDelete,
 }: FilledSlotCardProps) {
   const catMeta = getCategoryMeta(activity.category, activity.scope);
   const locationDisplay = resolveActivityLocationDisplay(activity);
   const isCustomPin = locationDisplay.kind === LocationKind.CUSTOM_PIN;
+  const editState = getActivityEditState(activity, currentLocation);
+  const isEditDisabled = editState === ActivityEditState.LOCKED || editState === ActivityEditState.WRONG_CITY;
+  const editTooltip = getActivityEditTooltip(editState, activity.city);
 
   const renderLocationChip = (): React.ReactNode => {
     if (activity.scope === PlanScope.HOME) {
@@ -200,17 +211,33 @@ export function FilledSlotCard({
             ) : (
               <span className="text-micro truncate text-success-content font-medium">✓ Locked for tonight</span>
             )}
-            <Button
-              variant={ButtonVariant.DANGER_GHOST}
-              size={ButtonSize.XS}
-              compact
-              isLoading={isDeleting}
-              leftIcon={<Icon icon={Trash2} size={IconSize.SM} />}
-              onClick={onDelete}
-              title="Remove to free up this slot"
-            >
-              {isDeleting ? 'Freeing...' : 'Free'}
-            </Button>
+            <Row xs className="shrink-0">
+              {editState !== ActivityEditState.HIDDEN && (
+                <Tooltip content={editTooltip} placement={TooltipPlacement.TOP}>
+                  <IconButton
+                    icon={<Icon icon={Pencil} size={IconSize.XS} tone={isEditDisabled ? IconTone.MUTED : undefined} />}
+                    aria-label={editTooltip}
+                    size={ButtonSize.XS}
+                    variant={ButtonVariant.SECONDARY}
+                    disabled={!isEditDisabled && isDeleting}
+                    aria-disabled={isEditDisabled ? 'true' : undefined}
+                    className={isEditDisabled ? 'opacity-50 cursor-not-allowed' : undefined}
+                    onClick={isEditDisabled ? undefined : onEdit}
+                  />
+                </Tooltip>
+              )}
+              <Button
+                variant={ButtonVariant.DANGER_GHOST}
+                size={ButtonSize.XS}
+                compact
+                isLoading={isDeleting}
+                leftIcon={<Icon icon={Trash2} size={IconSize.SM} />}
+                onClick={onDelete}
+                title="Remove to free up this slot"
+              >
+                {isDeleting ? 'Freeing...' : 'Free'}
+              </Button>
+            </Row>
           </Row>
         </Stack>
       </Stack>

@@ -268,11 +268,21 @@ bindContractRoute(activityRouter, activitiesContracts.getActivityById, async (_r
   });
 });
 
-// Create an activity (ENFORCES 3 ACTIVITIES PER DAY PER USER & LINKS TRENDING IDEAS)
-bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, res, { body: parsedBody, user }) => {
-  const userTonightDate = parsedBody.date || getUserTonightDate();
-  const today = userTonightDate;
-  const referenceDate = stringToDate(userTonightDate, true);
+interface NormalizedActivityPayload {
+  title: string;
+  category: string;
+  scope?: PlanScope;
+  venueOrPlace?: string;
+  venueAddress?: string;
+  locationKind?: LocationKind;
+  lat?: number;
+  lng?: number;
+  timeSlot?: TimeSlot;
+  vibe?: ActivityVibe;
+  useAlias?: boolean;
+}
+
+function normalizeActivityFields(parsedBody: NormalizedActivityPayload, user: User) {
   const {
     title,
     category,
@@ -291,9 +301,10 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
   const isHome = activityScope === PlanScope.HOME;
 
   if (!isHome && lat !== undefined && lng !== undefined && !isVenueWithinCityRadius(user.location, { lat, lng })) {
-    return res.status(400).json({
+    return {
+      ok: false as const,
       error: `Selected venue is too far from ${user.location.city}. Switch your city first or pick a local spot.`,
-    });
+    };
   }
 
   let normalizedLocationKind: LocationKind | undefined;
@@ -310,12 +321,9 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
   const authorDisplayName = user.displayName || user.email.split('@')[0];
   const postAlias = user.anonymousAlias || 'Anonymous Night Owl';
 
-  const outcome = await getStore().activities.addOrJoin({
-    user,
-    userTonightDate,
-    preferredSlot: parsedBody.slot,
-    input: {
-      userId: user.id,
+  return {
+    ok: true as const,
+    fields: {
       title,
       category: validatedCategory,
       venueOrPlace,
@@ -334,6 +342,28 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
         alias: useAliasForPost ? postAlias : authorDisplayName,
         avatarColor: user.avatarColor || AvatarColor.VIOLET,
       },
+    },
+  };
+}
+
+// Create an activity (ENFORCES 3 ACTIVITIES PER DAY PER USER & LINKS TRENDING IDEAS)
+bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, res, { body: parsedBody, user }) => {
+  const userTonightDate = parsedBody.date || getUserTonightDate();
+  const today = userTonightDate;
+  const referenceDate = stringToDate(userTonightDate, true);
+
+  const normalized = normalizeActivityFields(parsedBody, user);
+  if (!normalized.ok) {
+    return res.status(400).json({ error: normalized.error });
+  }
+
+  const outcome = await getStore().activities.addOrJoin({
+    user,
+    userTonightDate,
+    preferredSlot: parsedBody.slot,
+    input: {
+      ...normalized.fields,
+      userId: user.id,
       createdAt: new Date(),
       date: today,
     },
@@ -393,6 +423,79 @@ bindContractRoute(activityRouter, activitiesContracts.addActivity, async (_req, 
     remaining: Math.max(0, 3 - outcome.currentCount),
   });
 });
+
+// Edit a solo-authored tonight plan (locked once another user joins)
+bindContractRoute(
+  activityRouter,
+  activitiesContracts.updateActivity,
+  async (_req, res, { params: { id }, body: parsedBody, user }) => {
+    const activityId = parseInt(id, 10);
+    if (!Number.isInteger(activityId) || activityId <= 0) {
+      return res.status(404).json({ error: 'Activity not found' });
+    }
+
+    const normalized = normalizeActivityFields(parsedBody, user);
+    if (!normalized.ok) {
+      return res.status(400).json({ error: normalized.error });
+    }
+
+    const serverReferenceDate = stringToDate(getUserTonightDate(), true);
+    const clientReferenceDate = parsedBody.userDate ? stringToDate(parsedBody.userDate) : undefined;
+    const maxClientDateDriftMs = 2 * 24 * 60 * 60 * 1000;
+    const isClientDateWithinDrift =
+      clientReferenceDate !== undefined &&
+      Math.abs(clientReferenceDate.getTime() - serverReferenceDate.getTime()) <= maxClientDateDriftMs;
+    const referenceDate = isClientDateWithinDrift ? clientReferenceDate : serverReferenceDate;
+    const outcome = await getStore().activities.updateActivity({
+      activityId,
+      user,
+      input: normalized.fields,
+      referenceDate,
+    });
+
+    if (outcome.kind === 'not_found') {
+      return res.status(404).json({ error: 'Activity not found' });
+    }
+    if (outcome.kind === 'expired') {
+      return res.status(400).json({
+        error: 'Past plans can no longer be edited.',
+        code: ActivityApiErrorCode.ACTIVITY_EXPIRED,
+      });
+    }
+    if (outcome.kind === 'forbidden') {
+      return res.status(403).json({ error: 'Only the plan creator can edit this plan.' });
+    }
+    if (outcome.kind === 'scope_locked') {
+      return res.status(400).json({ error: 'Plan scope (At Home vs City) cannot be changed while editing.' });
+    }
+    if (outcome.kind === 'wrong_city') {
+      return res.status(400).json({ error: `Switch back to ${outcome.planCity} to edit this plan.` });
+    }
+    if (outcome.kind === 'locked') {
+      return res.status(409).json({
+        error: 'Someone else already joined this plan, so its details are now locked.',
+        code: ActivityApiErrorCode.EDIT_LOCKED,
+      });
+    }
+
+    const formatted = formatActivityResponse(
+      outcome.activity,
+      outcome.plusOneUserIds,
+      outcome.authorUser,
+      user.id,
+      referenceDate,
+    );
+
+    return res.json({
+      activity: {
+        ...formatted,
+        hasPlusOned: true,
+        isAuthor: true,
+        ...(outcome.slot !== undefined ? { slot: outcome.slot } : {}),
+      },
+    });
+  },
+);
 
 // +1 an Idea
 bindContractRoute(

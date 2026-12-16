@@ -38,6 +38,7 @@ import {
   commitServerPlusOneCache,
   prependActivityToMatchingFeeds,
   syncItineraryFlagsToFeedCache,
+  syncUpdatedActivityToCaches,
 } from './activityCacheMutations';
 
 function makeActivity(overrides: Partial<Activity> = {}): Activity {
@@ -391,6 +392,110 @@ describe('activityCacheMutations', () => {
       isAuthor: false,
     });
     expect(queryClient.getQueryData<GetMyTonightActivitiesResponse>(itineraryKey)).toBeUndefined();
+  });
+
+  it('replaces edited activities across feed, map pins, detail, and itinerary caches and removes cleared map pins', () => {
+    const queryClient = new QueryClient();
+    const original = makeActivity({
+      id: 44,
+      title: 'Old ramen spot',
+      venueOrPlace: 'Ramen Bar',
+      lat: 30.2672,
+      lng: -97.7431,
+      timeSlot: TimeSlot.SLOT_8_00_PM,
+      isAuthor: true,
+      hasPlusOned: true,
+      slot: 2,
+    });
+    const other = makeActivity({ id: 45, title: 'Other plan', lat: 30.27, lng: -97.74 });
+
+    const feedKey = buildActivitiesFeedQueryKey({
+      scope: ScopeFilter.CITY,
+      city: 'Austin',
+      region: 'Texas',
+      categories: [],
+      sort: FeedSortOrder.TRENDING,
+      userDate: '2026-12-12',
+      includePast: false,
+    });
+    const mapKey = buildActivitiesMapQueryKey({
+      scope: ScopeFilter.CITY,
+      city: 'Austin',
+      region: 'Texas',
+      categories: [],
+      userDate: '2026-12-12',
+      includePast: false,
+    });
+    const detailKey = buildActivityDetailQueryKey(original.id);
+    const itineraryKey = buildMyTonightQueryKey(7, '2026-12-12');
+
+    queryClient.setQueryData<ActivitiesFeedInfiniteData>(feedKey, {
+      pages: [{ activities: [original, other], totalCount: 2, hasMore: false }],
+      pageParams: [undefined],
+    });
+    const initialMap: GetActivitiesMapResponse = {
+      mode: ActivityMapMode.PINS,
+      pins: [makePin(original), makePin(other)],
+      totalCount: 2,
+      totalInBounds: 2,
+      maxPins: 60,
+      atHomeCount: 0,
+      unpinnedCount: 0,
+    };
+    queryClient.setQueryData<GetActivitiesMapResponse>(mapKey, initialMap);
+    queryClient.setQueryData<Activity>(detailKey, original);
+    queryClient.setQueryData<GetMyTonightActivitiesResponse>(itineraryKey, {
+      activities: [original],
+    });
+
+    // 1. Update title and coords while keeping pin; slot preserved from cache if omitted
+    const updatedWithCoords: Activity = {
+      ...original,
+      title: 'Midnight ramen walk',
+      timeSlot: undefined,
+      slot: undefined,
+      lat: 30.271,
+      lng: -97.749,
+    };
+    syncUpdatedActivityToCaches(queryClient, updatedWithCoords, 7, '2026-12-12');
+
+    const feedAfterEdit = queryClient.getQueryData<ActivitiesFeedInfiniteData>(feedKey);
+    expect(feedAfterEdit?.pages[0].activities[0]).toMatchObject({
+      id: 44,
+      title: 'Midnight ramen walk',
+      timeSlot: undefined,
+      slot: 2,
+    });
+    const mapAfterEdit = queryClient.getQueryData<GetActivitiesMapResponse>(mapKey);
+    expect(mapAfterEdit?.mode).toBe(ActivityMapMode.PINS);
+    if (mapAfterEdit?.mode === ActivityMapMode.PINS) {
+      expect(mapAfterEdit.pins[0]).toMatchObject({ id: 44, title: 'Midnight ramen walk', lat: 30.271 });
+    }
+    expect(queryClient.getQueryData<Activity>(detailKey)).toMatchObject({
+      title: 'Midnight ramen walk',
+      timeSlot: undefined,
+      slot: 2,
+    });
+    expect(queryClient.getQueryData<GetMyTonightActivitiesResponse>(itineraryKey)?.activities[0]).toMatchObject({
+      id: 44,
+      title: 'Midnight ramen walk',
+    });
+
+    // 2. Clearing coordinates removes the pin from map cache
+    const updatedWithoutCoords: Activity = {
+      ...updatedWithCoords,
+      venueOrPlace: undefined,
+      lat: undefined,
+      lng: undefined,
+      slot: 2,
+    };
+    syncUpdatedActivityToCaches(queryClient, updatedWithoutCoords, 7, '2026-12-12');
+
+    const mapAfterUnpin = queryClient.getQueryData<GetActivitiesMapResponse>(mapKey);
+    if (mapAfterUnpin?.mode === ActivityMapMode.PINS) {
+      expect(mapAfterUnpin.pins.map((p) => p.id)).toEqual([45]);
+      expect(mapAfterUnpin.totalCount).toBe(1);
+    }
   });
 });
 

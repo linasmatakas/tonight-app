@@ -8,6 +8,7 @@ import {
   PlanScope,
   PlusOneAction,
   ScopeFilter,
+  UpdateActivityRequest,
 } from '#shared/types';
 import { useToast } from '#shared/store/ui';
 import { requireAuth, useAuth } from '#domains/auth';
@@ -24,11 +25,13 @@ import {
   resolveDeleteActivityFeedback,
   resolveMoveSlotFeedback,
   resolveTogglePlusOneFeedback,
+  resolveUpdateActivityFeedback,
   type ActivityMutationFeedback,
   type AddActivityResult,
   type DeleteActivityResult,
   type MoveSlotResult,
   type TogglePlusOneResult,
+  type UpdateActivityResult,
 } from '../utils/activityFeedback';
 
 function useActivitiesFeedFiltersInput(): ActivitiesFeedFilterInput {
@@ -117,7 +120,8 @@ export function useActivityActions() {
     return { user };
   }, []);
   const { scope, setScope } = useFeedFilters();
-  const { myTonightActivities, addActivity, deleteActivity, moveSlot, isMovingSlot } = useTonightItinerary();
+  const { myTonightActivities, addActivity, updateActivity, deleteActivity, moveSlot, isMovingSlot } =
+    useTonightItinerary();
   const { togglePlusOne, adoptIdea } = useActivityFeedMutations({
     getAuthSession,
     myTonightActivities,
@@ -158,6 +162,15 @@ export function useActivityActions() {
       return res;
     },
     [addActivity, syncScopeWithPlan, dispatchFeedback],
+  );
+
+  const runUpdateActivity = useCallback(
+    async (id: number, payload: UpdateActivityRequest): Promise<UpdateActivityResult> => {
+      const res = await updateActivity(id, payload);
+      dispatchFeedback(resolveUpdateActivityFeedback(res));
+      return res;
+    },
+    [updateActivity, dispatchFeedback],
   );
 
   const runAdoptIdea = useCallback(
@@ -214,6 +227,7 @@ export function useActivityActions() {
 
   return {
     runAddActivity,
+    runUpdateActivity,
     runAdoptIdea,
     runTogglePlusOne,
     runDeleteActivity,

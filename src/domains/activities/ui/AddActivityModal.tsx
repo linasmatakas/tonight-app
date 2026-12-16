@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MoonStar, Clock } from 'lucide-react';
+import { MoonStar, Clock, Lock, Pencil } from 'lucide-react';
 import { useAppForm } from '#shared/hooks/ui';
 import { useAuth } from '#domains/auth';
 import { useActivityActions } from './useActivityActions';
@@ -24,14 +24,16 @@ import {
   LayoutJustify,
   IconSize,
   IconTone,
+  NoticeVariant,
 } from '#shared/types';
 import { resolveCategoryForScope } from '#shared/data/categories';
 import { createActivityFormSchema } from '#shared/schemas/activities';
-import { buildAddActivityRequest } from '../utils/activityForm';
+import { buildAddActivityRequest, resolveActivityModalState } from '../utils/activityForm';
 import { VenuePickerWithMap, useSelectedCity } from '#domains/places';
 import {
   Badge,
   Modal,
+  Notice,
   InputField,
   Button,
   SelectableGroup,
@@ -85,30 +87,19 @@ export type AddActivityModalProps = BaseModalProps<AddModalInitialData>;
 
 export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: AddActivityModalProps) {
   const selectedCity = useSelectedCity((s) => s.selectedCity);
-  const { runAddActivity } = useActivityActions();
+  const { runAddActivity, runUpdateActivity } = useActivityActions();
   const user = useAuth((s) => s.user);
   const location = user?.location ?? selectedCity;
 
   const [isAdoptingPlan, setIsAdoptingPlan] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);
 
-  const initialScope = payload?.scope ?? PlanScope.CITY;
-  const targetSlot = payload?.slot;
+  const { editActivityId, targetSlot, defaultValues } = resolveActivityModalState(payload, user);
+  const isEditMode = editActivityId !== undefined;
 
   const form = useAppForm({
     schema: createActivityFormSchema,
-    defaultValues: {
-      title: payload?.title ?? '',
-      category: resolveCategoryForScope(payload?.category, initialScope),
-      scope: initialScope,
-      venueOrPlace: payload?.venueOrPlace ?? '',
-      venueAddress: payload?.venueAddress ?? '',
-      locationKind: payload?.locationKind,
-      coords: payload?.coords,
-      timeSlot: TimeSlot.ANYTIME,
-      vibe: ActivityVibe.CHILL,
-      useAlias: user?.useAlias !== false,
-    },
+    defaultValues,
     disabled: isAdoptingPlan,
   });
 
@@ -130,10 +121,14 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
   const actionSubmit = form.handleSubmit(async (data) => {
     setErrorMsg(undefined);
 
-    const res = await runAddActivity({
-      ...buildAddActivityRequest(data),
-      slot: targetSlot,
-    });
+    const requestBody = buildAddActivityRequest(data);
+    const res =
+      editActivityId !== undefined
+        ? await runUpdateActivity(editActivityId, requestBody)
+        : await runAddActivity({
+            ...requestBody,
+            slot: targetSlot,
+          });
 
     if (res.ok) {
       onClose();
@@ -157,14 +152,21 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
     setErrorMsg(message);
   };
 
+  let submitLabel = 'Lock in Tonight’s Plan';
+  if (isEditMode) {
+    submitLabel = isSubmitting ? 'Saving...' : 'Save Changes';
+  } else if (isSubmitting) {
+    submitLabel = 'Locking in...';
+  }
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       onExitComplete={onExitComplete}
       maxWidth={ModalMaxWidth.LG}
-      icon={<Icon icon={MoonStar} size={IconSize.LG} />}
-      title="What are you doing tonight?"
+      icon={<Icon icon={isEditMode ? Pencil : MoonStar} size={IconSize.LG} />}
+      title={isEditMode ? 'Edit Tonight’s Plan' : 'What are you doing tonight?'}
       badge={
         targetSlot ? (
           <Badge variant={BadgeVariant.ACCENT} size={BadgeSize.XS}>
@@ -181,9 +183,9 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
             size={ButtonSize.SM}
             disabled={isDisabled}
             isLoading={isSubmitting}
-            leftIcon={<Icon icon={MoonStar} size={IconSize.SM} />}
+            leftIcon={<Icon icon={isEditMode ? Pencil : MoonStar} size={IconSize.SM} />}
           >
-            {isSubmitting ? 'Locking in...' : 'Lock in Tonight’s Plan'}
+            {submitLabel}
           </Button>
         </Row>
       }
@@ -191,11 +193,12 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
       <Form id={ADD_ACTIVITY_FORM_ID} onSubmit={actionSubmit}>
         <FormErrorBanner message={errorMsg} />
 
-        {/* Scope Selector: At Home vs Selected City */}
+        {/* Scope Selector: At Home vs Selected City (locked while editing) */}
         <SelectableGroup<PlanScope>
           {...form.getField('scope', {
             onCustomChange: actionPlanScopeChange,
           })}
+          disabled={isDisabled || isEditMode}
           label="Where is this happening?"
           labelVariant={LabelVariant.UPPERCASE_MUTED}
           labelExtra={location ? <span className="text-caption font-medium">{location.city}</span> : undefined}
@@ -224,17 +227,19 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
           />
 
           {/* Similar Plan Detected Notice (Unified Collapsed/Expanded) */}
-          <MatchingPlanNotice
-            titleStore={form.getFieldStore('title')}
-            venueStore={form.getFieldStore('venueOrPlace')}
-            scope={scope}
-            city={location?.city}
-            targetSlot={targetSlot}
-            disabled={isDisabled}
-            onAdoptingChange={actionAdoptingChange}
-            onAdoptSuccess={onClose}
-            onError={actionMatchingError}
-          />
+          {!isEditMode && (
+            <MatchingPlanNotice
+              titleStore={form.getFieldStore('title')}
+              venueStore={form.getFieldStore('venueOrPlace')}
+              scope={scope}
+              city={location?.city}
+              targetSlot={targetSlot}
+              disabled={isDisabled}
+              onAdoptingChange={actionAdoptingChange}
+              onAdoptSuccess={onClose}
+              onError={actionMatchingError}
+            />
+          )}
         </Stack>
 
         {/* Venue Autocomplete or Home Nook */}
@@ -244,7 +249,8 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
             {...form.getField('venueOrPlace')}
             location={location}
             coordsStore={form.getFieldStore('coords')}
-            initialLocationKind={payload?.locationKind}
+            initialLocationKind={defaultValues.locationKind}
+            allowCitySwitch={!isEditMode}
             onSelectVenue={actionSelectVenue}
           />
         )}
@@ -272,6 +278,15 @@ export function AddActivityModal({ isOpen, onClose, payload, onExitComplete }: A
 
         {/* Posting Identity & Alias Toggle */}
         <PlanIdentityAttribution {...form.getField('useAlias')} user={user} />
+
+        {/* Solo-only editability notice */}
+        <Notice
+          variant={NoticeVariant.INFO}
+          compact
+          icon={<Icon icon={Lock} size={IconSize.SM} tone={IconTone.ACCENT} className="mt-0.5" />}
+        >
+          Details stay editable while it’s just you — they lock automatically once someone else joins.
+        </Notice>
       </Form>
     </Modal>
   );

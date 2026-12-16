@@ -31,11 +31,12 @@ export interface VenuePickerWithMapProps extends FormFieldBindingProps<string> {
   location: UserLocation;
   coordsStore: FormFieldStore<Coordinates | undefined>;
   initialLocationKind?: LocationKind;
+  allowCitySwitch?: boolean;
   onSelectVenue?: (address?: string, coords?: Coordinates, locationKind?: LocationKind) => void;
 }
 
 export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactElement {
-  const { location, coordsStore, initialLocationKind, onSelectVenue, ...fieldProps } = props;
+  const { location, coordsStore, initialLocationKind, allowCitySwitch = true, onSelectVenue, ...fieldProps } = props;
   const { restProps } = useFormFieldProps(fieldProps);
   const { value: activeVenue = '', disabled, onChange } = restProps;
   const coords = useFormFieldValue(coordsStore);
@@ -93,6 +94,17 @@ export function VenuePickerWithMap(props: VenuePickerWithMapProps): React.ReactE
 
     if (isWithinCityHex(placeCoords)) {
       selectVerifiedVenue(place.name, place.address, placeCoords);
+      return;
+    }
+
+    if (!allowCitySwitch) {
+      useToast
+        .getState()
+        .triggerToast(
+          `Outside ${city} area`,
+          `${place.name} is outside the 80 km ${city} area. Pick a venue in ${city} while editing this plan.`,
+          ToastVariant.WARNING,
+        );
       return;
     }
 

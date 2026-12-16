@@ -4,6 +4,7 @@ import {
   FetchActivitiesMapParams,
   FetchActivitiesParams,
   AddActivityRequest,
+  UpdateActivityRequest,
   MoveTonightSlotRequest,
   PlusOneAction,
 } from '#shared/types';
@@ -39,6 +40,12 @@ export const activitiesApi = {
 
   addActivity: (payload: AddActivityRequest) =>
     api.call(activitiesContracts.addActivity, {
+      body: payload,
+    }),
+
+  updateActivity: (id: number, payload: UpdateActivityRequest) =>
+    api.call(activitiesContracts.updateActivity, {
+      params: { id },
       body: payload,
     }),
 

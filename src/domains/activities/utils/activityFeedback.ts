@@ -4,54 +4,29 @@ export enum ActivityMutationErrorCode {
   AUTH_REQUIRED = 'auth_required',
   SLOTS_FULL = 'slots_full',
   PLAN_EXPIRED = 'plan_expired',
+  EDIT_LOCKED = 'edit_locked',
   ALREADY_IN_PLANS = 'already_in_plans',
   IN_FLIGHT = 'in_flight',
   REQUEST_FAILED = 'request_failed',
 }
 
-export type AddActivityResult =
-  | {
-      ok: true;
-      activity: Activity;
-      slotsRemaining: number;
-      code?: undefined;
-      error?: undefined;
-    }
-  | {
-      ok: false;
-      activity?: undefined;
-      slotsRemaining?: undefined;
-      code: ActivityMutationErrorCode;
-      error: string;
-    };
+type ActivityMutationResult<TSuccess extends object = Record<never, never>> =
+  | ({ ok: true; code?: undefined; error?: undefined } & TSuccess)
+  | ({ ok: false; code: ActivityMutationErrorCode; error: string } & { [K in keyof TSuccess]?: undefined });
 
-export type TogglePlusOneResult =
-  | { ok: true; joined: boolean; alreadyJoined?: boolean; deleted?: boolean; code?: undefined; error?: undefined }
-  | {
-      ok: false;
-      joined?: undefined;
-      alreadyJoined?: undefined;
-      deleted?: undefined;
-      code: ActivityMutationErrorCode;
-      error: string;
-    };
+export type AddActivityResult = ActivityMutationResult<{ activity: Activity; slotsRemaining: number }>;
 
-export type DeleteActivityResult =
-  | { ok: true; keptForOthers: boolean; code?: undefined; error?: undefined }
-  | {
-      ok: false;
-      keptForOthers?: undefined;
-      code: ActivityMutationErrorCode;
-      error: string;
-    };
+export type UpdateActivityResult = ActivityMutationResult<{ activity: Activity }>;
 
-export type MoveSlotResult =
-  | { ok: true; code?: undefined; error?: undefined }
-  | {
-      ok: false;
-      code: ActivityMutationErrorCode;
-      error: string;
-    };
+export type TogglePlusOneResult = ActivityMutationResult<{
+  joined: boolean;
+  alreadyJoined?: boolean;
+  deleted?: boolean;
+}>;
+
+export type DeleteActivityResult = ActivityMutationResult<{ keptForOthers: boolean }>;
+
+export type MoveSlotResult = ActivityMutationResult;
 
 export interface ActivityMutationFeedback {
   toast?: {
@@ -88,6 +63,31 @@ export function resolveAddActivityFeedback(res: AddActivityResult): ActivityMuta
     return {
       toast: {
         title: 'Daily limit reached',
+        message: res.error,
+        variant: ToastVariant.WARNING,
+      },
+    };
+  }
+
+  return {};
+}
+
+export function resolveUpdateActivityFeedback(res: UpdateActivityResult): ActivityMutationFeedback {
+  if (res.ok) {
+    return {
+      toast: {
+        title: 'Plan updated 🌙',
+        message: 'Your tonight plan details were saved.',
+        variant: ToastVariant.SUCCESS,
+      },
+    };
+  }
+
+  if (res.code === ActivityMutationErrorCode.AUTH_REQUIRED) {
+    return {
+      authPromptReason: AuthPromptReason.GENERAL,
+      toast: {
+        title: 'Registration Required 🛡️',
         message: res.error,
         variant: ToastVariant.WARNING,
       },

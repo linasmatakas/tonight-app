@@ -24,12 +24,3 @@ Open bugs and deferred follow-up fixes. Move resolved entries to [ISSUES_LOG_RES
 - **Notes**:
   - Avoid auto-prepending cards while scrolled down to prevent layout jumps; pause background checks when the tab is hidden (`document.visibilityState`).
 
-## FEAT-012: Solo-Only Plan Editing & Editability Notice
-- **Severity**: Enhancement
-- **Area**: Activities (`server/routes/activityRoutes.ts`, `server/db/repositories/activitiesWriteRepo.ts`, `src/domains/activities/ui/AddActivityModal.tsx`, `src/domains/activities/ui/TonightSlotCard.tsx`, `src/domains/activities/ui/ActivityCard.tsx`)
-- **Behavior**:
-  - Authors cannot edit an existing plan's title, category, time slot, vibe, or venue/pin without deleting and recreating it.
-- **Expected**:
-  - Allow authors to edit their own plan **only while it has no other joiners** (`plusOnesCount <= 1` on both client and server), preventing bait-and-switch edits after others `+1`.
-  - Include a lightweight preview/warning notice during creation/editing clarifying that details lock once another person joins, and disable editing with an explanatory tooltip once `plusOnesCount > 1`.
-

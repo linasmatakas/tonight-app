@@ -1,5 +1,5 @@
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { AvatarColor, PlusOneAction, type User } from '#shared/types';
+import { and, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { AvatarColor, PlanScope, PlusOneAction, type User } from '#shared/types';
 import { stringToDate } from '#shared/utils/date';
 import { isActivityExpired } from '#shared/utils/tonightCycle';
 import type { StoredActivity } from '../../types';
@@ -11,6 +11,8 @@ import {
   type CreateActivityInput,
   type DeleteActivityOutcome,
   type TogglePlusOneOutcome,
+  type UpdateActivityInput,
+  type UpdateActivityOutcome,
 } from '../storeTypes';
 
 export class ActivitiesWriteRepository {
@@ -186,7 +188,8 @@ export class ActivitiesWriteRepository {
             sql`LOWER(TRIM(${activitiesTable.title})) = ${normalizedTitle}`,
           ),
         )
-        .limit(1);
+        .limit(1)
+        .for('update');
 
       if (existingRow) {
         const existingActivity = mapActivityRow(existingRow);
@@ -305,7 +308,12 @@ export class ActivitiesWriteRepository {
     const { activityId, user, userTonightDate, referenceDate, action } = params;
 
     return await this.orm.transaction(async (tx) => {
-      const [activityRow] = await tx.select().from(activitiesTable).where(eq(activitiesTable.id, activityId)).limit(1);
+      const [activityRow] = await tx
+        .select()
+        .from(activitiesTable)
+        .where(eq(activitiesTable.id, activityId))
+        .limit(1)
+        .for('update');
 
       if (!activityRow) {
         return { kind: 'not_found' };
@@ -418,7 +426,12 @@ export class ActivitiesWriteRepository {
     const { activityId, user, referenceDate } = params;
 
     return await this.orm.transaction(async (tx) => {
-      const [activityRow] = await tx.select().from(activitiesTable).where(eq(activitiesTable.id, activityId)).limit(1);
+      const [activityRow] = await tx
+        .select()
+        .from(activitiesTable)
+        .where(eq(activitiesTable.id, activityId))
+        .limit(1)
+        .for('update');
 
       if (!activityRow) {
         return { kind: 'not_found' };
@@ -478,6 +491,113 @@ export class ActivitiesWriteRepository {
 
       await tx.delete(activitiesTable).where(eq(activitiesTable.id, activity.id));
       return { kind: 'deleted', deletedId: activity.id };
+    });
+  }
+
+  async updateActivity(params: {
+    activityId: number;
+    user: User;
+    input: UpdateActivityInput;
+    referenceDate: Date;
+  }): Promise<UpdateActivityOutcome> {
+    const { activityId, user, input, referenceDate } = params;
+
+    return await this.orm.transaction(async (tx) => {
+      const [activityRow] = await tx
+        .select()
+        .from(activitiesTable)
+        .where(eq(activitiesTable.id, activityId))
+        .limit(1)
+        .for('update');
+
+      if (!activityRow) {
+        return { kind: 'not_found' };
+      }
+
+      const activity = mapActivityRow(activityRow);
+      if (isActivityExpired(stringToDate(activity.date, true), referenceDate)) {
+        return { kind: 'expired' };
+      }
+
+      if (activity.userId !== user.id) {
+        return { kind: 'forbidden' };
+      }
+
+      const existingScope = activity.scope ?? PlanScope.CITY;
+      const nextScope = input.scope ?? PlanScope.CITY;
+      if (existingScope !== nextScope) {
+        return { kind: 'scope_locked' };
+      }
+
+      if (existingScope !== PlanScope.HOME && activity.city) {
+        const sameCity = activity.city.trim().toLowerCase() === user.location.city.trim().toLowerCase();
+        const sameRegion =
+          !activity.region ||
+          !user.location.region ||
+          activity.region.trim().toLowerCase() === user.location.region.trim().toLowerCase();
+        if (!sameCity || !sameRegion) {
+          return { kind: 'wrong_city', planCity: activity.city };
+        }
+      }
+
+      const plusOneRows = await tx
+        .select({ userId: activityPlusOnesTable.userId })
+        .from(activityPlusOnesTable)
+        .where(eq(activityPlusOnesTable.activityId, activity.id));
+
+      const planners = new Set<number>(plusOneRows.map((r) => r.userId));
+      planners.add(activity.userId);
+      const effectiveCount = Math.max(planners.size, activity.plusOnesCount);
+      if (effectiveCount > 1) {
+        return { kind: 'locked', plusOnesCount: effectiveCount };
+      }
+
+      const [updatedRow] = await tx
+        .update(activitiesTable)
+        .set({
+          title: input.title,
+          category: input.category,
+          // Explicit DB nulls clear optional fields removed during edit (e.g. cleared venue or Anytime).
+          venueOrPlace: input.venueOrPlace ?? null,
+          venueAddress: input.venueAddress ?? null,
+          locationKind: input.locationKind ?? null,
+          lat: input.lat ?? null,
+          lng: input.lng ?? null,
+          city: existingScope === PlanScope.HOME ? null : (activity.city ?? input.city ?? null),
+          region: existingScope === PlanScope.HOME ? null : (activity.region ?? input.region ?? null),
+          country: existingScope === PlanScope.HOME ? null : (activity.country ?? input.country ?? null),
+          scope: existingScope,
+          timeSlot: input.timeSlot ?? null,
+          vibe: input.vibe ?? null,
+          usedAlias: input.usedAlias ?? true,
+          anonymousAuthor: input.anonymousAuthor ?? null,
+        })
+        .where(and(eq(activitiesTable.id, activity.id), lte(activitiesTable.plusOnesCount, 1)))
+        .returning();
+
+      if (!updatedRow) {
+        return { kind: 'locked', plusOnesCount: 2 };
+      }
+
+      const [slotRow] = await tx
+        .select({ slot: userSlotsTable.slot })
+        .from(userSlotsTable)
+        .where(
+          and(
+            eq(userSlotsTable.userId, user.id),
+            eq(userSlotsTable.date, activity.date),
+            eq(userSlotsTable.activityId, activity.id),
+          ),
+        )
+        .limit(1);
+
+      return {
+        kind: 'updated',
+        activity: mapActivityRow(updatedRow),
+        plusOneUserIds: Array.from(planners),
+        authorUser: user,
+        slot: slotRow?.slot,
+      };
     });
   }
 }
